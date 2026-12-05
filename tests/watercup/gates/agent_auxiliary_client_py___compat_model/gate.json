@@ -1,0 +1,28 @@
+{
+  "name": "agent_auxiliary_client_py___compat_model",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "aux__compat_model_resolved",
+  "py_module": "agent/auxiliary_client.py",
+  "py_fn": "_compat_model",
+  "inputs": [
+    "eyJ1cmxzIjogWyJodHRwczovL29wZW5yb3V0ZXIuYWkvYXBpL3YxIl0sICJtb2RlbCI6ICJ2ZW5kb3IveCIsICJjYWNoZWQiOiAicGxhaW4ifQ==",
+    "eyJ1cmxzIjogWyJodHRwczovL2FwaS5vcGVuYWkuY29tL3YxIl0sICJtb2RlbCI6ICJ2ZW5kb3IveCIsICJjYWNoZWQiOiAiZ3B0LTRvLW1pbmkifQ==",
+    "eyJ1cmxzIjogW251bGwsICJodHRwczovL29wZW5yb3V0ZXIuYWkvYXBpL3YxIl0sICJtb2RlbCI6ICJ2ZW5kb3IveCIsICJjYWNoZWQiOiAicGxhaW4ifQ==",
+    "eyJ1cmxzIjogW10sICJtb2RlbCI6ICJ2ZW5kb3IveCIsICJjYWNoZWQiOiAidmVuZG9yL3kifQ==",
+    "eyJ1cmxzIjogW10sICJtb2RlbCI6ICJ2ZW5kb3IveCIsICJjYWNoZWQiOiAicGxhaW4ifQ==",
+    "eyJ1cmxzIjogWyJodHRwczovL29wZW5yb3V0ZXIuYWkvYXBpL3YxIl0sICJtb2RlbCI6ICJwbGFpbiIsICJjYWNoZWQiOiAieCJ9",
+    "eyJ1cmxzIjogW10sICJtb2RlbCI6IG51bGwsICJjYWNoZWQiOiAiYyJ9",
+    "eyJ1cmxzIjogW10sICJtb2RlbCI6IG51bGwsICJjYWNoZWQiOiBudWxsfQ==",
+    "eyJ1cmxzIjogWyJodHRwczovL2V2aWwuY29tL21vb25zaG90LmFpIl0sICJtb2RlbCI6ICJhL2IiLCAiY2FjaGVkIjogInBsYWluIn0="
+  ],
+  "extra_src": [
+    "src/agent/compat_model.c"
+  ],
+  "cflags": [],
+  "twin_source_exec": true,
+  "previous_classification": null,
+  "classification": "PORTED",
+  "note": "Slash-bearing model IDs survive only for a client that accepts vendor/model. urls are the three objects the reference inspects (client, ._client, .client); a null entry means that wrapper is absent. Covers: openrouter direct, non-openrouter fallback, openrouter via wrapper, slash cached_default keeping the model, plain cached_default forcing fallback, a non-slash model untouched, model null with/without a default, and 'https://evil.com/moonshot.ai' which must NOT match (substring vs host). PORTED (9/9). Ported as a NEW C unit (src/agent/compat_model.c: aux__compat_model_resolved(urls[], model, cached_default)) because the existing aux__compat_model(provider) answers a different question. Three harness/twin defects fixed on the way: the twin needed utils/urls.py exec'd whole (its helpers close over each other: _hostname_of, _parse_base_url) plus urllib names; absent wrappers must be COMPACTED out of the NULL-terminated list rather than left as holes; and urls[k++] = urlbuf[k-1] was UB."
+}
