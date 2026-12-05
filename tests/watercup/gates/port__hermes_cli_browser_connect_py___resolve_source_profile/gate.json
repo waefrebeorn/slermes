@@ -7,18 +7,14 @@
   "py_module": "hermes_cli/browser_connect.py",
   "py_fn": "_resolve_source_profile",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"case\":\"a\",\"pin\":\"Profile 6\",\"dirs\":[\"Profile 6\"],\"local_state\":null}",
+    "{\"case\":\"b\",\"pin\":\"Profile 9\",\"dirs\":[\"Default\"],\"local_state\":null}",
+    "{\"case\":\"c\",\"pin\":null,\"dirs\":[\"Profile 6\"],\"local_state\":\"{\\\"profile\\\":{\\\"last_used\\\":\\\"Profile 6\\\"}}\"}",
+    "{\"case\":\"d\",\"pin\":\"\",\"dirs\":[\"Default\"],\"local_state\":null}",
+    "{\"case\":\"e\",\"pin\":null,\"dirs\":[\"Default\"],\"local_state\":null}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/browser_connect_gaps.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -28,11 +24,9 @@
     "-I",
     "lib/libjson",
     "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
+    "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": " PORTED 5/5. The stub returned \"default\" unconditionally, so the fail-closed pin path and its error text were never observed. It now returns (name,error): an existing pin dir wins, a missing pin dir fails CLOSED with the reference's exact wording, and no pin falls back to last_used_profile. Fixtures build synthetic trees per side. Two gate bugs worth keeping: the normaliser moved the tail to open+6 while writing only 5 bytes, leaving a stale character (\"<SRC>s.\"); and the profile path reaches the message at one/two/four backslashes per separator depending on repr layers, so the whole quoted token is normalised by locating the case directory rather than matching exact escapes."
 }

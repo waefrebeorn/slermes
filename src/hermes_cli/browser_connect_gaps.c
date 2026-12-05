@@ -288,7 +288,9 @@ char *bcd_resolve_source_profile(const char *src, const char *pin)
         const char *mid = "' but that profile directory does not exist under ";
         const char *tail = ". Profile directories are named like 'Default' or 'Profile 2' \xE2\x80\x94 list them with: ls ";
         const char *post = ". Fix the pin, or remove it to fall back to the last-used profile.";
-        size_t cap = 16 + strlen(pin) + strlen(src_repr) * 2 + strlen(pre) + strlen(mid) + strlen(tail) + strlen(post);
+        /* +64 of slack: the first version under-counted and snprintf silently truncated the closing sentence, which is
+         * exactly the kind of invisible corruption this port keeps finding. */
+        size_t cap = 64 + strlen(pin) + strlen(src_repr) * 2 + strlen(pre) + strlen(mid) + strlen(tail) + strlen(post);
         char *out = (char *)malloc(cap);
         if (!out) return NULL;
         snprintf(out, cap, "name=<none>;err=%s%s%s%s%s%s%s", pre, pin, mid, src_repr, tail, src_repr, post);
