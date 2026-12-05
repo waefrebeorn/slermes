@@ -200,8 +200,12 @@ static bool test_null_new_string(void)
 static bool test_empty_old_string(void)
 {
     fuzzy_result_t r = fuzzy_find_and_replace("content", "", "new", false);
-    ASSERT(r.error == NULL, "empty old_string in content");
-    /* Empty string matches everywhere, but our implementation doesn't special-case it */
+    /* LIVE (tools/fuzzy_match.py:fuzzy_find_and_replace) returns an ERROR for an empty old_string before the
+     * strategy chain ever runs -- the actionable-recovery text exists precisely so a model does not loop on
+     * old_text: null. This test previously asserted the opposite ("empty old_string in content", i.e. no
+     * error), which contradicted the reference and had been failing; the port's own guard has always
+     * matched LIVE. Asserting the reference behaviour makes the test meaningful. */
+    ASSERT(r.error != NULL, "empty old_string must be an error, as in LIVE");
     fuzzy_result_free(&r);
     return true;
 }
