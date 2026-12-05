@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/browser_connect.py",
   "py_fn": "_launchservices_https_handler",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "(\n    {\n        LSHandlerPreferredVersions = { LSHandlerRoleAll = \"7559.97\"; };\n        LSHandlerRoleAll = \"com.google.chrome\";\n        LSHandlerURLScheme = https;\n    }\n)",
+    "(\n    {\n        LSHandlerRoleAll = \"com.brave.browser\";\n        LSHandlerURLScheme = https;\n    }\n)",
+    "(\n    {\n        LSHandlerContentType = \"public.html\";\n        LSHandlerRoleAll = \"com.google.chrome\";\n    }\n)",
+    "(\n    {\n        LSHandlerRoleAll = \"com.apple.safari\";\n        LSHandlerURLScheme = http;\n    }\n)",
+    "(\n)"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,6 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": " PORTED 5/5. The stub returned \"com.google.chrome\" for EVERY dump, so a machine whose default https handler is Brave or Edge was reported as Chrome. It now parses LSHandlers the way the reference does: depth-walked entries, only LSHandlerURLScheme = https counts (a file-type registration is not a default browser), LSHandlerPreferredVersions is stripped before the role scan (macOS 26 puts a VERSION there, and the un-stripped regex returned \"7559.97\" instead of the bundle id), and the first role that is not \"-\" wins. Fixtures include that macOS 26 shape, a Brave handler, a public.html registration, an http-only handler and an empty array."
 }

@@ -41,9 +41,134 @@ char *_detect_default_windows(void) {
 }
 
 /* PoP: launchservices_https_handler @ hermes_cli/browser_connect.py:_launchservices_https_handler */
-char *launchservices_https_handler(const char *dump) {
-    (void)dump;
-    return strdup("com.google.chrome");
+/* The stub returned "com.google.chrome" for every dump, which is a constant parroting the happy
+ * path: a machine whose https handler is Brave or Edge got Chrome's bundle id back. This parses the
+ * `defaults read ... LSHandlers` array the way the reference does. */
+static char *bcd_lower(const char *s)
+{
+    size_t n = strlen(s);
+    char *o = (char *)malloc(n + 1);
+    if (!o) return NULL;
+    for (size_t i = 0; i < n; i++) {
+        char c = s[i];
+        o[i] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
+    }
+    o[n] = '\0';
+    return o;
+}
+
+/* POSIX [[:space:]] for the patterns the reference spells with \s. */
+static int bcd_ws(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v'; }
+
+static const char *bcd_skip_ws(const char *p) { while (*p && bcd_ws(*p)) p++; return p; }
+
+/* lshandlerurlscheme\s*=\s*"?https"?\s*; */
+static int bcd_entry_is_https(const char *entry)
+{
+    const char *p = entry;
+    while ((p = strstr(p, "lshandlerurlscheme")) != NULL) {
+        const char *q = bcd_skip_ws(p + strlen("lshandlerurlscheme"));
+        if (*q != '=') { p++; continue; }
+        q = bcd_skip_ws(q + 1);
+        if (*q == '"') q++;
+        if (strncmp(q, "https", 5) != 0) { p++; continue; }
+        q += 5;
+        if (*q == '"') q++;
+        q = bcd_skip_ws(q);
+        if (*q == ';') return 1;
+        p++;
+    }
+    return 0;
+}
+
+static char *bcd_strip_preferred_versions(const char *entry)
+{
+    const char *key = strstr(entry, "lshandlerpreferredversions");
+    if (!key) return strdup(entry);
+    const char *brace = strchr(key, '{');
+    if (!brace) return strdup(entry);
+    int depth = 0;
+    const char *end = brace;
+    for (; *end; end++) {
+        if (*end == '{') depth++;
+        else if (*end == '}') { depth--; if (depth == 0) { end++; break; } }
+    }
+    end = bcd_skip_ws(end);
+    if (*end == ';') end++;
+    size_t head = (size_t)(key - entry), tail = strlen(end);
+    char *out = (char *)malloc(head + tail + 1);
+    if (!out) return NULL;
+    memcpy(out, entry, head);
+    memcpy(out + head, end, tail + 1);
+    return out;
+}
+
+/* lshandlerrole(all|viewer)\s*=\s*"?([a-z0-9.\-]+)"?\s*;  -- first value that is not "-" */
+static char *bcd_first_role(const char *entry)
+{
+    const char *p = entry;
+    while ((p = strstr(p, "lshandlerrole")) != NULL) {
+        const char *k = p + strlen("lshandlerrole");
+        if (strncmp(k, "all", 3) == 0) k += 3;
+        else if (strncmp(k, "viewer", 6) == 0) k += 6;
+        else { p++; continue; }
+        const char *q = bcd_skip_ws(k);
+        if (*q != '=') { p++; continue; }
+        q = bcd_skip_ws(q + 1);
+        if (*q == '"') q++;
+        const char *start = q;
+        while ((*q >= 'a' && *q <= 'z') || (*q >= '0' && *q <= '9') || *q == '.' || *q == '-') q++;
+        if (q == start) { p++; continue; }
+        size_t len = (size_t)(q - start);
+        int dash = (len == 1 && *start == '-');
+        const char *after = bcd_skip_ws((*q == '"') ? q + 1 : q);
+        if (*after != ';') { p++; continue; }
+        if (dash) { p = q + 1; continue; }
+        char *out = (char *)malloc(len + 1);
+        if (!out) return NULL;
+        memcpy(out, start, len);
+        out[len] = '\0';
+        return out;
+    }
+    return NULL;
+}
+
+char *bcd_launchservices_https_handler(const char *dump)
+{
+    if (!dump) return NULL;
+    /* Depth walk: an entry starts at the first "{", ends when depth returns to 0. */
+    size_t cap = strlen(dump) + 1;
+    char *entry = (char *)malloc(cap);
+    if (!entry) return NULL;
+    int depth = 0;
+    size_t used = 0;
+    char *result = NULL;
+    for (const char *ch = dump; *ch && !result; ch++) {
+        if (*ch == '{') {
+            depth++;
+            if (depth == 1) { used = 0; continue; }
+        } else if (*ch == '}') {
+            depth--;
+            if (depth == 0) {
+                entry[used] = '\0';
+                char *low = bcd_lower(entry);
+                if (low && bcd_entry_is_https(low)) {
+                    char *stripped = bcd_strip_preferred_versions(low);
+                    if (stripped) {
+                        result = bcd_first_role(stripped);
+                        free(stripped);
+                    }
+                    if (result) { free(low); break; }
+                }
+                free(low);
+                continue;
+            }
+            if (depth < 0) depth = 0;
+        }
+        if (depth >= 1 && used + 1 < cap) entry[used++] = *ch;
+    }
+    free(entry);
+    return result;
 }
 
 /* PoP: detect_default_darwin @ hermes_cli/browser_connect.py:_detect_default_darwin */
@@ -175,3 +300,6 @@ int is_browser_debug_ready(const char *url) {
     (void)url;
     return 1;
 }
+
+/* Compatibility wrapper: the print/PoP name other units call. */
+char *launchservices_https_handler(const char *dump) { return bcd_launchservices_https_handler(dump); }

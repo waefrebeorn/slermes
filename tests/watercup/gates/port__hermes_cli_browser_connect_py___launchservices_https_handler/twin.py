@@ -1,19 +1,18 @@
-"""twin for hermes_cli/browser_connect.py:_launchservices_https_handler (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for hermes_cli/browser_connect.py:_launchservices_https_handler.
 
+Pure parser: (dump: str) -> str | None. None is a real answer ("no https handler registered"), so the
+twin renders it explicitly and both sides use <none>.
+"""
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/browser_connect.py"
     PY_FN = "_launchservices_https_handler"
-    C_FN = "_launchservices_https_handler"
+    NORM_NONE = True
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr("<none>" if result is None else str(result))
 
 
 _t = _Twin()
