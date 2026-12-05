@@ -4,32 +4,19 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "uc_count_commits_between",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_git.py",
   "py_fn": "_count_commits_between",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "MyAx",
+    "MSAw",
+    "NSAy",
+    "MCAw",
+    "NCA0"
   ],
-  "extra_src": [
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "supersedes": [
-    "port__hermes_cli_update_cmd_py___count_commits_between"
-  ]
+  "extra_src": [],
+  "cflags": [],
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "note": "PORTED (5/5 against live Python, batched with _has_upstream_remote 4/4). Fixture '<commits> <base_offset>'; each side builds its own repo. The harness captures git's rev-list --count stdout with CreateProcessA bound to a FILE handle -- never dup2 fd 1, whose restore leaked the cup into the capture. stderr is deliberately NOT captured: git's 'fatal: ambiguous argument' text was being graded as if it were a count, which is why the 4/4 (offset==commits) fixture diverged. Twin builds in a real temp dir because the build tree refused CreateProcess with WinError 5."
 }
