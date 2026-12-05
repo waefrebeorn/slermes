@@ -4,33 +4,23 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "uc_is_fork_origin",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_git.py",
   "py_fn": "_is_fork",
   "inputs": [
-    "hello",
-    "world",
+    "aHR0cHM6Ly9naXRodWIuY29tL05vdXNSZXNlYXJjaC9oZXJtZXMtYWdlbnQuZ2l0",
+    "aHR0cHM6Ly9naXRodWIuY29tL05vdXNSZXNlYXJjaC9oZXJtZXMtYWdlbnQv",
+    "Z2l0QGdpdGh1Yi5jb206Tm91c1Jlc2VhcmNoL2hlcm1lcy1hZ2VudA==",
+    "aHR0cHM6Ly9naXRodWIuY29tL3dhZWZyZWJlb3JuL3NsZXJtZXMuZ2l0",
     "",
-    "test123",
-    "NULL"
+    "aHR0cHM6Ly9naXRodWIuY29tL05vdXNSZXNlYXJjaC9oZXJtZXMtYWdlbnQ=",
+    "Z2l0QGdpdGh1Yi5jb206Tm91c1Jlc2VhcmNoL2hlcm1lcy1hZ2VudC5naXQ=",
+    "aHR0cHM6Ly9naXRodWIuY29tL3dhZWZyZWJlb3JuL3NsZXJtZXM=",
+    "SFRUUFM6Ly9HSVRIVUIuQ09NL05vdXNSZXNlYXJjaC9oZXJtZXMtYWdlbnQuZ2l0"
   ],
-  "extra_src": [
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "supersedes": [
-    "port__hermes_cli_update_cmd_py___is_fork",
-    "update_cmd_is_fork"
-  ]
+  "extra_src": [],
+  "cflags": [],
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "note": "Fixture is the origin URL. Measures the trailing-slash and .git normalisation on BOTH sides of the comparison, every entry in the live OFFICIAL_REPO_URLS set (exec'd from source, not copied), a fork URL, the empty string, and a case variant that must answer FORK because the comparison is case-sensitive."
 }

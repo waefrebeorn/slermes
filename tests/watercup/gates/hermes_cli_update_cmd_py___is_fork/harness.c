@@ -1,26 +1,45 @@
-/* gate: hermes_cli_update_cmd_py___is_fork — traced copy of uc_is_fork_origin */
+
+/* Water-cup harness: _called_process_error_is_git.
+ * Fixture = the argv0 text that the reference turns into a CalledProcessError cmd. Both sides must
+ * answer the same boolean, including the backslash-normalisation and the ".exe" case. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
 
-extern bool uc_is_fork_origin(const char *input);
+extern bool uc_is_fork_origin(const char *cmd_text);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("uc_is_fork_origin");
-    bool result = uc_is_fork_origin(input);
-    WCUP_VALSTR(result ? "true" : "false");
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("uc_is_fork_origin");
+static int b64d(const char *in, char *out, size_t cap) {
+    static const char *T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    size_t o = 0; int v = 0, bits = 0;
+    for (const char *p = in; *p && o + 1 < cap; p++) {
+        const char *q = strchr(T, *p);
+        if (!q) break;
+        v = (v << 6) | (int)(q - T); bits += 6;
+        if (bits >= 8) { bits -= 8; out[o++] = (char)((v >> bits) & 0xFF); }
+    }
+    out[o] = '\0';
+    return (int)o;
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s uc_is_fork_origin <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+    if (argc < 3) { fprintf(stderr, "usage: %s <raw> <b64>\n", argv[0]); return 2; }
+    /* The runner passes EVERY fixture as one argv, so the harness must emit one cup per input. */
+    static char text[8192];
+    for (int a = 2; a < argc; a++) {
+    WCUP_BEGIN("uc_is_fork_origin");   /* per INPUT: a single BEGIN for the whole
+                                                      * argv accumulates every fixture into one cup */
+    b64d(argv[a], text, sizeof text);
+    char *cmd[2]; cmd[0] = text; cmd[1] = NULL;
+    bool got = uc_is_fork_origin(text);
+    char cupbuf[16];
+    snprintf(cupbuf, sizeof cupbuf, "%s", got ? "true" : "false");
+    if (getenv("FORK_DBG")) fprintf(stderr, "TXT[%s] argv0=[%s]\n", cupbuf, text);
+    WCUP_VALSTR(cupbuf);
+    char cup[64];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("uc_is_fork_origin");
     }
     return 0;
 }
