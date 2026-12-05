@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins_cmd.py"
+    PY_MODULE = "hermes_cli/plugins_cmd_git.py"
     PY_FN = "_git_pull_plugin_dir"
     C_FN = "pcmd_git_pull_plugin_dir"
 

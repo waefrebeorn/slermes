@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
+    PY_MODULE = "hermes_cli/gateway_launchd.py"
     PY_FN = "_append_launchd_reload_log"
     C_FN = "cgw_u_append_launchd_reload_log"
 

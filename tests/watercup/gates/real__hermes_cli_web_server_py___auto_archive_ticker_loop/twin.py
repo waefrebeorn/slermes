@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_sessions.py"
     PY_FN = "_auto_archive_ticker_loop"
     C_FN = "_auto_archive_ticker_loop"
 

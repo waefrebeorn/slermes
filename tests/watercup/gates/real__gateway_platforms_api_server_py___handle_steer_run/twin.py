@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
+    PY_MODULE = "gateway/platforms/api_server_runs.py"
     PY_FN = "_handle_steer_run"
     C_FN = "_handle_steer_run"
 

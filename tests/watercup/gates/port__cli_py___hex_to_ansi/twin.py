@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_render.py"
     PY_FN = "_hex_to_ansi"
     C_FN = "_hex_to_ansi"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/runtime_provider.py"
+    PY_MODULE = "hermes_cli/runtime_provider_backends.py"
     PY_FN = "_is_external_process_provider"
     C_FN = "_is_external_process_provider"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
+    PY_MODULE = "hermes_cli/update_cmd_validation.py"
     PY_FN = "_critical_module_import_failures"
     C_FN = "_critical_module_import_failures"
 

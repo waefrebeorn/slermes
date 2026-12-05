@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
+    PY_MODULE = "gateway/platforms/base_log_safety.py"
     PY_FN = "safe_url_for_log"
     C_FN = "safe_url_for_log"
 

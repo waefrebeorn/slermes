@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
+    PY_MODULE = "tools/terminal_tool_lifecycle.py"
     PY_FN = "cleanup_all_environments"
     C_FN = "term_cleanup_all_environments"
 

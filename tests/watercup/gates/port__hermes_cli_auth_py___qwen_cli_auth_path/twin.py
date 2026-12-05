@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_qwen.py"
     PY_FN = "_qwen_cli_auth_path"
     C_FN = "_qwen_cli_auth_path"
 

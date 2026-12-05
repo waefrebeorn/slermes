@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_context.py"
     PY_FN = "_is_single_query_approval_context"
     C_FN = "_is_single_query_approval_context"
 

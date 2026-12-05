@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_context.py"
     PY_FN = "get_current_session_key"
     C_FN = "approval_get_current_session_key"
 

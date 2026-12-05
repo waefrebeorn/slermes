@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "tools/skills_tool.py"
     PY_FN = "set_secret_capture_callback"
     C_FN = "cli_set_secret_capture_callback"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
+    PY_MODULE = "cron/scheduler_prompt.py"
     PY_FN = "_block_and_pause_job"
     C_FN = "_block_and_pause_job"
 

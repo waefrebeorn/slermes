@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "storage_errors.py"
     PY_FN = "is_malformed_db_error"
     C_FN = "is_malformed_db_error"
 

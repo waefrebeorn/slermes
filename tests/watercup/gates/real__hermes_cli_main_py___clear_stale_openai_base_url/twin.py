@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/main_provider_setup.py"
     PY_FN = "_clear_stale_openai_base_url"
     C_FN = "main_u_clear_stale_openai_base_url"
 

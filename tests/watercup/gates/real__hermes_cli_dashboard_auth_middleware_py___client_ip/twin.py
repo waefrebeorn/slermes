@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/dashboard_auth/middleware.py"
+    PY_MODULE = "plugins/platforms/a2a/adapter.py"
     PY_FN = "_client_ip"
     C_FN = "_client_ip"
 

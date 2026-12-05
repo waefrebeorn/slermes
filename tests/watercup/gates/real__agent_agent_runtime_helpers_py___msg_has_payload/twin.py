@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
+    PY_MODULE = "session_rules/turns.py"
     PY_FN = "_msg_has_payload"
     C_FN = "linkage"
 

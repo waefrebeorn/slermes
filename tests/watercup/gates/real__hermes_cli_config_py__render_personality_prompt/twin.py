@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
+    PY_MODULE = "hermes_cli/personality.py"
     PY_FN = "render_personality_prompt"
     C_FN = "render_personality_prompt"
 

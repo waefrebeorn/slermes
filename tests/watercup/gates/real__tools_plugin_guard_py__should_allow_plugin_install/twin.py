@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/plugin_guard.py"
+    PY_MODULE = "hermes_cli/plugins_install_scan.py"
     PY_FN = "should_allow_plugin_install"
     C_FN = "should_allow_plugin_install"
 

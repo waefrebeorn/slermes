@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/vision_tools.py"
+    PY_MODULE = "tools/vision_tools_image_prep.py"
     PY_FN = "_image_exceeds_dimension"
     C_FN = "vision_image_exceeds_dimension"
 

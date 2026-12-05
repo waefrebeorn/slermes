@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/main_web_build.py"
     PY_FN = "_run_npm_install_deterministic"
     C_FN = "main_u_run_npm_install_deterministic"
 

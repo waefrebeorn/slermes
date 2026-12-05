@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
+    PY_MODULE = "agent/context_compressor_handoff_drive.py"
     PY_FN = "_handoff_carries_live_user_content"
     C_FN = "cc_handoff_carries_live_user_content"
 

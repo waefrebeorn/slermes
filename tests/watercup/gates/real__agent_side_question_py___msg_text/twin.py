@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/side_question.py"
+    PY_MODULE = "agent/background_review.py"
     PY_FN = "_msg_text"
     C_FN = "_msg_text"
 

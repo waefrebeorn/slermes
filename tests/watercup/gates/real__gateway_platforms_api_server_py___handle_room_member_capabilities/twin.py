@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
+    PY_MODULE = "gateway/platforms/api_server_room_grants.py"
     PY_FN = "_handle_room_member_capabilities"
     C_FN = "_handle_room_member_capabilities"
 

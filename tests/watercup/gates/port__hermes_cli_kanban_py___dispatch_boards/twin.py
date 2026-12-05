@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban.py"
+    PY_MODULE = "hermes_cli/kanban_boards.py"
     PY_FN = "_dispatch_boards"
     C_FN = "_dispatch_boards"
 

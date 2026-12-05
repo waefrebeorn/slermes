@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_zai_kimi.py"
     PY_FN = "_resolve_zai_base_url"
     C_FN = "auth_u_resolve_zai_base_url"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
+    PY_MODULE = "agent/conversation_compression_codex.py"
     PY_FN = "_compress_context_via_codex_app_server"
     C_FN = "_compress_context_via_codex_app_server"
 

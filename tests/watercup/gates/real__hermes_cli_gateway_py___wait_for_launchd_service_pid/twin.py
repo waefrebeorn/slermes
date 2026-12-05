@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
+    PY_MODULE = "hermes_cli/gateway_launchd.py"
     PY_FN = "_wait_for_launchd_service_pid"
     C_FN = "_wait_for_launchd_service_pid"
 

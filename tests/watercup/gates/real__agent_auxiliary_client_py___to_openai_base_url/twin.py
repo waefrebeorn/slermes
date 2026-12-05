@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
+    PY_MODULE = "agent/auxiliary_openai_url.py"
     PY_FN = "_to_openai_base_url"
     C_FN = "_to_openai_base_url"
 

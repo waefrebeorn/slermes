@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/memory_manager.py"
+    PY_MODULE = "agent/memory_manager_tools.py"
     PY_FN = "memory_provider_tools_exposed"
     C_FN = "memory_provider_tools_exposed"
 

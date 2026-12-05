@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
+    PY_MODULE = "hermes_cli/tools_config_post_setup.py"
     PY_FN = "valid_post_setup_keys"
     C_FN = "valid_post_setup_keys"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/backup.py"
+    PY_MODULE = "hermes_cli/backup_restore.py"
     PY_FN = "_detect_prefix"
     C_FN = "_detect_prefix"
 

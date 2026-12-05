@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/main_platform_setup.py"
     PY_FN = "cmd_slack"
     C_FN = "main_cmd_slack"
 

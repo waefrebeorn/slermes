@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/base.py"
+    PY_MODULE = "tools/environments/base_session_env.py"
     PY_FN = "_cwd_marker"
     C_FN = "envb_u_cwd_marker"
 

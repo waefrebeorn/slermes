@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_render.py"
     PY_FN = "_render_final_assistant_content"
     C_FN = "_render_final_assistant_content"
 

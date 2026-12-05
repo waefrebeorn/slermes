@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
+    PY_MODULE = "agent/auxiliary_structured_output.py"
     PY_FN = "_without_structured_output_format"
     C_FN = "_without_structured_output_format"
 

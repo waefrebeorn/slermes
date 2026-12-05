@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "agent/skill_commands.py"
     PY_FN = "build_preloaded_skills_prompt"
     C_FN = "build_preloaded_skills_prompt"
 

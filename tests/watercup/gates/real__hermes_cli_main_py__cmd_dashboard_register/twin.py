@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/dashboard_register.py"
     PY_FN = "cmd_dashboard_register"
     C_FN = "main_cmd_dashboard_register"
 

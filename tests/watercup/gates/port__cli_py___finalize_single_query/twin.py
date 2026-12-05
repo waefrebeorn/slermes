@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_shutdown.py"
     PY_FN = "_finalize_single_query"
     C_FN = "_finalize_single_query"
 

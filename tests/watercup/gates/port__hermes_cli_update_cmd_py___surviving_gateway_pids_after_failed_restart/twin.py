@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
+    PY_MODULE = "hermes_cli/update_cmd_fleet.py"
     PY_FN = "_surviving_gateway_pids_after_failed_restart"
     C_FN = "_surviving_gateway_pids_after_failed_restart"
 

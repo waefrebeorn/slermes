@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_lifecycle.py"
     PY_FN = "_eager_reconcile_own_session_db"
     C_FN = "_eager_reconcile_own_session_db"
 

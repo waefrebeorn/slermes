@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_result_storage.py"
+    PY_MODULE = "tools/results.py"
     PY_FN = "_prune_spillover_once"
     C_FN = "_prune_spillover_once"
 

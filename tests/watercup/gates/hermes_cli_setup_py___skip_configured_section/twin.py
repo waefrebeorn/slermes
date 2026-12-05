@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/setup.py"
+    PY_MODULE = "hermes_cli/setup_migration.py"
     PY_FN = "_skip_configured_section"
     C_FN = "_skip_configured_section"
 

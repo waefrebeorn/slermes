@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_auto_maintenance.py"
     PY_FN = "_run_state_db_auto_maintenance"
     C_FN = "cli_run_state_db_auto_maintenance"
 

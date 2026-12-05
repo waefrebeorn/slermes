@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/console_engine.py"
+    PY_MODULE = "tools/computer_use/permissions.py"
     PY_FN = "_doctor"
     C_FN = "cmd_doctor"
 

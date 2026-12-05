@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "agent/markdown_tables.py"
     PY_FN = "realign_markdown_tables"
     C_FN = "realign_markdown_tables"
 

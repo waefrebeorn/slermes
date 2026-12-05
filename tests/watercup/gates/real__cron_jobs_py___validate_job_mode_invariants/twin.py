@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/jobs.py"
+    PY_MODULE = "cron/jobs_invariants.py"
     PY_FN = "_validate_job_mode_invariants"
     C_FN = "_validate_job_mode_invariants"
 

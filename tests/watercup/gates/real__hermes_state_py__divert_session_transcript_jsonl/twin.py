@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "session_rescue.py"
     PY_FN = "divert_session_transcript_jsonl"
     C_FN = "divert_session_transcript_jsonl"
 

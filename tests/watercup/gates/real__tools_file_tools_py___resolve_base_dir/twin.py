@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_tools.py"
+    PY_MODULE = "tools/file_tools_paths.py"
     PY_FN = "_resolve_base_dir"
     C_FN = "_resolve_base_dir"
 

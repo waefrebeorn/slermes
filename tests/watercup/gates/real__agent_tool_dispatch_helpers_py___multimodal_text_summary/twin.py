@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/tool_dispatch_helpers.py"
+    PY_MODULE = "session_rules/turns.py"
     PY_FN = "_multimodal_text_summary"
     C_FN = "agent_tool_dispatch_helpers_u_multimodal_text_summary"
 

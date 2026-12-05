@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
+    PY_MODULE = "hermes_cli/update_cmd_fleet.py"
     PY_FN = "_warn_pending_fleet_restart"
     C_FN = "_warn_pending_fleet_restart"
 

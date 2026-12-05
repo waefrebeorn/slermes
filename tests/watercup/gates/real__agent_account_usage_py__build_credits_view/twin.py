@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/account_usage.py"
+    PY_MODULE = "agent/account_usage_nous.py"
     PY_FN = "build_credits_view"
     C_FN = "build_credits_view"
 

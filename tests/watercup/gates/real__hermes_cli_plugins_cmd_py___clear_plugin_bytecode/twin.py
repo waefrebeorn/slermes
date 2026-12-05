@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins_cmd.py"
+    PY_MODULE = "hermes_cli/plugins_cmd_update.py"
     PY_FN = "_clear_plugin_bytecode"
     C_FN = "pcmd_remove_pycache_in_dir"
 

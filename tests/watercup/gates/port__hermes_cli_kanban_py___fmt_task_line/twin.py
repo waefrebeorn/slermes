@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban.py"
+    PY_MODULE = "hermes_cli/kanban_output.py"
     PY_FN = "_fmt_task_line"
     C_FN = "kanban_fmt_task_line"
 

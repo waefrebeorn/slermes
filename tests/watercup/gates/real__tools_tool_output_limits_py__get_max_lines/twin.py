@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_output_limits.py"
+    PY_MODULE = "tools/results.py"
     PY_FN = "get_max_lines"
     C_FN = "cli_tools_tool_output_limits_get_max_lines"
 

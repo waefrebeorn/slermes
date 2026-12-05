@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/plugin_guard.py"
+    PY_MODULE = "hermes_cli/plugins_install_scan.py"
     PY_FN = "scan_plugin"
     C_FN = "scan_plugin"
 

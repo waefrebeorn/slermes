@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
+    PY_MODULE = "gateway/relay/adapter_auth.py"
     PY_FN = "_watch_for_revocation"
     C_FN = "gateway_relay_adapter_u_watch_for_revocation"
 

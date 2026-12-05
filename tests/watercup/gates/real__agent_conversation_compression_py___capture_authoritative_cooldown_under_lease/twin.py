@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
+    PY_MODULE = "agent/conversation_compression_store.py"
     PY_FN = "_capture_authoritative_cooldown_under_lease"
     C_FN = "_capture_authoritative_cooldown_under_lease"
 

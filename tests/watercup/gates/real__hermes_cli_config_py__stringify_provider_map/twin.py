@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
+    PY_MODULE = "hermes_cli/config_providers.py"
     PY_FN = "stringify_provider_map"
     C_FN = "stringify_provider_map"
 

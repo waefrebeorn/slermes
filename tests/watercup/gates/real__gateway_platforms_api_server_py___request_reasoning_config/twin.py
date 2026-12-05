@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
+    PY_MODULE = "gateway/platforms/api_server_request_options.py"
     PY_FN = "_request_reasoning_config"
     C_FN = "_request_reasoning_config"
 

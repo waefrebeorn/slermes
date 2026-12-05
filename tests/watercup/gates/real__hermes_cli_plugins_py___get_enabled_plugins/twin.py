@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
+    PY_MODULE = "hermes_cli/plugins_discovery.py"
     PY_FN = "_get_enabled_plugins"
     C_FN = "plug_get_enabled_plugins"
 

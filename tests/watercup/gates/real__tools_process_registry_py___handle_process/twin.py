@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
+    PY_MODULE = "tools/process_manage_tool.py"
     PY_FN = "_handle_process"
     C_FN = "_handle_process"
 

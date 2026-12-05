@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/send_message_tool.py"
+    PY_MODULE = "gateway/outbound/senders.py"
     PY_FN = "_send_matrix_via_adapter"
     C_FN = "_send_matrix_via_adapter"
 

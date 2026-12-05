@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
+    PY_MODULE = "cron/scheduler_preflight.py"
     PY_FN = "_is_transient_provider_resolve_error"
     C_FN = "_is_transient_provider_resolve_error"
 

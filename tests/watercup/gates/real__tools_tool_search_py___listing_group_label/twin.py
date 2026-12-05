@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_search.py"
+    PY_MODULE = "tools/tool_search_catalog.py"
     PY_FN = "_listing_group_label"
     C_FN = "_listing_group_label"
 

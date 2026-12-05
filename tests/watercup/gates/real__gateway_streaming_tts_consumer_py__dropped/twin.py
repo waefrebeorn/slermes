@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/streaming_tts_consumer.py"
+    PY_MODULE = "tests/browser/test_browser_supervisor_capture_dispatch.py"
     PY_FN = "dropped"
     C_FN = "dropped"
 

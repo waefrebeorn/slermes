@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
+    PY_MODULE = "gateway/platforms/base_image_sniff.py"
     PY_FN = "_looks_like_image"
     C_FN = "pb_looks_like_image"
 

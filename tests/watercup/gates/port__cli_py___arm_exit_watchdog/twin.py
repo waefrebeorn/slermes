@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_shutdown.py"
     PY_FN = "_arm_exit_watchdog"
     C_FN = "_arm_exit_watchdog"
 

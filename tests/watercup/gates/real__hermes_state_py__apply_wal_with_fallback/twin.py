@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "sqlite_support.py"
     PY_FN = "apply_wal_with_fallback"
     C_FN = "apply_wal_with_fallback"
 

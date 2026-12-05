@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
+    PY_MODULE = "cron/scheduler_prompt.py"
     PY_FN = "_build_job_prompt"
     C_FN = "_build_job_prompt"
 

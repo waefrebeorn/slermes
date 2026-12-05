@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/bot_mode_dm.py"
+    PY_MODULE = "tools/message_agent_tool.py"
     PY_FN = "ensure_message_agent_tool"
     C_FN = "ensure_message_agent_tool"
 

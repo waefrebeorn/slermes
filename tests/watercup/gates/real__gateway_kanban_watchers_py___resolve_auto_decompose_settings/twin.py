@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/kanban_watchers.py"
+    PY_MODULE = "gateway/kanban_watchers_common.py"
     PY_FN = "_resolve_auto_decompose_settings"
     C_FN = "gateway_kanban_watchers_u_resolve_auto_decompose_settings"
 

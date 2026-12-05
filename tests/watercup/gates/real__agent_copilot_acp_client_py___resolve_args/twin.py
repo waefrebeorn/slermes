@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/copilot_acp_client.py"
+    PY_MODULE = "agent/acp_client.py"
     PY_FN = "_resolve_args"
     C_FN = "_resolve_args"
 

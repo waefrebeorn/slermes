@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_terminal_input.py"
     PY_FN = "_preserve_ctrl_enter_newline"
     C_FN = "_preserve_ctrl_enter_newline"
 

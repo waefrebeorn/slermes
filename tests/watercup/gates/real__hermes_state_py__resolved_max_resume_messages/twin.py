@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "storage_limits.py"
     PY_FN = "resolved_max_resume_messages"
     C_FN = "resolved_max_resume_messages"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/docker.py"
+    PY_MODULE = "tools/environments/docker_egress.py"
     PY_FN = "_egress_enforce_on_docker"
     C_FN = "envd_u_egress_enforce_on_docker"
 

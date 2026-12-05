@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_streaming.py"
+    PY_MODULE = "speech/synthesis/streaming.py"
     PY_FN = "_capped"
     C_FN = "stts_capped"
 

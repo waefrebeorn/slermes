@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_terminal_input.py"
     PY_FN = "_hermes_call_output_screen_diff"
     C_FN = "cli_hermes_call_output_screen_diff"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/cronjob_tools.py"
+    PY_MODULE = "cron/job_args.py"
     PY_FN = "_repeat_display"
     C_FN = "_repeat_display"
 

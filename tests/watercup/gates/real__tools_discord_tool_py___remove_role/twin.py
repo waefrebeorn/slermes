@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/discord_tool.py"
+    PY_MODULE = "sitecopy/discord/guild.py"
     PY_FN = "_remove_role"
     C_FN = "_remove_role"
 

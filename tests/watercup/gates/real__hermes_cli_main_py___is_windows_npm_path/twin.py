@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/main_install_repair.py"
     PY_FN = "_is_windows_npm_path"
     C_FN = "main_u_is_windows_npm_path"
 

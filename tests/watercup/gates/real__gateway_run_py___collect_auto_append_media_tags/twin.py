@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_media_append.py"
     PY_FN = "_collect_auto_append_media_tags"
     C_FN = "_collect_auto_append_media_tags"
 

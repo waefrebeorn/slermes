@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_llm.py"
+    PY_MODULE = "tests/agent/test_auxiliary_relay.py"
     PY_FN = "execute_current_async"
     C_FN = "execute_current_async"
 

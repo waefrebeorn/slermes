@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/jobs.py"
+    PY_MODULE = "cron/jobs_normalize.py"
     PY_FN = "_normalize_job_optional_text"
     C_FN = "_normalize_job_optional_text"
 

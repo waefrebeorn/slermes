@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/sessions_cmd.py"
+    PY_MODULE = "hermes_cli/sessions_cmd_browse.py"
     PY_FN = "_session_browse_picker"
     C_FN = "main_u_session_browse_picker"
 

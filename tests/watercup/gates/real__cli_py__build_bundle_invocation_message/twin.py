@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "agent/skill_bundles.py"
     PY_FN = "build_bundle_invocation_message"
     C_FN = "cl2_build_bundle_invocation_message"
 

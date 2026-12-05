@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/runtime_provider.py"
+    PY_MODULE = "hermes_cli/runtime_provider_backends.py"
     PY_FN = "_resolve_azure_foundry_runtime"
     C_FN = "_resolve_azure_foundry_runtime"
 

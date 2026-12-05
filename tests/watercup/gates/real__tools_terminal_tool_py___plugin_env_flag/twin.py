@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
+    PY_MODULE = "tools/terminal_tool_config.py"
     PY_FN = "_plugin_env_flag"
     C_FN = "_plugin_env_flag"
 

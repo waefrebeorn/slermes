@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_manager_tool.py"
+    PY_MODULE = "tools/skill_manager_guards.py"
     PY_FN = "_curator_consolidation_delete_guard"
     C_FN = "smt_u_curator_consolidation_delete_guard"
 

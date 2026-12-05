@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/monitoring/gateway_health_export.py"
+    PY_MODULE = "agent/monitoring/otlp_exporter.py"
     PY_FN = "_resolve_headers"
     C_FN = "_resolve_headers"
 

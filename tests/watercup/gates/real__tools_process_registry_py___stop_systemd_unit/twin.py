@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
+    PY_MODULE = "gateway/systemd_scope.py"
     PY_FN = "_stop_systemd_unit"
     C_FN = "process_registry_stop_systemd_unit"
 

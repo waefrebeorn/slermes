@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_minimax.py"
     PY_FN = "_minimax_resolve_token_expiry_unix"
     C_FN = "_minimax_resolve_token_expiry_unix"
 

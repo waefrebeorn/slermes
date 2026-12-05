@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
+    PY_MODULE = "hermes_cli/config_providers.py"
     PY_FN = "is_provider_enabled"
     C_FN = "config_py_is_provider_enabled"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/url_safety.py"
+    PY_MODULE = "utils/url_safety.py"
     PY_FN = "_reset_allow_private_cache"
     C_FN = "cli_tools_url_safety__reset_allow_private_cache"
 

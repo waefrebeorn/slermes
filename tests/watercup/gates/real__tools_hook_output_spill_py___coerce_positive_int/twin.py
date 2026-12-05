@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/hook_output_spill.py"
+    PY_MODULE = "tools/results.py"
     PY_FN = "_coerce_positive_int"
     C_FN = "tools_coerce_positive_int"
 

@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
+    PY_MODULE = "agent/conversation_compression_deadline.py"
     PY_FN = "resolve_context_compression_timeouts"
     C_FN = "cc_resolve_context_compression_timeouts"
 

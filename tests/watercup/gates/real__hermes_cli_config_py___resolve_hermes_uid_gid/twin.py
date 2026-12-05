@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
+    PY_MODULE = "hermes_constants.py"
     PY_FN = "_resolve_hermes_uid_gid"
     C_FN = "config_py_resolve_hermes_uid_gid"
 

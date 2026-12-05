@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/nous_rate_guard.py"
+    PY_MODULE = "gateway/chat_mute.py"
     PY_FN = "format_remaining"
     C_FN = "format_remaining"
 

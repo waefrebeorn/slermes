@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/gateway_enroll.py"
     PY_FN = "cmd_gateway_enroll"
     C_FN = "main_cmd_gateway_enroll"
 

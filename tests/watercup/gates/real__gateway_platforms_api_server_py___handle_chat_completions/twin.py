@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
+    PY_MODULE = "gateway/platforms/api_server_openai_routes.py"
     PY_FN = "_handle_chat_completions"
     C_FN = "api_server_handle_chat_completions"
 
