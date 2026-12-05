@@ -3,34 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_affordable_max_tokens_from_error",
+  "c_fn": "acf_affordable_max_tokens_from_error",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_affordable_max_tokens_from_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "NDAyOiBjYW4gb25seSBhZmZvcmQgNzExNw==",
+    "Y2FuIG9ubHkgYWZmb3JkIDEsMjM0IHRva2Vucw==",
+    "Y2FuIG9ubHkgYWZmb3JkIDUwMA==",
+    "Y2FuIG9ubHkgYWZmb3JkIDU3Ng==",
+    "Q0FOIE9OTFkgQUZGT1JEIDEwMDA=",
+    "Y2FuIG9ubHkgYWZmb3Jk",
+    "Y2FuIG9ubHkgYWZmb3JkIHg=",
+    "aW5zdWZmaWNpZW50IGNyZWRpdHM=",
+    "Zmlyc3Q6IGNhbiBvbmx5IGFmZm9yZCA3MDAwIGFuZCBhbHNvIGNhbiBvbmx5IGFmZm9yZCA5OTk5"
   ],
-  "extra_src": [
-    "src/agent/auxiliary_client_gaps.c",
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "supersedes": [
-    "port__agent_auxiliary_client_py___affordable_max_tokens_from_error"
-  ]
+  "extra_src": [],
+  "cflags": [],
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "note": "Fixture is the exception text. Measures the regex (comma grouping, IGNORECASE), the 64-token margin, the 512 floor (576 -> 512 survives, 500 -> null), the no-number path, an unusable phrase, plain unrelated text, and the FIRST-match rule when the phrase appears twice. PORTED (9/9). Needed one twin fix: the reference returns None and the port answers JSON null, so the twin emits the literal token 'null' (the string \"None\" produced a different cup on every no-number fixture)."
 }
