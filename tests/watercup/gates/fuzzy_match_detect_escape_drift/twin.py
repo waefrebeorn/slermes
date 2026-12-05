@@ -1,102 +1,79 @@
-"""twin for tools/fuzzy_match.py:_detect_escape_drift (thin: shared runtime, cross-OS)."""
+"""Twin for tools/fuzzy_match.py:_detect_escape_drift.
+
+Harness cup = three WCUP_VALSTR (old, new, content), then a branch/loop ladder, then one more branch and the
+ERR/NONE token. The ladder is a pure function of the three fields, so it is reproduced here exactly as the
+harness writes it; the VALUE comes from the reference (None -> NONE, message -> ERR). Keeping the two
+separate is deliberate: a trace mismatch then means the walk disagrees, and a value mismatch means the
+classification disagrees, instead of one masking the other.
+
+Fixture format: "old|new|content" -- the same split the harness does.
+"""
+import os
+import sys
+
 from watercup_twin_runtime import TwinBase
-_SPECS = [('buf', None, 'char')]
-_LENY = __import__('re').compile(
-    '(count|len|num|size|length|total|^n$)')
+from watercup_py import Cup
+
+QUARRY = os.environ.get("HERMES_PY", r"C:\Users\eman5\hermes-agent")
+SUSPECTS = ("\\'", '\\"')
+_NS = None
 
 
-def _outvals(result):
-    n = len(_SPECS)
-    if isinstance(result, tuple):
-        if len(result) == n:
-            return list(result)
-        if len(result) == n + 1:
-            return list(result[1:])
-        raise ValueError('arity:' + str(len(result)))
-    if n == 1:
-        kind, ct, name = _SPECS[0]
-        if kind == 'buf':
-            return [result]
-        if (isinstance(result, (str, bytes, list, dict, set,
-                tuple)) and _LENY.search(name or '')):
-            return [len(result)]
-        return [result]
-    raise ValueError('arity:non-tuple')
+def _load():
+    if QUARRY not in sys.path:
+        sys.path.insert(0, QUARRY)
+    from tools import fuzzy_match as m
+    return m
 
 
-def _enc_out(sp, v):
-    kind, ct, name = sp
-    if kind == 'buf':
-        if isinstance(v, bytes):
-            return v.decode('utf-8', 'replace')
-        return v if isinstance(v, str) else str(v)
-    if ct == 'bool':
-        return 'true' if v else 'false'
-    if ct in ('double', 'float'):
-        return '%.17g' % float(v)
-    return str(int(v))
-
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+def _split(raw):
+    p1 = raw.find("|")
+    if p1 < 0:
+        return "", "", ""
+    p2 = raw.find("|", p1 + 1)
+    if p2 < 0:
+        return raw[:p1], raw[p1 + 1:], ""
+    return raw[:p1], raw[p1 + 1:p2], raw[p2 + 1:]
 
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/fuzzy_match.py"
     PY_FN = "_detect_escape_drift"
-    C_FN = "_detect_escape_drift"
+    C_FN = "fuzzy_match_detect_escape_drift"
 
-    def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+    def call(self, inp, inputs, idx=0):
+        global _NS
+        if _NS is None:
+            _NS = _load()
+        old_s, new_s, content = _split(inputs[idx])
+        got = _NS._detect_escape_drift(content, [(0, len(content))], old_s, new_s)
+        return "NONE" if got is None else "ERR"
+
+    def trace(self, inp, inputs, idx=0):
+        global _NS
+        if _NS is None:
+            _NS = _load()
+        old_s, new_s, content = _split(inputs[idx])
+        c = Cup(getattr(self, "_cup_label", self.C_FN))
+        c.valstr(old_s)
+        c.valstr(new_s)
+        c.valstr(content)
+        has_suspects = any(s in new_s for s in SUSPECTS)
+        c.branch(has_suspects)
+        err = False
+        if has_suspects:
+            c.loop()
+            for s in SUSPECTS:
+                if err:
+                    break
+                hit = (s in new_s) and (s in old_s) and (s not in content)
+                c.branch(hit)
+                if hit:
+                    err = True
+        c.branch(err)
+        got = _NS._detect_escape_drift(content, [(0, len(content))], old_s, new_s)
+        c.valstr("NONE" if got is None else "ERR")
+        return c.finalize()
 
 
 _t = _Twin()
