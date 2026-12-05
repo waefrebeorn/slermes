@@ -194,8 +194,112 @@ char *real_profile_copy_dir(const char *browser) {
 }
 
 /* PoP: last_used_profile @ hermes_cli/browser_connect.py:_last_used_profile */
-char *last_used_profile(void) {
-    return strdup("default");
+/* The stub returned "default" for every src, which is also the FALLBACK -- so it looked correct on a
+ * fresh profile and wrong (silently) on every machine whose session lives in another profile. Reads
+ * <src>/Local State the way the reference does: profile.last_used, then "Default" unless that
+ * directory actually exists under src. */
+
+#include <sys/stat.h>
+
+static int bcd_isdir(const char *path)
+{
+    struct stat st;
+    if (!path || !*path) return 0;
+    if (stat(path, &st) != 0) return 0;
+    return (st.st_mode & S_IFMT) == S_IFDIR;
+}
+
+char *bcd_last_used_profile(const char *src)
+{
+    if (!src || !*src) return strdup("Default");
+    char path[1400];
+    snprintf(path, sizeof path, "%s/Local State", src);
+    char *last = NULL;
+    FILE *f = fopen(path, "rb");
+    if (f) {
+        fseek(f, 0, SEEK_END);
+        long sz = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        if (sz > 0 && sz < (1 << 20)) {
+            char *buf = (char *)malloc((size_t)sz + 1);
+            if (buf) {
+                size_t got = fread(buf, 1, (size_t)sz, f);
+                buf[got] = '\0';
+                char *p = buf;
+                /* encoding="utf-8-sig": Chrome writes a BOM on some platforms. */
+                if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) p += 3;
+                char *err = NULL;
+                json_t *j = json_parse(p, &err);
+                if (err) free(err);
+                if (j && j->type == JSON_OBJECT) {
+                    json_t *pr = json_obj_get(j, "profile");
+                    if (pr && pr->type == JSON_OBJECT) {
+                        json_t *l = json_obj_get(pr, "last_used");
+                        if (l && l->type == JSON_STRING && l->str_val) last = strdup(l->str_val);
+                    }
+                }
+                if (j) json_free(j);
+                free(buf);
+            }
+        }
+        fclose(f);
+    }
+    if (last) {
+        char probe[1400];
+        snprintf(probe, sizeof probe, "%s/%s", src, last);
+        if (bcd_isdir(probe)) return last;
+        free(last);
+    }
+    return strdup("Default");
+}
+
+/* Python repr() of a str: single quotes, backslashes and quotes doubled. */
+static void bcd_repr_into(char *dst, size_t cap, const char *s)
+{
+    size_t u = 0;
+    if (u + 1 < cap) dst[u++] = '\'';
+    for (const char *q = s; q && *q && u + 4 < cap; q++) {
+        if (*q == '\\' || *q == '\'') dst[u++] = '\\';
+        dst[u++] = *q;
+    }
+    if (u + 1 < cap) dst[u++] = '\'';
+    dst[u] = '\0';
+}
+
+/* PoP: resolve_source_profile @ hermes_cli/browser_connect.py:_resolve_source_profile */
+/* (profile_dir_name, error). A pin that does not exist under src FAILS CLOSED -- falling back would
+ * browse as the wrong identity. The stub returned "default" unconditionally, so the fail-closed path
+ * could never be observed. */
+char *bcd_resolve_source_profile(const char *src, const char *pin)
+{
+    const char *s = src ? src : "";
+    char src_repr[1600];
+    bcd_repr_into(src_repr, sizeof src_repr, s);
+    if (pin && *pin) {
+        char probe[1400];
+        snprintf(probe, sizeof probe, "%s/%s", s, pin);
+        if (bcd_isdir(probe)) {
+            char *out = (char *)malloc(strlen(pin) + 16);
+            if (!out) return NULL;
+            sprintf(out, "name=%s;err=<none>", pin);
+            return out;
+        }
+        const char *pre = "browser.real_profile_pin is set to '";
+        const char *mid = "' but that profile directory does not exist under ";
+        const char *tail = ". Profile directories are named like 'Default' or 'Profile 2' \xE2\x80\x94 list them with: ls ";
+        const char *post = ". Fix the pin, or remove it to fall back to the last-used profile.";
+        size_t cap = 16 + strlen(pin) + strlen(src_repr) * 2 + strlen(pre) + strlen(mid) + strlen(tail) + strlen(post);
+        char *out = (char *)malloc(cap);
+        if (!out) return NULL;
+        snprintf(out, cap, "name=<none>;err=%s%s%s%s%s%s%s", pre, pin, mid, src_repr, tail, src_repr, post);
+        return out;
+    }
+    char *last = bcd_last_used_profile(s);
+    char *out = (char *)malloc(strlen(last ? last : "Default") + 16);
+    if (!out) { free(last); return NULL; }
+    sprintf(out, "name=%s;err=<none>", last ? last : "Default");
+    free(last);
+    return out;
 }
 
 /* PoP: secure_snapshot_root @ hermes_cli/browser_connect.py:secure_snapshot_root */

@@ -7,18 +7,14 @@
   "py_module": "hermes_cli/browser_connect.py",
   "py_fn": "_last_used_profile",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"case\":\"a\",\"local_state\":\"{\\\"profile\\\":{\\\"last_used\\\":\\\"Profile 6\\\"}}\",\"dirs\":[\"Profile 6\"]}",
+    "{\"case\":\"b\",\"local_state\":\"{\\\"profile\\\":{\\\"last_used\\\":\\\"Profile 6\\\"}}\",\"dirs\":[\"Default\"]}",
+    "{\"case\":\"c\",\"local_state\":null,\"dirs\":[\"Default\"]}",
+    "{\"case\":\"d\",\"local_state\":\"not json at all\",\"dirs\":[\"Default\"]}",
+    "{\"case\":\"e\",\"local_state\":\"{\\\"profile\\\":{\\\"last_used\\\":7}}\",\"dirs\":[\"Default\"]}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/browser_connect_gaps.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -28,12 +24,9 @@
     "-I",
     "lib/libjson",
     "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
+    "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler. PORTED 5/5. The stub returned \"default\" for every src -- which is ALSO the fallback, so it looked right on a fresh profile and silently wrong wherever the session lives in another profile. It now reads <src>/Local State (BOM tolerated, profile.last_used) and accepts that profile only if the directory exists under src. Fixtures describe synthetic trees that both sides build; each side builds its OWN copy (lstate_<case>_c / _py) because the runner can execute the harness and the twin concurrently, and a shared tree let one side rewrite Local State while the other read it -- that failed case a intermittently while the same exe answered correctly when run alone. The tree is anchored to the harness binary / twin file, not the cwd: the runner does not necessarily start in the repo root, and a relative base silently created no tree there (every case that expects the fallback still matched, so only case a showed it)."
 }
