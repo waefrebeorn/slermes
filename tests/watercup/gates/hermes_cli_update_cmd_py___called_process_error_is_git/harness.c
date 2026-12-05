@@ -7,7 +7,7 @@
 #include <string.h>
 #include "watercup.h"
 
-extern bool upd_called_process_error_is_git(char *const cmd[]);
+extern bool upd_called_process_error_is_git_str(const char *cmd_text);
 
 static int b64d(const char *in, char *out, size_t cap) {
     static const char *T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
                                                       * argv accumulates every fixture into one cup */
     b64d(argv[a], text, sizeof text);
     char *cmd[2]; cmd[0] = text; cmd[1] = NULL;
-    bool got = upd_called_process_error_is_git(cmd);
+    bool got = upd_called_process_error_is_git_str(text);
     char cupbuf[16];
     snprintf(cupbuf, sizeof cupbuf, "%s", got ? "true" : "false");
     if (getenv("GIT_DBG")) fprintf(stderr, "TXT[%s] argv0=[%s]\n", cupbuf, text);

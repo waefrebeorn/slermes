@@ -4902,6 +4902,68 @@ bool upd_called_process_error_is_git(char *const cmd[]) {
     return is_git;
 }
 
+/* ---------------------------------------------------------------- shlex --
+ * Python's subprocess keeps the command EXACTLY as passed, so a CalledProcessError built from a
+ * string keeps that string, and _called_process_error_cmd_parts runs shlex.split over it. A string
+ * with spaces in a path therefore yields parts[0] = "C:\Program", not the whole path -- which is why
+ * the reference answers False for "C:\Program Files\Git\cmd\git.exe" while the argv-based port
+ * answered True. This splitter reproduces shlex.split(posix=True) closely enough for command lines:
+ * whitespace separates, quotes group without being kept, and a backslash escapes the next character
+ * outside single quotes.
+ */
+static int upd_shlex_split(const char *text, char ***out_parts) {
+    if (!text) return 0;
+    size_t cap = 8, n = 0;
+    char **parts = malloc(cap * sizeof(char *));
+    if (!parts) return 0;
+    const char *q = text;
+    while (*q) {
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        if (!*q) break;
+        char buf[1024];
+        size_t b = 0;
+        int any = 0;
+        char quote = 0;
+        while (*q) {
+            char c = *q;
+            if (quote) {
+                if (c == quote) { quote = 0; q++; any = 1; continue; }
+                if (c == '\\' && quote == '"' && q[1]) { q++; c = *q; }
+                if (b + 1 < sizeof buf) buf[b++] = c;
+                q++; any = 1;
+                continue;
+            }
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') break;
+            if (c == '\'' || c == '"') { quote = c; q++; any = 1; continue; }
+            if (c == '\\' && q[1]) { q++; c = *q; }
+            if (b + 1 < sizeof buf) buf[b++] = c;
+            q++; any = 1;
+        }
+        if (!any) break;               /* a lone quote pair closes to an empty token only if quoted */
+        if (n + 1 >= cap) {
+            cap *= 2;
+            char **bigger = realloc(parts, cap * sizeof(char *));
+            if (!bigger) break;
+            parts = bigger;
+        }
+        buf[b] = '\0';
+        parts[n++] = strdup(buf);
+    }
+    parts[n] = NULL;
+    *out_parts = parts;
+    return (int)n;
+}
+
+/* PoP: upd_called_process_error_is_git_str @ hermes_cli/update_cmd.py:_called_process_error_is_git (str cmd) */
+bool upd_called_process_error_is_git_str(const char *cmd_text) {
+    char **parts = NULL;
+    if (upd_shlex_split(cmd_text, &parts) <= 0) { if (parts) free(parts); return false; }
+    bool got = upd_called_process_error_is_git(parts);
+    for (char **p = parts; *p; p++) free(*p);
+    free(parts);
+    return got;
+}
+
 /* PoP: upd_called_process_error_is_python_dep_install @ hermes_cli/update_cmd.py:_called_process_error_is_python_dep_install */
 bool upd_called_process_error_is_python_dep_install(char *const cmd[]) {
     /* True when the failed subprocess was a uv/pip (or ensurepip) install. */
