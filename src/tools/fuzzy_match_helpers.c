@@ -857,6 +857,16 @@ char *fuzzy_match_preserve_unicode_in_replacement(const char *content, long *mat
 /* PART7 */
 
 /* ---------------------------------------------------------------------- */
+/* Literal lengths are DERIVED, never typed: a hand-counted byte count for a UTF-8 header is a
+ * silent truncation waiting to happen (the "→"/"·" glyphs are 3 and 2 bytes). */
+static void ds_put(ds_t *d, const char *lit) { ds_append(d, lit, strlen(lit)); }
+#define BLOCK_SEP "\n---\n"
+#define WS_DOT "\xC2\xB7"
+#define WS_ARROW "\xE2\x86\x92"
+#define WS_HDR "\n\nWhitespace difference detected (\xE2\x86\x92 = tab, \xC2\xB7 = space):\n  file has: "
+#define WS_SENT "\n  you sent: "
+#define WS_TAIL "\nUse the exact whitespace shown in 'file has'."
+
 /* PoP: fuzzy_match_find_closest_lines @ tools/fuzzy_match.py:find_closest_lines */
 char *fuzzy_match_find_closest_lines(const char *old_string, const char *content, int context_lines, int max_results)
 {
@@ -893,14 +903,57 @@ char *fuzzy_match_find_closest_lines(const char *old_string, const char *content
         if (dup) continue;
         if (nseen>=sccap){ sccap=sccap?sccap*2:8; seen_s=realloc(seen_s,sccap*sizeof(long)); seen_e=realloc(seen_e,sccap*sizeof(long)); }
         seen_s[nseen]=start; seen_e[nseen]=end; nseen++;
-        if (out.len) ds_append(&out, "\n---\n", 5);
+        if (out.len) ds_put(&out, BLOCK_SEP);
+        /* LIVE joins lines with "\n" and does NOT end the block with one: the hint string is
+         * "   1| a\n   2| b", and a trailing newline made the port's output differ from the
+         * reference by exactly one byte on every non-empty answer. */
         for (long j=start;j<end;j++){
             char num[16]; int nw = snprintf(num, sizeof(num), "%4ld| ", j+1);
+            if (j > start) ds_push(&out, '\n');
             ds_append(&out, num, (size_t)nw);
             ds_append(&out, CL.lines[j], strlen(CL.lines[j]));
-            ds_push(&out, '\n');
         }
     }
+    /* Whitespace-shaped miss suffix. LIVE: best_line = content_lines[top[0][1]]; if best_line.strip() == anchor
+     * and best_line != old_lines[0], append the diagnostic showing both sides with visible leading whitespace
+     * (space -> ·, tab -> →). The port omitted it, so any case where the anchor matched only after stripping
+     * diverged by a whole block of text. Measured: old "return 1" against
+     * "def a():\n    return 1\n    return 2" with ctx 1, max 2. */
+    {
+        const char *best_line = CL.lines[sc[0].idx];
+        const char *old_raw = OL.lines[0];
+        size_t bl = strlen(best_line), ol0 = strlen(old_raw);
+        size_t bs = 0; while (bs < bl && (best_line[bs] == ' ' || best_line[bs] == '\t')) bs++;
+        size_t be = bl; while (be > bs && (best_line[be-1] == ' ' || best_line[be-1] == '\t')) be--;
+        char *bt = (char *)malloc(be - bs + 1);
+        int same_anchor = 0;
+        if (bt) {
+            memcpy(bt, best_line + bs, be - bs);
+            bt[be - bs] = '\0';
+            same_anchor = strcmp(bt, anchor) == 0;
+            free(bt);
+        }
+        if (same_anchor && strcmp(best_line, old_raw) != 0) {
+            size_t ols = 0;
+            while (ols < ol0 && (old_raw[ols] == ' ' || old_raw[ols] == '\t')) ols++;
+            ds_put(&out, WS_HDR);
+            /* Only LEADING whitespace is visualised: LIVE's _visualize_whitespace leaves interior
+             * spaces alone (marking every space turned "return 1" into "return·1"). */
+            for (size_t i = 0; i < bl; i++) {
+                if (i < bs && best_line[i] == ' ') ds_put(&out, WS_DOT);
+                else if (i < bs && best_line[i] == '\t') ds_put(&out, WS_ARROW);
+                else ds_push(&out, best_line[i]);
+            }
+            ds_put(&out, WS_SENT);
+            for (size_t i = 0; i < ol0; i++) {
+                if (i < ols && old_raw[i] == ' ') ds_put(&out, WS_DOT);
+                else if (i < ols && old_raw[i] == '\t') ds_put(&out, WS_ARROW);
+                else ds_push(&out, old_raw[i]);
+            }
+            ds_put(&out, WS_TAIL);
+        }
+    }
+
     free(seen_s); free(seen_e); free(sc); free(anchor); lines_free(&OL); lines_free(&CL);
     return out.s ? out.s : strdup("");
 }
@@ -914,7 +967,7 @@ char *fuzzy_match_format_no_match_hint(const char *error, int match_count, const
     char *hint = fuzzy_match_find_closest_lines(old_string, content, 2, 3);
     if (!hint || !*hint){ free(hint); return strdup(""); }
     ds_t out; ds_init(&out);
-    ds_append(&out, "\n\nDid you mean one of these sections?\n", 38);
+    ds_put(&out, "\n\nDid you mean one of these sections?\n");
     ds_append(&out, hint, strlen(hint));
     free(hint);
     return out.s ? out.s : strdup("");
