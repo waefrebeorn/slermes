@@ -22,8 +22,8 @@ static void home_norm(char *s)
     char *hit;
     while ((hit = strstr(s, home)) != NULL) {
         size_t tail = strlen(hit + hl);
-        memmove(hit + 5, hit + hl, tail + 1);
-        memcpy(hit, "<HOME>", 5);
+        memmove(hit + 6, hit + hl, tail + 1);
+        memcpy(hit, "<HOME>", 6);
     }
 }
 
@@ -35,6 +35,7 @@ int main(int argc, char **argv) {
         char line[2048];
         snprintf(line, sizeof line, "b=%s;dir=%s", argv[i], r ? r : "<none>");
         home_norm(line);
+        if (getenv("WCUP_DEBUG")) fprintf(stderr, "LINE=%s\n", line);
         WCUP_VALSTR(line);
         free(r);
         char cup[32];
