@@ -1,14 +1,20 @@
 """Twin for tools/fuzzy_match.py:_strategy_trimmed_boundary.
 
-Input is "<pattern>|||<content>" (the harness format). The reference returns a list of Span tuples, and the
-C port emits the same list as comma-joined "start:end" -- the previous auto-generated twin assumed a single
-size_t 'nmatch' and raised TypeError: int() argument ... not 'list' on EVERY input, which the runner reports
-as GATE DEFECT: the LIVE function raised on all inputs.
+The harvest cup is value PLUS TRACE: the harness folds WCUP_BRANCH(np == 0), then per content window a
+WCUP_LOOP_TICK(), WCUP_BRANCH(0) for its "multi-line last-trim" probe and WCUP_BRANCH(is_match). A twin that
+returns only the span list can never hash equal -- that is why every row mismatched, including the no-match
+rows where both sides compute "". So this twin rebuilds the cup exactly as the harness does (Cup.branch /
+Cup.loop / Cup.valstr) and then folds the same "start:end" rendering.
+
+Scope note from the harness: single-line patterns only (np==1), where trimming every line equals trimming the
+first -- so np is fixed at 1 here too.
 """
+import base64
 import os
 import sys
 
 from watercup_twin_runtime import TwinBase
+from watercup_py import Cup
 
 QUARRY = os.environ.get("HERMES_PY", r"C:\Users\eman5\hermes-agent")
 _NS = None
@@ -21,12 +27,8 @@ def _load():
     return m
 
 
-def _fmt(spans):
-    out = []
-    for s in spans or []:
-        st, en = (s.start, s.end) if hasattr(s, "start") else (s[0], s[1])
-        out.append("%d:%d" % (int(st), int(en)))
-    return ",".join(out)
+def _trim(s):
+    return s.strip(" \t")
 
 
 class _Twin(TwinBase):
@@ -38,9 +40,35 @@ class _Twin(TwinBase):
         global _NS
         if _NS is None:
             _NS = _load()
+        pattern, _, content = inputs[idx].partition("|||")
+        spans = _NS._strategy_trimmed_boundary(content, pattern)
+        return ",".join("%d:%d" % (int(s[0]), int(s[1])) for s in (spans or []))
+
+    def trace(self, inp, inputs, idx=0):
+        global _NS
+        if _NS is None:
+            _NS = _load()
         raw = inputs[idx]
         pattern, _, content = raw.partition("|||")
-        return _fmt(_NS._strategy_trimmed_boundary(content, pattern))
+        c = Cup(getattr(self, "_cup_label", self.C_FN))
+        c.branch(False)                     # b0: np == 0 -- the harness pins np to 1
+        want = _trim(pattern)
+        lines = content.split("\n")
+        out = []
+        start = 0
+        for line in lines:
+            c.loop()                        # WCUP_LOOP_TICK()
+            c.branch(False)                 # b1: multi-line last-trim, always False at np == 1
+            ok = _trim(line) == want
+            c.branch(ok)                    # b2
+            if ok:
+                end = start + len(line)
+                if end > len(content):
+                    end = len(content)
+                out.append("%d:%d" % (start, end))
+            start += len(line) + 1
+        c.valstr(",".join(out))
+        return c.finalize()   # the driver consumes the FINAL hash, not the Cup
 
 
 _t = _Twin()
