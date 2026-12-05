@@ -1,0 +1,33 @@
+{
+  "name": "real__agent_context_pin_py__advertised_context_length",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "w6_contextpin_633375_advertised_context_length",
+  "py_module": "agent/context_pin.py",
+  "py_fn": "advertised_context_length",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"i\": 0, \"model\": \"claude-sonnet-5\", \"base_url\": \"\"}",
+    "{\"i\": 1, \"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"cache\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"http://h\", \"length\": 64000}]}",
+    "{\"i\": 2, \"model\": \"claude-sonnet-5\", \"base_url\": \"http://h\", \"cache\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"http://h\", \"length\": 64000}]}",
+    "{\"i\": 3, \"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"disk\": {\"claude-sonnet-5\": {\"context_length\": 32000}}}",
+    "{\"i\": 4, \"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"disk\": {\"claude-sonnet-5\": {\"context_length\": 0}}}",
+    "{\"i\": 5, \"model\": \"nope-not-a-model\", \"base_url\": \"\"}",
+    "{\"i\": 6, \"model\": \"\", \"base_url\": \"\"}",
+    "{\"i\": 7, \"model\": \"openrouter:claude-sonnet-5\", \"base_url\": \"\"}",
+    "{\"i\": 8, \"model\": \"CLAUDE-SONNET-5\", \"base_url\": \"\"}",
+    "{\"i\": 9, \"model\": \"claude-sonnet-5\", \"base_url\": \"http://h\", \"disk\": {\"claude-sonnet-5\": {\"context_length\": 32000}}, \"cache\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"http://h\", \"length\": 64000}]}"
+  ],
+  "note": "LOCAL sources only, in the reference's order: endpoint cache > models.dev disk cache > hardcoded catalogue; zero context_length is ignored; provider prefix stripped; catalogue match is case-insensitive",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 10/10 against LIVE Python. Both sides write their own caches with their own helpers into a fresh home, so the reader is asked about files its own writer produced -- which is how the two product bugs surfaced:\n\n(1) provider_context_cache_path() resolved context_length_cache.JSON while save_context_length() writes context_length_cache.YAML, and provider_context_cache_load() parsed that .json file as JSON. Nothing ever wrote it, so EVERY context-cache lookup in C was a silent miss and every model answered from the catalogue. It now resolves the .yaml path and returns _load_context_cache_document().\n\n(2) get_cached_context_length() looked up 'model@base_url' at the TOP LEVEL of the document, but the layout is {context_lengths: {...}}, so it could not find anything even with the right file. It now reads the context_lengths section and probes the canonical key, the literal form and the slashed canonical form, first non-null wins, and requires a number (type(length) is int).\n\nOrder pinned: endpoint cache > models.dev disk cache > hardcoded catalogue; a zero context_length is ignored; the provider prefix is stripped before every lookup (colon prefixes only, so 'openrouter:claude-sonnet-5' -> 'claude-sonnet-5'); the catalogue match is case-insensitive; an empty model is None. LOCAL sources only -- no network probe, because users pin exactly when the endpoint cannot report its window. Re-ran _invalidate_cached_context_length (6), _maybe_cache_local_context_length (7), _stale_pre_catalog_cache_entry (20) and _context_cache_key (7) after the loader change: all still green."
+}

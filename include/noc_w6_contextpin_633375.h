@@ -40,6 +40,12 @@ const char *w6_contextpin_633375_agent_context_marker(const w6_cp_agent *agent);
  * _MARKER_SUFFIX.get(marker, ""): an unknown marker (including "") yields "", never an error. */
 const char *w6_contextpin_633375_agent_context_suffix(const w6_cp_agent *agent);
 
+/* PoP: w6_contextpin_633375_advertised_context_length @ agent/context_pin.py:advertised_context_length
+ * Provider-advertised window from LOCAL sources only, in the reference's order: the persistent
+ * cache for this endpoint, then the models.dev disk cache, then the hardcoded catalogue.
+ * Returns -1 for None (no local source knows this model). */
+long w6_contextpin_633375_advertised_context_length(const char *model, const char *base_url);
+
 #ifdef __cplusplus
 extern "C" {
 #endif

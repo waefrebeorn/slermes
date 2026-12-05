@@ -410,6 +410,18 @@ static int gaps_in_stale_keys(const char *key)
  *  Ports
  * ================================================================ */
 
+/* mm_default_context_lengths: the catalogue as a json OBJECT, so callers that need Python's
+ * DEFAULT_CONTEXT_LENGTHS semantics (dict lookup, _longest_key_match) use the same table the dump
+ * gate verifies instead of re-typing the numbers. Returns a fresh object the caller frees. */
+json_t *mm_default_context_lengths(void)
+{
+    json_t *t = json_object();
+    if (!t) return NULL;
+    for (size_t i = 0; i < GAPS_DCL_N; i++)
+        json_set(t, GAPS_DCL[i].key, json_number((double)GAPS_DCL[i].value));
+    return t;
+}
+
 /* gaps_dcl_dump: every catalogue entry as "key=value" joined by ';', sorted by key.
  * Exists so the catalogue can be compared with the LIVE reference table rather than trusted --
  * see the DEFAULT_CONTEXT_LENGTHS gate. */

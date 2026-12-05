@@ -2361,30 +2361,27 @@ int get_next_probe_tier(int current_length) {
 }
 
 /* ---- provider_context_cache_path ---- */
-/* Port of Python model_metadata._get_context_cache_path().
- * Returns path: {hermes_home}/context_length_cache.json */
-/* PoP: provider_context_cache_path @ hermes_cli/model_catalog.py:_cache_path */
+/* The reference has ONE context cache: _get_context_cache_path() -> context_length_cache.yaml.
+ * This function used to resolve context_length_cache.json, so the loader read a file nothing ever
+ * writes while save_context_length() filled the .yaml beside it: every lookup was a silent miss. */
+/* PoP: provider_context_cache_path @ agent/model_metadata.py:_get_context_cache_path */
+char *mm_get_context_cache_path(void);
+
 void provider_context_cache_path(char *buf, size_t sz) {
-    hermes_resolve_path("context_length_cache.json", buf, sz);
+    char *path = mm_get_context_cache_path();
+    if (!buf || sz == 0) { free(path); return; }
+    snprintf(buf, sz, "%s", path ? path : "");
+    free(path);
 }
 
 /* ---- provider_context_cache_load ---- */
-/* Port of Python model_metadata._load_context_cache().
- * Loads the context_length_cache.json file and returns the root object. */
+/* Port of Python model_metadata._load_context_cache_document(): YAML (utf-8-sig, BOM tolerated),
+ * a non-dict or unreadable document is {}. The old body parsed the file as JSON at a .json path,
+ * so it returned NULL for every real cache. */
+json_t *mm_load_context_cache_document(void);
+
 json_t *provider_context_cache_load(void) {
-    char path[HERMES_PATH_MAX];
-    provider_context_cache_path(path, sizeof(path));
-
-    struct stat st;
-    if (stat(path, &st) != 0 || !S_ISREG(st.st_mode))
-        return NULL;
-
-    json_t *root = json_parse_file(path, NULL);
-    if (!root || root->type != JSON_OBJECT) {
-        json_free(root);
-        return NULL;
-    }
-    return root;
+    return mm_load_context_cache_document();
 }
 
 /* ---- save_context_length (name parity) ---- */
@@ -2409,24 +2406,41 @@ int save_context_length(const char *model, const char *base_url, int length) {
 int get_cached_context_length(const char *model, const char *base_url) {
     if (!model || !base_url) return -1;
 
-    size_t key_len = strlen(model) + 1 + strlen(base_url) + 1;
-    char *key = malloc(key_len);
-    if (!key) return -1;
-    snprintf(key, key_len, "%s@%s", model, base_url);
+    /* The document is {context_lengths: {model@url: N}} -- NOT a flat map. The old body read the
+     * root and looked up "model@base_url" at TOP level, so it could never find anything
+     * save_context_length() wrote: every cache hit in C silently became a miss. */
+    json_t *doc = provider_context_cache_load();
+    if (!doc) return -1;
+    json_t *cache = json_obj_get(doc, "context_lengths");
+    if (!cache || cache->type != JSON_OBJECT) { json_free(doc); return -1; }
 
-    json_t *cache = provider_context_cache_load();
-    if (!cache) {
-        free(key);
-        return -1;
+    extern char *mm_context_cache_key(const char *model, const char *base_url);
+    char *canon = mm_context_cache_key(model, base_url);
+    char *literal = NULL, *slashed = NULL;
+    size_t need = strlen(model) + strlen(base_url) + 3;
+    literal = malloc(need);
+    if (literal) snprintf(literal, need, "%s@%s", model, base_url);
+    if (canon) {
+        slashed = malloc(strlen(canon) + 2);
+        if (slashed) snprintf(slashed, strlen(canon) + 2, "%s/", canon);
     }
 
-    json_t *val = json_obj_get(cache, key);
+    /* Legacy rows may carry a trailing slash, so probe the canonical key, the literal form and
+     * the slashed canonical form -- in that order, first non-null wins. */
+    const char *cands[3] = {canon, literal, slashed};
+    json_t *val = NULL;
+    for (int i = 0; i < 3 && !val; i++) {
+        if (!cands[i]) continue;
+        json_t *v = json_obj_get(cache, cands[i]);
+        if (v && v->type != JSON_NULL) val = v;
+    }
+
     int result = -1;
     if (val && val->type == JSON_NUMBER)
-        result = (int)val->num_val;
+        result = (int)val->num_val;             /* type(length) is int */
 
-    free(key);
-    json_free(cache);
+    free(canon); free(literal); free(slashed);
+    json_free(doc);
     return result;
 }
 

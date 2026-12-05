@@ -6,6 +6,7 @@
  * PoP: w6_contextpin_633375_context_window_suffix @ agent/context_pin.py:context_window_suffix
  */
 #include "noc_w6_contextpin_633375.h"
+#include "hermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -150,4 +151,76 @@ const char *w6_contextpin_633375_agent_context_suffix(const w6_cp_agent *agent) 
     if (!strcmp(m, "pinned")) return " (pinned)";
     if (!strcmp(m, "fallback")) return " (fallback)";
     return "";
+}
+
+/* ---------------------------------------------------------------------------------------------
+ * advertised_context_length
+ *
+ * Python order, and the order is the contract:
+ *   model = _strip_provider_prefix(str(model or "")); if not model: None
+ *   if base_url: cached = get_cached_context_length(model, base_url); if cached: return int(cached)
+ *   entry = _load_model_metadata_disk_cache().get(model) or {}
+ *   ctx = entry.get("context_length") if isinstance(entry, dict) else None
+ *   if isinstance(ctx, int) and ctx > 0: return ctx
+ *   hit = _longest_key_match(DEFAULT_CONTEXT_LENGTHS, model.lower())
+ *   return hit[1] if hit else None
+ *
+ * LOCAL SOURCES ONLY, deliberately: users pin precisely when the endpoint cannot report its
+ * window, so this must not add a network probe or startup latency to the check.
+ * ------------------------------------------------------------------------------------------- */
+extern const char *mm_strip_provider_prefix(const char *model);
+extern json_t *mm_load_model_metadata_disk_cache(void);
+extern json_t *mm_default_context_lengths(void);
+extern json_t *mm_longest_key_match(const json_t *table, const char *model_lower,
+                                    char *key_out, size_t key_cap);
+extern int get_cached_context_length(const char *model, const char *base_url);
+
+static char *cp_lower_dup(const char *s) {
+    size_t n = s ? strlen(s) : 0;
+    char *out = malloc(n + 1);
+    if (!out) return NULL;
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : (char)c;
+    }
+    out[n] = '\0';
+    return out;
+}
+
+long w6_contextpin_633375_advertised_context_length(const char *model_in, const char *base_url) {
+    const char *stripped = mm_strip_provider_prefix(model_in ? model_in : "");
+    if (!stripped || !*stripped) return -1;
+    char *model = strdup(stripped);
+    if (!model) return -1;
+
+    if (base_url && *base_url) {
+        int cached = get_cached_context_length(model, base_url);
+        /* Python: `if cached:` -- 0 is falsy and -1 is the C "absent" sentinel. */
+        if (cached != -1 && cached != 0) { free(model); return (long)cached; }
+    }
+
+    long out = -1;
+    json_t *doc = mm_load_model_metadata_disk_cache();
+    json_t *entry = doc ? json_obj_get(doc, model) : NULL;
+    if (entry && entry->type == JSON_OBJECT) {
+        json_t *ctx = json_obj_get(entry, "context_length");
+        if (ctx && ctx->type == JSON_NUMBER) {
+            long v = (long)ctx->num_val;
+            if (v > 0) out = v;                 /* isinstance(int) and > 0 */
+        }
+    }
+    if (doc) json_free(doc);
+
+    if (out < 0) {
+        char *lower = cp_lower_dup(model);
+        if (lower) {
+            json_t *table = mm_default_context_lengths();
+            json_t *hit = table ? mm_longest_key_match(table, lower, NULL, 0) : NULL;
+            if (hit && hit->type == JSON_NUMBER) out = (long)hit->num_val;
+            if (table) json_free(table);
+            free(lower);
+        }
+    }
+    free(model);
+    return out;
 }
