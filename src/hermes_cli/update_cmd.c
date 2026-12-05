@@ -4928,14 +4928,15 @@ static int upd_shlex_split(const char *text, char ***out_parts) {
             char c = *q;
             if (quote) {
                 if (c == quote) { quote = 0; q++; any = 1; continue; }
-                if (c == '\\' && quote == '"' && q[1]) { q++; c = *q; }
+                /* backslash is LITERAL: the reference preserves "C:\\Python\\Scripts\\pip.exe" as one
+                 * token, so escaping it would turn the exe into "C:PythonScriptspip.exe" and lose the match. */
                 if (b + 1 < sizeof buf) buf[b++] = c;
                 q++; any = 1;
                 continue;
             }
             if (c == ' ' || c == '\t' || c == '\n' || c == '\r') break;
             if (c == '\'' || c == '"') { quote = c; q++; any = 1; continue; }
-            if (c == '\\' && q[1]) { q++; c = *q; }
+            /* backslash literal (see above) */
             if (b + 1 < sizeof buf) buf[b++] = c;
             q++; any = 1;
         }
@@ -4963,6 +4964,19 @@ bool upd_called_process_error_is_git_str(const char *cmd_text) {
     free(parts);
     return got;
 }
+
+bool upd_called_process_error_is_python_dep_install(char *const cmd[]);   /* defined below */
+
+/* PoP: upd_called_process_error_is_python_dep_install_str @ hermes_cli/update_cmd.py:_called_process_error_is_python_dep_install (str cmd) */
+bool upd_called_process_error_is_python_dep_install_str(const char *cmd_text) {
+    char **parts = NULL;
+    if (upd_shlex_split(cmd_text, &parts) <= 0) { if (parts) free(parts); return false; }
+    bool got = upd_called_process_error_is_python_dep_install(parts);
+    for (char **p = parts; *p; p++) free(*p);
+    free(parts);
+    return got;
+}
+
 
 /* PoP: upd_called_process_error_is_python_dep_install @ hermes_cli/update_cmd.py:_called_process_error_is_python_dep_install */
 bool upd_called_process_error_is_python_dep_install(char *const cmd[]) {

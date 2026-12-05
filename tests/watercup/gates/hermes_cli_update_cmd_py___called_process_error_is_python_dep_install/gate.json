@@ -3,33 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "upd_called_process_error_is_python_dep_install",
+  "c_fn": "upd_called_process_error_is_python_dep_install_str",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_called_process_error_is_python_dep_install",
   "inputs": [
-    "hello",
-    "world",
+    "cGlwIGluc3RhbGwgLXIgcmVxLnR4dA==",
+    "cHl0aG9uIC1tIHBpcCBpbnN0YWxsIHg=",
+    "dXYgcGlwIGluc3RhbGwgeA==",
+    "dXYgLS12ZXJzaW9u",
+    "cHl0aG9uIC1tIGVuc3VyZXBpcA==",
+    "Z2l0IGluc3RhbGw=",
     "",
-    "test123",
-    "NULL"
+    "QzpcUHl0aG9uXFNjcmlwdHNccGlwLmV4ZSBpbnN0YWxsIHg=",
+    "cGlwIGxpc3Q="
   ],
-  "extra_src": [
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "supersedes": [
-    "port__hermes_cli_update_cmd_py___called_process_error_is_python_dep_install"
-  ]
+  "extra_src": [],
+  "cflags": [],
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "note": "PORTED (9/9 against live Python). Replaces a STUB_GATE. Fixture is the failed command as ONE string, which is what the reference actually holds: _called_process_error_cmd_parts splits it WITHOUT treating backslash as an escape (posix=False semantics), so 'C:\\Python\\Scripts\\pip.exe install x' keeps its backslashes and resolves to the pip family. Measures ensurepip, install+{pip,uv}, pip.exe via a Windows path, and the negatives uv --version / git install / pip list / empty."
 }
