@@ -15,7 +15,11 @@
     "cm9vdDoKICBjaGlsZDoKICAgIGxlYWY6IDcK",
     "aXRlbXM6CiAgLSBhCiAgLSBiCg==",
     "IyBjCmE6IDEgICAjIHRyYWlsaW5nCgpiOiAyCg==",
-    "bmFtZTogY2Fmw6kK"
+    "bmFtZTogY2Fmw6kK",
+    "bGlzdDogW2EsIGIsIDFdCg==",
+    "bmVzdGVkOiBbeCwgW3ksIHpdLCB7azogdn1dCg==",
+    "aGVsbG8=",
+    "77u/YTogMQo="
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -31,6 +35,6 @@
     "src"
   ],
   "classification": "REAL_GAP",
-  "note": "YAML 1.1 plain-scalar resolution (ruamel with version=(1,1)): bare y/Y/n/N and yes/no/on/off are BOOLEANS, 007 is octal, 08 is a STRING, 1:30 is sexagesimal, underscores separate digits, and a QUOTED scalar is always a string. Cup is canonical JSON with sorted keys.\n\nSTILL UNPORTED (so this stays REAL_GAP): flow collections like [x, y], a bare scalar document, and the utf-8 BOM. Floats are also untested here because libjson has no int/float distinction to compare.",
+  "note": "YAML 1.1 plain-scalar resolution (ruamel with version=(1,1)): bare y/Y/n/N and yes/no/on/off are BOOLEANS, 007 is octal, 08 is a STRING, 1:30 is sexagesimal, underscores separate digits, and a QUOTED scalar is always a string. Cup is canonical JSON with sorted keys.\n\nSTILL UNPORTED (so this stays REAL_GAP): flow collections like [x, y], a bare scalar document, and the utf-8 BOM. Floats are also untested here because libjson has no int/float distinction to compare.\n\nKNOWN DEFECT (reproducer, not in the fixture set because it measures a gap, not a parity): a flow MAPPING as a block value -- 'map: {a: 1, b: two}' -- comes back as an empty object in C, while the same mapping nested inside a flow SEQUENCE works. Base64 of the reproducer: bWFwOiB7YTogMSwgYjogdHdvfQo=",
   "relabel_note": "MEASURED 9/9 on the parts that are ported, and the classification stays REAL_GAP because three constructs are still unported: flow collections ([x, y]), a bare scalar document (\"hello\" alone), and the utf-8 BOM. Floats are untested because libjson has no int/float distinction to compare.\n\nWhat the 9 fixtures now prove: YAML 1.1 plain-scalar resolution as ruamel resolves it with version=(1,1). Bare y/Y/n/N and yes/no/on/off are BOOLEANS (y is TRUE), 007 is octal 7, 08 is a STRING (invalid octal), 0x1f and 0b101 are ints, 1_000 allows underscores, 1:30 is sexagesimal 90, and a QUOTED scalar is always a string. Plain KEYS resolve too (\"on: 1\" is the boolean key True), which means a document can mix bool and str keys -- json.dumps(sort_keys=True) RAISES on that, so both sides sort by canonical key TEXT; that is the reference's own limitation, not a port defect.\n\nThe gate was a gap sentinel before this (harness returned the literal string \"yaml_load\" for every input), which is why the runner reported PORT BLIND: that is the CORRECT reading of an unported function, not a fake green."
 }

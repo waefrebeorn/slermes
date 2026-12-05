@@ -197,12 +197,117 @@ static yaml_entry_t *parse_value(const char *val_str) {
     return e;
 }
 
+/* Split a flow collection body on TOP-LEVEL commas, respecting quotes and nesting.
+ * Returns the number of parts and fills cuts[] with [start,end) offsets into body. */
+static int flow_split(const char *body, size_t len, size_t *cuts, int max_parts) {
+    int depth = 0, parts = 0;
+    char q = 0;
+    size_t start = 0;
+    for (size_t i = 0; i < len; i++) {
+        char c = body[i];
+        if (q) { if (c == q) q = 0; continue; }
+        if (c == '\'' || c == '"') { q = c; continue; }
+        if (c == '[' || c == '{') depth++;
+        else if (c == ']' || c == '}') depth--;
+        else if (c == ',' && depth == 0) {
+            if (parts + 1 >= max_parts) break;
+            cuts[parts * 2] = start;
+            cuts[parts * 2 + 1] = i - start;
+            parts++;
+            start = i + 1;
+        }
+    }
+    if (parts + 1 < max_parts) {
+        cuts[parts * 2] = start;
+        cuts[parts * 2 + 1] = len - start;
+        parts++;
+    }
+    return parts;
+}
+
+/* Trim leading/trailing spaces of a slice into a malloc'd string. */
+static char *flow_slice(const char *s, size_t len) {
+    while (len && (*s == ' ' || *s == '\t')) { s++; len--; }
+    while (len && (s[len - 1] == ' ' || s[len - 1] == '\t')) len--;
+    char *out = (char *)xmalloc(len + 1);
+    if (!out) return NULL;
+    memcpy(out, s, len);
+    out[len] = '\0';
+    return out;
+}
+
+static void parse_inline(yaml_entry_t *e, const char *val);
+
+/* [a, b, {c: 1}] and {a: 1, b: [2]} -- flow collections. PyYAML/ruamel resolve items by the same
+ * rules as block scalars, so items go through parse_inline recursively. */
+static void parse_flow(yaml_entry_t *e, const char *val, size_t vlen) {
+    char open = val[0];
+    const char *body = val + 1;
+    size_t blen = vlen - 2;            /* drop the closing bracket */
+    int is_map = (open == '{');
+
+    size_t *cuts = (size_t *)xmalloc(sizeof(size_t) * 2 * 256);
+    if (!cuts) return;
+    int parts = flow_split(body, blen, cuts, 256);
+
+    if (!is_map) {
+        e->type = YVAL_LIST;
+        e->items = (yaml_entry_t **)xmalloc(sizeof(yaml_entry_t *) * (size_t)(parts ? parts : 1));
+        e->item_count = 0;
+        for (int i = 0; parts > 0 && i < parts; i++) {
+            char *part = flow_slice(body + cuts[i * 2], cuts[i * 2 + 1]);
+            if (!part) continue;
+            if (!*part) { free(part); continue; }      /* trailing comma: no empty item */
+            yaml_entry_t *item = new_entry(NULL);
+            if (item) { parse_inline(item, part); e->items[e->item_count++] = item; }
+            free(part);
+        }
+        free(cuts);
+        return;
+    }
+
+    e->type = YVAL_MAP;
+    e->children = (yaml_entry_t **)xmalloc(sizeof(yaml_entry_t *) * (size_t)(parts ? parts : 1));
+    e->child_count = 0;
+    for (int i = 0; parts > 0 && i < parts; i++) {
+        char *part = flow_slice(body + cuts[i * 2], cuts[i * 2 + 1]);
+        if (!part) continue;
+        if (!*part) { free(part); continue; }
+        char *sep = yaml_find_sep(part);              /* ':' followed by space or EOL, outside quotes */
+        if (!sep) { sep = strchr(part, ':'); }        /* {a:1} is legal in flow context */
+        if (!sep) { free(part); continue; }
+        *sep = '\0';
+        char *key = flow_slice(part, strlen(part));
+        char *v = flow_slice(sep + 1, strlen(sep + 1));
+        if (key && v) {
+            /* strip matching quotes from the key, as block keys do */
+            size_t kl = strlen(key);
+            if (kl >= 2 && ((key[0] == '\'' && key[kl-1] == '\'') || (key[0] == '"' && key[kl-1] == '"'))) {
+                memmove(key, key + 1, kl - 2);
+                key[kl - 2] = '\0';
+            }
+            yaml_entry_t *child = new_entry(key);
+            if (child) { parse_inline(child, v); e->children[e->child_count++] = child; }
+        }
+        free(key); free(v); free(part);
+    }
+    free(cuts);
+}
+
 static void parse_inline(yaml_entry_t *e, const char *val) {
     while (*val == ' ') val++;
     if (*val == '\0') {
         e->type = YVAL_STRING;
         e->str_val = xstrdup("");
         return;
+    }
+    {
+        size_t vn = strlen(val);
+        if (vn >= 2 && ((val[0] == '[' && val[vn - 1] == ']') ||
+                        (val[0] == '{' && val[vn - 1] == '}'))) {
+            parse_flow(e, val, vn);
+            return;
+        }
     }
     if (val[0] == '-' && (val[1] == ' ' || val[1] == '\0')) {
         e->type = YVAL_LIST;
@@ -562,6 +667,12 @@ yaml_doc_t *yaml_parse(const char *input, char **error_msg) {
         return NULL;
     }
 
+    /* utf-8-sig: a leading BOM is not part of the document. ruamel tolerates it; a reader that
+     * keeps it puts a U+FEFF at the front of the first key. */
+    if ((unsigned char)input[0] == 0xEF && (unsigned char)input[1] == 0xBB &&
+        (unsigned char)input[2] == 0xBF)
+        input += 3;
+
     yaml_lexer_t lx;
     lex_init(&lx, input);
 
@@ -582,6 +693,29 @@ yaml_doc_t *yaml_parse(const char *input, char **error_msg) {
     yaml_doc_t *doc = (yaml_doc_t *)xmalloc(sizeof(yaml_doc_t));
     if (!doc) { for (size_t i = 0; i < count; i++) line_free(&lines[i]); free(lines); return NULL; }
     size_t consumed = 0;
+    /* A BARE SCALAR document ("hello" on its own) has no mapping to parse: ruamel returns the
+     * string itself. Detect it before parse_map, which would otherwise produce an empty map. */
+    {
+        size_t real = 0;
+        const char *only = NULL;
+        int has_key = 0;
+        for (size_t i = 0; i < count; i++) {
+            const char *t = lines[i].line;
+            while (*t == ' ' || *t == '\t') t++;
+            if (!*t || *t == '#') continue;
+            real++;
+            only = t;
+            if (yaml_find_sep(lines[i].line)) has_key = 1;
+        }
+        if (real == 1 && only && !has_key) {
+            doc->root = new_entry(NULL);
+            if (!doc->root) { for (size_t i = 0; i < count; i++) line_free(&lines[i]); free(lines); free(doc); return NULL; }
+            parse_inline(doc->root, only);
+            for (size_t i = 0; i < count; i++) line_free(&lines[i]);
+            free(lines);
+            return doc;
+        }
+    }
     doc->root = parse_map(lines, count, -1, &consumed, error_msg);
 
     for (size_t i = 0; i < count; i++) line_free(&lines[i]);
