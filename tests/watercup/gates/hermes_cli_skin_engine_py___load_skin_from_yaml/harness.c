@@ -84,6 +84,10 @@ static void emit(json_t *v, char *out, size_t cap, size_t *o) {
         break;
     }
     }
+    if (v->type == JSON_NULL || v->type == JSON_BOOL || v->type == JSON_NUMBER) {
+        size_t L = strlen(tmp);
+        for (size_t i = 0; i < L && *o + 1 < cap; i++) out[(*o)++] = tmp[i];
+    }
     out[*o < cap ? *o : cap - 1] = '\0';
 }
 

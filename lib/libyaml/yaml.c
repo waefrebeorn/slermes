@@ -497,6 +497,32 @@ static yaml_entry_t *parse_map(yaml_line_t *lines, size_t count,
         }
         parse_inline(child, val);
 
+        /* An opening flow bracket that never closes is a ScannerError, not a string: "name: [bad"
+         * became the literal "[bad". Continuation lines are legal (a: [1,\n  2]), so only report
+         * the error when no deeper-indented line follows to carry the closing bracket. */
+        {
+            const char *vs = val;
+            while (*vs == ' ') vs++;
+            if (*vs == '[' || *vs == '{') {
+                int depth = 0;
+                for (const char *q = vs; *q; q++) {
+                    if (*q == '"' || *q == '\'') {
+                        char quote = *q;
+                        for (q++; *q && *q != quote; q++) if (*q == '\\') q++;
+                        if (!*q) break;
+                        continue;
+                    }
+                    if (*q == '[' || *q == '{') depth++;
+                    else if (*q == ']' || *q == '}') depth--;
+                }
+                if (depth > 0 && (i + 1 >= count || lines[i + 1].indent <= ln->indent)) {
+                    if (err) *err = xstrdup("ScannerError: expected ']', but got '<stream end>'");
+                    free_entry(map);
+                    return NULL;
+                }
+            }
+        }
+
         if (child->type == YVAL_STRING) {
             size_t j = i + 1;
             if (j < count && lines[j].indent > ln->indent && lines[j].line[0] == '-') {
@@ -613,7 +639,16 @@ static yaml_entry_t *parse_map(yaml_line_t *lines, size_t count,
                          * part of this value: flow content (`a: [1,\n  2]`)
                          * or literal/folded block scalar lines
                          * (`a: |\n  text`). PyYAML accepts both. */
+                        size_t k0 = k;
                         while (k < count && lines[k].indent > ln->indent) k++;
+                        if (flow_open && k == k0) {
+                            /* "[bad" -- an opening bracket with no continuation and no closing
+                             * bracket. PyYAML raises ScannerError; accepting it made the value the
+                             * literal string "[bad", which the reference never returns. */
+                            if (err) *err = xstrdup("ScannerError: expected ']', but got '<stream end>'");
+                            free_entry(map);
+                            return NULL;
+                        }
                         i = k - 1;
                     } else {
                     free(child->str_val);
