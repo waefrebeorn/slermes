@@ -31,5 +31,5 @@
   "supersedes": [
     "port__tools_fuzzy_match_py___strategy_block_anchor"
   ],
-  "note": " FIXTURES: replaced the stub pair (raw 'hello'/'world', which the harness rejects with 'bad input' before emitting any cup) with real inputs. Old first two inputs kept here for the record: [\"hello\", \"world\"]."
+  "note": " FIXTURES: replaced the stub pair (raw 'hello'/'world', which the harness rejects with 'bad input' before emitting any cup) with real inputs. Old first two inputs kept here for the record: [\"hello\", \"world\"]. WALK DOCUMENTED (next step, not yet twin-mirrored). Harness order: branch(plines < 2); if plines>=2: first/last pattern lines are whitespace-stripped, clines counted, and for every window i with i+plines<=clines it branches on (strip(line_i)==first) and, when that matches, on (strip(line_{i+plines-1})==last) with ncand++ ; then branch(ncand == 1); then for each candidate branch(plines <= 2) and branch(matches != NULL); finally valstr of the spans formatted 's-e;s-e' or '[]'. Input is '<pattern>\\t<content>' with literal \\n decoded. CAREFUL: branch(matches != NULL) reads the C pointer state, not LIVE's answer, so a twin must derive it the same way the harness does or a correct port will still mismatch -- that is the open question for this gate."
 }
