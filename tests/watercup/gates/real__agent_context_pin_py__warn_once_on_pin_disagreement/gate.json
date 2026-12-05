@@ -1,0 +1,34 @@
+{
+  "name": "real__agent_context_pin_py__warn_once_on_pin_disagreement",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "w6_contextpin_633375_warn_once_on_pin_disagreement",
+  "py_module": "agent/context_pin.py",
+  "py_fn": "warn_once_on_pin_disagreement",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I"
+  ],
+  "classification": "PORTED",
+  "inputs": [
+    "{\"calls\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 64000, \"pin_kind\": \"int\"}, {\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 64000, \"pin_kind\": \"int\"}]}",
+    "{\"calls\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 1000000, \"pin_kind\": \"int\"}, {\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 1000000, \"pin_kind\": \"int\"}]}",
+    "{\"calls\": [{\"model\": \"no-such-model\", \"base_url\": \"\", \"pin\": 64000, \"pin_kind\": \"int\"}]}",
+    "{\"calls\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 0, \"pin_kind\": \"int\"}]}",
+    "{\"calls\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": -5, \"pin_kind\": \"int\"}]}",
+    "{\"calls\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 1, \"pin_kind\": \"bool\"}]}",
+    "{\"calls\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 64000, \"pin_kind\": \"float\"}]}",
+    "{\"calls\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 64000, \"pin_kind\": \"str\"}]}",
+    "{\"calls\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 64000, \"pin_kind\": \"int\"}, {\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 32000, \"pin_kind\": \"int\"}, {\"model\": \"CLAUDE-SONNET-5\", \"base_url\": \"\", \"pin\": 64000, \"pin_kind\": \"int\"}]}",
+    "{\"calls\": [{\"model\": \"claude-sonnet-5\", \"base_url\": \"\", \"pin\": 64000, \"pin_kind\": \"int\"}], \"disk\": {\"claude-sonnet-5\": {\"context_length\": 1000000}}}",
+    "{\"calls\": []}"
+  ],
+  "note": "is_context_pinned(pin,pin) is a TYPE+positivity guard; fires once per (model,pin); the pin still wins",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "new port, measured 11/11 against LIVE Python on the FIRST run. It composes three things that were each gated this session (type guard, advertised length, dedupe), and the composition is exactly what makes it checkable: the advertised window comes from the reference's own source chain (the disk cache is written where the reference reads it) and the dedupe is the reference's own _warned_pins set.\n\nPinned: the first guard is is_context_pinned(pin, pin) -- a TYPE and positivity test, not an equality one, so 0, -5, True, 64000.0 and '64000' are all rejected while a positive int passes; nothing advertised (unknown model) never warns; pin == advertised never warns; the warning fires ONCE per (model, pin), keyed case-sensitively, so a different pin and a differently-cased model each warn separately; the pin still WINS -- this only tells the user their pin disagrees with what the provider advertises."
+}

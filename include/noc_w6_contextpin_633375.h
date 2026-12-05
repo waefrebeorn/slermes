@@ -46,6 +46,15 @@ const char *w6_contextpin_633375_agent_context_suffix(const w6_cp_agent *agent);
  * Returns -1 for None (no local source knows this model). */
 long w6_contextpin_633375_advertised_context_length(const char *model, const char *base_url);
 
+/* PoP: w6_contextpin_633375_warn_once_on_pin_disagreement @ agent/context_pin.py:warn_once_on_pin_disagreement
+ * Returns 1 when the warning FIRED (the pin still wins), 0 otherwise. The pin is passed as a typed
+ * value because the reference's first guard is is_context_pinned(pin, pin) -- a TYPE and
+ * positivity test, not an equality one, so a bool or float pin must be rejected. */
+int w6_contextpin_633375_warn_once_on_pin_disagreement(const char *model, const char *base_url,
+                                                       int pin_kind, const char *pin);
+void w6_contextpin_633375_warned_pins_clear(void);
+size_t w6_contextpin_633375_warned_pins_size(void);
+
 #ifdef __cplusplus
 extern "C" {
 #endif

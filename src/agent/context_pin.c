@@ -224,3 +224,43 @@ long w6_contextpin_633375_advertised_context_length(const char *model_in, const 
     free(model);
     return out;
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * warn_once_on_pin_disagreement
+ *
+ * Python:
+ *   if not is_context_pinned(pin, pin): return False      # TYPE + positivity, not equality
+ *   advertised = advertised_context_length(model, base_url)
+ *   if not advertised or advertised == pin: return False
+ *   key = (str(model), int(pin)); if key in _warned_pins: return False
+ *   _warned_pins.add(key); logger.warning(...); return True
+ *
+ * The pin still WINS: this only tells the user their pin disagrees with what the provider
+ * advertises. is_context_pinned(pin, pin) is the subtle guard -- it rejects bools and floats,
+ * which `if not pin` would accept.
+ * ------------------------------------------------------------------------------------------- */
+static json_t *g_warned_pins = NULL;
+
+void w6_contextpin_633375_warned_pins_clear(void) {
+    if (g_warned_pins) { json_free(g_warned_pins); g_warned_pins = NULL; }
+}
+size_t w6_contextpin_633375_warned_pins_size(void) {
+    return g_warned_pins ? g_warned_pins->c.count : 0;
+}
+
+int w6_contextpin_633375_warn_once_on_pin_disagreement(const char *model, const char *base_url,
+                                                       int pin_kind, const char *pin) {
+    if (!cp_pinned(pin_kind, pin, pin_kind, pin)) return 0;
+
+    long advertised = w6_contextpin_633375_advertised_context_length(model, base_url);
+    if (advertised <= 0) return 0;                       /* not advertised */
+    long cfg = strtoll(pin ? pin : "0", NULL, 10);
+    if (advertised == cfg) return 0;                     /* they agree */
+
+    char key[512];
+    snprintf(key, sizeof key, "%s\x01%ld", model ? model : "", cfg);
+    if (!g_warned_pins) g_warned_pins = json_object();
+    if (json_obj_get(g_warned_pins, key)) return 0;
+    json_set(g_warned_pins, key, json_bool(true));
+    return 1;
+}

@@ -350,7 +350,7 @@ int get_next_probe_tier(int current_length);
 
 /* ---- Context length cache ---- */
 
-/* Get path to context length cache file ({hermes_home}/context_length_cache.json). */
+/* Get path to context length cache file ({hermes_home}/context_length_cache.yaml). */
 void provider_context_cache_path(char *buf, size_t sz);
 
 /* Load context length cache from disk.
