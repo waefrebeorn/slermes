@@ -421,44 +421,134 @@ static fuzzy_result_t *strategy_exact(const char *content, const char *old_strin
 
 /* Port of Python tools/fuzzy_match.py:_strategy_line_trimmed(). */
 /* Strategy 2: Line-trimmed */
+/* Port of Python tools/fuzzy_match.py:_strategy_line_trimmed().
+ *
+ * Python: _match_transformed_lines(content, pattern, strip-each-line), i.e. split both into lines, strip every
+ * line of a WINDOW and require the whole window to EQUAL the stripped pattern block. The previous C rung trimmed
+ * both sides and then did a substring `contains()`, which matched one rung too early: with content
+ * "The acorn fell." and old "  acorn  " it answered strategy 2 where LIVE answers whitespace_normalized (3), and
+ * it always reported match_count = 1 whatever replace_all said.
+ *
+ * Measured failing case (fuzzy_strategy_ladder): content "The acorn fell.", old "  acorn  ", new "unicorn".
+ */
+static char *lt_strip(const char *s, size_t n) {
+    size_t a = 0, b = n;
+    while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\r')) a++;
+    while (b > a && (s[b-1] == ' ' || s[b-1] == '\t' || s[b-1] == '\r')) b--;
+    char *out = (char *)malloc(b - a + 1);
+    if (!out) return NULL;
+    memcpy(out, s + a, b - a);
+    out[b - a] = '\0';
+    return out;
+}
+
+/* Split into line views: returns count, fills starts/lens (caller frees nothing; views point into s). */
+static size_t lt_lines(const char *s, size_t **starts, size_t **lens) {
+    size_t n = 1;
+    for (const char *p = s; *p; p++) if (*p == '\n') n++;
+    size_t *st = (size_t *)calloc(n, sizeof(size_t));
+    size_t *ln = (size_t *)calloc(n, sizeof(size_t));
+    if (!st || !ln) { free(st); free(ln); return 0; }
+    size_t idx = 0, begin = 0;
+    for (size_t i = 0;; i++) {
+        if (s[i] == '\n' || s[i] == '\0') {
+            st[idx] = begin; ln[idx] = i - begin; idx++;
+            if (s[i] == '\0') break;
+            begin = i + 1;
+        }
+    }
+    *starts = st; *lens = ln;
+    return idx;
+}
+
 static fuzzy_result_t *strategy_line_trimmed(const char *content,
                                               const char *old_string,
                                               const char *new_string,
                                               bool replace_all)
 {
-    char *trimmed_content = trim_each_line(content);
-    char *trimmed_old = trim_each_line(old_string);
-    if (!trimmed_content || !trimmed_old) {
-        free(trimmed_content); free(trimmed_old);
-        return NULL;
+    size_t *cst = NULL, *cln = NULL, *pst = NULL, *pln = NULL;
+    size_t cn = lt_lines(content, &cst, &cln);
+    size_t pn = lt_lines(old_string, &pst, &pln);
+    fuzzy_result_t *r = NULL;
+    char **pnorm = NULL;
+    if (!cn || !pn) goto done;
+
+    pnorm = (char **)calloc(pn, sizeof(char *));
+    if (!pnorm) goto done;
+    for (size_t i = 0; i < pn; i++) {
+        pnorm[i] = lt_strip(old_string + pst[i], pln[i]);
+        if (!pnorm[i]) goto done;
     }
 
-    if (!contains(trimmed_content, trimmed_old)) {
-        free(trimmed_content); free(trimmed_old);
-        return NULL;
+    /* Collect matching windows as byte spans in `content`. */
+    size_t cap = 8, nspan = 0;
+    size_t *sp = (size_t *)malloc(cap * 2 * sizeof(size_t));
+    if (!sp) goto done;
+    if (cn >= pn) {
+        for (size_t i = 0; i + pn <= cn; i++) {
+            int ok = 1;
+            for (size_t k = 0; k < pn && ok; k++) {
+                char *t = lt_strip(content + cst[i + k], cln[i + k]);
+                if (!t) { ok = 0; break; }
+                if (strcmp(t, pnorm[k]) != 0) ok = 0;
+                free(t);
+            }
+            if (!ok) continue;
+            if (!replace_all && nspan >= 1) break;
+            if (nspan >= cap) {
+                cap *= 2;
+                size_t *grown = (size_t *)realloc(sp, cap * 2 * sizeof(size_t));
+                if (!grown) { free(sp); sp = NULL; goto done; }
+                sp = grown;
+            }
+            size_t s0 = cst[i];
+            size_t e0 = cst[i + pn - 1] + cln[i + pn - 1];
+            /* Python's window span ends at the newline after the last matched line (or EOF). */
+            if (e0 < strlen(content) && content[e0] == '\n') e0++;
+            sp[nspan * 2] = s0;
+            sp[nspan * 2 + 1] = e0;
+            nspan++;
+        }
     }
+    if (!nspan) { free(sp); goto done; }
 
-    /* Replace in trimmed content */
-    char *replaced;
-    if (replace_all)
-        replaced = str_replace_all(trimmed_content, trimmed_old, new_string);
-    else
-        replaced = str_replace_first(trimmed_content, trimmed_old, new_string);
+    /* Build the replacement right-to-left so offsets stay valid. */
+    size_t clen = strlen(content);
+    size_t nlen = strlen(new_string);
+    size_t outlen = clen + nspan * nlen;
+    char *out = (char *)malloc(outlen + 1);
+    if (!out) { free(sp); goto done; }
+    memcpy(out, content, clen);
+    out[clen] = '\0';
+    /* Replace from the last span backwards, growing the buffer in place. */
+    size_t shift = 0;
+    for (size_t m = nspan; m-- > 0;) {
+        size_t bs = sp[m * 2], be = sp[m * 2 + 1];
+        size_t old_len = be - bs;
+        size_t need = clen + shift + nlen + 1;
+        if (need > outlen + 1) {
+            char *grown = (char *)realloc(out, need);
+            if (!grown) { free(out); free(sp); goto done; }
+            out = grown; outlen = need - 1;
+        }
+        if (nlen != old_len)
+            memmove(out + bs + shift + nlen, out + be + shift, clen + shift - (be));
+        memcpy(out + bs + shift, new_string, nlen);
+        shift += nlen - old_len;
+    }
+    out[clen + shift] = '\0';
+    free(sp);
 
-    free(trimmed_content);
-    free(trimmed_old);
+    r = (fuzzy_result_t *)calloc(1, sizeof(fuzzy_result_t));
+    if (r) { r->content = out; r->match_count = (int)nspan; r->strategy = 2; }
+    else free(out);
 
-    if (!replaced) return NULL;
-
-    fuzzy_result_t *r = (fuzzy_result_t *)calloc(1, sizeof(fuzzy_result_t));
-    if (!r) { free(replaced); return NULL; }
-    r->content = replaced;
-    r->match_count = 1;
-    r->strategy = 2;
+ done:
+    if (pnorm) { for (size_t i = 0; i < pn; i++) free(pnorm[i]); free(pnorm); }
+    free(cst); free(cln); free(pst); free(pln);
     return r;
 }
 
-/* Strategy 3: Whitespace normalized */
 static fuzzy_result_t *strategy_ws_normalized(const char *content,
                                                const char *old_string,
                                                const char *new_string,
