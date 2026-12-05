@@ -3,34 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_managed_local_endpoint",
-  "py_module": "agent/auxiliary_client.py",
+  "c_fn": "is_managed_local_endpoint",
+  "py_module": "agent/auxiliary_managed_local.py",
   "py_fn": "_is_managed_local_endpoint",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "eyJiYXNlX3VybCI6ICJodHRwOi8vMTI3LjAuMC4xOjgwODAvdjEiLCAibWFuYWdlZCI6ICIxMjcuMC4wLjE6ODA4MCJ9",
+    "eyJiYXNlX3VybCI6ICJodHRwOi8vbG9jYWxob3N0OjgwODAiLCAibWFuYWdlZCI6ICIxMjcuMC4wLjE6ODA4MCJ9",
+    "eyJiYXNlX3VybCI6ICJodHRwOi8vMTI3LjAuMC4xOjgwODAiLCAibWFuYWdlZCI6ICIifQ==",
+    "eyJiYXNlX3VybCI6ICIiLCAibWFuYWdlZCI6ICIxMjcuMC4wLjE6ODA4MCJ9",
+    "eyJiYXNlX3VybCI6ICJIVFRQOi8vMTI3LjAuMC4xOjgwODAvdjEvIiwgIm1hbmFnZWQiOiAiMTI3LjAuMC4xOjgwODAifQ==",
+    "eyJiYXNlX3VybCI6ICJodHRwOi8vMTI3LjAuMC4xOjk5OTkiLCAibWFuYWdlZCI6ICIxMjcuMC4wLjE6ODA4MCJ9",
+    "eyJiYXNlX3VybCI6ICJub3RhdXJsIiwgIm1hbmFnZWQiOiAieCJ9",
+    "eyJiYXNlX3VybCI6ICJodHRwOi8vdXNlcjpwd0AxMjcuMC4wLjE6ODA4MCIsICJtYW5hZ2VkIjogIjEyNy4wLjAuMTo4MDgwIn0=",
+    "eyJiYXNlX3VybCI6ICJodHRwOi8vMTI3LjAuMC4xOjgwODAiLCAibWFuYWdlZCI6ICIxMjcuMC4wLjE6ODA4MCJ9"
   ],
-  "extra_src": [
-    "src/agent/auxiliary_client_gaps.c",
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "supersedes": [
-    "port__agent_auxiliary_client_py___is_managed_local_endpoint"
-  ]
+  "extra_src": [],
+  "cflags": [],
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "note": "Managed netloc is INJECTED (it normally comes from the supervisor state file), so the state file is the fixture. Covers the happy path with a path suffix, a different host, empty managed, empty base_url, uppercase scheme, a different port, a non-URL string, and userinfo in the URL -- which is part of netloc on BOTH sides, so the answer must agree rather than be assumed."
 }
