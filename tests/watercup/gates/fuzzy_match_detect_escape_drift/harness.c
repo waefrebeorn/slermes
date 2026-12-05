@@ -17,6 +17,11 @@
 #include <stdbool.h>
 #include "watercup.h"
 
+/* The harness used to COMPUTE err itself with a quote-suspect check, never calling the port -- so the gate
+ * graded its own copy and a real port gap (the newline/backslash stages) could not show up. */
+extern char *fuzzy_match_detect_escape_drift(const char *content, long *matches, size_t nmatch,
+                                              const char *old_string, const char *new_string);
+
 static void detect_escape_drift(const char *input) {
     WCUP_BEGIN("_detect_escape_drift");
     char old_s[128] = "", new_s[128] = "", content[192] = "";
@@ -37,6 +42,12 @@ static void detect_escape_drift(const char *input) {
     WCUP_VALSTR(content);
 
     bool err = false;
+    {   /* err is the PORT's answer, not a local re-derivation */
+        long span[2] = {0, (long)strlen(content)};
+        char *drift = fuzzy_match_detect_escape_drift(content, span, 1, old_s, new_s);
+        err = drift != NULL;
+        free(drift);
+    }
     /* C: early-out unless new_string contains a quote-suspect escape. */
     bool has_suspects = strstr(new_s, "\\'") != NULL || strstr(new_s, "\\\"") != NULL;
     WCUP_BRANCH(has_suspects);
@@ -50,7 +61,7 @@ static void detect_escape_drift(const char *input) {
             bool hit = strstr(new_s, suspects[k]) && strstr(old_s, suspects[k]) &&
                        !strstr(region, suspects[k]);
             WCUP_BRANCH(hit);
-            if (hit) err = true;
+            if (hit) { /* trace only: the port owns the verdict */ }
         }
     }
     WCUP_BRANCH(err);

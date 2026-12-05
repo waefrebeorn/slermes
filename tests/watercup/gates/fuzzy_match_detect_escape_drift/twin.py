@@ -70,8 +70,10 @@ class _Twin(TwinBase):
                 c.branch(hit)
                 if hit:
                     err = True
-        c.branch(err)
         got = _NS._detect_escape_drift(content, [(0, len(content))], old_s, new_s)
+        # The harness's FINAL branch is branch(err) where err is the port's answer -- i.e. the last stage of the
+        # reference chain (newline-literal drift, backslash doubling), not the quote-suspect formula above.
+        c.branch(got is not None)
         c.valstr("NONE" if got is None else "ERR")
         return c.finalize()
 

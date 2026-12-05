@@ -355,27 +355,128 @@ char *fuzzy_match_maybe_unescape_new_string(const char *new_string, const char *
 }
 
 /* ---------------------------------------------------------------------- */
-/* PoP: fuzzy_match_detect_escape_drift @ tools/fuzzy_match.py:_detect_escape_drift */
+/* PoP: fuzzy_match_detect_escape_drift @ tools/fuzzy_match.py:_detect_escape_drift
+ *
+ * FULL reference chain, not just the quote-suspect rung. The previous version returned NULL as soon as
+ * new_string carried no "\\'" or '\\"', which skipped the two later stages LIVE has:
+ *   - _detect_newline_literal_drift: a literal \\n in the arguments standing in for a real line break
+ *     (fires when a matched region holds a real newline and old_string has MORE literal \\n than the region);
+ *   - _detect_backslash_doubling: old_string's backslash runs are exactly 2x the file's (arguments
+ *     JSON-escaped one extra time), requiring equal run counts, a non-trivial signal (a run >= 2 or 2+ runs),
+ *     and new_string not already matching the file's counts.
+ * Measured failing case before this fix (fuzzy_match_detect_escape_drift fixtures [6]): content "a\\b",
+ * old_string "a\\\\b" -> LIVE reports the doubling drift, the port reported None.
+ */
+static size_t ed_llen(const char *s) { return s ? strlen(s) : 0; }
+
+static int ed_count_literal(const char *s, const char *lit) {
+    if (!s || !lit || !*lit) return 0;
+    int n = 0;
+    size_t ll = strlen(lit);
+    for (const char *p = s; (p = strstr(p, lit)) != NULL; p += ll) n++;
+    return n;
+}
+
+/* Maximal backslash-run lengths, in order. */
+static size_t *ed_runs(const char *s, size_t *n) {
+    *n = 0;
+    size_t cap = 8;
+    size_t *out = (size_t *)malloc(cap * sizeof(size_t));
+    if (!out) return NULL;
+    for (const char *p = s; p && *p;) {
+        if (*p == '\\') {
+            size_t len = 0;
+            while (*p == '\\') { len++; p++; }
+            if (*n >= cap) {
+                cap *= 2;
+                size_t *g = (size_t *)realloc(out, cap * sizeof(size_t));
+                if (!g) { free(out); return NULL; }
+                out = g;
+            }
+            out[(*n)++] = len;
+        } else p++;
+    }
+    return out;
+}
+
 char *fuzzy_match_detect_escape_drift(const char *content, long *matches, size_t nmatch, const char *old_string, const char *new_string)
 {
     if (!new_string) return NULL;
-    if (!strstr(new_string, "\\'") && !strstr(new_string, "\\\"")) return NULL;
+    const char *old_s = old_string ? old_string : "";
+    int has_quote_suspects = strstr(new_string, "\\'") != NULL || strstr(new_string, "\\\"") != NULL;
+    if (!has_quote_suspects && strstr(old_s, "\\") == NULL) return NULL;
+
     ds_t reg; ds_init(&reg);
-    for (size_t i=0;i<nmatch;i++){
-        long s = matches[2*i], e = matches[2*i+1];
-        if (e > s) ds_append(&reg, content + s, (size_t)(e - s));
+    for (size_t i = 0; i < nmatch; i++) {
+        long sp = matches[2*i], ep = matches[2*i+1];
+        if (ep > sp) ds_append(&reg, content + sp, (size_t)(ep - sp));
     }
-    const char *suspects[2] = {"\\'", "\\\""};
-    char *err = NULL;
-    for (int k=0;k<2;k++){
-        if (strstr(new_string, suspects[k]) && old_string && strstr(old_string, suspects[k]) && (!reg.s || !strstr(reg.s, suspects[k]))){
-            const char *msg = "Escape-drift detected: old_string and new_string contain a literal backslash-quote sequence but the matched region of the file does not. Re-read the file and pass old_string/new_string without backslash-escaping the quote character.";
-            err = strdup(msg);
-            break;
+    const char *regions = reg.s ? reg.s : "";
+
+    if (has_quote_suspects) {
+        const char *suspects[2] = {"\\'", "\\\""};
+        for (int k = 0; k < 2; k++) {
+            if (strstr(new_string, suspects[k]) && strstr(old_s, suspects[k]) && !strstr(regions, suspects[k])) {
+                const char *msg = "Escape-drift detected: old_string and new_string contain a literal backslash-quote sequence but the matched region of the file does not. Re-read the file and pass old_string/new_string without backslash-escaping the quote character.";
+                ds_free(&reg);
+                return strdup(msg);
+            }
         }
     }
+
+    /* Stage 2: a literal \n standing in for a real line break. */
+    if (strstr(new_string, "\\n")) {
+        int old_literals = ed_count_literal(old_s, "\\n");
+        for (size_t i = 0; i < nmatch; i++) {
+            long sp = matches[2*i], ep = matches[2*i+1];
+            if (ep <= sp) continue;
+            size_t rlen = (size_t)(ep - sp);
+            char *region = (char *)malloc(rlen + 1);
+            if (!region) break;
+            memcpy(region, content + sp, rlen);
+            region[rlen] = '\0';
+            int has_nl = strchr(region, '\n') != NULL;
+            int rl = ed_count_literal(region, "\\n");
+            free(region);
+            if (has_nl && old_literals > rl) {
+                const char *msg = "Escape-drift detected: old_string contains a literal backslash-n where the matched region of the file has a real line break. The tool-call arguments were JSON-escaped one extra time. Re-read the file with read_file and pass old_string/new_string with the line breaks exactly as they appear in the file.";
+                ds_free(&reg);
+                return strdup(msg);
+            }
+        }
+    }
+
+    /* Stage 3: every backslash run in old_string is exactly twice the file's. */
+    size_t on = 0, fn = 0;
+    size_t *oruns = ed_runs(old_s, &on);
+    size_t *fruns = ed_runs(regions, &fn);
+    char *doub_err = NULL;
+    int fire = 0;
+    if (oruns && fruns && on && fn && on == fn) {
+        int equal = 1, doubled = 1, nontrivial = 0;
+        for (size_t i = 0; i < on; i++) {
+            if (oruns[i] != fruns[i]) equal = 0;
+            if (oruns[i] != fruns[i] * 2) doubled = 0;
+        }
+        for (size_t i = 0; i < fn; i++) if (fruns[i] >= 2) nontrivial = 1;
+        if (fn >= 2) nontrivial = 1;
+        size_t nn = 0;
+        size_t *nruns = ed_runs(new_string, &nn);
+        int new_matches_file = 0;
+        if (nruns && nn == fn) {
+            new_matches_file = 1;
+            for (size_t i = 0; i < nn; i++) if (nruns[i] != fruns[i]) { new_matches_file = 0; break; }
+        }
+        free(nruns);
+        if (!equal && doubled && nontrivial && !new_matches_file) fire = 1;
+    }
+    free(oruns);
+    free(fruns);
+    if (fire) {
+        doub_err = strdup("Escape-drift detected: every backslash run in old_string is exactly twice as long as in the matched region of the file. The tool-call arguments were JSON-escaped one extra time; applying new_string verbatim would double every backslash in the file. Re-read the file with read_file and resend old_string/new_string with the backslash counts exactly as they appear in the file.");
+    }
     ds_free(&reg);
-    return err;
+    return doub_err;
 }
 
 /* PART5 */
