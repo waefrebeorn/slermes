@@ -19,6 +19,7 @@ static void mkpath_of(const char *path) {
     for (char *q = dir + 1; *q; q++) {
         if (*q == '/' || *q == '\\') { char s = *q; *q = '\0'; mkdir(dir, 0777); *q = s; }
     }
+    mkdir(dir, 0777);   /* the leaf itself: without it the savers' fopen fails silently */
 }
 
 int main(int argc, char **argv) {
