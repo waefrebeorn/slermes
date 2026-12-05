@@ -7,11 +7,16 @@
   "py_module": "hermes_cli/update_cmd_windows.py",
   "py_fn": "_looks_like_desktop_control_plane",
   "inputs": [
-    "hello",
-    "world",
+    "cHl0aG9uIC1tIGhlcm1lc19jbGkubWFpbiBzZXJ2ZQ==",
+    "cHl0aG9uIC1tIGhlcm1lc19jbGkubWFpbiBkYXNoYm9hcmQ=",
+    "cHl0aG9uIC1tIGhlcm1lc19jbGkubWFpbiBnYXRld2F5",
+    "aGVybWVzIGdhdGV3YXk=",
+    "UFlUSE9OIC1NIEhFUk1FU19DTEkuTUFJTiBTRVJWRQ==",
     "",
-    "test123",
-    "NULL"
+    "aGVybWVzX2NsaS5tYWlu",
+    "cHl0aG9uIC1tIGhlcm1lc19jbGkubWFpbiBrYW5iYW4gLS1wcmVzZXJ2ZS1jYWNoZQ==",
+    "cHl0aG9uIC1tIGhlcm1lc19jbGkubWFpbiAtLXBvcnQgODA4MCBkYXNoYm9hcmQ=",
+    "QzpcdmVudlxTY3JpcHRzXHB5dGhvbi5leGUgQzpcYXBwXGhlcm1lc19jbGlcbWFpbi5weSBzZXJ2ZQ=="
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -32,5 +37,5 @@
   "supersedes": [
     "port__hermes_cli_update_cmd_py___looks_like_desktop_control_plane"
   ],
-  "note": "py_module re-pointed to hermes_cli/update_cmd_windows.py: the gate named a module that does not def _looks_like_desktop_control_plane (metadata lie, it could only ever report ERROR)."
+  "note": "Two findings. (1) The old harness called gap_sentinel(), a constant, so it never touched the port -- replaced with a real call through base64 input; the twin now decodes the command line and emits bare true/false. Python discriminates (serve/dashboard True; gateway, uppercase, module-token-only, kanban --preserve-cache, '--port 8080 dashboard' all False). (2) The port is PORT BLIND for a deeper reason: looks_like_desktop_control_plane() resolves the subcommand via uc_call(\"holder_subcommand\"), an interpreter dispatch that has no handler in a standalone harness, so every input with the 'hermes_cli.main' token returns 0. To close this the port needs a native _hermes_holder_subcommand, and that function's flag-value set comes from argparse introspection (nargs != 0) -- a handwritten C table would drift, which is precisely the bug the reference docstring records (#91869: '--reasoning high serve' parsed as 'high'). So the honest next step is a native token scanner fed the same flag set the parser exposes, not a fixture change. Gate left red with the cause named."
 }
