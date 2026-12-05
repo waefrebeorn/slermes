@@ -42,8 +42,26 @@ static const char *TRUNK_BRANCHES[] = {"main", "master", NULL};
  * exceed strlen() because porcelain -z output contains embedded NULs. */
 /* PoP: web_git_run @ plugins/platforms/yuanbao/adapter.py:web_git_run */
 /* PoP: web_git_run @ plugins/platforms/yuanbao/adapter.py:_git */
+/* Prototype first so the public wrappers can sit above the implementation. */
+static int web_git_run_impl(const char *exe, const char *cwd, char **out, size_t *out_len,
+                            const char **args, size_t nargs);
+
+/* The executable is a PARAMETER: hermes_cli/update_cmd_git.py passes git_cmd as a list and runs
+ * git_cmd + args, so a caller-supplied git (a trampoline wrapper, a portable build, an absolute path)
+ * must be honoured. Hardcoding "git" made uc_has_upstream_remote answer false whenever git was not on
+ * PATH, even though the caller had handed it a working binary. */
+int web_git_run_exe(const char *exe, const char *cwd, char **out, size_t *out_len,
+                    const char **args, size_t nargs) {
+    return web_git_run_impl((exe && *exe) ? exe : "git", cwd, out, out_len, args, nargs);
+}
+
 int web_git_run(const char *cwd, char **out, size_t *out_len,
                const char **args, size_t nargs) {
+    return web_git_run_impl("git", cwd, out, out_len, args, nargs);
+}
+
+static int web_git_run_impl(const char *exe, const char *cwd, char **out, size_t *out_len,
+                            const char **args, size_t nargs) {
     *out = NULL;
     if (out_len) *out_len = 0;
     /* Build command string, cd-ing into cwd first (mirrors Python
@@ -53,8 +71,14 @@ int web_git_run(const char *cwd, char **out, size_t *out_len,
     for (size_t i = 0; i < nargs; i++) cap += strlen(args[i]) + 4;
     char *cmd = malloc(cap);
     if (!cmd) return 1;
-    int p = cwd ? snprintf(cmd, cap, "cd \"%s\" && git", cwd)
-                : snprintf(cmd, cap, "git");
+    /* cmd.exe (popen) does not reliably accept a forward-slash executable path; MSYS/Cygwin-style
+     * "C:/msys64/usr/bin/git.exe" is reported as "not recognized". Normalise to backslashes for the
+     * command line only -- the surrounding CWD keeps its own separators. */
+    char exe_win[1024];
+    snprintf(exe_win, sizeof exe_win, "%s", exe);
+    for (char *q = exe_win; *q; q++) if (*q == '/') *q = '\\';
+    int p = cwd ? snprintf(cmd, cap, "cd \"%s\" && \"%s\"", cwd, exe_win)
+                : snprintf(cmd, cap, "\"%s\"", exe_win);
     for (size_t i = 0; i < nargs; i++) {
         const char *a = args[i];
         bool need_q = (a[0] == '\0');

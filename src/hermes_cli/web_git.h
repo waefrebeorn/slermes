@@ -25,6 +25,8 @@ extern "C" {
  * frees) and return the exit code. On spawn failure returns 1 and sets
  * *out to "". */
 int web_git_run(const char *cwd, char **out, size_t *out_len, const char **args, size_t nargs);
+/* Same, with an explicit git executable (git_cmd[0] from a Python caller). */
+int web_git_run_exe(const char *exe, const char *cwd, char **out, size_t *out_len, const char **args, size_t nargs);
 
 /* ── status / review ──────────────────────────────────────────────────── */
 json_t *web_git_repo_status(const char *cwd);

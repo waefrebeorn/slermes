@@ -831,7 +831,7 @@ const char *uc_get_origin_url(const char *git_cmd[], const char *cwd)
     char *out = NULL;
     size_t out_len = 0;
     const char *args[] = { "remote", "get-url", "origin" };
-    int rc = web_git_run(cwd, &out, &out_len, args, 3);
+    int rc = web_git_run_exe(exe, cwd, &out, &out_len, args, 3);
     if (rc != 0) {
         free(out);
         return NULL;
@@ -854,7 +854,9 @@ const char *uc_get_origin_url(const char *git_cmd[], const char *cwd)
 /* PoP: uc_has_upstream_remote @ hermes_cli/update_cmd_git.py:_has_upstream_remote */
 bool uc_has_upstream_remote(const char *git_cmd[], const char *cwd)
 {
-    (void)git_cmd;
+    /* git_cmd[0] is the caller-supplied git (a trampoline wrapper, a portable build, an absolute
+     * path). Dropping it made this answer false whenever git was absent from PATH. */
+    const char *exe = (git_cmd && git_cmd[0] && *git_cmd[0]) ? git_cmd[0] : "git";
     if (!cwd) return false;
     char *out = NULL;
     size_t out_len = 0;

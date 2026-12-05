@@ -4,32 +4,18 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "uc_has_upstream_remote",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_git.py",
   "py_fn": "_has_upstream_remote",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "dXBzdHJlYW0=",
+    "bm91cHN0cmVhbQ==",
+    "bm90cmVwbw==",
+    "dXBzdHJlYW0="
   ],
-  "extra_src": [
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "supersedes": [
-    "port__hermes_cli_update_cmd_py___has_upstream_remote"
-  ]
+  "extra_src": [],
+  "cflags": [],
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE",
+  "classification": "REAL_GAP",
+  "note": "BLOCKED (PORT BLIND, one cup 6be9ae308253 for all 4 fixtures). The gate is sound: each side builds its own repo state (fresh dir, git init, upstream remote only for the 'upstream' fixture), so it gates a PROCESS result. The port defect found: uc_has_upstream_remote began with (void)git_cmd; -- it discarded the caller's git and let web_git_run resolve 'git' from PATH, so a caller-supplied absolute git was ignored. Fixed by adding web_git_run_exe() and passing git_cmd[0], and by normalising a forward-slash exe path to backslashes for cmd.exe (popen reported 'C:/msys64/usr/bin/git.exe' as not recognized). Still blind after both: the gate's exe keeps answering false, and a direct web_git_run_exe probe from a fresh build answers rc=1 with an empty stderr line, so the remaining fault is in the popen command construction for an MSYS binary, NOT in the comparison logic."
 }
