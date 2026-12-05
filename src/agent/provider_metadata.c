@@ -2403,7 +2403,7 @@ int save_context_length(const char *model, const char *base_url, int length) {
 /* Port of Python model_metadata.get_cached_context_length().
  * Looks up model@base_url in the cache file. Returns -1 if not found. */
 /* PoP: get_cached_context_length @ agent/model_metadata.py:get_cached_context_length */
-int get_cached_context_length(const char *model, const char *base_url) {
+int get_cached_context_length_ex(const char *model, const char *base_url, int bedrock_confirmed) {
     if (!model || !base_url) return -1;
 
     /* The document is {context_lengths: {model@url: N}} -- NOT a flat map. The old body read the
@@ -2416,32 +2416,50 @@ int get_cached_context_length(const char *model, const char *base_url) {
 
     extern char *mm_context_cache_key(const char *model, const char *base_url);
     char *canon = mm_context_cache_key(model, base_url);
-    char *literal = NULL, *slashed = NULL;
-    size_t need = strlen(model) + strlen(base_url) + 3;
-    literal = malloc(need);
-    if (literal) snprintf(literal, need, "%s@%s", model, base_url);
+    char *literal = malloc(strlen(model) + strlen(base_url) + 3);
+    char *slashed = NULL;
+    if (literal) snprintf(literal, strlen(model) + strlen(base_url) + 3, "%s@%s", model, base_url);
     if (canon) {
         slashed = malloc(strlen(canon) + 2);
         if (slashed) snprintf(slashed, strlen(canon) + 2, "%s/", canon);
     }
 
     /* Legacy rows may carry a trailing slash, so probe the canonical key, the literal form and
-     * the slashed canonical form -- in that order, first non-null wins. */
+     * the slashed canonical form -- in that order, first non-null wins. matched_key is the key the
+     * answer CAME FROM: the bedrock provenance check is per-key, not per-model. */
     const char *cands[3] = {canon, literal, slashed};
+    const char *matched_key = NULL;
     json_t *val = NULL;
     for (int i = 0; i < 3 && !val; i++) {
         if (!cands[i]) continue;
         json_t *v = json_obj_get(cache, cands[i]);
-        if (v && v->type != JSON_NULL) val = v;
+        if (v && v->type != JSON_NULL) { val = v; matched_key = cands[i]; }
     }
 
     int result = -1;
-    if (val && val->type == JSON_NUMBER)
-        result = (int)val->num_val;             /* type(length) is int */
+    if (val && val->type == JSON_NUMBER) {
+        long length = (long)val->num_val;        /* type(length) is int */
+        result = (int)length;
+        if (bedrock_confirmed) {
+            /* A generic write REVOKES the bedrock marker (save_context_length pops the alias
+             * triple), so a confirmed read must find marker == this exact length or refuse: a
+             * number that merely looks right is not evidence that Bedrock reported it. */
+            json_t *confirmed = json_obj_get(doc, "bedrock_confirmed_v1");
+            json_t *marker = (confirmed && confirmed->type == JSON_OBJECT && matched_key)
+                                 ? json_obj_get(confirmed, matched_key) : NULL;
+            if (!marker || marker->type != JSON_NUMBER || (long)marker->num_val != length)
+                result = -1;
+        }
+    }
 
     free(canon); free(literal); free(slashed);
     json_free(doc);
     return result;
+}
+
+/* PoP: get_cached_context_length @ agent/model_metadata.py:get_cached_context_length */
+int get_cached_context_length(const char *model, const char *base_url) {
+    return get_cached_context_length_ex(model, base_url, 0);
 }
 
 /* ---- provider_context_cache_invalidate ---- */

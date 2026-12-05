@@ -3,31 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_cached_context_length",
+  "c_fn": "get_cached_context_length_ex",
   "py_module": "agent/model_metadata.py",
   "py_fn": "get_cached_context_length",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
   "extra_src": [
     "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
     "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
+    "-I"
   ],
-  "classification": "REAL_GAP",
-  "supersedes": [
-    "agent_model_metadata_py__get_cached_context_length"
-  ]
+  "classification": "PORTED",
+  "inputs": [
+    "{\"i\": 0, \"write\": [{\"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\", \"length\": 96000, \"source\": \"bedrock-confirmed-v1\"}], \"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\"}",
+    "{\"i\": 1, \"write\": [{\"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\", \"length\": 96000, \"source\": \"\"}], \"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\"}",
+    "{\"i\": 2, \"write\": [{\"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\", \"length\": 96000, \"source\": \"bedrock-confirmed-v1\"}, {\"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\", \"length\": 96000, \"source\": \"\"}], \"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\"}",
+    "{\"i\": 3, \"write\": [{\"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\", \"length\": 96000, \"source\": \"bedrock-confirmed-v1\"}], \"marker_for_written\": 32000, \"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\"}",
+    "{\"i\": 4, \"write\": [{\"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\", \"length\": 96000, \"source\": \"bedrock-confirmed-v1\"}], \"marker_for_written\": \"96000\", \"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\"}",
+    "{\"i\": 5, \"model\": \"unknown.future-model\", \"base_url\": \"bedrock://\"}",
+    "{\"i\": 6, \"write\": [{\"model\": \"xai.grok-4.6\", \"base_url\": \"\", \"length\": 96000, \"source\": \"bedrock-confirmed-v1\"}], \"model\": \"xai.grok-4.6\", \"base_url\": \"\"}",
+    "{\"i\": 7, \"write\": [{\"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock://\", \"length\": 96000, \"source\": \"bedrock-confirmed-v1\"}], \"model\": \"xai.grok-4.6\", \"base_url\": \"bedrock:///\"}"
+  ],
+  "note": "bedrock_confirmed is a PROVENANCE check: a generic write pops the marker, so the same number is refused; the marker must be numeric and equal the length",
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "measured 8/8 against LIVE Python. Ported the bedrock_confirmed variant of the reference's signature: a plain read returns the cached number, while a CONFIRMED read is a provenance check -- a generic write pops the marker (save_context_length revokes the alias triple), so the same number must then be REFUSED; the marker must be numeric and equal the length for the key the answer actually came from.\n\nThe gate also exposed a READ-SIDE YAML bug that no annotation could have shown: the libyaml reader typed scalars by CONTENT only, so a single-quoted '96000' and a quoted 'true' came back as a NUMBER and a BOOLEAN. PyYAML resolves implicitly only on PLAIN scalars. yaml_entry_t now carries a `quoted` flag set when the scalar was written with quotes, and the JSON converter returns a string for those. Without it a marker deliberately written as the string '96000' passed the numeric provenance check.\n\nPinned: trailing-slash legacy key, empty base_url is always a miss, a miss on both reads prints None|None, and a generic write after a confirmed one revokes the marker."
 }

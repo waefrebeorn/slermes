@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdbool.h>
 
 /* ================================================================
  *  Internal helpers — graceful OOM
@@ -51,6 +52,10 @@ typedef struct yaml_entry {
     char *key;
     yaml_val_type_t type;
     char *str_val;
+    /* Set when the scalar was written WITH quotes. PyYAML types a scalar by its syntax, not
+     * only its content: '96000' and 'true' are STRINGS, 96000 and true are not. Without this
+     * flag the reader coerced quoted scalars and every quoted number/boolean changed type. */
+    bool quoted;
     struct yaml_entry **items;
     size_t item_count;
     struct yaml_entry **children;
@@ -214,6 +219,7 @@ static void parse_inline(yaml_entry_t *e, const char *val) {
      * with '' -> '. Unquoted: stored verbatim (line already right-trimmed). */
     size_t vlen = strlen(val);
     if (vlen >= 2 && val[0] == '"' && val[vlen-1] == '"') {
+        e->quoted = true;
         char *buf = (char *)xmalloc(vlen);  /* <= vlen-1 chars + NUL */
         if (!buf) { e->str_val = xstrdup(val); return; }
         size_t bi = 0;
@@ -238,6 +244,7 @@ static void parse_inline(yaml_entry_t *e, const char *val) {
         return;
     }
     if (vlen >= 2 && val[0] == '\'' && val[vlen-1] == '\'') {
+        e->quoted = true;
         char *buf = (char *)xmalloc(vlen);
         if (!buf) { e->str_val = xstrdup(val); return; }
         size_t bi = 0;
@@ -757,6 +764,9 @@ static char *yaml_entry_to_json(const yaml_entry_t *e) {
          * every `enabled: true` reached consumers as the STRING "true" and
          * every port/timeout as a string number. */
         const char *s = e->str_val ? e->str_val : "";
+        /* A QUOTED scalar is a string no matter what it looks like: PyYAML resolves
+         * implicitly only on PLAIN scalars, so 'true', "96000" and 'null' stay str. */
+        if (e->quoted) return json_escape_str(s);
         if (strcmp(s, "true") == 0 || strcmp(s, "True") == 0)
             return strdup("true");
         if (strcmp(s, "false") == 0 || strcmp(s, "False") == 0)
