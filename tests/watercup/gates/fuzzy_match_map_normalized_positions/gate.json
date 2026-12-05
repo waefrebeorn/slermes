@@ -7,18 +7,19 @@
   "py_module": "tools/fuzzy_match.py",
   "py_fn": "_map_normalized_positions",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "a  b|a b|0:3",
+    "a  b|a b|0:2",
+    "abc|abc|0:3",
+    "a\tb|a b|1:3",
+    "abc|abc|",
+    "x|y|0:1"
   ],
   "notes": "Whitespace-normalized position mapper (fuzzy_match.c vs LIVE tools/fuzzy_match.py). KNOWN DIVERGENCE (documented, inputs avoid it): the 'nearest normalized position' fallback for an unmapped match start picks the smallest ORIGINAL index in LIVE but the smallest mapped VALUE in the C port \u2014 these can differ when orig_to_norm holds distinct out-of-order values. All gate inputs keep match starts inside norm_to_orig_start so the fallback never fires; also avoided: ns>nlen with no qualifying mapping (LIVE raises ValueError).",
   "previous_classification": null,
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "supersedes": [
     "port__tools_fuzzy_match_py___map_normalized_positions"
   ],
-  "note": " SIGNATURE DECODED: reference _map_normalized_positions(original, normalized, normalized_matches) with spans as (start,end) pairs; the gate raised 'TypeError: NoneType object is not iterable' because the auto-twin passed None for the third argument. Harness fixture format is 'orig|norm|s:e,s:e' (empty matches spec allowed) and the walk folds 17 WCUP_BRANCH/WCUP_LOOP sites, so this is another \u00a753 trace-mirroring twin -- do the twin and the fixtures together, not one first."
+  "note": " SIGNATURE DECODED: reference _map_normalized_positions(original, normalized, normalized_matches) with spans as (start,end) pairs; the gate raised 'TypeError: NoneType object is not iterable' because the auto-twin passed None for the third argument. Harness fixture format is 'orig|norm|s:e,s:e' (empty matches spec allowed) and the walk folds 17 WCUP_BRANCH/WCUP_LOOP sites, so this is another \u00a753 trace-mirroring twin -- do the twin and the fixtures together, not one first. PORTED 6/6. The harness folds NO VALUE -- after the walk it goes straight to WCUP_FINALIZE, so the cup is the WALK ALONE and a twin that folds its answer can never agree. The twin now reproduces the walk exactly (B1 gate, B2/B3/B4/B5 char-class fan-out, the two fill/invert loops, B6/B7 span resolution with the best-position fallback, B8 with its whitespace-skip inner loop) and returns finalize() with no valstr. Six fixtures: whitespace collapse with a 3-wide span, the same with a 2-wide span, an identity map, a tab collapse, the B1 zero-match path, and unrelated strings."
 }

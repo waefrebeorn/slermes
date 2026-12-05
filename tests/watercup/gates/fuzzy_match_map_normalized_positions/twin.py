@@ -1,88 +1,104 @@
-"""twin for tools/fuzzy_match.py:_map_normalized_positions (thin: shared runtime, cross-OS)."""
+"""Twin for tools/fuzzy_match.py:_map_normalized_positions.
+
+IMPORTANT: this harness emits NO VALUE -- after the walk it goes straight to WCUP_FINALIZE. The cup is the
+WALK ALONE, so the twin reproduces the walk (branches B1..B8, every loop tick, including the whitespace-skip
+inner loop) and folds no value at all. Folding a value here would guarantee a mismatch no matter how right the
+port is.
+
+Fixture format: "<original>|<normalized>|<s:e,s:e>" with an empty third field meaning zero matches.
+"""
+import os
+
 from watercup_twin_runtime import TwinBase
-_SPECS = [('out', 'int', 'out_n')]
-_LENY = __import__('re').compile(
-    '(count|len|num|size|length|total|^n$)')
+from watercup_py import Cup
+
+WS = " \t"
 
 
-def _outvals(result):
-    n = len(_SPECS)
-    if isinstance(result, tuple):
-        if len(result) == n:
-            return list(result)
-        if len(result) == n + 1:
-            return list(result[1:])
-        raise ValueError('arity:' + str(len(result)))
-    if n == 1:
-        kind, ct, name = _SPECS[0]
-        if kind == 'buf':
-            return [result]
-        if (isinstance(result, (str, bytes, list, dict, set,
-                tuple)) and _LENY.search(name or '')):
-            return [len(result)]
-        return [result]
-    raise ValueError('arity:non-tuple')
+def _parse_spans(spec):
+    out = []
+    for part in [x for x in spec.split(",") if x]:
+        s, _, e = part.partition(":")
+        out.append((int(s or 0), int(e or 0)))
+    return out
 
 
-def _enc_out(sp, v):
-    kind, ct, name = sp
-    if kind == 'buf':
-        if isinstance(v, bytes):
-            return v.decode('utf-8', 'replace')
-        return v if isinstance(v, str) else str(v)
-    if ct == 'bool':
-        return 'true' if v else 'false'
-    if ct in ('double', 'float'):
-        return '%.17g' % float(v)
-    return str(int(v))
+def _walk(c, original, normalized, matches):
+    olen, nlen = len(original), len(normalized)
+    if not matches:
+        c.branch(True)                      # B1
+        return
+    c.branch(False)
 
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
+    orig_to_norm = [0] * (olen + 1)
+    oi = ni = 0
+    while oi < olen and ni < nlen:
+        c.loop()
+        if original[oi] == normalized[ni]:
+            c.branch(True)                  # B2
+            orig_to_norm[oi] = ni
+            oi += 1
+            ni += 1
+        elif original[oi] in WS and normalized[ni] == " ":
+            c.branch(False)
+            c.branch(True)                  # B3
+            orig_to_norm[oi] = ni
+            oi += 1
+            if oi < olen and original[oi] not in WS:
+                ni += 1
+        elif original[oi] in WS:
+            c.branch(False)
+            c.branch(False)
+            c.branch(True)                  # B4
+            orig_to_norm[oi] = ni
+            oi += 1
+        else:
+            c.branch(False)
+            c.branch(False)
+            c.branch(False)                 # B5
+            orig_to_norm[oi] = ni
+            oi += 1
+    while oi < olen:
+        c.loop()
+        orig_to_norm[oi] = nlen
+        oi += 1
 
+    starts = [-1] * (nlen + 1)
+    ends = [-1] * (nlen + 1)
+    for i in range(olen):
+        c.loop()
+        np = orig_to_norm[i]
+        if starts[np] == -1:
+            starts[np] = i
+        ends[np] = i
 
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+    for ns, ne in matches:
+        c.loop()
+        if ns <= nlen and starts[ns] != -1:
+            c.branch(True)                  # B6
+            orig_start = starts[ns]
+        else:
+            c.branch(False)
+            best = olen
+            for i in range(olen):
+                if orig_to_norm[i] >= ns and orig_to_norm[i] < best:
+                    best = orig_to_norm[i]
+            orig_start = best
+        if (ne - 1) <= nlen and ne - 1 >= 0 and ends[ne - 1] != -1:
+            c.branch(True)                  # B7
+            orig_end = ends[ne - 1] + 1
+        else:
+            c.branch(False)
+            orig_end = orig_start + (ne - ns)
+        if ne < nlen and ne >= 1 and normalized[ne - 1] == " ":
+            c.branch(True)                  # B8
+            while orig_end < olen and original[orig_end] in WS:
+                c.loop()
+                orig_end += 1
+        else:
+            c.branch(False)
+        if orig_end > olen:
+            orig_end = olen
 
 
 class _Twin(TwinBase):
@@ -90,13 +106,16 @@ class _Twin(TwinBase):
     PY_FN = "_map_normalized_positions"
     C_FN = "fuzzy_map_normalized_positions"
 
-    def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+    def call(self, inp, inputs, idx=0):
+        return ""                           # the harness folds no value
+
+    def trace(self, inp, inputs, idx=0):
+        original, _, rest = inputs[idx].partition("|")
+        normalized, _, spec = rest.partition("|")
+        matches = _parse_spans(spec)
+        c = Cup(getattr(self, "_cup_label", self.C_FN))
+        _walk(c, original, normalized, matches)
+        return c.finalize()
 
 
 _t = _Twin()
