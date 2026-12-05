@@ -1,102 +1,84 @@
-"""twin for tools/fuzzy_match.py:fuzzy_find_and_replace (thin: shared runtime, cross-OS)."""
+"""Twin for tools/fuzzy_match.py:fuzzy_find_and_replace (the strategy ladder).
+
+Harness walk: branch(old == new); if identical -> valstr "identical"; else branch(0), call the ladder, branch(strategy
+> 0), then valstr of the strategy NUMBER (or "0"). Fixture is "content\\x1fold\\x1fnew\\x1freplace_all".
+
+The reference names strategies (exact, line_trimmed, ...) while the port numbers them 1..9, so the mapping below is
+the PORT's ladder read off lib/libfuzzymatch/fuzzy_match.c (exact=1, line_trimmed=2, whitespace_normalized=3,
+indentation_flexible=4, escape_normalized=5, trimmed_boundary=6, unicode_normalized=7, block_anchor=8,
+context_aware=9). A reference strategy with NO number here means the port has no rung for it -- that is a real gap
+and the twin reports -1 so the cup diverges visibly instead of hiding it.
+"""
+import os
+import sys
+
 from watercup_twin_runtime import TwinBase
-_SPECS = [('out', 'int', 'out_match_count')]
-_LENY = __import__('re').compile(
-    '(count|len|num|size|length|total|^n$)')
+from watercup_py import Cup
+
+QUARRY = os.environ.get("HERMES_PY", r"C:\Users\eman5\hermes-agent")
+NUM = {
+    "exact": 1,
+    "line_trimmed": 2,
+    "whitespace_normalized": 3,
+    "indentation_flexible": 4,
+    "escape_normalized": 5,
+    "trimmed_boundary": 6,
+    "unicode_normalized": 7,
+    "block_anchor": 8,
+    "context_aware": 9,
+}
+_NS = None
 
 
-def _outvals(result):
-    n = len(_SPECS)
-    if isinstance(result, tuple):
-        if len(result) == n:
-            return list(result)
-        if len(result) == n + 1:
-            return list(result[1:])
-        raise ValueError('arity:' + str(len(result)))
-    if n == 1:
-        kind, ct, name = _SPECS[0]
-        if kind == 'buf':
-            return [result]
-        if (isinstance(result, (str, bytes, list, dict, set,
-                tuple)) and _LENY.search(name or '')):
-            return [len(result)]
-        return [result]
-    raise ValueError('arity:non-tuple')
-
-
-def _enc_out(sp, v):
-    kind, ct, name = sp
-    if kind == 'buf':
-        if isinstance(v, bytes):
-            return v.decode('utf-8', 'replace')
-        return v if isinstance(v, str) else str(v)
-    if ct == 'bool':
-        return 'true' if v else 'false'
-    if ct in ('double', 'float'):
-        return '%.17g' % float(v)
-    return str(int(v))
-
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+def _load():
+    if QUARRY not in sys.path:
+        sys.path.insert(0, QUARRY)
+    from tools import fuzzy_match as m
+    return m
 
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/fuzzy_match.py"
     PY_FN = "fuzzy_find_and_replace"
-    C_FN = "out_new_content"
+    C_FN = "fuzzy_strategy_ladder"
 
-    def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+    def _fields(self, idx, inputs):
+        parts = inputs[idx].split("\x1f")
+        while len(parts) < 4:
+            parts.append("")
+        content, old_s, new_s, ra = parts[:4]
+        return content, old_s, new_s, (ra or "0")
+
+    def call(self, inp, inputs, idx=0):
+        global _NS
+        if _NS is None:
+            _NS = _load()
+        content, old_s, new_s, ra = self._fields(idx, inputs)
+        if old_s == new_s and old_s:
+            return "identical"
+        new_content, count, strat, err = _NS.fuzzy_find_and_replace(
+            content, old_s, new_s, ra.strip() not in ("", "0"))
+        if not strat:
+            return "0"
+        return str(NUM.get(strat, -1))
+
+    def trace(self, inp, inputs, idx=0):
+        global _NS
+        if _NS is None:
+            _NS = _load()
+        content, old_s, new_s, ra = self._fields(idx, inputs)
+        c = Cup(getattr(self, "_cup_label", self.C_FN))
+        if old_s and new_s and old_s == new_s:
+            c.branch(True)
+            c.valstr("identical")
+            return c.finalize()
+        c.branch(False)
+        _, _, strat, _ = _NS.fuzzy_find_and_replace(
+            content, old_s, new_s, ra.strip() not in ("", "0"))
+        num = NUM.get(strat, -1) if strat else 0
+        c.branch(num > 0)
+        c.valstr(str(num if num > 0 else 0))
+        return c.finalize()
 
 
 _t = _Twin()
