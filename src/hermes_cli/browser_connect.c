@@ -101,18 +101,207 @@ int hermes_cli_browser_connect_find_free_debug_port(const char *arg) {
 }
 
 /* PoP: hermes_cli_browser_connect_manual_chrome_debug_command @ hermes_cli/browser_connect.py:manual_chrome_debug_command */
-int hermes_cli_browser_connect_manual_chrome_debug_command(const char *arg) {
-    /* Python: joined argv or Darwin open -a. Arg = "system\tresult". */
-    if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    const char *result = tab ? tab + 1 : "";
-    if (result[0]) { printf("%s\n", result); return 0; }
-    if (strcmp(arg, "Darwin") == 0) {
-        printf("open -a \"Google Chrome\" --args --remote-debugging-port=<port> --user-data-dir=\"<dir>\" --no-first-run --no-default-browser-check\n");
-        return 0;
+/* The previous body was not a port: it took a pre-baked "system\tresult" string and echoed the
+ * result, and its Darwin branch printed literal "<port>"/"<dir>" placeholders. It now resolves
+ * candidates the way the reference does (per-system probe order, first existing file wins) and
+ * joins the argv with Windows' list2cmdline or POSIX shlex rules. */
+
+typedef struct { const char *mac; const char *install[4]; } bcd_browser_t;
+
+static const bcd_browser_t BCD_BROWSERS[] = {
+  { "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    { "Google\\Chrome\\Application\\chrome.exe", NULL, NULL, NULL } },
+  { "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    { "Chromium\\Application\\chrome.exe", "Chromium\\Application\\chromium.exe", NULL, NULL } },
+  { "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+    { "BraveSoftware\\Brave-Browser\\Application\\brave.exe", NULL, NULL, NULL } },
+  { "/Applications/Brave Origin.app/Contents/MacOS/Brave Origin",
+    { "BraveSoftware\\Brave-Origin\\Application\\brave.exe",
+      "BraveSoftware\\Brave-Origin\\Application\\brave-origin.exe", NULL, NULL } },
+  { "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+    { "Microsoft\\Edge\\Application\\msedge.exe", NULL, NULL, NULL } },
+};
+
+static const char *const BCD_WIN_BINS[] =
+  { "chrome.exe", "chrome", "chromium.exe", "chromium", "brave.exe", "brave",
+    "brave-origin.exe", "brave-origin", "msedge.exe", "msedge", NULL };
+static const char *const BCD_LINUX_BINS[] =
+  { "google-chrome", "google-chrome-stable", "chromium-browser", "chromium",
+    "brave-browser", "brave-browser-stable", "brave", "brave-origin", "brave-origin-nightly",
+    "microsoft-edge", "microsoft-edge-stable", "msedge", NULL };
+static const char *const BCD_LINUX_PATHS[] = {
+  "/opt/google/chrome/chrome", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable",
+  "/usr/bin/chromium-browser", "/usr/bin/chromium",
+  "/usr/bin/brave-browser", "/usr/bin/brave-browser-stable", "/usr/bin/brave",
+  "/snap/bin/brave", "/opt/brave.com/brave/brave-browser", "/opt/brave.com/brave/brave",
+  "/opt/brave-bin/brave", "/usr/bin/brave-origin",
+  "/opt/brave.com/brave-origin/brave-origin", "/opt/brave.com/brave-origin-nightly/brave-origin",
+  "/usr/bin/microsoft-edge", "/usr/bin/microsoft-edge-stable",
+  "/opt/microsoft/msedge/microsoft-edge", "/opt/microsoft/msedge/msedge", NULL };
+
+static int bcd_isfile(const char *path) {
+    if (!path || !*path) return 0;
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    fclose(f);
+    return 1;
+}
+
+/* shutil.which: PATH lookup honouring PATHEXT on Windows. Returns a static buffer. */
+static const char *bcd_which(const char *name) {
+    static char found[1200];
+    if (!name || !*name) return NULL;
+    if (strchr(name, '\\') || strchr(name, '/')) return bcd_isfile(name) ? name : NULL;
+    const char *path = getenv("PATH");
+    if (!path) return NULL;
+#ifdef _WIN32
+    const char sep = ';';
+    static const char *const exts[] = { ".EXE", ".exe", ".BAT", ".CMD", ".COM", NULL };
+#else
+    const char sep = ':';
+#endif
+    const char *p = path;
+    while (p && *p) {
+        const char *e = strchr(p, sep);
+        size_t len = e ? (size_t)(e - p) : strlen(p);
+        if (len && len < 1000) {
+            char dir[1200];
+            memcpy(dir, p, len); dir[len] = '\0';
+            char cand[1400];
+            snprintf(cand, sizeof cand, "%s/%s", dir, name);
+            if (bcd_isfile(cand)) { snprintf(found, sizeof found, "%s", cand); return found; }
+#ifdef _WIN32
+            for (int k = 0; exts[k]; k++) {
+                snprintf(cand, sizeof cand, "%s/%s%s", dir, name, exts[k]);
+                if (bcd_isfile(cand)) { snprintf(found, sizeof found, "%s", cand); return found; }
+            }
+#endif
+        }
+        p = e ? e + 1 : NULL;
     }
-    printf("\n");
-    return 0;
+    return NULL;
+}
+
+/* subprocess.list2cmdline (Windows quoting). */
+static void bcd_win_quote(char *dst, size_t cap, size_t *used, const char *a) {
+    int need = (*a == '\0');
+    for (const char *q = a; *q; q++) if (*q == ' ' || *q == '\t' || *q == '"') { need = 1; break; }
+    if (!need) { snprintf(dst + *used, cap - *used, "%s", a); *used += strlen(a); return; }
+    dst[(*used)++] = '"';
+    for (const char *q = a; *q; q++) {
+        size_t bs = 0;
+        while (*q == '\\') { bs++; q++; }
+        if (!*q) { for (size_t k = 0; k < bs * 2; k++) dst[(*used)++] = '\\'; break; }
+        if (*q == '"') { for (size_t k = 0; k < bs * 2 + 1; k++) dst[(*used)++] = '\\'; }
+        else { for (size_t k = 0; k < bs; k++) dst[(*used)++] = '\\'; }
+        dst[(*used)++] = *q;
+    }
+    dst[(*used)++] = '"';
+    dst[*used] = '\0';
+}
+
+/* shlex.quote (POSIX). */
+static int bcd_shlex_safe(const char *a) {
+    for (const char *q = a; *q; q++) {
+        unsigned char ch = (unsigned char)*q;
+        if (!(ch >= 'a' && ch <= 'z') && !(ch >= 'A' && ch <= 'Z') && !(ch >= '0' && ch <= '9')
+            && !strchr("_@%+=:,./-", ch)) return 0;
+    }
+    return 1;
+}
+static void bcd_shlex_quote(char *dst, size_t cap, size_t *used, const char *a) {
+    if (*a && bcd_shlex_safe(a)) { snprintf(dst + *used, cap - *used, "%s", a); *used += strlen(a); return; }
+    dst[(*used)++] = '\'';
+    for (const char *q = a; *q; q++) {
+        if (*q == '\'') { snprintf(dst + *used, cap - *used, "'\\''"); *used += 4; }
+        else dst[(*used)++] = *q;
+    }
+    dst[(*used)++] = '\'';
+    dst[*used] = '\0';
+}
+
+/* First existing candidate for `system`; NULL when none. */
+static const char *bcd_first_candidate(const char *system, char *buf, size_t cap) {
+    if (strcmp(system, "Darwin") == 0) {
+        for (size_t i = 0; i < sizeof BCD_BROWSERS / sizeof BCD_BROWSERS[0]; i++)
+            if (bcd_isfile(BCD_BROWSERS[i].mac)) return BCD_BROWSERS[i].mac;
+        return NULL;
+    }
+    if (strcmp(system, "Windows") == 0) {
+        for (int i = 0; BCD_WIN_BINS[i]; i++) {
+            const char *w = bcd_which(BCD_WIN_BINS[i]);
+            if (w) { snprintf(buf, cap, "%s", w); return buf; }
+        }
+        const char *bases[3] = { getenv("ProgramFiles"), getenv("ProgramFiles(x86)"), getenv("LOCALAPPDATA") };
+        for (int b = 0; b < 3; b++) {
+            if (!bases[b] || !*bases[b]) continue;
+            for (size_t i = 0; i < sizeof BCD_BROWSERS / sizeof BCD_BROWSERS[0]; i++)
+                for (int k = 0; k < 4 && BCD_BROWSERS[i].install[k]; k++) {
+                    snprintf(buf, cap, "%s\\%s", bases[b], BCD_BROWSERS[i].install[k]);
+                    if (bcd_isfile(buf)) return buf;
+                }
+        }
+        return NULL;
+    }
+    for (int i = 0; BCD_LINUX_BINS[i]; i++) {
+        const char *w = bcd_which(BCD_LINUX_BINS[i]);
+        if (w) { snprintf(buf, cap, "%s", w); return buf; }
+    }
+    for (int i = 0; BCD_LINUX_PATHS[i]; i++)
+        if (bcd_isfile(BCD_LINUX_PATHS[i])) return BCD_LINUX_PATHS[i];
+    /* WSL: Windows installs live under /mnt/c as POSIX paths. */
+    for (size_t i = 0; i < sizeof BCD_BROWSERS / sizeof BCD_BROWSERS[0]; i++)
+        for (int k = 0; k < 4 && BCD_BROWSERS[i].install[k]; k++) {
+            const char *bases2[2] = { "/mnt/c/Program Files", "/mnt/c/Program Files (x86)" };
+            for (int b = 0; b < 2; b++) {
+                char rel[400]; snprintf(rel, sizeof rel, "%s", BCD_BROWSERS[i].install[k]);
+                for (char *q = rel; *q; q++) if (*q == '\\') *q = '/';
+                snprintf(buf, cap, "%s/%s", bases2[b], rel);
+                if (bcd_isfile(buf)) return buf;
+            }
+        }
+    return NULL;
+}
+
+/* Returns a malloc'd command string, or NULL for the reference's None. */
+char *bcd_manual_chrome_debug_command(long port, const char *system) {
+    char sysbuf[32];
+    if (!system || !*system) {
+#ifdef _WIN32
+        snprintf(sysbuf, sizeof sysbuf, "Windows");
+#elif defined(__APPLE__)
+        snprintf(sysbuf, sizeof sysbuf, "Darwin");
+#else
+        snprintf(sysbuf, sizeof sysbuf, "Linux");
+#endif
+        system = sysbuf;
+    }
+    char cand[1200];
+    const char *first = bcd_first_candidate(system, cand, sizeof cand);
+    char *dir = bcd_chrome_debug_data_dir();
+    const char *dd = dir ? dir : "";
+    char out[4096]; size_t used = 0; out[0] = '\0';
+    if (first) {
+        char p0[128]; snprintf(p0, sizeof p0, "--remote-debugging-port=%ld", port);
+        char p1[1300]; snprintf(p1, sizeof p1, "--user-data-dir=%s", dd);
+        const char *items[5] = { first, p0, p1, "--no-first-run", "--no-default-browser-check" };
+        int win = strcmp(system, "Windows") == 0;
+        for (int i = 0; i < 5; i++) {
+            if (i && used + 2 < sizeof out) out[used++] = ' ';
+            if (win) bcd_win_quote(out, sizeof out, &used, items[i]);
+            else bcd_shlex_quote(out, sizeof out, &used, items[i]);
+        }
+        out[used] = '\0';
+    } else if (strcmp(system, "Darwin") == 0) {
+        snprintf(out, sizeof out,
+                 "open -a \"Google Chrome\" --args --remote-debugging-port=%ld "
+                 "--user-data-dir=\"%s\" --no-first-run --no-default-browser-check", port, dd);
+    } else {
+        free(dir);
+        return NULL;
+    }
+    free(dir);
+    return strdup(out);
 }
 
 /* PoP: hermes_cli_browser_connect_u_detach_kwargs @ hermes_cli/browser_connect.py:_detach_kwargs */
