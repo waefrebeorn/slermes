@@ -161,7 +161,7 @@ static void scan_line(const char *line, int lineno,
                     size_t max_stmt = SKILLAUDIT_DESC_LEN - strlen(suffix) - 4;
                     if (max_stmt < 10) max_stmt = 10;
                     desc[max_stmt] = '\0';
-                    strncat(desc, "...", 3);
+                    strncat(desc, "...", sizeof("...") - 1);
                 }
                 strncat(desc, suffix, SKILLAUDIT_DESC_LEN - strlen(desc) - 1);
 

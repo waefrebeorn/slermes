@@ -1610,7 +1610,7 @@ char *weixin_wrap_copy_friendly_lines_for_weixin(const char *content) {
                 out[no++] = strdup(buf);
                 buf[0] = '\0'; has = false;
             }
-            if (has) { strncat(buf, " ", 1); }
+            if (has) { strncat(buf, " ", sizeof(" ") - 1); }
             strncat(buf, w, wlen);
             has = true;
             w = we;

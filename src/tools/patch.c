@@ -651,8 +651,8 @@ static int fuzzy_block_anchor(const char *content, const char *pattern,
             for (int j = 1; j < npat - 1; j++) pmid[pm++] = pl[j];
             /* join */
             char cb[8192] = {0}, pb[8192] = {0};
-            for (int j = 0; j < m; j++) { strncat(cb, cmid[j], sizeof(cb) - strlen(cb) - 1); strncat(cb, "\n", 1); }
-            for (int j = 0; j < pm; j++) { strncat(pb, pmid[j], sizeof(pb) - strlen(pb) - 1); strncat(pb, "\n", 1); }
+            for (int j = 0; j < m; j++) { strncat(cb, cmid[j], sizeof(cb) - strlen(cb) - 1); strncat(cb, "\n", sizeof("\n") - 1); }
+            for (int j = 0; j < pm; j++) { strncat(pb, pmid[j], sizeof(pb) - strlen(pb) - 1); strncat(pb, "\n", sizeof("\n") - 1); }
             sim = line_sim(cb, pb);
         }
         if (sim >= threshold) { found = 1; start_line = i; break; }

@@ -251,7 +251,7 @@ struct json_t *w11_approvalho_875e9d_fold_home_prefixes(const char *command, con
             strncat(res, cur + last, i - last);
             strncat(res, rep, sizeof(res) - strlen(res) - 1);
             for (size_t t = tail_start; t < k && strlen(res) + 2 < sizeof(res); t++) {
-                if (cur[t] == '\\' && t + 1 < k && cur[t + 1] == '/') { strncat(res, "/", 1); t++; }
+                if (cur[t] == '\\' && t + 1 < k && cur[t + 1] == '/') { strncat(res, "/", sizeof("/") - 1); t++; }
                 else strncat(res, cur[t] == '\\' ? "/" : &cur[t], 1);
             }
             last = k;
