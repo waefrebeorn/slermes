@@ -3,35 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_anthropic_event_has_content",
+  "c_fn": "ac_anthropic_event_has_content",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_anthropic_event_has_content",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "eyJ0eXBlIjogImNvbnRlbnRfYmxvY2tfZGVsdGEiLCAiZGVsdGEiOiB7InRleHQiOiAiaGkifX0=",
+    "eyJ0eXBlIjogImNvbnRlbnRfYmxvY2tfZGVsdGEiLCAiZGVsdGEiOiB7InRleHQiOiAiIn19",
+    "eyJ0eXBlIjogImNvbnRlbnRfYmxvY2tfZGVsdGEiLCAiZGVsdGEiOiB7InRoaW5raW5nIjogIngifX0=",
+    "eyJ0eXBlIjogImNvbnRlbnRfYmxvY2tfZGVsdGEiLCAiZGVsdGEiOiB7InBhcnRpYWxfanNvbiI6ICJ7fSJ9fQ==",
+    "eyJ0eXBlIjogImNvbnRlbnRfYmxvY2tfZGVsdGEiLCAiZGVsdGEiOiB7InNpZ25hdHVyZSI6ICIifX0=",
+    "eyJ0eXBlIjogImNvbnRlbnRfYmxvY2tfc3RhcnQiLCAiY29udGVudF9ibG9jayI6IHsidHlwZSI6ICJ0b29sX3VzZSIsICJpZCI6ICJ0MSJ9fQ==",
+    "eyJ0eXBlIjogImNvbnRlbnRfYmxvY2tfc3RhcnQiLCAiY29udGVudF9ibG9jayI6IHsidHlwZSI6ICJ0b29sX3VzZSIsICJpZCI6ICIiLCAibmFtZSI6ICIifX0=",
+    "eyJ0eXBlIjogImNvbnRlbnRfYmxvY2tfc3RhcnQiLCAiY29udGVudF9ibG9jayI6IHsidHlwZSI6ICJ0ZXh0IiwgInRleHQiOiAieCJ9fQ==",
+    "eyJ0eXBlIjogIm1lc3NhZ2Vfc3RvcCJ9",
+    "e30="
   ],
-  "extra_src": [
-    "src/agent/port_auxiliary_client.c",
-    "src/hermes_cli/port_version_info.c",
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
-  "supersedes": [
-    "port__agent_auxiliary_client_py___anthropic_event_has_content"
-  ]
+  "extra_src": [],
+  "cflags": [],
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "note": "PORTED (10/10 against live Python, first run). Fixture is a stream event as JSON; the port's function takes json_t* and the twin builds the same dict. Measures every delta field (text/thinking/partial_json/signature) empty vs non-empty, the tool_use branch (id or name present vs both empty), a text content_block that must be false, an unknown type and an empty event. Module is loaded by SOURCE because auxiliary_client constructs HTTP clients at import time."
 }
