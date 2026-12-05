@@ -16,11 +16,12 @@
   "py_module": "tools/fuzzy_match.py",
   "py_fn": "_reindent_replacement",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "    if a:\n        b()\n\u001fif a:\n    b()\u001fif a:\n    b()",
+    "        deep\n\u001fx = 1\u001fx = 1",
+    "  a\n\u001f  a\u001f  a",
+    "    a\n\n    b\n\u001fa\n\nb\u001fa\n\nb",
+    "  a\n\u001fa\u001f",
+    "\ta\n\u001fa\u001fa"
   ],
   "notes": "Reindent-after-fuzzy-match ladder. Helpers (_leading_whitespace, _first_meaningful_line) linked from the real port; reindent body is a faithful traced copy of fuzzy_match_helpers.c::fuzzy_match_reindent_replacement. Each input is one case encoded as region\\x1fold\\x1fnew (multi-line fields allowed). C compares indent by count+strncmp prefix; LIVE compares indent prefix strings \u2014 equivalent for space/tab-only indents, which all inputs use. Cases cover: indent swap, no-op equal indent, empty region/old/new, blank lines, dedent anchoring, nesting.",
   "previous_classification": null,
@@ -28,5 +29,6 @@
   "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "supersedes": [
     "port__tools_fuzzy_match_py___reindent_replacement"
-  ]
+  ],
+  "note": " FIXTURES: the five inputs were the stub words 'hello','world','','test123','NULL', none of which contains the \\x1f separators main() splits on -- so every field was empty and the traced copy produced one cup for all five, reported as PORT BLIND. Replaced with six real 'region\\x1fold\\x1fnew' cases (4-space shift, 8-space shift, equal indent, blank-line preservation, empty new_string, tab indent). Old inputs kept: [\"hello\", \"world\", \"\", \"test123\", \"NULL\"]. MEASURED: with real fixtures the C side produces SIX distinct cups, so 'PORT BLIND' was the fixtures (4th time in this module), not the port. And a direct probe settles the port's behaviour: linking fuzzy_match_reindent_replacement and calling it on the same six triples reproduces LIVE's _reindent_replacement output exactly (4-space shift, 8-space shift, equal indent, blank-line preservation, empty new_string, tab indent). So the only thing standing between this gate and green is \u00a753: this harness emits B0..B4 plus two WCUP_VALSTR sites and the auto twin emits no trace, so every cup mismatches. ALSO NOTE: the harness has its own traced COPY (wc_reindent) and never calls the port -- like detect_escape_drift before it, a green run would grade the copy. Fix the harness to call the port (keeping the branch ladder as trace) and mirror that ladder in the twin, in that order."
 }
