@@ -18,11 +18,11 @@
   "py_module": "tools/fuzzy_match.py",
   "py_fn": "_strategy_block_anchor",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "def a():\\n    return 1\tabc\ndef a():\n    return 2\ndef a():\n    return 3",
+    "x\ty",
+    "line1\\nline2\tline1\nline2\nline3",
+    "zzz\tqqq\nwww",
+    "a\tb"
   ],
   "notes": "Block-anchor fuzzy-match strategy. Harness links the REAL C port (fuzzy_match_helpers.c::fuzzy_match_strategy_block_anchor compiled fresh, which internally uses its own seq_ratio port of difflib.SequenceMatcher.ratio); twin imports LIVE tools/fuzzy_match.py::_strategy_block_anchor (source-extracted fallback). Input encoding '<pattern>\\t<content>' with literal backslash-n decoding to newlines. Coarse rung ladder per the channel_directory precedent: too-few-pattern-lines gate, per-offset anchor branches, unique-vs-multi threshold selection, <=2-line fast path, plus the match-list V value. Middle-similarity inputs are deliberately exact-duplicate (ratio 1.0) or fully disjoint (well under threshold) so the C seq_ratio port cannot drift from difflib at threshold edges.",
   "previous_classification": null,
@@ -30,5 +30,6 @@
   "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "supersedes": [
     "port__tools_fuzzy_match_py___strategy_block_anchor"
-  ]
+  ],
+  "note": " FIXTURES: replaced the stub pair (raw 'hello'/'world', which the harness rejects with 'bad input' before emitting any cup) with real inputs. Old first two inputs kept here for the record: [\"hello\", \"world\"]."
 }

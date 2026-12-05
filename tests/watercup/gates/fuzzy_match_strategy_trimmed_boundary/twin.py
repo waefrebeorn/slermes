@@ -1,88 +1,32 @@
-"""twin for tools/fuzzy_match.py:_strategy_trimmed_boundary (thin: shared runtime, cross-OS)."""
+"""Twin for tools/fuzzy_match.py:_strategy_trimmed_boundary.
+
+Input is "<pattern>|||<content>" (the harness format). The reference returns a list of Span tuples, and the
+C port emits the same list as comma-joined "start:end" -- the previous auto-generated twin assumed a single
+size_t 'nmatch' and raised TypeError: int() argument ... not 'list' on EVERY input, which the runner reports
+as GATE DEFECT: the LIVE function raised on all inputs.
+"""
+import os
+import sys
+
 from watercup_twin_runtime import TwinBase
-_SPECS = [('out', 'size_t', 'nmatch')]
-_LENY = __import__('re').compile(
-    '(count|len|num|size|length|total|^n$)')
+
+QUARRY = os.environ.get("HERMES_PY", r"C:\Users\eman5\hermes-agent")
+_NS = None
 
 
-def _outvals(result):
-    n = len(_SPECS)
-    if isinstance(result, tuple):
-        if len(result) == n:
-            return list(result)
-        if len(result) == n + 1:
-            return list(result[1:])
-        raise ValueError('arity:' + str(len(result)))
-    if n == 1:
-        kind, ct, name = _SPECS[0]
-        if kind == 'buf':
-            return [result]
-        if (isinstance(result, (str, bytes, list, dict, set,
-                tuple)) and _LENY.search(name or '')):
-            return [len(result)]
-        return [result]
-    raise ValueError('arity:non-tuple')
+def _load():
+    if QUARRY not in sys.path:
+        sys.path.insert(0, QUARRY)
+    from tools import fuzzy_match as m
+    return m
 
 
-def _enc_out(sp, v):
-    kind, ct, name = sp
-    if kind == 'buf':
-        if isinstance(v, bytes):
-            return v.decode('utf-8', 'replace')
-        return v if isinstance(v, str) else str(v)
-    if ct == 'bool':
-        return 'true' if v else 'false'
-    if ct in ('double', 'float'):
-        return '%.17g' % float(v)
-    return str(int(v))
-
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+def _fmt(spans):
+    out = []
+    for s in spans or []:
+        st, en = (s.start, s.end) if hasattr(s, "start") else (s[0], s[1])
+        out.append("%d:%d" % (int(st), int(en)))
+    return ",".join(out)
 
 
 class _Twin(TwinBase):
@@ -90,9 +34,13 @@ class _Twin(TwinBase):
     PY_FN = "_strategy_trimmed_boundary"
     C_FN = "fuzzy_match_strategy_trimmed_boundary"
 
-    def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+    def call(self, inp, inputs, idx=0):
+        global _NS
+        if _NS is None:
+            _NS = _load()
+        raw = inputs[idx]
+        pattern, _, content = raw.partition("|||")
+        return _fmt(_NS._strategy_trimmed_boundary(content, pattern))
 
 
 _t = _Twin()
