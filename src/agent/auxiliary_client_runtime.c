@@ -571,6 +571,21 @@ int aux__client_streams_internally(const char *client_kind)
            strcmp(client_kind, "bedrock") == 0;
 }
 
+/* PoP: aux__client_streams_internally_class @ agent/auxiliary_client.py:_client_streams_internally (class form)
+ *
+ * The reference is isinstance(client, (CodexAuxiliaryClient, AnthropicAuxiliaryClient,
+ * BedrockAuxiliaryClient)) -- CLASS identity. The provider-string form above answers a different question
+ * (any anthropic-provider client, adapter or not), so the two are kept apart instead of overloading one
+ * function: a caller that has the class answers with it, and the difference stays visible.
+ */
+int aux__client_streams_internally_class(const char *class_name)
+{
+    if (!class_name || !*class_name) return 0;
+    return strcmp(class_name, "CodexAuxiliaryClient") == 0 ||
+           strcmp(class_name, "AnthropicAuxiliaryClient") == 0 ||
+           strcmp(class_name, "BedrockAuxiliaryClient") == 0;
+}
+
 /* PoP: aux__is_streaming_rejected_error @ agent/auxiliary_client.py:_is_streaming_rejected_error */
 /* Provider explicitly refused a streamed chat.completions request. */
 int aux__is_streaming_rejected_error(const char *error_msg)

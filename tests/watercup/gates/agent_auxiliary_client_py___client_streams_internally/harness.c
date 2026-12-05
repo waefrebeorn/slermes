@@ -8,7 +8,7 @@
 #include <string.h>
 #include "watercup.h"
 
-extern int aux__client_streams_internally(const char *client_kind);
+extern int aux__client_streams_internally_class(const char *class_name);
 
 static int b64d(const char *in, char *out, size_t cap) {
     static const char *T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -25,9 +25,9 @@ int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s <raw> <b64>\n", argv[0]); return 2; }
     static char text[512];
     for (int a = 2; a < argc; a++) {
-        WCUP_BEGIN("aux__client_streams_internally");
+        WCUP_BEGIN("aux__client_streams_internally_class");
         b64d(argv[a], text, sizeof text);
-        int got = aux__client_streams_internally(text);
+        int got = aux__client_streams_internally_class(text);
         char cupbuf[16];
         snprintf(cupbuf, sizeof cupbuf, "%s", got ? "true" : "false");
         if (getenv("CSI_DBG")) fprintf(stderr, "TXT[%s] kind=[%s]\n", cupbuf, text);
@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
         char cup[64];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("aux__client_streams_internally");
+        WCUP_END("aux__client_streams_internally_class");
     }
     return 0;
 }

@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "aux__client_streams_internally",
+  "c_fn": "aux__client_streams_internally_class",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_client_streams_internally",
   "inputs": [
@@ -18,6 +18,6 @@
   "cflags": [],
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
-  "classification": "REAL_GAP",
-  "note": "PORT BLIND by construction, and the reason is a REAL API divergence, not a fixture bug. The reference asks isinstance(client, (CodexAuxiliaryClient, AnthropicAuxiliaryClient, BedrockAuxiliaryClient)) -- CLASS identity. The port takes aux__client_streams_internally(client_kind) where kind is a PROVIDER string ('codex','anthropic','bedrock'), so it answers true for any client whose provider is anthropic, including one whose class is not the adapter. The two questions are not the same: a raw provider client would be False upstream and True in the port. The gate hands the class NAME, which the provider-vocabulary port never matches, hence one cup for six fixtures. Fix belongs in the port: either take the class kind, or accept both and require class identity. Keeping the gate so the divergence stays visible instead of deleting a fixture that exposes it."
+  "classification": "PORTED",
+  "note": "PORTED (6/6). Fixture is the client CLASS name; the reference is isinstance() over the three adapters that stream inside .create(). The port now has aux__client_streams_internally_class() for that question, kept SEPARATE from aux__client_streams_internally(client_kind) which answers a provider string -- overloading one function would have hidden the difference (a raw anthropic-provider client is False upstream, True in the provider form). Twin builds real adapter instances with object.__new__ so no __init__ side effects run, and a plain object for non-adapters."
 }
