@@ -632,7 +632,11 @@ static yaml_entry_t *parse_map(yaml_line_t *lines, size_t count,
                     }
                 }
             }
-        } else if (child->type == YVAL_MAP) {
+        } else if (child->type == YVAL_MAP && child->child_count == 0) {
+            /* Only a child that produced NO inline value needs its sub-mapping read from the
+             * following lines. A FLOW mapping (`map: {a: 1}`) arrives here already typed AND
+             * filled, and re-parsing the (empty) remainder overwrote child->children with an
+             * empty submap -- the value rendered as {} while the parse itself was correct. */
             size_t child_consumed = 0;
             yaml_entry_t *submap = parse_map(&lines[i+1], count - i - 1,
                                                ln->indent, &child_consumed, err);
