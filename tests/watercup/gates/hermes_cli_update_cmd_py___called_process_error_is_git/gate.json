@@ -20,6 +20,6 @@
   "cflags": [],
   "previous_classification": "STUB_GATE",
   "classification": "REAL_GAP",
-  "note": "Fixture is argv0; both sides build a CalledProcessError with cmd=that text, so the cup is a boolean. Measures separator normalisation (Windows backslashes), the {git, git.exe} set, case folding (GIT) and non-git names (gitk, git.cmd). Replaces a STUB_GATE whose fixtures were 'hello'/'world' and measured nothing.",
+  "note": "Real 8-fixture gate replacing a STUB_GATE, over upd_called_process_error_is_git. Fixture is argv0; both sides build a CalledProcessError with cmd=that text. NOW MEASURING: 7/8 cups match. The one divergence is real and documented, not a harness defect: with cmd as a STRING, the reference shlex-splits it inside _called_process_error_cmd_parts, so 'C:\\\\Program Files\\\\Git\\\\cmd\\\\git.exe' becomes parts[0]='C:\\\\Program' and the reference answers False, while the C port answers True because its API receives an already-split argv. To match, the port needs a str-cmd variant that splits like shlex.",
   "twin_source_exec": true
 }

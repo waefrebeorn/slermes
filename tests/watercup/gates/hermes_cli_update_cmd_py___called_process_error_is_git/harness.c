@@ -26,8 +26,9 @@ int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s <raw> <b64>\n", argv[0]); return 2; }
     /* The runner passes EVERY fixture as one argv, so the harness must emit one cup per input. */
     static char text[8192];
-    WCUP_BEGIN("upd_called_process_error_is_git");
     for (int a = 2; a < argc; a++) {
+    WCUP_BEGIN("upd_called_process_error_is_git");   /* per INPUT: a single BEGIN for the whole
+                                                      * argv accumulates every fixture into one cup */
     b64d(argv[a], text, sizeof text);
     char *cmd[2]; cmd[0] = text; cmd[1] = NULL;
     bool got = upd_called_process_error_is_git(cmd);
@@ -38,7 +39,7 @@ int main(int argc, char **argv) {
     char cup[64];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    }
     WCUP_END("upd_called_process_error_is_git");
+    }
     return 0;
 }

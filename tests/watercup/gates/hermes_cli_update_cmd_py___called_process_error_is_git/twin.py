@@ -9,6 +9,7 @@ what tells the runner this twin never imports the module.
 import base64
 import os
 import re
+import shlex
 import subprocess
 
 from watercup_twin_runtime import TwinBase
@@ -21,7 +22,7 @@ WANTED = ("_called_process_error_cmd_parts", "_called_process_error_is_git")
 
 def _load():
     text = open(SRC, encoding="utf-8", errors="replace").read()
-    ns = {"os": os, "subprocess": subprocess, "re": re}
+    ns = {"os": os, "subprocess": subprocess, "re": re, "shlex": shlex}
     for name in WANTED:
         m = re.search(r"^def " + name + r"\(.*?(?=^def |^class |\Z)", text, re.S | re.M)
         if m:
@@ -46,3 +47,8 @@ class _Twin(TwinBase):
             raise RuntimeError("reference function not found in source: " + self.PY_FN)
         argv0 = base64.b64decode(inp if idx is None else inputs[idx]).decode("utf-8", "replace")
         return fn(subprocess.CalledProcessError(returncode=1, cmd=argv0))
+
+# The runner calls MODULE.run(inputs); TwinBase only defines the method on the instance.
+_t = _Twin()
+trace = _t.trace
+run = _t.run
