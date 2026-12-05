@@ -1,61 +1,41 @@
-"""twin for tools/fuzzy_match.py:find_closest_lines (thin: shared runtime, cross-OS)."""
+"""Twin for tools/fuzzy_match.py:find_closest_lines.
+
+Fixture is a JSON array [old_string, content, context_lines, max_results]; the answer is the reference's formatted
+hint block, emitted verbatim. The harness emits the PORT's fuzzy_match_find_closest_lines(...) for the same fields and
+no trace, so this cup compares the two strings and nothing else -- the previous cup compared a private line-number
+list against a formatted block, which could never match.
+"""
+import json
+import os
+import sys
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
+
+QUARRY = os.environ.get("HERMES_PY", r"C:\Users\eman5\hermes-agent")
+_NS = None
 
 
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+def _load():
+    if QUARRY not in sys.path:
+        sys.path.insert(0, QUARRY)
+    from tools import fuzzy_match as m
+    return m
 
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/fuzzy_match.py"
     PY_FN = "find_closest_lines"
-    C_FN = "fuzzy_match_find_closest_lines"
+    C_FN = "wc_find_closest"
 
-    def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+    def call(self, inp, inputs, idx=0):
+        global _NS
+        if _NS is None:
+            _NS = _load()
+        spec = json.loads(inputs[idx])
+        old_s, content = spec[0], spec[1]
+        ctx = int(spec[2]) if len(spec) > 2 else 2
+        mx = int(spec[3]) if len(spec) > 3 else 3
+        return _NS.find_closest_lines(old_s, content, ctx, mx)
 
 
 _t = _Twin()

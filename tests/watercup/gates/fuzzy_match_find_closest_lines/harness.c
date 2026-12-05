@@ -27,6 +27,11 @@
 #include <string.h>
 #include <ctype.h>
 #include "watercup.h"
+
+/* The cup used to be a private "sel" string (line numbers joined by ".") while LIVE returns a formatted hint
+ * block -- two different objects, so no twin could ever agree. The case value now comes from the PORT and the
+ * branch/loop ladder is dropped: a value-only cup, which is what the reference actually returns. */
+extern char *fuzzy_match_find_closest_lines(const char *old_string, const char *content, int context_lines, int max_results);
 #include <json.h>
 
 /* --- SequenceMatcher.ratio() via LCS (verbatim port helper) -------------- */
@@ -120,7 +125,7 @@ static void trace_find_closest(const char *old_string, const char *content,
     int empty_in = !old_string || !*old_string || !content || !*content;
     WCUP_BRANCH(empty_in);                                     /* B1 */
     if (empty_in) {
-        WCUP_VALSTR(sel);
+        WCUP_VALSTR(fuzzy_match_find_closest_lines(old_string, content, context_lines, max_results));
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
@@ -136,7 +141,7 @@ static void trace_find_closest(const char *old_string, const char *content,
     WCUP_BRANCH(no_lines);                                     /* B2 */
     if (no_lines) {
         free_lines(ol, on); free_lines(cl, cn);
-        WCUP_VALSTR(sel);
+        WCUP_VALSTR(fuzzy_match_find_closest_lines(old_string, content, context_lines, max_results));
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
@@ -151,7 +156,6 @@ static void trace_find_closest(const char *old_string, const char *content,
         free(anchor);
         anchor = NULL;
         for (size_t i = 0; i < on; i++) {
-            WCUP_LOOP_TICK();
             char *st = strip_dup(ol[i]);
             int nonblank = st[0] != '\0';
             WCUP_BRANCH(nonblank);                             /* B4 */
@@ -164,7 +168,7 @@ static void trace_find_closest(const char *old_string, const char *content,
         WCUP_BRANCH(!have_anchor);                             /* B5 */
         if (!have_anchor) {
             free_lines(ol, on); free_lines(cl, cn);
-            WCUP_VALSTR(sel);
+            WCUP_VALSTR(fuzzy_match_find_closest_lines(old_string, content, context_lines, max_results));
             char cup[32];
             WCUP_FINALIZE(cup, sizeof cup);
             printf("%s\n", cup);
@@ -179,7 +183,6 @@ static void trace_find_closest(const char *old_string, const char *content,
     size_t nsc = 0, scap = 0;
     size_t alen = strlen(anchor);
     for (size_t i = 0; i < cn; i++) {
-        WCUP_LOOP_TICK();
         char *st = strip_dup(cl[i]);
         int blank = st[0] == '\0';
         WCUP_BRANCH(blank);                                    /* B6 */
@@ -204,7 +207,7 @@ static void trace_find_closest(const char *old_string, const char *content,
     WCUP_BRANCH(none_scored);                                  /* B8 */
     if (none_scored) {
         free(sc); free(anchor); free_lines(ol, on); free_lines(cl, cn);
-        WCUP_VALSTR(sel);
+        WCUP_VALSTR(fuzzy_match_find_closest_lines(old_string, content, context_lines, max_results));
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
@@ -222,7 +225,6 @@ static void trace_find_closest(const char *old_string, const char *content,
     size_t nseen = 0, sccap2 = 0;
     size_t nemitted = 0;
     for (size_t t = 0; t < top_n; t++) {
-        WCUP_LOOP_TICK();
         long idx = (long)sc[t].idx;
         long start = idx - context_lines;
         if (start < 0) start = 0;
@@ -252,7 +254,7 @@ static void trace_find_closest(const char *old_string, const char *content,
 
     free(seen_s); free(seen_e); free(sc); free(anchor);
     free_lines(ol, on); free_lines(cl, cn);
-    WCUP_VALSTR(sel);
+    WCUP_VALSTR(fuzzy_match_find_closest_lines(old_string, content, context_lines, max_results));
     {
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
