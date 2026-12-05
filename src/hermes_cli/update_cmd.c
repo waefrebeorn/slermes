@@ -827,6 +827,7 @@ char **uc_parse_numstat_paths(const char *numstat_output)
 const char *uc_get_origin_url(const char *git_cmd[], const char *cwd)
 {
     /* Python: git remote get-url origin, return stdout.strip() or None. */
+    const char *exe = (git_cmd && git_cmd[0] && *git_cmd[0]) ? git_cmd[0] : "git";
     if (!cwd) return NULL;
     char *out = NULL;
     size_t out_len = 0;
@@ -861,7 +862,7 @@ bool uc_has_upstream_remote(const char *git_cmd[], const char *cwd)
     char *out = NULL;
     size_t out_len = 0;
     const char *args[] = { "remote", "get-url", "upstream" };
-    int rc = web_git_run(cwd, &out, &out_len, args, 3);
+    int rc = web_git_run_exe(exe, cwd, &out, &out_len, args, 3);
     free(out);
     return rc == 0;
 }

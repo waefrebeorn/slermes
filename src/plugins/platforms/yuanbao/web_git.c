@@ -77,8 +77,9 @@ static int web_git_run_impl(const char *exe, const char *cwd, char **out, size_t
     char exe_win[1024];
     snprintf(exe_win, sizeof exe_win, "%s", exe);
     for (char *q = exe_win; *q; q++) if (*q == '/') *q = '\\';
-    int p = cwd ? snprintf(cmd, cap, "cd \"%s\" && \"%s\"", cwd, exe_win)
-                : snprintf(cmd, cap, "\"%s\"", exe_win);
+    /* CreateProcess takes the working directory as a parameter, so no `cd &&` prefix; args are
+     * double-quoted because this string goes to CreateProcess, not to cmd.exe. */
+    int p = snprintf(cmd, cap, "\"%s\"", exe_win);
     for (size_t i = 0; i < nargs; i++) {
         const char *a = args[i];
         bool need_q = (a[0] == '\0');
@@ -87,37 +88,61 @@ static int web_git_run_impl(const char *exe, const char *cwd, char **out, size_t
                 *q=='&' || *q=='|' || *q==';' || *q=='<' || *q=='>' || *q=='$' || *q=='\\' ||
                 *q=='`' || *q=='*' || *q=='?') { need_q = true; break; }
         if (need_q) {
-            p += snprintf(cmd + p, cap - (size_t)p, " '%s'", a);
+            p += snprintf(cmd + p, cap - (size_t)p, " \"%s\"", a);
         } else {
             p += snprintf(cmd + p, cap - (size_t)p, " %s", a);
         }
     }
 
-    FILE *fp = popen(cmd, "r");
+    /* popen() routes through cmd.exe, which cannot launch an MSYS/Cygwin git.exe ("not recognized")
+     * even when the path is correct, and it gives shell semantics the reference never has:
+     * subprocess.run(list) spawns an argv with no shell. CreateProcess matches that shape. */
+    SECURITY_ATTRIBUTES sa;
+    sa.nLength = sizeof(sa);
+    sa.lpSecurityDescriptor = NULL;
+    sa.bInheritHandle = TRUE;
+    HANDLE rd = NULL, wr = NULL;
+    if (!CreatePipe(&rd, &wr, &sa, 0)) { free(cmd); *out = strdup(""); return 1; }
+    SetHandleInformation(rd, HANDLE_FLAG_INHERIT, 0);
+    STARTUPINFOA si;
+    memset(&si, 0, sizeof(si));
+    si.cb = sizeof(si);
+    si.dwFlags = STARTF_USESTDHANDLES;
+    si.hStdOutput = wr;
+    si.hStdError = wr;
+    si.hStdInput = NULL;
+    PROCESS_INFORMATION pi;
+    memset(&pi, 0, sizeof(pi));
+    BOOL ok = CreateProcessA(NULL, cmd, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL,
+                             (cwd && *cwd) ? cwd : NULL, &si, &pi);
     free(cmd);
-    if (!fp) { *out = strdup(""); return 1; }
+    CloseHandle(wr);
+    if (!ok) { CloseHandle(rd); *out = strdup(""); return 1; }
 
     size_t len = 0, alloc = 4096;
     char *buf = malloc(alloc);
-    if (!buf) { pclose(fp); *out = strdup(""); return 1; }
-    size_t r;
-    char tmp[4096];
-    while ((r = fread(tmp, 1, sizeof(tmp), fp)) > 0) {
-        if (len + r + 1 > alloc) {
-            while (len + r + 1 > alloc) alloc *= 2;
+    if (!buf) { CloseHandle(rd); TerminateProcess(pi.hProcess, 1); CloseHandle(pi.hProcess);
+                CloseHandle(pi.hThread); *out = strdup(""); return 1; }
+    DWORD got = 0;
+    for (;;) {
+        if (len + 4096 + 1 > alloc) {
+            alloc *= 2;
             char *nb = realloc(buf, alloc);
-            if (!nb) { free(buf); pclose(fp); *out = strdup(""); return 1; }
+            if (!nb) break;
             buf = nb;
         }
-        memcpy(buf + len, tmp, r);
-        len += r;
+        if (!ReadFile(rd, buf + len, 4096, &got, NULL) || got == 0) break;
+        len += got;
         if (len >= MAX_BUFFER) break;
     }
+    CloseHandle(rd);
+    WaitForSingleObject(pi.hProcess, 60000);
+    DWORD code32 = 1;
+    GetExitCodeProcess(pi.hProcess, &code32);
+    CloseHandle(pi.hProcess);
+    CloseHandle(pi.hThread);
     buf[len] = '\0';
-    int code = pclose(fp);
-    if (code == -1) code = 1;
-    if (out_len) *out_len = len;
-    *out = buf;
+    int code = (int)code32;
     return code;
 }
 
