@@ -363,9 +363,15 @@ def _plat_syslibs(libs):
                 ([_PANEL_LIB] if _PANEL_LIB else []) + \
                 ([_MENU_LIB] if _MENU_LIB else []) + \
                 ["-lcomctl32", "-lSDL2", "-lSDL2_ttf", "-lSDL2main", "-lopengl32"]
-        return [l for l in libs if l not in drop] + [
+        out = [l for l in libs if l not in drop] + [
             "-lws2_32", "-lgdi32", "-lcrypt32", "-ladvapi32", "-luser32",
             "-lshell32", "-lole32", "-luuid"] + extra
+        # lib/libcrypto/sler_rand.o calls BCryptGenRandom. Any link that pulls that member needs
+        # -lbcrypt, and its absence reads as BUILD FAIL on a port that is fine. Added here so every
+        # caller gets it instead of each gate discovering it separately.
+        if "-lbcrypt" not in out:
+            out.append("-lbcrypt")
+        return out
     return libs
 
 
@@ -711,7 +717,11 @@ def build_harness(gate_dir, g, force=False):
         # 'cc -lcrypto -o /dev/null -x c -' fails with "undefined reference to
         # main" for EVERY lib, leaving the list empty and the symbols unlinked).
         for cand in ("-lcrypto", "-lssl", "-lz", "-ldl", "-lpthread",
-                     "-lpcre2-8", "-lasound", "-lm"):
+                     "-lpcre2-8", "-lasound", "-lm",
+                     # The vendored crypto objects call BCryptGenRandom through lib/libcrypto/sler_rand.o;
+                     # without -lbcrypt the retry link reports it undefined and the gate reports BUILD
+                     # FAIL, which reads like a port defect. Measured: real gate blocked by this alone.
+                     "-lbcrypt", "-lcrypt32", "-lws2_32"):
             if subprocess.run([_linker(), cand, "-shared", "-o", os.devnull,
                                "-x", "c", "-"] + _EXTRA_LIBDIR,
                               input=b"int _probe;", capture_output=True

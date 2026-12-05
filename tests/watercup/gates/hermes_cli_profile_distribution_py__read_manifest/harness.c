@@ -104,9 +104,10 @@ static void trace_one(const char *b64) {
     snprintf(path, sizeof path, "watercup_pdm_%lu.yaml", ++seq);
     char dir[1024];
     snprintf(dir, sizeof dir, "watercup_pdm_dir_%lu", ++seq);
-    mkdir(dir, 0777);
+    int mkdir_rc = mkdir(dir, 0777);
     snprintf(path, sizeof path, "%s/distribution.yaml", dir);
     FILE *f = fopen(path, "wb");
+    if (getenv("PDM_DBG")) fprintf(stderr, "DBG dir=[%s] path=[%s] mkdir=%d f=%s\n", dir, path, mkdir_rc, f ? "ok" : "NULL");
     if (f) { fwrite(content, 1, strlen(content), f); fclose(f); }
 
     WCUP_BEGIN("hermes_cli_profile_distribution_read_manifest_json");
@@ -120,6 +121,7 @@ static void trace_one(const char *b64) {
         else { emit(j, cupbuf, sizeof cupbuf, &o); json_free(j); }
     }
     if (getenv("SKIN_DBG")) fprintf(stderr, "TXT[%s]\n", cupbuf);
+    if (getenv("PDM_DBG")) fprintf(stderr, "TXT[%s]\n", cupbuf);
     WCUP_VALSTR(cupbuf);
     char cup[64];
     WCUP_FINALIZE(cup, sizeof cup);
