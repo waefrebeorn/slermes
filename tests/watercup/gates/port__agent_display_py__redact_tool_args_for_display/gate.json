@@ -7,15 +7,14 @@
   "py_module": "agent/display.py",
   "py_fn": "redact_tool_args_for_display",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"tool_name\": \"browser_type\", \"args\": {\"text\": \"my password is hunter2\"}}",
+    "{\"tool_name\": \"browser_type\", \"args\": {\"text\": \"just a plain sentence\"}}",
+    "{\"tool_name\": \"browser_exec\", \"args\": {\"code\": \"page.type('#pw', 'hunter2')\"}}",
+    "{\"tool_name\": \"read_file\", \"args\": {\"path\": \"/etc/passwd\"}}",
+    "{\"tool_name\": \"terminal\", \"args\": {\"command\": \"echo hi\"}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/hermes_cli/display_tool_preview.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -27,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "TWIN BLIND"
+  "measured": "TWIN BLIND",
+  "note": " PORTED 5/5. The gate was TWIN BLIND because the reference takes args as a DICT: string fixtures fell through isinstance(args, dict) and came back unchanged. Fixtures are now JSON objects keyed by parameter name (TwinBase.call binds those), the harness parses the same object and passes args re-serialised as JSON to the port, and both sides canonicalise to compact sorted JSON so a string-vs-dict SHAPE difference cannot masquerade as a value divergence. Redaction itself agrees for browser_type secrets and passes unchanged args through for other tools."
 }

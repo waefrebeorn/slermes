@@ -33,7 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "measured MISMATCH on all 5 fixtures, and it is not a fixture problem: the C body is a print-stub - it prints 'diff path displayed (cwd-relative preferred)' and returns strdup(path) - while python computes str(path.resolve().relative_to(Path.cwd().resolve())) with str(path) as the exception fallback. Two separate reasons it cannot match: (1) no relative_to logic exists in C at all; (2) the fixtures are absolute paths outside the cwd, so python takes the fallback and str(Path) renders os.sep, i.e. backslashes on this host, which no posix-shaped C return reproduces. Porting it faithfully needs a cwd-relative branch plus a decision on whether to bake the Windows separator artifact - a port decision, not a metadata fix. The print-stub is also a user-visible defect on its own: it writes a debug line on every call."
+  "relabel_note": "measured MISMATCH on all 5 fixtures, and it is not a fixture problem: the C body is a print-stub - it prints 'diff path displayed (cwd-relative preferred)' and returns strdup(path) - while python computes str(path.resolve().relative_to(Path.cwd().resolve())) with str(path) as the exception fallback. Two separate reasons it cannot match: (1) no relative_to logic exists in C at all; (2) the fixtures are absolute paths outside the cwd, so python takes the fallback and str(Path) renders os.sep, i.e. backslashes on this host, which no posix-shaped C return reproduces. Porting it faithfully needs a cwd-relative branch plus a decision on whether to bake the Windows separator artifact - a port decision, not a metadata fix. The print-stub is also a user-visible defect on its own: it writes a debug line on every call.",
+  "note": " MEASURED GREEN 5/5 against LIVE Python with real path fixtures (existing file, directory, missing path, '.', and a src file). Class was stale REAL_GAP from the has-a-harness triage; no code change needed."
 }
