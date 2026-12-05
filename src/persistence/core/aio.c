@@ -37,7 +37,7 @@ static json_t *aio_lookup_error(const char *type_name, const char *name)
     char *msg = (char *)malloc(la + lm + ln + 2);
     json_t *out;
     if (!msg) return NULL;
-    memcpy(msg, "'", 1);
+    memcpy(msg, "'", sizeof("'") - 1);
     memcpy(msg + 1, t, la - 1);
     memcpy(msg + la, mid, lm);
     memcpy(msg + la + lm, n, ln);

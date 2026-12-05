@@ -2012,7 +2012,7 @@ void approval__rewrite_resolved_hermes_home(const char *command, char *out, size
     const char *p = command;
     size_t j = 0;
     while (*p && j < outsz - 1) {
-        if (p[0] == '$' && strncmp(p, "$HERMES_HOME", 11) == 0) {
+        if (p[0] == '$' && strncmp(p, "$HERMES_HOME", sizeof("$HERMES_HOME") - 1) == 0) {
             size_t hl = strlen(home);
             if (j + hl < outsz) { memcpy(out + j, home, hl); j += hl; }
             p += 11; continue;

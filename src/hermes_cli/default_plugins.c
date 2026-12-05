@@ -45,7 +45,7 @@ json_t *w13_defaultplu_f7fec3_attempt(const struct json_t *name) {
     size_t len = strlen(n ? n : "");
     char *buf = (char *)malloc(len + 16);
     if (!buf) return json_string("default-");
-    memcpy(buf, "default-", 8);
+    memcpy(buf, "default-", sizeof("default-") - 1);
     memcpy(buf + 8, n ? n : "", len);
     buf[8 + len] = '\0';
     json_t *out = json_string(buf);

@@ -36,7 +36,7 @@ bool dr_bundled_disabled(const char *name, const char *disabled_list)
         return false;
     if (n > sizeof(q) - 11)
         return false;
-    memcpy(q, "delegation/", 11);
+    memcpy(q, "delegation/", sizeof("delegation/") - 1);
     memcpy(q + 11, name, n + 1); /* prefix + name + NUL */
     if (dr_list_has(disabled_list, name))
         return true;

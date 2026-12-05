@@ -353,7 +353,7 @@ int tts_wrap_pcm_as_wav(const unsigned char *pcm, size_t pcm_len, const char *wa
     FILE *f = fopen(wav_path, "wb");
     if (!f) return -1;
     unsigned char hdr[44] = {0};
-    memcpy(hdr, "RIFF", 4);
+    memcpy(hdr, "RIFF", sizeof("RIFF") - 1);
     unsigned long data_len = (unsigned long)pcm_len;
     unsigned long riff = 36 + data_len;
     memcpy(hdr + 4, &riff, 4);

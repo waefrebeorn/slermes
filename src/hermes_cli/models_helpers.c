@@ -457,7 +457,7 @@ int is_github_models_base_url(const char *base_url)
     while (L>0 && (buf[L-1]=='/'||buf[L-1]==' ')) buf[--L]='\0';
     return (strncmp(buf, COPILOT_BASE_URL, strlen(COPILOT_BASE_URL)) == 0 ||
             strncmp(buf, "https://models.github.ai/inference", 31) == 0 ||
-            strncmp(buf, "https://models.inference.ai.azure.com", 36) == 0);
+            strncmp(buf, "https://models.inference.ai.azure.com", sizeof("https://models.inference.ai.azure.com") - 1) == 0);
 }
 
 /*
@@ -577,7 +577,7 @@ int should_use_copilot_responses_api(const char *model_id)
     const char *digits = p + 4;
     if (!*digits) return 0;
     int major = atoi(digits);
-    return major >= 5 && strncmp(model_id, "gpt-5-mini", 11) != 0;
+    return major >= 5 && strncmp(model_id, "gpt-5-mini", sizeof("gpt-5-mini") - 1) != 0;
 }
 
 /*

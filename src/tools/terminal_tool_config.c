@@ -93,7 +93,7 @@ json_t *w14_terminalto_e936fa_profile_container_key(const struct json_t *profile
     else {
         size_t n = p ? strlen(p) : 0;
         char *buf = (char *)malloc(n + 9);
-        if (buf) { memcpy(buf, "profile:", 8); if (n) memcpy(buf + 8, p, n); buf[n + 8] = '\0'; }
+        if (buf) { memcpy(buf, "profile:", sizeof("profile:") - 1); if (n) memcpy(buf + 8, p, n); buf[n + 8] = '\0'; }
         out = json_string(buf ? buf : "profile:");
         free(buf);
     }

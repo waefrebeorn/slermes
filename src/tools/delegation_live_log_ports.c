@@ -31,7 +31,7 @@ char *dll_redact(const char *text) {
     while ((p = strstr(p, "sk-")) != NULL) {
         char *e = p + 3;
         while (*e && *e != ' ' && *e != '\n' && *e != '"' && *e != ',') e++;
-        memcpy(p, "[REDACTED]", 10);
+        memcpy(p, "[REDACTED]", sizeof("[REDACTED]") - 1);
         memmove(p + 10, e, strlen(e) + 1);
         p += 10;
     }
@@ -39,7 +39,7 @@ char *dll_redact(const char *text) {
     while ((p = strstr(p, "Bearer ")) != NULL) {
         char *e = p + 7;
         while (*e && *e != ' ' && *e != '\n' && *e != '"') e++;
-        memcpy(p, "[REDACTED]", 10);
+        memcpy(p, "[REDACTED]", sizeof("[REDACTED]") - 1);
         memmove(p + 10, e, strlen(e) + 1);
         p += 10;
     }

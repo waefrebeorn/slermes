@@ -391,7 +391,7 @@ long cfg_sanitize_env_file(const char *path) {
             /* strip spaces before = */
             char *e = eq;
             while (e > copy && (e[-1] == ' ' || e[-1] == '\t')) { e--; changed++; }
-            if (e != eq) { memmove(e + 1, eq + 1, strlen(eq + 1) + 1); memcpy(e, "=", 1); }
+            if (e != eq) { memmove(e + 1, eq + 1, strlen(eq + 1) + 1); memcpy(e, "=", sizeof("=") - 1); }
             /* strip spaces after = */
             char *v = e + 1;
             char *vs = v;

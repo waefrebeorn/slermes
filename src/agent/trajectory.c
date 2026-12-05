@@ -42,11 +42,11 @@ char *convert_scratchpad_to_think(const char *content)
     char *dst = result;
     while (*src) {
         if (strncmp(src, "<REASONING_SCRATCHPAD>", 22) == 0) {
-            memcpy(dst, "<think>", 7);
+            memcpy(dst, "<think>", sizeof("<think>") - 1);
             dst += 7;
             src += 22;
         } else if (strncmp(src, "</REASONING_SCRATCHPAD>", 23) == 0) {
-            memcpy(dst, "</think>", 8);
+            memcpy(dst, "</think>", sizeof("</think>") - 1);
             dst += 8;
             src += 23;
         } else {

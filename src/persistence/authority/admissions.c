@@ -31,7 +31,7 @@ static char *repr_text(const char *value) {
     char *out;
     if (!value) {
         out = (char *)malloc(5);
-        if (out) memcpy(out, "None", 5);
+        if (out) memcpy(out, "None", sizeof("None"));
         return out;
     }
     size_t n = strlen(value);

@@ -54,7 +54,7 @@ char *cron_job_key(const char *raw) {
     /* truncate to first 24 hex chars, prefix "sha256:" */
     char *key = malloc(8 + 24 + 1);
     if (!key) { free(hex); return NULL; }
-    memcpy(key, "sha256:", 7);
+    memcpy(key, "sha256:", sizeof("sha256:") - 1);
     memcpy(key + 7, hex, 24);
     key[31] = '\0';
     free(hex);

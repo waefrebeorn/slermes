@@ -42,7 +42,7 @@ json_t *w13_hostedroom_d92a93_routed_event_id(const struct json_t *discussion_ev
     size_t n = id ? strlen(id) : 0;
     char *buf = (char *)malloc(n + sizeof("droute:"));
     if (!buf) return json_null();
-    memcpy(buf, "droute:", 7);
+    memcpy(buf, "droute:", sizeof("droute:") - 1);
     if (n) memcpy(buf + 7, id, n);
     buf[7 + n] = '\0';
     json_t *out = json_string(buf);

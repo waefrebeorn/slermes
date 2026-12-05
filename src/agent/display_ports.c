@@ -247,7 +247,7 @@ char *disp_render_inline_unified_diff(const char *diff_text) {
         memcpy(q, p, ll);
         q += ll;
         if (*color) {
-            memcpy(q, "\x1b[0m", 5);
+            memcpy(q, "\x1b[0m", sizeof("\x1b[0m"));
             q += 5;
         }
         *q++ = '\n';

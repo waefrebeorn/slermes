@@ -86,7 +86,7 @@ static char *env_key_for_server(const char *name) {
     size_t len = b - a;
     char *out = (char *)malloc(len + 14 + 1); /* "MCP_" (4) + key + "_API_KEY" (8) + NUL */
     if (out) {
-        memcpy(out, "MCP_", 4);
+        memcpy(out, "MCP_", sizeof("MCP_") - 1);
         memcpy(out + 4, raw + a, len);
         memcpy(out + 4 + len, "_API_KEY", 8);
         out[4 + len + 8] = '\0';

@@ -1333,14 +1333,14 @@ static void dispatch_request(int client_fd, const char *method,
     } else if (strcmp(method, "POST") == 0 && strcmp(path, "/v1/responses") == 0) {
         /* GW16: POST /v1/responses */
         handle_post_responses(client_fd, body);
-    } else if (strcmp(method, "GET") == 0 && strncmp(path, "/v1/responses/", 15) == 0) {
+    } else if (strcmp(method, "GET") == 0 && strncmp(path, "/v1/responses/", sizeof("/v1/responses/") - 1) == 0) {
         /* GW16: GET /v1/responses/{response_id} */
         const char *response_id = path + 15;
         if (response_id[0])
             handle_get_response(client_fd, response_id);
         else
             send_error(client_fd, 400, "invalid response id");
-    } else if (strcmp(method, "DELETE") == 0 && strncmp(path, "/v1/responses/", 15) == 0) {
+    } else if (strcmp(method, "DELETE") == 0 && strncmp(path, "/v1/responses/", sizeof("/v1/responses/") - 1) == 0) {
         /* GW16: DELETE /v1/responses/{response_id} */
         const char *response_id = path + 15;
         if (response_id[0])

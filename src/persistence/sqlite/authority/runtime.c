@@ -203,7 +203,7 @@ char *w19_runtime_3ded45_derive(int kind, const char *session_id, const json_t *
         {
             char *out = (char *)malloc(4 + 16 + 1);
             if (!out) return NULL;
-            memcpy(out, "api-", 4);
+            memcpy(out, "api-", sizeof("api-") - 1);
             memcpy(out + 4, hex, 16);
             out[20] = '\0';
             return out;
@@ -242,7 +242,7 @@ char *w19_runtime_3ded45_derive(int kind, const char *session_id, const json_t *
         {
             char *out = (char *)malloc(5 + 32 + 1);
             if (!out) return NULL;
-            memcpy(out, "room_", 5);
+            memcpy(out, "room_", sizeof("room_") - 1);
             memcpy(out + 5, hex, 32);
             out[37] = '\0';
             return out;
@@ -281,7 +281,7 @@ char *w19_runtime_3ded45_derive(int kind, const char *session_id, const json_t *
         {
             char *out = (char *)malloc(6 + 64 + 1);
             if (!out) return NULL;
-            memcpy(out, "local-", 6);
+            memcpy(out, "local-", sizeof("local-") - 1);
             memcpy(out + 6, hex, 64);
             out[70] = '\0';
             return out;

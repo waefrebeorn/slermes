@@ -33,7 +33,7 @@ static json_t *blocked(const char *session_id) {
     char *buf = (char *)malloc(n + 9);
     json_t *r;
     if (!buf) return json_null();
-    memcpy(buf, "BLOCKED:", 8);
+    memcpy(buf, "BLOCKED:", sizeof("BLOCKED:") - 1);
     memcpy(buf + 8, session_id ? session_id : "", n);
     buf[8 + n] = '\0';
     r = json_string(buf);

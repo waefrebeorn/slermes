@@ -1471,14 +1471,14 @@ char *uc_print_curator_recent_run_notice(const char *last_run_at,
         char *nl = strchr(s, '\n');
         if (nl) {
             size_t llen = (size_t)(nl - s);
-            memcpy(p, "  ", 2);
+            memcpy(p, "  ", sizeof("  ") - 1);
             memcpy(p + 2, s, llen);
             p += 2 + llen;
             *p++ = '\n';
             s = nl + 1;
         } else {
             size_t llen = strlen(s);
-            memcpy(p, "  ", 2);
+            memcpy(p, "  ", sizeof("  ") - 1);
             memcpy(p + 2, s, llen);
             p += 2 + llen;
             *p++ = '\n';
@@ -3336,7 +3336,7 @@ int uc_install_psutil_android_compat(const char *install_cmd_prefix[])
     /* Apply patch: replace the platform check with True */
     char *found = strstr(content, "sys.platform.startswith(\"linux\")");
     if (found) {
-        memcpy(found, "True ", 5);  /* overwrite with "True " (same length or shorter) */
+        memcpy(found, "True ", sizeof("True ") - 1);  /* overwrite with "True " (same length or shorter) */
         /* Write patched file */
         f = fopen(setup_py, "w");
         if (f) {

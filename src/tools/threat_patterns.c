@@ -267,7 +267,7 @@ char *cli_tools_threat_patterns_first_threat_message(const char *content, const 
     char *msg = (char *)malloc(msg_size);
     if (!msg) { free(pid); return NULL; }
 
-    if (strncmp(pid, "invisible_unicode_", 17) == 0) {
+    if (strncmp(pid, "invisible_unicode_", sizeof("invisible_unicode_") - 1) == 0) {
         snprintf(msg, msg_size,
             "Blocked: content contains invisible unicode character %s (possible injection).",
             pid + 17);

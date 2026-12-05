@@ -460,7 +460,7 @@ json_t *w28_climodelsw_0eb324_p1_usage_rows(const json_t *req) {
         char *line = (char *)malloc(2 + fl + pad + 2 + strlen(desc));
         json_t *row = json_object();
         if (!line || !row) { free(line); json_free(row); break; }
-        memcpy(line, "  ", 2);
+        memcpy(line, "  ", sizeof("  ") - 1);
         memcpy(line + 2, form, fl);
         memset(line + 2 + fl, ' ', pad);
         line[2 + fl + pad] = ' ';

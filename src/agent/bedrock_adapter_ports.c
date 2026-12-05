@@ -99,7 +99,7 @@ char *brd_convert_tools_to_converse(const char *tools_json) {
     char *q = out;
     while (*p) {
         if (strncmp(p, "\"function\"", 10) == 0) {
-            memcpy(q, "\"toolSpec\"", 10);
+            memcpy(q, "\"toolSpec\"", sizeof("\"toolSpec\"") - 1);
             q += 10;
             p += 10;
         } else {

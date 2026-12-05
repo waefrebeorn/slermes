@@ -472,7 +472,7 @@ char *apisf_derive_chat_session_id(const char *system_prompt, const char *first_
     if (!hex) return xstrdup("api-");
     char *out = malloc(21);
     if (!out) { free(hex); return NULL; }
-    memcpy(out, "api-", 4);
+    memcpy(out, "api-", sizeof("api-") - 1);
     memcpy(out + 4, hex, 16);
     out[20] = '\0';
     free(hex);

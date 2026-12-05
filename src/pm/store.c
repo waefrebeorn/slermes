@@ -57,7 +57,7 @@ int w5_store_63be39_fetch_entry_name(const char *digest, char **out_name)
     if (!is_sha256(digest)) return 0;
     char *out = (char *)malloc(6 + 64 + 1);   /* "fetch-" + digest */
     if (!out) return 0;
-    memcpy(out, "fetch-", 6);
+    memcpy(out, "fetch-", sizeof("fetch-") - 1);
     memcpy(out + 6, digest, 64);
     out[70] = '\0';
     *out_name = out;

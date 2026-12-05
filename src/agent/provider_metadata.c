@@ -1354,7 +1354,7 @@ json_t *provider_auth_headers(const char *api_key) {
     size_t klen = strlen(api_key);
     char *bearer = malloc(klen + 8);
     if (!bearer) { json_free(obj); return NULL; }
-    memcpy(bearer, "Bearer ", 7);
+    memcpy(bearer, "Bearer ", sizeof("Bearer ") - 1);
     memcpy(bearer + 7, api_key, klen + 1);
     json_set(obj, "Authorization", json_string(bearer));
     free(bearer);

@@ -93,7 +93,7 @@ json_t *w18_pluginstra_7bc196_update_deps_message(json_t *before_reqs, json_t *a
         if (!joined) { out = json_null(); goto done; }
         char *p = joined;
         for (size_t i = 0; i < cnt; i++) {
-            if (i) { memcpy(p, ", ", 2); p += 2; }
+            if (i) { memcpy(p, ", ", sizeof(", ") - 1); p += 2; }
             size_t l = strlen(parts[i]);
             memcpy(p, parts[i], l);
             p += l;

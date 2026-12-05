@@ -990,7 +990,7 @@ json_t *w27_adapter_04abb5_hex_to_npub(const json_t *in) {
     for (k = 0; k < 6; k++) values[nv++] = 0;
     polymod = w_bech32_polymod(values, nv) ^ 1u;
 
-    memcpy(out, "npub1", 5);
+    memcpy(out, "npub1", sizeof("npub1") - 1);
     o = 5;
     for (k = 0; k < ndata; k++) out[o++] = W_BECH32_CHARSET[data5[k]];
     for (k = 0; k < 6; k++) {

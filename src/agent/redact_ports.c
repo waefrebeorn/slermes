@@ -92,7 +92,7 @@ char *red_redact_query_string(const char *query) {
             size_t plen = (size_t)(eq - pair + 1);
             memcpy(q, pair, plen);
             q += plen;
-            memcpy(q, "***", 3);   /* LIVE mask */
+            memcpy(q, "***", sizeof("***") - 1);   /* LIVE mask */
             q += 3;
         } else {
             memcpy(q, pair, seg);
@@ -164,7 +164,7 @@ char *red_redact_url_userinfo(const char *text) {
                     if (*c == ':') { colon2 = c; break; }
                 if (colon2) {
                     char *dst = (char *)colon2 + 1;
-                    memcpy(dst, "[REDACTED]@", 11);
+                    memcpy(dst, "[REDACTED]@", sizeof("[REDACTED]@") - 1);
                     /* remove the rest up to at+1 */
                     char *tail = (char *)at + 1;
                     memmove(dst + 11, tail, strlen(tail) + 1);

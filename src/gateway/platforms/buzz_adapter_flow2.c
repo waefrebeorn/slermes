@@ -1100,7 +1100,7 @@ static json_t *ba2_hex_to_npub_c(ba2_ctx_t *ctx, const char *pubkey_hex) {
     for (int i = 0; i < 6; i++) values[vn++] = 0;
     uint32_t polymod = ba2_bech32_polymod(values, vn) ^ 1u;
     char out[5 + 64 + 6 + 1];
-    memcpy(out, "npub1", 5);
+    memcpy(out, "npub1", sizeof("npub1") - 1);
     size_t on = 5;
     for (size_t i = 0; i < dn; i++) out[on++] = BA2_BECH32_CHARSET[data[i]];
     for (int i = 0; i < 6; i++) out[on++] = BA2_BECH32_CHARSET[(polymod >> (5 * (5 - i))) & 31];

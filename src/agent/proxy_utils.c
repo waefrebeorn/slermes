@@ -41,7 +41,7 @@ static char *normalize_proxy_url(const char *proxy_url) {
         size_t rest_len = strlen(p + 8);
         char *result = (char *)malloc(9 + rest_len + 1);
         if (!result) return NULL;
-        memcpy(result, "socks5://", 9);
+        memcpy(result, "socks5://", sizeof("socks5://") - 1);
         memcpy(result + 9, p + 8, rest_len + 1);
         return result;
     }

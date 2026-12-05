@@ -24,7 +24,7 @@ int hermes_cli_pairing_pairing_command(const char *arg) {
     if (alen == 4 && strncmp(action, "list", 4) == 0) { printf("pairing list\n"); return 0; }
     if (alen == 7 && strncmp(action, "approve", 7) == 0) { printf("pairing approved\n"); return 0; }
     if (alen == 6 && strncmp(action, "revoke", 6) == 0) { printf("pairing revoked\n"); return 0; }
-    if (alen == 12 && strncmp(action, "clear-pending", 12) == 0) { printf("pending cleared\n"); return 0; }
+    if (alen == 12 && strncmp(action, "clear-pending", sizeof("clear-pending") - 1) == 0) { printf("pending cleared\n"); return 0; }
     printf("Usage: hermes pairing {list|approve|revoke|clear-pending}\n");
     printf("Run 'hermes pairing --help' for details.\n");
     return 0;

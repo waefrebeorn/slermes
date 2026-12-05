@@ -58,7 +58,7 @@ json_t *w10_plugineven_e257fc_event_name(const char *plugin_id, const char *even
     if (!valid_event(event)) return err_result("ValueError");
     size_t a = strlen(plugin_id), b = strlen(event);
     char buf[8 + 64 + 1 + 128 + 2];
-    memcpy(buf, "plugin.", 7);
+    memcpy(buf, "plugin.", sizeof("plugin.") - 1);
     memcpy(buf + 7, plugin_id, a);
     buf[7 + a] = '.';
     memcpy(buf + 8 + a, event, b);

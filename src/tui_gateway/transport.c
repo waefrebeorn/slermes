@@ -101,7 +101,7 @@ char *w8_transport_607bb2_serialize_frame(const json_t *obj) {
     w8_sb_node(&s, obj);
     if (!s.p) {
         char *fallback = (char *)malloc(5);
-        if (fallback) memcpy(fallback, "null", 5);
+        if (fallback) memcpy(fallback, "null", sizeof("null"));
         return fallback;
     }
     return s.p;

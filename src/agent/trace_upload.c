@@ -107,8 +107,8 @@ static int _tu_esc_append(char **pout, size_t *pk, size_t *pcap, const char *s) 
     while (*p) {
         unsigned cp = 0; int adv = _tu_utf8_decode(p, &cp);
         char tmp[16];
-        if (cp == '"')       { memcpy(tmp, "\\\"", 2); TU_GROW(2); memcpy(out+k,tmp,2); k+=2; }
-        else if (cp == '\\') { memcpy(tmp, "\\\\", 2); TU_GROW(2); memcpy(out+k,tmp,2); k+=2; }
+        if (cp == '"')       { memcpy(tmp, "\\\"", sizeof("\\\"") - 1); TU_GROW(2); memcpy(out+k,tmp,2); k+=2; }
+        else if (cp == '\\') { memcpy(tmp, "\\\\", sizeof("\\\\") - 1); TU_GROW(2); memcpy(out+k,tmp,2); k+=2; }
         else if (cp == '\n') { TU_GROW(2); memcpy(out+k,"\\n",2); k+=2; }
         else if (cp == '\t') { TU_GROW(2); memcpy(out+k,"\\t",2); k+=2; }
         else if (cp == '\r') { TU_GROW(2); memcpy(out+k,"\\r",2); k+=2; }

@@ -42,10 +42,10 @@ char *relay_media_base_url(const char *relay_dial_url) {
     while (len > 0 && raw[len - 1] == '/') { raw[len - 1] = '\0'; len--; }
     if (strncmp(raw, "ws://", 5) == 0) {
         memmove(raw + 4, raw + 5, strlen(raw + 5) + 1);
-        memcpy(raw, "http", 4);
+        memcpy(raw, "http", sizeof("http") - 1);
     } else if (strncmp(raw, "wss://", 6) == 0) {
         memmove(raw + 5, raw + 6, strlen(raw + 6) + 1);
-        memcpy(raw, "https", 5);
+        memcpy(raw, "https", sizeof("https") - 1);
     }
     if (len >= 6 && strcmp(raw + len - 6, "/relay") == 0) {
         raw[len - 6] = '\0';

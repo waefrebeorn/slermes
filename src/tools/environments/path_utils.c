@@ -103,7 +103,7 @@ char *sanitizeid_sanitize_task_id_for_path(const char *task_id) {
     char *out = (char *)malloc(lim * 4 + SANITIZEID_HASH_LEN + 8);
     size_t k = 0;
     if (a == b) {
-        memcpy(out, "task", 4); k = 4;
+        memcpy(out, "task", sizeof("task") - 1); k = 4;
     } else {
         for (size_t j = a; j < b; j++)
             k += cp_encode(CLEAN(j), (unsigned char *)out + k);

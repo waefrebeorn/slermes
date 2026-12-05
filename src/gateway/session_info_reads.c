@@ -66,7 +66,7 @@ json_t *w13_sessioninf_c15e44_run_info_read(const struct json_t *name,
                 size_t k = t ? strlen(t) : 0;
                 char *buf = (char *)malloc(k + sizeof("toolset:"));
                 if (!buf) continue;
-                memcpy(buf, "toolset:", 8);
+                memcpy(buf, "toolset:", sizeof("toolset:") - 1);
                 if (k) memcpy(buf + 8, t, k);
                 buf[8 + k] = '\0';
                 json_append(lines, json_string(buf));

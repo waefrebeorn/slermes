@@ -85,7 +85,7 @@ int models_is_github_models_base_url(const char *base_url) {
     while (j > 0 && (buf[j-1] == '/' )) j--;
     buf[j] = '\0';
     return (strncmp(buf, "https://api.github.com", 19) == 0)
-        || (strncmp(buf, "https://models.github.ai/inference", 33) == 0)
+        || (strncmp(buf, "https://models.github.ai/inference", sizeof("https://models.github.ai/inference") - 1) == 0)
         || (strncmp(buf, "https://models.inference.ai.azure.com", 37) == 0);
 }
 

@@ -241,7 +241,7 @@ static char *run_git_capture(const char *cwd, const char *cmd, int *rc_out) {
     char *q = quoted;
     *q++ = '\'';
     for (const char *p = cwd; *p; p++) {
-        if (*p == '\'') { memcpy(q, "'\\''", 4); q += 4; }
+        if (*p == '\'') { memcpy(q, "'\\''", sizeof("'\\''") - 1); q += 4; }
         else *q++ = *p;
     }
     *q++ = '\'';

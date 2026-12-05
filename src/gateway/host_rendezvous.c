@@ -70,7 +70,7 @@ json_t *w9_hostrendezv_37dd94_describe(const struct json_t *in) {
             memcpy(profiles + used, s, sl); used += sl; profiles[used] = '\0';
         }
     }
-    if (!used) { memcpy(profiles, "unknown", 7); used = 7; profiles[used] = '\0'; }
+    if (!used) { memcpy(profiles, "unknown", sizeof("unknown") - 1); used = 7; profiles[used] = '\0'; }
     snprintf(buf, sizeof(buf), "PID %lld (%s; profiles: %s)", v.pid, where, profiles);
     return json_string(buf);
 }

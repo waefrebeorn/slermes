@@ -160,7 +160,7 @@ char *msg_sanitize_deterministic_call_id(const char *fn_name,
     crypto_sha256((const unsigned char *)seed, strlen(seed), hash);
     static const char hexc[] = "0123456789abcdef";
     char *out = malloc(18);
-    memcpy(out, "call_", 5);
+    memcpy(out, "call_", sizeof("call_") - 1);
     for (int i = 0; i < 6; i++) {
         out[5 + i * 2]     = hexc[hash[i] >> 4];
         out[5 + i * 2 + 1] = hexc[hash[i] & 0xF];

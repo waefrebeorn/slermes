@@ -109,7 +109,7 @@ char *w11_skillshub_e6cf0a_bundle_content_hash(json_t *files) {
     char hex[65];
     sha256_hex(buf,pos,hex);
     char *out=(char*)malloc(7+16+1);
-    memcpy(out,"sha256:",7); memcpy(out+7,hex,16); out[23]='\0';
+    memcpy(out, "sha256:", sizeof("sha256:") - 1); memcpy(out+7,hex,16); out[23]='\0';
     free(buf);
     for (size_t i=0;i<used;i++) free(paths[i]);
     free(paths); free(contents);

@@ -962,7 +962,7 @@ json_t *au2_identity_id_for(au2_io_t *io, const json_t *in, json_t *st)
     size_t n = strlen(hs);
     if (n > 16) n = 16;
     char *out = (char *)malloc(n + 4);
-    if (out) { memcpy(out, "fp:", 3); memcpy(out + 3, hs, n); out[n + 3] = '\0'; }
+    if (out) { memcpy(out, "fp:", sizeof("fp:") - 1); memcpy(out + 3, hs, n); out[n + 3] = '\0'; }
     json_free(hex);
     json_t *r = json_string(out ? out : "fp:");
     free(out);

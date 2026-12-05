@@ -380,7 +380,7 @@ char *w19_media_dc1e86_media_base_url(const char *relay_dial_url) {
         size_t tail = strlen(raw + 5);
         out = (char *)malloc(7 + tail + 1);
         if (!out) { free(raw); return NULL; }
-        memcpy(out, "http://", 7);
+        memcpy(out, "http://", sizeof("http://") - 1);
         memcpy(out + 7, raw + 5, tail + 1);
         free(raw);
         raw = out;
@@ -388,7 +388,7 @@ char *w19_media_dc1e86_media_base_url(const char *relay_dial_url) {
         size_t tail = strlen(raw + 6);
         out = (char *)malloc(8 + tail + 1);
         if (!out) { free(raw); return NULL; }
-        memcpy(out, "https://", 8);
+        memcpy(out, "https://", sizeof("https://") - 1);
         memcpy(out + 8, raw + 6, tail + 1);
         free(raw);
         raw = out;

@@ -140,7 +140,7 @@ static void pp_openrouter_kwargs(provider_profile_t *p, const char *ctx_json,
     json_t *top = json_object();
     if (supports_reasoning) {
         bool mandatory = false;
-        if (model && (strncmp(model, "anthropic/", 9) == 0 || strncmp(model, "claude", 6) == 0 || strstr(model, "claude"))) {
+        if (model && (strncmp(model, "anthropic/", sizeof("anthropic/") - 1) == 0 || strncmp(model, "claude", 6) == 0 || strstr(model, "claude"))) {
             static const char *opt[] = {"claude-3","claude-opus-4-0","claude-opus-4.0",
                 "claude-opus-4-1","claude-opus-4.1","claude-sonnet-4-0","claude-sonnet-4.0",
                 "claude-opus-4-2025","claude-sonnet-4-2025","claude-opus-4-5","claude-opus-4.5",
@@ -310,8 +310,8 @@ static bool ds_supports_thinking(const char *model)
     if (!model || !model[0]) return false;
     char m[256]; size_t n = strlen(model); if (n >= sizeof(m)) n = sizeof(m)-1;
     for (size_t i = 0; i < n; i++) m[i] = (char)tolower((unsigned char)model[i]);
-    if (strncmp(m, "deepseek-v", 9) != 0) return false;
-    return strncmp(m, "deepseek-v3", 10) != 0;
+    if (strncmp(m, "deepseek-v", sizeof("deepseek-v") - 1) != 0) return false;
+    return strncmp(m, "deepseek-v3", sizeof("deepseek-v3") - 1) != 0;
 }
 static void pp_deepseek_kwargs(provider_profile_t *p, const char *ctx_json,
                                char **out_extra, char **out_top)
@@ -715,8 +715,8 @@ static bool is_kimi_k2(const char *model) { return strncmp(flat_model_name(model
 static bool is_deepseek_thinking(const char *model)
 {
     const char *m = flat_model_name(model);
-    if (strncmp(m, "deepseek-v", 9) != 0) return strcmp(m, "deepseek-reasoner") == 0;
-    return strncmp(m, "deepseek-v3", 10) != 0;
+    if (strncmp(m, "deepseek-v", sizeof("deepseek-v") - 1) != 0) return strcmp(m, "deepseek-reasoner") == 0;
+    return strncmp(m, "deepseek-v3", sizeof("deepseek-v3") - 1) != 0;
 }
 static bool is_glm_5_2_model(const char *model) {
     const char *m = flat_model_name(model);

@@ -684,7 +684,7 @@ char *cpool_get_env_prefer_dotenv(const char *key)
     const char *re_ = raw + strlen(raw);
     while (re_ > raw && (re_[-1]==' '||re_[-1]=='\t')) re_--;
 
-    bool op_reference = (re_ - raw >= 4 && strncmp(raw, "op://", 4) == 0);
+    bool op_reference = (re_ - raw >= 4 && strncmp(raw, "op://", sizeof("op://") - 1) == 0);
     if (op_reference) {
         /* prefer the already-resolved value from the active secret scope
          * (legacy single-profile mode resolves via environ, set by

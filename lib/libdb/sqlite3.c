@@ -31324,7 +31324,7 @@ SQLITE_API void sqlite3_str_vappendf(
             s.iDP = 1000;
             s.n = 1;
           }else{
-            memcpy(buf, "-Inf", 5);
+            memcpy(buf, "-Inf", sizeof("-Inf"));
             bufpt = buf;
             if( s.sign=='-' ){
               /* no-op */
@@ -61582,7 +61582,7 @@ SQLITE_PRIVATE int sqlite3PagerOpen(
   if( nPathname>0 ){
     pPager->zJournal = (char*)pPtr;
     memcpy(pPtr, zPathname, nPathname);   pPtr += nPathname;
-    memcpy(pPtr, "-journal",8);           pPtr += 8 + 1;
+    memcpy(pPtr, "-journal", sizeof("-journal") - 1);           pPtr += 8 + 1;
 #ifdef SQLITE_ENABLE_8_3_NAMES
     sqlite3FileSuffix3(zFilename,pPager->zJournal);
     pPtr = (u8*)(pPager->zJournal + sqlite3Strlen30(pPager->zJournal)+1);
@@ -61596,7 +61596,7 @@ SQLITE_PRIVATE int sqlite3PagerOpen(
   if( nPathname>0 ){
     pPager->zWal = (char*)pPtr;
     memcpy(pPtr, zPathname, nPathname);   pPtr += nPathname;
-    memcpy(pPtr, "-wal", 4);              pPtr += 4 + 1;
+    memcpy(pPtr, "-wal", sizeof("-wal") - 1);              pPtr += 4 + 1;
 #ifdef SQLITE_ENABLE_8_3_NAMES
     sqlite3FileSuffix3(zFilename, pPager->zWal);
     pPtr = (u8*)(pPager->zWal + sqlite3Strlen30(pPager->zWal)+1);
@@ -136758,7 +136758,7 @@ static int sqlite3LoadExtension(
       sqlite3OsDlClose(pVfs, handle);
       return SQLITE_NOMEM_BKPT;
     }
-    memcpy(zAltEntry, "sqlite3_", 8);
+    memcpy(zAltEntry, "sqlite3_", sizeof("sqlite3_") - 1);
     for(iFile=ncFile-1; iFile>=0 && !DirSep(zFile[iFile]); iFile--){}
     iFile++;
     if( sqlite3_strnicmp(zFile+iFile, "lib", 3)==0 ) iFile += 3;
@@ -162963,7 +162963,7 @@ SQLITE_PRIVATE void sqlite3WhereTermPrint(WhereTerm *pTerm, int iTerm){
   }else{
     char zType[8];
     char zLeft[50];
-    memcpy(zType, "....", 5);
+    memcpy(zType, "....", sizeof("...."));
     if( pTerm->wtFlags & TERM_VIRTUAL ) zType[0] = 'V';
     if( pTerm->eOperator & WO_EQUIV  ) zType[1] = 'E';
     if( ExprHasProperty(pTerm->pExpr, EP_OuterON) ) zType[2] = 'L';

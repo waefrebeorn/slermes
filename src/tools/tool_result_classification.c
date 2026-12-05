@@ -43,7 +43,7 @@ bool tool_result_is_error(const char *result_json) {
     /* LIVE shape is {"error": ...}. Allow optional leading whitespace. */
     const char *p = result_json;
     while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
-    return strncmp(p, "{\"error\"", 7) == 0;
+    return strncmp(p, "{\"error\"", sizeof("{\"error\"") - 1) == 0;
 }
 
 const char *tool_error_recovery_hint(const char *result_json) {

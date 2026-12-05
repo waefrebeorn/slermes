@@ -70,12 +70,12 @@ char *ws_durable_completed_update_action_id(const char **lines, size_t n_lines) 
         if (!line) continue;
 
         /* Check for "=== hermes update started " prefix */
-        if (strncmp(line, "=== hermes update started ", 27) == 0) {
+        if (strncmp(line, "=== hermes update started ", sizeof("=== hermes update started ") - 1) == 0) {
             last_start = (int)idx;
         }
 
         /* Check for completion marker: === hermes-update completed <hex> === */
-        if (strncmp(line, "=== hermes-update completed ", 29) == 0) {
+        if (strncmp(line, "=== hermes-update completed ", sizeof("=== hermes-update completed ") - 1) == 0) {
             const char *id_start = line + 29;
             if (strlen(id_start) >= 32 &&
                 strncmp(id_start + 32, " ===", 4) == 0) {

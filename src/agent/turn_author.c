@@ -342,7 +342,7 @@ char *w6_turnauthor_9c0bab_a2a_key(const struct json_t *author)
     size_t n = strlen(i->str_val);
     char *out = (char *)malloc(4 + n + 1);
     if (!out) return NULL;
-    memcpy(out, "a2a:", 4);
+    memcpy(out, "a2a:", sizeof("a2a:") - 1);
     memcpy(out + 4, i->str_val, n);
     out[4 + n] = '\0';
     return out;

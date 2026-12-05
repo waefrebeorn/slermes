@@ -234,7 +234,7 @@ int sexmd_u_body_for_digest(const char *arg) {
         const char *nl = strchr(src, '\n');
         size_t len = nl ? (size_t)(nl - src) : strlen(src);
         if (strncmp(src, marker, strlen(marker)) == 0 && len > strlen(marker) + 64) {
-            memcpy(dst, "- SHA256 of exported body: `pending`", 36);
+            memcpy(dst, "- SHA256 of exported body: `pending`", sizeof("- SHA256 of exported body: `pending`") - 1);
             dst += 36;
         } else {
             memcpy(dst, src, len);

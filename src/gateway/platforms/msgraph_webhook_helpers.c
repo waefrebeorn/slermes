@@ -51,7 +51,7 @@ char *msgraph_build_receipt_key(const char *tenant, const char *resource, const 
     size_t len = strlen(tenant);
     char *out = (char *)malloc(len + 4); /* "id:" + tenant + NUL */
     if (!out) return NULL;
-    memcpy(out, "id:", 3);
+    memcpy(out, "id:", sizeof("id:") - 1);
     memcpy(out + 3, tenant, len);
     out[len + 3] = '\0';
     return out;

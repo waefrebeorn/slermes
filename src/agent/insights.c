@@ -194,7 +194,7 @@ static void scan_skills_for_session(insights_report_t *r, const char *data,
             scan = p;
             char args_json[4096] = {0};
             while (scan < close) {
-                if (strncmp(scan, "\"arguments\":\"", 12) == 0) {
+                if (strncmp(scan, "\"arguments\":\"", sizeof("\"arguments\":\"") - 1) == 0) {
                     scan += 12;
                     int n = 0;
                     while (*scan && *scan != '"' && n < (int)sizeof(args_json)-1) {

@@ -811,8 +811,8 @@ char *base_platform_strip_media_tag_directives(const char *text)
         const char *p = text;
         char *o = cleaned;
         while (*p) {
-            if (strncmp(p, "[[audio_as_voice]]", 17) == 0) { p += 17; continue; }
-            if (strncmp(p, "[[as_document]]", 14) == 0) { p += 14; continue; }
+            if (strncmp(p, "[[audio_as_voice]]", sizeof("[[audio_as_voice]]") - 1) == 0) { p += 17; continue; }
+            if (strncmp(p, "[[as_document]]", sizeof("[[as_document]]") - 1) == 0) { p += 14; continue; }
             *o++ = *p++;
         }
         *o = '\0';

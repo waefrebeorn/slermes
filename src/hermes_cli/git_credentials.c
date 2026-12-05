@@ -129,7 +129,7 @@ json_t *w13_gitcredent_677b0e_auth_headers(const json_t *env) {
         const char *s = jstr(v);
         if (!k || !s) continue;
         if (strncmp(k, "GIT_CONFIG_VALUE_", 17) != 0) continue;
-        if (strncmp(s, "Authorization:", 13) != 0) continue;
+        if (strncmp(s, "Authorization:", sizeof("Authorization:") - 1) != 0) continue;
         if (n == cap) {
             cap = cap ? cap * 2 : 8;
             char **tmp = (char **)realloc(vals, cap * sizeof(char *));

@@ -309,7 +309,7 @@ json_t *arhf_with_think_block(arhf_io_t *io, json_t *in) {
     if (strstr(content, "<think>") != NULL) return json_string(content);
     size_t n = strlen(content);
     char *out = malloc(n + 18);
-    memcpy(out, "<think>\n</think>\n", 17);
+    memcpy(out, "<think>\n</think>\n", sizeof("<think>\n</think>\n") - 1);
     memcpy(out + 17, content, n + 1);
     json_t *r = json_string(out);
     free(out);

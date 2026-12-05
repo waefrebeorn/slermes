@@ -54,7 +54,7 @@ static char *tgo_text(const json_t *v) {
     char *dup;
     if (!v || v->type == JSON_NULL) {
         dup = (char *)malloc(5);
-        if (dup) memcpy(dup, "None", 5);
+        if (dup) memcpy(dup, "None", sizeof("None"));
         return dup;
     }
     if (v->type == JSON_STRING) {

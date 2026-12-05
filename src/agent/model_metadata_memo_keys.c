@@ -86,7 +86,7 @@ char *memokeys_fingerprint(const char *value) {
     sha256((const unsigned char *)value, strlen(value), digest);
     char *out = (char *)malloc(7 + 16 + 1);
     if (!out) return NULL;
-    memcpy(out, "sha256:", 7);
+    memcpy(out, "sha256:", sizeof("sha256:") - 1);
     memcpy(out + 7, digest, 16);
     out[23] = '\0';
     return out;

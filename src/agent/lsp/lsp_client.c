@@ -119,7 +119,7 @@ static char *file_uri(const char *path)
     size_t need = 7 + strlen(abs) * 3 + 1;
     char *out = malloc(need);
     size_t o = 0;
-    memcpy(out, "file://", 7); o = 7;
+    memcpy(out, "file://", sizeof("file://") - 1); o = 7;
     for (const char *p = abs; *p; p++) {
         if (*p == ' ') { strcpy(out + o, "%20"); o += 3; }
         else out[o++] = *p;

@@ -171,11 +171,11 @@ static void sg_append_json_str(char *buf, size_t *off, size_t cap, const char *s
     for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
         char tmp[8]; size_t n = 0;
         switch (*p) {
-            case '"':  memcpy(tmp, "\\\"", 2); n = 2; break;
-            case '\\': memcpy(tmp, "\\\\", 2); n = 2; break;
-            case '\n': memcpy(tmp, "\\n", 2); n = 2; break;
-            case '\r': memcpy(tmp, "\\r", 2); n = 2; break;
-            case '\t': memcpy(tmp, "\\t", 2); n = 2; break;
+            case '"':  memcpy(tmp, "\\\"", sizeof("\\\"") - 1); n = 2; break;
+            case '\\': memcpy(tmp, "\\\\", sizeof("\\\\") - 1); n = 2; break;
+            case '\n': memcpy(tmp, "\\n", sizeof("\\n") - 1); n = 2; break;
+            case '\r': memcpy(tmp, "\\r", sizeof("\\r") - 1); n = 2; break;
+            case '\t': memcpy(tmp, "\\t", sizeof("\\t") - 1); n = 2; break;
             default:
                 if (*p < 0x20) { snprintf(tmp, sizeof(tmp), "\\u%04x", *p); n = 6; }
                 else tmp[n++] = (char)*p;

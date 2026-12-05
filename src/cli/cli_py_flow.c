@@ -1204,7 +1204,7 @@ json_t *cpy_slash_handler(const json_t *dispatch, const json_t *handlers,
     char *name = malloc(n + 32);
     if (!name) return NULL;
     size_t k = 0;
-    memcpy(name, "_handle_", 8); k = 8;
+    memcpy(name, "_handle_", sizeof("_handle_") - 1); k = 8;
     for (size_t i = 0; i < n; i++) name[k++] = canon[i] == '-' ? '_' : canon[i];
     memcpy(name + k, "_command", 9);
     json_t *out = NULL;

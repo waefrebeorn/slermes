@@ -182,9 +182,9 @@ int gw_base__ssrf_redirect_guard(const char *url) {
     /* reject obviously internal schemes/hosts */
     if (strncmp(url, "http://127.", 11) == 0) return 0;
     if (strncmp(url, "http://localhost", 16) == 0) return 0;
-    if (strncmp(url, "http://169.254", 15) == 0) return 0;
+    if (strncmp(url, "http://169.254", sizeof("http://169.254") - 1) == 0) return 0;
     if (strncmp(url, "http://10.", 10) == 0) return 0;
-    if (strncmp(url, "http://192.168", 15) == 0) return 0;
+    if (strncmp(url, "http://192.168", sizeof("http://192.168") - 1) == 0) return 0;
     if (strncmp(url, "file://", 7) == 0) return 0;
     if (strncmp(url, "ftp://", 6) == 0) return 0;
     return 1; /* allow public http(s) */
@@ -636,7 +636,7 @@ char *gw_base__strip_media_directives_for_display(const char *text) {
             continue;
         }
         if (strncmp(s, "[[audio_as_voice]]", 18) == 0) { s += 18; continue; }
-        if (strncmp(s, "[[as_document]]", 14) == 0) { s += 14; continue; }
+        if (strncmp(s, "[[as_document]]", sizeof("[[as_document]]") - 1) == 0) { s += 14; continue; }
         *d++ = *s++;
     }
     *d = '\0';

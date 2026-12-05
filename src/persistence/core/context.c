@@ -229,7 +229,7 @@ static char *ctx1504_final_path(const char *path) {
         /* \\?\UNC\server\share -> \\server\share */
         char *out = (char *)malloc(strlen(buf + 6) + 1);
         if (!out) { free(buf); return NULL; }
-        memcpy(out, "\\\\", 2);
+        memcpy(out, "\\\\", sizeof("\\\\") - 1);
         memcpy(out + 2, buf + 8, strlen(buf + 8) + 1);
         free(buf);
         return out;

@@ -261,7 +261,7 @@ char *w11_skillshub_a953b1_catalog_identifier(json_t *identifier_value) {
     if (!slug) { json_free(parsed); return NULL; }
     size_t n = strlen(slug);
     char *out=(char*)malloc(9+n);
-    memcpy(out,"clawhub/",8); memcpy(out+8,slug,n); out[8+n]='\0';
+    memcpy(out, "clawhub/", sizeof("clawhub/") - 1); memcpy(out+8,slug,n); out[8+n]='\0';
     json_free(parsed);
     return out;
 }

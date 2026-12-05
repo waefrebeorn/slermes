@@ -123,7 +123,7 @@ json_t *w13_sessiondm_83038a_batch_suffix(const struct json_t *source,
     size_t n = thread ? strlen(thread) : 0;
     char *buf = (char *)malloc(n + sizeof(":thread:"));
     if (!buf) return json_string("");
-    memcpy(buf, ":thread:", 8);
+    memcpy(buf, ":thread:", sizeof(":thread:") - 1);
     if (n) memcpy(buf + 8, thread, n);
     buf[8 + n] = '\0';
     json_t *out = json_string(buf);

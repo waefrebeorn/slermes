@@ -417,7 +417,7 @@ json_t *web_git_repo_status(const char *cwd) {
             char *h = rec + 14;
             detached = (strcmp(h, "(detached)") == 0);
             branch = detached ? NULL : strdup(h);
-        } else if (strncmp(rec, "# branch.ab ", 13) == 0) {
+        } else if (strncmp(rec, "# branch.ab ", sizeof("# branch.ab ") - 1) == 0) {
             char *save; char *tok = strtok_r(rec + 13, " ", &save);
             tok = strtok_r(NULL, " ", &save);
             while (tok) {

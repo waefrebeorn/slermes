@@ -156,7 +156,7 @@ static char *scrub_url(const char *url) {
             char *w = out;
             size_t i;
             for (i = 0; i < slen; i++) *w++ = (char)tolower((unsigned char)p[i]);
-            memcpy(w, "://", 3); w += 3;
+            memcpy(w, "://", sizeof("://") - 1); w += 3;
             memcpy(w, host, strlen(host)); w += strlen(host);
             memcpy(w, portpart, strlen(portpart)); w += strlen(portpart);
             memcpy(w, path, strlen(path)); w += strlen(path);

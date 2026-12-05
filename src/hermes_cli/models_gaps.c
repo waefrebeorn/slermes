@@ -1965,7 +1965,7 @@ int models_base_url_looks_like_anthropic_messages(const char *base_url) {
             size_t path_len = strlen(p);
             while (path_len > 0 && p[path_len-1] == '/') path_len--;
             if (path_len >= 9 && strncmp(p, "/anthropic", 10) == 0) result = 1;
-            else if (path_len >= 14 && strncmp(p, "/anthropic/v1", 14) == 0) result = 1;
+            else if (path_len >= 14 && strncmp(p, "/anthropic/v1", sizeof("/anthropic/v1") - 1) == 0) result = 1;
         }
     }
     free(norm);

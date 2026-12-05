@@ -24,7 +24,7 @@ json_t *w18_pluginscmd_a1d82a_known_issue_warnings(json_t *known_issues)
         size_t sl = strlen(s);
         char *buf = (char *)malloc(13 + sl + 1);   /* "Known issue: " is 13 bytes */
         if (!buf) { json_free(out); return NULL; }
-        memcpy(buf, "Known issue: ", 13);
+        memcpy(buf, "Known issue: ", sizeof("Known issue: ") - 1);
         memcpy(buf + 13, s, sl);
         buf[13 + sl] = '\0';                        /* write NUL at the new length */
         json_append(out, json_string(buf));

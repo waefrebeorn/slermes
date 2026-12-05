@@ -153,8 +153,8 @@ char *console_engine_strip_status_footer(const char *text) {
     size_t last_l = strlen(last_s); while (last_l > 0 && isspace((unsigned char)last_s[last_l-1])) last_l--;
     size_t prev_l = strlen(prev_s); while (prev_l > 0 && isspace((unsigned char)prev_s[prev_l-1])) prev_l--;
     int strip = 0;
-    if (last_l >= 14 && strncmp(last_s, "Run 'hermes setup'", 17) == 0 &&
-        prev_l >= 14 && strncmp(prev_s, "Run 'hermes doctor'", 18) == 0) {
+    if (last_l >= 14 && strncmp(last_s, "Run 'hermes setup'", sizeof("Run 'hermes setup'") - 1) == 0 &&
+        prev_l >= 14 && strncmp(prev_s, "Run 'hermes doctor'", sizeof("Run 'hermes doctor'") - 1) == 0) {
         strip = 1;
     }
     free(last_clean); free(prev_clean);

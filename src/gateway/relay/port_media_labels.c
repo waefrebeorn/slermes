@@ -244,13 +244,13 @@ char *ml_media_base_url(const char *relay_dial_url)
     if (len >= 5 && memcmp(tmp, "ws://", 5) == 0) {
         out = malloc(len + 4);
         if (!out) { free(tmp); return NULL; }
-        memcpy(out, "http://", 7);
+        memcpy(out, "http://", sizeof("http://") - 1);
         memcpy(out + 7, tmp + 5, len - 5);
         olen = len + 2;
     } else if (len >= 6 && memcmp(tmp, "wss://", 6) == 0) {
         out = malloc(len + 4);
         if (!out) { free(tmp); return NULL; }
-        memcpy(out, "https://", 8);
+        memcpy(out, "https://", sizeof("https://") - 1);
         memcpy(out + 8, tmp + 6, len - 6);
         olen = len + 2;
     } else {

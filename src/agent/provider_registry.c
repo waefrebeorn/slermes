@@ -49,14 +49,14 @@ char *w9_providerreg_49f364_configured_ex(const char *raw) {
     if (!strcmp(cfg, "nous") || !strcmp(cfg, "NOUS") || !strcmp(cfg, "Nous")) {
         free(cfg);
         char *fal = (char *)malloc(4);
-        if (fal) memcpy(fal, "fal", 4);
+        if (fal) memcpy(fal, "fal", sizeof("fal"));
         return fal;
     }
     /* Case-insensitive "nous" in full. */
     char *lo = dup_stripped(cfg);
     int is_nous = lo && !strcmp(lo, "nous");
     free(lo);
-    if (is_nous) { free(cfg); char *fal = (char *)malloc(4); if (fal) memcpy(fal, "fal", 4); return fal; }
+    if (is_nous) { free(cfg); char *fal = (char *)malloc(4); if (fal) memcpy(fal, "fal", sizeof("fal")); return fal; }
     return cfg;
 }
 

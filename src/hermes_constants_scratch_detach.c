@@ -87,7 +87,7 @@ int hcsdetach_encode_lineage(const char *chain_json, char **out) {
     if (!buf) { json_free(chain); return 0; }
     buf[0] = '\0';
     if (chain->type == JSON_NULL) {
-        memcpy(buf, "-", 2); len = 1;
+        memcpy(buf, "-", sizeof("-")); len = 1;
     } else if (chain->type == JSON_ARRAY) {
         for (size_t i = 0; i < chain->c.count; i++) {
             json_t *pair = chain->c.items[i];

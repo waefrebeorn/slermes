@@ -1068,7 +1068,7 @@ bool requires_bearer_auth(const char *base_url) {
     lower[len] = '\0';
     while (len > 0 && lower[len-1] == '/') lower[--len] = '\0';
     bool result = (
-        (strncmp(lower, "https://api.minimax.io/anthropic", 33) == 0 ||
+        (strncmp(lower, "https://api.minimax.io/anthropic", sizeof("https://api.minimax.io/anthropic") - 1) == 0 ||
          strncmp(lower, "https://api.minimaxi.com/anthropic", 34) == 0 ||
          strstr(lower, "azure.com") != NULL)
     );
@@ -1103,7 +1103,7 @@ bool anthropic_is_minimax_endpoint(const char *base_url) {
     lower[len] = '\0';
     while (len > 0 && lower[len-1] == '/') lower[--len] = '\0';
     bool result = (
-        strncmp(lower, "https://api.minimax.io/anthropic", 33) == 0 ||
+        strncmp(lower, "https://api.minimax.io/anthropic", sizeof("https://api.minimax.io/anthropic") - 1) == 0 ||
         strncmp(lower, "https://api.minimaxi.com/anthropic", 34) == 0
     );
     free(lower);

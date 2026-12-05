@@ -698,7 +698,7 @@ char *registry_dispatch(const char *name, const char *args_json,
              * {"error": "..."} into "[TOOL_ERROR] {"error": "..."}", which no JSON
              * client can parse (the MCP server answered -32603 for every such tool).
              * Sanitise the message field and keep the object. */
-            if (result && strncmp(result, "{\"error\"", 7) == 0 && tool_error_sanitize) {
+            if (result && strncmp(result, "{\"error\"", sizeof("{\"error\"") - 1) == 0 && tool_error_sanitize) {
                 json_t *obj = json_parse(result, NULL);
                 const json_t *msg = obj ? json_obj_get(obj, "error") : NULL;
                 if (obj && msg && msg->type == JSON_STRING) {
@@ -773,7 +773,7 @@ char *registry_dispatch(const char *name, const char *args_json,
                 free(idem_key);
                 pthread_mutex_unlock(&g_registry_mutex);
                 /* Sanitize error results on repaired path too */
-                if (result && strncmp(result, "{\"error\"", 7) == 0 && tool_error_sanitize) {
+                if (result && strncmp(result, "{\"error\"", sizeof("{\"error\"") - 1) == 0 && tool_error_sanitize) {
                     char *sanitized = tool_error_sanitize(result);
                     if (sanitized) {
                         free(result);

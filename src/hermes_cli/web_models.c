@@ -46,7 +46,7 @@ int hermes_cli_web_models_u_validate_reference_timeout(const char *arg) {
         printf("ValueError: reference_timeout must be a finite positive number\n");
         return 1;
     }
-    if (strncmp(type_str, "null", type_len) == 0 || strncmp(value_str, "", 1) == 0) {
+    if (strncmp(type_str, "null", type_len) == 0 || strncmp(value_str, "", sizeof("") - 1) == 0) {
         printf("None (null or empty)\n");
         return 0;
     }

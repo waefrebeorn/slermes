@@ -849,7 +849,7 @@ stdio_done:
             size_t n = strlen(ps);
             char *text = (char *)malloc(n + 8);
             if (text) {
-                memcpy(text, "\xE2\x9A\xA0 ", 4);  /* "⚠ " */
+                memcpy(text, "\xE2\x9A\xA0 ", sizeof("\xE2\x9A\xA0 ") - 1);  /* "⚠ " */
                 memcpy(text + 4, ps, n + 1);
                 mc3_print(ctx, text, "stderr");
                 free(text);

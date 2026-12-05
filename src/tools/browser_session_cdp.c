@@ -78,8 +78,8 @@ char *w12_browserses_e75381_resolve_cdp_override(const char *cdp_url,
     /* Build the discovery root and version URL (the payload is injected, so the
      * version URL is computed only to mirror the live function's control flow). */
     {
-        const char *scheme = (!strncmp(raw, "ws://", 5) || !strncmp(raw, "WSS://", 5) ||
-                              !strncmp(raw, "Wss://", 5))
+        const char *scheme = (!strncmp(raw, "ws://", 5) || !strncmp(raw, "WSS://", sizeof("WSS://") - 1) ||
+                              !strncmp(raw, "Wss://", sizeof("Wss://") - 1))
                              ? "http://" : "https://";
         /* scheme decided from the already-lowercased original: recompute safely */
         char *rawlow = w12_lower_dup(raw);

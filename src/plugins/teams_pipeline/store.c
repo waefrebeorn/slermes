@@ -387,7 +387,7 @@ char *w20_store_ef85f3_receipt_key(const json_t *notification) {
         st85_sha_init(&sha);
         st85_sha_update(&sha, (const unsigned char *)b.buf, b.len);
         st85_sha_final(&sha, digest);
-        memcpy(hex, "sha256:", 7);
+        memcpy(hex, "sha256:", sizeof("sha256:") - 1);
         for (i = 0; i < 32; i++) snprintf(hex + 7 + i * 2, 3, "%02x", digest[i]);
         hex[71] = '\0';
         free(b.buf);

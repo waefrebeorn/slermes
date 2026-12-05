@@ -1531,7 +1531,7 @@ json_t *py_toolsets_snapshot(void) {
         const char *ts = json_object_get_key_at(ts_tools, idx[i]);
         char label[512];
         char *sp = label; size_t cap = sizeof(label);
-        memcpy(sp, "\xF0\x9F\x94\x8C", 4); sp += 4; cap -= 4; /* plug emoji */
+        memcpy(sp, "\xF0\x9F\x94\x8C", sizeof("\xF0\x9F\x94\x8C") - 1); sp += 4; cap -= 4; /* plug emoji */
         *sp++ = ' '; cap--;
         int word_start = 1;
         for (const char *c = ts; *c && cap > 6; c++) {

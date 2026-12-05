@@ -218,7 +218,7 @@ char *user_event_id(const char *client_event_id) {
     crypto_sha256((const unsigned char *)s, len, digest);
     static const char hex[] = "0123456789abcdef";
     char out[7 + 64 + 1];
-    memcpy(out, "user:", 5);
+    memcpy(out, "user:", sizeof("user:") - 1);
     for (int i = 0; i < 32; i++) {
         out[5 + i * 2] = hex[digest[i] >> 4];
         out[6 + i * 2] = hex[digest[i] & 15];

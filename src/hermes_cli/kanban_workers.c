@@ -473,11 +473,11 @@ char **kdb_resolve_worker_cli_toolsets(const char *hermes_home)
         int ind = 0; while (line[ind]==' '||line[ind]=='\t') ind++;
         char *key = line + ind;
         if (!in_kanban) {
-            if (strncmp(key, "kanban:", 8)==0) { in_kanban=1; indent_kanban=ind; }
+            if (strncmp(key, "kanban:", sizeof("kanban:") - 1)==0) { in_kanban=1; indent_kanban=ind; }
             continue;
         }
         /* leaving kanban block? */
-        if (ind <= indent_kanban && (strncmp(key,"kanban:",8)!=0)) { in_kanban=0; continue; }
+        if (ind <= indent_kanban && (strncmp(key, "kanban:", sizeof("kanban:") - 1)!=0)) { in_kanban=0; continue; }
         if (strncmp(key, "toolsets:", 9)==0) {
             char *v = key + 9;
             while (*v==' '||*v==':') v++;

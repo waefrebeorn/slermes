@@ -33,7 +33,7 @@ char *msz_sanitize_surrogates(const char *text) {
         if (c >= 0xED && c <= 0xEF) {
             /* 3-byte utf-8: ED A0-BF = surrogates */
             if ((unsigned char)p[0] == 0xED && (unsigned char)p[1] >= 0xA0) {
-                memcpy(q, "\xEF\xBF\xBD", 3);
+                memcpy(q, "\xEF\xBF\xBD", sizeof("\xEF\xBF\xBD") - 1);
                 q += 3;
                 p += 3;
                 continue;

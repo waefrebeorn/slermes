@@ -1192,7 +1192,7 @@ char *hcli_slow_command_status(hcli_t *self, const char *command) {
     char *end = start + strlen(start) - 1;
     while (end > start && *end == ' ') *end-- = '\0';
 
-    if (strncmp(start, "/skills search", 13) == 0) return strdup("Searching skills...");
+    if (strncmp(start, "/skills search", sizeof("/skills search") - 1) == 0) return strdup("Searching skills...");
     if (strncmp(start, "/skills browse", 14) == 0) return strdup("Loading skills...");
     if (strncmp(start, "/skills inspect", 15) == 0) return strdup("Inspecting skill...");
     if (strncmp(start, "/skills install", 15) == 0) return strdup("Installing skill...");

@@ -55,7 +55,7 @@ void* cli_agent_anthropic_adapter__to_oauth_wire_name(void* p1, void* p2, void* 
         size_t rest_len = strlen(name) - 4;  /* skip "mcp_" prefix */
         char *result = (char*)malloc(6 + rest_len);  /* "mcp__" + rest + '\0' */
         if (!result) return NULL;
-        memcpy(result, "mcp__", 5);
+        memcpy(result, "mcp__", sizeof("mcp__") - 1);
         memcpy(result + 5, name + 4, rest_len + 1);  /* copy rest + NUL */
         return result;
     }
@@ -64,7 +64,7 @@ void* cli_agent_anthropic_adapter__to_oauth_wire_name(void* p1, void* p2, void* 
     size_t name_len = strlen(name);
     char *result = (char*)malloc(5 + name_len + 1);  /* "mcp__" + name + NUL */
     if (!result) return NULL;
-    memcpy(result, "mcp__", 5);
+    memcpy(result, "mcp__", sizeof("mcp__") - 1);
     memcpy(result + 5, name, name_len + 1);
     return result;
 }

@@ -31,7 +31,7 @@ int bb_u_normalize_server_url(const char *arg) {
     int has_scheme = 0;
     if (len >= 8 && strncasecmp(p, "https://", 8) == 0) has_scheme = 1;
     else if (len >= 7 && strncasecmp(p, "http://", 7) == 0) has_scheme = 1;
-    if (!has_scheme) { memcpy(out, "http://", 7); w = 7; }
+    if (!has_scheme) { memcpy(out, "http://", sizeof("http://") - 1); w = 7; }
     memcpy(out + w, p, len); w += len;
     while (w > 0 && out[w-1] == '/') w--;
     out[w] = '\0';

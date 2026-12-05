@@ -239,7 +239,7 @@ static json_t *aa2_normalize_to_mcp_wire(aa2_ctx *ctx, json_t *name) {
     const char *rest = (strncmp(s, "mcp_", 4) == 0) ? s + 4 : s;
     size_t n = strlen(rest);
     char *out = (char *)malloc(n + 6);
-    memcpy(out, "mcp__", 5);
+    memcpy(out, "mcp__", sizeof("mcp__") - 1);
     memcpy(out + 5, rest, n + 1);
     json_t *r = json_string(out);
     free(out);
