@@ -3,6 +3,7 @@
  */
 
 #include "hermes_json.h"
+#include "yaml.h"
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -105,6 +106,29 @@ int hermes_cli_skin_engine_u_load_skin_from_yaml(const char *arg) {
     printf("\n");
     return 0;
 }
+
+/* Faithful port of hermes_cli/skin_engine.py:_load_skin_from_yaml.
+ *
+ * Python opens the PATH with encoding="utf-8-sig" (a BOM is not part of the document), safe_loads it,
+ * and returns the mapping only when it is a DICT carrying "name". Every failure -- missing file, bad
+ * YAML, wrong shape -- is swallowed and answered with None, so this returns NULL for None rather than
+ * reporting an error. Returns malloc'd JSON text; the caller frees it. */
+char *hermes_cli_skin_engine_load_skin_from_yaml_json(const char *path) {
+    if (!path || !*path) return NULL;
+    char *err = NULL;
+    yaml_doc_t *doc = yaml_parse_file(path, &err);
+    free(err);
+    if (!doc) return NULL;
+    char *js = yaml_to_json_string(doc, "");
+    yaml_free(doc);
+    if (!js) return NULL;
+    json_t *j = json_parse(js, NULL);
+    if (!j) { free(js); return NULL; }
+    if (!json_is_object(j) || !json_obj_get(j, "name")) { json_free(j); free(js); return NULL; }
+    json_free(j);
+    return js;
+}
+
 
 /* PoP: hermes_cli_skin_engine_u_mapping_or_empty @ hermes_cli/skin_engine.py:_mapping_or_empty */
 int hermes_cli_skin_engine_u_mapping_or_empty(const char *arg) {
