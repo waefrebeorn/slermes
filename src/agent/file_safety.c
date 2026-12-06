@@ -87,7 +87,7 @@ static void resolve_path(const char *in, char *out, size_t out_sz)
     }
     free(expanded);
 
-    /* Python's os.path.realpath has no trailing separator ("~" -> C:\Users\eman5), while resolving
+    /* Python's os.path.realpath has no trailing separator ("~" -> C:\Users\<user>), while resolving
      * "<home>/" on Windows hands one back. Strip it, but never from a filesystem root: "C:\" and "/" keep
      * their separator. */
     size_t ol = strlen(out);

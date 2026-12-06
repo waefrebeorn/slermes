@@ -1,6 +1,6 @@
 /*
  * transport_types_flow2.c — agent/transports/types.py UNCLAIMED remainder (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/agent/transports/types.py
+ * LIVE authority: hermes-agent/agent/transports/types.py
  *
  * Sibling of the CLAIMED transport-type surface. A CRLF-aware PoP grep over src/ +
  * include/ shows these names already claimed (seamed here, NEVER re-ported):

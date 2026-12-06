@@ -1,6 +1,6 @@
 /*
  * file_tools_flow2.c — tools/file_tools.py UNCLAIMED remainder (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/tools/file_tools.py
+ * LIVE authority: hermes-agent/tools/file_tools.py
  *
  * PoP-grep first (CRLF-aware): every def already claimed by an existing PoP
  * annotation is SEAMED here, never re-ported. The claimed set (from

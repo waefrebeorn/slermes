@@ -1,7 +1,7 @@
 /*
  * openai_routes_flow.c — gateway/platforms/api_server_openai_routes.py
  * OpenAI-compatible route FLOW cores + leaves (LIVE authority:
- * C:/Users/eman5/hermes-agent/gateway/platforms/api_server_openai_routes.py).
+ * hermes-agent/gateway/platforms/api_server_openai_routes.py).
  *
  * Ports the DECISION sequences of the /v1/chat/completions + /v1/responses
  * request flows: the result-flag / finish-reason / response-status error

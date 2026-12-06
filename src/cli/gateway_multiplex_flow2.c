@@ -1,8 +1,8 @@
 /*
  * gateway_multiplex_flow2.c — the UNCLAIMED remainder of the gateway
  * multiplex flow family (LIVE authority:
- * C:/Users/eman5/hermes-agent/hermes_cli/gateway_multiplex_served.py and
- * C:/Users/eman5/hermes-agent/hermes_cli/gateway_runtime_multiplex.py).
+ * hermes-agent/hermes_cli/gateway_multiplex_served.py and
+ * hermes-agent/hermes_cli/gateway_runtime_multiplex.py).
  *
  * TARGET NOTE: the task named hermes_cli/gateway_multiplex_mode.py's
  * "remainder", but a CRLF-aware PoP census shows ALL 20 of that module's

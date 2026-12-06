@@ -1,6 +1,6 @@
 /*
  * memory_manager_flow3.c — agent/memory_manager.py remainder beyond flow2 (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/agent/memory_manager.py
+ * LIVE authority: hermes-agent/agent/memory_manager.py
  *
  * CRLF-aware PoP grep (all src .c files) before writing found 54 claimed names
  * (40 in memory_manager.c/_gaps/_helpers/_ports/_wrappers + 2 loose cross-file

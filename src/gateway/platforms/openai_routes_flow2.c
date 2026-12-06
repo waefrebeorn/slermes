@@ -1,7 +1,7 @@
 /*
  * openai_routes_flow2.c — gateway/platforms/api_server_openai_routes.py
  * UNCLAIMED remainder FLOW (wave 2; LIVE authority:
- * C:/Users/eman5/hermes-agent/gateway/platforms/api_server_openai_routes.py).
+ * hermes-agent/gateway/platforms/api_server_openai_routes.py).
  *
  * Ports the notice/item builders (_transformed_notice, _message_item,
  * _reasoning_item), the tool-payload trimmer (_trim_tool_items), the

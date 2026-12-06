@@ -1,6 +1,6 @@
 /*
  * config_env_flow2.c — hermes_cli/web_routers/config_env.py UNCLAIMED remainder (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/web_routers/config_env.py
+ * LIVE authority: hermes-agent/hermes_cli/web_routers/config_env.py
  * (the task's "hermes_cli/config_env.py" shorthand; the live file lives under
  * hermes_cli/web_routers/ — PoP lines carry the LIVE path so coverage scans credit them).
  *

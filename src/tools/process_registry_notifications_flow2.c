@@ -1,7 +1,7 @@
 /*
  * process_registry_notifications_flow2.c — tools/process_registry_notifications.py
  * UNCLAIMED remainder (C11 port, FLOW oracle process_registry_notifications_flow2).
- * LIVE authority: C:/Users/eman5/hermes-agent/tools/process_registry_notifications.py
+ * LIVE authority: hermes-agent/tools/process_registry_notifications.py
  *
  * CRLF-aware PoP grep performed FIRST (pop_claims_full.json + src PoP comments):
  *   CLAIMED (seamed here, never re-ported):

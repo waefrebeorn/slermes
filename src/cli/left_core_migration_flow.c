@@ -1,7 +1,7 @@
 /*
  * left_core_migration_flow.c — hermes_cli/left_core_migration.py FLOW cores +
  * leaves (C11 port). LIVE authority:
- *   C:/Users/eman5/hermes-agent/hermes_cli/left_core_migration.py
+ *   hermes-agent/hermes_cli/left_core_migration.py
  *
  * Self-contained, libjson-only. Ports the DECISION sequences of the left-core
  * feature-table hint builders, the read-only "is this home using the feature"

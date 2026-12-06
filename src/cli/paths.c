@@ -58,17 +58,17 @@ static void resolve_slermes_home(char *buf, size_t sz) {
 
 /* Where the Windows profile actually is.
  *
- * getenv("HOME") is not it: launched from MSYS bash it reads /home/eman5, and from a stripped
+ * getenv("HOME") is not it: launched from MSYS bash it reads /home/<user>, and from a stripped
  * environment it is unset while USERPROFILE is empty too -- which produced
- * 'C:\msys64\home\eman5/.slermes/config.yaml' (no config, no skills, empty tool set) while
- * C:\Users\eman5\.slermes\config.yaml sat there. Ask Windows when the environment cannot say. */
+ * 'C:\msys64\home\<user>/.slermes/config.yaml' (no config, no skills, empty tool set) while
+ * C:\Users\<user>\.slermes\config.yaml sat there. Ask Windows when the environment cannot say. */
 void hermes_user_home(char *buf, size_t sz) {
     if (!buf || sz == 0) return;
     buf[0] = '\0';
 
-    /* MSYS rewrites HOME to its own fake profile (C:\msys64\home\eman5), which looks like a
+    /* MSYS rewrites HOME to its own fake profile (C:\msys64\home\<user>), which looks like a
      * Windows path and quietly won over the real one: the server reported "No config" while
-     * C:\Users\eman5\.slermes\config.yaml existed. Ask Windows first, and refuse an MSYS home. */
+     * C:\Users\<user>\.slermes\config.yaml existed. Ask Windows first, and refuse an MSYS home. */
     const char *prof = getenv("USERPROFILE");
     if (prof && prof[0] && !strstr(prof, "\\msys64\\") && !strstr(prof, "/msys64/")) {
         snprintf(buf, sz, "%s", prof);

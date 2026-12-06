@@ -40,7 +40,7 @@ void sandbox_init(void) {
      * repository itself. Same for the temp directory: /tmp is meaningless here. */
 #ifdef _WIN32
     /* USERPROFILE first, not HOME: the MSYS launcher exports HOME=/c/Users/... and realpath() cannot
-     * resolve that spelling here, so the entry was stored as "/c/Users/eman5" and never matched the
+     * resolve that spelling here, so the entry was stored as "/c/Users/<user>" and never matched the
      * "C:\\Users\\..." paths the Windows APIs produce -- every sandboxed file operation refused. */
     const char *home = getenv("USERPROFILE");
     if (!home || !*home) home = getenv("HOME");
@@ -180,8 +180,8 @@ static bool is_unsafe_symlink(const char *path) {
 /* Check if a path is within an allowed directory */
 
 /* Compare paths with one separator convention. realpath() returns the native form for a path that
- * exists ("C:\\Users\\eman5\\...") while the allowlist entry can hold either spelling, so a raw
- * strncmp rejected "C:/Users/eman5/slermes/file" against the entry "C:/Users/eman5" -- every
+ * exists ("C:\\Users\\<user>\\...") while the allowlist entry can hold either spelling, so a raw
+ * strncmp rejected "C:/Users/<user>/slermes/file" against the entry "C:/Users/<user>" -- every
  * sandboxed file operation answered "Source path not allowed" for files plainly inside the home
  * directory. */
 static void sb_norm_seps(char *p) {

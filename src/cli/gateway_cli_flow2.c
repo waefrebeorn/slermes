@@ -1,6 +1,6 @@
 /*
  * gateway_cli_flow2.c — hermes_cli/gateway.py UNCLAIMED FLOW remainder (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/gateway.py
+ * LIVE authority: hermes-agent/hermes_cli/gateway.py
  *
  * Second-wave port of the gateway CLI's service unit-environment / launcher /
  * linger / identity-print cluster (16 unclaimed defs; the 25 flow1 siblings in

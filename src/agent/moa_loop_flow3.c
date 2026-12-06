@@ -1,6 +1,6 @@
 /*
  * moa_loop_flow3.c — FLOW port of the REMAINING unclaimed lifecycle core of
- * agent/moa_loop.py (quarry: C:/Users/eman5/hermes-agent, LIVE authority).
+ * agent/moa_loop.py (quarry: hermes-agent, LIVE authority).
  *
  * Claim landscape (grep PoP by PYTHON name first, CRLF-aware):
  *   - moa_loop_flow.c (flow1) faithfully ports 18 fan-out/aggregation cores;

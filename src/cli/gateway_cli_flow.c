@@ -1,6 +1,6 @@
 /*
  * gateway_cli_flow.c — hermes_cli/gateway.py FLOW cores + leaves (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/gateway.py
+ * LIVE authority: hermes-agent/hermes_cli/gateway.py
  *
  * Self-contained, libjson-only. Ports the DECISION sequences of the gateway
  * CLI's multiplexer/host-attach guards, systemd scope/reset helpers, runtime

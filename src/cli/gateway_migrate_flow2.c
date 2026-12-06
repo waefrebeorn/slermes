@@ -1,6 +1,6 @@
 /*
  * gateway_migrate_flow2.c — hermes_cli/gateway_migrate.py UNCLAIMED remainder
- * (LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/gateway_migrate.py).
+ * (LIVE authority: hermes-agent/hermes_cli/gateway_migrate.py).
  *
  * Second-wave FLOW port. gateway_migrate_flow (flow1) owns the manifest/resume
  * leaves, the ownership probe, the preflight, the bring-up ladder, the removal

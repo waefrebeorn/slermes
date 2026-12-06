@@ -1,6 +1,6 @@
 /*
  * context_references_flow2.c — agent/context_references.py FLOW remainder (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/agent/context_references.py
+ * LIVE authority: hermes-agent/agent/context_references.py
  *
  * CRLF-aware PoP grep (registry pop_claims_full.json + all ~2357 src .c files)
  * BEFORE writing: all 36 AST defs of context_references.py are already claimed

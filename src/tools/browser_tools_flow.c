@@ -1,5 +1,5 @@
 /* browser_tools_flow.c — FLOW port of the UNCLAIMED browser-tools surface of
- * tools/browser_use_cli.py (quarry: C:/Users/eman5/hermes-agent). The task names
+ * tools/browser_use_cli.py (quarry: hermes-agent). The task names
  * the target "tools/browser_tools.py"; that file does not exist in the quarry —
  * the browser tools surface is tools/browser_use_cli.py (browser_exec; the
  * frozen tools/browser_tool.py stub says "browser_exec (tools/browser_use_cli.py)

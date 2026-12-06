@@ -1,6 +1,6 @@
 /*
  * session_transcript_rows_flow2.c — FLOW port of the 7 UNCLAIMED defs of
- * gateway/session_transcript_rows.py (quarry, C:/Users/eman5/hermes-agent).
+ * gateway/session_transcript_rows.py (quarry, hermes-agent).
  *
  * Pure/flow leaves: handoff_row, _mark_index, handoff_occurrence,
  * shown_occurrences, handoff_rows, page_handoffs, project_entries.

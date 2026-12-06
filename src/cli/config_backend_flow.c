@@ -1,6 +1,6 @@
 /*
  * config_backend_flow.c — hermes_cli/config_backend.py FLOW cores + leaves (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/config_backend.py
+ * LIVE authority: hermes-agent/hermes_cli/config_backend.py
  *
  * Self-contained, libjson-only. Ports the DECISION sequences of the config-backend
  * selection/routing wrappers (read/version/write/probe/destination flows), the

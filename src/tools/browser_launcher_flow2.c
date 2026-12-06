@@ -1,5 +1,5 @@
 /* browser_launcher_flow2.c — FLOW port of the UNCLAIMED remainder of
- * tools/browser_launcher.py (quarry: C:/Users/eman5/hermes-agent). The claimed
+ * tools/browser_launcher.py (quarry: hermes-agent). The claimed
  * siblings live in browser_launcher_flow.c (blf_*), port_browser_launcher.c
  * (_has_display / build_chromium_argv) and browser_tool_install.c
  * (_maybe_autoinstall_chromium); they are SEAMED here, never re-ported.

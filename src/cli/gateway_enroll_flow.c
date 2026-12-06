@@ -1,8 +1,8 @@
 /*
  * gateway_enroll_flow.c — hermes_cli/gateway_enroll.py FLOW + the UNCLAIMED
  * hermes_cli/gateway_multiplex_mode.py leaf cluster (LIVE authority:
- * C:/Users/eman5/hermes-agent/hermes_cli/gateway_enroll.py and
- * C:/Users/eman5/hermes-agent/hermes_cli/gateway_multiplex_mode.py).
+ * hermes-agent/hermes_cli/gateway_enroll.py and
+ * hermes-agent/hermes_cli/gateway_multiplex_mode.py).
  *
  * gateway_enroll.py's six top-level defs are ALL PoP-claimed already
  * (src/hermes_cli/gateway_enroll.c + src/hermes_cli/main_wrappers.c), so the

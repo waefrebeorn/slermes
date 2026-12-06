@@ -64,7 +64,7 @@ void hermes_skills_dir(char *buf, size_t sz) {
     }
 
     /* The Hermes profile keeps its skills at %LOCALAPPDATA%\hermes\skills, and the user profile is
-     * not getenv("HOME") on Windows. Standalone (no wrapper) the old code answered /home/eman5/
+     * not getenv("HOME") on Windows. Standalone (no wrapper) the old code answered /home/<user>/
      * skills -- a directory that does not exist -- so skills_list said 0 while 232 sat on disk. */
 #ifdef _WIN32
     const char *lad = getenv("LOCALAPPDATA");

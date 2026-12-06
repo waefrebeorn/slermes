@@ -1,6 +1,6 @@
 /*
  * web_files_flow2.c — hermes_cli/web_routers/files.py UNCLAIMED FLOW (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/web_routers/files.py
+ * LIVE authority: hermes-agent/hermes_cli/web_routers/files.py
  *
  * A CRLF-aware PoP grep over src/ + tests/ shows these names ALREADY claimed by
  * other ports (seamed here or simply not re-ported, NEVER re-claimed):

@@ -1,6 +1,6 @@
 /*
  * memory_manager_flow2.c — agent/memory_manager.py UNCLAIMED remainder (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/agent/memory_manager.py
+ * LIVE authority: hermes-agent/agent/memory_manager.py
  *
  * CRLF-aware PoP grep (all src .c files) before writing: the existing PoP sets
  * (memory_manager.c / _gaps.c / _helpers.c / _ports.c / _wrappers.c, plus the

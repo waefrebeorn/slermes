@@ -300,10 +300,6 @@ static bool command_python_usable(const char *py) {
  * source root). On this box that is C:\Users\<u>\hermes-agent; on a real
  * install it is the agent payload root. Returns malloc'd path or NULL. */
 static char *cmd_python_find_agent_root(void) {
-    const char *cands[] = {
-        "C:/Users/eman5/hermes-agent",   /* dev box */
-        NULL
-    };
     const char *home = getenv("HERMES_HOME");
     char probe[1024];
     if (home && *home) {
@@ -321,9 +317,25 @@ static char *cmd_python_find_agent_root(void) {
             return root;
         }
     }
-    for (int i = 0; cands[i]; i++) {
-        snprintf(probe, sizeof(probe), "%s/hermes_cli", cands[i]);
-        if (access(probe, F_OK) == 0) return strdup(cands[i]);
+    /* Same override the watercup twin runtime honors. */
+    const char *quarry = getenv("HERMES_QUARRY");
+    if (quarry && *quarry) {
+        snprintf(probe, sizeof(probe), "%s/hermes_cli", quarry);
+        if (access(probe, F_OK) == 0) return strdup(quarry);
+    }
+    /* Dev-box layout derived from the user profile -- never a baked username. */
+    {
+        extern void hermes_user_home(char *, size_t);
+        char uhome[1024];
+        hermes_user_home(uhome, sizeof(uhome));
+        if (uhome[0]) {
+            snprintf(probe, sizeof(probe), "%s/hermes-agent/hermes_cli", uhome);
+            if (access(probe, F_OK) == 0) {
+                char *root = malloc(strlen(uhome) + sizeof("/hermes-agent"));
+                if (root) snprintf(root, strlen(uhome) + sizeof("/hermes-agent"), "%s/hermes-agent", uhome);
+                return root;
+            }
+        }
     }
     return NULL;
 }

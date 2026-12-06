@@ -1,6 +1,6 @@
 /*
  * process_identity_flow2.c — hermes_cli/process_identity.py UNCLAIMED remainder (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/process_identity.py
+ * LIVE authority: hermes-agent/hermes_cli/process_identity.py
  *
  * Sibling of src/hermes_cli/process_identity.c, process_identity_gaps3.c and
  * src/gateway/session_kanban_flow3.c (sk3_process_birth / sk3_worker_birth).

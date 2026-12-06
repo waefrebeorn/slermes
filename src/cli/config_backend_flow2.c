@@ -1,6 +1,6 @@
 /*
  * config_backend_flow2.c — hermes_cli/config_backend.py UNCLAIMED remainder (C11 port).
- * LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/config_backend.py
+ * LIVE authority: hermes-agent/hermes_cli/config_backend.py
  *
  * Sibling of config_backend_flow.c (42 funcs) and config_migration_flow.c (10 funcs).
  * Every function claimed by those two PoP sets is SEAMED here, never re-ported.

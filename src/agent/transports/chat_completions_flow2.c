@@ -1,5 +1,5 @@
 /* chat_completions_flow2.c — FLOW + leaves port of the UNCLAIMED remainder of
- * agent/transports/chat_completions.py (quarry: C:/Users/eman5/hermes-agent,
+ * agent/transports/chat_completions.py (quarry: hermes-agent,
  * LIVE authority). Wave 2 after openai_transport_flow.c (flow1, 15 claims).
  *
  * Claim landscape (grep PoP by PYTHON name first):

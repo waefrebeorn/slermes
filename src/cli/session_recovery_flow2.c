@@ -1,7 +1,7 @@
 /*
  * session_recovery_flow2.c — "hermes_cli/session_recovery.py remainder" (the
  * post-refactor recovery implementation that lives at
- * C:/Users/eman5/hermes-agent/persistence/sqlite/admin/_recovery.py). C11 port of
+ * hermes-agent/persistence/sqlite/admin/_recovery.py). C11 port of
  * 12 defs NO existing PoP claims (CRLF-aware PoP audit, 2026-11-20).
  *
  * LIVE authority: persistence/sqlite/admin/_recovery.py. PoP lines carry the

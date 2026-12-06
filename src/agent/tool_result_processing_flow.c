@@ -7,7 +7,7 @@
  * activity / registration flows.
  *
  * NOTE ON MODULE NAME: the task brief names "agent/tool_result_processing.py";
- * no such file exists in the quarry (C:/Users/eman5/hermes-agent). The live
+ * no such file exists in the quarry (hermes-agent). The live
  * tool-result-processing code lives in agent/tool_executor.py; PoP lines point
  * at the real file so the coverage scanner credits the real defs. The 24
  * ported names were verified UNCLAIMED by grepping PoP annotations across src/
