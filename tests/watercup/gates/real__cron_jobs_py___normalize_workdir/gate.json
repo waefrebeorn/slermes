@@ -3,18 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_normalize_workdir",
+  "c_fn": "cronjobs_normalize_workdir",
   "py_module": "cron/jobs.py",
   "py_fn": "_normalize_workdir",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "existing",
+    "rel",
+    "missing",
+    "file",
+    "tilde",
+    "empty"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c",
+    "src/cron/cron_jobs_fields.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_pure.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +32,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "cron_jobs_normalize_workdir"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured). Was PORT_BLIND. Absolute-check fixed for Windows drive paths (was '/'-only, rejecting every C:\\\\ path)."
 }

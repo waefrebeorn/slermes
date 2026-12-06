@@ -1,21 +1,19 @@
-/* gate: real__cron_jobs_py___parse_clock_time — GAP sentinel for _parse_clock_time */
+/* gate: _parse_clock_time -- pack "h:m" or "none" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_parse_clock_time";
-}
-
+extern bool cronjobs_pure_parse_clock_time(const char *text, int *hour_out, int *minute_out);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _parse_clock_time <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_parse_clock_time");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        int h = 0, m = 0;
+        bool ok = cronjobs_pure_parse_clock_time(argv[i], &h, &m);
+        char pack[64];
+        if (ok) snprintf(pack, sizeof(pack), "%d:%d", h, m);
+        else snprintf(pack, sizeof(pack), "none");
+        WCUP_VALSTR(pack);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

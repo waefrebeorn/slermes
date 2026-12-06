@@ -1250,9 +1250,14 @@ char *cronjobs_normalize_workdir(const char *workdir, char **err) {
     }
     free(raw);
 
-    if (expanded[0] != '/') {
-        set_err(err, "Cron workdir must be an absolute path");
-        return NULL;
+    {
+        int is_abs = (expanded[0] == '/' || expanded[0] == '\\') ||
+                     ((expanded[0] >= 'A' && expanded[0] <= 'Z') ||
+                      (expanded[0] >= 'a' && expanded[0] <= 'z')) && expanded[1] == ':';
+        if (!is_abs) {
+            set_err(err, "Cron workdir must be an absolute path");
+            return NULL;
+        }
     }
     char resolved[PATH_MAX];
     if (!realpath(expanded, resolved)) {
@@ -2715,17 +2720,85 @@ char *cronjobs_validate_job_mode_invariants(const char *monitor_script,
 }
 
 /* PoP: cronjobs_canonical_skill_ref @ cron/jobs.py:_canonical_skill_ref */
-char *cronjobs_canonical_skill_ref(const char *raw) {
-    if (!raw) return xstrdup("");
-    char *s = str_strip_dup(raw);
-    if (s && (s[0] == '/' || s[0] == '@')) {
-        char *t = xstrdup(s + 1);
-        free(s);
-        s = str_strip_dup(t);
-        free(t);
+static int cfg_path_is_absolute_win(const char *p) {
+    if (p[0] == '/' || p[0] == '\\') return 1;
+    return ((p[0] >= 'A' && p[0] <= 'Z') || (p[0] >= 'a' && p[0] <= 'z')) && p[1] == ':';
+}
+
+static void cfg_expanduser_path(const char *in, char *out, size_t out_sz) {
+    if (in[0] == '~' && (in[1] == '\0' || in[1] == '/' || in[1] == '\\')) {
+#ifdef _WIN32
+        const char *h = getenv("USERPROFILE");
+        if (!h || !*h) h = getenv("HOME");
+#else
+        const char *h = getenv("HOME");
+        if (!h || !*h) h = getenv("USERPROFILE");
+#endif
+        if (h) { snprintf(out, out_sz, "%s%s", h, in + 1); return; }
     }
-    if (s && *s == '\0') { free(s); return xstrdup(""); }
-    return s;
+    snprintf(out, out_sz, "%s", in);
+}
+
+/* relative remainder of path under root (component-aware), or NULL */
+static int cfg_path_relative_to(const char *path, const char *root, char *out, size_t out_sz) {
+    size_t rl = strlen(root);
+    while (rl > 1 && (root[rl - 1] == '/' || root[rl - 1] == '\\')) rl--;
+    size_t pl = strlen(path);
+    if (pl <= rl || strncmp(path, root, rl) != 0) return 0;
+    if (path[rl] != '/' && path[rl] != '\\') return 0;
+    const char *rel = path + rl + 1;
+    snprintf(out, out_sz, "%s", rel);
+    return 1;
+}
+
+/* PoP: cronjobs_canonical_skill_ref_core @ cron/jobs.py:_canonical_skill_ref
+ * (normalize_skill_lookup_name with a single trusted root, then
+ * strip().lstrip("/")). */
+char *cronjobs_canonical_skill_ref_core(const char *raw, const char *primary_root) {
+    char *value = str_strip_dup(raw ? raw : "");
+    if (!value || !*value) { free(value); return xstrdup(""); }
+    char expanded[4096];
+    cfg_expanduser_path(value, expanded, sizeof(expanded));
+    char *_lookup = NULL;
+    if (!cfg_path_is_absolute_win(expanded)) {
+        const char *s = value;
+        while (*s == '/') s++;
+        _lookup = xstrdup(s);
+    } else {
+        char rel[4096];
+        char root_buf[4096];
+        cfg_expanduser_path(primary_root ? primary_root : "", root_buf, sizeof(root_buf));
+        if (cfg_path_relative_to(expanded, root_buf, rel, sizeof(rel))) {
+            _lookup = xstrdup(rel);
+        } else {
+            char rp[4096], rr[4096];
+#ifdef _WIN32
+            if (_fullpath(rp, expanded, sizeof(rp)) && _fullpath(rr, root_buf, sizeof(rr)) &&
+                cfg_path_relative_to(rp, rr, rel, sizeof(rel)))
+                _lookup = xstrdup(rel);
+#else
+            if (realpath(expanded, rp) && realpath(root_buf, rr) &&
+                cfg_path_relative_to(rp, rr, rel, sizeof(rel)))
+                _lookup = xstrdup(rel);
+#endif
+            if (!_lookup) _lookup = xstrdup(value);
+        }
+    }
+    free(value);
+    char *r = str_strip_dup(_lookup);
+    free(_lookup);
+    {
+        char *s = r;
+        while (*s == '/') s++;
+        if (s != r) memmove(r, s, strlen(s) + 1);
+    }
+    return r;
+}
+
+char *cronjobs_canonical_skill_ref(const char *raw) {
+    /* No trusted root resolved here (skills dir lookup lives with the
+     * caller); absolute paths pass through the lstrip("/") cleanup. */
+    return cronjobs_canonical_skill_ref_core(raw, "");
 }
 
 /* PoP: cronjobs_peek_jobs_unlocked @ cron/jobs.py:_peek_jobs_unlocked */

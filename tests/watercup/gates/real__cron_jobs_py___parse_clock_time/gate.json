@@ -3,18 +3,39 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_parse_clock_time",
+  "c_fn": "cronjobs_pure_parse_clock_time",
   "py_module": "cron/jobs.py",
   "py_fn": "_parse_clock_time",
   "inputs": [
-    "hello",
-    "world",
+    "9am",
+    "9:30am",
+    "14:00",
+    "7",
+    "noon",
+    "midnight",
+    "midday",
+    "12am",
+    "12pm",
+    "12:05pm",
+    "13pm",
+    "0am",
+    "24:00",
+    "9:60",
+    "9:5",
+    "abc",
     "",
-    "test123",
-    "NULL"
+    " 9 AM ",
+    "9:30",
+    "23:59",
+    "9pmx"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c",
+    "src/cron/cron_jobs_fields.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_pure.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +47,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was PORT_BLIND. Port existed in port_jobs_pure.c; fixtures pin meridiem/range/space rules."
 }

@@ -243,6 +243,34 @@ bool cronjobs_pure_is_recoverable_error_job(const json_t *job) {
 
 /* ── natural-language schedule parsing ── */
 
+/* PoP: cronjobs_pure_is_named_profile_path @ cron/jobs.py:_is_named_profile_path
+ * True when any path component (raw or resolved) is exactly "profiles". */
+static int cfg_path_has_profiles_part(const char *path) {
+    const char *p = path;
+    while (*p) {
+        while (*p == '/' || *p == '\\') p++;
+        const char *s = p;
+        while (*p && *p != '/' && *p != '\\') p++;
+        size_t len = (size_t)(p - s);
+        if (len == 8 && strncmp(s, "profiles", 8) == 0) return 1;
+    }
+    return 0;
+}
+
+int cronjobs_pure_is_named_profile_path(const char *path) {
+    if (!path) return 0;
+    if (cfg_path_has_profiles_part(path)) return 1;
+    char resolved[4096];
+#ifdef _WIN32
+    if (_fullpath(resolved, path, sizeof(resolved)))
+        return cfg_path_has_profiles_part(resolved);
+#else
+    if (realpath(path, resolved))
+        return cfg_path_has_profiles_part(resolved);
+#endif
+    return 0;
+}
+
 /* PoP: cronjobs_pure_parse_clock_time @ cron/jobs.py:_parse_clock_time */
 bool cronjobs_pure_parse_clock_time(const char *text, int *hour_out, int *minute_out) {
     if (hour_out) *hour_out = 0;
