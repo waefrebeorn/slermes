@@ -1240,3 +1240,21 @@ Result:
 Note on tooling: `search_files` reports `def provider_name` as matching `def provider_name_key_env` -- no word boundary --
 so a prefix hit is NOT evidence that the symbol exists. Every "the target is gone" conclusion must come from a
 boundary-anchored scan.
+
+## Moved-symbol resolution cannot be automated by name (measured, rejected)
+
+For the targets whose name is absent from the module the gate names, I tried resolving them by searching the tree for a
+`def <name>` and picking the unique hit (or the same-package hit when there were several): 101 targets, 24 "resolved",
+36 ambiguous, 60 with the name nowhere.
+
+The 24 are unusable. Every one of the first six is `register_provider`-shaped: `agent/browser_registry.py`,
+`agent/image_gen_registry.py`, `agent/transcription_registry.py`, `agent/tts_registry.py`, `agent/video_gen_registry.py`
+and `agent/web_search_registry.py` all resolved to the SAME `agent/vault_backend_registry.py`, because it happens to
+define a `register_provider` of its own. Generic names resolve to whichever unrelated subsystem happens to use them.
+
+A correct re-point needs evidence from the ORIGINAL module -- an `import`/`from ... import`/`__all__` entry, or a
+`_forward_command` table -- not a name match. That evidence is not in the parity baseline.
+
+Also caught: the first version of this scan compiled the pattern WITHOUT `re.M`, so `^\s*def` matched almost nothing and
+reported "118 names nowhere". An anchored scan without MULTILINE is not a scan; the 48-name deletion above was made with
+the MULTILINE pattern and stands.
