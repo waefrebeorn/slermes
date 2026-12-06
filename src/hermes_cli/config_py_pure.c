@@ -302,83 +302,117 @@ int config_py_set_nested(json_t *config, const char *dotted_key, json_t *value) 
     return -1;
 }
 
-/* PoP: config_py_unset_nested @ hermes_cli/config.py:_unset_nested */
+/* PoP: config_py_unset_nested @ hermes_cli/config.py:_unset_nested
+ * LIVE: _locate_nested (escape-aware, greedy) -> del leaf -> prune
+ * now-empty dict containers upward (lists/non-empty stop the climb).
+ * Returns 1 when something was removed. Rewritten from the old
+ * plain-split walk (no greedy/escape, seg-keyed prune). */
 int config_py_unset_nested(json_t *config, const char *dotted_key) {
     if (!config || !dotted_key || !*dotted_key) return 0;
     char segs[64][256];
     int nseg = 0;
+    size_t sl = 0;
     const char *p = dotted_key;
-    const char *seg_start = dotted_key;
     while (1) {
-        int last = (*p == '\0' || *p == '.');
-        if (last) {
-            size_t seglen = (size_t)(p - seg_start);
-            if (seglen == 0 || seglen >= 256 || nseg >= 64) return 0;
-            memcpy(segs[nseg], seg_start, seglen);
-            segs[nseg][seglen] = '\0';
+        char ch = *p;
+        if (ch == '\\' && p[1] == '.') { ch = '.'; p++; }
+        if (ch == '.' || ch == '\0') {
+            if (nseg >= 64 || sl >= 256) return 0;
+            segs[nseg][sl] = '\0';
             nseg++;
-            if (*p == '\0') break;
-            seg_start = p + 1;
+            sl = 0;
+            if (ch == '\0') break;
+            p++;
+            continue;
         }
+        if (sl >= 255) return 0;
+        segs[nseg][sl++] = ch;
         p++;
     }
-    json_t *parents[64];
+    /* hop chain: container + consumed key (dict key text or list index) */
+    json_t *hop_container[64];
+    char hop_key[64][256];
+    long hop_idx[64];
+    int hop_is_list[64];
+    int nhops = 0;
     json_t *cur = config;
-    parents[0] = config;
-    int ok = 1;
-    for (int i = 0; i < nseg - 1; i++) {
-        const char *seg = segs[i];
+    int i = 0;
+    char leaf_key[256];
+    long leaf_idx = -1;
+    int leaf_is_list = 0;
+    int found = 0;
+    while (1) {
+        int remaining = nseg - i;
+        if (remaining <= 0) break;
         if (cfg_is_array(cur)) {
             char *end = NULL;
-            long idx = strtol(seg, &end, 10);
-            if (end == seg || *end != '\0') { ok = 0; break; }
-            if (idx < 0 || idx >= (long)cur->c.count) { ok = 0; break; }
+            long idx = strtol(segs[i], &end, 10);
+            if (end == segs[i] || *end != '\0') break;
+            if (idx < 0) idx += (long)cur->c.count;
+            if (idx < 0 || idx >= (long)cur->c.count) break;
+            if (i + 1 == nseg) { leaf_idx = idx; leaf_is_list = 1; found = 1; break; }
+            hop_container[nhops] = cur;
+            hop_is_list[nhops] = 1;
+            hop_idx[nhops] = idx;
+            hop_key[nhops][0] = '\0';
+            nhops++;
             cur = cur->c.items[idx];
+            i += 1;
         } else if (cfg_is_object(cur)) {
-            if (!json_object_get(cur, seg)) { ok = 0; break; }
-            cur = json_object_get(cur, seg);
-        } else { ok = 0; break; }
-        parents[i + 1] = cur;
-    }
-    if (!ok) return 0;
-    const char *last = segs[nseg - 1];
-    int removed = 0;
-    if (cfg_is_array(cur)) {
-        char *end = NULL;
-        long idx = strtol(last, &end, 10);
-        if (end != last && *end == '\0' && idx >= 0 && idx < (long)cur->c.count) {
-            json_array_remove(cur, (size_t)idx);
-            removed = 1;
-        }
-    } else if (cfg_is_object(cur)) {
-        if (json_object_get(cur, last)) {
-            json_object_del(cur, last);
-            removed = 1;
-        }
-    }
-    if (!removed) return 0;
-    /* prune empty dict containers upward (best-effort) */
-    for (int i = nseg - 2; i >= 0; i--) {
-        json_t *parent = parents[i];
-        json_t *child = parents[i + 1];
-        if (!cfg_is_object(child) || child->c.count != 0) break;
-        const char *seg = segs[i];
-        if (cfg_is_object(parent)) {
-            json_object_del(parent, seg);
-        } else if (cfg_is_array(parent)) {
-            char *end = NULL;
-            long idx = strtol(seg, &end, 10);
-            if (end != seg && *end == '\0' && idx >= 0 && idx < (long)parent->c.count) {
-                json_array_remove(parent, (size_t)idx);
+            int consumed = 0;
+            char lit[1024];
+            lit[0] = '\0';
+            for (int n = remaining; n >= 1; n--) {
+                size_t ll = 0;
+                for (int k = 0; k < n; k++) {
+                    size_t pl = strlen(segs[i + k]);
+                    if (ll + pl + 1 >= sizeof(lit)) { ll = sizeof(lit); break; }
+                    memcpy(lit + ll, segs[i + k], pl);
+                    ll += pl;
+                    if (k + 1 < n) lit[ll++] = '.';
+                }
+                if (ll >= sizeof(lit)) continue;
+                lit[ll] = '\0';
+                if (json_object_get(cur, lit)) { consumed = n; break; }
             }
+            if (consumed == 0) break;
+            if (i + consumed == nseg) {
+                snprintf(leaf_key, sizeof(leaf_key), "%s", lit);
+                found = 1;
+                break;
+            }
+            hop_container[nhops] = cur;
+            hop_is_list[nhops] = 0;
+            hop_idx[nhops] = -1;
+            snprintf(hop_key[nhops], sizeof(hop_key[nhops]), "%s", lit);
+            nhops++;
+            cur = json_object_get(cur, lit);
+            i += consumed;
         } else break;
+    }
+    if (!found) return 0;
+    json_t *container = cur;
+    if (leaf_is_list) {
+        json_array_remove(container, (size_t)leaf_idx);
+    } else {
+        json_object_del(container, leaf_key);
+    }
+    /* prune: while the current container is an empty dict, delete it
+     * from its parent hop and climb; anything else stops the climb. */
+    json_t *current = container;
+    for (int h = nhops - 1; h >= 0; h--) {
+        if (!cfg_is_object(current) || current->c.count != 0) break;
+        json_t *parent = hop_container[h];
+        if (hop_is_list[h]) {
+            json_array_remove(parent, (size_t)hop_idx[h]);
+        } else {
+            json_object_del(parent, hop_key[h]);
+        }
+        current = parent;
     }
     return 1;
 }
 
-/* ============================================================
- * _explicit_config_paths
- * ============================================================  */
 /* PoP: config_py_explicit_paths @ hermes_cli/config.py:_explicit_config_paths */
 char **config_py_explicit_paths(const json_t *config, int *out_count) {
     char **result = NULL;
