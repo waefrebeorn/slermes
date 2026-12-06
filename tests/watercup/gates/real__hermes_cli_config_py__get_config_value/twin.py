@@ -1,61 +1,53 @@
-"""twin for hermes_cli/config.py:get_config_value (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/config.py:get_config_value.
+
+Fixtures are "MODE|KEY|ENVVAL|CFG_JSON" (ENVVAL "-1" = missing).
+Patches load_config, get_env_value, read_env_setting and
+agent.redact._redact_enabled; captures stdout + SystemExit code.
+Pack "<exit>:<stdout without trailing newline>".
+"""
+import io
+import json
+from contextlib import redirect_stdout
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/config.py"
     PY_FN = "get_config_value"
-    C_FN = "config_py_get_config_value"
+    C_FN = "config_get_config_value_core"
+
+    def call(self, inp, inputs, idx=0):
+        mode, rest = inp.split("|", 1)
+        key, rest = rest.split("|", 1)
+        envval, cfg_s = rest.split("|", 1)
+        cfg = json.loads(cfg_s)
+        env_value = None if envval == "-1" else envval
+        import agent.redact as redact_mod
+        import hermes_cli.config_env_routing as routing_mod
+        saved = (self._mod.load_config, self._mod.get_env_value,
+                 routing_mod.read_env_setting, redact_mod._redact_enabled)
+        self._mod.load_config = lambda: cfg
+        self._mod.get_env_value = lambda k: env_value
+        routing_mod.read_env_setting = lambda k: env_value
+        redact_mod._redact_enabled = lambda: mode != "noact"
+        buf = io.StringIO()
+        code = 0
+        try:
+            with redirect_stdout(buf):
+                self._fn(key, as_json=(mode == "json"), raw=(mode == "raw"))
+        except SystemExit as e:
+            code = e.code if isinstance(e.code, int) else 1
+        finally:
+            (self._mod.load_config, self._mod.get_env_value,
+             routing_mod.read_env_setting, redact_mod._redact_enabled) = saved
+        out = buf.getvalue()
+        if out.endswith("\n"):
+            out = out[:-1]
+        return "%d:%s" % (code, out)
 
     def norm(self, c, result):
-        c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
+        c.valstr(result)
 
 
 _t = _Twin()

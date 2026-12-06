@@ -1619,6 +1619,255 @@ json_t *config_redact_config_value_json(const json_t *value) {
     return cfg_redact_rec(value, 0);
 }
 
+/* _get_config_value core (config.py:get_config_value minus IO):
+ * env_routed values arrive pre-resolved in env_value (NULL = missing);
+ * cfg is the loaded config. Returns 0 ok (out = formatted value) or 1
+ * for LIVE's _exit_invalid("Config key not set") path. The phantom-key
+ * stderr notice is omitted here (rides with the _validate_config_key
+ * schema-walk port; see gate note). */
+extern json_t *config_py_get_nested(const json_t *config, const char *dotted_key);
+extern json_t *config_redact_config_value_json(const json_t *value);
+
+static void cfg_split_key_path2(const char *key, char segs[][256], int *out_n) {
+    /* _split_key_path: backslash-dot -> literal dot */
+    int n = 0;
+    size_t sl = 0;
+    const char *p = key;
+    while (1) {
+        char ch = *p;
+        if (ch == '\\' && p[1] == '.') { ch = '.'; p++; }
+        if (ch == '.' || ch == '\0') {
+            if (n < 64) { segs[n][sl] = '\0'; n++; }
+            sl = 0;
+            if (ch == '\0') break;
+            p++;
+            continue;
+        }
+        if (n < 64 && sl < 255) segs[n][sl++] = ch;
+        p++;
+    }
+    *out_n = n;
+}
+
+static int cfg_is_overrideable_key(const char *s) {
+    static const char *keys[] = {
+        "tool_progress", "tool_progress_grouping", "show_reasoning", "reasoning_style",
+        "tool_preview_length", "streaming", "interim_assistant_messages",
+        "suppress_warning_notifications", "long_running_notifications", "busy_ack_detail",
+        "busy_steer_ack_enabled", "cleanup_progress", "live_status", NULL};
+    for (int i = 0; keys[i]; i++)
+        if (strcmp(s, keys[i]) == 0) return 1;
+    return 0;
+}
+
+static void cfg_yaml_scalar(const json_t *v, char *out, size_t out_sz) {
+    if (!v) { snprintf(out, out_sz, "null"); return; }
+    switch (v->type) {
+        case JSON_NULL: snprintf(out, out_sz, "null"); return;
+        case JSON_BOOL: snprintf(out, out_sz, "%s", v->bool_val ? "true" : "false"); return;
+        case JSON_NUMBER: {
+            double d = v->num_val;
+            if (d == (double)(long long)d && d > -9.0e18 && d < 9.0e18)
+                snprintf(out, out_sz, "%lld", (long long)d);
+            else
+                snprintf(out, out_sz, "%.17g", d);
+            return;
+        }
+        case JSON_STRING: {
+            const char *s = v->str_val ? v->str_val : "";
+            /* pyyaml plain-safe subset: quote when empty, bool/null/numeric
+             * looking, containing ": " or " #", or with edge whitespace */
+            int quote = 0;
+            if (!*s) quote = 1;
+            else {
+                char low[64];
+                size_t n = strlen(s);
+                if (n < sizeof(low)) {
+                    for (size_t i = 0; i < n; i++) low[i] = (char)tolower((unsigned char)s[i]);
+                    low[n] = '\0';
+                    static const char *words[] = {"true","false","null","~","yes","no","on","off",NULL};
+                    for (int i = 0; words[i]; i++) if (strcmp(low, words[i]) == 0) quote = 1;
+                    char *e = NULL;
+                    (void)strtod(s, &e);
+                    if (e && *e == '\0' && e != s) quote = 1;
+                }
+                if (strstr(s, ": ") || strstr(s, " #")) quote = 1;
+                if (isspace((unsigned char)s[0]) || isspace((unsigned char)s[n - 1])) quote = 1;
+                if (strchr("!&*?|>%@`\"',[]{}#", s[0])) quote = 1;
+            }
+            if (!quote) { snprintf(out, out_sz, "%s", s); return; }
+            size_t w = 0;
+            if (w < out_sz) out[w++] = '\'';
+            for (const char *q = s; *q && w + 2 < out_sz; q++) {
+                if (*q == '\'') out[w++] = '\'';
+                out[w++] = *q;
+            }
+            if (w < out_sz) out[w++] = '\'';
+            out[w] = '\0';
+            return;
+        }
+        default: snprintf(out, out_sz, "null"); return;
+    }
+}
+
+static void cfg_yaml_emit(const json_t *v, int indent, char *out, size_t out_sz, size_t *pos, int first_inline);
+
+static void cfg_yaml_emit_block(const json_t *v, int indent, char *out, size_t out_sz, size_t *pos) {
+    char pad[64];
+    pad[0] = '\0';
+    for (int i = 0; i < indent && i < 60; i++) strcat(pad, " ");
+    if (v->type == JSON_OBJECT && v->c.count > 0) {
+        for (size_t i = 0; i < v->c.count; i++) {
+            const char *k = v->c.keys[i];
+            json_t *child = v->c.items[i];
+            char scalar[8192];
+            if (child->type == JSON_OBJECT && child->c.count > 0) {
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s%s:\n", pad, k);
+                cfg_yaml_emit_block(child, indent + 2, out, out_sz, pos);
+            } else if (child->type == JSON_ARRAY && child->c.count > 0) {
+                /* LIVE yaml dumper: sequences indent +2 under their key */
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s%s:\n", pad, k);
+                cfg_yaml_emit_block(child, indent + 2, out, out_sz, pos);
+            } else if (child->type == JSON_OBJECT) {
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s%s: {}\n", pad, k);
+            } else if (child->type == JSON_ARRAY) {
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s%s: []\n", pad, k);
+            } else {
+                cfg_yaml_scalar(child, scalar, sizeof(scalar));
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s%s: %s\n", pad, k, scalar);
+            }
+        }
+    } else if (v->type == JSON_ARRAY && v->c.count > 0) {
+        for (size_t i = 0; i < v->c.count; i++) {
+            json_t *child = v->c.items[i];
+            if (child->type == JSON_OBJECT && child->c.count > 0) {
+                /* "- k: v" first key inline, rest aligned at indent+2 */
+                size_t save = *pos;
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s- ", pad);
+                cfg_yaml_emit_block(child, indent + 2, out, out_sz, pos);
+                /* replace the leading pad of the first nested line with "- " */
+                memmove(out + save + indent, out + save + indent + 2, strlen(out + save + indent + 2) + 1);
+                *pos -= 0;
+            } else if (child->type == JSON_ARRAY && child->c.count > 0) {
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s-\n", pad);
+                cfg_yaml_emit_block(child, indent + 2, out, out_sz, pos);
+            } else if (child->type == JSON_OBJECT) {
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s- {}\n", pad);
+            } else if (child->type == JSON_ARRAY) {
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s- []\n", pad);
+            } else {
+                char scalar[8192];
+                cfg_yaml_scalar(child, scalar, sizeof(scalar));
+                *pos += (size_t)snprintf(out + *pos, out_sz - *pos, "%s- %s\n", pad, scalar);
+            }
+        }
+    }
+}
+
+int config_get_config_value_core(const json_t *cfg, const char *key,
+                                 const char *env_value, int env_routed,
+                                 int redact_enabled, int as_json, int raw,
+                                 char *out, size_t out_sz) {
+    if (out && out_sz) out[0] = '\0';
+    if (!key) return 1;
+    json_t *owned = NULL;
+    json_t *value = NULL;
+    char redirected[1024];
+    if (env_routed || cfg_is_env_config_key(key)) {
+        if (!env_value) return 1;
+        owned = json_string(env_value);
+        value = owned;
+    } else {
+        char segs[64][256];
+        int nseg = 0;
+        cfg_split_key_path2(key, segs, &nseg);
+        char legacy[1024];
+        legacy[0] = '\0';
+        int has_legacy = 0;
+        if (nseg >= 3 && strcmp(segs[0], "gateway") == 0 && strcmp(segs[1], "platforms") == 0) {
+            /* legacy = ".".join(segs) of the ORIGINAL key */
+            snprintf(legacy, sizeof(legacy), "%s", key);
+            /* LIVE joins split parts (escapes lost) */
+            legacy[0] = '\0';
+            for (int i = 0; i < nseg; i++) {
+                if (i) strncat(legacy, ".", sizeof(legacy) - strlen(legacy) - 1);
+                strncat(legacy, segs[i], sizeof(legacy) - strlen(legacy) - 1);
+            }
+            has_legacy = 1;
+            /* redirect strips gateway.platforms -> platforms... */
+            char joined[1024];
+            joined[0] = '\0';
+            for (int i = 1; i < nseg; i++) {
+                if (i > 1) strncat(joined, ".", sizeof(joined) - strlen(joined) - 1);
+                strncat(joined, segs[i], sizeof(joined) - strlen(joined) - 1);
+            }
+            snprintf(redirected, sizeof(redirected), "%s", joined);
+            /* re-split the stripped key for the display check */
+            cfg_split_key_path2(redirected, segs, &nseg);
+        } else {
+            snprintf(redirected, sizeof(redirected), "%s", key);
+        }
+        if (nseg == 3 && strcmp(segs[0], "platforms") == 0 && cfg_is_overrideable_key(segs[2])) {
+            snprintf(redirected, sizeof(redirected), "display.platforms.%s.%s", segs[1], segs[2]);
+        }
+        value = cfg ? config_py_get_nested(cfg, redirected) : NULL;
+        if (!value && has_legacy)
+            value = cfg ? config_py_get_nested(cfg, legacy) : NULL;
+        if (!value) return 1;
+    }
+    if (!raw && redact_enabled) {
+        char text[8192];
+        text[0] = '\0';
+        int has_text = cfg_maskable_text(value, text, sizeof(text));
+        if (has_text) {
+            if (cfg_is_secret_config_key(key) && !cfg_is_env_placeholder(text)) {
+                char *masked = cfg_mask_secret(text);
+                json_t *m = json_string(masked ? masked : "");
+                free(masked);
+                if (owned) json_free(owned);
+                owned = m;
+                value = m;
+            }
+        } else {
+            json_t *red = config_redact_config_value_json(value);
+            if (owned) json_free(owned);
+            owned = red;
+            value = red;
+        }
+    }
+    if (as_json) {
+        char *dump = json_dumps_default(value);
+        snprintf(out, out_sz, "%s", dump ? dump : "null");
+        free(dump);
+    } else if (value->type == JSON_BOOL) {
+        snprintf(out, out_sz, "%s", value->bool_val ? "true" : "false");
+    } else if (value->type == JSON_NULL) {
+        snprintf(out, out_sz, "null");
+    } else if (value->type == JSON_OBJECT || value->type == JSON_ARRAY) {
+        if ((value->type == JSON_OBJECT && value->c.count == 0) ||
+            (value->type == JSON_ARRAY && value->c.count == 0)) {
+            snprintf(out, out_sz, "%s", value->type == JSON_OBJECT ? "{}" : "[]");
+        } else {
+            size_t pos = 0;
+            out[0] = '\0';
+            cfg_yaml_emit_block(value, value->type == JSON_ARRAY ? 2 : 0, out, out_sz, &pos);
+            if (pos > 0 && out[pos - 1] == '\n') out[pos - 1] = '\0';
+        }
+    } else if (value->type == JSON_STRING) {
+        snprintf(out, out_sz, "%s", value->str_val ? value->str_val : "");
+    } else if (value->type == JSON_NUMBER) {
+        double d = value->num_val;
+        if (d == (double)(long long)d && d > -9.0e18 && d < 9.0e18)
+            snprintf(out, out_sz, "%lld", (long long)d);
+        else
+            snprintf(out, out_sz, "%.17g", d);
+    } else {
+        snprintf(out, out_sz, "");
+    }
+    if (owned) json_free(owned);
+    return 0;
+}
+
 /* === Config display === */
 
 /* PoP: config_show_config @ hermes_cli/config.py:show_config */
