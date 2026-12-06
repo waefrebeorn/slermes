@@ -2236,15 +2236,74 @@ int config_set_config_value(const char *key, const char *value) {
     return setenv(key, value, 1);
 }
 
+/* _CONFIG_USAGE (config.py) verbatim. */
+static const char cfg_config_usage[] =
+    "Available commands:\n"
+    "  hermes config           Show current configuration\n"
+    "  hermes config edit      Open config in editor\n"
+    "  hermes config get <key>          Print a resolved config value\n"
+    "  hermes config set <key> <value>   Set a config value\n"
+    "  hermes config unset <key>        Remove a config value\n"
+    "  hermes config check     Check for missing, outdated, or inactive config\n"
+    "  hermes config migrate   Update config with new options\n"
+    "  hermes config path      Show config file path\n"
+    "  hermes config env-path  Show .env file path";
+
+/* config_command dispatch core (config.py:config_command): handler_present
+ * mirrors `_CONFIG_SUBCOMMANDS.get(subcmd) is not None`; raise_msg != NULL
+ * mirrors the handler raising ConfigWriteError(raise_msg). Fills out
+ * (stdout) and err (stderr); returns the process exit code. */
+int config_command_dispatch(const char *subcmd, int handler_present,
+                            const char *raise_msg,
+                            char *out, size_t out_sz, char *err, size_t err_sz) {
+    if (out && out_sz) out[0] = '\0';
+    if (err && err_sz) err[0] = '\0';
+    if (handler_present) {
+        if (raise_msg) {
+            snprintf(err, err_sz, "Error: %s\n", raise_msg);
+            return 1;
+        }
+        return 0;
+    }
+    snprintf(out, out_sz, "Unknown config command: %s\n\n%s\n",
+             subcmd ? subcmd : "None", cfg_config_usage);
+    return 1;
+}
+
 /* PoP: config_command @ hermes_cli/config.py:config_command */
 int config_command(int argc, char **argv) {
-    if (argc < 2) { config_show_config(); return 0; }
-    if (strcmp(argv[1], "show") == 0) { config_show_config(); return 0; }
-    if (strcmp(argv[1], "edit") == 0) { config_edit_config(); return 0; }
-    if (strcmp(argv[1], "set") == 0 && argc >= 4) {
+    static const char *known[] = {"show", "edit", "get", "set", "unset", "path",
+                                  "env-path", "migrate", "check", NULL};
+    const char *sub = argc >= 2 ? argv[1] : NULL;
+    if (!sub) { config_show_config(); return 0; }
+    int is_known = 0;
+    for (int i = 0; known[i]; i++)
+        if (strcmp(sub, known[i]) == 0) { is_known = 1; break; }
+    if (!is_known) {
+        char out[4096], err[512];
+        int rc = config_command_dispatch(sub, 0, NULL, out, sizeof(out), err, sizeof(err));
+        fputs(out, stdout);
+        fputs(err, stderr);
+        return rc;
+    }
+    if (strcmp(sub, "path") == 0) {
+        char *p = config_file_path_resolved();
+        if (p) { printf("%s\n", p); free(p); }
+        return 0;
+    }
+    if (strcmp(sub, "env-path") == 0) {
+        char path[4096];
+        config_get_env_path(path, sizeof(path));
+        printf("%s\n", path);
+        return 0;
+    }
+    if (strcmp(sub, "show") == 0) { config_show_config(); return 0; }
+    if (strcmp(sub, "edit") == 0) { config_edit_config(); return 0; }
+    if (strcmp(sub, "set") == 0 && argc >= 4) {
         config_set_config_value(argv[2], argv[3]);
         return 0;
     }
+    /* get/unset/migrate/check route through their own CLI ports. */
     config_show_config();
     return 0;
 }
