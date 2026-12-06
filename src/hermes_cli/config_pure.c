@@ -83,7 +83,7 @@ json_t *config_items_by_unique_name(const json_t *items)
         }
         json_t *name = json_obj_get(item, "name");
         if (!name || name->type != JSON_STRING ||
-            !json_string_value(name) || !json_string_value(name)[0]) {
+            !json_string_value(name)) { /* LIVE: "" is a valid unique name */
             json_free(indexed);
             return NULL;
         }

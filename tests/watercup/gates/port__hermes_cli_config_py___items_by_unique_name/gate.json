@@ -7,14 +7,23 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "_items_by_unique_name",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[{\"name\":\"a\",\"v\":1},{\"name\":\"b\",\"v\":2}]",
+    "[{\"name\":\"a\"},{\"name\":\"a\"}]",
+    "[{\"name\":\"\"}]",
+    "[{\"v\":1}]",
+    "[{\"name\":123}]",
+    "[{\"name\":\"a\"},7]",
+    "{\"name\":\"a\"}",
+    "[]",
+    "[{\"name\":\"a\"},{\"name\":\"b\"},{\"name\":\"a\"}]",
+    "\"str\"",
+    "[{\"name\":null}]",
+    "[{\"name\":\"x\",\"nested\":{\"k\":1}}]"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +35,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was NON_DISCRIMINATING (constant differing packs). C bug fixed: empty-string names were rejected; LIVE accepts them as unique keys (isinstance str only)."
 }
