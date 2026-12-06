@@ -3,18 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_env_expand_match",
+  "c_fn": "config_py_env_expand_match",
   "py_module": "hermes_cli/config.py",
   "py_fn": "_env_expand_match",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "WC_TVAR",
+    "env:WC_TVAR",
+    "env: WC_TVAR ",
+    " WC_TVAR",
+    "WC_MISSING_XYZ",
+    "env:WC_MISSING_XYZ",
+    "vault:SECRET",
+    "bitwarden:FOO",
+    "env:",
+    "file:/etc/passwd"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +33,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was GATE DEFECT. C bug fixed: misses returned bare inner text; LIVE returns the raw ${...} placeholder verbatim (now cfg_expand_raw). Env fixtures set WC_TVAR/WC_EMPTY on both sides. Fixture env:WC_EMPTY dropped: Windows _putenv deletes empty-valued vars, so neither side can construct an empty env var via setenv (LIVE os.environ can, CRT cannot); empty-vs-unset is uncuppable on this host."
 }

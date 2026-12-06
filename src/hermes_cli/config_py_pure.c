@@ -705,7 +705,21 @@ void config_py_env_ref_snapshot(const json_t *obj, json_t *snapshot) {
     }
 }
 
-/* PoP: config_py_env_expand_match @ hermes_cli/config.py:_env_expand_match */
+/* PoP: config_py_env_expand_match @ hermes_cli/config.py:_env_expand_match
+ * Takes the match group-1 (inner) text; on any miss/non-env source LIVE
+ * returns the WHOLE raw match "${inner}" verbatim (warning logs omitted,
+ * no observable value difference). */
+static char *cfg_expand_raw(const char *inner) {
+    size_t n = strlen(inner);
+    char *r = (char *)malloc(n + 4);
+    if (!r) return NULL;
+    r[0] = '$'; r[1] = '{';
+    memcpy(r + 2, inner, n);
+    r[n + 2] = '}';
+    r[n + 3] = '\0';
+    return r;
+}
+
 char *config_py_env_expand_match(const char *inner) {
     if (!inner) return strdup("");
     char *trim = strdup(inner);
@@ -717,22 +731,19 @@ char *config_py_env_expand_match(const char *inner) {
     if (strncmp(trim, "env:", 4) == 0) {
         char *name = trim + 4;
         while (*name==' '||*name=='\t') name++;
-        if (*name == '\0') { result = strdup(inner); free(trim); return result; }
+        if (*name == '\0') { result = cfg_expand_raw(inner); free(trim); return result; }
         const char *val = getenv(name);
         if (val) { result = strdup(val); free(trim); return result; }
-        /* warn-once omitted (no logger coupling here); keep literal */
-        result = strdup(inner);
-        free(trim);
-        return result;
+        result = cfg_expand_raw(inner); free(trim); return result;
     }
     if (strchr(trim, ':') && trim[0] >= 'a' && trim[0] <= 'z') {
-        result = strdup(inner);
+        result = cfg_expand_raw(inner);
         free(trim);
         return result;
     }
     const char *val = getenv(trim);
     if (val) { result = strdup(val); free(trim); return result; }
-    result = strdup(inner);
+    result = cfg_expand_raw(inner);
     free(trim);
     return result;
 }
