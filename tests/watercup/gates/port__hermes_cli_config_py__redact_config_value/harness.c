@@ -1,30 +1,33 @@
-/* gate: port__hermes_cli_config_py__redact_config_value — traced copy of config_redact_config_value (void) */
+/* gate: port__hermes_cli_config_py__redact_config_value
+ *
+ * Fixtures are JSON values; pack the JSON dump (python-default
+ * separators, matching libjson dumps) of the redacted copy.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "json.h"
 
-
-extern void config_redact_config_value(const char *key, const char *value, char *out, size_t out_sz);
+extern json_t *config_redact_config_value_json(const json_t *value);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s config_redact_config_value <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s redact_config_value <fixture>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("config_redact_config_value");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    config_redact_config_value();
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR("void");
+        WCUP_BEGIN("redact_config_value");
+        char *err = NULL;
+        json_t *v = json_parse(argv[i], &err);
+        json_t *res = v ? config_redact_config_value_json(v) : NULL;
+        char *dump = res ? json_dumps_default(res) : NULL;
+        WCUP_VALSTR(dump ? dump : "NULL");
+        free(dump);
+        if (res) json_free(res);
+        if (v) json_free(v);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("config_redact_config_value");
+        WCUP_END("redact_config_value");
     }
     return 0;
 }

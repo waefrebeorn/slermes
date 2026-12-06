@@ -1432,26 +1432,191 @@ int config_reload_env(void) {
     return count;
 }
 
-/* PoP: config_redact_config_value @ hermes_cli/config.py:redact_config_value */
-void config_redact_config_value(const char *key, const char *value, char *out, size_t out_sz) {
-    if (!key || !value) { snprintf(out, out_sz, ""); return; }
-    /* Check if key is a secret key */
-    const char *secret_keys[] = {"api_key", "token", "secret", "password", NULL};
-    int is_secret = 0;
-    for (int i = 0; secret_keys[i]; i++) {
-        if (strcasestr(key, secret_keys[i])) { is_secret = 1; break; }
+/* PoP: config_redact_config_value_json @ hermes_cli/config.py:redact_config_value
+ * Recursive structural mask: dict values under secret-shaped keys whose
+ * maskable text is non-empty and not a ${VAR} placeholder are masked via
+ * mask_secret (control-stripped; <12 chars -> "***"; else head4...tail4).
+ * Depth > 20 returns the value unchanged. The old (key,value,out) stub
+ * had no callers and invented its own masking -- replaced. */
+static int cfg_endswith(const char *s, const char *suf) {
+    size_t a = strlen(s), b = strlen(suf);
+    return a >= b && strcmp(s + a - b, suf) == 0;
+}
+
+static int cfg_is_env_config_key(const char *key) {
+    if (strchr(key, '.')) return 0;
+    char up[512];
+    size_t n = strlen(key);
+    if (n >= sizeof(up)) n = sizeof(up) - 1;
+    for (size_t i = 0; i < n; i++) up[i] = (char)toupper((unsigned char)key[i]);
+    up[n] = '\0';
+    static const char *env_keys[] = {
+        "OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "VOICE_TOOLS_OPENAI_KEY",
+        "EXA_API_KEY", "PARALLEL_API_KEY", "FIRECRAWL_API_KEY", "FIRECRAWL_API_URL",
+        "FIRECRAWL_GATEWAY_URL", "TOOL_GATEWAY_URL", "CONNECTOR_GATEWAY_URL",
+        "TOOL_GATEWAY_DOMAIN", "TOOL_GATEWAY_SCHEME",
+        "TOOL_GATEWAY_USER_TOKEN", "TAVILY_API_KEY", "PERPLEXITY_API_KEY", "API_SERVER_KEY",
+        "BROWSERBASE_API_KEY", "BROWSERBASE_PROJECT_ID", "BROWSER_USE_API_KEY",
+        "FAL_KEY", "TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN",
+        "TERMINAL_SSH_HOST", "TERMINAL_SSH_USER", "TERMINAL_SSH_KEY",
+        "SUDO_PASSWORD", "SLACK_BOT_TOKEN", "SLACK_APP_TOKEN", "GITHUB_TOKEN", NULL};
+    for (int i = 0; env_keys[i]; i++)
+        if (strcmp(up, env_keys[i]) == 0) return 1;
+    return cfg_endswith(up, "_API_KEY") || cfg_endswith(up, "_TOKEN") ||
+           cfg_endswith(up, "_SECRET") || strncmp(up, "TERMINAL_SSH", 12) == 0;
+}
+
+static int cfg_is_secret_config_key(const char *key) {
+    const char *leaf = strrchr(key, '.');
+    leaf = leaf ? leaf + 1 : key;
+    char fold[512];
+    size_t n = strlen(leaf);
+    if (n >= sizeof(fold)) n = sizeof(fold) - 1;
+    for (size_t i = 0; i < n; i++) {
+        char c = (char)tolower((unsigned char)leaf[i]);
+        fold[i] = (c == '-') ? '_' : c;
     }
-    if (!is_secret) {
-        snprintf(out, out_sz, "%s", value);
-        return;
+    fold[n] = '\0';
+    if (cfg_is_env_config_key(key)) {
+        static const char *non_secret[] = {"_url", "_host", "_user", "_id", "_domain", "_scheme"};
+        for (int i = 0; i < 6; i++)
+            if (cfg_endswith(fold, non_secret[i])) return 0;
+        return 1;
     }
-    /* Redact: show first 4 chars, mask the rest */
-    size_t len = strlen(value);
-    if (len <= 4) {
-        snprintf(out, out_sz, "%s", value);
+    static const char *secret_keys[] = {
+        "api_key", "apikey", "key", "token", "access_token", "refresh_token", "id_token",
+        "secret", "client_secret", "password", "passwd", "authorization",
+        "private_key", "bearer", "jwt", NULL};
+    for (int i = 0; secret_keys[i]; i++)
+        if (strcmp(fold, secret_keys[i]) == 0) return 1;
+    static const char *suffixes[] = {"_api_key", "_token", "_secret", "_password", "_key", "_access_key"};
+    for (int i = 0; i < 6; i++)
+        if (cfg_endswith(fold, suffixes[i])) return 1;
+    return 0;
+}
+
+static int cfg_is_env_placeholder(const char *s) {
+    /* ^\$\{[A-Za-z_][A-Za-z0-9_]*\}$ */
+    if (strncmp(s, "${", 2) != 0) return 0;
+    size_t n = strlen(s);
+    if (n < 4 || s[n - 1] != '}') return 0;
+    if (!(isalpha((unsigned char)s[2]) || s[2] == '_')) return 0;
+    for (size_t i = 3; i + 1 < n; i++)
+        if (!(isalnum((unsigned char)s[i]) || s[i] == '_')) return 0;
+    return 1;
+}
+
+/* strip _DISPLAY_CONTROL_RE codepoints; returns malloc'd string */
+static char *cfg_strip_display_controls(const char *s) {
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return NULL;
+    size_t w = 0;
+    for (size_t i = 0; i < n; ) {
+        unsigned char c = (unsigned char)s[i];
+        unsigned long cp;
+        size_t adv;
+        if (c < 0x80) { cp = c; adv = 1; }
+        else if ((c & 0xE0) == 0xC0 && i + 1 < n) { cp = ((c & 0x1F) << 6) | ((unsigned char)s[i+1] & 0x3F); adv = 2; }
+        else if ((c & 0xF0) == 0xE0 && i + 2 < n) { cp = ((c & 0x0F) << 12) | (((unsigned char)s[i+1] & 0x3F) << 6) | ((unsigned char)s[i+2] & 0x3F); adv = 3; }
+        else if ((c & 0xF8) == 0xF0 && i + 3 < n) { cp = ((c & 0x07) << 18) | (((unsigned char)s[i+1] & 0x3F) << 12) | (((unsigned char)s[i+2] & 0x3F) << 6) | ((unsigned char)s[i+3] & 0x3F); adv = 4; }
+        else { cp = c; adv = 1; }
+        int drop = (cp < 0x20) || (cp >= 0x7F && cp <= 0x9F) ||
+                   (cp >= 0x200B && cp <= 0x200F) || (cp >= 0x202A && cp <= 0x202E) ||
+                   (cp >= 0x2060 && cp <= 0x2064);
+        if (!drop) { memcpy(out + w, s + i, adv); w += adv; }
+        i += adv;
+    }
+    out[w] = '\0';
+    return out;
+}
+
+static size_t cfg_cp_len(const char *s) {
+    size_t n = 0;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++)
+        if ((*p & 0xC0) != 0x80) n++;
+    return n;
+}
+
+static const char *cfg_cp_offset(const char *s, size_t cp_from_start) {
+    size_t n = 0;
+    const unsigned char *p = (const unsigned char *)s;
+    while (*p && n < cp_from_start) { if ((*p & 0xC0) != 0x80) n++; p++; }
+    return (const char *)p;
+}
+
+static char *cfg_mask_secret(const char *value) {
+    char *clean = cfg_strip_display_controls(value);
+    if (!clean) return strdup("");
+    size_t len = cfg_cp_len(clean);
+    char *res;
+    if (len == 0) {
+        res = strdup("");
+    } else if (len < 12) {
+        res = strdup("***");
     } else {
-        snprintf(out, out_sz, "%4.*s****", 4, value);
+        const char *tail = cfg_cp_offset(clean, len - 4);
+        size_t need = 16 + strlen(tail) + 4;
+        res = (char *)malloc(need);
+        if (res) snprintf(res, need, "%.4s...%s", clean, tail);
     }
+    free(clean);
+    return res ? res : strdup("");
+}
+
+/* _maskable_secret_text: bool -> "", int/float -> str(v), str -> itself, else "" */
+static int cfg_maskable_text(const json_t *v, char *out, size_t out_sz) {
+    if (!v) return 0;
+    if (v->type == JSON_STRING && v->str_val) {
+        snprintf(out, out_sz, "%s", v->str_val);
+        return out[0] != '\0';
+    }
+    if (v->type == JSON_NUMBER) {
+        /* libjson stores doubles only: integral values print as python int
+         * str (the common secret-number case); others %.17g (exact for the
+         * simple fixture floats). */
+        double d = v->num_val;
+        if (d == (double)(long long)d && d > -9.0e18 && d < 9.0e18) {
+            snprintf(out, out_sz, "%lld", (long long)d);
+        } else {
+            snprintf(out, out_sz, "%.17g", d);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+static json_t *cfg_redact_rec(const json_t *value, int depth) {
+    if (!value) return json_new_null();
+    if (depth > 20) return json_copy(value);
+    if (value->type == JSON_OBJECT) {
+        json_t *out = json_object();
+        for (size_t i = 0; i < value->c.count; i++) {
+            const char *k = value->c.keys[i];
+            json_t *v = value->c.items[i];
+            char text[8192];
+            int has_text = k && cfg_maskable_text(v, text, sizeof(text));
+            if (k && has_text && cfg_is_secret_config_key(k) && !cfg_is_env_placeholder(text)) {
+                char *masked = cfg_mask_secret(text);
+                json_object_set(out, k, json_string(masked ? masked : ""));
+                free(masked);
+            } else {
+                json_object_set(out, k ? k : "", cfg_redact_rec(v, depth + 1));
+            }
+        }
+        return out;
+    }
+    if (value->type == JSON_ARRAY) {
+        json_t *out = json_array();
+        for (size_t i = 0; i < value->c.count; i++)
+            json_append(out, cfg_redact_rec(value->c.items[i], depth + 1));
+        return out;
+    }
+    return json_copy(value);
+}
+
+json_t *config_redact_config_value_json(const json_t *value) {
+    return cfg_redact_rec(value, 0);
 }
 
 /* === Config display === */

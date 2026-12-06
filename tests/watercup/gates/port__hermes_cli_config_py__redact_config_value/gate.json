@@ -3,22 +3,32 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "config_redact_config_value",
+  "c_fn": "config_redact_config_value_json",
   "py_module": "hermes_cli/config.py",
   "py_fn": "redact_config_value",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"api_key\":\"sk-1234567890abcdef\",\"model\":\"gpt\"}",
+    "{\"password\":\"short\"}",
+    "{\"nested\":{\"db_password\":\"hunter2hunter2\",\"host\":\"db.local\"}}",
+    "{\"api_key\":\"${MY_KEY}\",\"env_var\":\"${OPENAI_API_KEY}\"}",
+    "{\"token_count\":12345,\"token\":\"tokentokentoken1\"}",
+    "{\"FAL_KEY\":\"falkeyfalkeyfalkey\"}",
+    "{\"TERMINAL_SSH_HOST\":\"ssh.example.com\"}",
+    "{\"mcp_servers\":{\"s\":{\"headers\":{\"X-API-Key\":\"header-secret-123\"}}}}",
+    "{\"list\":[{\"secret\":\"topsecretvalue\"},{\"n\":1}]}",
+    "{\"count\":987654321098,\"api_key\":123456789012}",
+    "{\"api_key\":true,\"other\":1}",
+    "{\"api_key\":{\"sub\":\"should-not-mask-dict\"},\"x\":2}",
+    "{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":{\"api_key\":1}}}}}}}}}}}}}}}}}}}}}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config.c"
+    "src/hermes_cli/config.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +40,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "note": "PORTED (measured). Was BUILD FAIL over an invented first4+**** stub. Implemented recursive structural masking per LIVE: secret-key classification (env-set/suffixes/folded leaf), maskable text (bool/number/string), ${VAR} placeholder exemption, mask_secret semantics (control strip, <12 -> ***, head4...tail4), depth>20 passthrough."
 }
