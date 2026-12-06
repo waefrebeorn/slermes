@@ -7,18 +7,17 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "_get_ps_exe",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "strat1",
+    "pwsh",
+    "noecho"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/clipboard_helpers.c"
+    "src/hermes_cli/clipboard_helpers.c",
+    "src/hermes_posix_compat.c"
   ],
   "cflags": [
     "-I",
@@ -33,10 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "note": "CORRECTION: the previous bulk annotation on this gate was WRONG. A glob matched 27 clipboard gates and stamped the 'subprocess / shim PATH' note on all of them, including functions that never spawn a process. This function is not subprocess-driven, so that note does not apply to it and its real blocker still has to be measured. The classification was also set in bulk without a run; treat it as UNSET until a fixture is written against this function's own contract."
+  "note": "PORTED (measured). Resolved-exe + probe-log cup over fake powershell/pwsh echo modes: powershell-ok -> powershell, nope-then-ok -> pwsh, both-fail -> null. Generated harness previously cupped %p of &result (pointer garbage, skill-documented defect class) with placeholder fixtures."
 }
