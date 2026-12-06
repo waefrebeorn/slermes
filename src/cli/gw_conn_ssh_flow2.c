@@ -44,6 +44,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "noc_w5_hermesconst_b6148b.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -1006,7 +1007,7 @@ static json_t *gcs2_remove_lockfile(const gcs2_seams_t *s, const json_t *oid) {
     json_t *jx=json_string(gcs2_jstr(lp)?gcs2_jstr(lp):"");
     json_t *ex=gcs2_expand_remote_path(jx); json_free(jx); json_free(lp);
     if (gcs2_is_raise(ex)) { json_free(ex); return NULL; }
-    char *cmd=gcs2_xsf("rm -f %s", gcs2_jstr(ex)?gcs2_jstr(ex):"");
+    char *_q = hcsstuck_shlex_quote(gcs2_jstr(ex)?gcs2_jstr(ex):""); char *cmd=gcs2_xsf("rm -f %s", _q?_q:""); free(_q);
     json_free(ex);
     json_t *r=gcs2_exec(s,cmd); free(cmd);
     if (gcs2_is_raise(r) && gcs2_caught(r,"SshReachError")) { json_free(r); return NULL; }
@@ -1114,7 +1115,7 @@ static json_t *gcs2_cleanup_stale(const gcs2_seams_t *s, const json_t *oid, cons
             if (lpv && !strcmp(lpv,gcs2_jstr(slp)?gcs2_jstr(slp):"")) {
                 json_t *jx=json_string(lpv); json_t *ex=gcs2_expand_remote_path(jx); json_free(jx);
                 if (gcs2_is_raise(ex)) { json_free(ex); json_free(slp); return NULL; }
-                char *cmd=gcs2_xsf("rm -f %s",gcs2_jstr(ex)?gcs2_jstr(ex):""); json_free(ex);
+                char *_q = hcsstuck_shlex_quote(gcs2_jstr(ex)?gcs2_jstr(ex):""); char *cmd=gcs2_xsf("rm -f %s", _q?_q:""); free(_q); json_free(ex);
                 json_t *r=gcs2_exec(s,cmd); free(cmd);
                 if (gcs2_is_raise(r) && !gcs2_caught(r,"SshReachError")) { json_free(r); json_free(slp); return r; }
                 json_free(r);
@@ -1194,7 +1195,7 @@ static json_t *gcs2_build_spawn_command(const json_t *plan) {
 static json_t *gcs2_remove_remote(const gcs2_seams_t *s, const json_t *path) {
     json_t *ex=gcs2_expand_remote_path((json_t*)path);
     if (gcs2_is_raise(ex)) { json_free(ex); return NULL; }
-    char *cmd=gcs2_xsf("rm -f %s",gcs2_jstr(ex)?gcs2_jstr(ex):""); json_free(ex);
+    char *_q = hcsstuck_shlex_quote(gcs2_jstr(ex)?gcs2_jstr(ex):""); char *cmd=gcs2_xsf("rm -f %s", _q?_q:""); free(_q); json_free(ex);
     json_t *r=gcs2_exec(s,cmd); free(cmd);
     if (gcs2_is_raise(r) && gcs2_caught(r,"SshReachError")) { json_free(r); return NULL; }
     if (gcs2_is_raise(r)) return r;
