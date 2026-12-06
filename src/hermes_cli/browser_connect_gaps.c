@@ -9,21 +9,111 @@
 
 /* ── hermes_cli/browser_connect.py: 25 missing functions ── */
 
-/* PoP: real_profile_relparts @ hermes_cli/browser_connect.py:real_profile_relparts */
-char *real_profile_relparts(const char *browser) {
-    if (!browser) return strdup("{}");
-    char *buf = malloc(256);
-    snprintf(buf, 256, "{\"browser\":\"%s\"}", browser);
-    return buf;
-}
+static int bcd_isdir(const char *p);   /* defined further down; declared for the path table above */
 
 /* PoP: real_profile_data_dir @ hermes_cli/browser_connect.py:real_profile_data_dir */
-char *real_profile_data_dir(const char *browser, const char *system) {
-    (void)system;
-    if (!browser) return strdup("");
-    char *buf = malloc(256);
-    snprintf(buf, 256, "/home/user/.config/%s", browser);
-    return buf;
+/* The stub returned "/home/user/.config/<browser>" for EVERY platform and every browser, including an
+ * unknown one (where the reference returns None). The reference composes a per-browser path from the
+ * install table: LOCALAPPDATA on Windows, ~/Library/Application Support on macOS, $XDG_CONFIG_HOME with
+ * snap/Flatpak fallbacks on Linux (first EXISTING dir wins there, native otherwise). */
+
+typedef struct {
+    const char *key;
+    const char *mac_support;   /* '/'-separated */
+    const char *win_profile;   /* '/'-separated, under LOCALAPPDATA */
+    const char *linux_config;  /* '/'-separated, under XDG_CONFIG_HOME */
+    const char *snap;          /* '/'-separated under home, or NULL */
+    const char *flatpak;       /* app id, or NULL */
+} bcd_browser_paths;
+
+static const bcd_browser_paths BCD_PATH_TABLE[] = {
+    { "chrome", "Google/Chrome", "Google/Chrome/User Data", "google-chrome", NULL,
+      "com.google.Chrome" },
+    { "chromium", "Chromium", "Chromium/User Data", "chromium",
+      "snap/chromium/common/chromium", "org.chromium.Chromium" },
+    { "brave", "BraveSoftware/Brave-Browser", "BraveSoftware/Brave-Browser/User Data",
+      "BraveSoftware/Brave-Browser", "snap/brave/current/.config/BraveSoftware/Brave-Browser",
+      "com.brave.Browser" },
+    { "brave-origin", "BraveSoftware/Brave-Origin", "BraveSoftware/Brave-Origin/User Data",
+      "BraveSoftware/Brave-Origin", NULL, NULL },
+    { "edge", "Microsoft Edge", "Microsoft/Edge/User Data", "microsoft-edge", NULL,
+      "com.microsoft.Edge" },
+    { NULL, NULL, NULL, NULL, NULL, NULL }
+};
+
+static const bcd_browser_paths *bcd_paths_for(const char *key)
+{
+    if (!key) return NULL;
+    for (int i = 0; BCD_PATH_TABLE[i].key; i++)
+        if (!strcmp(BCD_PATH_TABLE[i].key, key)) return &BCD_PATH_TABLE[i];
+    return NULL;
+}
+
+static const char *bcd_env_or(const char *name, const char *fallback)
+{
+    const char *v = getenv(name);
+    return (v && *v) ? v : fallback;
+}
+
+/* Join: base + '/' + parts (parts '/'-separated). Separators follow the platform the CALLER asked
+ * about, because the reference joins with posixpath or ntpath according to `system`, not the host. */
+static char *bcd_join_parts(const char *base, const char *parts, int windows)
+{
+    char sep = windows ? '\\' : '/';
+    size_t cap = strlen(base) + (parts ? strlen(parts) : 0) + 8;
+    char *out = (char *)malloc(cap);
+    if (!out) return NULL;
+    size_t n = 0;
+    for (const char *q = base; *q; q++) out[n++] = (*q == '/' || *q == '\\') ? sep : *q;
+    while (n > 1 && out[n - 1] == sep) n--;
+    if (parts && *parts) {
+        out[n++] = sep;
+        for (const char *q = parts; *q; q++) out[n++] = (*q == '/' || *q == '\\') ? sep : *q;
+    }
+    out[n] = '\0';
+    return out;
+}
+
+char *real_profile_data_dir(const char *browser, const char *system)
+{
+    const bcd_browser_paths *b = bcd_paths_for(browser);
+    if (!b) return NULL;                      /* unknown browser -> None, exactly like the reference */
+    if (!system || !*system) system = "Windows";
+    char home[1024];
+    const char *h = bcd_env_or("USERPROFILE", bcd_env_or("HOME", ""));
+    snprintf(home, sizeof home, "%s", h);
+
+    if (!strcmp(system, "Darwin"))
+        return bcd_join_parts(bcd_join_parts(home, "Library/Application Support", 0),
+                              b->mac_support, 0);
+
+    if (!strcmp(system, "Windows")) {
+        char local[1200];
+        const char *la = getenv("LOCALAPPDATA");
+        if (la && *la) snprintf(local, sizeof local, "%s", la);
+        else snprintf(local, sizeof local, "%s", bcd_join_parts(home, "AppData/Local", 1));
+        return bcd_join_parts(local, b->win_profile, 1);
+    }
+
+    /* Linux: native first, then snap, then Flatpak; first EXISTING directory wins, else native. */
+    char *base = bcd_join_parts(bcd_env_or("XDG_CONFIG_HOME", bcd_join_parts(home, ".config", 0)),
+                                b->linux_config, 0);
+    char *native = base;
+    if (native && bcd_isdir(native)) return native;
+
+    char *snap = b->snap ? bcd_join_parts(home, b->snap, 0) : NULL;
+    if (snap && bcd_isdir(snap)) { free(native); return snap; }
+    free(snap);
+
+    char *flat = NULL;
+    if (b->flatpak) {
+        char rel[512];
+        snprintf(rel, sizeof rel, ".var/app/%s/config/%s", b->flatpak, b->linux_config);
+        flat = bcd_join_parts(home, rel, 0);
+        if (flat && bcd_isdir(flat)) { free(native); return flat; }
+        free(flat);
+    }
+    return native;   /* callers name the path in their error, like the reference */
 }
 
 /* PoP: chromium_executable @ hermes_cli/browser_connect.py:chromium_executable */
@@ -493,17 +583,6 @@ char *bcd_resolve_source_profile(const char *src, const char *pin)
     sprintf(out, "name=%s;err=<none>", last ? last : "Default");
     free(last);
     return out;
-}
-
-/* PoP: secure_snapshot_root @ hermes_cli/browser_connect.py:secure_snapshot_root */
-char *secure_snapshot_root(void) {
-    return strdup("/tmp/hermes-snapshots");
-}
-
-/* PoP: secure_snapshot_contents @ hermes_cli/browser_connect.py:secure_snapshot_contents */
-char *secure_snapshot_contents(const char *snapshot_dir) {
-    (void)snapshot_dir;
-    return strdup("[]");
 }
 
 /* PoP: copy_auth_file @ hermes_cli/browser_connect.py:_copy_auth_file */

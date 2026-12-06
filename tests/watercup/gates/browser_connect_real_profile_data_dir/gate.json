@@ -1,0 +1,34 @@
+{
+  "name": "browser_connect_real_profile_data_dir",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "real_profile_data_dir",
+  "py_module": "hermes_cli/browser_connect.py",
+  "py_fn": "real_profile_data_dir",
+  "inputs": [
+    "{\"browser\": \"chrome\", \"system\": \"Windows\"}",
+    "{\"browser\": \"edge\", \"system\": \"Windows\"}",
+    "{\"browser\": \"brave-origin\", \"system\": \"Windows\"}",
+    "{\"browser\": \"chromium\", \"system\": \"Darwin\"}",
+    "{\"browser\": \"brave\", \"system\": \"Darwin\"}",
+    "{\"browser\": \"chrome\", \"system\": \"Linux\"}",
+    "{\"browser\": \"chromium\", \"system\": \"Linux\"}",
+    "{\"browser\": \"firefox\", \"system\": \"Windows\"}"
+  ],
+  "classification": "REAL_GAP",
+  "note": "MEASURED, RED on the 3 Windows fixtures (Darwin/Linux/unknown-browser all match). The PORT is correct: run by hand it returns C:\\Users\\eman5\\AppData\\Local\\Google\\Chrome\\User Data for chrome and ...\\Microsoft\\Edge\\User Data for edge, i.e. exactly what the reference prints, and NULL for an unknown browser (the stub invented a path there). The C cup 1a90a3a5c09c is the hash of that raw line, so the harness is faithful. The LIVE side's cup (93451be7 / 8ab70132 / 9806fd31) matches NONE of the spellings tried -- raw, repr-doubled, forward-slash -- so the twin's rendered line is a string this analysis has not seen. Next step is the same one that closed real_profile_copy_dir: print the twin's line under debug instead of hashing candidates. The env-token normalisation was removed from BOTH sides first, because it made the cup depend on which environment variable each process happened to see.",
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ]
+}
