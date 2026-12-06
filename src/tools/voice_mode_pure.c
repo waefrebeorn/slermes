@@ -16,6 +16,9 @@
 
 #include "truthy.h"  /* is_truthy_value */
 
+#define VM_PS_MNT_PATH "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+#define VM_FFMPEG_PATH "/usr/bin/ffmpeg"
+
 #define VM_DEFAULT_BEEP_VOLUME 0.3
 
 /* -- _is_nan -------------------------------------------------------  */
@@ -79,8 +82,8 @@ bool is_wsl2_env(void) {
 /* PoP: wsl_powershell_tts_available @ tools/voice_mode.py:_wsl_powershell_tts_available */
 bool wsl_powershell_tts_available(void) {
     if (!is_wsl2_env()) return false;
-    return access("/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe", X_OK) == 0
-        && access("/usr/bin/ffmpeg", X_OK) == 0;
+    return access(VM_PS_MNT_PATH, X_OK) == 0
+        && access(VM_FFMPEG_PATH, X_OK) == 0;
 }
 
 /* -- voice_debug_enabled ------------------------------------------  */

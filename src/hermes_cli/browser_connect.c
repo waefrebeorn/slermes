@@ -9,6 +9,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* WSL drive-mount roots for Windows installs (mirror LIVE path joins). */
+#define BCD_WSL_PF    "/mnt/c/Program Files"
+#define BCD_WSL_PF86  "/mnt/c/Program Files (x86)"
+
 
 /* === dissolved from ports_wrappers.c === */
 /* PoP: hermes_cli_browser_connect_chrome_debug_data_dir @ hermes_cli/browser_connect.py:chrome_debug_data_dir */
@@ -368,7 +372,7 @@ static const char *bcd_first_candidate(const char *system, char *buf, size_t cap
     /* WSL: Windows installs live under /mnt/c as POSIX paths. */
     for (size_t i = 0; i < sizeof BCD_BROWSERS / sizeof BCD_BROWSERS[0]; i++)
         for (int k = 0; k < 4 && BCD_BROWSERS[i].install[k]; k++) {
-            const char *bases2[2] = { "/mnt/c/Program Files", "/mnt/c/Program Files (x86)" };
+            const char *bases2[2] = { BCD_WSL_PF, BCD_WSL_PF86 };
             for (int b = 0; b < 2; b++) {
                 char rel[400]; snprintf(rel, sizeof rel, "%s", BCD_BROWSERS[i].install[k]);
                 for (char *q = rel; *q; q++) if (*q == '\\') *q = '/';
