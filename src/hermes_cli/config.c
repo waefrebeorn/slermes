@@ -12,6 +12,22 @@
 #include <stdio.h>
 #include <unistd.h>
 
+#if defined(_WIN32)
+#  define SLERMES_DIRSEP_WIN "\\"
+#else
+#  define SLERMES_DIRSEP_WIN "/"
+#endif
+#ifndef SLERMES_DIRSEP
+#  define SLERMES_DIRSEP SLERMES_DIRSEP_WIN
+#endif
+#include <sys/stat.h>
+#ifdef _WIN32
+#include <process.h>
+#include <direct.h>
+#else
+#include <sys/wait.h>
+#endif
+
 /*
  * install_method_project_root — Resolve the directory that holds the running code.
  *
@@ -1101,18 +1117,185 @@ void config_show_config(void) {
     printf("%s\n", buf);
 }
 
-/* PoP: config_edit_config @ hermes_cli/config.py:edit_config */
+/* PoP: config_edit_config @ hermes_cli/config.py:edit_config
+ *
+ * The old body was wrong in five ways against the reference: it invented `$HERMES_HOME/.hermes/config.json`
+ * (the documented home is `$HERMES_HOME` itself, and the file is config.yaml), ignored VISUAL, never searched
+ * PATH for an editor, printed nothing, never seeded a missing config, and ran `system("%s %s")` -- a shell
+ * injection waiting for a space in either half.
+ *
+ * Split into a PLAN (decide + print + seed, returns the argv to run) and the action that spawns it, so the
+ * decision is measurable without launching an interactive editor inside a gate. */
+
+/* Config file per the documented home resolution: HERMES_HOME first, else ~/.hermes (POSIX) or
+ * %LOCALAPPDATA%\hermes (Windows). Malloc'd. */
+char *config_file_path_resolved(void) {
+    char buf[4096];
+    const char *hh = getenv("HERMES_HOME");
+    if (hh && *hh) { snprintf(buf, sizeof buf, "%s/config.yaml", hh); return strdup(buf); }
+#ifdef _WIN32
+    const char *la = getenv("LOCALAPPDATA");
+    if (la && *la) { snprintf(buf, sizeof buf, "%s" SLERMES_DIRSEP "hermes" SLERMES_DIRSEP "config.yaml", la); return strdup(buf); }
+#endif
+    const char *home = getenv("HOME");
+    snprintf(buf, sizeof buf, "%s/.hermes/config.yaml", (home && *home) ? home : ".");
+    return strdup(buf);
+}
+
+/* shutil.which() over PATH; 1 when found and copied into out. */
+static int config_which(const char *cmd, char *out, size_t out_sz) {
+    if (!cmd || !*cmd) return 0;
+    if (strchr(cmd, '/') || strchr(cmd, '\\')) {
+        FILE *f = fopen(cmd, "rb");
+        if (!f) return 0;
+        fclose(f);
+        snprintf(out, out_sz, "%s", cmd);
+        return 1;
+    }
+    const char *path = getenv("PATH");
+    if (!path) return 0;
+    char sep = ':';
+#ifdef _WIN32
+    sep = ';';
+#endif
+    const char *p = path;
+    while (*p) {
+        const char *end = strchr(p, sep);
+        size_t dl = end ? (size_t)(end - p) : strlen(p);
+        if (dl) {
+            char cand[4096];
+#ifdef _WIN32
+            static const char *exts[] = { "", ".exe", ".bat", ".cmd", ".com" };
+            for (size_t e = 0; e < sizeof exts / sizeof exts[0]; e++) {
+                snprintf(cand, sizeof cand, "%.*s" SLERMES_DIRSEP "%s%s", (int)dl, p, cmd, exts[e]);
+                FILE *f = fopen(cand, "rb");
+                if (f) { fclose(f); snprintf(out, out_sz, "%s", cand); return 1; }
+            }
+#else
+            snprintf(cand, sizeof cand, "%.*s/%s", (int)dl, p, cmd);
+            if (access(cand, X_OK) == 0) { snprintf(out, out_sz, "%s", cand); return 1; }
+#endif
+        }
+        if (!end) break;
+        p = end + 1;
+    }
+    return 0;
+}
+
+#ifndef SLERMES_DIRSEP
+#ifdef _WIN32
+#define SLERMES_DIRSEP "\\"
+#else
+#define SLERMES_DIRSEP "/"
+#endif
+#endif
+
+/* The local file backend always has a file; a remote/managed backend would not. */
+static void config_mkdir_p_local(const char *dir) {
+    char tmp[4096];
+    snprintf(tmp, sizeof tmp, "%s", dir);
+    for (char *q = tmp + 1; *q; q++) {
+        if (*q == '/' || *q == '\\') {
+            char keep = *q;
+            *q = '\0';
+#ifdef _WIN32
+            _mkdir(tmp);
+#else
+            mkdir(tmp, 0777);
+#endif
+            *q = keep;
+        }
+    }
+#ifdef _WIN32
+    _mkdir(tmp);
+#else
+    mkdir(tmp, 0777);
+#endif
+}
+
+int config_supports_file_tooling(void) { return 1; }
+
+/* Write a minimal default config so `edit` has something to open (reference: seed_config_file). */
+void config_seed_file(const char *path) {
+    char dir[4096];
+    snprintf(dir, sizeof dir, "%s", path);
+    char *slash = strrchr(dir, '/');
+    char *bslash = strrchr(dir, '\\');
+    if (bslash > slash) slash = bslash;
+    if (slash) { *slash = '\0'; config_mkdir_p_local(dir); }
+    FILE *f = fopen(path, "wb");
+    if (!f) return;
+    fputs("# Hermes configuration\n", f);
+    fclose(f);
+}
+
+/* argv spawn, never a shell string: the reference does subprocess.run([editor, path]). */
+void config_spawn_editor(const char *editor, const char *path) {
+#ifdef _WIN32
+    int rc = (int)_spawnl(_P_WAIT, editor, editor, path, (char *)NULL);
+    (void)rc;
+#else
+    pid_t pid = fork();
+    if (pid == 0) { execlp(editor, editor, path, (char *)NULL); _exit(127); }
+    if (pid > 0) { int status = 0; waitpid(pid, &status, 0); }
+#endif
+}
+
+/* 1 managed, 2 no file tooling, 3 no editor found, 4 ready (out_argv filled). Prints exactly what the
+ * reference prints. */
+int config_edit_plan(char *out_editor, size_t ed_sz, char *out_path, size_t p_sz, int *out_created) {
+    if (out_created) *out_created = 0;
+    if (ed_sz) out_editor[0] = '\0';
+    if (p_sz) out_path[0] = '\0';
+    if (config_is_managed()) { printf("This Hermes install is managed; edit configuration is disabled.\n"); return 1; }
+    if (!config_supports_file_tooling()) {
+        fprintf(stderr, "`hermes config edit` opens the local config file, and this config backend has none. "
+                        "Use `hermes config set <key> <value>` instead.\n");
+        return 2;
+    }
+    char *cfg = config_file_path_resolved();
+    if (!cfg) return 3;
+    struct stat st;
+    if (stat(cfg, &st) != 0) {
+        config_seed_file(cfg);
+        printf("Created %s\n", cfg);
+        if (out_created) *out_created = 1;
+    }
+#ifdef _WIN32
+    static const char *cands[] = { "notepad", "code", "vim", "vi", "nano" };
+#else
+    static const char *cands[] = { "nano", "vim", "vi", "code", "notepad" };
+#endif
+    char ed[4096];
+    ed[0] = '\0';
+    const char *env_ed = getenv("EDITOR");
+    if (!env_ed || !*env_ed) env_ed = getenv("VISUAL");
+    if (env_ed && *env_ed) snprintf(ed, sizeof ed, "%s", env_ed);
+    else for (size_t i = 0; i < sizeof cands / sizeof cands[0]; i++) {
+        char found[4096];
+        /* LIVE's shutil.which() is only a TEST: it then runs subprocess.run([cmd, path]) with the bare
+         * NAME, so the plan must report the name, not the resolved absolute path. */
+        if (config_which(cands[i], found, sizeof found)) { snprintf(ed, sizeof ed, "%s", cands[i]); break; }
+    }
+    if (!ed[0]) {
+        printf("No editor found. Config file is at:\n");
+        printf("  %s\n", cfg);
+        free(cfg);
+        return 3;
+    }
+    printf("Opening %s in %s...\n", cfg, ed);
+    snprintf(out_editor, ed_sz, "%s", ed);
+    snprintf(out_path, p_sz, "%s", cfg);
+    free(cfg);
+    return 4;
+}
+
 void config_edit_config(void) {
-    if (config_is_managed()) return; /* Managed mode: can't edit */
-    const char *home = getenv("HERMES_HOME");
-    if (!home) return;
-    const char *editor = getenv("EDITOR");
-    if (!editor) editor = "vi";
-    char path[1024];
-    snprintf(path, sizeof(path), "%s/.hermes/config.json", home);
-    char cmd[2048];
-    snprintf(cmd, sizeof(cmd), "%s %s", editor, path);
-    system(cmd);
+    char ed[4096], path[4096];
+    int created = 0;
+    int st = config_edit_plan(ed, sizeof ed, path, sizeof path, &created);
+    if (st != 4) return;
+    config_spawn_editor(ed, path);
 }
 
 /* PoP: config_set_config_value @ hermes_cli/config.py:set_config_value */
