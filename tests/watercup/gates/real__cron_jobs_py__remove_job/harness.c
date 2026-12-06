@@ -1,21 +1,31 @@
-/* gate: real__cron_jobs_py__remove_job — GAP sentinel for remove_job */
+/* gate: remove_job core -- fixture {"jobs":[...],"ref":..}; pack "<removed>|<jobs>" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "remove_job";
-}
-
+#include "json.h"
+extern int cronjobs_remove_job_core(json_t *jobs, const char *ref, const char **err_kind);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s remove_job <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("remove_job");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *jobs = fx ? json_obj_get(fx, "jobs") : NULL;
+        json_t *rv = fx ? json_obj_get(fx, "ref") : NULL;
+        const char *kind = NULL;
+        int removed = (jobs && rv && rv->type == JSON_STRING)
+            ? cronjobs_remove_job_core(jobs, rv->str_val, &kind) : 0;
+        char pack[65536];
+        if (kind) snprintf(pack, sizeof(pack), "raise:%s", kind);
+        else {
+            char *dump = jobs ? json_dumps_default(jobs) : NULL;
+            snprintf(pack, sizeof(pack), "%d|%s", removed > 0 ? 1 : 0, dump ? dump : "null");
+            free(dump);
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

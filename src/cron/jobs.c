@@ -2517,17 +2517,215 @@ static long find_job_index(const json_t *jobs, const char *id) {
 }
 
 /* PoP: cronjobs_get_job @ cron/jobs.py:get_job */
+json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t *updates_in,
+                                 long long now_epoch, long long hermes_off,
+                                 const char *main_provider, const char *main_model,
+                                 const char **err_kind, int *found);
+static char *cfg_next_run_core(const json_t *schedule, long long now_epoch, long long hermes_off, long long pin_off);
+static long long cfg_tzpin_off(const json_t *tzv, long long hermes_off);
+
+/* PoPs: cronjobs_get_job_core/list/resolve/remove/pause/resume cores
+ * @ cron/jobs.py:get_job/list_jobs/resolve_job_ref/remove_job/pause_job/resume_job
+ * All operate on a loaded records array. Mutating cores replace elements
+ * in place (caller persists). err_kind tokens: "ambiguous", plus any
+ * update_job_core kind for pause/resume. Seams: now_epoch/hermes_off. */
+static json_t *cfg_resolve_core(json_t *jobs, const char *ref, const char **err_kind) {
+    if (err_kind) *err_kind = NULL;
+    if (!ref || !*ref || !jobs || jobs->type != JSON_ARRAY) return NULL;
+    for (size_t i = 0; i < jobs->c.count; i++) {
+        json_t *it = jobs->c.items[i];
+        if (it && it->type == JSON_OBJECT) {
+            json_t *idv = json_object_get(it, "id");
+            if (idv && idv->type == JSON_STRING && idv->str_val && strcmp(idv->str_val, ref) == 0)
+                return cronjobs_normalize_job_record(it);
+        }
+    }
+    char *ref_lower = xstrdup(ref);
+    str_tolower_inplace(ref_lower);
+    json_t *single = NULL;
+    int matches = 0;
+    for (size_t i = 0; i < jobs->c.count; i++) {
+        json_t *it = jobs->c.items[i];
+        if (!it || it->type != JSON_OBJECT) continue;
+        json_t *nv = json_object_get(it, "name");
+        const char *nm = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+        char *nl = xstrdup(nm);
+        str_tolower_inplace(nl);
+        if (strcmp(nl, ref_lower) == 0) {
+            matches++;
+            if (!single) single = it;
+        }
+        free(nl);
+    }
+    free(ref_lower);
+    if (matches == 0) return NULL;
+    if (matches > 1) {
+        if (err_kind) *err_kind = "ambiguous";
+        return NULL;
+    }
+    return cronjobs_normalize_job_record(single);
+}
+
+json_t *cronjobs_resolve_job_ref_core(json_t *jobs, const char *ref, const char **err_kind) {
+    return cfg_resolve_core(jobs, ref, err_kind);
+}
+
+json_t *cronjobs_get_job_core(json_t *jobs, const char *job_id) {
+    if (!jobs || jobs->type != JSON_ARRAY || !job_id) return NULL;
+    for (size_t i = 0; i < jobs->c.count; i++) {
+        json_t *it = jobs->c.items[i];
+        if (it && it->type == JSON_OBJECT) {
+            json_t *idv = json_object_get(it, "id");
+            if (idv && idv->type == JSON_STRING && idv->str_val && strcmp(idv->str_val, job_id) == 0)
+                return cronjobs_normalize_job_record(it);
+        }
+    }
+    return NULL;
+}
+
+json_t *cronjobs_list_jobs_core(json_t *jobs, int include_disabled) {
+    json_t *out = json_array();
+    if (!jobs || jobs->type != JSON_ARRAY) return out;
+    for (size_t i = 0; i < jobs->c.count; i++) {
+        json_t *norm = cronjobs_normalize_job_record(jobs->c.items[i]);
+        if (!norm) continue;
+        if (!include_disabled) {
+            json_t *en = json_object_get(norm, "enabled");
+            int en_val = (!en || en->type == JSON_NULL) ? 1 : cfg_py_truthy_any(en);
+            if (!en_val) { json_free(norm); continue; }
+        }
+        json_object_set(norm, "latest_execution", json_null());
+        json_object_set(norm, "live_execution", json_null());
+        json_append(out, norm);
+    }
+    return out;
+}
+
+/* Returns 1 removed, 0 missing, -1 ambiguous (err_kind set). */
+int cronjobs_remove_job_core(json_t *jobs, const char *ref, const char **err_kind) {
+    if (err_kind) *err_kind = NULL;
+    if (!jobs || jobs->type != JSON_ARRAY || !ref) return 0;
+    const char *kind = NULL;
+    json_t *resolved = cfg_resolve_core(jobs, ref, &kind);
+    if (kind) {
+        if (err_kind) *err_kind = kind;
+        return -1;
+    }
+    if (!resolved) return 0;
+    const char *cid = json_object_get_string(resolved, "id", "");
+    char *cid_dup = xstrdup(cid ? cid : "");
+    json_free(resolved);
+    json_t *kept = json_array();
+    for (size_t i = 0; i < jobs->c.count; i++) {
+        json_t *it = jobs->c.items[i];
+        const char *jid = (it && it->type == JSON_OBJECT)
+            ? json_object_get_string(it, "id", "") : NULL;
+        if (!jid || strcmp(jid, cid_dup) != 0) json_append(kept, json_copy(it));
+    }
+    for (size_t i = 0; i < jobs->c.count; i++) json_free(jobs->c.items[i]);
+    jobs->c.count = 0;
+    for (size_t i = 0; i < kept->c.count; i++) json_append(jobs, kept->c.items[i]);
+    kept->c.count = 0;
+    json_free(kept);
+    free(cid_dup);
+    return 1;
+}
+
+json_t *cronjobs_pause_job_core(json_t *jobs, const char *ref, const json_t *reason_node,
+                                long long now_epoch, long long hermes_off,
+                                const char **err_kind) {
+    if (err_kind) *err_kind = NULL;
+    const char *kind = NULL;
+    json_t *resolved = cfg_resolve_core(jobs, ref, &kind);
+    if (kind) {
+        if (err_kind) *err_kind = kind;
+        return NULL;
+    }
+    if (!resolved) return NULL;
+    char *cid = xstrdup(json_object_get_string(resolved, "id", ""));
+    json_free(resolved);
+    char nowbuf[64];
+    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    json_t *upd = json_object();
+    json_object_set(upd, "enabled", json_bool(0));
+    json_object_set(upd, "state", json_string("paused"));
+    json_object_set(upd, "paused_at", json_string(nowbuf));
+    json_object_set(upd, "paused_reason", reason_node ? json_copy(reason_node) : json_null());
+    int found = 0;
+    json_t *r = cronjobs_update_job_core(jobs, cid, upd, now_epoch, hermes_off, NULL, NULL, err_kind, &found);
+    free(cid);
+    json_free(upd);
+    return r;
+}
+
+json_t *cronjobs_resume_job_core(json_t *jobs, const char *ref,
+                                 long long now_epoch, long long hermes_off,
+                                 const char **err_kind) {
+    if (err_kind) *err_kind = NULL;
+    const char *kind = NULL;
+    json_t *resolved = cfg_resolve_core(jobs, ref, &kind);
+    if (kind) {
+        if (err_kind) *err_kind = kind;
+        return NULL;
+    }
+    if (!resolved) return NULL;
+    char *cid = xstrdup(json_object_get_string(resolved, "id", ""));
+    json_t *sched = json_object_get(resolved, "schedule");
+    const char *skind = (sched && sched->type == JSON_OBJECT)
+        ? json_object_get_string(sched, "kind", "") : "";
+    json_t *snv = json_object_get(resolved, "next_run_at");
+    const char *stored_next = (snv && snv->type == JSON_STRING) ? snv->str_val : NULL;
+    char *next_run = NULL;
+    int keep_stored = 0;
+    if (stored_next && *stored_next &&
+        (strcmp(skind, "cron") == 0 || strcmp(skind, "interval") == 0)) {
+        time_t st = iso_to_ts(stored_next);
+        if (st != (time_t)-1 && (long long)st <= now_epoch) keep_stored = 1;
+    }
+    if (keep_stored) {
+        next_run = xstrdup(stored_next);
+    } else {
+        long long off2 = cfg_tzpin_off(json_object_get(resolved, "timezone"), hermes_off);
+        next_run = cfg_next_run_core(sched, now_epoch, hermes_off, off2);
+    }
+    if (!next_run && strcmp(skind, "once") == 0) {
+        free(cid);
+        free(next_run);
+        json_free(resolved);
+        if (err_kind) *err_kind = "resume-past";
+        return NULL;
+    }
+    json_free(resolved);
+    json_t *upd = json_object();
+    json_object_set(upd, "enabled", json_bool(1));
+    json_object_set(upd, "state", json_string("scheduled"));
+    json_object_set(upd, "paused_at", json_null());
+    json_object_set(upd, "paused_reason", json_null());
+    json_object_set(upd, "next_run_at", next_run ? json_string(next_run) : json_null());
+    int found = 0;
+    json_t *r = cronjobs_update_job_core(jobs, cid, upd, now_epoch, hermes_off, NULL, NULL, err_kind, &found);
+    free(cid);
+    free(next_run);
+    json_free(upd);
+    return r;
+}
+
+static long long cfg_local_off(void) {
+    time_t now_t = time(NULL);
+    struct tm lt;
+    localtime_r(&now_t, &lt);
+    return (long long)(cfg_timegm2(&lt) - (long long)now_t);
+}
+
 json_t *cronjobs_get_job(const char *job_id) {
     if (!job_id) return NULL;
     char *err = NULL;
     json_t *jobs = cronjobs_load_jobs(&err);
     free(err);
     if (!jobs) return NULL;
-    json_t *result = NULL;
-    long idx = find_job_index(jobs, job_id);
-    if (idx >= 0) result = cronjobs_normalize_job_record(json_array_get(jobs, (size_t)idx));
+    json_t *r = cronjobs_get_job_core(jobs, job_id);
     json_free(jobs);
-    return result;
+    return r;
 }
 
 /* PoP: cronjobs_resolve_job_ref @ cron/jobs.py:resolve_job_ref */
@@ -2538,32 +2736,11 @@ json_t *cronjobs_resolve_job_ref(const char *ref, bool *ambiguous) {
     json_t *jobs = cronjobs_load_jobs(&err);
     free(err);
     if (!jobs) return NULL;
-
-    long idx = find_job_index(jobs, ref);
-    if (idx >= 0) {
-        json_t *r = cronjobs_normalize_job_record(json_array_get(jobs, (size_t)idx));
-        json_free(jobs);
-        return r;
-    }
-    char *ref_lower = xstrdup(ref);
-    str_tolower_inplace(ref_lower);
-    long match_idx = -1; int matches = 0;
-    size_t n = json_array_size(jobs);
-    for (size_t i = 0; i < n; i++) {
-        const char *nm = json_object_get_string(json_array_get(jobs, i), "name", "");
-        char *nl = xstrdup(nm ? nm : "");
-        str_tolower_inplace(nl);
-        if (strcmp(nl, ref_lower) == 0) { matches++; if (match_idx < 0) match_idx = (long)i; }
-        free(nl);
-    }
-    free(ref_lower);
-    json_t *result = NULL;
-    if (matches == 1)
-        result = cronjobs_normalize_job_record(json_array_get(jobs, (size_t)match_idx));
-    else if (matches > 1 && ambiguous)
-        *ambiguous = true;
+    const char *kind = NULL;
+    json_t *r = cronjobs_resolve_job_ref_core(jobs, ref, &kind);
+    if (kind && ambiguous) *ambiguous = true;
     json_free(jobs);
-    return result;
+    return r;
 }
 
 /* PoP: cronjobs_list_jobs @ cron/jobs.py:list_jobs */
@@ -2572,16 +2749,9 @@ json_t *cronjobs_list_jobs(bool include_disabled) {
     json_t *jobs = cronjobs_load_jobs(&err);
     free(err);
     if (!jobs) return json_array();
-    json_t *out = json_array();
-    size_t n = json_array_size(jobs);
-    for (size_t i = 0; i < n; i++) {
-        json_t *norm = cronjobs_normalize_job_record(json_array_get(jobs, i));
-        if (!norm) continue;
-        if (!include_disabled && !json_get_bool(norm, "enabled", true)) { json_free(norm); continue; }
-        json_append(out, norm);
-    }
+    json_t *r = cronjobs_list_jobs_core(jobs, include_disabled ? 1 : 0);
     json_free(jobs);
-    return out;
+    return r;
 }
 
 
@@ -3160,38 +3330,33 @@ json_t *cronjobs_update_job(const char *job_id, const json_t *updates, char **er
 
 /* PoP: cronjobs_pause_job @ cron/jobs.py:pause_job */
 json_t *cronjobs_pause_job(const char *job_id, const char *reason) {
-    bool amb = false;
-    json_t *job = cronjobs_resolve_job_ref(job_id, &amb);
-    if (!job) return NULL;
-    char *id = xstrdup(json_object_get_string(job, "id", ""));
-    json_free(job);
-    char *now = now_iso();
-    json_t *upd = json_object();
-    json_set(upd, "enabled", json_bool(false));
-    json_set(upd, "state", json_string("paused"));
-    json_set(upd, "paused_at", json_string(now));
-    json_set(upd, "paused_reason", reason ? json_string(reason) : json_null());
-    json_t *r = cronjobs_update_job(id, upd, NULL);
-    json_free(upd); free(id); free(now);
+    int lk = cronjobs_lock();
+    char *err = NULL;
+    json_t *jobs = cronjobs_load_jobs(&err);
+    free(err);
+    if (!jobs) { cronjobs_unlock(lk); return NULL; }
+    json_t *reason_node = reason ? json_string(reason) : NULL;
+    const char *kind = NULL;
+    json_t *r = cronjobs_pause_job_core(jobs, job_id, reason_node, (long long)time(NULL), cfg_local_off(), &kind);
+    if (reason_node) json_free(reason_node);
+    if (r) cronjobs_save_jobs(jobs);
+    json_free(jobs);
+    cronjobs_unlock(lk);
     return r;
 }
 
 /* PoP: cronjobs_resume_job @ cron/jobs.py:resume_job */
 json_t *cronjobs_resume_job(const char *job_id) {
-    bool amb = false;
-    json_t *job = cronjobs_resolve_job_ref(job_id, &amb);
-    if (!job) return NULL;
-    char *id = xstrdup(json_object_get_string(job, "id", ""));
-    char *next = cronjobs_compute_next_run(json_object_get(job, "schedule"), NULL);
-    json_free(job);
-    json_t *upd = json_object();
-    json_set(upd, "enabled", json_bool(true));
-    json_set(upd, "state", json_string("scheduled"));
-    json_set(upd, "paused_at", json_null());
-    json_set(upd, "paused_reason", json_null());
-    json_set(upd, "next_run_at", next ? json_string(next) : json_null());
-    json_t *r = cronjobs_update_job(id, upd, NULL);
-    json_free(upd); free(id); free(next);
+    int lk = cronjobs_lock();
+    char *err = NULL;
+    json_t *jobs = cronjobs_load_jobs(&err);
+    free(err);
+    if (!jobs) { cronjobs_unlock(lk); return NULL; }
+    const char *kind = NULL;
+    json_t *r = cronjobs_resume_job_core(jobs, job_id, (long long)time(NULL), cfg_local_off(), &kind);
+    if (r) cronjobs_save_jobs(jobs);
+    json_free(jobs);
+    cronjobs_unlock(lk);
     return r;
 }
 

@@ -1,21 +1,40 @@
-/* gate: real__cron_jobs_py__resume_job — GAP sentinel for resume_job */
+/* gate: resume_job core -- fixture {"jobs":[...],"ref":..,"_now":..,"_off":..} */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "resume_job";
-}
-
+#include "json.h"
+extern json_t *cronjobs_resume_job_core(json_t *jobs, const char *ref,
+                                        long long now_epoch, long long hermes_off, const char **err_kind);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s resume_job <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("resume_job");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *jobs = fx ? json_obj_get(fx, "jobs") : NULL;
+        json_t *rv = fx ? json_obj_get(fx, "ref") : NULL;
+        json_t *nv = fx ? json_obj_get(fx, "_now") : NULL;
+        json_t *ov = fx ? json_obj_get(fx, "_off") : NULL;
+        const char *kind = NULL;
+        json_t *r = (jobs && rv && rv->type == JSON_STRING)
+            ? cronjobs_resume_job_core(jobs, rv->str_val,
+                                       nv ? (long long)nv->num_val : 0,
+                                       ov ? (long long)ov->num_val : 0, &kind)
+            : NULL;
+        char pack[65536];
+        if (kind) snprintf(pack, sizeof(pack), "raise:%s", kind);
+        else if (!r) snprintf(pack, sizeof(pack), "none");
+        else {
+            char *rd = json_dumps_default(r);
+            char *jd = json_dumps_default(jobs);
+            snprintf(pack, sizeof(pack), "%s|%s", rd ? rd : "null", jd ? jd : "null");
+            free(rd); free(jd);
+            json_free(r);
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
