@@ -105,10 +105,10 @@ int config_py_unset_nested(json_t *config, const char *dotted_key);
 char **config_py_explicit_paths(const json_t *config, int *out_count); /* caller frees array+strings */
 
 /* _strip_default_values — drop keys equal to defaults; preserve_keys kept.
- * preserve_keys is an array of dotted paths. Returns a new json_t (caller frees). */
+ * preserve is a JSON array of segment arrays (tuple paths). Returns a new json_t (caller frees). */
 /* PoP: _strip_default_values @ hermes_cli/config.py:_strip_default_values */
 json_t *config_py_strip_default_values(const json_t *config, const json_t *defaults,
-                                        char **preserve_keys, int preserve_count);
+                                        const json_t *preserve);
 
 /* _normalize_root_model_keys — migrate stale root-level model keys into model:. */
 /* PoP: _normalize_root_model_keys @ hermes_cli/config.py:_normalize_root_model_keys */

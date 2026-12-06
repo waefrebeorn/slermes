@@ -1926,6 +1926,39 @@ int config_py_is_env_config_key(const char *key) {
     return key ? cfg_is_env_config_key(key) : 0;
 }
 
+void config_format_config_get_value_json(const json_t *value, int as_json, char *out, size_t out_sz) {
+    if (!value) { snprintf(out, out_sz, "null"); return; }
+    if (as_json) {
+        char *dump = json_dumps_default(value);
+        snprintf(out, out_sz, "%s", dump ? dump : "null");
+        free(dump);
+    } else if (value->type == JSON_BOOL) {
+        snprintf(out, out_sz, "%s", value->bool_val ? "true" : "false");
+    } else if (value->type == JSON_NULL) {
+        snprintf(out, out_sz, "null");
+    } else if (value->type == JSON_OBJECT || value->type == JSON_ARRAY) {
+        if ((value->type == JSON_OBJECT && value->c.count == 0) ||
+            (value->type == JSON_ARRAY && value->c.count == 0)) {
+            snprintf(out, out_sz, "%s", value->type == JSON_OBJECT ? "{}" : "[]");
+        } else {
+            size_t pos = 0;
+            out[0] = '\0';
+            cfg_yaml_emit_block(value, value->type == JSON_ARRAY ? 2 : 0, out, out_sz, &pos);
+            if (pos > 0 && out[pos - 1] == '\n') out[pos - 1] = '\0';
+        }
+    } else if (value->type == JSON_STRING) {
+        snprintf(out, out_sz, "%s", value->str_val ? value->str_val : "");
+    } else if (value->type == JSON_NUMBER) {
+        double d = value->num_val;
+        if (d == (double)(long long)d && d > -9.0e18 && d < 9.0e18)
+            snprintf(out, out_sz, "%lld", (long long)d);
+        else
+            snprintf(out, out_sz, "%.17g", d);
+    } else {
+        snprintf(out, out_sz, "");
+    }
+}
+
 int config_get_config_value_core(const json_t *cfg, const char *key,
                                  const char *env_value, int env_routed,
                                  int redact_enabled, int as_json, int raw,
@@ -1997,35 +2030,7 @@ int config_get_config_value_core(const json_t *cfg, const char *key,
             value = red;
         }
     }
-    if (as_json) {
-        char *dump = json_dumps_default(value);
-        snprintf(out, out_sz, "%s", dump ? dump : "null");
-        free(dump);
-    } else if (value->type == JSON_BOOL) {
-        snprintf(out, out_sz, "%s", value->bool_val ? "true" : "false");
-    } else if (value->type == JSON_NULL) {
-        snprintf(out, out_sz, "null");
-    } else if (value->type == JSON_OBJECT || value->type == JSON_ARRAY) {
-        if ((value->type == JSON_OBJECT && value->c.count == 0) ||
-            (value->type == JSON_ARRAY && value->c.count == 0)) {
-            snprintf(out, out_sz, "%s", value->type == JSON_OBJECT ? "{}" : "[]");
-        } else {
-            size_t pos = 0;
-            out[0] = '\0';
-            cfg_yaml_emit_block(value, value->type == JSON_ARRAY ? 2 : 0, out, out_sz, &pos);
-            if (pos > 0 && out[pos - 1] == '\n') out[pos - 1] = '\0';
-        }
-    } else if (value->type == JSON_STRING) {
-        snprintf(out, out_sz, "%s", value->str_val ? value->str_val : "");
-    } else if (value->type == JSON_NUMBER) {
-        double d = value->num_val;
-        if (d == (double)(long long)d && d > -9.0e18 && d < 9.0e18)
-            snprintf(out, out_sz, "%lld", (long long)d);
-        else
-            snprintf(out, out_sz, "%.17g", d);
-    } else {
-        snprintf(out, out_sz, "");
-    }
+    config_format_config_get_value_json(value, as_json, out, out_sz);
     if (owned) json_free(owned);
     return 0;
 }

@@ -3,18 +3,37 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_format_config_get_value",
+  "c_fn": "config_format_config_get_value_json",
   "py_module": "hermes_cli/config.py",
   "py_fn": "_format_config_get_value",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "plain|\"hello\"",
+    "plain|42",
+    "plain|1.5",
+    "plain|true",
+    "plain|false",
+    "plain|null",
+    "plain|{\"a\":1,\"b\":{\"c\":2}}",
+    "plain|[1,\"x\",true,null]",
+    "plain|{\"l\":[1,2]}",
+    "plain|{}",
+    "plain|[]",
+    "json|\"hello\"",
+    "json|42",
+    "json|{\"a\":1}",
+    "json|[1,2]",
+    "json|true",
+    "json|null",
+    "plain|\"true\"",
+    "plain|\"123\"",
+    "plain|\"\"",
+    "plain|{\"deep\":{\"a\":{\"b\":1}}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +45,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was PORT_BLIND over a string-only toy. Extracted the measured formatter from get_config_value core into a shared JSON fn (yaml emitter with LIVE dump indent)."
 }

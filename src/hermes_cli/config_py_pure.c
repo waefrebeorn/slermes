@@ -120,6 +120,7 @@ static int cfg_is_array(const json_t *n) { return n && n->type == JSON_ARRAY; }
 /* forward decls (defined later in this file) */
 static int config_path_in_preserve(const char *path, char **preserve_keys, int preserve_count);
 char *config_expand_env_vars_local(const char *input);
+char *config_py_env_expand_match(const char *inner);
 static const char *cfg_string_value_safe(const json_t *n);
 
 /* PoP: config_py_get_nested @ hermes_cli/config.py:_get_nested
@@ -475,67 +476,113 @@ char **config_py_explicit_paths(const json_t *config, int *out_count) {
 /* ============================================================
  * _strip_default_values
  * ============================================================  */
-/* PoP: config_py_strip_default_values @ hermes_cli/config.py:_strip_default_values */
-json_t *config_py_strip_default_values(const json_t *config, const json_t *defaults,
-                                        char **preserve_keys, int preserve_count) {
-    json_t *result = json_new_object();
-    if (!config) return result;
-    if (!cfg_is_object(config)) return result;
-
-    /* build preserve set  */
-/* helper to test membership */
-    #define IN_PRESERVE(p) (config_path_in_preserve((p), preserve_keys, preserve_count))
-
-    for (size_t i = 0; i < config->c.count; i++) {
-        const char *key = config->c.keys[i];
-        json_t *value = config->c.items[i];
-        char path[2048];
-        snprintf(path, sizeof path, "%s", key);
-        if (IN_PRESERVE(path)) {
-            json_object_set(result, key, json_copy(value));
-            continue;
-        }
-        json_t *child_default = (defaults && cfg_is_object(defaults))
-            ? json_object_get(defaults, key) : NULL;
-        if (cfg_is_object(value) && value->c.count > 0) {
-            json_t *stripped = config_py_strip_default_values(value, child_default,
-                                                              preserve_keys, preserve_count);
-            if (stripped && stripped->c.count > 0) {
-                json_object_set(result, key, stripped);
-            } else {
-                json_free(stripped);
-            }
-        } else {
-            /* leaf: keep if differs from default */
-            int equal = 0;
-            if (child_default && cfg_is_object(child_default) == 0) {
-                if (value->type == child_default->type) {
-                    if (value->type == JSON_STRING)
-                        equal = (strcmp(value->str_val, child_default->str_val) == 0);
-                    else if (value->type == JSON_NUMBER)
-                        equal = (value->num_val == child_default->num_val);
-                    else if (value->type == JSON_BOOL)
-                        equal = (value->bool_val == child_default->bool_val);
-                    else if (value->type == JSON_NULL)
-                        equal = 1;
-                }
-            }
-            if (!equal) {
-                json_object_set(result, key, json_copy(value));
-            }
-        }
+/* PoP: config_py_strip_default_values @ hermes_cli/config.py:_strip_default_values
+ * Faithful rewrite: preserve by full path tuple ({"_config_version"} always
+ * preserved at root), python == equality for leaves (bool==number crosses,
+ * deep list/dict equality, absent default compares as None), empty-dict
+ * subtrees dropped when fully stripped. preserve: JSON array of segment
+ * arrays (gate-directed form of the python tuple set). Sentinel DROPPED
+ * joins via a JSON_NULL marker + kept flag out-param. */
+static int cfg_py_equal(const json_t *a, const json_t *b) {
+    if (!a || !b) return a == b;
+    int a_num = (a->type == JSON_NUMBER) || (a->type == JSON_BOOL);
+    int b_num = (b->type == JSON_NUMBER) || (b->type == JSON_BOOL);
+    if (a_num && b_num) {
+        double da = a->type == JSON_BOOL ? (a->bool_val ? 1 : 0) : a->num_val;
+        double db = b->type == JSON_BOOL ? (b->bool_val ? 1 : 0) : b->num_val;
+        return da == db;
     }
-    #undef IN_PRESERVE
-    return result;
+    if (a->type != b->type) return 0;
+    switch (a->type) {
+        case JSON_NULL: return 1;
+        case JSON_STRING: return strcmp(a->str_val ? a->str_val : "", b->str_val ? b->str_val : "") == 0;
+        case JSON_ARRAY:
+            if (a->c.count != b->c.count) return 0;
+            for (size_t i = 0; i < a->c.count; i++)
+                if (!cfg_py_equal(a->c.items[i], b->c.items[i])) return 0;
+            return 1;
+        case JSON_OBJECT:
+            if (a->c.count != b->c.count) return 0;
+            for (size_t i = 0; i < a->c.count; i++) {
+                json_t *bv = json_object_get(b, a->c.keys[i]);
+                if (!bv || !cfg_py_equal(a->c.items[i], bv)) return 0;
+            }
+            return 1;
+        default: return 0;
+    }
 }
 
-static int config_path_in_preserve(const char *path, char **preserve_keys, int preserve_count) {
-    /* always preserve _config_version */
-    if (strcmp(path, "_config_version") == 0) return 1;
-    for (int i = 0; i < preserve_count; i++) {
-        if (preserve_keys[i] && strcmp(preserve_keys[i], path) == 0) return 1;
+static int cfg_path_preserved(const json_t *preserve, const char *path_str) {
+    if (!preserve || preserve->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < preserve->c.count; i++) {
+        json_t *entry = preserve->c.items[i];
+        if (!entry || entry->type != JSON_ARRAY) continue;
+        char joined[2048];
+        joined[0] = '\0';
+        for (size_t j = 0; j < entry->c.count; j++) {
+            json_t *seg = entry->c.items[j];
+            if (j) strncat(joined, ".", sizeof(joined) - strlen(joined) - 1);
+            if (seg && seg->type == JSON_STRING && seg->str_val)
+                strncat(joined, seg->str_val, sizeof(joined) - strlen(joined) - 1);
+        }
+        if (strcmp(joined, path_str) == 0) return 1;
     }
     return 0;
+}
+
+static json_t *cfg_strip_rec(const json_t *value, const json_t *dflt,
+                             const json_t *preserve, const char *path, int *kept) {
+    *kept = 1;
+    if (cfg_path_preserved(preserve, path)) return json_copy(value);
+    if (value && value->type == JSON_OBJECT && value->c.count > 0) {
+        const json_t *dmap = (dflt && dflt->type == JSON_OBJECT) ? dflt : NULL;
+        json_t *out = json_object();
+        int any = 0;
+        for (size_t i = 0; i < value->c.count; i++) {
+            const char *k = value->c.keys[i];
+            const json_t *dv = dmap ? json_object_get(dmap, k) : NULL;
+            char subpath[2048];
+            if (path[0]) snprintf(subpath, sizeof(subpath), "%s.%s", path, k);
+            else snprintf(subpath, sizeof(subpath), "%s", k);
+            int child_kept = 0;
+            json_t *child = cfg_strip_rec(value->c.items[i], dv ? dv : json_null(), preserve, subpath, &child_kept);
+            if (child_kept) {
+                json_object_set(out, k, child);
+                any = 1;
+            }
+        }
+        if (!any) { *kept = 0; json_free(out); return NULL; }
+        return out;
+    }
+    /* leaf (incl. empty dict): python == vs default (absent default == None) */
+    {
+        static const struct { int dummy; } _null_holder;
+        (void)_null_holder;
+        json_t *dflt_null = json_new_null();
+        const json_t *d = dflt ? dflt : dflt_null;
+        int eq = cfg_py_equal(value, d);
+        json_free(dflt_null);
+        if (eq) { *kept = 0; return NULL; }
+        return json_copy(value);
+    }
+}
+
+json_t *config_py_strip_default_values(const json_t *config, const json_t *defaults,
+                                       const json_t *preserve) {
+    /* preserve set: caller entries + always ("_config_version",) */
+    json_t *merged = json_array();
+    json_t *root_entry = json_array();
+    json_append(root_entry, json_string("_config_version"));
+    json_append(merged, root_entry);
+    if (preserve && preserve->type == JSON_ARRAY) {
+        for (size_t i = 0; i < preserve->c.count; i++)
+            json_append(merged, json_copy(preserve->c.items[i]));
+    }
+    int kept = 1;
+    json_t *out = cfg_strip_rec(config, defaults, merged, "", &kept);
+    json_free(merged);
+    if (!kept || !out) return json_object();
+    return out;
 }
 
 /* ============================================================
@@ -710,37 +757,74 @@ json_t *config_py_preserve_env_ref_templates(const json_t *current, const json_t
 
 /* Local env-expand used by _preserve_env_ref_templates (mirrors config_expand_env_vars
  * in port_config.c but returns malloc'd string). */
+/* ${...} expansion with LIVE _env_expand_match semantics (measured):
+ * every ${inner} group goes through config_py_env_expand_match, which
+ * trims, honours env: refs, keeps non-env sources and misses literal. */
 char *config_expand_env_vars_local(const char *input) {
     if (!input) return NULL;
-    size_t cap = strlen(input) + 1;
+    size_t cap = strlen(input) + 64;
     char *result = (char *)malloc(cap);
     if (!result) return NULL;
-    const char *p = input;
     size_t pos = 0;
+    const char *p = input;
     while (*p) {
-        if (*p == '$' && *(p + 1) == '{') {
-            const char *start = p + 2;
-            const char *end = strchr(start, '}');
-            if (!end) { result[pos++] = *p++; continue; }
-            const char *colon = NULL;
-            for (const char *s = start; s < end; s++) if (*s == ':' && *(s+1) == '-') { colon = s; break; }
-            char var[256]; size_t vl;
-            const char *def = NULL; size_t dl = 0;
-            if (colon) { vl = colon - start; def = colon + 2; dl = end - def; }
-            else vl = end - start;
-            if (vl >= sizeof(var)) vl = sizeof(var) - 1;
-            memcpy(var, start, vl); var[vl] = '\0';
-            const char *val = getenv(var);
-            if (!val && def) { char *d = (char*)malloc(dl + 1); memcpy(d, def, dl); d[dl]='\0'; val = d; }
-            if (val) { size_t vl2 = strlen(val); if (pos + vl2 + 1 > cap) { cap = pos + vl2 + 16; result = realloc(result, cap); } memcpy(result + pos, val, vl2); pos += vl2; if (def) free((void*)def); }
-            else { if (pos + (end - p + 1) + 1 > cap) { cap = pos + (end - p + 1) + 16; result = realloc(result, cap); } memcpy(result + pos, p, end - p + 1); pos += (end - p + 1); }
-            p = end + 1;
-        } else {
-            result[pos++] = *p++;
+        if (p[0] == '$' && p[1] == '{') {
+            const char *close = strchr(p + 2, '}');
+            if (close && close > p + 2) {
+                size_t inner_len = (size_t)(close - (p + 2));
+                char *inner = (char *)malloc(inner_len + 1);
+                memcpy(inner, p + 2, inner_len);
+                inner[inner_len] = '\0';
+                char *exp = config_py_env_expand_match(inner);
+                free(inner);
+                size_t el = strlen(exp ? exp : "");
+                while (pos + el + 1 > cap) { cap = cap * 2 + 64; result = realloc(result, cap); }
+                memcpy(result + pos, exp, el);
+                pos += el;
+                free(exp);
+                p = close + 1;
+                continue;
+            }
         }
+        if (pos + 2 > cap) { cap *= 2; result = realloc(result, cap); }
+        result[pos++] = *p++;
     }
     result[pos] = '\0';
     return result;
+}
+
+/* PoP: config_py_expand_env_vars @ hermes_cli/config.py:_expand_env_vars
+ * Recursive: strings expand ${...}, dict values recurse (keys untouched),
+ * lists recurse, other scalars pass through. */
+json_t *config_py_expand_env_vars(const json_t *obj) {
+    if (!obj) return json_new_null();
+    if (obj->type == JSON_STRING) {
+        char *exp = config_expand_env_vars_local(obj->str_val ? obj->str_val : "");
+        json_t *r = json_string(exp ? exp : "");
+        free(exp);
+        return r;
+    }
+    if (obj->type == JSON_OBJECT) {
+        json_t *out = json_object();
+        for (size_t i = 0; i < obj->c.count; i++)
+            json_object_set(out, obj->c.keys[i], config_py_expand_env_vars(obj->c.items[i]));
+        return out;
+    }
+    if (obj->type == JSON_ARRAY) {
+        json_t *out = json_array();
+        for (size_t i = 0; i < obj->c.count; i++)
+            json_append(out, config_py_expand_env_vars(obj->c.items[i]));
+        return out;
+    }
+    return json_copy(obj);
+}
+
+/* PoP: config_py_env_ref_lookup @ hermes_cli/config.py:_env_ref_lookup
+ * No secret scope exists in the C core: plain environment lookup
+ * (LIVE falls back to os.environ outside a scope). NULL = missing. */
+const char *config_py_env_ref_lookup(const char *name) {
+    if (!name) return NULL;
+    return getenv(name);
 }
 
 /* ============================================================

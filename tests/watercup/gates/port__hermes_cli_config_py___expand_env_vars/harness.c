@@ -1,38 +1,29 @@
-/* gate: port__hermes_cli_config_py___expand_env_vars — GAP sentinel for hermes_cli/config.py:_expand_env_vars */
+/* gate: port__hermes_cli_config_py___expand_env_vars
+ * Fixtures are JSON values; WC_TVAR=tval set both sides. Pack dump. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("_expand_env_vars");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "_expand_env_vars");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("_expand_env_vars");
-}
-
+#include "json.h"
+extern json_t *config_py_expand_env_vars(const json_t *obj);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _expand_env_vars <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
+    setenv("WC_TVAR", "tval", 1);
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("_expand_env_vars");
+        char *err = NULL;
+        json_t *v = json_parse(argv[i], &err);
+        json_t *res = v ? config_py_expand_env_vars(v) : NULL;
+        char *dump = res ? json_dumps_default(res) : NULL;
+        WCUP_VALSTR(dump ? dump : "NULL");
+        free(dump);
+        if (res) json_free(res);
+        if (v) json_free(v);
+        free(err);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("_expand_env_vars");
     }
     return 0;
 }

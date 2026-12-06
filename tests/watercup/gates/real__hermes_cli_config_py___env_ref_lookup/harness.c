@@ -1,21 +1,17 @@
-/* gate: real__hermes_cli_config_py___env_ref_lookup — GAP sentinel for _env_ref_lookup */
+/* gate: real__hermes_cli_config_py___env_ref_lookup
+ * Fixtures are var names; WC_LOOKUP_VAR set both sides. Pack value or "none". */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_env_ref_lookup";
-}
-
+extern const char *config_py_env_ref_lookup(const char *name);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _env_ref_lookup <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
+    setenv("WC_LOOKUP_VAR", "lookval", 1);
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_env_ref_lookup");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *res = config_py_env_ref_lookup(argv[i]);
+        WCUP_VALSTR(res ? res : "none");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
