@@ -122,38 +122,73 @@ static int config_path_in_preserve(const char *path, char **preserve_keys, int p
 char *config_expand_env_vars_local(const char *input);
 static const char *cfg_string_value_safe(const json_t *n);
 
-/* PoP: config_py_get_nested @ hermes_cli/config.py:_get_nested */
+/* PoP: config_py_get_nested @ hermes_cli/config.py:_get_nested
+ * LIVE: _locate_nested over _split_key_path parts (escape-aware split,
+ * greedy longest-literal dict match, list int() index incl. negative
+ * wrap-around). Returns a BORROWED node or NULL for _MISSING. The old
+ * plain-split walk missed all three #84064 semantics -- fixed. */
 json_t *config_py_get_nested(const json_t *config, const char *dotted_key) {
     if (!config || !dotted_key || !*dotted_key) return NULL;
-    /* split on '.' */
-    json_t *cur = (json_t *)config;
+    char segs[64][256];
+    int nseg = 0;
+    size_t sl = 0;
     const char *p = dotted_key;
-    const char *seg_start = dotted_key;
     while (1) {
-        int last = (*p == '\0' || *p == '.');
-        if (last) {
-            size_t seglen = (size_t)(p - seg_start);
-            if (seglen == 0) return NULL;
-            char seg[256];
-            if (seglen >= sizeof(seg)) return NULL;
-            memcpy(seg, seg_start, seglen);
-            seg[seglen] = '\0';
-            if (cfg_is_array(cur)) {
-                char *end = NULL;
-                long idx = strtol(seg, &end, 10);
-                if (end == seg || *end != '\0') return NULL;
-                if (idx < 0 || idx >= (long)cur->c.count) return NULL;
-                cur = cur->c.items[idx];
-            } else if (cfg_is_object(cur)) {
-                cur = json_object_get(cur, seg);
-            } else {
-                return NULL;
-            }
-            if (*p == '\0') return cur;
-            if (!cur) return NULL;
-            seg_start = p + 1;
+        char ch = *p;
+        if (ch == '\\' && p[1] == '.') { ch = '.'; p++; }
+        if (ch == '.' || ch == '\0') {
+            if (nseg >= 64 || sl >= 256) return NULL;
+            segs[nseg][sl] = '\0';
+            nseg++;
+            sl = 0;
+            if (ch == '\0') break;
+            p++;
+            continue;
         }
+        if (sl >= 255) return NULL;
+        segs[nseg][sl++] = ch;
         p++;
+    }
+    json_t *cur = (json_t *)config;
+    int i = 0;
+    while (1) {
+        int remaining = nseg - i;
+        if (remaining <= 0) return NULL;
+        if (cfg_is_array(cur)) {
+            const char *part = segs[i];
+            char *end = NULL;
+            long idx = strtol(part, &end, 10);
+            if (end == part || *end != '\0') return NULL;
+            if (idx < 0) idx += (long)cur->c.count;
+            if (idx < 0 || idx >= (long)cur->c.count) return NULL;
+            if (i + 1 == nseg) return cur->c.items[idx];
+            cur = cur->c.items[idx];
+            i += 1;
+        } else if (cfg_is_object(cur)) {
+            int consumed = 0;
+            char lit[1024];
+            lit[0] = '\0';
+            for (int n = remaining; n >= 1; n--) {
+                size_t ll = 0;
+                for (int k = 0; k < n; k++) {
+                    size_t pl = strlen(segs[i + k]);
+                    if (ll + pl + 1 >= sizeof(lit)) { ll = sizeof(lit); break; }
+                    memcpy(lit + ll, segs[i + k], pl);
+                    ll += pl;
+                    if (k + 1 < n) lit[ll++] = '.';
+                }
+                if (ll >= sizeof(lit)) continue;
+                lit[ll] = '\0';
+                if (json_object_get(cur, lit)) { consumed = n; break; }
+            }
+            if (consumed == 0) return NULL;
+            json_t *next = json_object_get(cur, lit);
+            if (i + consumed == nseg) return next;
+            cur = next;
+            i += consumed;
+        } else {
+            return NULL;
+        }
     }
 }
 

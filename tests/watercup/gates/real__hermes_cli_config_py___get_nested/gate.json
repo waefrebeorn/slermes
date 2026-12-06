@@ -3,18 +3,28 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_nested",
+  "c_fn": "config_py_get_nested",
   "py_module": "hermes_cli/config.py",
   "py_fn": "_get_nested",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"a\":{\"b\":1}}|a.b",
+    "{\"a\":{\"b\":1}}|a.x",
+    "{\"models\":{\"grok-4.6\":{\"context_length\":131072}}}|models.grok-4.6.context_length",
+    "{\"a.b\":5}|a\\.b",
+    "{\"a.b\":5}|a.b",
+    "{\"items\":[{\"name\":\"zero\"},{\"name\":\"one\"}]}|items.1.name",
+    "{\"items\":[{\"name\":\"zero\"},{\"name\":\"one\"}]}|items.-1.name",
+    "{\"items\":[1,2]}|items.5",
+    "{\"items\":[1,2]}|items.x",
+    "{\"a\":5}|a.b.c",
+    "{\"a\":{\"b\":null}}|a.b",
+    "{}|a",
+    "{\"a\":{\"b\":{\"c\":1}}}|a.b.c.d"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +36,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was ERROR (generated harness passed strings as dict -> LIVE raised). C rewritten to _locate_nested semantics: escape-aware split, greedy literal match, list indices incl. negative wrap. Missing packs 'missing' (_MISSING)."
 }
