@@ -598,9 +598,9 @@ bool skill_sync_from_hub(const char *hub_url, const char *branch, char *log_out,
 
         char cmd[8192];
         if (branch && *branch) {
-            snprintf(cmd, sizeof(cmd), "cd '%s' && git pull origin '%s' 2>&1", hub_dir, branch);
+            { char *_qh = hcsstuck_shlex_quote(hub_dir); char *_qb = hcsstuck_shlex_quote(branch); snprintf(cmd, sizeof(cmd), "cd %s && git pull origin %s 2>&1", _qh ? _qh : "", _qb ? _qb : ""); free(_qh); free(_qb); }
         } else {
-            snprintf(cmd, sizeof(cmd), "cd '%s' && git pull origin main 2>&1", hub_dir);
+            { char *_q = hcsstuck_shlex_quote(hub_dir); snprintf(cmd, sizeof(cmd), "cd %s && git pull origin main 2>&1", _q ? _q : ""); free(_q); }
         }
 
         FILE *fp = popen(cmd, "r");
@@ -623,11 +623,15 @@ bool skill_sync_from_hub(const char *hub_url, const char *branch, char *log_out,
 
         char cmd[8192];
         if (branch && *branch) {
-            snprintf(cmd, sizeof(cmd), "cd '%s' && git clone --depth=1 --branch '%s' '%s' . 2>&1",
-                     hub_dir, branch, hub_url);
+            { char *_qh = hcsstuck_shlex_quote(hub_dir); char *_qb = hcsstuck_shlex_quote(branch); char *_qu = hcsstuck_shlex_quote(hub_url);
+            snprintf(cmd, sizeof(cmd), "cd %s && git clone --depth=1 --branch %s %s . 2>&1",
+                     _qh ? _qh : "", _qb ? _qb : "", _qu ? _qu : "");
+            free(_qh); free(_qb); free(_qu); }
         } else {
-            snprintf(cmd, sizeof(cmd), "cd '%s' && git clone --depth=1 '%s' . 2>&1",
-                     hub_dir, hub_url);
+            { char *_qh = hcsstuck_shlex_quote(hub_dir); char *_qu = hcsstuck_shlex_quote(hub_url);
+            snprintf(cmd, sizeof(cmd), "cd %s && git clone --depth=1 %s . 2>&1",
+                     _qh ? _qh : "", _qu ? _qu : "");
+            free(_qh); free(_qu); }
         }
 
         FILE *fp = popen(cmd, "r");

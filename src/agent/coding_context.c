@@ -1993,7 +1993,7 @@ bool coding_ctx_has_code_files(const char *root) {
     for (int i = 0; exts[i]; i++) {
         char cmd[4096];
         char qroot[1024]; cc_shquote(root, qroot, sizeof qroot);
-        snprintf(cmd, sizeof(cmd), "find %s -maxdepth 2 -name '*%s' -print -quit 2>/dev/null", qroot, exts[i]);
+        { char _pat[128]; snprintf(_pat, sizeof(_pat), "*%s", exts[i]); char *_qp = hcsstuck_shlex_quote(_pat); snprintf(cmd, sizeof(cmd), "find %s -maxdepth 2 -name %s -print -quit 2>/dev/null", qroot, _qp ? _qp : ""); free(_qp); }
         FILE *fp = popen(cmd, "r");
         if (fp) {
             char buf[256];

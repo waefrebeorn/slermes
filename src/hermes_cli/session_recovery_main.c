@@ -15,6 +15,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <fcntl.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 static bool sr_fingerprint_equal(const json_t *a, const json_t *b) {
     char *sa = json_serialize(a);
@@ -28,7 +29,7 @@ static bool sr_fingerprint_equal(const json_t *a, const json_t *b) {
 static void sr_rm_rf(const char *dir) {
     char cmd[4200];
     /* dir is a mkdtemp path we created — safe to remove recursively */
-    snprintf(cmd, sizeof(cmd), "rm -rf '%s'", dir);
+    { char *_q = hcsstuck_shlex_quote(dir); snprintf(cmd, sizeof(cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
     (void)!system(cmd);
 }
 

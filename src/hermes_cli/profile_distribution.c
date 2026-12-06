@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 
 /* === dissolved from ports_wrappers.c === */
@@ -198,7 +199,7 @@ int hermes_cli_profile_distributio_u_count_skills(const char *arg) {
     struct stat st;
     if (stat(arg, &st) != 0 || !S_ISDIR(st.st_mode)) { printf("0\n"); return 0; }
     char cmd[1400];
-    snprintf(cmd, sizeof(cmd), "find '%s' -name SKILL.md 2>/dev/null | wc -l", arg);
+    { char *_q = hcsstuck_shlex_quote(arg); snprintf(cmd, sizeof(cmd), "find %s -name SKILL.md 2>/dev/null | wc -l", _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) { printf("0\n"); return 0; }
     char buf[64];
