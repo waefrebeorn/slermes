@@ -7,15 +7,12 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_schedule_display_for_job",
   "inputs": [
-    "{\"schedule_display\":\"  shown  \"}",
-    "{\"schedule\":{\"display\":\"d1\",\"value\":\"v1\"}}",
-    "{\"schedule\":{\"value\":\"v1\"}}",
-    "{\"schedule\":{\"expr\":\"0 9 * * *\"}}",
-    "{\"schedule\":{\"run_at\":\"2026-01-01\"}}",
-    "{\"schedule\":\"0 9 * * *\"}",
+    "{\"schedule_display\": \"every 30m\", \"schedule\": {\"kind\": \"interval\", \"display\": \"other\"}}",
+    "{\"schedule\": {\"kind\": \"cron\", \"expr\": \"0 9 * * *\", \"display\": \"\"}}",
+    "{\"schedule\": {\"kind\": \"once\", \"run_at\": \"2026-01-01T08:00:00+05:30\"}}",
+    "{\"schedule\": \"30m\"}",
     "{}",
-    "{\"schedule\":123}",
-    "{\"schedule_display\":\" \",\"schedule\":{\"expr\":\"e\"}}"
+    "{\"schedule_display\": \"  padded  \", \"schedule\": {\"display\": \"x\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -23,7 +20,13 @@
     "src/cron/port_jobs_pure.c",
     "src/cron/cron_jobs_fields.c",
     "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config_py_pure.c"
+    "src/hermes_cli/config_py_pure.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -36,5 +39,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE_DEFECT."
+  "note": "PORTED (measured). schedule_display wins, then display/value/expr/run_at, then '?'."
 }

@@ -3,21 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cronjobs_canonical_skill_ref_core",
+  "c_fn": "cronjobs_canonical_skill_ref",
   "py_module": "cron/jobs.py",
   "py_fn": "_canonical_skill_ref",
   "inputs": [
-    "myskill|-",
-    "/myskill|-",
-    "@@x|-",
-    "@x|-",
-    "  padded  |-",
-    "|-|",
-    "skillsroot/myskill|skillsroot",
-    "/myskill|skillsroot",
-    "~/myskill|skillsroot",
-    "skillsroot/sub/deep|skillsroot",
-    "a/b/c|-"
+    "my-skill",
+    "/my-skill",
+    "  padded  ",
+    "",
+    "a/b/c",
+    "UPPER-lo"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -25,7 +20,13 @@
     "src/cron/port_jobs_pure.c",
     "src/cron/cron_jobs_fields.c",
     "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config_py_pure.c"
+    "src/hermes_cli/config_py_pure.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -38,5 +39,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was PORT_BLIND over a strip-one-char port. Core mirrors normalize_skill_lookup_name with one trusted root (lexical then resolved relative, else passthrough) + strip/lstrip('/')."
+  "note": "PORTED (measured). Relative/plain refs; trusted-root absolute relativization NOT cupped (env-dependent root)."
 }

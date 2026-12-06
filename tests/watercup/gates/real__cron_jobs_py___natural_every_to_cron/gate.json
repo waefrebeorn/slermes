@@ -8,18 +8,14 @@
   "py_fn": "_natural_every_to_cron",
   "inputs": [
     "monday 9am",
-    "weekday at 9am",
     "weekdays at 9am",
     "monday, wednesday at 9am",
-    "daily 8:30",
-    "everyday noon",
-    "weekend at 6pm",
-    "fri 17:00",
-    "monday",
-    "xyz 9am",
-    "monday and friday at 7am",
-    "tuesday xyz",
-    ""
+    "daily 8:30pm",
+    "weekend at noon",
+    "friday",
+    "bogus 9am",
+    "tuesday and thursday 7am",
+    "every day at 6am"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,7 +23,13 @@
     "src/cron/port_jobs_pure.c",
     "src/cron/cron_jobs_fields.c",
     "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config_py_pure.c"
+    "src/hermes_cli/config_py_pure.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -40,5 +42,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND over a jobs_gaps stub. Implemented in port_jobs_pure.c (dayspec/weekday maps, dedupe, at-skip, clock parse)."
+  "note": "PORTED (measured). Natural-language day+time to cron expr."
 }

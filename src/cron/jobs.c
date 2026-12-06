@@ -2820,6 +2820,17 @@ static int cfg_repeat_value(const json_t *v, long long *out_val, int *out_is_non
     return -1;
 }
 
+/* Public core: normalize_repeat_value -> 1 value / 0 None / -1 raise. */
+int cronjobs_normalize_repeat_value_core(const json_t *v, long long *out_val) {
+    long long val = 0;
+    int is_none = 1;
+    int rc = cfg_repeat_value(v, &val, &is_none);
+    if (rc != 0) return -1;
+    if (is_none) return 0;
+    if (out_val) *out_val = val;
+    return 1;
+}
+
 static char *cfg_next_run_core(const json_t *schedule, long long now_epoch, long long hermes_off, long long pin_off) {
     if (!schedule || schedule->type != JSON_OBJECT) return NULL;
     const char *kind = json_object_get_string(schedule, "kind", "");

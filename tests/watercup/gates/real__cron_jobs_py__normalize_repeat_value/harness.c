@@ -1,21 +1,25 @@
-/* gate: real__cron_jobs_py__normalize_repeat_value — GAP sentinel for normalize_repeat_value */
+/* gate: normalize_repeat_value core -- fixtures VALUE_JSON; pack int/none/raise */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "normalize_repeat_value";
-}
-
+#include "json.h"
+extern int cronjobs_normalize_repeat_value_core(const json_t *v, long long *out_val);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s normalize_repeat_value <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("normalize_repeat_value");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *v = json_parse(argv[i], &err);
+        long long out = 0;
+        int rc = v ? cronjobs_normalize_repeat_value_core(v, &out) : -1;
+        char pack[128];
+        if (rc > 0) snprintf(pack, sizeof(pack), "%lld", out);
+        else if (rc == 0) snprintf(pack, sizeof(pack), "none");
+        else snprintf(pack, sizeof(pack), "raise");
+        WCUP_VALSTR(pack);
+        if (v) json_free(v);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

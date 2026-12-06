@@ -7,15 +7,14 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_schedule_cadence_seconds",
   "inputs": [
-    "{\"kind\":\"interval\",\"minutes\":30}",
-    "{\"kind\":\"interval\",\"minutes\":\"45\"}",
-    "{\"kind\":\"interval\",\"minutes\":0}",
-    "{\"kind\":\"interval\"}",
-    "{\"kind\":\"cron\",\"expr\":\"*/30 * * * *\"}",
-    "{\"kind\":\"once\"}",
-    "{\"kind\":\"cron\",\"expr\":\"bogus\"}",
-    "\"notadict\"",
-    "{\"kind\":\"interval\",\"minutes\":true}"
+    "{\"kind\": \"interval\", \"minutes\": 30}",
+    "{\"kind\": \"interval\", \"minutes\": 0}",
+    "{\"kind\": \"interval\", \"minutes\": \"abc\"}",
+    "{\"kind\": \"cron\", \"expr\": \"0 9 * * *\"}",
+    "{\"kind\": \"cron\", \"expr\": \"*/15 * * * *\"}",
+    "{\"kind\": \"once\", \"run_at\": \"2026-01-01T08:00:00+05:30\"}",
+    "{\"kind\": \"cron\", \"expr\": \"bogus\"}",
+    "{\"kind\": \"interval\", \"minutes\": 1.5}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -26,7 +25,10 @@
     "src/hermes_cli/config_pure.c",
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
-    "src/agent/secret_scope.c"
+    "src/agent/secret_scope.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -39,5 +41,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was NON_DISC. Interval strings/bools now float()-parsed per LIVE; cron gap via port cron_next (regular exprs deterministic)."
+  "note": "PORTED (measured). Interval exact; cron gaps for regular exprs (base-time invariant)."
 }

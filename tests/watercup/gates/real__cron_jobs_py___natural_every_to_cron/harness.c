@@ -1,4 +1,4 @@
-/* gate: _natural_every_to_cron -- pack expr or "none" */
+/* gate: _natural_every_to_cron -- pack expr or none */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,9 +8,9 @@ int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_natural_every_to_cron");
-        char *res = cronjobs_pure_natural_every_to_cron(argv[i]);
-        WCUP_VALSTR(res ? res : "none");
-        free(res);
+        char *r = cronjobs_pure_natural_every_to_cron(argv[i]);
+        WCUP_VALSTR(r ? r : "none");
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

@@ -1,3 +1,6 @@
+"""twin for cron/jobs.py:_parse_clock_time."""
+import json
+
 from watercup_twin_runtime import TwinBase
 
 
@@ -7,8 +10,8 @@ class _Twin(TwinBase):
     C_FN = "cronjobs_pure_parse_clock_time"
 
     def call(self, inp, inputs, idx=0):
-        result = self._fn(inp)
-        return "none" if result is None else "%d:%d" % result
+        r = self._fn(inp)
+        return "none" if r is None else "%d:%d" % r
 
     def norm(self, c, result):
         c.valstr(result)

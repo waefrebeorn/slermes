@@ -7,15 +7,15 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_coerce_job_text",
   "inputs": [
-    "\"hello\"|fb",
-    "null|fb",
     "123|fb",
-    "1.5|fb",
-    "true|fb",
-    "false|fb",
-    "{\"a\":1}|fb",
-    "[1,\"x\"]|fb",
-    "\"\"|fb"
+    "\"abc\"|fb",
+    "null|fb",
+    "true|",
+    "false|fz",
+    "1.5|",
+    "[1, 2]|",
+    "{\"a\": 1}|",
+    "0|zero"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -23,7 +23,13 @@
     "src/cron/port_jobs_pure.c",
     "src/cron/cron_jobs_fields.c",
     "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config_py_pure.c"
+    "src/hermes_cli/config_py_pure.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -36,5 +42,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND. Dict/list values now python-repr (was fallback)."
+  "note": "PORTED (measured). None->fallback, else str(value) incl. python repr for compounds."
 }

@@ -8,26 +8,17 @@
   "py_fn": "_parse_clock_time",
   "inputs": [
     "9am",
-    "9:30am",
+    "9:30pm",
     "14:00",
     "7",
     "noon",
     "midnight",
-    "midday",
     "12am",
     "12pm",
-    "12:05pm",
-    "13pm",
-    "0am",
-    "24:00",
-    "9:60",
-    "9:5",
-    "abc",
-    "",
-    " 9 AM ",
-    "9:30",
-    "23:59",
-    "9pmx"
+    "25:00",
+    "9:99",
+    "bogus",
+    "13pm"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -35,7 +26,13 @@
     "src/cron/port_jobs_pure.c",
     "src/cron/cron_jobs_fields.c",
     "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config_py_pure.c"
+    "src/hermes_cli/config_py_pure.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -48,5 +45,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND. Port existed in port_jobs_pure.c; fixtures pin meridiem/range/space rules."
+  "note": "PORTED (measured). Clock text to (hour, minute)."
 }

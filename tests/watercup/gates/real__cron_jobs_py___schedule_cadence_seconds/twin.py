@@ -1,4 +1,6 @@
+"""twin for cron/jobs.py:_schedule_cadence_seconds."""
 import json
+
 from watercup_twin_runtime import TwinBase
 
 
@@ -8,8 +10,8 @@ class _Twin(TwinBase):
     C_FN = "cronjobs_schedule_cadence_seconds"
 
     def call(self, inp, inputs, idx=0):
-        result = self._fn(json.loads(inp))
-        return "none" if result is None else repr(float(result))
+        r = self._fn(json.loads(inp))
+        return "none" if r is None else "%g" % r
 
     def norm(self, c, result):
         c.valstr(result)

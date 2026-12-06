@@ -7,13 +7,12 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_normalize_skill_list",
   "inputs": [
-    "\"one\"|null",
-    "null|[\"a\",\"b\"]",
-    "\"one\"|[\"x\",\"y\"]",
-    "null|\"solo\"",
-    "null|[\" a \",\"a\",\"\",\"b\",123,true]",
-    "null|null",
-    "\"\"|[]"
+    "{\"skill\": \"alpha\", \"skills\": null}",
+    "{\"skill\": null, \"skills\": [\"beta\", \" gamma \", \"\"]}",
+    "{\"skill\": \"alpha\", \"skills\": [\"alpha\", \"beta\"]}",
+    "{\"skill\": null, \"skills\": null}",
+    "{\"skill\": \"  padded  \", \"skills\": []}",
+    "{\"skill\": null, \"skills\": \"solo\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -25,7 +24,9 @@
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
     "src/agent/secret_scope.c",
-    "lib/libcron/cron.c"
+    "lib/libcron/cron.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -38,5 +39,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was PORT_BLIND. Port existed; fixtures pin trim/dedupe/string-form/non-string coercion."
+  "note": "PORTED (measured). Legacy skill + skills merge with dedupe/strip."
 }

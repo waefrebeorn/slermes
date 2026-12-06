@@ -1,4 +1,6 @@
+"""twin for cron/jobs.py:_schedule_display_for_job."""
 import json
+
 from watercup_twin_runtime import TwinBase
 
 
@@ -8,7 +10,7 @@ class _Twin(TwinBase):
     C_FN = "cronjobs_schedule_display_for_job"
 
     def call(self, inp, inputs, idx=0):
-                return self._fn(json.loads(inp))
+        return self._fn(json.loads(inp))
 
     def norm(self, c, result):
         c.valstr(result)

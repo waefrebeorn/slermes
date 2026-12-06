@@ -10,15 +10,17 @@ int main(int argc, char **argv) {
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_coerce_job_text");
         const char *fix = argv[i];
-        const char *bar = strrchr(fix, '|');
+        const char *bar = strchr(fix, '|');
+        char vbuf[8192];
+        size_t vn = bar ? (size_t)(bar - fix) : strlen(fix);
+        if (vn >= sizeof(vbuf)) vn = sizeof(vbuf) - 1;
+        memcpy(vbuf, fix, vn);
+        vbuf[vn] = '\0';
         char *err = NULL;
-        json_t *v = NULL;
-        char *vs = bar ? strndup(fix, (size_t)(bar - fix)) : strdup(fix);
-        if (strcmp(vs, "null") == 0) v = json_parse("null", &err);
-        else v = json_parse(vs, &err);
-        char *r = cronjobs_coerce_job_text(v, bar ? bar + 1 : "");
+        json_t *v = json_parse(vbuf, &err);
+        char *r = (v || strstr(vbuf, "null")) ? cronjobs_coerce_job_text(v, bar ? bar + 1 : "") : NULL;
         WCUP_VALSTR(r ? r : "NULL");
-        free(r); free(vs);
+        free(r);
         if (v) json_free(v);
         free(err);
         char cup[32];

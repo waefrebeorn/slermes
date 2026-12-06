@@ -1,4 +1,4 @@
-/* gate: _schedule_display_for_job -- JSON job fixture -> pack result */
+/* gate: _schedule_display_for_job -- fixtures JOB_JSON */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,11 +11,9 @@ int main(int argc, char **argv) {
         WCUP_BEGIN("_schedule_display_for_job");
         char *err = NULL;
         json_t *job = json_parse(argv[i], &err);
-        char pack[8192];
-        char *r = cronjobs_schedule_display_for_job(job);
-        snprintf(pack, sizeof(pack), "%s", r ? r : "NULL");
+        char *r = job ? cronjobs_schedule_display_for_job(job) : NULL;
+        WCUP_VALSTR(r ? r : "NULL");
         free(r);
-        WCUP_VALSTR(pack);
         if (job) json_free(job);
         free(err);
         char cup[32];
