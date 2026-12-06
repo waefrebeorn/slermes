@@ -95,6 +95,36 @@ aux_progress_hook_t aux__aux_progress_hook(aux_progress_hook_t hook, void *arg,
 /* True for gpt-5.4 / gpt-5.5 / gpt-5.6 on the ChatGPT Codex OAuth backend
  * only (provider "openai-codex"); -pro variants and dated snapshots match
  * via the "-"/"." prefixes, exactly as upstream. */
+static int aux__is_codex_900k_variant(const char *bare) {
+    size_t n = strlen(bare);
+    if (n <= 5 || strcmp(bare + n - 5, "-900k") != 0) return 0;
+    char base[128];
+    size_t bl = n - 5;
+    if (bl >= sizeof(base)) return 0;
+    memcpy(base, bare, bl);
+    base[bl] = '\0';
+    static const char *snap_bases[] = {
+        "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-6-sol", "gpt-6-luna", NULL};
+    static const char *eligible[] = {
+        "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-6-sol", "gpt-6-luna",
+        "gpt-5.4", "gpt-daybreak-blue-latest", "gpt-6-astra", "gpt-6.1-sol", NULL};
+    for (int i = 0; eligible[i]; i++)
+        if (strcmp(base, eligible[i]) == 0) return 1;
+    for (int i = 0; snap_bases[i]; i++) {
+        size_t bl2 = strlen(snap_bases[i]);
+        if (strncmp(base, snap_bases[i], bl2) == 0 && base[bl2] == '-') {
+            const char *d = base + bl2 + 1;
+            if (strlen(d) == 10 && d[4] == '-' && d[7] == '-' &&
+                isdigit((unsigned char)d[0]) && isdigit((unsigned char)d[1]) &&
+                isdigit((unsigned char)d[2]) && isdigit((unsigned char)d[3]) &&
+                isdigit((unsigned char)d[5]) && isdigit((unsigned char)d[6]) &&
+                isdigit((unsigned char)d[8]) && isdigit((unsigned char)d[9]))
+                return 1;
+        }
+    }
+    return 0;
+}
+
 int aux__is_codex_gpt54_or_gpt55(const char *model, const char *provider)
 {
     char prov[64] = "", bare[128] = "";
@@ -118,7 +148,11 @@ int aux__is_codex_gpt54_or_gpt55(const char *model, const char *provider)
         }
         bare[j] = '\0';
     }
-    static const char *fams[] = { "gpt-5.4", "gpt-5.5", "gpt-5.6", NULL };
+    if (aux__is_codex_900k_variant(bare)) return 0;
+    if (strstr(bare, "astra") != NULL)
+        return strstr(bare, "900k") == NULL;
+    if (strcmp(bare, "gpt-daybreak-blue-latest") == 0) return 1;
+    static const char *fams[] = { "gpt-5.4", "gpt-5.5", "gpt-5.6", "gpt-6-sol", "gpt-6.1-sol", "gpt-6-luna", NULL };
     for (int i = 0; fams[i]; i++) {
         size_t n = strlen(fams[i]);
         if (strcmp(bare, fams[i]) == 0) return 1;

@@ -1,21 +1,17 @@
-/* gate: real__agent_auxiliary_client_py___nous_min_key_ttl_seconds — GAP sentinel for _nous_min_key_ttl_seconds */
+/* gate: _nous_min_key_ttl_seconds -- fixtures env values ("" = unset) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_nous_min_key_ttl_seconds";
-}
-
+extern long auxc_nous_min_key_ttl_seconds(const char *env_val);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _nous_min_key_ttl_seconds <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_nous_min_key_ttl_seconds");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        long r = auxc_nous_min_key_ttl_seconds(argv[i][0] == '\0' ? NULL : argv[i]);
+        char pack[64];
+        snprintf(pack, sizeof(pack), "%ld", r);
+        WCUP_VALSTR(pack);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

@@ -31,5 +31,6 @@
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "agent_auxiliary_client_py___is_connection_error"
-  ]
+  ],
+  "note": "DEAD_PATH: no such function exists in LIVE agent/auxiliary_client.py (verified by grep; the auxc_is_* C ports have no LIVE counterpart under these names). Port code remains for internal callers; gate cannot measure."
 }

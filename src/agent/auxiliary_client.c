@@ -1816,29 +1816,67 @@ bool auxc_is_arcee_trinity_thinking(const char *model) {
 }
 
 /* PoP: auxc_fixed_temperature_for_model @ agent/auxiliary_client.py:_fixed_temperature_for_model */
+int aux__is_codex_gpt54_or_gpt55(const char *model, const char *provider);
+int aux__is_codex_spark(const char *model, const char *provider);
+
+static int auxc_gemini_sampling_deprecated(const char *model) {
+    if (!model) return 0;
+    char *lower = lowerdup(model);
+    if (!lower) return 0;
+    char *slash = strrchr(lower, '/');
+    char *b = slash ? slash + 1 : lower;
+    int major = 0, minor = 0, matched = 0;
+    if (strncmp(b, "gemini-", 7) == 0) {
+        const char *q = b + 7;
+        if (isdigit((unsigned char)*q)) {
+            major = (int)strtol(q, (char **)&q, 10);
+            matched = 1;
+            if (*q == '.') {
+                q++;
+                minor = (int)strtol(q, (char **)&q, 10);
+            }
+        }
+    }
+    free(lower);
+    return matched && (major > 3 || (major == 3 && minor >= 6));
+}
+
 int auxc_fixed_temperature_for_model(const char *model) {
-    /* Python: OMIT_TEMPERATURE sentinel (-1) for Kimi; 0.5 for Arcee
-     * Trinity Thinking; 0 for gpt-5.3-codex-spark; else None (0). */
-    if (auxc_is_kimi_model(model)) return -1;   /* OMIT_TEMPERATURE */
-    if (auxc_is_arcee_trinity_thinking(model)) return 5; /* 0.5 * 10 */
+    /* LIVE: OMIT (-1) for Kimi / OpenAI-default-only / Gemini 3.6+;
+     * 0.5 (5) for Arcee Trinity Thinking; else None (0). Temperature-
+     * rejected routes are process state, not reproduced here. */
+    if (auxc_is_kimi_model(model)) return -1;
     if (model) {
         char *bare = lowerdup(model);
         if (bare) {
             char *slash = strrchr(bare, '/');
             char *b = slash ? slash + 1 : bare;
-            if (strcmp(b, "gpt-5.3-codex-spark") == 0) { free(bare); return 0; }
+            int openai_default = (strncmp(b, "gpt-5", 5) == 0 ||
+                                  strncmp(b, "o1", 2) == 0 ||
+                                  strncmp(b, "o3", 2) == 0 ||
+                                  strncmp(b, "o4", 2) == 0) &&
+                                 strncmp(b, "gpt-5-chat", 10) != 0;
             free(bare);
+            if (openai_default) return -1;
         }
     }
+    if (auxc_gemini_sampling_deprecated(model)) return -1;
+    if (auxc_is_arcee_trinity_thinking(model)) return 5; /* 0.5 * 10 */
     return 0;  /* None */
 }
 
 /* PoP: auxc_compression_threshold_for_model @ agent/auxiliary_client.py:_compression_threshold_for_model */
+double auxc_compression_threshold_for_model_p(const char *model, const char *provider, int allow_autoraise) {
+    if (auxc_is_arcee_trinity_thinking(model)) return 0.75;
+    if (allow_autoraise && aux__is_codex_gpt54_or_gpt55(model, provider)) return 0.85;
+    if (aux__is_codex_spark(model, provider)) return 0.70;
+    return -1.0;
+}
+
 int auxc_compression_threshold_for_model(const char *model) {
-    /* Python: 0.8 for Kimi; 0.5 for Arcee Trinity Thinking; else None. */
-    if (auxc_is_kimi_model(model)) return 8;    /* 0.8 * 10 */
-    if (auxc_is_arcee_trinity_thinking(model)) return 5;
-    return 0;  /* None */
+    /* hundredths encoding: 75 / 85 / 70, 0 = None (no external callers). */
+    double v = auxc_compression_threshold_for_model_p(model, NULL, 1);
+    return v < 0 ? 0 : (int)(v * 100.0 + 0.5);
 }
 
 /* PoP: auxc_get_aux_model_for_provider @ agent/auxiliary_client.py:_get_aux_model_for_provider */
@@ -1903,12 +1941,39 @@ char *auxc_to_openai_base_url(const char *base_url) {
 
 /* PoP: auxc_nous_min_key_ttl_seconds @ agent/auxiliary_client.py:_nous_min_key_ttl_seconds */
 long auxc_nous_min_key_ttl_seconds(const char *env_val) {
-    /* Python: max(60, int(env)) default 1800. */
-    if (!env_val || !*env_val) return 1800;
-    char *end = NULL;
-    long v = strtol(env_val, &end, 10);
-    if (end == env_val || *end != '\0') return 1800;
-    return v < 60 ? 60 : v;
+    /* Python: max(60, int(env)) default 1800; int() strips whitespace and
+     * allows single underscores between digits. */
+    if (!env_val) return 1800;
+    while (*env_val && isspace((unsigned char)*env_val)) env_val++;
+    size_t len = strlen(env_val);
+    while (len > 0 && isspace((unsigned char)env_val[len - 1])) len--;
+    if (len == 0) return 1800;
+    char buf[128];
+    if (len >= sizeof(buf)) return 1800;
+    memcpy(buf, env_val, len);
+    buf[len] = '\0';
+    /* validate: optional sign, digits with single underscores between digits */
+    {
+        const char *q = buf;
+        if (*q == '+' || *q == '-') q++;
+        int digits = 0, prev_us = 1;
+        for (; *q; q++) {
+            if (isdigit((unsigned char)*q)) { digits++; prev_us = 0; }
+            else if (*q == '_' && !prev_us && isdigit((unsigned char)q[1])) prev_us = 1;
+            else return 1800;
+        }
+        if (!digits || prev_us) return 1800;
+    }
+    /* remove underscores then parse */
+    {
+        char clean[128];
+        int j = 0;
+        for (size_t i2 = 0; i2 < len; i2++)
+            if (buf[i2] != '_') clean[j++] = buf[i2];
+        clean[j] = '\0';
+        long v = strtol(clean, NULL, 10);
+        return v < 60 ? 60 : v;
+    }
 }
 
 /* PoP: auxc_endpoint_speaks_anthropic_messages @ agent/auxiliary_client.py:_endpoint_speaks_anthropic_messages */
@@ -2028,10 +2093,50 @@ char *auxc_current_custom_base_url(const char *config_yaml) {
 
 /* PoP: auxc_validate_base_url @ agent/auxiliary_client.py:_validate_base_url */
 int auxc_validate_base_url(const char *base_url) {
-    /* Python: reject empty / acp:// / no-scheme URLs. */
-    if (!base_url || !*base_url) return -1;
-    if (strncmp(base_url, "acp://", 6) == 0) return -1;
-    if (!strstr(base_url, "://")) return -1;
+    /* LIVE: empty/acp:// pass; http(s) with a malformed port raises.
+     * Returns 0 ok, -1 malformed. */
+    if (!base_url) return 0;
+    while (*base_url && isspace((unsigned char)*base_url)) base_url++;
+    size_t len = strlen(base_url);
+    while (len > 0 && isspace((unsigned char)base_url[len - 1])) len--;
+    if (len == 0) return 0;
+    if (len >= 6 && strncmp(base_url, "acp://", 6) == 0) return 0;
+    /* scheme = before first ':' (must precede any '/', '?', '#') */
+    const char *colon = NULL;
+    for (size_t i = 0; i < len; i++) {
+        char c = base_url[i];
+        if (c == ':') { colon = base_url + i; break; }
+        if (c == '/' || c == '?' || c == '#') break;
+    }
+    if (!colon) return 0;
+    size_t slen = (size_t)(colon - base_url);
+    int is_http = (slen == 4 && strncasecmp(base_url, "http", 4) == 0) ||
+                  (slen == 5 && strncasecmp(base_url, "https", 5) == 0);
+    if (!is_http) return 0;
+    const char *auth = colon + 1;
+    if (auth[0] == '/' && auth[1] == '/') auth += 2;
+    const char *auth_end = auth;
+    while (auth_end < base_url + len && *auth_end != '/' && *auth_end != '?' && *auth_end != '#')
+        auth_end++;
+    /* strip userinfo */
+    const char *hostport = auth;
+    for (const char *q = auth; q < auth_end; q++)
+        if (*q == '@') hostport = q + 1;
+    const char *portstr = NULL;
+    if (hostport < auth_end && *hostport == '[') {
+        const char *closeb = memchr(hostport, ']', (size_t)(auth_end - hostport));
+        if (closeb && closeb + 1 < auth_end && closeb[1] == ':') portstr = closeb + 2;
+    } else {
+        for (const char *q = hostport; q < auth_end; q++)
+            if (*q == ':') portstr = q + 1;
+    }
+    if (!portstr || portstr >= auth_end) return 0;
+    long port = 0;
+    for (const char *q = portstr; q < auth_end; q++) {
+        if (!isdigit((unsigned char)*q)) return -1;
+        port = port * 10 + (*q - '0');
+        if (port > 65535) return -1;
+    }
     return 0;
 }
 
@@ -2052,12 +2157,19 @@ char *auxc_get_provider_chain(void) {
 
 /* PoP: auxc_normalize_chain_label @ agent/auxiliary_client.py:_normalize_chain_label */
 char *auxc_normalize_chain_label(const char *provider) {
-    /* Python: alias map + lowercased fallback. */
+    /* Python: alias map + lowercased fallback (strip first). */
     if (!provider) return NULL;
     char *p = lowerdup(provider);
     if (!p) return NULL;
+    { /* strip both ends in place */
+        char *s = p;
+        while (*s && isspace((unsigned char)*s)) s++;
+        if (s != p) memmove(p, s, strlen(s) + 1);
+        size_t L = strlen(p);
+        while (L > 0 && isspace((unsigned char)p[L - 1])) p[--L] = '\0';
+    }
     static const struct { const char *a, *b; } aliases[] = {
-        {"gpt-5-codex", "openai-codex"}, {"codex", "openai-codex"},
+        {"custom", "local/custom"}, {"codex", "openai-codex"},
         {"openai-codex", "openai-codex"}, {"", ""},
     };
     for (int i = 0; aliases[i].a[0]; i++)
@@ -2066,34 +2178,57 @@ char *auxc_normalize_chain_label(const char *provider) {
 }
 
 /* PoP: auxc_mark_provider_unhealthy @ agent/auxiliary_client.py:_mark_provider_unhealthy */
+/* Unhealthy-provider cache (label-only subset of LIVE _aux_unhealthy_*):
+ * normalized label -> expiry epoch. base_url/model keying is not
+ * reproduced by these ports (documented subset). */
+typedef struct { char *key; double expires_at; } auxc_unhealthy_entry_t;
+static auxc_unhealthy_entry_t auxc_unhealthy_cache[128];
+static size_t auxc_unhealthy_count = 0;
+
 int auxc_mark_provider_unhealthy(const char *label, long ttl_seconds) {
-    /* Python: cache provider as 402'd until TTL. */
-    if (!label) return -1;
-    printf("provider %s marked unhealthy for %lds (402 payment error)\n", label, ttl_seconds);
+    char *norm = auxc_normalize_chain_label(label);
+    if (!norm || !*norm) { free(norm); return -1; }
+    double expires = (double)time(NULL) + (double)ttl_seconds;
+    for (size_t i = 0; i < auxc_unhealthy_count; i++) {
+        if (strcmp(auxc_unhealthy_cache[i].key, norm) == 0) {
+            auxc_unhealthy_cache[i].expires_at = expires;
+            free(norm);
+            return 0;
+        }
+    }
+    if (auxc_unhealthy_count >= 128) { free(norm); return -1; }
+    auxc_unhealthy_cache[auxc_unhealthy_count].key = norm;
+    auxc_unhealthy_cache[auxc_unhealthy_count].expires_at = expires;
+    auxc_unhealthy_count++;
     return 0;
 }
 
-/* PoP: auxc_is_provider_unhealthy @ agent/auxiliary_client.py:_is_provider_unhealthy */
 bool auxc_is_provider_unhealthy(const char *label) {
-    /* Python: TTL not expired; lazy eviction. */
     if (!label) return false;
+    char *norm = auxc_normalize_chain_label(label);
+    if (!norm || !*norm) { free(norm); return false; }
+    double now = (double)time(NULL);
+    for (size_t i = 0; i < auxc_unhealthy_count; i++) {
+        if (strcmp(auxc_unhealthy_cache[i].key, norm) == 0) {
+            if (now >= auxc_unhealthy_cache[i].expires_at) {
+                free(auxc_unhealthy_cache[i].key);
+                memmove(&auxc_unhealthy_cache[i], &auxc_unhealthy_cache[i + 1],
+                        (auxc_unhealthy_count - i - 1) * sizeof(auxc_unhealthy_cache[0]));
+                auxc_unhealthy_count--;
+                free(norm);
+                return false;
+            }
+            free(norm);
+            return true;
+        }
+    }
+    free(norm);
     return false;
 }
 
-/* PoP: auxc_log_skip_unhealthy @ agent/auxiliary_client.py:_log_skip_unhealthy */
-int auxc_log_skip_unhealthy(const char *label, long now_epoch) {
-    /* Python: one info log per minute per label. */
-    static long last = 0;
-    if (now_epoch - last >= 60) {
-        fprintf(stderr, "skipping unhealthy provider %s\n", label ? label : "?");
-        last = now_epoch;
-    }
-    return 0;
-}
-
-/* PoP: auxc_reset_aux_unhealthy_cache @ agent/auxiliary_client.py:_reset_aux_unhealthy_cache */
 int auxc_reset_aux_unhealthy_cache(void) {
-    printf("aux unhealthy cache cleared\n");
+    for (size_t i = 0; i < auxc_unhealthy_count; i++) free(auxc_unhealthy_cache[i].key);
+    auxc_unhealthy_count = 0;
     return 0;
 }
 
@@ -2147,16 +2282,24 @@ bool auxc_is_auth_error(long status_code, const char *msg) {
 
 /* PoP: auxc_is_unsupported_parameter_error @ agent/auxiliary_client.py:_is_unsupported_parameter_error */
 bool auxc_is_unsupported_parameter_error(const char *msg, const char *param) {
-    /* Python: "Unsupported parameter: X" / "X is not supported" etc. */
-    if (!msg) return false;
+    /* LIVE: param (lowercased) present in err AND any marker present. */
+    if (!msg || !param || !*param) return false;
     char *l = lowerdup(msg);
-    if (!l) return false;
-    char *needle = NULL;
-    if (param) asprintf(&needle, "unsupported parameter: %s", param);
-    bool r = strstr(l, "unsupported parameter") || strstr(l, "unsupported_parameter") ||
-             strstr(l, "is not supported") || strstr(l, "unknown parameter") ||
-             strstr(l, "unrecognized parameter") || (needle && strstr(l, needle));
-    free(needle);
+    char *pl = lowerdup(param);
+    if (!l || !pl) { free(l); free(pl); return false; }
+    int has_param = strstr(l, pl) != NULL;
+    free(pl);
+    if (!has_param) { free(l); return false; }
+    static const char *markers[] = {
+        "unsupported parameter", "unsupported_parameter", "not supported", "does not support",
+        "doesn't support", "is deprecated for this model",
+        "unknown parameter", "unrecognized request argument", "unrecognized parameter",
+        "invalid parameter", "extra inputs are not permitted",
+        "invalid option: expected one of", NULL};
+    bool r = false;
+    for (int i = 0; markers[i]; i++) {
+        if (strstr(l, markers[i])) { r = true; break; }
+    }
     free(l);
     return r;
 }
@@ -2224,8 +2367,8 @@ char *auxc_normalize_resolved_model(const char *model_name, const char *provider
 
 /* PoP: auxc_main_model_supports_vision @ agent/auxiliary_client.py:_main_model_supports_vision */
 bool auxc_main_model_supports_vision(const char *provider, const char *model) {
-    /* Python: known text-only providers/models return False. */
-    if (!provider) return false;
+    /* Python: known text-only providers/models return False; unknown -> True. */
+    if (!provider) return true;
     char *p = lowerdup(provider);
     if (!p) return false;
     bool text_only = strcmp(p, "deepseek") == 0;
@@ -2632,13 +2775,16 @@ char *auxc_scoped_key_env(const char *name) {
 
 /* PoP: auxc_is_free_model @ agent/auxiliary_client.py:_is_free_model */
 bool auxc_is_free_model(const char *model) {
-    /* Python: model ends with ":free" (OpenRouter free SKU). */
+    /* Python: stripped model ends with ":free" or starts with "stealth/". */
     if (!model) return false;
+    while (*model && isspace((unsigned char)*model)) model++;
     size_t len = strlen(model);
+    while (len > 0 && isspace((unsigned char)model[len - 1])) len--;
+    if (len >= 8 && strncmp(model, "stealth/", 8) == 0) return true;
     return len >= 5 && strcmp(model + len - 5, ":free") == 0;
 }
 
-#define AUXC_OPENROUTER_MODEL "meta-llama/llama-3.1-8b-instruct:free"
+#define AUXC_OPENROUTER_MODEL "nvidia/nemotron-3-ultra-550b-a55b:free"
 
 /* PoP: auxc_aux_openrouter_settings @ agent/auxiliary_client.py:_aux_openrouter_settings */
 int auxc_aux_openrouter_settings(const char *config_json, bool *out_free_only,
@@ -3138,3 +3284,52 @@ int agent_auxiliary_client_u_obj_get(const char *arg) {
     else printf("\n");
     return 0;
 }
+
+/* PoP: auxc_is_structured_output_rejection_core @ agent/auxiliary_client.py:
+ * _is_structured_output_rejection (status -1 = exc without status_code). */
+bool auxc_is_structured_output_rejection_core(const char *msg, long status_code) {
+    if (status_code >= 0 && status_code != 400 && status_code != 422) return false;
+    if (!msg) msg = "";
+    char *l = lowerdup(msg);
+    if (!l) return false;
+    bool hit = false;
+    if (strstr(l, "guided_grammar") || strstr(l, "xgrammar") ||
+        strstr(l, "compile_grammar_error")) hit = true;
+    if (!hit && strstr(l, "extra inputs are not permitted") &&
+        (strstr(l, "response_format") || strstr(l, "output_config"))) hit = true;
+    if (!hit && strstr(l, "response_format") && strstr(l, "unavailable")) hit = true;
+    if (!hit && strstr(l, "response_format") && strstr(l, "json_schema")) hit = true;
+    if (!hit && (strstr(l, "response mime type") || strstr(l, "response_schema") ||
+                 strstr(l, "response_json_schema"))) hit = true;
+    free(l);
+    if (hit) return true;
+    return auxc_is_unsupported_parameter_error(msg, "response_format") ||
+           auxc_is_unsupported_parameter_error(msg, "output_config");
+}
+
+/* PoP: auxc_get_task_timeout_core @ agent/auxiliary_client.py:_get_task_timeout
+ * over an explicit task-config JSON node (seam for _get_auxiliary_task_config). */
+double auxc_get_task_timeout_core(const json_t *task_cfg, double default_timeout) {
+    if (!task_cfg || task_cfg->type != JSON_OBJECT) return default_timeout;
+    json_t *raw = json_object_get(task_cfg, "timeout");
+    if (!raw || raw->type == JSON_NULL) return default_timeout;
+    if (raw->type == JSON_NUMBER) return raw->num_val;
+    if (raw->type == JSON_BOOL) return raw->bool_val ? 1.0 : 0.0;
+    if (raw->type == JSON_STRING && raw->str_val && *raw->str_val) {
+        char *e = NULL;
+        double v = strtod(raw->str_val, &e);
+        if (e && e != raw->str_val) {
+            while (*e && isspace((unsigned char)*e)) e++;
+            /* python float() also rejects trailing junk (ValueError -> default) */
+            {
+                const char *s = raw->str_val;
+                while (*s && isspace((unsigned char)*s)) s++;
+                if (!*e) return v;
+                (void)s;
+            }
+        }
+        return default_timeout;
+    }
+    return default_timeout;
+}
+

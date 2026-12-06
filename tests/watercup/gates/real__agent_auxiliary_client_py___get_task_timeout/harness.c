@@ -1,21 +1,25 @@
-/* gate: real__agent_auxiliary_client_py___get_task_timeout — GAP sentinel for _get_task_timeout */
+/* gate: _get_task_timeout core -- {"cfg": {..}|null, "default": secs} pack %g */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_get_task_timeout";
-}
-
+#include "json.h"
+extern double auxc_get_task_timeout_core(const json_t *task_cfg, double default_timeout);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _get_task_timeout <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_get_task_timeout");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *cfg = fx ? json_obj_get(fx, "cfg") : NULL;
+        json_t *dv = fx ? json_obj_get(fx, "default") : NULL;
+        double dflt = dv && dv->type == JSON_NUMBER ? dv->num_val : 120.0;
+        double r = auxc_get_task_timeout_core(cfg, dflt);
+        char pack[128];
+        snprintf(pack, sizeof(pack), "%g", r);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

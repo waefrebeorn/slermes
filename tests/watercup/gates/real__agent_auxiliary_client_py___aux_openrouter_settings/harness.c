@@ -1,21 +1,23 @@
-/* gate: real__agent_auxiliary_client_py___aux_openrouter_settings — GAP sentinel for _aux_openrouter_settings */
+/* gate: _aux_openrouter_settings core -- fixtures CFG_JSON pack free|model */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_aux_openrouter_settings";
-}
-
+#include "json.h"
+extern int auxc_aux_openrouter_settings(const char *config_json, bool *out_free_only,
+                                        char *out_model, size_t out_model_sz);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _aux_openrouter_settings <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_aux_openrouter_settings");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        bool free_only = false;
+        char model[256];
+        model[0] = '\0';
+        int rc = auxc_aux_openrouter_settings(argv[i], &free_only, model, sizeof(model));
+        char pack[512];
+        snprintf(pack, sizeof(pack), "%d:%s", free_only ? 1 : 0, rc == 0 ? model : "");
+        WCUP_VALSTR(pack);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

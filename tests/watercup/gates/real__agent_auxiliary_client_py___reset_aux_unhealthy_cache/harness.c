@@ -1,21 +1,22 @@
-/* gate: real__agent_auxiliary_client_py___reset_aux_unhealthy_cache — GAP sentinel for _reset_aux_unhealthy_cache */
+/* gate: _reset_aux_unhealthy_cache -- mark then reset then is; pack is-after */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_reset_aux_unhealthy_cache";
-}
-
+#include "json.h"
+extern int auxc_mark_provider_unhealthy(const char *label, long ttl_seconds);
+extern bool auxc_is_provider_unhealthy(const char *label);
+extern int auxc_reset_aux_unhealthy_cache(void);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _reset_aux_unhealthy_cache <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_reset_aux_unhealthy_cache");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        auxc_mark_provider_unhealthy("openai", 3600);
+        auxc_reset_aux_unhealthy_cache();
+        int r = auxc_is_provider_unhealthy("openai") ? 1 : 0;
+        char pack[16];
+        snprintf(pack, sizeof(pack), "%d", r);
+        WCUP_VALSTR(pack);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

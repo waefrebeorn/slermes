@@ -1,21 +1,22 @@
-/* gate: real__agent_auxiliary_client_py___fixed_temperature_for_model — GAP sentinel for _fixed_temperature_for_model */
+/* gate: _fixed_temperature_for_model -- {"m":..} pack omit/0.5/none */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_fixed_temperature_for_model";
-}
-
+#include "json.h"
+extern int auxc_fixed_temperature_for_model(const char *model);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _fixed_temperature_for_model <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_fixed_temperature_for_model");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *mv = fx ? json_obj_get(fx, "m") : NULL;
+        int r = auxc_fixed_temperature_for_model(
+            mv && mv->type == JSON_STRING ? mv->str_val : NULL);
+        WCUP_VALSTR(r < 0 ? "omit" : (r == 5 ? "0.5" : "none"));
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
