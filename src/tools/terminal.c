@@ -38,6 +38,7 @@
 #endif
 #ifdef __APPLE__
 #include <util.h>   /* forkpty/openpty live here on macOS */
+#include "noc_w5_hermesconst_b6148b.h"
 #else
 #include <pty.h>
 #endif
@@ -536,15 +537,18 @@ static int ssh_sync_upload(const char *ssh_host, const char *ssh_user,
     if (ssh_port != 22)
         pos += snprintf(scp_prefix + pos, sizeof(scp_prefix) - pos, " -P %d", ssh_port);
     if (ssh_key && ssh_key[0])
-        pos += snprintf(scp_prefix + pos, sizeof(scp_prefix) - pos, " -i \"%s\"", ssh_key);
+        { char *_q = hcsstuck_shlex_quote(ssh_key); pos += snprintf(scp_prefix + pos, sizeof(scp_prefix) - pos, " -i %s", _q ? _q : ""); free(_q); }
 
     /* Create remote dirs first */
     char *mkdir_cmd = file_sync_mkdir_cmd(files);
     if (mkdir_cmd && mkdir_cmd[0]) {
         char remote_mkdir[8192];
-        snprintf(remote_mkdir, sizeof(remote_mkdir),
-                 "ssh %s %s@%s \"%s\" 2>/dev/null",
-                 scp_prefix, ssh_user ? ssh_user : "", ssh_host, mkdir_cmd);
+        { char *_quh = NULL; char *_qc = hcsstuck_shlex_quote(mkdir_cmd);
+          if (asprintf(&_quh, "%s@%s", ssh_user ? ssh_user : "", ssh_host) >= 0) { char *_q = hcsstuck_shlex_quote(_quh); free(_quh); _quh = _q; }
+          snprintf(remote_mkdir, sizeof(remote_mkdir),
+                   "ssh %s %s %s 2>/dev/null",
+                   scp_prefix, _quh ? _quh : "", _qc ? _qc : "");
+          free(_quh); free(_qc); }
         run_command(remote_mkdir, 30);
     }
     free(mkdir_cmd);
@@ -552,12 +556,14 @@ static int ssh_sync_upload(const char *ssh_host, const char *ssh_user,
     /* Upload each file via scp */
     for (int i = 0; i < files->count; i++) {
         char scp_cmd[16384];
-        snprintf(scp_cmd, sizeof(scp_cmd),
-                 "%s \"%s\" %s@%s:\"%s\" 2>/dev/null",
-                 scp_prefix,
-                 files->entries[i].host_path,
-                 ssh_user ? ssh_user : "", ssh_host,
-                 files->entries[i].remote_path);
+        { char *_qh = hcsstuck_shlex_quote(files->entries[i].host_path);
+          char *_tok = NULL; char *_qd = NULL;
+          if (asprintf(&_tok, "%s@%s:%s", ssh_user ? ssh_user : "", ssh_host, files->entries[i].remote_path) >= 0)
+              _qd = hcsstuck_shlex_quote(_tok);
+          snprintf(scp_cmd, sizeof(scp_cmd),
+                   "%s %s %s 2>/dev/null",
+                   scp_prefix, _qh ? _qh : "", _qd ? _qd : "");
+          free(_qh); free(_tok); free(_qd); }
         char *result = run_command(scp_cmd, 60);
         if (result) free(result);
     }
@@ -588,19 +594,21 @@ static int ssh_sync_download(const char *ssh_host, const char *ssh_user,
     if (ssh_port != 22)
         pos += snprintf(ssh_prefix + pos, sizeof(ssh_prefix) - pos, " -p %d", ssh_port);
     if (ssh_key && ssh_key[0])
-        pos += snprintf(ssh_prefix + pos, sizeof(ssh_prefix) - pos, " -i \"%s\"", ssh_key);
+        { char *_q = hcsstuck_shlex_quote(ssh_key); pos += snprintf(ssh_prefix + pos, sizeof(ssh_prefix) - pos, " -i %s", _q ? _q : ""); free(_q); }
 
     /* Build the download command:
      * ssh ... "tar czf - -C <remote_home> .hermes 2>/dev/null" | tar xzf - -C <local_home>
      * Uses tar over ssh pipe for efficient transfer. */
     char download_cmd[16384];
-    snprintf(download_cmd, sizeof(download_cmd),
-             "%s %s@%s \"tar czf - -C '%s' .hermes 2>/dev/null\" 2>/dev/null"
-             " | tar xzf - -C '%s' 2>/dev/null",
-             ssh_prefix,
-             ssh_user ? ssh_user : "", ssh_host,
-             remote_home ? remote_home : "~",
-             local_home);
+    { char *_quh = NULL; char *_qh = NULL; char *_ql = hcsstuck_shlex_quote(local_home ? local_home : "");
+      if (asprintf(&_quh, "%s@%s", ssh_user ? ssh_user : "", ssh_host) >= 0) _qh = hcsstuck_shlex_quote(_quh);
+      char _remote[2048];
+      char *_qr = NULL; char *_qrh = hcsstuck_shlex_quote(remote_home ? remote_home : "~");
+      if (_qrh) { snprintf(_remote, sizeof(_remote), "tar czf - -C %s .hermes 2>/dev/null", _qrh); _qr = hcsstuck_shlex_quote(_remote); }
+      snprintf(download_cmd, sizeof(download_cmd),
+               "%s %s %s 2>/dev/null | tar xzf - -C %s 2>/dev/null",
+               ssh_prefix, _qh ? _qh : "", _qr ? _qr : "", _ql ? _ql : "");
+      free(_quh); free(_qh); free(_ql); free(_qrh); free(_qr); }
 
     char *result = run_command(download_cmd, 60);
     if (result) free(result);
@@ -647,16 +655,30 @@ static char *run_command_ssh(const char *command, int timeout_sec) {
     }
 
     if (ssh_key && ssh_key[0]) {
-        n = snprintf(ssh_cmd + pos, rem, " -i \"%s\"", ssh_key);
+        char *_q = hcsstuck_shlex_quote(ssh_key);
+        n = snprintf(ssh_cmd + pos, rem, " -i %s", _q ? _q : "");
+        free(_q);
         if (n > 0 && (size_t)n < rem) { pos += n; rem -= n; }
     }
 
-    n = snprintf(ssh_cmd + pos, rem, " %s@%s", ssh_user ? ssh_user : "", ssh_host);
+    { char *_quh = NULL; char *_q = NULL;
+      if (asprintf(&_quh, "%s@%s", ssh_user ? ssh_user : "", ssh_host) >= 0) _q = hcsstuck_shlex_quote(_quh);
+      free(_quh);
+      n = snprintf(ssh_cmd + pos, rem, " %s", _q ? _q : "");
+      free(_q); }
     if (n > 0 && (size_t)n < rem) { pos += n; rem -= n; }
 
     /* Append command, shell-quoted via bash -c */
-    n = snprintf(ssh_cmd + pos, rem,
-        " \\\"bash -c '%s'\\\" 2>&1", command);
+    /* Append command: remote word is `bash -c <quoted command>`, itself
+     * quoted as one local word (inner command is shell input by design,
+     * but a quote inside it must not break the outer word). */
+    { char *_qc = hcsstuck_shlex_quote(command);
+      char _remote[8192];
+      snprintf(_remote, sizeof(_remote), "bash -c %s", _qc ? _qc : "");
+      free(_qc);
+      char *_qr = hcsstuck_shlex_quote(_remote);
+      n = snprintf(ssh_cmd + pos, rem, " %s 2>&1", _qr ? _qr : "");
+      free(_qr); }
     if (n > 0 && (size_t)n < rem) { pos += n; rem -= n; }
 
     /* Execute the SSH command */
