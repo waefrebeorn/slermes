@@ -1,32 +1,34 @@
-/* gate: port__hermes_cli_config_py__get_missing_env_vars — traced copy of cfg_get_missing_env_vars (void) */
-/* The port exists as char *cfg_get_missing_env_vars(const char *required_json) in
- * src/hermes_cli/config_ports.c -- the harness still declared `int f(const char*)`
- * and called it with no arguments, so it never compiled and the gate reported NO
- * HARNESS instead of a verdict.
- *
- * The fixture is boolean (required_only); Python takes the bool, the port takes the
- * json text of it, so the harness passes "1"/"0" the same way the runner does. */
+/* gate: port__hermes_cli_config_py__get_missing_env_vars
+ * Fixtures "REQ|OPT|ONLY" (ONLY 0/1); WC_SET_VAR set in env both sides. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
-
-char *cfg_get_missing_env_vars(const char *required_json);
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("cfg_get_missing_env_vars");
-    char *out = cfg_get_missing_env_vars(input);
-    WCUP_VALSTR(out ? out : "(null)");
-    free(out);
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("cfg_get_missing_env_vars");
-}
-
+extern char *cfg_get_missing_env_vars_core(const char *required_json, const char *optional_json, int required_only);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cfg_get_missing_env_vars <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) trace_one(argv[i]);
+    if (argc < 3) return 2;
+    setenv("WC_SET_VAR", "present", 1);
+    unsetenv("WC_MISSING_VAR");
+    for (int i = 2; i < argc; i++) {
+        WCUP_BEGIN("get_missing_env_vars");
+        const char *fix = argv[i];
+        const char *b1 = strchr(fix, '|');
+        const char *b2 = b1 ? strchr(b1 + 1, '|') : NULL;
+        char pack[8192];
+        if (!b1 || !b2) { snprintf(pack, sizeof(pack), "badfixture"); }
+        else {
+            char *req = strndup(fix, (size_t)(b1 - fix));
+            char *opt = strndup(b1 + 1, (size_t)(b2 - (b1 + 1)));
+            int only = (b2[1] == '1');
+            char *res = cfg_get_missing_env_vars_core(req, opt, only);
+            snprintf(pack, sizeof(pack), "%s", res ? res : "NULL");
+            free(res); free(req); free(opt);
+        }
+        WCUP_VALSTR(pack);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("get_missing_env_vars");
+    }
     return 0;
 }

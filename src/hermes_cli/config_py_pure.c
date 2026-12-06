@@ -830,6 +830,45 @@ const char *config_py_env_ref_lookup(const char *name) {
 /* ============================================================
  * _env_ref_var_name / _env_ref_snapshot / _env_expand_match
  * ============================================================  */
+static void cfg_py_str(const json_t *v, char *out, size_t out_sz);
+static void cfg_strip_inplace(char *s);
+/* PoP: config_py_prompt_text @ hermes_cli/personality.py:prompt_text
+ * (re-exported into config.py as _prompt_text). None -> ""; str -> strip;
+ * list -> newline-join stripped non-empty str(item); else str(v).strip(). */
+char *config_py_prompt_text(const json_t *value) {
+    if (!value || value->type == JSON_NULL) return strdup("");
+    if (value->type == JSON_STRING) {
+        char *r = strdup(value->str_val ? value->str_val : "");
+        cfg_strip_inplace(r);
+        return r;
+    }
+    if (value->type == JSON_ARRAY) {
+        size_t cap = 1024, w = 0;
+        char *out = (char *)malloc(cap);
+        out[0] = '\0';
+        for (size_t i = 0; i < value->c.count; i++) {
+            char tmp[2048];
+            cfg_py_str(value->c.items[i], tmp, sizeof(tmp));
+            cfg_strip_inplace(tmp);
+            if (!tmp[0]) continue;
+            size_t add = strlen(tmp) + 1;
+            if (w + add + 1 > cap) { while (w + add + 1 > cap) cap *= 2; out = realloc(out, cap); }
+            if (w) out[w++] = '\n';
+            memcpy(out + w, tmp, strlen(tmp));
+            w += strlen(tmp);
+            out[w] = '\0';
+        }
+        return out;
+    }
+    {
+        char buf[2048];
+        cfg_py_str(value, buf, sizeof(buf));
+        char *r = strdup(buf);
+        cfg_strip_inplace(r);
+        return r;
+    }
+}
+
 /* PoP: config_py_env_ref_var_name @ hermes_cli/config.py:_env_ref_var_name */
 char *config_py_env_ref_var_name(const char *ref) {
     if (!ref) return NULL;
@@ -1487,6 +1526,10 @@ static bool cli_terminal_config_value_is_bridgeable(const char *key, const json_
  * Env vars explicitly owned by a raw ``terminal`` config section. Non-dict
  * PoP: terminal_config_owned_env_vars @ hermes_cli/config.py:terminal_config_owned_env_vars
  */
+int config_py_terminal_config_value_is_bridgeable(const char *key, const json_t *value) {
+    return cli_terminal_config_value_is_bridgeable(key, value) ? 1 : 0;
+}
+
 json_t *terminal_config_owned_env_vars(const json_t *terminal_config) {
     json_t *owned = json_array();
     if (!terminal_config || terminal_config->type != JSON_OBJECT) return owned;

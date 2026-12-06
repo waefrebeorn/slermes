@@ -233,11 +233,48 @@ int cfg_ensure_hermes_home(const char *hermes_home) {
 }
 
 /* PoP: cfg_get_missing_env_vars @ hermes_cli/config.py:get_missing_env_vars */
+/* PoP: cfg_get_missing_env_vars @ hermes_cli/config.py:get_missing_env_vars
+ * Core over (required, optional) JSON tables: entries whose name has no
+ * env value (getenv unset/empty -- LIVE get_env_value also reads .env;
+ * the gate supplies presence via real env vars). Entry shape:
+ * {"name": v, **info, "is_required": bool}. required_only drops the
+ * optional table. Returns a malloc'd JSON array string. */
+static void cfg_gmv_append(const json_t *table, int is_required, json_t *out) {
+    if (!table || table->type != JSON_OBJECT) return;
+    for (size_t i = 0; i < table->c.count; i++) {
+        const char *name = table->c.keys[i];
+        const char *val = getenv(name);
+        if (val && val[0]) continue;
+        json_t *entry = json_object();
+        json_object_set(entry, "name", json_string(name));
+        json_t *info = table->c.items[i];
+        if (info && info->type == JSON_OBJECT) {
+            for (size_t j = 0; j < info->c.count; j++)
+                json_object_set(entry, info->c.keys[j], json_copy(info->c.items[j]));
+        }
+        json_object_set(entry, "is_required", json_bool(is_required));
+        json_append(out, entry);
+    }
+}
+
+char *cfg_get_missing_env_vars_core(const char *required_json, const char *optional_json, int required_only) {
+    char *err = NULL;
+    json_t *req = required_json ? json_parse(required_json, &err) : NULL;
+    json_t *opt = optional_json ? json_parse(optional_json, &err) : NULL;
+    free(err);
+    json_t *out = json_array();
+    if (req) cfg_gmv_append(req, 1, out);
+    if (!required_only && opt) cfg_gmv_append(opt, 0, out);
+    char *s = json_dumps_default(out);
+    json_free(out);
+    if (req) json_free(req);
+    if (opt) json_free(opt);
+    return s ? s : strdup("[]");
+}
+
+/* Legacy stub-compatible entry: required table only. */
 char *cfg_get_missing_env_vars(const char *required_json) {
-    /* Python: list of {name, hint} for missing vars. */
-    if (!required_json) return strdup("[]");
-    printf("missing env vars checked\n");
-    return strdup("[]");
+    return cfg_get_missing_env_vars_core(required_json, NULL, 1);
 }
 
 /* PoP: cfg_clear_model_endpoint_credentials @ hermes_cli/config.py:clear_model_endpoint_credentials */

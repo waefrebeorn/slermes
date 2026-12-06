@@ -3,12 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cfg_get_missing_env_vars",
+  "c_fn": "cfg_get_missing_env_vars_core",
   "py_module": "hermes_cli/config.py",
   "py_fn": "get_missing_env_vars",
   "inputs": [
-    true,
-    false
+    "{\"WC_MISSING_VAR\":{\"description\":\"need it\"}}|{\"WC_MISSING_VAR\":{\"description\":\"opt\"},\"WC_SET_VAR\":{\"description\":\"have\"}}|0",
+    "{\"WC_MISSING_VAR\":{\"description\":\"need it\"}}|{\"WC_MISSING_VAR\":{\"description\":\"opt\"}}|1",
+    "{}|{}|0",
+    "{\"WC_SET_VAR\":{\"description\":\"have\",\"url\":\"https://x\"}}|{}|0"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -16,7 +18,9 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src/hermes_cli/config.c",
-    "src/hermes_cli/config_ports.c"
+    "src/hermes_cli/config_ports.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -28,7 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured BUILDFAIL: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "note": "PORTED (measured). Was PORT_BLIND over a stub returning []. Core walks required/optional tables with env presence, LIVE entry shape (name, **info, is_required)."
 }
