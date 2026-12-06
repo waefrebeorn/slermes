@@ -7,11 +7,13 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "_wayland_save",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_pfir5tl1.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_tsg7jpoi.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_xtiiyyjz.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_nsfmwsnv.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_vkb3w7ng.txt"
+    "png",
+    "jpeg",
+    "jpeg-noconvert",
+    "jpeg-empty",
+    "notypes",
+    "typesrc1",
+    "pastefail"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,8 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "NON_DISCRIMINATING",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
-  "note": "NON-DISCRIMINATING as built, and the reason is the CONTRACT, not the fixture count. Each of these returns bool after shelling out to an external program (_windows_save -> powershell.exe via _ps_clipboard, _wsl_save -> wsl.exe, _wayland_save -> wl-paste, _xclip_save -> xclip), and on this host the answer is a constant False for every input -- so five fixtures produce one cup and the gate proves nothing. A boolean is the wrong observable: the reference's real output is the ARGV and PAYLOAD handed to the tool. Fix = SHIM PATH: a fake xclip/wl-paste/wsl/powershell first on PATH that records argv and stdin to a file, cupping 'tool_argv + payload bytes + return'. That is how subprocess-driving code is normally tested (fake executable on PATH, not a real clipboard). SHIM CONSTRAINT (researched, saves a dead end): the fake tool must be a REAL .exe. Windows CreateProcess cannot execute a .bat/.cmd without shell=True, so shutil.which('xclip') finding an xclip.bat is not enough -- subprocess.run(['xclip', ...]) raises OSError 193. Build xclip.exe once into tests/watercup/build/ (never commit a binary) and put that dir first on PATH. Fixture control: WC_XCLIP_MODE in {png, empty, fail} changes what the shim emits, so the cup varies with the fixture instead of being constant. Reference for _xclip_save: _probe(_XCLIP_TARGETS, 3, lambda r: 'image/png' in r.stdout) then _pipe_to_file(['xclip','-selection','clipboard','-t','image/png','-o'], dest)."
+  "note": "PORTED via PATH shims (was NON_DISCRIMINATING). Fake wl-paste in tests/watercup/build/, fake convert in build/shims/ (subdirectory on purpose: on Windows LIVE's CreateProcess resolves 'convert' cwd->System32->PATH, so System32's NTFS convert.exe always wins there; the C port now resolves the same way instead of _spawnvp PATH-first. On POSIX both reach the fake convert via PATH). Cup = return + dest bytes + dest.bmp state + combined argv log. typesrc1 pins LIVE treating nonzero --list-types exit as no types; jpeg pins preference order + in-place convert leg. C defects fixed: no list-types/preference logic (always --type image/png), ignored exit statuses, returned strdup(path), shell strings; convert_to_png omitted the png: coder-spec. Known asymmetry: LIVE tries Pillow before ImageMagick; the C port has only the convert leg -- on the fake payloads Pillow fails and both sides reach convert, and either way success needs a real PNG signature in dest."
 }

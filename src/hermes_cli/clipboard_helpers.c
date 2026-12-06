@@ -163,19 +163,105 @@ bool clipboard_wayland_has_image(void) {
     return r != NULL;
 }
 
-/* PoP: clipboard_wayland_save @ hermes_cli/clipboard.py:_wayland_save */
-char *clipboard_wayland_save(const char *out_path) {
-    char cmd[512];
-    snprintf(cmd, sizeof(cmd), "wl-paste --type image/png > %s 2>/dev/null", out_path ? out_path : "/tmp/clip.png");
-    run_cmd_silent(cmd);
-    return strdup(out_path ? out_path : "/tmp/clip.png");
+static char *clip_run_capture(char *const argv[], int timeout_secs,
+                              size_t *out_len, int *out_rc);
+static int clip_run_to_file(char *const argv[], FILE *dest);
+bool clipboard_convert_to_png(const char *in_path, const char *out_path);
+bool clipboard_is_png_file(const char *path);
+
+/* _convert_to_png in-place leg (ImageMagick only; LIVE tries Pillow first,
+ * then this exact rename/convert/restore dance, and finally returns
+ * _nonempty(path) -- so a failed conversion of a non-empty file still
+ * reports True here and the caller's _is_png_file check decides). */
+static bool wl_path_nonempty(const char *path) {
+    struct stat st;
+    return path && stat(path, &st) == 0 && st.st_size > 0;
 }
 
-/* PoP: clipboard_convert_to_png @ hermes_cli/clipboard.py:_convert_to_png */
+static bool wl_convert_in_place(const char *path) {
+    char tmp[1024];
+    const char *slash = strrchr(path, '/');
+    const char *bslash = strrchr(path, '\\');
+    const char *seg = slash > bslash ? slash : bslash;
+    const char *dot = strrchr(path, '.');
+    size_t base;
+    if (dot && (!seg || dot > seg)) base = (size_t)(dot - path);
+    else base = strlen(path);
+    if (base + 5 >= sizeof(tmp)) return wl_path_nonempty(path);
+    memcpy(tmp, path, base);
+    memcpy(tmp + base, ".bmp", 5);
+    if (rename(path, tmp) != 0) return wl_path_nonempty(path);
+    bool converted = clipboard_convert_to_png(tmp, path);
+    if (converted && wl_path_nonempty(path)) {
+        remove(tmp);
+        return true;
+    }
+    rename(tmp, path);
+    return wl_path_nonempty(path);
+}
+
+/* PoP: clipboard_wayland_save @ hermes_cli/clipboard.py:_wayland_save
+ * Contract (LIVE): list types first (rc!=0 means NO types, even if stdout
+ * named image/png); pick the first preference-list mime present as an
+ * exact line; stream `wl-paste --type <mime>` into dest. Any failure
+ * after dest was opened unlinks it. Non-PNG payloads must convert to a
+ * real PNG in place or dest is unlinked. The old PoP always shelled
+ * `--type image/png`, ignored every exit status, and returned the path. */
+bool clipboard_wayland_save(const char *out_path) {
+    if (!out_path) return false;
+    static char *list_argv[] = {"wl-paste", "--list-types", NULL};
+    size_t n = 0;
+    int rc = -1;
+    char *types_out = clip_run_capture(list_argv, 3, &n, &rc);
+    if (!types_out) return false;
+    const char *mime = NULL;
+    if (rc == 0) {
+        static const char *prefs[] = {"image/png", "image/jpeg", "image/bmp", "image/gif", "image/webp"};
+        size_t pi;
+        for (pi = 0; pi < sizeof(prefs) / sizeof(prefs[0]) && !mime; pi++) {
+            size_t plen = strlen(prefs[pi]);
+            const char *cur = types_out;
+            while (*cur) {
+                const char *eol = strchr(cur, '\n');
+                size_t llen = eol ? (size_t)(eol - cur) : strlen(cur);
+                if (llen > 0 && cur[llen - 1] == '\r') llen--;
+                if (llen == plen && strncmp(cur, prefs[pi], plen) == 0) { mime = prefs[pi]; break; }
+                if (!eol) break;
+                cur = eol + 1;
+            }
+        }
+    }
+    free(types_out);
+    if (!mime) return false;
+    FILE *dest = fopen(out_path, "wb");
+    if (!dest) return false;
+    char *paste_argv[] = {"wl-paste", "--type", (char *)mime, NULL};
+    int src = clip_run_to_file(paste_argv, dest);
+    fclose(dest);
+    if (src != 0 || !wl_path_nonempty(out_path)) {
+        remove(out_path);
+        return false;
+    }
+    if (strcmp(mime, "image/png") == 0) return true;
+    if (wl_convert_in_place(out_path) && clipboard_is_png_file(out_path)) return true;
+    remove(out_path);
+    return false;
+}
+
+
+/* PoP: clipboard_convert_to_png @ hermes_cli/clipboard.py:_convert_to_png
+ * The ImageMagick leg argv is ["convert", in, "png:"+out] -- the old PoP
+ * shell form omitted the png: coder-spec. */
 bool clipboard_convert_to_png(const char *in_path, const char *out_path) {
-    char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "convert %s %s 2>/dev/null", in_path, out_path);
-    return run_cmd_silent(cmd) == 0;
+    if (!in_path || !out_path) return false;
+    char png_out[1024];
+    if (snprintf(png_out, sizeof(png_out), "png:%s", out_path) >= (int)sizeof(png_out)) return false;
+    char *argv[] = {"convert", (char *)in_path, png_out, NULL};
+    size_t n = 0;
+    int rc = -1;
+    char *out = clip_run_capture(argv, 5, &n, &rc);
+    free(out);
+    return rc == 0;
 }
 
 /* PoP: clipboard_is_png_file @ hermes_cli/clipboard.py:_is_png_file */
@@ -219,11 +305,51 @@ bool clipboard_xclip_has_image(void) {
 #include <process.h>
 #include <io.h>
 #include <fcntl.h>
+#include <windows.h>
 #else
 #include <sys/wait.h>
 #include <signal.h>
 #include <time.h>
 #include <fcntl.h>
+#endif
+
+
+#ifdef _WIN32
+/* Resolve argv0 the way CreateProcess does for LIVE's subprocess.run:
+ * current directory, System32, Windows directory, then PATH. System32
+ * precedes PATH, which is why "convert" on Windows executes NTFS
+ * convert.exe and never ImageMagick's -- a real behaviour difference
+ * between _spawnvp's PATH-first search and LIVE that the port must not
+ * paper over. CreateProcess step 1 (the calling process's directory) is
+ * skipped: CPython's is the interpreter dir, the port binary's is its
+ * install dir, and in a water-cup harness it is the build dir holding
+ * the fake tools, which would let exe location decide outcomes. */
+static int clip_resolve_win32(const char *argv0, char *out, size_t outsz) {
+    char dir[4096];
+    char cand[4096];
+    int i;
+    for (i = 0; i < 3; i++) {
+        DWORD got;
+        if (i == 0) got = GetCurrentDirectoryA(sizeof(dir), dir);
+        else if (i == 1) got = GetSystemDirectoryA(dir, sizeof(dir));
+        else got = GetWindowsDirectoryA(dir, sizeof(dir));
+        if (got == 0 || got >= sizeof(dir)) continue;
+        if (snprintf(cand, sizeof(cand), "%s\\%s.exe", dir, argv0) >= (int)sizeof(cand)) continue;
+        if (access(cand, 0) == 0) {
+            snprintf(out, outsz, "%s", cand);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int clip_spawn_wait(char *const argv[]) {
+    char resolved[4096];
+    if (clip_resolve_win32(argv[0], resolved, sizeof(resolved))) {
+        return _spawnv(_P_WAIT, resolved, (const char *const *)argv);
+    }
+    return _spawnvp(_P_WAIT, argv[0], (const char *const *)argv);
+}
 #endif
 
 /* Run argv, capturing stdout fully (probe). Returns a malloc'd
@@ -249,7 +375,7 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
     }
     _dup2(_fileno(tmp), 1);
     _dup2(_fileno(nul), 0);
-    int rc = _spawnvp(_P_WAIT, argv[0], (const char *const *)argv);
+    int rc = clip_spawn_wait(argv);
     fflush(stdout);
     _dup2(save_out, 1);
     _dup2(save_in, 0);
@@ -350,7 +476,7 @@ static int clip_run_to_file(char *const argv[], FILE *dest) {
     fflush(dest);
     _dup2(_fileno(dest), 1);
     _dup2(_fileno(nul), 0);
-    int rc = _spawnvp(_P_WAIT, argv[0], (const char *const *)argv);
+    int rc = clip_spawn_wait(argv);
     fflush(stdout);
     _dup2(save_out, 1);
     _dup2(save_in, 0);
