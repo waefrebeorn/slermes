@@ -7,11 +7,19 @@
   "py_module": "hermes_cli/web_server_cron.py",
   "py_fn": "_validate_dashboard_cron_effective_job",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{}",
+    "{\"prompt\": \"x\"}",
+    "{\"script\": \"s.py\"}",
+    "{\"skills\": [\"a\"]}",
+    "{\"skill\": \"a\"}",
+    "{\"no_agent\": true}",
+    "{\"no_agent\": true, \"script\": \"s.py\"}",
+    "{\"no_agent\": \"yes\", \"script\": \"s\"}",
+    "{\"no_agent\": \"\", \"prompt\": \"x\"}",
+    "{\"no_agent\": [], \"prompt\": \"x\"}",
+    "{\"no_agent\": [1], \"prompt\": \"x\"}",
+    "{\"prompt\": \"   \"}",
+    "{\"prompt\": \"\", \"skills\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +34,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "PORTED",
   "relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose _validate_dashboard_cron_effective_job (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "PORTED 13/13. The first run's five mismatches were the TWIN, not the port: raising HTTPException through the runtime's tracer loses the detail text, so both sides collapsed to error-type cups. The twin now catches inside call() and returns a tagged tuple, and the cup carries ok + status + the detail STRING -- which is what the dashboard shows the user. Probes that matter: whitespace-only prompt fails (optional_text strips), and no_agent as [] / [1] / '' / 'yes' exercises Python truthiness against the C container checks."
 }
