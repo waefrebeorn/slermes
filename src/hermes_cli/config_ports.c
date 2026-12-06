@@ -245,12 +245,51 @@ char *cfg_clear_model_endpoint_credentials(const char *model_config_json) {
     return strdup(model_config_json);
 }
 
-/* PoP: cfg_get_missing_config_fields @ hermes_cli/config.py:get_missing_config_fields */
+/* PoP: cfg_get_missing_config_fields @ hermes_cli/config.py:get_missing_config_fields
+ * LIVE walks DEFAULT_CONFIG vs load_config() (here: the two JSON params):
+ * skip '_'-prefixed keys; missing -> {"key","default","description"}
+ * entry; dict-vs-dict recurses unless moa.presets (skip_deep_merge).
+ * Returns a malloc'd JSON array string. */
+static void cfg_mcf_walk(const json_t *defaults, const json_t *current,
+                         const char *prefix, json_t *missing) {
+    if (!defaults || defaults->type != JSON_OBJECT) return;
+    if (!current || current->type != JSON_OBJECT) return;
+    for (size_t i = 0; i < defaults->c.count; i++) {
+        const char *key = defaults->c.keys[i];
+        json_t *defv = defaults->c.items[i];
+        if (!key || key[0] == '_') continue;
+        char full[1024];
+        if (prefix[0]) snprintf(full, sizeof(full), "%s.%s", prefix, key);
+        else snprintf(full, sizeof(full), "%s", key);
+        json_t *cur = json_obj_get(current, key);
+        if (!cur) {
+            json_t *entry = json_object();
+            json_object_set(entry, "key", json_string(full));
+            json_object_set(entry, "default", json_copy(defv));
+            char desc[1200];
+            snprintf(desc, sizeof(desc), "New config option: %s", full);
+            json_object_set(entry, "description", json_string(desc));
+            json_append(missing, entry);
+        } else if (defv->type == JSON_OBJECT && cur->type == JSON_OBJECT &&
+                   !(strcmp(prefix, "moa") == 0 && strcmp(key, "presets") == 0)) {
+            cfg_mcf_walk(defv, cur, full, missing);
+        }
+    }
+}
+
 char *cfg_get_missing_config_fields(const char *config_json, const char *defaults_json) {
-    /* Python: recursive walk vs DEFAULT_CONFIG. */
     if (!config_json || !defaults_json) return strdup("[]");
-    printf("missing config fields walked (recursive vs defaults)\n");
-    return strdup("[]");
+    char *err = NULL;
+    json_t *current = json_parse(config_json, &err);
+    json_t *defaults = json_parse(defaults_json, &err);
+    free(err);
+    json_t *missing = json_array();
+    if (current && defaults && missing) cfg_mcf_walk(defaults, current, "", missing);
+    char *out = missing ? json_dumps_default(missing) : strdup("[]");
+    if (missing) json_free(missing);
+    if (current) json_free(current);
+    if (defaults) json_free(defaults);
+    return out ? out : strdup("[]");
 }
 
 /* PoP: cfg_get_missing_skill_config_vars @ hermes_cli/config.py:get_missing_skill_config_vars */

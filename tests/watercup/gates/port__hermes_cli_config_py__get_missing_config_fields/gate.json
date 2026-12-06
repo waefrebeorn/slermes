@@ -7,18 +7,23 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "get_missing_config_fields",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"a\":1}|{\"a\":0,\"b\":2}",
+    "{\"a\":{\"x\":1}}|{\"a\":{\"x\":0,\"y\":2,\"_skip\":9}}",
+    "{}|{\"k\":{\"deep\":true},\"s\":\"str\",\"n\":null}",
+    "{\"moa\":{\"presets\":{\"p1\":{}}}}|{\"moa\":{\"presets\":{\"p1\":{\"a\":1},\"p2\":{\"b\":2}},\"other\":1}}",
+    "{\"moa\":{}}|{\"moa\":{\"presets\":{\"p1\":{\"a\":1}}}}",
+    "{\"a\":{\"b\":{\"c\":1}}}|{\"a\":{\"b\":{\"c\":0,\"d\":5}}}",
+    "{\"a\":7}|{\"a\":{\"x\":1}}",
+    "{\"_hidden\":1}|{\"_hidden\":2,\"shown\":3}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config.c"
+    "src/hermes_cli/config.c",
+    "src/hermes_cli/config_ports.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -30,9 +35,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
+  "note": "PORTED (measured). Was BUILD FAIL over a stub returning []. Implemented the recursive walk (underscore-skip, pre-order missing entries, moa.presets skip) over current/defaults JSON params; twin patches DEFAULT_CONFIG/load_config."
 }

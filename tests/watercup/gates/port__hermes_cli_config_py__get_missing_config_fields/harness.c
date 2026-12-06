@@ -1,30 +1,29 @@
-/* gate: port__hermes_cli_config_py__get_missing_config_fields — traced copy of cfg_get_missing_config_fields (void) */
+/* gate: port__hermes_cli_config_py__get_missing_config_fields
+ *
+ * Fixtures are "CURRENT_JSON|DEFAULTS_JSON"; pack the JSON array dump.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "json.h"
 
-
-extern void cfg_get_missing_config_fields(char *out_json, size_t out_sz);
+extern char *cfg_get_missing_config_fields(const char *config_json, const char *defaults_json);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cfg_get_missing_config_fields <input>...\n", argv[0]); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: %s get_missing_config_fields <fixture>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("cfg_get_missing_config_fields");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    cfg_get_missing_config_fields();
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR("void");
+        WCUP_BEGIN("get_missing_config_fields");
+        const char *fix = argv[i];
+        const char *bar = strchr(fix, '|');
+        char *cur_s = bar ? strndup(fix, (size_t)(bar - fix)) : NULL;
+        char *res = (cur_s && bar) ? cfg_get_missing_config_fields(cur_s, bar + 1) : NULL;
+        WCUP_VALSTR(res ? res : "NULL");
+        free(res); free(cur_s);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("cfg_get_missing_config_fields");
+        WCUP_END("get_missing_config_fields");
     }
     return 0;
 }
