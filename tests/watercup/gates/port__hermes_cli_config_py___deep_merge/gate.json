@@ -7,14 +7,17 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "_deep_merge",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"a\":1,\"b\":{\"x\":1,\"y\":2}}|{\"b\":{\"x\":9},\"c\":null}",
+    "{\"b\":{\"x\":1}}|{\"b\":null}",
+    "{\"a\":{\"n\":1}}|{\"a\":{\"m\":2,\"n\":3}}",
+    "{}|{\"k\":\"v\"}",
+    "{\"k\":1,\"l\":[1,2]}|{\"l\":[3],\"k\":2}",
+    "{\"deep\":{\"d1\":{\"a\":1,\"b\":2}}}|{\"deep\":{\"d1\":{\"b\":null,\"c\":3}}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +29,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was gap_sentinel harness; real port config_py_deep_merge -> config_deep_merge measured over BASE|OVERRIDE JSON fixtures incl. None-over-section (#58277). That cup exposed a missing None-guard in config_pure.c config_deep_merge -- fixed (None over dict ignored, matching LIVE)."
 }

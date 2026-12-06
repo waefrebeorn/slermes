@@ -52,8 +52,9 @@ json_t *config_deep_merge(const json_t *base, const json_t *override)
             /* recurse; merged is a NEW object owned by json_set below */
             json_t *merged = config_deep_merge(existing, val);
             json_set(result, key, merged); /* takes ownership of merged */
-        } else {
-            /* replace: pass a COPY so override's tree is not consumed */
+        } else if (!(existing && existing->type == JSON_OBJECT && val->type == JSON_NULL)) {
+            /* LIVE: None over a dict section is IGNORED (#58277). Replace:
+             * pass a COPY so override's tree is not consumed */
             json_set(result, key, json_copy(val));
         }
     }
