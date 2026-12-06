@@ -650,27 +650,165 @@ bool cfg_remove_env_value(const char *path, const char *key) {
 }
 
 /* PoP: cfg_save_anthropic_oauth_token @ hermes_cli/config.py:save_anthropic_oauth_token */
+/* _quote_env_value (config.py): quote when whitespace/#/'/" present;
+ * escape backslash then double-quote inside double quotes. */
+static char *cfg_quote_env_value(const char *value) {
+    if (!value || !*value) return strdup(value ? value : "");
+    int need = 0;
+    for (const char *p = value; *p; p++) {
+        unsigned char c = (unsigned char)*p;
+        if (c == '#' || c == '"' || c == '\'' || isspace(c)) { need = 1; break; }
+    }
+    if (!need) return strdup(value);
+    size_t cap = strlen(value) * 2 + 3;
+    char *out = (char *)malloc(cap);
+    char *w = out;
+    *w++ = '"';
+    for (const char *p = value; *p; p++) {
+        if (*p == '\\') *w++ = '\\';
+        if (*p == '"') *w++ = '\\';
+        *w++ = *p;
+    }
+    *w++ = '"';
+    *w = '\0';
+    return out;
+}
+
+static int cfg_env_line_defines_key(const char *line, const char *key) {
+    /* strip -> optional "export " -> partition '=' -> policy-name compare
+     * (Windows: case-insensitive) */
+    while (*line && isspace((unsigned char)*line)) line++;
+    size_t n = strlen(line);
+    while (n > 0 && isspace((unsigned char)line[n - 1])) n--;
+    if (n >= 7 && strncmp(line, "export ", 7) == 0) {
+        line += 7;
+        while (*line && isspace((unsigned char)*line)) line++;
+        n = strlen(line);
+        while (n > 0 && isspace((unsigned char)line[n - 1])) n--;
+    }
+    const char *eq = memchr(line, '=', n);
+    if (!eq) return 0;
+    size_t kl = (size_t)(eq - line);
+    while (kl > 0 && isspace((unsigned char)line[kl - 1])) kl--;
+    size_t kstart = 0;
+    while (kstart < kl && isspace((unsigned char)line[kstart])) kstart++;
+    if (strlen(key) != kl - kstart) return 0;
+#ifdef _WIN32
+    for (size_t i = 0; i < kl - kstart; i++)
+        if (toupper((unsigned char)line[kstart + i]) != toupper((unsigned char)key[i])) return 0;
+    return 1;
+#else
+    return memcmp(line + kstart, key, kl - kstart) == 0;
+#endif
+}
+
+/* save_env_value file write (unmanaged path): replace the defining line
+ * or append; value newlines stripped per LIVE. Returns 0 ok. */
+static int cfg_save_env_value_to_file(const char *env_path, const char *key, const char *value) {
+    if (!env_path || !key || !value) return -1;
+    char *clean = strdup(value);
+    for (char *q = clean; *q; q++) if (*q == '\n' || *q == '\r') *q = '\0', *q = ' ';
+    /* strip embedded newlines properly: rebuild without \n \r */
+    {
+        char *w = clean;
+        for (char *q = clean; *q; q++) if (*q != '\n' && *q != '\r') *w++ = *q;
+        *w = '\0';
+    }
+    char *quoted = cfg_quote_env_value(clean);
+    free(clean);
+    char new_line[8192];
+    snprintf(new_line, sizeof(new_line), "%s=%s\n", key, quoted);
+    free(quoted);
+    /* read existing lines */
+    char **lines = NULL;
+    size_t nlines = 0, cap = 0;
+    FILE *f = fopen(env_path, "rb");
+    if (f) {
+        char buf[16384];
+        while (fgets(buf, sizeof(buf), f)) {
+            if (nlines >= cap) { cap = cap ? cap * 2 : 16; lines = realloc(lines, cap * sizeof(char *)); }
+            lines[nlines++] = strdup(buf);
+        }
+        fclose(f);
+    }
+    int found = -1;
+    for (size_t i = 0; i < nlines; i++) {
+        if (cfg_env_line_defines_key(lines[i], key)) { found = (int)i; break; }
+    }
+    if (found >= 0) {
+        free(lines[found]);
+        lines[found] = strdup(new_line);
+    } else {
+        if (nlines && !strchr(lines[nlines - 1], '\n')) {
+            char *nl = NULL;
+            size_t need = strlen(lines[nlines - 1]) + 2;
+            nl = (char *)malloc(need);
+            snprintf(nl, need, "%s\n", lines[nlines - 1]);
+            free(lines[nlines - 1]);
+            lines[nlines - 1] = nl;
+        }
+        if (nlines >= cap) { cap = cap ? cap * 2 : 16; lines = realloc(lines, cap * sizeof(char *)); }
+        lines[nlines++] = strdup(new_line);
+    }
+    FILE *w = fopen(env_path, "wb");
+    if (!w) { for (size_t i = 0; i < nlines; i++) free(lines[i]); free(lines); return -1; }
+    for (size_t i = 0; i < nlines; i++) { fputs(lines[i], w); free(lines[i]); }
+    free(lines);
+    fclose(w);
+    return 0;
+}
+
+extern void config_get_env_path(char *out, size_t out_sz);
+
+/* _write_anthropic_slots core: write both slots in LIVE order. */
+int cfg_write_anthropic_slots_core(const char *env_path, const char *token,
+                                   const char *api_key, int token_first) {
+    const char *names[2] = {"ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY"};
+    const char *vals[2] = {token ? token : "", api_key ? api_key : ""};
+    int order[2] = {0, 1};
+    if (!token_first) { order[0] = 1; order[1] = 0; }
+    char pathbuf[4096];
+    const char *path = env_path;
+    if (!path) {
+        config_get_env_path(pathbuf, sizeof(pathbuf));
+        path = pathbuf;
+    }
+    for (int i = 0; i < 2; i++) {
+        if (cfg_save_env_value_to_file(path, names[order[i]], vals[order[i]]) != 0)
+            return -1;
+    }
+    return 0;
+}
+
 int cfg_save_anthropic_oauth_token(const char *value) {
-    /* Python: ANTHROPIC_TOKEN + clear API-key slot — REAL write. */
     if (!value) return -1;
-    setenv("ANTHROPIC_TOKEN", value, 1);
-    unsetenv("ANTHROPIC_API_KEY");
-    return 0;
+    return cfg_write_anthropic_slots_core(NULL, value, "", 1);
 }
 
-/* PoP: cfg_use_anthropic_claude_code_credentials @ hermes_cli/config.py:use_anthropic_claude_code_credentials */
 int cfg_use_anthropic_claude_code_credentials(void) {
-    /* Python: use claude code's own credential files. */
-    unsetenv("ANTHROPIC_TOKEN");
-    return 0;
+    return cfg_write_anthropic_slots_core(NULL, "", "", 1);
 }
 
-/* PoP: cfg_save_anthropic_api_key @ hermes_cli/config.py:save_anthropic_api_key */
 int cfg_save_anthropic_api_key(const char *value) {
     if (!value) return -1;
-    setenv("ANTHROPIC_API_KEY", value, 1);
-    unsetenv("ANTHROPIC_TOKEN");
-    return 0;
+    return cfg_write_anthropic_slots_core(NULL, "", value, 0);
+}
+
+/* PoP: cfg_publish_env_value_core @ config.py:_publish_env_value
+ * Targets: the scope dict when present; plus the process environ unless
+ * routed or launch-only. value NULL deletes from each target. */
+void cfg_publish_env_value_core(const char *key, const char *value,
+                                json_t *scope_obj, int routed, int launch_only) {
+    if (!key) return;
+    int scope_is_dict = scope_obj && scope_obj->type == JSON_OBJECT;
+    if (scope_is_dict) {
+        if (!value) json_object_del(scope_obj, key);
+        else json_object_set(scope_obj, key, json_string(value));
+    }
+    if (!routed && !launch_only && (!scope_obj || scope_is_dict)) {
+        if (!value) unsetenv(key);
+        else setenv(key, value, 1);
+    }
 }
 
 /* PoP: cfg_save_env_value_secure @ hermes_cli/config.py:save_env_value_secure */

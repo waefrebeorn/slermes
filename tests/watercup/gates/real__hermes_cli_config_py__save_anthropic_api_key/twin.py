@@ -1,15 +1,45 @@
-"""twin for hermes_cli/config.py:save_anthropic_api_key (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for hermes_cli/config.py:save_anthropic_api_key. Sandbox .env fixtures."""
+import os
+from pathlib import Path
 
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/config.py"
     PY_FN = "save_anthropic_api_key"
     C_FN = "cfg_save_anthropic_api_key"
+    _SANDBOX = Path(__file__).resolve().parents[2] / "build" / "_cwd" / (Path(__file__).resolve().parent.name + "_twin")
+
+    def call(self, inp, inputs, idx=0):
+        val, _, content = inp.partition("|")
+        self._SANDBOX.mkdir(parents=True, exist_ok=True)
+        prev = os.getcwd()
+        os.chdir(self._SANDBOX)
+        try:
+            env_path = Path(".env")
+            try:
+                env_path.unlink()
+            except OSError:
+                pass
+            if "|" in inp:
+                env_path.write_text(content.replace("\\n", "\n"), encoding="utf-8")
+            saved = self._mod.get_env_path
+            self._mod.get_env_path = lambda: env_path
+            os.environ["HERMES_HOME"] = "."
+            try:
+                self._fn(val)
+            finally:
+                self._mod.get_env_path = saved
+            from agent.secret_scope import load_env_file
+            load_env_file.__globals__["_ENV_FILE_CACHE"].clear()
+            import json
+            return json.dumps(load_env_file(env_path))
+        finally:
+            os.chdir(prev)
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

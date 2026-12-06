@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "use_anthropic_claude_code_credentials",
+  "c_fn": "cfg_use_anthropic_claude_code_credentials",
   "py_module": "hermes_cli/config.py",
   "py_fn": "use_anthropic_claude_code_credentials",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "-|ANTHROPIC_TOKEN=tok\\nANTHROPIC_API_KEY=key\\nOTHER=keep\\n",
+    "-|"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_ports.c",
+    "src/agent/secret_scope.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config.c",
+    "src/hermes_cli/config_py_io.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +29,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was PORT_BLIND (only unset TOKEN in env). Both slots cleared in the .env file per _write_anthropic_slots(\"\",\"\")."
 }
