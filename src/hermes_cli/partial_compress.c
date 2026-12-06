@@ -826,27 +826,110 @@ char *clipboard_powershell_write_script(const char *b64) {
     return out;
 }
 
-/* PoP: clipboard_write_clipboard_commands @ hermes_cli/clipboard.py:_write_clipboard_commands */
+/* PoP: clipboard_write_clipboard_commands @ hermes_cli/clipboard.py:_write_clipboard_commands
+ * Returns a JSON array of [argv, use_stdin] pairs in LIVE fallback order.
+ * Arg is the data text (bytes); PowerShell entries carry the base64
+ * Set-Clipboard script (use_stdin=false), native pipe entries true.
+ * Platform selection mirrors LIVE sys.platform; CLIP_WC_PLATFORM /
+ * CLIP_WC_WSL env overrides exist purely so gates can reach every
+ * branch on one host (same hook family as the ps-exe cache reset). */
+static char *wc_b64_encode(const char *data) {
+    static const char tbl[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    size_t len = strlen(data);
+    char *out = malloc(((len + 2) / 3) * 4 + 1);
+    if (!out) return NULL;
+    size_t o = 0, i;
+    for (i = 0; i < len; i += 3) {
+        size_t rem = len - i;
+        unsigned v = (unsigned char)data[i] << 16;
+        if (rem > 1) v |= (unsigned char)data[i + 1] << 8;
+        if (rem > 2) v |= (unsigned char)data[i + 2];
+        out[o++] = tbl[(v >> 18) & 63];
+        out[o++] = tbl[(v >> 12) & 63];
+        out[o++] = rem > 1 ? tbl[(v >> 6) & 63] : '=';
+        out[o++] = rem > 2 ? tbl[v & 63] : '=';
+    }
+    out[o] = '\0';
+    return out;
+}
+
+static void wc_json_str(FILE *f, const char *s) {
+    fputc('"', f);
+    for (; *s; s++) {
+        if (*s == '"' || *s == '\\') fputc('\\', f);
+        fputc((unsigned char)*s, f);
+    }
+    fputc('"', f);
+}
+
+static void wc_entry(FILE *f, int *first, const char *const *argv, int use_stdin) {
+    if (!*first) fputs(", ", f);
+    *first = 0;
+    fputs("[[", f);
+    int i;
+    for (i = 0; argv[i]; i++) {
+        if (i) fputs(", ", f);
+        wc_json_str(f, argv[i]);
+    }
+    fprintf(f, "], %s]", use_stdin ? "true" : "false");
+}
+
 char *clipboard_write_clipboard_commands(const char *arg) {
-    /* Python: return (cmd_argv, use_stdin) candidates in platform fallback
-     * order. Arg = "platform" (darwin/win32/linux). Returns JSON array of
-     * [argv_json, use_stdin] pairs. */
-    const char *platform = (arg && arg[0]) ? arg : "linux";
-    if (strcmp(platform, "darwin") == 0)
-        return strdup("[[[\"pbcopy\"], true]]");
-    if (strcmp(platform, "win32") == 0)
-        return strdup("[[[\"powershell\", \"-NoProfile\", \"-NonInteractive\"], false]]");
-    /* linux: wsl powershell.exe first when present, then wl-copy/xclip/xsel */
-    const char *wsl = getenv("WSL_DISTRO_NAME");
-    const char *wayland = getenv("WAYLAND_DISPLAY");
+    const char *data = arg ? arg : "";
+    char *b64 = wc_b64_encode(data);
+    char *script = clipboard_powershell_write_script(b64 ? b64 : "");
+    free(b64);
+    const char *platform = getenv("CLIP_WC_PLATFORM");
+    if (!platform || !*platform) {
+#if defined(__APPLE__)
+        platform = "darwin";
+#elif defined(_WIN32)
+        platform = "win32";
+#else
+        platform = "linux";
+#endif
+    }
     char *out = NULL;
-    asprintf(&out,
-        "[[[\"powershell.exe\", \"-NoProfile\", \"-NonInteractive\"], false], "
-        "%s[[\"wl-copy\", \"--type\", \"text/plain\"], true], "
-        "[[\"xclip\", \"-selection\", \"clipboard\", \"-in\"], true], "
-        "[[\"xsel\", \"--clipboard\", \"--input\"], true]]",
-        (wsl && wsl[0]) ? "" : "");
-    (void)wayland;
+    size_t outsz = 0;
+    FILE *ms = open_memstream(&out, &outsz);
+    if (!ms) { free(script); return NULL; }
+    int first = 1;
+    fputc('[', ms);
+    if (strcmp(platform, "darwin") == 0) {
+        const char *argv[] = {"pbcopy", NULL};
+        wc_entry(ms, &first, argv, 1);
+    } else if (strcmp(platform, "win32") == 0) {
+        const char *argv[] = {"powershell", "-NoProfile", "-NonInteractive", "-Command", script, NULL};
+        wc_entry(ms, &first, argv, 0);
+    } else {
+        const char *wsl_env = getenv("CLIP_WC_WSL");
+        int is_wsl;
+        if (wsl_env && *wsl_env) is_wsl = strcmp(wsl_env, "0") != 0;
+        else {
+            extern bool _is_wsl(void);
+            is_wsl = _is_wsl() ? 1 : 0;
+        }
+        const char *wayland = getenv("WAYLAND_DISPLAY");
+        if (is_wsl) {
+            const char *argv[] = {"powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script, NULL};
+            wc_entry(ms, &first, argv, 0);
+        }
+        if (wayland && *wayland) {
+            const char *argv[] = {"wl-copy", "--type", "text/plain", NULL};
+            wc_entry(ms, &first, argv, 1);
+        }
+        {
+            const char *argv[] = {"xclip", "-selection", "clipboard", "-in", NULL};
+            wc_entry(ms, &first, argv, 1);
+        }
+        {
+            const char *argv[] = {"xsel", "--clipboard", "--input", NULL};
+            wc_entry(ms, &first, argv, 1);
+        }
+    }
+    fputc(']', ms);
+    fclose(ms);
+    free(script);
     return out;
 }
 

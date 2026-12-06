@@ -7,11 +7,12 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "_write_clipboard_commands",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "darwin;0;0;68656c6c6f",
+    "win32;0;0;68656c6c6f",
+    "linux;1;1;68c3a96c6c6f",
+    "linux;1;0;78",
+    "linux;0;1;",
+    "linux;0;0;6d756c746920776f72642064617461"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -22,7 +23,8 @@
     "src\\tools\\delegate.c",
     "src\\tools\\send_message.c",
     "src\\tools\\session_crud.c",
-    "src\\tools\\session_search.c"
+    "src\\tools\\session_search.c",
+    "src/tools/voice_mode_pure.c"
   ],
   "cflags": [
     "-I",
@@ -37,8 +39,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "note": "CORRECTION: the previous bulk annotation on this gate was WRONG. A glob matched 27 clipboard gates and stamped the 'subprocess / shim PATH' note on all of them, including functions that never spawn a process. This function is not subprocess-driven, so that note does not apply to it and its real blocker still has to be measured. The classification was also set in bulk without a run; treat it as UNSET until a fixture is written against this function's own contract."
+  "note": "PORTED (measured). C port rewritten from an invented platform-string contract to LIVE's: data bytes in, [argv,use_stdin] candidates out -- darwin pbcopy, win32 powershell base64 script, linux wsl-gated powershell.exe / wayland-gated wl-copy / xclip / xsel. Old port omitted the -Command script on win32, included powershell.exe unconditionally on linux (noop wsl ternary), and ignored WAYLAND_DISPLAY ((void)wayland)."
 }
