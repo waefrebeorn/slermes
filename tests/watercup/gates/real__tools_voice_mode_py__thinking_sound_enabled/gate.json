@@ -7,11 +7,15 @@
   "py_module": "speech/voice/mode.py",
   "py_fn": "thinking_sound_enabled",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"thinking_sound\": true}",
+    "{\"thinking_sound\": false}",
+    "{\"thinking_sound\": \"yes\"}",
+    "{\"thinking_sound\": \"no\"}",
+    "{\"thinking_sound\": \"1\"}",
+    "{\"thinking_sound\": \"0\"}",
+    "{\"thinking_sound\": \"off\"}",
+    "{}",
+    "{\"thinking_sound\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +30,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED 9/9. Fourth sentinel converted. Contract shape: LIVE reads a module-level config (`_voice_config()`) while the C entry takes that config as a json_t* -- so the twin PATCHES the module's reader with the fixture and both sides decide from the same dict. Without that patch the 'fixture' would be this machine's real settings and the gate would compare the host with itself. Covers bool true/false, truthy and falsy strings (yes/no/1/0/off), a missing key (default True) and explicit null."
 }
