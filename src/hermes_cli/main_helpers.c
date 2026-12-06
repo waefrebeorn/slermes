@@ -21,6 +21,7 @@
 #include <strings.h>
 #include <sys/stat.h>
 #include "port_utils_ports.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ------------------------------------------------------------------ */
 /* Path concatenation helper (no allocation beyond the buffer).        */
@@ -616,7 +617,7 @@ int main_atomic_replace_dir(const char *src, const char *dst)
     if (util_rename_replace(src, dst) == 0) return 0;
     /* Fallback: dst may exist; remove then retry. */
     char cmd[PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "rm -rf -- '%s'", dst);
+    { char *_q = hcsstuck_shlex_quote(dst); snprintf(cmd, sizeof(cmd), "rm -rf -- %s", _q ? _q : ""); free(_q); }
     (void)system(cmd);
     if (util_rename_replace(src, dst) == 0) return 0;
     return -1;

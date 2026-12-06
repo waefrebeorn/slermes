@@ -29,6 +29,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "port_utils_ports.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ================================================================
  *  Model-aware helpers
@@ -3320,7 +3321,7 @@ void anthropic_write_claude_code_creds(const char *access_token,
 
     /* Ensure directory exists */
     char mkcmd[4160];
-    snprintf(mkcmd, sizeof(mkcmd), "mkdir -p '%s'", dir);
+    { char *_q = hcsstuck_shlex_quote(dir); snprintf(mkcmd, sizeof(mkcmd), "mkdir -p %s", _q ? _q : ""); free(_q); }
     (void)system(mkcmd);
 
     /* Atomic write via mkstemp */

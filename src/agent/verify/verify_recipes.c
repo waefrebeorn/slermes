@@ -19,6 +19,7 @@
 #include <sys/stat.h>
 #include "json.h"
 #include "verify_recipes.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ---- small helpers ---- */
 
@@ -514,7 +515,7 @@ recipe_t *recipe_detect_python(const char *root)
         if (file_exists(root, "main.py")) app_module = "main:app";
         else if (file_exists(root, "app.py")) app_module = "app:app";
         char start[128];
-        snprintf(start, sizeof(start), "uvicorn %s --host 0.0.0.0 --port 8000", app_module);
+        { char *_q = hcsstuck_shlex_quote(app_module); snprintf(start, sizeof(start), "uvicorn %s --host 0.0.0.0 --port 8000", _q ? _q : ""); free(_q); }
         recipe_set_kind(r, "fastapi");
         recipe_set_name(r, "FastAPI app");
         recipe_add_bootstrap(r, install);
@@ -532,7 +533,7 @@ recipe_t *recipe_detect_python(const char *root)
         if (file_exists(root, "app.py")) app_module = "app.py";
         else if (file_exists(root, "main.py")) app_module = "main.py";
         char start[128];
-        snprintf(start, sizeof(start), "flask --app %s run --host 0.0.0.0 --port 5000", app_module);
+        { char *_q = hcsstuck_shlex_quote(app_module); snprintf(start, sizeof(start), "flask --app %s run --host 0.0.0.0 --port 5000", _q ? _q : ""); free(_q); }
         recipe_set_kind(r, "flask");
         recipe_set_name(r, "Flask app");
         recipe_add_bootstrap(r, install);
@@ -671,7 +672,7 @@ recipe_t *recipe_detect_make(const char *root)
     if (install) { char c[64]; snprintf(c, sizeof(c), "make %s", install); recipe_add_bootstrap(r, c); free(install); }
     if (build) { char c[64]; snprintf(c, sizeof(c), "make %s", build); recipe_add_build(r, c); free(build); }
     if (test) { char c[64]; snprintf(c, sizeof(c), "make %s", test); recipe_add_test(r, c); free(test); }
-    if (run) { char c[64]; snprintf(c, sizeof(c), "make %s", run); recipe_set_start(r, c); free(run); }
+    if (run) { char c[512]; char *_q = hcsstuck_shlex_quote(run); snprintf(c, sizeof(c), "make %s", _q ? _q : ""); free(_q); recipe_set_start(r, c); free(run); }
     recipe_set_readiness(r, "/");
     char ev[512];
     snprintf(ev, sizeof(ev), "Detected Makefile");

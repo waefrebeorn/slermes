@@ -14,6 +14,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Cache of authenticated project ID */
 static char g_project_id[256] = {0};
@@ -106,7 +107,7 @@ static bool lazy_install_bws(void) {
     snprintf(outpath, sizeof(outpath), "%s/bws", bindir);
 
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "curl -fsSL '%s' -o '%s' && chmod +x '%s'", url, outpath, outpath);
+    { char *_qu = hcsstuck_shlex_quote(url); char *_qo = hcsstuck_shlex_quote(outpath); snprintf(cmd, sizeof(cmd), "curl -fsSL %s -o %s && chmod +x %s", _qu ? _qu : "", _qo ? _qo : "", _qo ? _qo : ""); free(_qu); free(_qo); }
 
     int rc = system(cmd);
     free(os); free(arch);

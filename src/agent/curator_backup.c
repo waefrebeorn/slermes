@@ -26,6 +26,7 @@
 #include <libgen.h>
 #include <zlib.h>
 #include "port_utils_ports.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 #define CURATOR_BACKUP_VERSION "1.0.0"
 #define DEFAULT_KEEP 2
@@ -386,7 +387,7 @@ static int prune_old_snapshots(int keep) {
     for (int i = keep; i < count; i++) {
         /* Remove directory recursively */
         char cmd[PATH_MAX_LEN + 50];
-        snprintf(cmd, sizeof(cmd), "rm -rf '%s'", snaps[i].path);
+        { char *_q = hcsstuck_shlex_quote(snaps[i].path); snprintf(cmd, sizeof(cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
         if (system(cmd) == 0) deleted++;
     }
     return deleted;
@@ -483,7 +484,7 @@ static char *curator_snapshot_handler(const char *args_json, const char *task_id
 
     if (create_tar_gz(archive_path, skills) != 0) {
         char cmd[PATH_MAX_LEN + 50];
-        snprintf(cmd, sizeof(cmd), "rm -rf '%s'", snap_dir);
+        { char *_q = hcsstuck_shlex_quote(snap_dir); snprintf(cmd, sizeof(cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
         system(cmd);
         return strdup("{\"error\":\"Failed to create skills tar.gz archive\"}");
     }
@@ -894,14 +895,14 @@ static char *curator_rollback_handler(const char *args_json, const char *task_id
             closedir(rd);
         }
         char cmd[PATH_MAX_LEN + 50];
-        snprintf(cmd, sizeof(cmd), "rm -rf '%s'", staging);
+        { char *_q = hcsstuck_shlex_quote(staging); snprintf(cmd, sizeof(cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
         system(cmd);
         return strdup("{\"success\":false,\"error\":\"Extract failed, state restored\"}");
     }
 
     /* Step 4: Clean up staging */
     char cmd[PATH_MAX_LEN + 50];
-    snprintf(cmd, sizeof(cmd), "rm -rf '%s'", staging);
+    { char *_q = hcsstuck_shlex_quote(staging); snprintf(cmd, sizeof(cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
     system(cmd);
 
     /* Reconcile cron skill-links (port of Python _restore_cron_skill_links).
