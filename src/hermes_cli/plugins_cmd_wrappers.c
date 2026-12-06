@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "hermes_json.h"
+#include "noc_w5_hermesconst_b6148b.h"
 /* PoP: pcmd_resolve_git_executable @ hermes_cli/plugins_cmd.py:_resolve_git_executable */
 const char *pcmd_resolve_git_executable(void) {
     /* Python _resolve_git_executable: shutil.which("git") first, then
@@ -312,7 +313,7 @@ int pcmd_install_plugin_core(const char *hermes_home, const char *source, const 
     char target[1200];
     snprintf(target, sizeof(target), "%s/plugins/%s", hermes_home, name);
     char cmd[2400];
-    snprintf(cmd, sizeof(cmd), "git clone --depth 1 %s %s 2>/dev/null", source, target);
+    { char *_qs = hcsstuck_shlex_quote(source); char *_qt = hcsstuck_shlex_quote(target); snprintf(cmd, sizeof(cmd), "git clone --depth 1 %s %s 2>/dev/null", _qs ? _qs : "", _qt ? _qt : ""); free(_qs); free(_qt); }
     return system(cmd) == 0 ? 0 : -1;
 }
 /* PoP: pcmd_get_disabled_set @ hermes_cli/plugins_cmd.py:_get_disabled_set */
@@ -591,7 +592,7 @@ int pcmd_dashboard_remove_user_plugin(const char *hermes_home, const char *plugi
         return 1;
     }
     char cmd[1400];
-    snprintf(cmd, sizeof(cmd), "rm -rf -- '%s' 2>/dev/null", dir);
+    { char *_q = hcsstuck_shlex_quote(dir); snprintf(cmd, sizeof(cmd), "rm -rf -- %s 2>/dev/null", _q ? _q : ""); free(_q); }
     int rc = system(cmd);
     if (rc != 0) {
         printf("{\"ok\": false, \"error\": \"failed to remove plugin tree\"}\n");
@@ -636,7 +637,7 @@ static void pcmd_remove_pycache_recursive(const char *path) {
     base = base ? base + 1 : path;
     if (strcmp(base, "__pycache__") == 0) {
         char cmd[2048];
-        snprintf(cmd, sizeof(cmd), "rm -rf -- '%s' 2>/dev/null", path);
+        { char *_q = hcsstuck_shlex_quote(path); snprintf(cmd, sizeof(cmd), "rm -rf -- %s 2>/dev/null", _q ? _q : ""); free(_q); }
         system(cmd);
         return;
     }
@@ -668,7 +669,7 @@ int pcmd_clear_plugin_bytecode(const char *target) {
     base = base ? base + 1 : target;
     if (strcmp(base, "__pycache__") == 0) {
         char cmd[2048];
-        snprintf(cmd, sizeof(cmd), "rm -rf -- '%s' 2>/dev/null", target);
+        { char *_q = hcsstuck_shlex_quote(target); snprintf(cmd, sizeof(cmd), "rm -rf -- %s 2>/dev/null", _q ? _q : ""); free(_q); }
         system(cmd);
         return 1;
     }

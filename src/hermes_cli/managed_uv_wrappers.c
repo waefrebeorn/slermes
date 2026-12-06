@@ -24,6 +24,7 @@
 #include "hermes_json.h"
 #include "credential_files.h"
 #include "port_utils_ports.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* forward declarations for static helpers defined later */
 static void cleanup_generation(const char *generation, const char *python_root);
@@ -150,7 +151,7 @@ int muv_u_remove_tree(const char *arg) {
     if (strncmp(real_p, real_b, rblen) != 0) return 0;
     if (real_p[rblen] != '\0' && real_p[rblen] != '/') return 0;
     char cmd[1600];
-    snprintf(cmd, sizeof(cmd), "rm -rf -- '%s' 2>/dev/null", real_p);
+    { char *_q = hcsstuck_shlex_quote(real_p); snprintf(cmd, sizeof(cmd), "rm -rf -- %s 2>/dev/null", _q ? _q : ""); free(_q); }
     if (system(cmd) == 0) printf("removed %s\n", real_p);
     return 0;
 }
@@ -678,7 +679,7 @@ int attempt_install_generation(const char *uv_bin, const char *request,
 static void cleanup_generation(const char *generation, const char *python_root) {
     (void)python_root;
     char cmd[PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "rm -rf -- '%s' 2>/dev/null", generation);
+    { char *_q = hcsstuck_shlex_quote(generation); snprintf(cmd, sizeof(cmd), "rm -rf -- %s 2>/dev/null", _q ? _q : ""); free(_q); }
     system(cmd);
 }
 
@@ -784,7 +785,7 @@ void sweep_stale_runtime_backups(const char *live_path, const char *root,
         size_t rlen = strlen(root_real);
         if (strncmp(full_real, root_real, rlen) != 0) continue;
         char cmd[2048];
-        snprintf(cmd, sizeof(cmd), "rm -rf -- '%s' 2>/dev/null", full_real);
+        { char *_q = hcsstuck_shlex_quote(full_real); snprintf(cmd, sizeof(cmd), "rm -rf -- %s 2>/dev/null", _q ? _q : ""); free(_q); }
         system(cmd);
     }
     closedir(d);

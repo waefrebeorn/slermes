@@ -23,6 +23,7 @@
 #include "hermes_json.h"
 #include "hermes_logger.h"
 #include "base64.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -265,9 +266,11 @@ char *vision_download_image(const char *url, int timeout_sec)
     if (fd < 0) return NULL;
     close(fd);
     char cmd[8192];
-    snprintf(cmd, sizeof(cmd),
-             "curl -sS --max-time %d -o %s '%s' 2>/dev/null",
-             timeout_sec > 0 ? timeout_sec : 30, tmpl, url);
+    { char *_qt = hcsstuck_shlex_quote(tmpl); char *_qu = hcsstuck_shlex_quote(url);
+      snprintf(cmd, sizeof(cmd),
+               "curl -sS --max-time %d -o %s %s 2>/dev/null",
+               timeout_sec > 0 ? timeout_sec : 30, _qt ? _qt : "", _qu ? _qu : "");
+      free(_qt); free(_qu); }
     int rc = system(cmd);
     if (rc != 0) { unlink(tmpl); return NULL; }
     struct stat st;
@@ -292,15 +295,23 @@ char *vision_resize_image_for_vision(const char *path, int max_dim)
     close(fd);
     unlink(out); /* convert creates the file; mkstemp just reserves the name */
     char cmd[8192];
-    snprintf(cmd, sizeof(cmd),
-             "convert '%s' -resize '%dx%d>' '%s' 2>/dev/null",
-             path, max_dim, max_dim, out);
+    { char *_qp = hcsstuck_shlex_quote(path); char *_qo = hcsstuck_shlex_quote(out);
+      char _rz[64]; snprintf(_rz, sizeof(_rz), "%dx%d>", max_dim, max_dim);
+      char *_qrz = hcsstuck_shlex_quote(_rz);
+      snprintf(cmd, sizeof(cmd),
+               "convert %s -resize %s %s 2>/dev/null",
+               _qp ? _qp : "", _qrz ? _qrz : "", _qo ? _qo : "");
+      free(_qp); free(_qo); free(_qrz); }
     int rc = system(cmd);
     if (rc != 0 || stat(out, &st) != 0 || st.st_size == 0) {
         /* try with ffmpeg fallback */
-        snprintf(cmd, sizeof(cmd),
-                 "ffmpeg -y -i '%s' -vf scale='min(%d,iw)':'min(%d,ih)' '%s' 2>/dev/null",
-                 path, max_dim, max_dim, out);
+        { char *_qp = hcsstuck_shlex_quote(path); char *_qo = hcsstuck_shlex_quote(out);
+          char _vf[128]; snprintf(_vf, sizeof(_vf), "scale='min(%d,iw)':'min(%d,ih)'", max_dim, max_dim);
+          char *_qvf = hcsstuck_shlex_quote(_vf);
+          snprintf(cmd, sizeof(cmd),
+                   "ffmpeg -y -i %s -vf %s %s 2>/dev/null",
+                   _qp ? _qp : "", _qvf ? _qvf : "", _qo ? _qo : "");
+          free(_qp); free(_qo); free(_qvf); }
         rc = system(cmd);
         if (rc != 0 || stat(out, &st) != 0 || st.st_size == 0) return NULL;
     }
@@ -334,10 +345,13 @@ char *vision_rasterize_svg_to_png(const char *svg_path)
     close(fd);
     char cmd[8192];
     /* Try rsvg-convert first, then inkscape */
-    snprintf(cmd, sizeof(cmd),
-             "rsvg-convert '%s' -o '%s' 2>/dev/null || "
-             "inkscape '%s' --export-filename='%s' 2>/dev/null",
-             svg_path, out, svg_path, out);
+    { char *_qs = hcsstuck_shlex_quote(svg_path); char *_qo = hcsstuck_shlex_quote(out);
+      char _ef[1024]; snprintf(_ef, sizeof(_ef), "--export-filename=%s", _qo ? _qo : "");
+      snprintf(cmd, sizeof(cmd),
+               "rsvg-convert %s -o %s 2>/dev/null || "
+               "inkscape %s %s 2>/dev/null",
+               _qs ? _qs : "", _qo ? _qo : "", _qs ? _qs : "", _ef);
+      free(_qs); free(_qo); }
     int rc = system(cmd);
     struct stat st;
     if (rc != 0 || stat(out, &st) != 0 || st.st_size == 0) {
@@ -368,7 +382,7 @@ char *vision_normalize_to_supported_image(const char *path)
         if (fd < 0) return NULL;
         close(fd);
         char cmd[8192];
-        snprintf(cmd, sizeof(cmd), "convert '%s' '%s' 2>/dev/null", path, out);
+        { char *_qp = hcsstuck_shlex_quote(path); char *_qo = hcsstuck_shlex_quote(out); snprintf(cmd, sizeof(cmd), "convert %s %s 2>/dev/null", _qp ? _qp : "", _qo ? _qo : ""); free(_qp); free(_qo); }
         if (system(cmd) == 0) return strdup(out);
         unlink(out);
         return NULL;

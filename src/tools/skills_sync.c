@@ -1161,7 +1161,7 @@ json_t *sync_skills(bool quiet)
             } else {
                 mkdir(dirname(strdup(dest)), 0755);
                 char cmd[8192];
-                snprintf(cmd, sizeof(cmd), "cp -r %s/. %s", skill_src, dest);
+                { char *_qs = hcsstuck_shlex_quote(skill_src); char *_qd = hcsstuck_shlex_quote(dest); snprintf(cmd, sizeof(cmd), "cp -r %s/. %s", _qs ? _qs : "", _qd ? _qd : ""); free(_qs); free(_qd); }
                 system(cmd);
                 json_set(manifest, skill_name, json_string(bundled_hash));
                 write_manifest(manifest);
@@ -1176,7 +1176,7 @@ json_t *sync_skills(bool quiet)
                 if (dest_hash && strcmp(dest_hash, manifest_hash) == 0) {
                     mkdir(dirname(strdup(dest)), 0755);
                     char cmd[8192];
-                    snprintf(cmd, sizeof(cmd), "cp -r %s/. %s", skill_src, dest);
+                    { char *_qs = hcsstuck_shlex_quote(skill_src); char *_qd = hcsstuck_shlex_quote(dest); snprintf(cmd, sizeof(cmd), "cp -r %s/. %s", _qs ? _qs : "", _qd ? _qd : ""); free(_qs); free(_qd); }
                     system(cmd);
                     json_set(manifest, skill_name, json_string(bundled_hash));
                     write_manifest(manifest);
@@ -1193,7 +1193,7 @@ json_t *sync_skills(bool quiet)
                     /* Unmodified - update to new bundled version if different */
                     if (strcmp(dest_hash, bundled_hash) != 0) {
                         char cmd[8192];
-                        snprintf(cmd, sizeof(cmd), "cp -r %s/. %s", skill_src, dest);
+                        { char *_qs = hcsstuck_shlex_quote(skill_src); char *_qd = hcsstuck_shlex_quote(dest); snprintf(cmd, sizeof(cmd), "cp -r %s/. %s", _qs ? _qs : "", _qd ? _qd : ""); free(_qs); free(_qd); }
                         system(cmd);
                         json_set(manifest, skill_name, json_string(bundled_hash));
                         write_manifest(manifest);

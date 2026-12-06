@@ -20,6 +20,7 @@
 
 #include "kanban_db.h"
 #include "lifecycle_ledger.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Port of Python: fire_kanban_lifecycle_hook */
 void fire_kanban_lifecycle_hook(const char* event, const char* task_id)
@@ -2191,8 +2192,7 @@ void kdb_cleanup_worktree_workspace(const char *task_id, const char *path,
     }
 
     char cmd[9216];
-    snprintf(cmd, sizeof(cmd),
-             "git -C '%s' worktree remove '%s'", repo_root, path);
+    { char *_qr = hcsstuck_shlex_quote(repo_root); char *_qp = hcsstuck_shlex_quote(path); snprintf(cmd, sizeof(cmd), "git -C %s worktree remove %s", _qr ? _qr : "", _qp ? _qp : ""); free(_qr); free(_qp); }
     FILE *p = popen(cmd, "r");
     int rc = p ? pclose(p) : -1;
     if (rc != 0) {
@@ -2219,8 +2219,7 @@ void kdb_cleanup_worktree_workspace(const char *task_id, const char *path,
         snprintf(branch, sizeof(branch), "wt/%s", task_id);
     }
     if (strncmp(branch, "wt/", 3) == 0) {
-        snprintf(cmd, sizeof(cmd),
-                 "git -C '%s' branch -D '%s'", repo_root, branch);
+        { char *_qr = hcsstuck_shlex_quote(repo_root); char *_qb = hcsstuck_shlex_quote(branch); snprintf(cmd, sizeof(cmd), "git -C %s branch -D %s", _qr ? _qr : "", _qb ? _qb : ""); free(_qr); free(_qb); }
         p = popen(cmd, "r");
         if (p) pclose(p);
     }

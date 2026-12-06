@@ -32,6 +32,7 @@
 #include <time.h>
 #include <errno.h>
 #include <alsa/asoundlib.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
 static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
@@ -1516,15 +1517,17 @@ char *ww_ensure_sherpa_model(const char *root)
 
     /* Create root and download + unpack the archive. */
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd),
-             "mkdir -p '%s' && "
-             "curl -fsSL '%s' -o '%s/%s.tar.bz2' && "
-             "tar -xjf '%s/%s.tar.bz2' -C '%s' && "
-             "rm -f '%s/%s.tar.bz2'",
-             base, WW_SH_SHERPA_MODEL_URL,
-             base, WW_SH_SHERPA_MODEL_DIR,
-             base, WW_SH_SHERPA_MODEL_DIR, base,
-             base, WW_SH_SHERPA_MODEL_DIR);
+    { char *_qb = hcsstuck_shlex_quote(base); char *_qu = hcsstuck_shlex_quote(WW_SH_SHERPA_MODEL_URL);
+      snprintf(cmd, sizeof(cmd),
+               "mkdir -p %s && "
+               "curl -fsSL %s -o %s/%s.tar.bz2 && "
+               "tar -xjf %s/%s.tar.bz2 -C %s && "
+               "rm -f %s/%s.tar.bz2",
+               _qb ? _qb : "", _qu ? _qu : "",
+               _qb ? _qb : "", WW_SH_SHERPA_MODEL_DIR,
+               _qb ? _qb : "", WW_SH_SHERPA_MODEL_DIR, _qb ? _qb : "",
+               _qb ? _qb : "", WW_SH_SHERPA_MODEL_DIR);
+      free(_qb); free(_qu); }
 
     FILE *fp = popen(cmd, "r");
     if (!fp) {
