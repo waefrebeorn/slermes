@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential oracle for w17_modelpicke_b36083 / hermes_cli/model_picker_usage.py."""
 import importlib.util, json, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = QUARRY + "/hermes_cli/model_picker_usage.py"
 sys.path.insert(0, QUARRY)
 if "hermes_cli" not in sys.modules:

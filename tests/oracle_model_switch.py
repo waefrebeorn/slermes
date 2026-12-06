@@ -3,7 +3,7 @@
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -11,6 +11,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 # which is not installed here. Stub the third-party layer so the comparison is
 # about the pure functions, not the YAML stack.
 import types as _t                                          # noqa: E402
+import os
 for _name in ("ruamel", "ruamel.yaml"):
     if _name not in sys.modules:
         _m = _t.ModuleType(_name)

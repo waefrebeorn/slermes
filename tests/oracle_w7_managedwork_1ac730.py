@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential oracle for agent/managed_worker.py (w7_managedwork_1ac730 gate)."""
 import importlib.util, json, os, sys, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 # Importing the live module runs `import hermes_bootstrap`, which exits this install;
 # register a no-op so the try/except import guard is satisfied without side effects.

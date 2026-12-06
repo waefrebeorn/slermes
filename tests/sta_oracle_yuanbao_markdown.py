@@ -11,7 +11,7 @@ symbol-prefix false-positives (the C ports use the yuanbao_md_ prefix). This
 oracle verifies the pure markdown helpers are genuinely done.
 """
 import sys, os, json
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 from gateway.platforms.yuanbao import MarkdownProcessor
 
 

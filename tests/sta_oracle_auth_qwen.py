@@ -12,7 +12,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 os.environ.setdefault("USERPROFILE", r"C:\Users\eman5")
 import types as _types  # noqa: E402
 import hermes_cli.auth_qwen as Q  # noqa: E402

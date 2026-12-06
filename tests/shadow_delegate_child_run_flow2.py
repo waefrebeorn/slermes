@@ -16,12 +16,12 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+import os
 
 HERE = Path(__file__).resolve().parent
 FIX = HERE / "fixtures" / "delegate_child_run_flow2.jsonl"
 ORACLE = HERE / "oracle_delegate_child_run_flow2.py"
-PYBIN = "C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe"
-
+PYBIN = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), ".venv/Scripts/python.exe")
 MISSING = object()
 
 # ---- exception-parent table (verbatim from the C) ----

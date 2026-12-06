@@ -12,6 +12,7 @@ import ast
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -39,7 +40,7 @@ def main() -> int:
     fake_md = types.ModuleType("agent.model_metadata")
     fake_md._count_image_tokens = mns["_count_image_tokens"]
 
-    sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+    sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
     import agent  # real package; do NOT pre-shadow it with a bare fake
 
     sys.modules["agent.model_metadata"] = fake_md

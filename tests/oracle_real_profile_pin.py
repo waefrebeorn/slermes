@@ -4,11 +4,12 @@ Stub _browser_setting to return the passed JSON value's Python equivalent."""
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/browser_connect.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/browser_connect.py")
 ns = {"str": str, "isinstance": isinstance, "object": object}
 src = open(SRC, encoding="utf-8").read()
 for n in ast.parse(src).body:

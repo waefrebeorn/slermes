@@ -6,10 +6,11 @@ compares _observed_turn_persist_message / _merge_turn_request_overrides against
 the C ports. Fail-closed.
 """
 import ast, copy, json, sys, types, __future__
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 SRC = QUARRY + "/gateway/run_turn_runner.py"

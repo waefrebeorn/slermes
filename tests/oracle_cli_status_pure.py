@@ -16,9 +16,10 @@ compared verbatim rather than re-typed in the test.
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 import hermes_cli.cli_status_bar_mixin as M  # noqa: E402
+import os
 
 NOW = 1000000.0
 

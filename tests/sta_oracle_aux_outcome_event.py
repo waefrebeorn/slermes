@@ -12,9 +12,8 @@ import sys
 import unicodedata
 from types import SimpleNamespace
 
-SRC_AUX = "C:/Users/eman5/hermes-agent/agent/auxiliary_call_outcome.py"
-SRC_EV = "C:/Users/eman5/hermes-agent/gateway/platforms/event.py"
-
+SRC_AUX = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/auxiliary_call_outcome.py")
+SRC_EV = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platforms/event.py")
 NS = {}
 
 

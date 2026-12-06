@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Differential oracle for gate w10_turnmarker_94f189 (tui_gateway/turn_marker.py)."""
 import importlib.util, json, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 _u = types.ModuleType("utils"); _u.atomic_json_write = lambda *a, **k: None

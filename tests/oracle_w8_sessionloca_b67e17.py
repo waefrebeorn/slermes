@@ -12,7 +12,7 @@ import types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 import gateway  # noqa: F401  parent-package bootstrap
@@ -27,6 +27,7 @@ spec.loader.exec_module(live)
 import agent.fast_mode as fm
 import agent.reasoning_effort as re
 import hermes_cli.models as models
+import os
 
 
 def compute(r):

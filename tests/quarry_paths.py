@@ -16,7 +16,20 @@ import re
 import subprocess
 import sys
 
-QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
+def _default_quarry():
+    _env = os.environ.get("SLERMES_QUARRY")
+    if _env:
+        return _env
+    _here = os.path.dirname(os.path.abspath(__file__))
+    for _up in range(4):
+        _cand = os.path.join(os.path.dirname(_here), "hermes-agent")
+        if os.path.isdir(_cand):
+            return _cand
+        _here = os.path.dirname(_here)
+    return "C:/Users/eman5/hermes-agent"
+
+
+QUARRY = _default_quarry()
 
 # Explicit renames: old relative path -> new relative path. Add a line when upstream moves something;
 # do not guess at these, the git history is the source of truth (`git log --oneline --diff-filter=D -- <path>`).

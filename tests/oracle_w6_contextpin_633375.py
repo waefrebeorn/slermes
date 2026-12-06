@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Differential oracle for agent/context_pin.py (gate w6_contextpin_633375)."""
 import importlib.util, json, sys
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+import os
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/agent/context_pin.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/context_pin.py")
 spec = importlib.util.spec_from_file_location("w6_contextpin_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["w6_contextpin_live"] = live

@@ -2,11 +2,12 @@
 import importlib.util, json, sys, types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, QUARRY)
 
 """Differential oracle for hermes_cli/_update_takeover.py SHA/ref helpers."""
 import shutil, tempfile, pathlib
+import os
 SRC = QUARRY + "/hermes_cli/_update_takeover.py"
 spec = importlib.util.spec_from_file_location("w14_updatetak_ce4155_live", SRC)
 live = importlib.util.module_from_spec(spec)

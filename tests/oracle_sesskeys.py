@@ -2,9 +2,10 @@
 """Oracle for persistence/core/keys.py (profile_from_session_key_namespace,
 session_key_profile)."""
 import importlib.util, json, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-SRC = "C:/Users/eman5/hermes-agent/persistence/core/keys.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "persistence/core/keys.py")
 spec = importlib.util.spec_from_file_location("sesskeys_live", SRC)
 live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)
 

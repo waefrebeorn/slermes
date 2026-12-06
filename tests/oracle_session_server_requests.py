@@ -5,10 +5,9 @@ is_response_frame and compare on the same input."""
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/session_server_requests.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/session_server_requests.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     ns = {}

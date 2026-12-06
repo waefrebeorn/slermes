@@ -9,7 +9,7 @@ import json
 import sys
 import types
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 for _s in (sys.stdin, sys.stdout, sys.stderr):
@@ -26,6 +26,7 @@ _ut = types.ModuleType("utils")
 # The reference imports env_var_enabled from utils too; this stub only carried the old
 # attribute set, so the area died with ImportError before running (F30).
 import importlib as _il_env_var_enabled
+import os
 _real_env_var_enabled = _il_env_var_enabled.import_module("utils")
 if not hasattr(_ut, "env_var_enabled") and hasattr(_real_env_var_enabled, "env_var_enabled"):
     setattr(_ut, "env_var_enabled", getattr(_real_env_var_enabled, "env_var_enabled"))

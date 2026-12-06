@@ -3,10 +3,11 @@
 import importlib.util
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w14_apipayload_e70b8f"
 sys.path.insert(0, QUARRY)
 

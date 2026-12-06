@@ -12,7 +12,7 @@ import json
 import sys
 import types
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.path.insert(0, "C:/Users/eman5/hermes-agent/gateway")
 
 _wn = types.ModuleType("gateway.warning_notifications")

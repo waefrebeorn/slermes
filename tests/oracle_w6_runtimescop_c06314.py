@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential oracle for agent/runtime_scope.py (w6_runtimescop_c06314 gate)."""
 import importlib.util, json, sys, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/agent/runtime_scope.py"
 spec = importlib.util.spec_from_file_location("live_runtime_scope", SRC)

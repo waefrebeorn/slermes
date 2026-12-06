@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes gateway/platforms/base_image_sniff.py (gate imagesniff)."""
 import importlib.util, json, sys, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -43,7 +44,7 @@ for _n in ("agent",):
         _p = types.ModuleType(_n); _p.__path__ = []; sys.modules[_n] = _p
 sys.modules["agent.image_routing"] = _ir
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/platforms/base_image_sniff.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platforms/base_image_sniff.py")
 spec = importlib.util.spec_from_file_location("imagesniff_live", SRC)
 live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)
 

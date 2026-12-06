@@ -8,11 +8,12 @@ reproduce the exception kind, not merely "none".
 import importlib.util
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = QUARRY + "/cron/scheduler_turn_verdict.py"
 
 spec = importlib.util.spec_from_file_location("stv_live", SRC)

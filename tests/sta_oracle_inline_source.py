@@ -11,8 +11,7 @@ import shlex
 import sys
 import types
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/status_inline_source.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/status_inline_source.py")
 # inline_source_flag_index imports these at CALL time from persistence.sqlite._state.holders,
 # which is not importable here. Values verbatim from that module:39-42.
 _sh = types.ModuleType("persistence.sqlite._state.holders")

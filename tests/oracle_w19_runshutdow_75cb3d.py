@@ -12,11 +12,12 @@ import logging
 import sys
 import types
 from types import SimpleNamespace
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/gateway/run_shutdown_home_notice.py"
 SHUT = Q + "/gateway/run_shutdown.py"
 GATE = "w19_runshutdow_75cb3d"

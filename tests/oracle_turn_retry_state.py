@@ -8,11 +8,12 @@ Mirrors tests/t_port_turn_retry_state.c case for case.
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from agent.turn_retry_state import TurnRetryState  # noqa: E402
+import os
 
 # BOOL SLICE ONLY. The dataclass has 26 fields; three are ints the C model does not
 # carry at all (invalid_encrypted_content_retry_visit, reasoning_mandatory_retry_visit,

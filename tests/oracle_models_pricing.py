@@ -7,10 +7,9 @@ The harness (t_port_models_pricing.c) emits one JSON line per case:
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/models_pricing.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/models_pricing.py")
 def main() -> int:
     ns = {}
     want = {"_price_float", "_sale_pct", "_format_price_per_mtok", "_strip_v1"}

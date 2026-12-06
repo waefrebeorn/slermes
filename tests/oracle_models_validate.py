@@ -7,10 +7,9 @@ Compare with Python bool equality.
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/models_validate.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/models_validate.py")
 def main() -> int:
     ns = {}
     for n in ast.parse(open(SRC, encoding="utf-8").read()).body:

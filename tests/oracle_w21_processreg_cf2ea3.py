@@ -18,7 +18,7 @@ import types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/tools/process_registry_env_scope.py"
 _spec = importlib.util.spec_from_file_location("w21_prsc_live", SRC)
 live = importlib.util.module_from_spec(_spec)

@@ -10,7 +10,7 @@ try:
 except (ValueError, OSError):
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w15_delegateto_c3b7d4"
 sys.path.insert(0, QUARRY)
 

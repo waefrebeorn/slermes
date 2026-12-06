@@ -15,7 +15,7 @@ import ast
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 # Build a namespace holding exactly the live MM definitions under test.
 src = open("C:/Users/eman5/hermes-agent/agent/model_metadata.py",

@@ -6,11 +6,12 @@ import copy
 import json
 import sys
 from contextlib import nullcontext
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/cron/jobs.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/jobs.py")
 NS = {"str": str, "list": list, "dict": dict, "set": set}
 tree = ast.parse(open(SRC, encoding="utf-8").read())
 body = []

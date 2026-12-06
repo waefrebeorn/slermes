@@ -12,7 +12,7 @@ import json
 import sys
 import types
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 _bridge = types.ModuleType("agent.acp_openai_bridge")
 _bridge.completion_to_stream_chunks = lambda *a, **k: None

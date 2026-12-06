@@ -5,6 +5,7 @@ import json
 import sys
 import types
 from pathlib import Path
+import os
 
 try:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -12,7 +13,7 @@ try:
 except (ValueError, OSError):
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w10_botmodedm_ebba71"
 sys.path.insert(0, QUARRY)
 

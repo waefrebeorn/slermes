@@ -13,8 +13,7 @@ import os, re, sys, json, argparse
 from dataclasses import dataclass, field, asdict
 
 SLERMES_DIR = "SLERMES_REPO"
-DESKTOP_DIR = "C:/Users/eman5/hermes-agent/apps/desktop"
-
+DESKTOP_DIR = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "apps/desktop")
 @dataclass
 class ParityItem:
     area: str           # "window", "terminal", "session", "profile", "update", etc.

@@ -8,10 +8,11 @@ wrapper control flow. `agent` / `hermes_cli` parent packages are bootstrapped
 empty so their heavy __init__ never runs.
 """
 import importlib.util, json, sys, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 
 def _mod(name, **attrs):

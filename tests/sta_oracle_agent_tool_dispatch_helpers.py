@@ -3,7 +3,7 @@ import os
 """Oracle: agent/tool_dispatch_helpers.py mutation helpers vs LIVE Python.
 Newline-delimited JSON."""
 import json, sys, os, types
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util
 spec = importlib.util.spec_from_file_location("tdh_mod", "C:/Users/eman5/hermes-agent/agent/tool_dispatch_helpers.py")
 mod = importlib.util.module_from_spec(spec)

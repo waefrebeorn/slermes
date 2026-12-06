@@ -6,11 +6,12 @@ relative `.entry` stubbed so the module-level `main()` call is observable and
 does not actually start the adapter.
 """
 import importlib.util, json, sys, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 

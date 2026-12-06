@@ -14,9 +14,9 @@ import re
 import sys
 from types import SimpleNamespace
 from typing import Any, Awaitable, Callable, Dict, List, Optional
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/plugins/web/_common.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "plugins/web/_common.py")
 KEEP_FUNCS = {
     "search_ok", "search_fail", "web_hit", "title_hit", "document", "page_error",
     "extract_fail", "is_origin_http_error", "origin_http_error", "exa_crawl_status",

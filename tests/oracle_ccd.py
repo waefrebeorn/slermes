@@ -11,8 +11,9 @@ import ast
 import json
 import sys
 import types
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/cli_config_load.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/cli_config_load.py")
 IMG = "nousresearch/hermes-sandbox:desktop"
 
 

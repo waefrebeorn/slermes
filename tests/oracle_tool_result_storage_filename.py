@@ -12,9 +12,10 @@ import sys
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 from tools.tool_result_storage import _safe_result_filename  # noqa: E402
+import os
 
 DISPATCH = {"safe_result_filename": _safe_result_filename}
 

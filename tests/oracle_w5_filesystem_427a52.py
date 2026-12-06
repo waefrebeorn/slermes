@@ -6,10 +6,11 @@ the live stdlib-only module. Runs on Windows (os.name == "nt"), so both
 verbatim-prefix branches are exercised.
 """
 import importlib.util, json, sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 

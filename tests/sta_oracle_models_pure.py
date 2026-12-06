@@ -22,7 +22,7 @@ import sys
 # A stale tests/providers package shadows the live one via _oracle_boot's path.
 for _k in [k for k in sys.modules if k == "providers" or k.startswith("providers.")]:
     del sys.modules[_k]
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 def is_nous_free_tier(account):
     """Deleted upstream; contract from src/hermes_cli/models_pure.c."""

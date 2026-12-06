@@ -4,11 +4,12 @@ AST-extracts the LIVE helper plus _event_field and _CODEX_PROGRESS_DELTA_TYPES."
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/agent/codex_runtime.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/codex_runtime.py")
 ns = {"str": str, "Any": object, "bool": bool, "isinstance": isinstance,
       "dict": dict}
 src = open(SRC, encoding="utf-8").read()

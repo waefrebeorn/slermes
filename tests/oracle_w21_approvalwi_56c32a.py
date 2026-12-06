@@ -10,13 +10,13 @@ that the C side must match through PCRE2.
 import importlib.util
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 GATE = "w21_approvalwi_56c32a"
-SRC = "C:/Users/eman5/hermes-agent/tools/approval_windows_hardline.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/approval_windows_hardline.py")
 _sp = importlib.util.spec_from_file_location(GATE + "_live", SRC)
 live = importlib.util.module_from_spec(_sp)
 sys.modules[GATE + "_live"] = live

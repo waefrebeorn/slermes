@@ -12,9 +12,10 @@ sends -1 for that case, so the two sides agree on "no limit".
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 from agent.markdown_tables import realign_markdown_tables  # noqa: E402
+import os
 
 
 def main() -> int:

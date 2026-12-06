@@ -10,11 +10,12 @@ import json
 import sys
 import types
 import __future__
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/hermes_cli/cli_status_bar_mixin.py"
 GATE = "w19_clistatusb_91df97"
 _ANN = __future__.annotations.compiler_flag

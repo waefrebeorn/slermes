@@ -22,10 +22,10 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from PIL import Image as PILImage  # noqa: E402  (the library the module calls)
+import os
 
 GATE = "w21_thumbnail_f864e8"
-SRC = "C:/Users/eman5/hermes-agent/tools/bot_desktop/thumbnail.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/bot_desktop/thumbnail.py")
 CASE = {}
 SEEN = {"image": None}
 THUMB_MAX = (960, 600)

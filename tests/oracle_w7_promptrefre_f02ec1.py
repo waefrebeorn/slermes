@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential oracle for agent/prompt_refresh.py (w7_promptrefre_f02ec1 gate)."""
 import importlib.util, json, sys, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/agent/prompt_refresh.py"
 spec = importlib.util.spec_from_file_location("live_prompt_refresh_w7", SRC)

@@ -5,11 +5,12 @@ set to each element of the passed routes array."""
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/cron/scheduler_preflight.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/scheduler_preflight.py")
 ns = {"str": str, "any": any}
 src = open(SRC, encoding="utf-8").read()
 for n in ast.parse(src).body:

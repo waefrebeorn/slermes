@@ -10,13 +10,12 @@ TypeError -> DEFAULT_KEEP_LAST, matching C's NULL handling.
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/partial_compress.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/partial_compress.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     ns = {"DEFAULT_KEEP_LAST": 2, "MAX_KEEP_LAST": 100}

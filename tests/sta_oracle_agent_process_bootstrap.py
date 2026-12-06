@@ -7,8 +7,9 @@ record the C harness emits instead of validating its output on stdin.
 """
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 from agent.process_bootstrap import _install_safe_stdio
+import os
 
 _install_safe_stdio()
 _install_safe_stdio()

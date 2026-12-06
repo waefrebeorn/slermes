@@ -4,10 +4,11 @@ Exercises _format_money and _pricing_from_model_info across edge cases."""
 import json, os, sys, subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 from hermes_cli.model_cost_guard import _format_money, _pricing_from_model_info
 from decimal import Decimal
+import os
 
 # _format_money cases
 fmt_cases = [

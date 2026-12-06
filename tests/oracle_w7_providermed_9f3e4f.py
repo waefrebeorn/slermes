@@ -4,7 +4,7 @@ import importlib.util, json, pathlib, sys
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/agent/provider_media.py"
 spec = importlib.util.spec_from_file_location("live_provider_media_w7", SRC)
@@ -37,6 +37,7 @@ class FakeUuid:
 live.datetime = FakeDatetime
 live.uuid = FakeUuid
 import hermes_constants
+import os
 hermes_constants.get_hermes_home = lambda: pathlib.Path(FROZEN["home"])
 pathlib.Path.mkdir = lambda self, *a, **k: None  # cache_dir must not touch disk in the oracle
 

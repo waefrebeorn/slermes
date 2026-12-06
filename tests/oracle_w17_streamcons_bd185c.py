@@ -13,7 +13,7 @@ try:
 except (ValueError, OSError):
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 SRC = QUARRY + "/gateway/stream_consumer_think.py"
@@ -23,6 +23,7 @@ ANN = __future__.annotations.compiler_flag
 
 # Parent-package bootstrap for the quarry 'agent' package.
 from pathlib import Path
+import os
 agent_pkg = types.ModuleType("agent"); agent_pkg.__path__ = [str(Path(QUARRY) / "agent")]
 sys.modules["agent"] = agent_pkg
 

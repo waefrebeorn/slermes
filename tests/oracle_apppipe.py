@@ -3,12 +3,13 @@
 import importlib.util
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/tools/approval_pipe_launchers.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/approval_pipe_launchers.py")
 spec = importlib.util.spec_from_file_location("apppipe_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

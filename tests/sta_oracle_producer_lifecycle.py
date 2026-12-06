@@ -7,9 +7,8 @@ import ast
 import json
 import sys
 
-LIFE = "C:/Users/eman5/hermes-agent/gateway/session_producer_lifecycle.py"
-EVENT = "C:/Users/eman5/hermes-agent/gateway/platforms/event.py"
-
+LIFE = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/session_producer_lifecycle.py")
+EVENT = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platforms/event.py")
 items = []
 life_code = open(LIFE, encoding="utf-8").read()
 for n in ast.parse(life_code).body:

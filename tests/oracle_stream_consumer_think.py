@@ -7,10 +7,10 @@ real THINK_OPEN_TAGS and per-case _accumulated, and compares to the C output.
 """
 import ast
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8")
-SRC = "C:/Users/eman5/hermes-agent/gateway/stream_consumer_think.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/stream_consumer_think.py")
 THINK_OPEN_TAGS = (
     " thinking", "<thinking>", "<reasoning>", "<thought>",
     "<reasoning_scratchpad>",

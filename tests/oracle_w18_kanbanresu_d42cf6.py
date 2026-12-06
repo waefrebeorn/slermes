@@ -5,11 +5,12 @@ import json
 import sys
 import types
 from pathlib import Path
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if not (Path(QUARRY) / "hermes_cli" / "kanban_resume_guard.py").is_file():
     QUARRY = str(Path(__file__).resolve().parent.parent.parent / "hermes-agent")
 sys.path.insert(0, QUARRY)

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes utils/urls.py (gate w5_urls_e1571a)."""
 import importlib.util, json, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 
 # utils/urls.py is dependency-free; load it under a flat synthetic name.

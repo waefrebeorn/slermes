@@ -18,12 +18,13 @@ of it in the oracle.
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from agent import delegation_registry as dr          # noqa: E402
 import hermes_cli.plugins_discovery as _pd           # noqa: E402
+import os
 
 _SENTINEL = object()
 

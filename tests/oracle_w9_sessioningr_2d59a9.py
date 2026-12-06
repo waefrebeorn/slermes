@@ -6,10 +6,11 @@ lazily imported gateway.session_a2a.forward_author seam.  Compares
 row_turn_author / pause_notice against the C ports. Fail-closed.
 """
 import ast, json, sys, types, __future__
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 SRC = QUARRY + "/gateway/session_ingress.py"

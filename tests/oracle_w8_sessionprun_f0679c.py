@@ -13,11 +13,12 @@ import types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 import gateway  # noqa: F401  parent-package bootstrap
 import gateway.session_runtime_workers as srw
+import os
 
 SRC = QUARRY + "/gateway/session_prune.py"
 NAME = "session_prune_live_w8"

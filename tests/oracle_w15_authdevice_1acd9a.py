@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import sys
+import os
 
 try:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -10,7 +11,7 @@ try:
 except (ValueError, OSError):
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w15_authdevice_1acd9a"
 sys.path.insert(0, QUARRY)
 SRC = QUARRY + "/hermes_cli/auth_device_flow.py"

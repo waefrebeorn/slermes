@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 # The oracle driver sets HOME to a scratch dir; pathlib's Path.home() on Windows
 # needs USERPROFILE, and hermes_constants resolves a platform default home at
 # import time. Point it at the real profile — the DB path is passed explicitly.

@@ -5,10 +5,11 @@ import json
 import sys
 import threading
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w12_sessionexe_68345d"
 sys.path.insert(0, QUARRY)
 NS = types.SimpleNamespace

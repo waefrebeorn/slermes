@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes hermes_cli/subcommands/completion.py."""
 import importlib.util, json, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/subcommands/completion.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/subcommands/completion.py")
 ARGKEYS = ("nargs", "default", "choices", "help")
 def norm(v):
     if v is None or isinstance(v, (str, int, float, bool)): return v

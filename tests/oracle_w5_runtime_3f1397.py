@@ -12,7 +12,7 @@ are monkeypatched so the LIVE runtime_command is exercised for both contracts.
 import importlib.util, json, sys, types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 
 _pkg = types.ModuleType("pm"); _pkg.__path__ = [Q + "/pm"]

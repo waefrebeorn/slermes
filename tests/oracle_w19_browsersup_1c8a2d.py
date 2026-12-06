@@ -15,11 +15,12 @@ import threading
 import time
 import types
 import __future__
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/browser/supervisor_capture.py"
 GATE = "w19_browsersup_1c8a2d"
 _ANN = __future__.annotations.compiler_flag

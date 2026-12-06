@@ -9,10 +9,10 @@ import ast
 import json
 import sys
 from collections import OrderedDict
+import os
 
 sys.stdin.reconfigure(encoding="utf-8")
-SRC = "C:/Users/eman5/hermes-agent/gateway/run_inbound_unauthorized.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/run_inbound_unauthorized.py")
 # extract the class and build a real instance with a small max_seen
 ns = {}
 tree = ast.parse(open(SRC, encoding="utf-8").read())

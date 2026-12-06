@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 
 def _mod(name, **attrs):
@@ -29,6 +29,7 @@ _mod("ruamel.yaml.resolver", VersionedResolver=_VersionedResolver)
 
 import hermes_cli
 from hermes_cli import plugins_cmd_catalog as live
+import os
 
 def compute(r):
     fn = r.get("func")

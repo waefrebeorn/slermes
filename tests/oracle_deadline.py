@@ -10,11 +10,12 @@ import json
 import sys
 import types
 from types import SimpleNamespace
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = "C:/Users/eman5/hermes-agent"
+ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = ROOT + "/agent/tool_executor_deadline.py"
 spec = importlib.util.spec_from_file_location("deadline_live", SRC)
 live = importlib.util.module_from_spec(spec)

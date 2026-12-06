@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential oracle for gate w16_runactive_34c07d (gateway/run_active_work_verb.py)."""
 import importlib.util, json, logging, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 logging.disable(logging.CRITICAL)
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 def _mod(name, path=None):
     m = types.ModuleType(name)

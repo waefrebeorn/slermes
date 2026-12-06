@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes plugins/platforms/slack/send_targets.py."""
 import importlib.util, json, sys
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")  # live module imports gateway.platforms
+import os
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))  # live module imports gateway.platforms
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-SRC = "C:/Users/eman5/hermes-agent/plugins/platforms/slack/send_targets.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "plugins/platforms/slack/send_targets.py")
 spec = importlib.util.spec_from_file_location("sltarget_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

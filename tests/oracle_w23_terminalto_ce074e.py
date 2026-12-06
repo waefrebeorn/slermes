@@ -30,6 +30,7 @@ import sys
 import types
 from contextlib import contextmanager
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -38,8 +39,7 @@ REPO = Path(__file__).resolve().parent.parent
 QUARRY = REPO.parent / "hermes-agent"
 SRC = QUARRY / "tools" / "terminal_tool_background.py"
 GATE = "w23_terminalto_ce074e"
-SITECOPY = "C:/Users/eman5/hermes-agent/sitecopy"
-
+SITECOPY = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "sitecopy")
 for p in (str(QUARRY), SITECOPY):
     if p not in sys.path:
         sys.path.insert(0, p)

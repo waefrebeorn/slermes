@@ -11,7 +11,7 @@ import json
 import sys
 from urllib.parse import urlparse
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/auth.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth.py")
 WANTED = {"is_actual_local_base_url", "normalize_actual_base_url",
           "_is_placeholder_shape", "_matches_key_prefix", "looks_like_openrouter_key"}
 

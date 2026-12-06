@@ -7,10 +7,11 @@ alongside the boolean; the oracle copies the fixture state, runs the live
 interval_due with a no-op save callback, and compares the same shape.
 """
 import importlib.util, json, sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/agent/idle_schedule.py"
 spec = importlib.util.spec_from_file_location("live_idle_schedule", SRC)

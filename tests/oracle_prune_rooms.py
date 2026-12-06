@@ -6,11 +6,12 @@ import ast
 import json
 import sqlite3
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/hosted_rooms.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/hosted_rooms.py")
 DEPS = [
     "hosted_room_policy_transcript_state", "hosted_room_policy_transcript",
     "hosted_room_policy_publications", "hosted_room_policy_watermarks",

@@ -13,11 +13,12 @@ import types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = QUARRY + "/agent/context_compressor_handoff_drive.py"
 sys.path.insert(0, QUARRY)
 
 import session_rules.turns as turns  # noqa: E402  (the real classifier home)
+import os
 
 
 class ContextCompressor:

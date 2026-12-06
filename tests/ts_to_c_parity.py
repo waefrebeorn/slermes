@@ -20,10 +20,9 @@ from dataclasses import dataclass, field, asdict
 from typing import Optional
 
 SLERMES_DIR = "SLERMES_REPO"
-APPS_DESKTOP = "C:/Users/eman5/hermes-agent/apps/desktop"
-APPS_SHARED = "C:/Users/eman5/hermes-agent/apps/shared"
-WEB_SRC = "C:/Users/eman5/hermes-agent/web/src"
-
+APPS_DESKTOP = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "apps/desktop")
+APPS_SHARED = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "apps/shared")
+WEB_SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "web/src")
 # ── Data types ──────────────────────────────────────────────────────────────
 
 @dataclass

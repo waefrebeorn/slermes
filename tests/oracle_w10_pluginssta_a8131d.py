@@ -5,13 +5,14 @@ Pure helpers only; the injected `portable_ns` seam replaces the external
 _portable_data_namespace call (as the live module's own tests do).
 """
 import importlib.util, json, sys, types
+import os
 
 for _s in (sys.stdin, sys.stdout, sys.stderr):
     try:
         _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 PKG = "w10_pluginssta_live_pkg"

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential oracle for upstream Hermes gateway/session_command_sink.py."""
 import importlib.util, json, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/session_command_sink.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/session_command_sink.py")
 spec = importlib.util.spec_from_file_location("session_command_sink_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["session_command_sink_live"] = live

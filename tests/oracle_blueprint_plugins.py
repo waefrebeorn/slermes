@@ -11,13 +11,12 @@ import ast
 import json
 import re
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/cron/blueprint_plugins.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/blueprint_plugins.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     g = {"Any": None, "Iterable": __import__("collections.abc", fromlist=["Iterable"]).Iterable,

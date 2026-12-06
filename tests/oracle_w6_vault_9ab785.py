@@ -6,11 +6,12 @@ register_cli() and the handler dispatch in vault_command().  Both are derived
 here from the LIVE module (not hardcoded) so upstream edits are caught.
 """
 import argparse, importlib.util, json, sys, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 

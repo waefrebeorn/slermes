@@ -5,12 +5,13 @@ Env/filesystem-driven collaborators are injected from each fixture record into
 explicit seams on the live module (PORT-KIT: no process env mutation).
 """
 import importlib.util, json, sys, types
+import os
 try:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except (ValueError, OSError):
     pass
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w11_memorycall_6310dc"
 sys.path.insert(0, QUARRY)
 SRC = QUARRY + "/agent/memory_caller_scope.py"

@@ -2,6 +2,7 @@
 """Generate real DOCX/XLSX/IPYNB fixtures (stdlib zipfile only) and emit the
 Python reference extraction as ground truth for C-vs-Python parity check."""
 import json, os, zipfile, sys
+import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -94,7 +95,7 @@ def main():
     xlsx = os.path.join(HERE, 'sample.xlsx')
     write_docx(docx)
     write_xlsx(xlsx)
-    sys.path.insert(0, 'C:/Users/eman5/hermes-agent')
+    sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
     from tools.read_extract import extract_document_text
     with open(os.path.join(HERE, 'sample.docx.ref.txt'), 'w') as f:
         f.write(extract_document_text(docx))

@@ -4,11 +4,12 @@ gateway/restart.py:parse_cron_drain_timeout / _parse_timeout_keeping_zero."""
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-RESTART = "C:/Users/eman5/hermes-agent/gateway/restart.py"
+RESTART = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/restart.py")
 ns = {"float": float, "math": __import__("math"), "object": object,
       "DEFAULT_GATEWAY_CRON_DRAIN_TIMEOUT": 30.0}
 src = open(RESTART, encoding="utf-8").read()

@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 os.environ.setdefault("USERPROFILE", r"C:\Users\eman5")
 import types as _types  # noqa: E402
 from urllib.parse import urlparse  # noqa: E402

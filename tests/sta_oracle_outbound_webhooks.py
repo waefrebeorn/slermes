@@ -12,8 +12,7 @@ import json
 import sys
 import types
 
-SRC = "C:/Users/eman5/hermes-agent/agent/outbound_webhooks.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/outbound_webhooks.py")
 _provided = {"_profilename": "default", "_timestamp": "T0", "_extra": {},
              "env_secret": "", "valid": [], "tscoped": []}
 

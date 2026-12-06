@@ -10,7 +10,7 @@ import posixpath
 import ntpath
 from types import SimpleNamespace
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_constants.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_constants.py")
 t = ast.parse(open(SRC, encoding="utf-8").read())
 fns = [n for n in t.body if isinstance(n, ast.FunctionDef)
        and n.name in ("_platform_default_hermes_home", "_expand_hermes_home", "_get_platform_default_hermes_home")]

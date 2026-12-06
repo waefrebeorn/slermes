@@ -9,6 +9,7 @@ import importlib.util
 import json
 import sys
 import types
+import os
 
 for _s in (sys.stdin, sys.stdout, sys.stderr):
     try:
@@ -16,7 +17,7 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):
     except Exception:
         pass
 
-SRC = "C:/Users/eman5/hermes-agent/tui_gateway/render.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tui_gateway/render.py")
 spec = importlib.util.spec_from_file_location("render_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["render_live"] = live

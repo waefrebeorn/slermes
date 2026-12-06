@@ -2,11 +2,12 @@
 """Oracle for hermes_cli/main_web_build.py pure path helpers."""
 import ast, json, sys
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/main_web_build.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/main_web_build.py")
 source = open(SRC, encoding="utf-8").read()
 tree = ast.parse(source)
 wanted = ("_web_project_root", "_web_dist_dir")

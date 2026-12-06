@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes persistence/sqlite/_dashboard_procs.py."""
 import importlib.util, json, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-SRC = "C:/Users/eman5/hermes-agent/persistence/sqlite/_dashboard_procs.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "persistence/sqlite/_dashboard_procs.py")
 spec = importlib.util.spec_from_file_location("dashproc_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

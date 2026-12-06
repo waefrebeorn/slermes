@@ -14,7 +14,7 @@ import os
 import sys
 import types
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")

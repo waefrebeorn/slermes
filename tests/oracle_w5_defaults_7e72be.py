@@ -6,9 +6,10 @@ stub pm.* modules are registered in sys.modules (parent-package bootstrap) and
 the registry metadata is injected per case from the fixture.
 """
 import importlib.util, json, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 
 _pkg = types.ModuleType("pm"); _pkg.__path__ = [Q + "/pm"]

@@ -6,8 +6,9 @@ import inspect
 import json
 import sys
 import types
+import os
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w16_auxiliarya_3c2054"
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)

@@ -6,7 +6,7 @@ import sys
 import threading
 import types
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 for _s in (sys.stdin, sys.stdout, sys.stderr):
@@ -28,6 +28,7 @@ _fake_approval._gateway_notify_cbs = {}
 _fake_approval._gateway_queues = {}
 sys.modules["tools.approval"] = _fake_approval
 import tools  # noqa: E402
+import os
 tools.approval = _fake_approval
 
 

@@ -51,7 +51,7 @@ _CCACHE = r"C:\msys64\mingw64\bin\ccache.exe"
 # ~145x cheaper than compiling, so this is the single largest lever the measurements point at. The product Makefile
 # already builds through ccache; only the gate baker did not.
 CC = [_CCACHE, _CC] if os.path.exists(_CCACHE) else [_CC]
-PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
+PYBIN = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), ".venv", "Scripts", "python.exe")
 TESTS = os.path.join(REPO, "tests")
 FX = os.path.join(TESTS, "fixtures")
 BIN = os.path.join(REPO, ".testbin", "bake_all")

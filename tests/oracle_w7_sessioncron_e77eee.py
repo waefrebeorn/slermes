@@ -6,11 +6,12 @@ import sys
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 
 from persistence.core.errors import AuthorityRefusal  # noqa: E402
+import os
 
 SRC = Q + "/gateway/session_cron.py"
 spec = importlib.util.spec_from_file_location("w7_sessioncron_e77eee_live", SRC)

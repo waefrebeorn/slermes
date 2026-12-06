@@ -11,7 +11,7 @@ try:
 except (ValueError, OSError):
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w15_pluginsset_b71c40"
 sys.path.insert(0, QUARRY)
 

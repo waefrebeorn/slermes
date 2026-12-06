@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential oracle for agent/i18n_layers.py (gate w6_i18nlayers_f42323)."""
 import importlib.util, json, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/agent/i18n_layers.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/i18n_layers.py")
 spec = importlib.util.spec_from_file_location("w6_i18nlayers_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["w6_i18nlayers_live"] = live

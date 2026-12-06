@@ -13,9 +13,8 @@ import os
 import sys
 from types import SimpleNamespace
 
-SRC = "C:/Users/eman5/hermes-agent/agent/compaction_events.py"
-HERMES = "C:/Users/eman5/hermes-agent"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/compaction_events.py")
+HERMES = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 KEEP_FUNCS = {
     "_closed", "_int", "failure_class", "event_name", "_payload",
     "_attempt_outcome", "_attempt_trigger", "attempt_payload", "micro_payload",

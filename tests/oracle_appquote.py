@@ -3,14 +3,15 @@
 import importlib.util
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 # _mask_quoted_newlines imports _scan_shell from tools.approval_parser_budget.
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
-SRC = "C:/Users/eman5/hermes-agent/tools/approval_quoted_newlines.py"
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/approval_quoted_newlines.py")
 spec = importlib.util.spec_from_file_location("appquote_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

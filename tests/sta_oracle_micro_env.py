@@ -10,7 +10,7 @@ import json
 import sys
 from types import SimpleNamespace
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 files = [
     "C:/Users/eman5/hermes-agent/agent/terminal_env_provider.py",

@@ -2,11 +2,12 @@
 """Oracle for hermes_cli/main_container.py exec_in_container (deterministic seam)."""
 import importlib.util, io, json, os, sys, types
 from unittest import mock
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, Q)
 
 def _load():

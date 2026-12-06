@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential oracle for agent/memory_context.py (w7_memoryconte_c58d5c gate)."""
 import importlib.util, json, sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/agent/memory_context.py"
 spec = importlib.util.spec_from_file_location("live_memory_context_w7", SRC)

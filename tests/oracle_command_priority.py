@@ -21,10 +21,11 @@ import json
 import sys
 import types
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 import hermes_cli.config as HCONF  # noqa: E402
 import hermes_cli.commands_platforms as CP  # noqa: E402
+import os
 
 
 def install(cfg):

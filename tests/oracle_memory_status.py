@@ -23,13 +23,12 @@ import ast
 import json
 import sys
 from datetime import datetime, timezone
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/memory_status.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/memory_status.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     ns = {"datetime": datetime, "UTC": timezone.utc, "Path": __import__("pathlib").Path}

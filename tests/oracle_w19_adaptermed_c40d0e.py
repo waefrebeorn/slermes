@@ -14,11 +14,12 @@ import logging
 import sys
 import types
 import __future__
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/plugins/platforms/discord/adapter_media.py"
 GATE = "w19_adaptermed_c40d0e"
 _ANN = __future__.annotations.compiler_flag

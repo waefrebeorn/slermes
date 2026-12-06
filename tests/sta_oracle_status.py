@@ -12,7 +12,7 @@ import re
 import sys
 import types
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/status.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/status.py")
 with open(SRC, encoding="utf-8") as f:
     text = f.read()
 tree = ast.parse(text)

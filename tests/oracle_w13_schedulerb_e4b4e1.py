@@ -4,6 +4,7 @@ import importlib.util
 import json
 import sys
 import types
+import os
 
 try:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -11,7 +12,7 @@ try:
 except (ValueError, OSError):
     pass
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w13_schedulerb_e4b4e1"
 if Q not in sys.path:
     sys.path.insert(0, Q)

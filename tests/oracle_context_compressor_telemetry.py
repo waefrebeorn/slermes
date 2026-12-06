@@ -12,11 +12,10 @@ import ast
 import json
 import sys
 import uuid
+import os
 
 sys.stdin.reconfigure(encoding="utf-8")
-SRC = "C:/Users/eman5/hermes-agent/agent/context_compressor_telemetry.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/context_compressor_telemetry.py")
 def _scalar_int(v):
     try:
         return int(v)

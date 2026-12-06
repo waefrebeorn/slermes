@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Oracle for hermes_cli/cli_tui_wrap.py. ``wrap`` is pinned to textwrap.wrap."""
 import importlib.util, json, sys, textwrap
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/cli_tui_wrap.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/cli_tui_wrap.py")
 spec = importlib.util.spec_from_file_location("clituiwrap_live", SRC)
 live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)
 

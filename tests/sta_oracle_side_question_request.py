@@ -8,7 +8,7 @@ import json
 import sys
 import types
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 # The module pulls provider/background-review helpers at import time that are
 # irrelevant to these two pure functions; stub the ones whose absence would

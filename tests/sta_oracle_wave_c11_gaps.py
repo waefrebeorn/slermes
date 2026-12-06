@@ -16,9 +16,7 @@ import zipfile
 from pathlib import Path
 from typing import Optional
 
-HQ = "C:/Users/eman5/hermes-agent"
-
-
+HQ = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 def bind(module: str, func: str, ns: dict):
     path = f"{HQ}/{module}"
     with open(path, encoding="utf-8") as fh:

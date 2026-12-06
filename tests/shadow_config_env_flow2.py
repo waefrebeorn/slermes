@@ -22,8 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FIXTURE = HERE / "fixtures" / "config_env_flow2.jsonl"
 ORACLE = HERE / "oracle_config_env_flow2.py"
-PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
-
+PYBIN = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), ".venv", "Scripts", "python.exe")
 MISSING = object()  # C NULL pointer from json_obj_get (absent key)
 
 

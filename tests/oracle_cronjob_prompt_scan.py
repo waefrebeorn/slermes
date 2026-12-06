@@ -10,10 +10,9 @@ import ast
 import json
 import re
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/cron/prompt_scan.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/prompt_scan.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     ns = {"re": re}

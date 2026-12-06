@@ -27,7 +27,7 @@ import importlib.util
 def _load_module():
     here = os.path.dirname(os.path.abspath(__file__))
     repo = os.environ.get("SLERMES_DEV_ROOT") or os.path.dirname(os.path.dirname(here))
-    live = "C:/Users/eman5/hermes-agent"
+    live = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
     base = live if os.path.isfile(os.path.join(live, "hermes_cli", "goals.py")) else repo
     cand = os.path.join(base, "hermes_cli", "goals.py")
     spec = importlib.util.spec_from_file_location("live_goals", cand)

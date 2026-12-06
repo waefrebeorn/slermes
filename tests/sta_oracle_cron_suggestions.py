@@ -14,7 +14,7 @@ the on-disk store is shared.
 """
 import sys, os, json, tempfile
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 from cron import suggestions as S
 
 # Reset the shared store: the C harness already ran and left its final

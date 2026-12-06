@@ -11,6 +11,7 @@ import inspect
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -24,7 +25,7 @@ sys.modules["agent"] = agent_pkg
 sys.modules["agent.provider_base"] = pb
 agent_pkg.provider_base = pb
 
-SRC = "C:/Users/eman5/hermes-agent/agent/browser_page_backend.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/browser_page_backend.py")
 spec = importlib.util.spec_from_file_location("bpp_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["bpp_live"] = live

@@ -11,11 +11,12 @@ import json
 import sys
 from typing import Any
 
-REF = "C:/Users/eman5/hermes-agent"
+REF = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if REF not in sys.path:
     sys.path.insert(0, REF)
 
 import agent.display as D  # noqa: E402
+import os
 
 
 def _json(s: str) -> Any:

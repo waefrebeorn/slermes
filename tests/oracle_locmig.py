@@ -4,6 +4,7 @@ import importlib.util
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -20,7 +21,7 @@ sys.modules["persistence"] = _pkg
 sys.modules["persistence.core"] = _core
 sys.modules["persistence.core.errors"] = _err
 
-SRC = "C:/Users/eman5/hermes-agent/persistence/sqlite/conversation/_store/local_migration.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "persistence/sqlite/conversation/_store/local_migration.py")
 spec = importlib.util.spec_from_file_location("locmig_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

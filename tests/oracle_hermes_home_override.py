@@ -26,7 +26,7 @@ import sys
 import types
 from pathlib import Path
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_constants.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_constants.py")
 t = ast.parse(open(SRC, encoding="utf-8").read())
 # _expand_hermes_home is called by set_hermes_home_override (hermes_constants.py:41) and must be
 # EXTRACTED, not just left out: it is a module-level def, so the extracted body resolves it as a

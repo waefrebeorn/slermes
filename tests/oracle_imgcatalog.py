@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Differential oracle for tools/image_generation_catalog.py (gate imgcatalog)."""
 import importlib.util, json, os, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, Q)
 
 def _bootstrap(parts):

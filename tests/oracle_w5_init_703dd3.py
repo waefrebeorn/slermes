@@ -6,9 +6,10 @@ so no pm parent-package bootstrap is required. Load it under a flat name and
 read _HOME/__all__ directly.
 """
 import importlib.util, json, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 
 spec = importlib.util.spec_from_file_location("live_pminit_w5", Q + "/pm/__init__.py")

@@ -7,7 +7,7 @@ LIVE tools/skills_sync.py on the SAME inputs the C harness
 emitted, and exact-compares. When C disagrees, fix the C.
 """
 import json, subprocess, sys, os, hashlib, contextlib
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 # Upstream renamed _dir_hash -> dir_hash (public) and moved
 # _safe_rel_install_path into tools/skills_sync_optional.py.
 from tools.skills_sync import dir_hash as _dir_hash

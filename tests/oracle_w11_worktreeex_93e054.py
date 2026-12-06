@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Differential oracle for gate w11_worktreeex_93e054 (hermes_cli/worktree_exit.py)."""
 import importlib.util, json, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 for _pkg in ("hermes_cli", "agent"):

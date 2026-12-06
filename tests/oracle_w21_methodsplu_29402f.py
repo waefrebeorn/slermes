@@ -19,11 +19,12 @@ import json
 import re
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 GATE = "w21_methodsplu_29402f"
 SRC = QUARRY + "/tui_gateway/methods_plugin_catalog.py"
 CATALOG = QUARRY + "/hermes_cli/plugin_catalog.py"

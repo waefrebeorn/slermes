@@ -6,11 +6,12 @@ import sys
 import types
 from dataclasses import dataclass
 from pathlib import Path
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if not (Path(QUARRY) / "hermes_cli" / "gateway_runtime_cli.py").is_file():
     QUARRY = str(Path(__file__).resolve().parent.parent.parent / "hermes-agent")
 sys.path.insert(0, QUARRY)

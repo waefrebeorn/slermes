@@ -3,7 +3,7 @@
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -30,6 +30,7 @@ _utils_stub.base_url_host_matches = _bh
 sys.modules.setdefault("utils", _utils_stub)
 
 from hermes_cli import left_core_migration as lcm   # noqa: E402
+import os
 
 
 def _resolve_moved(mod):

@@ -3,13 +3,14 @@
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 # The import chain reaches hermes_cli.config, which reads HERMES_HOME; point it
 # at the scratch home so the oracle cannot write into the user's real one.
 
 import types as _t                                          # noqa: E402
+import os
 
 # Prefer the REAL dependency when it is installed (ruamel.yaml 0.18.16 is in this venv): the fake below is only a
 # fallback for a machine without it. The stub used to be installed unconditionally, shadowing the real package, and its

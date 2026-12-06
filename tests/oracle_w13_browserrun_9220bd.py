@@ -9,13 +9,14 @@ import importlib.util
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/browser_runtime.py"
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/browser_runtime.py")
 spec = importlib.util.spec_from_file_location("w13browser_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

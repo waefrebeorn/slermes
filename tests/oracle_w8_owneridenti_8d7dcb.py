@@ -16,7 +16,7 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 
@@ -36,6 +36,7 @@ def _ensure_pkg(name, path):
 
 import gateway.session_identity            # real auth-subject algorithms
 import session_rules.legacy_local           # real legacy owner rule
+import os
 
 EXTRA = []
 RULE = {}

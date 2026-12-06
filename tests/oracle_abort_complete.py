@@ -5,11 +5,12 @@ and seeds CLIENT_OWNED_SERVE_SUPERVISORS from update_inventory.py."""
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/update_abort_recovery.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/update_abort_recovery.py")
 ns = {"bool": bool, "set": set, "dict": dict, "frozenset": frozenset,
       "CLIENT_OWNED_SERVE_SUPERVISORS": frozenset({"desktop", "desktop-ssh"})}
 src = open(SRC, encoding="utf-8").read()

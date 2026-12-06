@@ -16,7 +16,7 @@ import types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/persistence/sqlite/admin/_doctor.py"
 GATE = "w19_doctor_60f499"
 _ANN = __import__("__future__").annotations.compiler_flag

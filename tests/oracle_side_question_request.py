@@ -6,10 +6,9 @@ _ROUTING_ONLY_OPENROUTER_PLUGINS constants and compare on the same input."""
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/agent/side_question_request.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/side_question_request.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     ns = {"frozenset": frozenset}

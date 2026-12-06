@@ -12,10 +12,9 @@ import enum
 import json
 import sys
 import typing
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/tools/connectors/contract.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/connectors/contract.py")
 def main() -> int:
     ns = {
         "__name__": "contract_live",

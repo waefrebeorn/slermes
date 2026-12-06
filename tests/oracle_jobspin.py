@@ -7,10 +7,11 @@ the LIVE function unchanged, comparing its (provider, model) tuple to the C
 decision core's JSON output.
 """
 import importlib.util, json, sys, types, pathlib
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 
 

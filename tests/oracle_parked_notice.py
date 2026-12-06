@@ -15,11 +15,12 @@ then compare due + the surviving sent dict canonically against the C's out.
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/parked_route_refusal.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/parked_route_refusal.py")
 FN = "_notice_due"
 
 

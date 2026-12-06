@@ -12,7 +12,7 @@ except (ValueError, OSError):
     pass
 
 from quarry_paths import quarry_src as _quarry_src, quarry_stub as _quarry_stub, quarry_stub as _quarry_stub
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w15_transcripti_57b86b"
 sys.path.insert(0, QUARRY)
 

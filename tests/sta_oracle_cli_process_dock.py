@@ -8,9 +8,7 @@ import ast
 import json
 import sys
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/cli_process_dock.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/cli_process_dock.py")
 def _ns():
     ns = {}
     tree = ast.parse(open(SRC, encoding="utf-8").read())

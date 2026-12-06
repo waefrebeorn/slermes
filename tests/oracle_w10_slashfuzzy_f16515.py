@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Differential oracle for gate w10_slashfuzzy_f16515 (tui_gateway/slash_fuzzy.py)."""
 import importlib.util, json, math, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 _tg = types.ModuleType("tui_gateway")

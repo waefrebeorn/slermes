@@ -14,12 +14,12 @@ has_evidence rule verbatim (deleted-helper inline, so we can't ast-extract it).
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/platform_activation.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platform_activation.py")
 FUNS = ("_yaml_block_names", "_matches")
 
 

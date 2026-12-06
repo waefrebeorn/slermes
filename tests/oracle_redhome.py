@@ -9,7 +9,7 @@ non-hosted scope). The C port implements the identical normalisation.
 import importlib.util, json, sys, types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 B = "\\"
 SRC = Q + "/agent/redact_hermes_home.py"
@@ -18,6 +18,7 @@ live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)
 
 import agent.file_safety as fs
 import tools.environments.sandbox_scope as ss
+import os
 
 def win_norm(p):
     p = str(p).replace("/", B)

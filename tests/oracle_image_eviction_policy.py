@@ -9,10 +9,9 @@ Defaults are taken from the live module constants.
 """
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/agent/image_eviction_policy.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/image_eviction_policy.py")
 def main() -> int:
     ns = {}
     exec(compile(open(SRC, encoding="utf-8").read(), SRC, "exec"), ns)

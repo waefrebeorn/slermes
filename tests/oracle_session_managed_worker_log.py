@@ -9,10 +9,9 @@ import json
 import sys
 import ast
 from pathlib import Path
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/session_managed_worker_log.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/session_managed_worker_log.py")
 def main() -> int:
     ns = {}
     for n in ast.parse(open(SRC, encoding="utf-8").read()).body:

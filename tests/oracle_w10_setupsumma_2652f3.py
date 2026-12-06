@@ -6,13 +6,14 @@ are out of scope (the provider probe is injected as a `backend` seam).
 """
 import importlib.util, json, sys, types
 from types import SimpleNamespace
+import os
 
 for _s in (sys.stdin, sys.stdout, sys.stderr):
     try:
         _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 PKG = "w10_setupsumma_live_pkg"

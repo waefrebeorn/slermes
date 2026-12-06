@@ -19,7 +19,7 @@ import types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GATE = "w21_telegramst_ddf41d"
 SRC = os.path.join(QUARRY, "plugins", "platforms", "telegram", "telegram_status.py")

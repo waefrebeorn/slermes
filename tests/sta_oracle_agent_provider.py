@@ -13,9 +13,7 @@ import logging
 import sys
 from typing import Any, Optional
 
-SRC = "C:/Users/eman5/hermes-agent/agent/provider_registry.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/provider_registry.py")
 def collect(path, wants):
     ns = {"Optional": Optional, "logging": logging, "Any": Any}
     tree = ast.parse(open(path, encoding="utf-8").read())

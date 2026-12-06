@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Oracle for hermes_cli/onboarding_due.py stateful cache (live module, full exec)."""
 import json, sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/onboarding_due.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/onboarding_due.py")
 ns = {}
 exec(compile(open(SRC, encoding="utf-8").read(), SRC, "exec"), ns)
 

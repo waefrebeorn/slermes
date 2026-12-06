@@ -6,9 +6,10 @@ compares object_key/mirror_url validation and pinned_source's decision logic.
 """
 import importlib.util, json, sys
 from pathlib import Path
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 SRC = Q + "/pm/artifact_mirror.py"
 spec = importlib.util.spec_from_file_location("artmirror_live", SRC)

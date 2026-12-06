@@ -5,13 +5,14 @@ Pure decision/path helpers only; lock/base64/filesystem effects are out of scope
 """
 import importlib.util, json, sys, types
 from pathlib import PurePosixPath as PP
+import os
 
 for _s in (sys.stdin, sys.stdout, sys.stderr):
     try:
         _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 PKG = "w10_runtimesta_live_pkg"

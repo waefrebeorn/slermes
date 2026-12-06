@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import sys
+import os
 
 for _s in (sys.stdin, sys.stdout, sys.stderr):
     try:
@@ -10,7 +11,7 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):
     except Exception:
         pass
 
-SRC = "C:/Users/eman5/hermes-agent/tools/tour_presets.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/tour_presets.py")
 spec = importlib.util.spec_from_file_location("tourpresets_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["tourpresets_live"] = live

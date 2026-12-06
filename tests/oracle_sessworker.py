@@ -11,12 +11,13 @@ function's local `from gateway.session_managed_worker import ManagedWorker`
 binds to the fake.
 """
 import asyncio, importlib.util, json, sys, threading, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/session_worker_spawn.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/session_worker_spawn.py")
 spec = importlib.util.spec_from_file_location("session_worker_spawn_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["session_worker_spawn_live"] = live

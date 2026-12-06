@@ -18,11 +18,12 @@ import json
 import math
 import sys
 from collections import Counter
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/agent/repetition_guard.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/repetition_guard.py")
 CONSTS = ("MIN_FRAGMENT_LENGTH", "_REPEAT_WINDOW", "_MIN_REPEAT_COUNT",
           "_DOMINANCE_RATIO", "_RUNAWAY_DISTINCT_LINE_RATIO",
           "_MAX_ANCHOR_SAMPLES")

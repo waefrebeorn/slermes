@@ -13,13 +13,12 @@ pure HTTPS-trust check against the _TRUSTED_PRIVATE_IP_HOSTS frozenset.
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/utils/url_safety.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "utils/url_safety.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     ns = {}

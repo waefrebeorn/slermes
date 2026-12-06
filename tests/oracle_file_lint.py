@@ -31,9 +31,7 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-REFERENCE_ROOT = "C:/Users/eman5/hermes-agent"
-
-
+REFERENCE_ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 def load_cases(path: str) -> list:
     with open(path, encoding="utf-8") as fh:
         return [json.loads(ln) for ln in fh.read().split("\n") if ln.strip()]

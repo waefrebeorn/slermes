@@ -12,7 +12,7 @@ quoting shows up as a length+prefix diff.
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import agent.vault_login_classifier as VLC  # noqa: E402
 
 

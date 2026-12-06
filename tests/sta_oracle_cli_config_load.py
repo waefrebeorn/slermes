@@ -12,13 +12,11 @@ import json
 import re
 import sys
 
-FMLOAD = "C:/Users/eman5/hermes-agent/agent/cli_config_load.py"
-LOAD = "C:/Users/eman5/hermes-agent/hermes_cli/cli_config_load.py"
-
-
+FMLOAD = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/cli_config_load.py")
+LOAD = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/cli_config_load.py")
 def _fm_ns():
     ns = {"re": re}
-    src = "C:/Users/eman5/hermes-agent/agent/fast_mode.py"
+    src = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/fast_mode.py")
     tree = ast.parse(open(src, encoding="utf-8").read())
     for n in tree.body:
         if isinstance(n, ast.Assign):

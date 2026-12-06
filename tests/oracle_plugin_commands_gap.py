@@ -5,10 +5,11 @@ import ast
 import json
 import sys
 from types import SimpleNamespace
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/plugins.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/plugins.py")
 NS = {}
 tree = ast.parse(open(SRC, encoding="utf-8").read())
 TARGETS = ("get_plugin_commands", "get_plugin_auxiliary_tasks", "get_plugin_toolsets")

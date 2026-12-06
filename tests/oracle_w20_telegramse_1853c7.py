@@ -18,7 +18,7 @@ import types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 NAME = "w20_telegramse_1853c7_live"
 sp = importlib.util.spec_from_file_location(
     NAME, os.path.join(Q, "plugins", "platforms", "telegram",

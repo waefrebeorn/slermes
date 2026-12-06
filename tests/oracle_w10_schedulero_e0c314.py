@@ -5,7 +5,7 @@ import json
 import socket
 import sys
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 for _s in (sys.stdin, sys.stdout, sys.stderr):
@@ -22,6 +22,7 @@ sys.modules[NAME] = live
 spec.loader.exec_module(live)
 
 import gateway.status as gs  # noqa: E402  (late: quarry path + live module set up first)
+import os
 
 
 def compute(r):

@@ -5,7 +5,7 @@ import sys
 
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 
 # ruamel is an optional runtime dep absent in this image; stub only what
@@ -33,6 +33,7 @@ import hermes_cli  # parent-package bootstrap
 # package and reaching for the name gave "has no attribute '_first_cause'" and graded the area SILENT.
 from hermes_cli.left_core_migration import migrate as live
 from hermes_cli.left_core_migration import provider_use as _provider_use
+import os
 
 def compute(r):
     fn = r.get("func")

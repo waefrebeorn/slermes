@@ -9,6 +9,7 @@ import importlib.util
 import json
 import sys
 import types
+import os
 
 G = "w8_voiceturnr_3c1c02"
 for _s in (sys.stdin, sys.stdout, sys.stderr):
@@ -16,7 +17,7 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 

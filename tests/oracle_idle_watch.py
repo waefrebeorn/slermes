@@ -11,10 +11,9 @@ import ast
 import json
 import sys
 import types
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/tools/bot_desktop/idle_watch.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/bot_desktop/idle_watch.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     ns = {"math": __import__("math")}

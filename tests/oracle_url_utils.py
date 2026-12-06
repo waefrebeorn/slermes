@@ -8,10 +8,9 @@ The live function raises on None, so a NULL input is asserted to map to NULL
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/url_utils.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/url_utils.py")
 def main() -> int:
     ns = {}
     src = open(SRC, encoding="utf-8").read()

@@ -10,13 +10,14 @@ import json
 import sys
 import types
 from types import SimpleNamespace
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
-SRC = "C:/Users/eman5/hermes-agent/gateway/session_active_list.py"
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/session_active_list.py")
 spec = importlib.util.spec_from_file_location("w14_sal_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

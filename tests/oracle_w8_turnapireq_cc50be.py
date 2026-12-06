@@ -16,7 +16,7 @@ try:
 except (ValueError, OSError):
     pass
 from quarry_paths import quarry_stub as _quarry_stub
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 

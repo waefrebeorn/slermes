@@ -5,13 +5,14 @@ only); replay it directly.
 
 Harness emits {fn:"web_base64_img_convert", in:<str>, out:<str>} for each case."""
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
 def main() -> int:
-    sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+    sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
     from tools.web_tools_truncate import convert_base64_images_to_links as fn
 
     total = 0

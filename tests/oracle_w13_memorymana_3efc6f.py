@@ -8,6 +8,7 @@ import importlib.util
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -25,7 +26,7 @@ def resolve_toolset(name):
 ts.resolve_toolset = resolve_toolset
 sys.modules["toolsets"] = ts
 
-SRC = "C:/Users/eman5/hermes-agent/agent/memory_manager_tools.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/memory_manager_tools.py")
 spec = importlib.util.spec_from_file_location("mmt_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["mmt_live"] = live

@@ -12,7 +12,7 @@ parse_target_ref's unhandled-platform branches (matrix/weixin/yuanbao/phone/
 xmpp/etc.) are a documented C subset and are NOT asserted here.
 """
 import json, subprocess, sys
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 # The runner sets HERMES_BUNDLED_PLUGINS to slermes/plugins, which carries only
 # buzz/discord/photon. Telegram's target syntax is plugin-provided upstream
 # (plugins/platforms/telegram/telegram_ids.py:parse_send_target), so with that

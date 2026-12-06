@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Differential oracle for agent/codex_service_tiers.py (gate w11_codexservi_5c6a93)."""
 import importlib.util, json, sys
+import os
 try:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except (ValueError, OSError):
     pass
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w11_codexservi_5c6a93"
 sys.path.insert(0, QUARRY)
 SRC = QUARRY + "/agent/codex_service_tiers.py"

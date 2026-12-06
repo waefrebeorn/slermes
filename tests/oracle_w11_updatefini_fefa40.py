@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Differential oracle for gate w11_updatefini_fefa40 (hermes_cli/update_finish.py)."""
 import importlib.util, json, os, sys, types, dataclasses
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 if "hermes_cli" not in sys.modules:

@@ -14,11 +14,12 @@ import sys
 import types
 from collections.abc import Mapping
 from types import SimpleNamespace
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/hermes_cli/plugins_injection.py"
 spec = importlib.util.spec_from_file_location("w16_pluginsinj_e56fea_live", SRC)

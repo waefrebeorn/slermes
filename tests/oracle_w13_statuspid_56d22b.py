@@ -10,10 +10,11 @@ import importlib.util
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w13_statuspid_56d22b"
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)

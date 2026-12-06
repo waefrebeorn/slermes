@@ -7,7 +7,7 @@ import sys
 import time
 import types
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w16_runturnse_a91896"
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)

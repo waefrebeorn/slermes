@@ -2,10 +2,11 @@
 """Differential oracle for w18_pluginstra_7bc196 / hermes_cli/plugins_transaction.py."""
 import importlib.util, json, sys, types, tempfile
 from pathlib import Path
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = QUARRY + "/hermes_cli/plugins_transaction.py"
 sys.path.insert(0, QUARRY)
 if "hermes_cli" not in sys.modules:

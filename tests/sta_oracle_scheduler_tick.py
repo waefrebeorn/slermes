@@ -16,10 +16,8 @@ import time
 import types
 
 sys.stdin.reconfigure(encoding="utf-8")
-CON = "C:/Users/eman5/hermes-agent/cron/constants.py"
-TICK = "C:/Users/eman5/hermes-agent/cron/scheduler_tick.py"
-
-
+CON = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/constants.py")
+TICK = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/scheduler_tick.py")
 def _extract(path, names):
     code = open(path, encoding="utf-8").read()
     tree = ast.parse(code)

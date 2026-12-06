@@ -9,13 +9,14 @@ import importlib.util, json, sys, types
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/hermes_cli/cli_footer_split.py"
 spec = importlib.util.spec_from_file_location("footersplit_live", SRC)
 live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)
 
 import prompt_toolkit.layout as ptl
+import os
 ptl.HSplit._divide_heights = lambda self, wp: None  # force overflow path
 class _App:
     def invalidate(self):

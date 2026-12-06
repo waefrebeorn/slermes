@@ -5,9 +5,10 @@ stdin, file IO, stderr and sys.exit are stubbed from the fixture; the gate
 compares args.query mutation, the exit code and the exact error lines.
 """
 import importlib.util, json, sys, io, types, builtins
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/hermes_cli/main_query_file.py"
 spec = importlib.util.spec_from_file_location("qfile_live", SRC)
 live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)

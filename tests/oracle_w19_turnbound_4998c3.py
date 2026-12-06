@@ -12,11 +12,12 @@ import json
 import sys
 import types
 import __future__
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/gateway/platforms/api_server_turn_boundary.py"
 GATE = "w19_turnbound_4998c3"
 _ANN = __future__.annotations.compiler_flag

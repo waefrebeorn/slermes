@@ -6,6 +6,7 @@ external config.yaml read; we inject a controlled fake so the unit under test
 is the pure config->limit semantics. stdout/stderr forced to UTF-8.
 """
 import importlib.util, json, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -15,7 +16,7 @@ cfg.load_config_readonly = lambda: {"sessions": holder["sessions"]}
 sys.modules["hermes_cli"] = types.ModuleType("hermes_cli")
 sys.modules["hermes_cli.config"] = cfg
 
-SRC = "C:/Users/eman5/hermes-agent/storage_limits.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "storage_limits.py")
 spec = importlib.util.spec_from_file_location("storlim_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

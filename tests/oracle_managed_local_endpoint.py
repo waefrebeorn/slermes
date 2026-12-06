@@ -5,11 +5,12 @@ import ast
 import json
 import sys
 from urllib.parse import urlparse
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/agent/auxiliary_managed_local.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/auxiliary_managed_local.py")
 ns = {"str": str, "Optional": object, "urlparse": urlparse}
 src = open(SRC, encoding="utf-8").read()
 for n in ast.parse(src).body:

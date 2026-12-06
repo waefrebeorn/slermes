@@ -12,9 +12,7 @@ import sys
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/tools/image_generation_tool.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/image_generation_tool.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     ns = {"os": os, "Any": object, "Optional": object}

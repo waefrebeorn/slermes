@@ -3,7 +3,7 @@ import os
 """Oracle: gateway/platforms/helpers.py table helpers vs LIVE Python.
 Reads newline-delimited JSON; compares each line vs live Python."""
 import json, sys, os, types
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.path.insert(0, os.path.join("C:/Users/eman5/hermes-agent", "gateway"))
 utils_mod = types.ModuleType("utils"); utils_mod.atomic_json_write = lambda *a, **k: None
 sys.modules["utils"] = utils_mod

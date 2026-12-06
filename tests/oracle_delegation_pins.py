@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-SRC = "C:/Users/eman5/hermes-agent/agent/delegation_context.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/delegation_context.py")
 s = open(SRC, encoding="utf-8").read()
 t = ast.parse(s)
 fns = [n for n in t.body if isinstance(n, ast.FunctionDef)

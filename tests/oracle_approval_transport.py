@@ -10,14 +10,13 @@ import ast
 import json
 import sys
 import types
+import os
 
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/approval_transport.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/approval_transport.py")
 def main() -> int:
     src = open(SRC, encoding="utf-8").read()
     ns = {"dataclass": __import__("dataclasses").dataclass}

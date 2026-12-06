@@ -9,11 +9,12 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/agent/checkpoints/pruning.py"
 GATE = "w19_pruning_c083bd"
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes gateway/platforms/base_media_flags.py (gate mediapl)."""
 import importlib.util, json, sys, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -14,7 +15,7 @@ _ev = types.ModuleType("gateway.platforms.event")
 _ev.MessageEvent = type("MessageEvent", (), {})
 sys.modules["gateway.platforms.event"] = _ev
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/platforms/base_media_flags.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platforms/base_media_flags.py")
 spec = importlib.util.spec_from_file_location("mediapl_live", SRC)
 live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)
 

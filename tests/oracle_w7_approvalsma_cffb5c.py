@@ -12,11 +12,12 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 
 import tools  # noqa: F401  (parent-package bootstrap)
+import os
 spec = importlib.util.spec_from_file_location("tools.approval_smart", Q + "/tools/approval_smart.py")
 live = importlib.util.module_from_spec(spec)
 sys.modules["tools.approval_smart"] = live

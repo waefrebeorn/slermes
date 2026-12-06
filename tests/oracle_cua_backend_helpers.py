@@ -16,9 +16,10 @@ import json
 import sys
 import types
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 import tools.computer_use.cua_backend_driver as CBD  # noqa: E402
+import os
 
 
 def with_wsl(flag: bool):

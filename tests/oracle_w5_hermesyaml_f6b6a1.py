@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes hermes_yaml.py (w5_hermesyaml_f6b6a1 gate)."""
 import importlib.util, json, sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/hermes_yaml.py"
 spec = importlib.util.spec_from_file_location("hermesyaml_live", SRC)

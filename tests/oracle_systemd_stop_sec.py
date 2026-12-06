@@ -4,11 +4,12 @@ AST-extracts LIVE _seconds and the resolver; passes all 5 values explicitly."""
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/restart.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/restart.py")
 ns = {"float": float, "max": max, "int": int, "object": object,
       "DEFAULT_GATEWAY_CRON_DRAIN_TIMEOUT": 30.0,
       "CRON_DRAIN_CLEANUP_RESERVE_S": 10.0,

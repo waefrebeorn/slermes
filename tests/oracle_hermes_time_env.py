@@ -7,7 +7,7 @@ import os
 import sys
 import types
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_time.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_time.py")
 t = ast.parse(open(SRC, encoding="utf-8").read())
 fns = [n for n in t.body if isinstance(n, ast.FunctionDef)
        and n.name in ("_env_timezone", "_timezone_cache_identity")]

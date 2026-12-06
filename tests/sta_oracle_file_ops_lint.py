@@ -15,7 +15,7 @@ import load_dev_module as _ldm
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, REPO)
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import tools.file_operations as fo
 _ldm.rebind_used(fo, "fo", ["tools.file_operations_lint"], Path(__file__))
 import agent.file_safety as fs

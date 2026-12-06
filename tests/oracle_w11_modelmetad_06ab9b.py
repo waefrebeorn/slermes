@@ -10,7 +10,7 @@ try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except (ValueError, OSError):
     pass
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w11_modelmetad_06ab9b"
 sys.path.insert(0, QUARRY)
 SRC = QUARRY + "/agent/model_metadata_http.py"
@@ -20,6 +20,7 @@ sys.modules["model_metadata_http_live"] = live
 _spec.loader.exec_module(live)
 
 import hermes_cli.urllib_security as _usec  # real url_origin, captured before stubbing
+import os
 
 class _Stub(types.ModuleType):
     def __getattr__(self, name):

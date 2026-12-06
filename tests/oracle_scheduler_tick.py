@@ -18,12 +18,13 @@ import json
 import types
 import sys
 import time as _time
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-CST = "C:/Users/eman5/hermes-agent/cron/constants.py"
-SRC = "C:/Users/eman5/hermes-agent/cron/scheduler_tick.py"
+CST = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/constants.py")
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/scheduler_tick.py")
 _YIELD_LOG_INTERVAL_SECONDS = 3600.0
 _YIELD_MSG = ("Cron tick yielded: this process is running stale code (%s) and a "
               "fresher gateway owns the runtime lock — jobs will fire from that "

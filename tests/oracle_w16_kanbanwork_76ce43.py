@@ -5,8 +5,9 @@ import json
 import sys
 import types
 from pathlib import Path
+import os
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w16_kanbanwork_76ce43"
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)

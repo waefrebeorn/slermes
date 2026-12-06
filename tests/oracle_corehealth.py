@@ -3,11 +3,12 @@
 import importlib.util
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = "C:/Users/eman5/hermes-agent"
+ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = ROOT + "/persistence/core/health.py"
 DOTTED = "persistence.core.health"
 sys.path.insert(0, ROOT)

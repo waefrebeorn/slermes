@@ -21,9 +21,7 @@ from types import SimpleNamespace
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
-
-
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 class Limits:
     def __init__(self, max_connections=None, max_keepalive_connections=None,
                  keepalive_expiry=None):

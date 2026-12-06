@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Differential oracle for gate w10_gatewayque_6a8e6b (hermes_cli/gateway_queue.py)."""
 import importlib.util, json, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 def _mod(name, **attrs):
     m = types.ModuleType(name)

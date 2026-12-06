@@ -7,8 +7,9 @@ import sys
 import tempfile
 import types
 from pathlib import Path
+import os
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 for _s in (sys.stdin, sys.stdout, sys.stderr):

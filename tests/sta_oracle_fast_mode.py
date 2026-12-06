@@ -10,9 +10,7 @@ import ast
 import json
 import sys
 
-SRC = "C:/Users/eman5/hermes-agent/agent/fast_mode.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/fast_mode.py")
 def _extract(path, wants):
     ns = {}
     tree = ast.parse(open(path, encoding="utf-8").read())

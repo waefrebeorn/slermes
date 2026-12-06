@@ -11,8 +11,7 @@ import json
 import re
 import sys
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/platforms/webhook_coalesce.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platforms/webhook_coalesce.py")
 _PLACEHOLDER = re.compile(r"\{[a-zA-Z0-9_.]+\}")
 
 

@@ -14,7 +14,7 @@ import sys
 import json
 
 os.environ["HERMES_LANGUAGE"] = "en"
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if os.path.isdir(os.path.join(QUARRY, "agent")):
     sys.path.insert(0, QUARRY)
 

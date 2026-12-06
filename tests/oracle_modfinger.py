@@ -2,11 +2,12 @@
 """Oracle for upstream Hermes hermes_cli/models_process_fingerprint.py (gate modfinger)."""
 import importlib.util, json, sys, types
 from types import SimpleNamespace
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/models_process_fingerprint.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/models_process_fingerprint.py")
 spec = importlib.util.spec_from_file_location("modfinger_live", SRC)
 live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)
 

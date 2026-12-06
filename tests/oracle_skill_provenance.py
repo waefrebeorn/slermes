@@ -11,9 +11,10 @@ diverge, so the limitation is recorded here rather than implied away.
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 import tools.skill_provenance as SP  # noqa: E402
+import os
 
 
 def replay(ops):

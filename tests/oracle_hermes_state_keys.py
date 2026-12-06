@@ -27,7 +27,7 @@ try:
 except ImportError:
     # The suite interpreter is the quarry venv; re-exec under it when the
     # current interpreter lacks the quarry import chain (stdin survives execv).
-    _venv = "C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe"
+    _venv = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), ".venv/Scripts/python.exe")
     if not os.path.isfile(_venv):
         _venv = os.path.expanduser("~/hermes-agent/.venv/bin/python")
     if os.path.isfile(_venv) and \

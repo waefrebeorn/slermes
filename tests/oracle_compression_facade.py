@@ -9,11 +9,10 @@ compare against the C output fed the same %.17g number.
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8")
-SRC = "C:/Users/eman5/hermes-agent/agent/compression_facade.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/compression_facade.py")
 def _extract(path, name):
     code = open(path, encoding="utf-8").read()
     tree = ast.parse(code)

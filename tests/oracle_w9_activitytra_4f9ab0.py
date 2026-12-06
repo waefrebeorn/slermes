@@ -11,11 +11,12 @@ import json
 import sys
 import types
 from types import SimpleNamespace
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/agent/activity_tracking.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/activity_tracking.py")
 KEEP = {"_touch_activity", "_persist_session_activity_if_due", "_reset_activity_labels_after_turn"}
 
 ns = {}

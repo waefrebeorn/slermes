@@ -9,10 +9,9 @@ C-serialized bounded json. The module imports only stdlib + typing.
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/dashboard_auth/audit.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/dashboard_auth/audit.py")
 def load():
     ns = {}
     for n in ast.parse(open(SRC, encoding="utf-8").read()).body:

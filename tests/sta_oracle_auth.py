@@ -13,7 +13,7 @@ import sys
 import types
 from urllib.parse import urlparse
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/auth.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth.py")
 with open(SRC, encoding="utf-8") as f:
     text = f.read()
 tree = ast.parse(text)

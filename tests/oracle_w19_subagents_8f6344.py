@@ -11,11 +11,12 @@ import sys
 import types
 from dataclasses import dataclass
 from enum import StrEnum
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/persistence/authority/subagents.py"
 SESS = Q + "/persistence/conversation/sessions.py"
 GATE = "w19_subagents_8f6344"

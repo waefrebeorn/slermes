@@ -4,11 +4,12 @@ _timeout_from_env_or_config (env string first, then cron config, then 10.0)."""
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/cron/scheduler_script.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/scheduler_script.py")
 ns = {"float": float, "str": str, "object": object, "Callable": object, "Any": object}
 ns["logger"] = type("L", (), {"warning": staticmethod(lambda *a, **k: None),
                               "debug": staticmethod(lambda *a, **k: None)})()

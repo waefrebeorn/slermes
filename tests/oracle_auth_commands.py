@@ -7,10 +7,10 @@ Harness emits {"tag":"ds","source","out"} and
 """
 import ast
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8")
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/auth_commands.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth_commands.py")
 ns = {}
 tree = ast.parse(open(SRC, encoding="utf-8").read())
 

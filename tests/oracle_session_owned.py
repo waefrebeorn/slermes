@@ -7,10 +7,10 @@ module level though), so ast-extract the live def and run it on the harness 'in'
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8")
-SRC = "C:/Users/eman5/hermes-agent/gateway/session_connections.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/session_connections.py")
 ns = {}
 tree = ast.parse(open(SRC, encoding="utf-8").read())
 for n in tree.body:

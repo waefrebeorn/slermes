@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes agent/model_metadata_memo_keys.py."""
 import importlib.util, json, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 SRC = Q + "/agent/model_metadata_memo_keys.py"
 spec = importlib.util.spec_from_file_location("memokeys_live", SRC)

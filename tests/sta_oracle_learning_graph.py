@@ -10,7 +10,7 @@ Python, and compares structurally (Python edge/stat semantics are the truth).
 import sys
 import json
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import agent.learning_graph as LG  # noqa: E402
 from agent.learning_graph import SkillNode  # noqa: E402
 

@@ -12,11 +12,12 @@ import json
 import sys
 import types
 from types import SimpleNamespace
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/plugins/platforms/matrix/voice_mention.py"
 GATE = "w19_voicementi_2db922"
 _ANN = __import__("__future__").annotations.compiler_flag

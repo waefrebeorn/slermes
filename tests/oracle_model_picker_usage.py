@@ -9,7 +9,7 @@ The harness (t_port_model_picker_usage.c) emits one JSON line per case with a
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -19,6 +19,7 @@ from hermes_cli.model_picker_usage import (          # noqa: E402
     is_free_model, render_bar, split_recommended,
 )
 from hermes_cli.model_picker_usage import _credits_pay   # noqa: E402
+import os
 
 
 def main() -> int:

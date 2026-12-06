@@ -9,6 +9,7 @@ _item_selector / _env methods with injected filesystem-free seams.
 import ast, json, sys, types, __future__
 from pathlib import Path
 from urllib.parse import urlsplit
+import os
 
 for _stream in (sys.stdin, sys.stdout):
     try:
@@ -16,7 +17,7 @@ for _stream in (sys.stdin, sys.stdout):
     except Exception:
         pass
 GATE = "w19_onepasswor_6beff4"
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Path(Q) / "agent/vault_backends/onepassword.py"
 STORE = Path(Q) / "agent/vault_store.py"
 SECRETS = Path(Q) / "agent/secret_sources/onepassword.py"

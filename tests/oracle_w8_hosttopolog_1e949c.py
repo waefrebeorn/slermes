@@ -7,10 +7,11 @@ import sys
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 import hermes_cli.profiles  # noqa: F401  (parent-package bootstrap for _normalized's late import)
+import os
 
 SRC = QUARRY + "/gateway/host_topology.py"
 NAME = "host_topology_live_w8"

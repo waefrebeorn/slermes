@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Oracle for literal constants of tools/approval_variation_selectors.py."""
 import importlib, importlib.util, json, os, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, Q)
 SRC = os.path.join(Q, 'tools/approval_variation_selectors' + ".py")
 def _load_live():

@@ -14,12 +14,13 @@ try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except (ValueError, OSError):
     pass
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 # session_rules.turns imports cleanly from the quarry, so drive the REAL module: the hand-rolled stub kept drifting
 # (every new name the reference imported from it killed the oracle with "cannot import name ... (unknown location)").
 import session_rules.turns  # noqa: E402
+import os
 
 
 def _mod(name, **attrs):

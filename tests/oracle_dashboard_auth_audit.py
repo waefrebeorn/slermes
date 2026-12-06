@@ -9,10 +9,9 @@ Compare with Python == (so int/float representations compare equal).
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/dashboard_auth/audit.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/dashboard_auth/audit.py")
 def main() -> int:
     ns = {"Any": object}
     for n in ast.parse(open(SRC, encoding="utf-8").read()).body:

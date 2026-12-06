@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Oracle for tui_gateway/connector_payload.py (connector_ui_payload)."""
 import importlib.util, json, sys
+import os
 sys.path.insert(0, r"C:\Users\eman5\hermes-agent")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-SRC = "C:/Users/eman5/hermes-agent/tui_gateway/connector_payload.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tui_gateway/connector_payload.py")
 spec = importlib.util.spec_from_file_location("conpayload_live", SRC)
 live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)
 

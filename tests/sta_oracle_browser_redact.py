@@ -13,7 +13,7 @@ Run:  gcc -O2 -g -I include -I src/tools -I lib/libregex \
 import json, sys
 
 # import LIVE Python source of truth
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import agent.redact as redact
 
 

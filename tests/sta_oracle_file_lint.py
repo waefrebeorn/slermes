@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 from tools.file_operations_lint import (
     _lint_yaml_inproc, _lint_toml_inproc, _lint_python_inproc, _lint_json_inproc,
 )

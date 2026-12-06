@@ -7,10 +7,9 @@ against the C output. Pure function, no deps beyond the dict it builds.
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/callbacks.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/callbacks.py")
 def main() -> int:
     ns = {}
     for n in ast.parse(open(SRC, encoding="utf-8").read()).body:

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes cron/scheduler_diagnostics.py (scheddiag gate)."""
 import importlib.util, json, os, pathlib, sys, tempfile, types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/cron/scheduler_diagnostics.py"
 spec = importlib.util.spec_from_file_location("scheddiag_live", SRC)

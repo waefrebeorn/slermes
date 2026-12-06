@@ -23,7 +23,7 @@ if (len(_hh) > 2 and _hh[1].isalpha()
     os.environ["HERMES_HOME"] = _hh[1].upper() + ":" + _hh[2:]
 
 import load_dev_module as _ldm
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import tools.cronjob_tools as ct
 _ldm.rebind_used(ct, "ct", ["cron.job_args"], Path(__file__))
 

@@ -10,7 +10,7 @@ against the LIVE dataclass.
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import gateway.hosted_room_execution_policy as HEP  # noqa: E402
 
 

@@ -17,7 +17,7 @@ from datetime import datetime, UTC
 from types import SimpleNamespace
 from urllib.parse import urlparse
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/auth_nous.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth_nous.py")
 WANTED = {
     "_token_fingerprint", "_iso_after", "_nous_inference_host_allowed",
     "_scope_values", "_unusable_invoke_jwt_error", "_migrate_stale_nous_portal_url",

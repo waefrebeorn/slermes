@@ -9,9 +9,7 @@ import json
 import sys
 import importlib.util
 
-SPEC = "C:/Users/eman5/hermes-agent/gateway/display_config.py"
-
-
+SPEC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/display_config.py")
 def load_module():
     spec = importlib.util.spec_from_file_location("display_config", SPEC)
     mod = importlib.util.module_from_spec(spec)

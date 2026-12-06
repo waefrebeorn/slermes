@@ -5,11 +5,12 @@ and _get_process_hermes_home with the passed process_home."""
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/status.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/status.py")
 ns = {"str": str, "dict": dict, "Any": object, "Optional": object}
 src = open(SRC, encoding="utf-8").read()
 for n in ast.parse(src).body:

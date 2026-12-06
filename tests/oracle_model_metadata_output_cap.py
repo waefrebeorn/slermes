@@ -11,9 +11,10 @@ import sys
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 from agent.model_metadata import is_output_cap_error  # noqa: E402
+import os
 
 DISPATCH = {"is_output_cap_error": is_output_cap_error}
 

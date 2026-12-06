@@ -13,10 +13,9 @@ Mapping to C sentinels: int length -> itself; None -> -1; ValueError
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/tools/bot_desktop/rfb_filter.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/bot_desktop/rfb_filter.py")
 def load(path):
     src = open(path, encoding="utf-8").read()
     ns = {}

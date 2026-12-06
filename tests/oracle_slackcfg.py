@@ -8,11 +8,12 @@ call as f"{key}|{env_var}|{flag}", and compare name + call result to C.
 import importlib.util
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = "C:/Users/eman5/hermes-agent"
+ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = ROOT + "/plugins/platforms/slack/adapter_config_readers.py"
 spec = importlib.util.spec_from_file_location("slackcfg_live", SRC)
 live = importlib.util.module_from_spec(spec)

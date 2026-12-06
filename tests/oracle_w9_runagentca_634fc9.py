@@ -4,7 +4,7 @@ import importlib.util
 import json
 import sys
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 for _s in (sys.stdin, sys.stdout, sys.stderr):
@@ -13,6 +13,7 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):
     except Exception:
         pass
 import gateway  # parent-package bootstrap
+import os
 
 SRC = QUARRY + "/gateway/run_agent_cache.py"
 NAME = "run_agent_cache_live_w9_runagentca"

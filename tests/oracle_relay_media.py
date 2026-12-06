@@ -12,11 +12,10 @@ import email.utils
 import json
 import sys
 import unicodedata
+import os
 
 sys.stdin.reconfigure(encoding="utf-8")
-HERMES = "C:/Users/eman5/hermes-agent"
-
-
+HERMES = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 def extract(path, names):
     tree = ast.parse(open(path, encoding="utf-8").read())
     nodes = []

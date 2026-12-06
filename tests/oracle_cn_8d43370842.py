@@ -3,7 +3,7 @@
 import importlib, importlib.util, json, os, sys
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, Q)
 import os as _qos, sys as _qsys
 _qsys.path.insert(0, _qos.path.dirname(_qos.path.abspath(__file__)))

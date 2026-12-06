@@ -16,7 +16,7 @@ import ast
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 
 def _load_def(path, name, ns):
@@ -38,6 +38,7 @@ _load_def("C:/Users/eman5/hermes-agent/agent/image_token_cost.py", "_key", ns)
 # ast-extracted def instead of the real (ruamel-poisonous) module.
 import types
 from urllib.parse import urlparse as _urlparse
+import os
 # utils.py does `from urllib.parse import urlparse` at module top — provide it
 # to the ast-extracted defs.
 ns["urlparse"] = _urlparse

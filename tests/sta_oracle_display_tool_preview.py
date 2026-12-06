@@ -7,7 +7,7 @@ Usage: python3 sta_oracle_display_tool_preview.py <args.json> <preview|label|red
 Prints the resulting string so it can be diffed against the C harness output.
 """
 import sys
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util as u
 
 spec = u.spec_from_file_location("disp", "C:/Users/eman5/hermes-agent/agent/display.py")

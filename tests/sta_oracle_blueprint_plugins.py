@@ -11,7 +11,7 @@ import string
 import sys
 from typing import Iterable
 
-SRC = "C:/Users/eman5/hermes-agent/cron/blueprint_plugins.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/blueprint_plugins.py")
 _SLOT_NAME_RE = re.compile(r"^[A-Za-z_]\w{0,63}$")
 
 

@@ -10,8 +10,7 @@ import ast
 import json
 import sys
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/bot_loop_guard.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/bot_loop_guard.py")
 # BotLoopGuardSettings defaults
 DEF_ENABLED = True
 DEF_MAX = 20

@@ -9,7 +9,7 @@ try:
 except (ValueError, OSError):
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w14_approvalgi_b1c8ff"
 sys.path.insert(0, QUARRY)
 
@@ -20,6 +20,7 @@ sys.modules["approval_git_options_live"] = live
 _spec.loader.exec_module(live)
 
 import json
+import os
 
 def main():
     cases = mism = 0

@@ -16,7 +16,7 @@ from types import SimpleNamespace
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if not os.path.isfile(os.path.join(Q, "hermes_cli", "web_server_surface.py")):
     Q = os.path.join(os.path.expanduser("~"), "hermes-agent")
 sys.path.insert(0, Q)

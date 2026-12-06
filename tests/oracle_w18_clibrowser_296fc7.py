@@ -18,7 +18,7 @@ for _s in ("stdin", "stdout", "stderr"):
     except Exception:
         pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 

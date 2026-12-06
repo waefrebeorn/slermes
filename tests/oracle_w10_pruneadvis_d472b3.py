@@ -4,6 +4,7 @@
 Pure sizing/formatting/advice helpers only; disk/DB side effects are out of scope.
 """
 import importlib.util, json, re, sys, types
+import os
 
 _INTRE = re.compile(r"^-?[0-9]+$")
 def _coerce(v):
@@ -20,7 +21,7 @@ for _s in (sys.stdin, sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 PKG = "w10_pruneadvis_live_pkg"

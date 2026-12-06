@@ -9,7 +9,7 @@ import json
 import sys
 import types
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 for _s in (sys.stdin, sys.stdout, sys.stderr):
@@ -26,6 +26,7 @@ _wsc = types.ModuleType("hermes_cli._subprocess_compat")
 # The reference imports _git_argv0_unusable from hermes_cli._subprocess_compat too; this stub only carried the old
 # attribute set, so the area died with ImportError before running (F30).
 import importlib as _il__git_argv0_unusable
+import os
 _real__git_argv0_unusable = _il__git_argv0_unusable.import_module("hermes_cli._subprocess_compat")
 if not hasattr(_wsc, "_git_argv0_unusable") and hasattr(_real__git_argv0_unusable, "_git_argv0_unusable"):
     setattr(_wsc, "_git_argv0_unusable", getattr(_real__git_argv0_unusable, "_git_argv0_unusable"))

@@ -7,10 +7,11 @@ the harness's filesystem-independent plan.
 """
 import importlib.util, json, sys, tempfile
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/session_rescue.py"
 spec = importlib.util.spec_from_file_location("sessionresc_live", SRC)

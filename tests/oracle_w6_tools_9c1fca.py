@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Differential oracle for acp_adapter/tools.py (gate w6_tools_9c1fca)."""
 import importlib.util, json, sys, types
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+import os
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -19,7 +20,7 @@ ad = types.ModuleType("agent.display")
 ad.build_tool_preview = lambda *a, **k: "PREVIEW"
 sys.modules["agent.display"] = ad
 
-SRC = "C:/Users/eman5/hermes-agent/acp_adapter/tools.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "acp_adapter/tools.py")
 spec = importlib.util.spec_from_file_location("w6_tools_live", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["w6_tools_live"] = live

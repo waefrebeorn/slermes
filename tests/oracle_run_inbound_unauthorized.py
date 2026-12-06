@@ -11,15 +11,14 @@ import json
 import sys
 import types
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 # gateway.run_inbound_unauthorized pulls in i18n/pairing; those are fine to
 # import (stdlib) — but to avoid any heavy side effects, ast-extract the single
 # live function instead.
 import ast
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/run_inbound_unauthorized.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/run_inbound_unauthorized.py")
 def main() -> int:
     ns = {}
     for n in ast.parse(open(SRC, encoding="utf-8").read()).body:

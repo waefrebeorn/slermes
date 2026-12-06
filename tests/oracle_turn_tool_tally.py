@@ -8,11 +8,12 @@ stub `run` that returns the scripted state, so the wrapper's ordering is what is
 import importlib.util
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = QUARRY + "/agent/turn_tool_tally.py"
 
 spec = importlib.util.spec_from_file_location("ttt_live", SRC)

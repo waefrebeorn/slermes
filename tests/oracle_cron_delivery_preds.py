@@ -8,11 +8,12 @@ the harness emits. C emits {"fn","in","out"}.
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/cron/scheduler_delivery.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/scheduler_delivery.py")
 FUNS = ("_inchannel_seed_allowed", "_cron_delivery_notify_enabled")
 ns = {"Optional": object, "dict": dict, "bool": bool, "str": str}
 src = open(SRC, encoding="utf-8").read()

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes hermes_cli/config_key_notices.py (gate keynotice)."""
 import importlib.util, json, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
@@ -15,7 +16,7 @@ class Colors:
 _colors.Colors = Colors
 _colors.color = lambda text, *codes: text
 sys.modules["hermes_cli.colors"] = _colors
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/config_key_notices.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/config_key_notices.py")
 spec = importlib.util.spec_from_file_location("keynotice_live", SRC)
 live = importlib.util.module_from_spec(spec); spec.loader.exec_module(live)
 

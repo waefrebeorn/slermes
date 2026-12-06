@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes hermes_cli/cli_unknown_command.py."""
 import difflib, importlib.util, json, os, sys
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")  # live module imports agent.i18n
+import os
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))  # live module imports agent.i18n
 os.environ["HERMES_LANGUAGE"] = "en"   # pin the English catalog used by the C port
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/cli_unknown_command.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/cli_unknown_command.py")
 spec = importlib.util.spec_from_file_location("cmdunknown_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

@@ -8,8 +8,9 @@ C harness emitted. C out NULL must equal Python None.
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import tools.file_operations_native as FOP  # noqa: E402
+import os
 
 # fresh shell path seed; the module keeps no state
 

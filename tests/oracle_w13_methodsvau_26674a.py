@@ -5,6 +5,7 @@ import json
 import re
 import sys
 import types
+import os
 
 try:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -12,7 +13,7 @@ try:
 except Exception:
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = QUARRY + "/tui_gateway/methods_vault.py"
 sys.path.insert(0, QUARRY)
 if "tui_gateway" not in sys.modules:

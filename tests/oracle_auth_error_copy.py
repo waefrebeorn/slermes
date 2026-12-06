@@ -23,13 +23,12 @@ import json
 import sys
 import types
 from abc import ABC
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/auth_error_copy.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth_error_copy.py")
 class DeviceCodeExpired(TimeoutError):
     code = "device_code_timeout"
 

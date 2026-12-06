@@ -15,14 +15,14 @@ import ast
 import json
 import sys
 from enum import Enum
+import os
 
 # the C harness emits a UTF-8 ellipsis in the bound family; without forcing the
 # stream codecs the bytes arrive as U+FFFD and every comparison fails
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/agent/session_activity.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/session_activity.py")
 # mirror of the harness's provs[] (same order, same values incl. NULL slots)
 PROVS = [
     "agent.compression_timeout", "agent.compression_cooldown",

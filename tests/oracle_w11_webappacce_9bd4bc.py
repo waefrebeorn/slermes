@@ -6,7 +6,7 @@ from quarry_paths import quarry_stub as _quarry_stub
 import importlib.util, json, os, sys, types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path:
     sys.path.insert(0, Q)
 for _pkg in ("hermes_cli", "gateway"):

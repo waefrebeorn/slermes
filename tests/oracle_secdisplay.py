@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes hermes_cli/config_secret_display.py (secdisplay gate)."""
 import importlib.util, json, sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)  # quarry hermes_cli, not the slermes shadow copy
 SRC = PYROOT + "/hermes_cli/config_secret_display.py"
 spec = importlib.util.spec_from_file_location("secdisplay_live", SRC)

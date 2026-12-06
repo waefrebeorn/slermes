@@ -8,7 +8,7 @@ import ast
 import json
 import sys
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/turn_lease.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/turn_lease.py")
 code = open(SRC, encoding="utf-8").read()
 tree = ast.parse(code)
 

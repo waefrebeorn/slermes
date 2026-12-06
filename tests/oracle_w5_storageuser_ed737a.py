@@ -9,7 +9,7 @@ import importlib.util, json, sys
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-PYROOT = "C:/Users/eman5/hermes-agent"
+PYROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, PYROOT)
 SRC = PYROOT + "/storage_user_copy.py"
 spec = importlib.util.spec_from_file_location("storageuser_live", SRC)
@@ -18,6 +18,7 @@ sys.modules["storageuser_live"] = live
 spec.loader.exec_module(live)
 
 import hermes_constants as hc
+import os
 
 cases = mism = 0
 for line in sys.stdin:

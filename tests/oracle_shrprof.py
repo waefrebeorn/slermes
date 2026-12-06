@@ -4,6 +4,7 @@ import importlib.util
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -21,7 +22,7 @@ sys.modules["hermes_cli"] = _cli
 sys.modules["hermes_cli.process_identity"] = _pi
 sys.modules["hermes_constants"] = _const
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/shared_profile_warning.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/shared_profile_warning.py")
 spec = importlib.util.spec_from_file_location("shrprof_live", SRC)
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)

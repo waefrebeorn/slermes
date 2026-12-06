@@ -6,13 +6,14 @@ imported standalone: it pulls the whole gateway runtime) into a registered
 module namespace, and drives them with scripted adapter/event objects.
 """
 import ast, builtins, json, sys, types, __future__
+import os
 try:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except (ValueError, OSError):
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 SRC = QUARRY + "/gateway/session_ingress_burst.py"

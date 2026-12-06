@@ -10,7 +10,7 @@ import json, subprocess, sys, re
 from pathlib import Path
 
 # import the LIVE parent-repo Python module (NOT inside slermes/)
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 from tools.web_tools import convert_base64_images_to_links as py_fn
 
 # the C harness prints one JSON line per case

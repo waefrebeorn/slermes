@@ -7,7 +7,7 @@ tools/image_generation_tool.py:_looks_like_absolute_file_path and
 exact-compares. When C disagrees, fix the C.
 """
 import json, subprocess, sys
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import tools.image_generation_tool as igt
 
 proc = subprocess.run([os.environ.get("SLERMES_DEV_ROOT", "/home/wubu/hermes-agent-dev") + "/slermes/tests/oracle/build/tt_image_gen_path"], capture_output=True, text=True)

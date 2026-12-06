@@ -4,8 +4,9 @@ import importlib.util
 import json
 import sys
 from urllib.parse import urlparse
+import os
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 G = "w16_auxiliarym_09359b"
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)

@@ -16,10 +16,10 @@ already-rendered key, so the LIVE placeholder/prefix logic runs unchanged.
 import importlib.util
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/gateway/platforms/webhook_coalesce.py"
-
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platforms/webhook_coalesce.py")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 

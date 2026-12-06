@@ -22,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = "C:/Users/eman5/hermes-agent"
+ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
@@ -32,6 +32,7 @@ if ROOT not in sys.path:
 # it were the logic. Verified against the reference directly: forbidden -> forbidden, chat not found ->
 # not_found, message/thread not found -> None.
 import gateway.dead_targets as live  # noqa: E402
+import os
 
 
 def _rm(path: Path) -> None:

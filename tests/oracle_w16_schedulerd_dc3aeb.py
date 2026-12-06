@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Differential oracle for gate w16_schedulerd_dc3aeb (cron/scheduler_delivery_room.py)."""
 import importlib.util, json, logging, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 logging.disable(logging.CRITICAL)
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if Q not in sys.path: sys.path.insert(0, Q)
 def _mod(name):
     m = types.ModuleType(name)

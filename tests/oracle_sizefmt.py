@@ -8,10 +8,9 @@ which the C maps to "?"; the oracle asserts that mapping.
 import ast
 import json
 import sys
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/hermes_cli/sizefmt.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/sizefmt.py")
 def main() -> int:
     ns = {}
     src = open(SRC, encoding="utf-8").read()

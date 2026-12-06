@@ -15,13 +15,14 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 REPO = "C:/Users/eman5/slermes"
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 GATE = "w28_manager_87eef2_p1"
 
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 
 import agent.checkpoints.manager as live  # noqa: E402
+import os
 
 live._normalize_path = lambda p: PurePosixPath(str(p))
 

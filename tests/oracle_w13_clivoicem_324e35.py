@@ -10,10 +10,11 @@ try:
 except Exception:
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = QUARRY + "/hermes_cli/cli_voice_mixin.py"
 sys.path.insert(0, QUARRY)
 import hermes_cli  # noqa: F401  parent-package bootstrap
+import os
 spec = importlib.util.spec_from_file_location("hermes_cli.cli_voice_mixin", SRC)
 live = importlib.util.module_from_spec(spec)
 sys.modules["hermes_cli.cli_voice_mixin"] = live

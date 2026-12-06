@@ -13,13 +13,12 @@ import ast
 import json
 import re
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = "C:/Users/eman5/hermes-agent/tools/fuzzy_match.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/fuzzy_match.py")
 def decode_nl(s: str) -> str:
     return s.replace("\\n", "\n").replace("\\t", "\t")
 

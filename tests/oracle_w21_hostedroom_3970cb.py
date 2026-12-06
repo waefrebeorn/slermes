@@ -22,7 +22,7 @@ import types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 GATE = "w21_hostedroom_3970cb"
 SRC = os.path.join(QUARRY, "gateway", "hosted_room_authority_history.py")
 COMMON = os.path.join(QUARRY, "gateway", "hosted_rooms_common.py")

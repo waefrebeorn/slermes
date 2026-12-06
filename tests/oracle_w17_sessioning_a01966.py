@@ -5,13 +5,14 @@ AST-extracts the LIVE sniff_image_mime / admission_media_references (the module
 cannot import standalone: it pulls the whole persistence stack).
 """
 import ast, builtins, json, sys, types, __future__
+import os
 try:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except (ValueError, OSError):
     pass
 
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)
 SRC = QUARRY + "/gateway/session_ingress_media.py"

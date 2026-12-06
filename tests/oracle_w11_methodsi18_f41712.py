@@ -20,7 +20,7 @@ try:
 except Exception:
     pass
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, Q)
 MOD = "tui_gateway/methods_i18n"
 

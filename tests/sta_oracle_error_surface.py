@@ -11,7 +11,7 @@ takes provider_label/auth_kind/api_key_env as parameters.
 import json
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import agent.error_surface as ES  # noqa: E402
 
 

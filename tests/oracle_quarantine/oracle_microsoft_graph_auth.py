@@ -12,9 +12,9 @@ import dataclasses
 import json
 import sys
 import time
+import os
 
-SRC = "C:/Users/eman5/hermes-agent/plugins/teams_pipeline/graph_auth.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "plugins/teams_pipeline/graph_auth.py")
 # `from __future__ import annotations` keeps the class-body annotations (which
 # reference GraphCredentials/httpx) from being evaluated at def time.
 _FUTURE = ast.ImportFrom(module="__future__", names=[ast.alias(name="annotations")], level=0)
