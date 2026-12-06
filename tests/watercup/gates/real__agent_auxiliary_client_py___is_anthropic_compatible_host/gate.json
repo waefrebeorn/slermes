@@ -3,18 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_anthropic_compatible_host",
+  "c_fn": "auxc_is_anthropic_compatible_host_url",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_is_anthropic_compatible_host",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"u\": \"https://api.anthropic.com\"}",
+    "{\"u\": \"https://gw.example.com/anthropic\"}",
+    "{\"u\": \"https://gw.example.com/anthropic/v1\"}",
+    "{\"u\": \"https://gw.example.com/v1\"}",
+    "{\"u\": \"\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/auxiliary_client.c",
+    "src/agent/auxiliary_client_runtime.c",
+    "src/agent/auxiliary_client_flow.c",
+    "src/agent/auxiliary_client_flow2.c",
+    "src/agent/auxiliary_client_flow3.c",
+    "src/agent/auxiliary_client_flow4.c",
+    "src/agent/aux_accounting.c",
+    "src/agent/auxiliary_async_rebuild.c",
+    "src/agent/auxiliary_call_outcome.c",
+    "src/agent/auxiliary_client_helpers.c",
+    "src/agent/auxiliary_client_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +37,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "agent_auxiliary_client_py___is_anthropic_compatible_host"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured core)."
 }

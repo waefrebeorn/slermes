@@ -1,21 +1,24 @@
-/* gate: {'name': 'port__agent_auxiliary_client_py___compression_fast_lane_controls', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_compression_fast_lane_controls', 'py_module': 'agent/auxiliary_client.py', 'py_fn': '_compression_fast_lane_controls', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/agent/auxiliary_client_gaps.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src', '-DHERMES_VERSION="0.21.0"', '-DHERMES_RELEASE_DATE="2026-10-15"', '-DATADIR="/usr/share/hermes"'], 'classification': 'PORTED'} — GAP sentinel for _compression_fast_lane_controls */
+/* gate: _compression_fast_lane_controls */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_compression_fast_lane_controls";
-}
-
+#include "json.h"
+extern char *auxc_compression_fast_lane_controls_core(const char *task, const json_t *max_tokens_node, const json_t *extra_body_node, const char *actual_provider, const char *actual_model, const char *requested_provider, const char *requested_model, const json_t *route_config, const json_t *leak_guard_config);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _compression_fast_lane_controls <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_compression_fast_lane_controls");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char *rr = auxc_compression_fast_lane_controls_core((json_obj_get(fx, "task") && json_obj_get(fx, "task")->type == JSON_STRING ? json_obj_get(fx, "task")->str_val : NULL), json_obj_get(fx, "max_tokens"), json_obj_get(fx, "extra_body"), (json_obj_get(fx, "actual_provider") && json_obj_get(fx, "actual_provider")->type == JSON_STRING ? json_obj_get(fx, "actual_provider")->str_val : NULL), (json_obj_get(fx, "actual_model") && json_obj_get(fx, "actual_model")->type == JSON_STRING ? json_obj_get(fx, "actual_model")->str_val : NULL), (json_obj_get(fx, "requested_provider") && json_obj_get(fx, "requested_provider")->type == JSON_STRING ? json_obj_get(fx, "requested_provider")->str_val : NULL), (json_obj_get(fx, "requested_model") && json_obj_get(fx, "requested_model")->type == JSON_STRING ? json_obj_get(fx, "requested_model")->str_val : NULL), json_obj_get(fx, "route_config"), json_obj_get(fx, "leak_guard"));
+        char pack[8192];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

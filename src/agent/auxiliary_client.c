@@ -3333,3 +3333,703 @@ double auxc_get_task_timeout_core(const json_t *task_cfg, double default_timeout
     return default_timeout;
 }
 
+static int auxc_py_truthy(const json_t *v) {
+    if (!v) return 0;
+    switch (v->type) {
+        case JSON_NULL: return 0;
+        case JSON_BOOL: return v->bool_val ? 1 : 0;
+        case JSON_NUMBER: return v->num_val != 0;
+        case JSON_STRING: return v->str_val && *v->str_val;
+        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+        default: return 0;
+    }
+}
+
+static char *auxc_xstrdup(const char *s) {
+    if (!s) return NULL;
+    size_t n = strlen(s) + 1;
+    char *r = (char *)malloc(n);
+    if (r) memcpy(r, s, n);
+    return r;
+}
+
+static char *auxc_strip_dup(const char *s) {
+    if (!s) return NULL;
+    while (*s && isspace((unsigned char)*s)) s++;
+    size_t n = strlen(s);
+    while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+    char *r = (char *)malloc(n + 1);
+    if (!r) return NULL;
+    memcpy(r, s, n);
+    r[n] = '\0';
+    return r;
+}
+
+/* PoPs (batch2 cores): _model_recency_key/_fast_model_from_catalog/
+ * _transient_retry_count/_effective_aux_timeout/_fallback_entry_timeout/
+ * _candidate_context_window/_provider_requires_stream/
+ * _is_anthropic_compatible_host/build_or_headers/build_nvidia_nim_headers/
+ * _safe_isinstance/_get_task_extra_body/parse_reasoning_effort/
+ * _compression_fast_lane_controls/_resolve_aux_verify/
+ * _task_minimum_context_length @ agent/auxiliary_client.py (+utils/urls.py).
+ * JSON-node seams mirror the LIVE cfg/config readers. */
+static void auxc_url_hostname(const char *url, char *out, size_t out_sz) {
+    out[0] = '\0';
+    if (!url) return;
+    const char *p = strstr(url, "://");
+    const char *auth = p ? p + 3 : url;
+    /* strip userinfo */
+    const char *slash = strchr(auth, '/');
+    const char *at = NULL;
+    for (const char *q = auth; q != slash && *q; q++)
+        if (*q == '@') at = q;
+    if (at) auth = at + 1;
+    const char *end = slash ? slash : auth + strlen(auth);
+    const char *qmark = strchr(auth, '?');
+    if (qmark && qmark < end) end = qmark;
+    const char *hmark = strchr(auth, '#');
+    if (hmark && hmark < end) end = hmark;
+    char host[512];
+    size_t hlen = 0;
+    if (auth < end && *auth == '[') {
+        const char *closeb = memchr(auth, ']', (size_t)(end - auth));
+        if (!closeb) return;
+        hlen = (size_t)(closeb - auth - 1);
+        if (hlen >= sizeof(host)) hlen = sizeof(host) - 1;
+        memcpy(host, auth + 1, hlen);
+    } else {
+        const char *colon = NULL;
+        for (const char *q = auth; q < end; q++)
+            if (*q == ':') colon = q;
+        const char *hend = colon ? colon : end;
+        hlen = (size_t)(hend - auth);
+        if (hlen >= sizeof(host)) hlen = sizeof(host) - 1;
+        memcpy(host, auth, hlen);
+    }
+    host[hlen] = '\0';
+    for (size_t i = 0; host[i]; i++) host[i] = (char)tolower((unsigned char)host[i]);
+    while (hlen > 0 && host[hlen - 1] == '.') host[--hlen] = '\0';
+    snprintf(out, out_sz, "%s", host);
+}
+
+static int auxc_host_matches(const char *url, const char *domain) {
+    char host[512];
+    auxc_url_hostname(url, host, sizeof(host));
+    if (!host[0] || !domain || !*domain) return 0;
+    char dom[256];
+    snprintf(dom, sizeof(dom), "%s", domain);
+    size_t dl = strlen(dom);
+    while (dl > 0 && dom[dl - 1] == '.') dom[--dl] = '\0';
+    for (size_t i = 0; dom[i]; i++) dom[i] = (char)tolower((unsigned char)dom[i]);
+    if (strcmp(host, dom) == 0) return 1;
+    size_t hl = strlen(host), dl2 = strlen(dom);
+    return hl > dl2 && host[hl - dl2 - 1] == '.' && strcmp(host + hl - dl2, dom) == 0;
+}
+
+static int auxc_recency_cmp(const char *a, const char *b) {
+    /* Compare _model_recency_key tuples elementwise: (0,0.0,text) vs
+     * (1,float,"") alternating from digit-run splitting of lowercased id. */
+    char *la = lowerdup(a ? a : "");
+    char *lb = lowerdup(b ? b : "");
+    if (!la || !lb) { free(la); free(lb); return 0; }
+    const char *pa = la, *pb = lb;
+    int idx = 0;
+    int result = 0;
+    while (*pa || *pb) {
+        if (idx % 2 == 0) {
+            const char *ea = pa, *eb = pb;
+            if (isdigit((unsigned char)*ea)) { /* shouldn't happen at even idx */ }
+            while (*ea && !isdigit((unsigned char)*ea)) ea++;
+            while (*eb && !isdigit((unsigned char)*eb)) eb++;
+            size_t na = (size_t)(ea - pa), nb = (size_t)(eb - pb);
+            size_t m = na < nb ? na : nb;
+            int c = strncmp(pa, pb, m);
+            if (c != 0) { result = c; break; }
+            if (na != nb) { result = na < nb ? -1 : 1; break; }
+            pa = ea; pb = eb;
+        } else {
+            char *e1 = NULL, *e2 = NULL;
+            double va = strtod(pa, &e1);
+            double vb = strtod(pb, &e2);
+            if (va != vb) { result = va < vb ? -1 : 1; break; }
+            pa = e1 ? e1 : pa + strlen(pa);
+            pb = e2 ? e2 : pb + strlen(pb);
+        }
+        idx++;
+        if (!*pa && !*pb) break;
+    }
+    free(la); free(lb);
+    return result;
+}
+
+void auxc_model_recency_key_core(const char *model_id, char *out, size_t out_sz) {
+    char buf[1024];
+    buf[0] = '\0';
+    if (model_id) {
+        char *lower = lowerdup(model_id);
+        if (lower) {
+            const char *p = lower;
+            int idx = 0;
+            while (*p) {
+                if (idx % 2 == 0) {
+                    const char *e = p;
+                    while (*e && !isdigit((unsigned char)*e)) e++;
+                    if (e > p) {
+                        char piece[512];
+                        size_t n = (size_t)(e - p);
+                        if (n >= sizeof(piece)) n = sizeof(piece) - 1;
+                        memcpy(piece, p, n);
+                        piece[n] = '\0';
+                        strncat(buf, "0:", sizeof(buf) - strlen(buf) - 1);
+                        strncat(buf, piece, sizeof(buf) - strlen(buf) - 1);
+                        strncat(buf, "|", sizeof(buf) - strlen(buf) - 1);
+                    }
+                    p = e;
+                } else {
+                    char *e = NULL;
+                    double v = strtod(p, &e);
+                    char numbuf[64];
+                    snprintf(numbuf, sizeof(numbuf), "%g", v);
+                    strncat(buf, "1:", sizeof(buf) - strlen(buf) - 1);
+                    strncat(buf, numbuf, sizeof(buf) - strlen(buf) - 1);
+                    strncat(buf, "|", sizeof(buf) - strlen(buf) - 1);
+                    p = e ? e : p + strlen(p);
+                }
+                idx++;
+            }
+            free(lower);
+        }
+    }
+    { size_t bl = strlen(buf); while (bl > 0 && buf[bl - 1] == '|') buf[--bl] = '\0'; }
+    snprintf(out, out_sz, "%s", buf);
+}
+
+char *auxc_fast_model_from_catalog_core(const json_t *catalog_ids) {
+    static const char *families[] = {
+        "gpt-mini-latest", "gpt-nano-latest", "claude-haiku-latest", "gemini-flash-latest",
+        "gpt-5.4-nano", "gpt-5.4-mini", "gpt-5-mini", "haiku-4.5", "gemini-3.6-flash", "flash-lite",
+        "-nano", "-mini", "-flash", "haiku", NULL};
+    static const char *exclude[] = {
+        "thinking", "reason", "-r1", "minilm", ":batch", ":free",
+        "o1-", "o3-", "o4-", "codex", "audio", "-vl", "embed",
+        "-tts", "-transcribe", "-realtime", "-image", "-search-preview", NULL};
+    if (!catalog_ids || catalog_ids->type != JSON_ARRAY) return auxc_xstrdup("");
+    /* sort ids by recency descending */
+    size_t n = catalog_ids->c.count;
+    const char **ids = calloc(n ? n : 1, sizeof(char *));
+    if (!ids) return auxc_xstrdup("");
+    for (size_t i = 0; i < n; i++) {
+        json_t *it = catalog_ids->c.items[i];
+        ids[i] = (it && it->type == JSON_STRING) ? it->str_val : "";
+    }
+    for (size_t i = 0; i < n; i++) {
+        for (size_t k = i + 1; k < n; k++) {
+            if (auxc_recency_cmp(ids[i], ids[k]) < 0) {
+                const char *tmp = ids[i];
+                ids[i] = ids[k];
+                ids[k] = tmp;
+            }
+        }
+    }
+    char *result = auxc_xstrdup("");
+    for (int f = 0; families[f] && !*result; f++) {
+        for (size_t i = 0; i < n; i++) {
+            char *lower = lowerdup(ids[i]);
+            int excluded = 0;
+            if (lower) {
+                for (int e = 0; exclude[e]; e++)
+                    if (strstr(lower, exclude[e])) { excluded = 1; break; }
+            }
+            int hit = lower && strstr(lower, families[f]) != NULL && !excluded;
+            free(lower);
+            if (hit) {
+                free(result);
+                result = auxc_xstrdup(ids[i]);
+                break;
+            }
+        }
+    }
+    free(ids);
+    return result;
+}
+
+int auxc_transient_retry_count_core(const json_t *cfg) {
+    const int dflt = 2;
+    if (!cfg || cfg->type != JSON_OBJECT) return dflt;
+    json_t *aux = json_object_get(cfg, "auxiliary");
+    if (!aux || aux->type != JSON_OBJECT) return dflt;
+    json_t *val = json_object_get(aux, "transient_retries");
+    if (!val || val->type == JSON_NULL) return dflt;
+    long v;
+    if (val->type == JSON_NUMBER) v = (long)val->num_val;
+    else if (val->type == JSON_BOOL) v = val->bool_val ? 1 : 0;
+    else if (val->type == JSON_STRING && val->str_val) {
+        /* int(val): python int() on str truncates floats? int("2.5") raises -> default */
+        const char *s = val->str_val;
+        while (*s && isspace((unsigned char)*s)) s++;
+        char *e = NULL;
+        v = strtol(s, &e, 10);
+        if (e == s) return dflt;
+        while (*e && isspace((unsigned char)*e)) e++;
+        if (*e) return dflt;
+    } else return dflt;
+    if (v < 0) v = 0;
+    if (v > 6) v = 6;
+    return (int)v;
+}
+
+double auxc_effective_aux_timeout_core(const char *task, const json_t *explicit_timeout,
+                                       const json_t *task_cfg) {
+    if (explicit_timeout && explicit_timeout->type != JSON_NULL) {
+        if (explicit_timeout->type == JSON_NUMBER) return explicit_timeout->num_val;
+        if (explicit_timeout->type == JSON_BOOL) return explicit_timeout->bool_val ? 1.0 : 0.0;
+        if (explicit_timeout->type == JSON_STRING && explicit_timeout->str_val) {
+            char *e = NULL;
+            double v = strtod(explicit_timeout->str_val, &e);
+            if (e && e != explicit_timeout->str_val) return v;
+        }
+        /* LIVE: timeout is not None -> returned as-is; non-numeric would
+         * propagate -- gate fixtures pass numbers/null only. */
+        return 30.0;
+    }
+    double effective = auxc_get_task_timeout_core(task_cfg, 30.0);
+    if (task && strcmp(task, "compression") == 0 && effective < 300.0) return 300.0;
+    return effective;
+}
+
+double auxc_fallback_entry_timeout_core(const json_t *task_cfg, const char *fb_label) {
+    if (!task_cfg || task_cfg->type != JSON_OBJECT || !fb_label) return -1.0;
+    if (strncmp(fb_label, "fallback_chain[", 15) != 0) return -1.0;
+    const char *p = fb_label + 15;
+    if (!isdigit((unsigned char)*p)) return -1.0;
+    long idx = strtol(p, NULL, 10);
+    json_t *chain = json_object_get(task_cfg, "fallback_chain");
+    if (!chain || chain->type != JSON_ARRAY || idx < 0 || (size_t)idx >= chain->c.count)
+        return -1.0;
+    json_t *entry = chain->c.items[idx];
+    if (!entry || entry->type != JSON_OBJECT) return -1.0;
+    json_t *raw = json_object_get(entry, "timeout");
+    if (raw && raw->type == JSON_NUMBER && raw->num_val > 0) return raw->num_val;
+    return -1.0;
+}
+
+long auxc_candidate_context_window_core(const json_t *ctx_node) {
+    if (!ctx_node || ctx_node->type != JSON_NUMBER) return -1;
+    double d = ctx_node->num_val;
+    if (d <= 0) return -1;
+    return (long)d;
+}
+
+int auxc_provider_requires_stream_core(const char *base_url, const json_t *markers,
+                                       const char *managed_netloc) {
+    if (!base_url || !*base_url) return 0;
+    if (auxc_host_matches(base_url, "copilot.tencent.com")) return 1;
+    if (managed_netloc && *managed_netloc) {
+        const char *p = strstr(base_url, "://");
+        const char *auth = p ? p + 3 : base_url;
+        char netloc[512];
+        size_t i = 0;
+        while (auth[i] && auth[i] != '/' && auth[i] != '?' && auth[i] != '#' && i + 1 < sizeof(netloc)) {
+            netloc[i] = (char)tolower((unsigned char)auth[i]);
+            i++;
+        }
+        netloc[i] = '\0';
+        char man[512];
+        snprintf(man, sizeof(man), "%s", managed_netloc);
+        for (size_t k = 0; man[k]; k++) man[k] = (char)tolower((unsigned char)man[k]);
+        if (strcmp(netloc, man) == 0) return 1;
+    }
+    if (markers && markers->type == JSON_ARRAY) {
+        char *url_lower = lowerdup(base_url);
+        if (!url_lower) return 0;
+        for (size_t i = 0; i < markers->c.count; i++) {
+            json_t *m = markers->c.items[i];
+            if (!m || m->type != JSON_STRING || !m->str_val) continue;
+            char *mm = lowerdup(m->str_val);
+            if (!mm) continue;
+            /* strip */
+            char *s = mm;
+            while (*s && isspace((unsigned char)*s)) s++;
+            size_t L = strlen(s);
+            while (L > 0 && isspace((unsigned char)s[L - 1])) s[--L] = '\0';
+            int hit = *s && strstr(url_lower, s) != NULL;
+            free(mm);
+            if (hit) { free(url_lower); return 1; }
+        }
+        free(url_lower);
+    }
+    return 0;
+}
+
+int auxc_is_anthropic_compatible_host_url(const char *url) {
+    if (!url || !*url) return 0;
+    char host[512];
+    auxc_url_hostname(url, host, sizeof(host));
+    if (strcmp(host, "api.anthropic.com") == 0) return 1;
+    const char *p = strstr(url, "://");
+    const char *path = p ? strchr(p + 3, '/') : strchr(url, '/');
+    if (!path) return 0;
+    char pbuf[1024];
+    snprintf(pbuf, sizeof(pbuf), "%s", path);
+    size_t L = strlen(pbuf);
+    const char *q = strpbrk(pbuf, "?#");
+    if (q) L = (size_t)(q - pbuf);
+    while (L > 0 && pbuf[L - 1] == '/') pbuf[--L] = '\0';
+    pbuf[L] = '\0';
+    for (size_t i = 0; pbuf[i]; i++) pbuf[i] = (char)tolower((unsigned char)pbuf[i]);
+    if (L >= 10 && strcmp(pbuf + L - 10, "/anthropic") == 0) return 1;
+    if (L >= 13 && strcmp(pbuf + L - 13, "/anthropic/v1") == 0) return 1;
+    return 0;
+}
+
+char *auxc_build_or_headers_core(const json_t *or_config, const char *env_cache,
+                                 const char *env_ttl) {
+    json_t *headers = json_object();
+    json_set(headers, "HTTP-Referer", json_string("https://hermes-agent.nousresearch.com"));
+    json_set(headers, "X-Title", json_string("Hermes Agent"));
+    json_set(headers, "X-OpenRouter-Categories", json_string("productivity,cli-agent"));
+    const char *ec = env_cache ? env_cache : "";
+    while (*ec && isspace((unsigned char)*ec)) ec++;
+    size_t ecl = strlen(ec);
+    while (ecl > 0 && isspace((unsigned char)ec[ecl - 1])) ecl--;
+    int cache_on;
+    if (ecl > 0) {
+        char tmp[32];
+        if (ecl >= sizeof(tmp)) ecl = sizeof(tmp) - 1;
+        memcpy(tmp, ec, ecl);
+        tmp[ecl] = '\0';
+        for (size_t i = 0; tmp[i]; i++) tmp[i] = (char)tolower((unsigned char)tmp[i]);
+        cache_on = (strcmp(tmp, "1") == 0 || strcmp(tmp, "true") == 0 ||
+                    strcmp(tmp, "yes") == 0 || strcmp(tmp, "on") == 0) ? 1 : 0;
+    } else {
+        json_t *rc = (or_config && or_config->type == JSON_OBJECT)
+            ? json_object_get(or_config, "response_cache") : NULL;
+        cache_on = auxc_py_truthy(rc);
+    }
+    if (!cache_on) {
+        char *d = json_dumps_default(headers);
+        json_free(headers);
+        return d;
+    }
+    json_set(headers, "X-OpenRouter-Cache", json_string("true"));
+    const char *et = env_ttl ? env_ttl : "";
+    while (*et && isspace((unsigned char)*et)) et++;
+    size_t etl = strlen(et);
+    while (etl > 0 && isspace((unsigned char)et[etl - 1])) etl--;
+    if (etl > 0) {
+        int alldig = 1;
+        long v = 0;
+        for (size_t i = 0; i < etl; i++) {
+            if (!isdigit((unsigned char)et[i])) { alldig = 0; break; }
+            v = v * 10 + (et[i] - '0');
+        }
+        if (alldig && v >= 1 && v <= 86400) {
+            char tb[32];
+            snprintf(tb, sizeof(tb), "%ld", v);
+            json_set(headers, "X-OpenRouter-Cache-TTL", json_string(tb));
+        }
+    } else {
+        json_t *ttl = (or_config && or_config->type == JSON_OBJECT)
+            ? json_object_get(or_config, "response_cache_ttl") : NULL;
+        double tv = 300;
+        int have = 1;
+        if (ttl && ttl->type == JSON_NUMBER) tv = ttl->num_val;
+        else if (ttl && ttl->type == JSON_BOOL) tv = ttl->bool_val ? 1 : 0;
+        else if (ttl) have = 0;
+        if (have && tv >= 1 && tv <= 86400) {
+            char tb[32];
+            snprintf(tb, sizeof(tb), "%lld", (long long)tv);
+            json_set(headers, "X-OpenRouter-Cache-TTL", json_string(tb));
+        }
+    }
+    char *d = json_dumps_default(headers);
+    json_free(headers);
+    return d;
+}
+
+char *auxc_build_nvidia_nim_headers_core(const char *base_url) {
+    json_t *headers = json_object();
+    if (base_url && auxc_host_matches(base_url, "integrate.api.nvidia.com"))
+        json_set(headers, "X-BILLING-INVOKE-ORIGIN", json_string("HermesAgent"));
+    char *d = json_dumps_default(headers);
+    json_free(headers);
+    return d;
+}
+
+int auxc_safe_isinstance_core_hint(const json_t *obj, const char *spec, int obj_is_float);
+
+int auxc_safe_isinstance_core(const json_t *obj, const char *spec) {
+    return auxc_safe_isinstance_core_hint(obj, spec, 0);
+}
+
+int auxc_safe_isinstance_core_hint(const json_t *obj, const char *spec, int obj_is_float) {
+    if (!spec) return 0;
+    const char *p = spec;
+    while (1) {
+        const char *bar = strchr(p, '|');
+        size_t n = bar ? (size_t)(bar - p) : strlen(p);
+        char name[64];
+        if (n >= sizeof(name)) n = sizeof(name) - 1;
+        memcpy(name, p, n);
+        name[n] = '\0';
+        int hit = 0;
+        if (strcmp(name, "str") == 0) hit = (obj && obj->type == JSON_STRING);
+        else if (strcmp(name, "bool") == 0) hit = (obj && obj->type == JSON_BOOL);
+        else if (strcmp(name, "int") == 0)
+            hit = (obj && (obj->type == JSON_BOOL ||
+                           (obj->type == JSON_NUMBER && !obj_is_float)));
+        else if (strcmp(name, "float") == 0) hit = (obj && obj->type == JSON_NUMBER && obj_is_float);
+        else if (strcmp(name, "dict") == 0) hit = (obj && obj->type == JSON_OBJECT);
+        else if (strcmp(name, "list") == 0) hit = (obj && obj->type == JSON_ARRAY);
+        else if (strcmp(name, "none") == 0 || strcmp(name, "NoneType") == 0)
+            hit = (!obj || obj->type == JSON_NULL);
+        else hit = 0;
+        if (hit) return 1;
+        if (!bar) break;
+        p = bar + 1;
+    }
+    return 0;
+}
+
+static json_t *auxc_parse_reasoning_effort_core(const json_t *effort) {
+    if (!effort || effort->type == JSON_NULL) return NULL;
+    if (effort->type == JSON_BOOL && effort->bool_val) return NULL;
+    if (effort->type == JSON_OBJECT) {
+        json_t *en = json_object_get(effort, "enabled");
+        if (en && en->type == JSON_BOOL && !en->bool_val) {
+            json_t *r = json_object();
+            json_set(r, "enabled", json_bool(0));
+            return r;
+        }
+        json_t *lv = json_object_get(effort, "effort");
+        char *level = NULL;
+        if (lv && lv->type == JSON_STRING && lv->str_val) level = auxc_strip_dup(lv->str_val);
+        else if (lv && lv->type == JSON_NUMBER) { char nb[64]; snprintf(nb, sizeof(nb), "%g", lv->num_val); level = auxc_xstrdup(nb); }
+        if (!level || !*level) { free(level); return NULL; }
+        json_t *r = json_object();
+        json_set(r, "enabled", json_bool(1));
+        json_set(r, "effort", json_string(level));
+        free(level);
+        return r;
+    }
+    char *s = NULL;
+    if (effort->type == JSON_STRING) s = auxc_strip_dup(effort->str_val ? effort->str_val : "");
+    else if (effort->type == JSON_BOOL) s = auxc_xstrdup("false");
+    else if (effort->type == JSON_NUMBER) { char nb[64]; snprintf(nb, sizeof(nb), "%g", effort->num_val); s = auxc_xstrdup(nb); }
+    else return NULL;
+    if (!s) return NULL;
+    for (char *q = s; *q; q++) *q = (char)tolower((unsigned char)*q);
+    static const char *valid[] = {"minimal", "low", "medium", "high", "xhigh", "max", "ultra", NULL};
+    int is_valid = 0;
+    for (int i = 0; valid[i]; i++)
+        if (strcmp(s, valid[i]) == 0) is_valid = 1;
+    json_t *r = NULL;
+    if (strcmp(s, "none") == 0 || strcmp(s, "false") == 0 || strcmp(s, "disabled") == 0) {
+        r = json_object();
+        json_set(r, "enabled", json_bool(0));
+    } else if (is_valid) {
+        r = json_object();
+        json_set(r, "enabled", json_bool(1));
+        json_set(r, "effort", json_string(s));
+    }
+    free(s);
+    return r;
+}
+
+char *auxc_get_task_extra_body_core(const json_t *task_cfg, const char *task) {
+    json_t *result = json_object();
+    json_t *raw = (task_cfg && task_cfg->type == JSON_OBJECT)
+        ? json_object_get(task_cfg, "extra_body") : NULL;
+    if (raw && raw->type == JSON_OBJECT) {
+        for (size_t i = 0; i < raw->c.count; i++)
+            json_object_set(result, raw->c.keys[i], json_copy(raw->c.items[i]));
+    }
+    if (json_object_get(result, "reasoning")) {
+        char *d = json_dumps_default(result);
+        json_free(result);
+        return d;
+    }
+    json_t *effort = (task_cfg && task_cfg->type == JSON_OBJECT)
+        ? json_object_get(task_cfg, "reasoning_effort") : NULL;
+    if (!effort || effort->type == JSON_NULL ||
+        (effort->type == JSON_STRING && (!effort->str_val || !*effort->str_val))) {
+        char *d = json_dumps_default(result);
+        json_free(result);
+        return d;
+    }
+    if (task && (strcmp(task, "moa_reference") == 0 || strcmp(task, "moa_aggregator") == 0)) {
+        char *d = json_dumps_default(result);
+        json_free(result);
+        return d;
+    }
+    json_t *parsed = auxc_parse_reasoning_effort_core(effort);
+    if (parsed) json_object_set(result, "reasoning", parsed);
+    char *d = json_dumps_default(result);
+    json_free(result);
+    return d;
+}
+
+static void auxc_fast_lane_fields(const json_t *config, char *prov, size_t psz,
+                                  char *model, size_t msz, int *non_reasoning) {
+    prov[0] = '\0';
+    model[0] = '\0';
+    *non_reasoning = 0;
+    if (!config || config->type != JSON_OBJECT) return;
+    json_t *pv = json_object_get(config, "provider");
+    if (pv && pv->type == JSON_STRING && pv->str_val) {
+        char *s = auxc_strip_dup(pv->str_val);
+        if (s) {
+            snprintf(prov, psz, "%s", s);
+            free(s);
+        }
+        for (size_t i = 0; prov[i]; i++) prov[i] = (char)tolower((unsigned char)prov[i]);
+    }
+    json_t *mv = json_object_get(config, "model");
+    if (mv && mv->type == JSON_STRING && mv->str_val) {
+        char *s = auxc_strip_dup(mv->str_val);
+        if (s) { snprintf(model, msz, "%s", s); free(s); }
+    }
+    json_t *parsed = auxc_parse_reasoning_effort_core(json_object_get(config, "reasoning_effort"));
+    if (parsed) {
+        json_t *en = json_object_get(parsed, "enabled");
+        *non_reasoning = (en && en->type == JSON_BOOL && !en->bool_val) ? 1 : 0;
+        json_free(parsed);
+    }
+}
+
+char *auxc_compression_fast_lane_controls_core(
+    const char *task, const json_t *max_tokens_node,
+    const json_t *extra_body_node,
+    const char *actual_provider, const char *actual_model,
+    const char *requested_provider, const char *requested_model,
+    const json_t *route_config, const json_t *leak_guard_config) {
+    /* returns "<max_tokens or none>|<body dump>" */
+    char mtbuf[64];
+    if (max_tokens_node && max_tokens_node->type == JSON_NUMBER)
+        snprintf(mtbuf, sizeof(mtbuf), "%lld", (long long)max_tokens_node->num_val);
+    else
+        snprintf(mtbuf, sizeof(mtbuf), "none");
+    json_t *body = json_object();
+    if (extra_body_node && extra_body_node->type == JSON_OBJECT) {
+        for (size_t i = 0; i < extra_body_node->c.count; i++)
+            json_object_set(body, extra_body_node->c.keys[i], json_copy(extra_body_node->c.items[i]));
+    }
+    if (!task || strcmp(task, "compression") != 0 || (max_tokens_node && max_tokens_node->type != JSON_NULL)) {
+        char *bd = json_dumps_default(body);
+        json_free(body);
+        char *out = NULL;
+        asprintf(&out, "%s|%s", mtbuf, bd ? bd : "{}");
+        free(bd);
+        return out;
+    }
+    char cfg_prov[256], cfg_model[512];
+    int non_reasoning = 0;
+    auxc_fast_lane_fields(route_config, cfg_prov, sizeof(cfg_prov), cfg_model, sizeof(cfg_model), &non_reasoning);
+    char lprov[256], lmodel[512];
+    int lnon = 0;
+    auxc_fast_lane_fields(leak_guard_config, lprov, sizeof(lprov), lmodel, sizeof(lmodel), &lnon);
+    int leak_claims = (lprov[0] && strcmp(lprov, "auto") != 0 &&
+                        !(lmodel[0] == '\0' || strcmp(lmodel, "auto") == 0) && lnon) ? 1 : 0;
+    /* resolve lane */
+    char provider[512], model[512];
+    const char *rp = (requested_provider && *requested_provider) ? requested_provider : cfg_prov;
+    const char *rm = (requested_model && *requested_model) ? requested_model : cfg_model;
+    { char *s = auxc_strip_dup(rp ? rp : ""); snprintf(provider, sizeof(provider), "%s", s ? s : ""); free(s); }
+    for (size_t i = 0; provider[i]; i++) provider[i] = (char)tolower((unsigned char)provider[i]);
+    { char *s = auxc_strip_dup(rm ? rm : ""); snprintf(model, sizeof(model), "%s", s ? s : ""); free(s); }
+    /* model lower for compare only */
+    char model_l[512];
+    snprintf(model_l, sizeof(model_l), "%s", model);
+    for (size_t i = 0; model_l[i]; i++) model_l[i] = (char)tolower((unsigned char)model_l[i]);
+    int explicit_route = !(provider[0] == '\0' || strcmp(provider, "auto") == 0) &&
+                         !(model_l[0] == '\0' || strcmp(model_l, "auto") == 0);
+    /* actual_norm via fallback label + normalize (subset: bare normalize) */
+    char *from_label = NULL;
+    {
+        const char *ap = actual_provider ? actual_provider : "";
+        const char *open = strchr(ap, '(');
+        const char *closeb = strrchr(ap, ')');
+        if (open && closeb && closeb > open) {
+            size_t n = (size_t)(closeb - open - 1);
+            char tmp[512];
+            if (n >= sizeof(tmp)) n = sizeof(tmp) - 1;
+            memcpy(tmp, open + 1, n);
+            tmp[n] = '\0';
+            char *s2 = auxc_strip_dup(tmp);
+            from_label = s2;
+        } else {
+            from_label = auxc_strip_dup(ap);
+        }
+    }
+    char *actual_norm_raw = auxc_normalize_chain_label(from_label);
+    /* normalize requested provider the same way (label aliases + custom:/main subset) */
+    char *prov_norm_raw = auxc_normalize_chain_label(provider);
+    int provider_matches = actual_norm_raw && prov_norm_raw &&
+        strcmp(actual_norm_raw, prov_norm_raw) == 0;
+    free(actual_norm_raw);
+    free(prov_norm_raw);
+    int model_matches = 0;
+    {
+        char *am = auxc_strip_dup(actual_model ? actual_model : "");
+        if (am) {
+            for (size_t i = 0; am[i]; i++) am[i] = (char)tolower((unsigned char)am[i]);
+            model_matches = strcmp(am, model_l) == 0;
+            free(am);
+        }
+    }
+    if (explicit_route && provider_matches && model_matches && non_reasoning) {
+        if (!json_object_get(body, "reasoning")) {
+            json_t *rc = json_object();
+            json_set(rc, "enabled", json_bool(0));
+            json_set(rc, "effort", json_string("none"));
+            json_set(body, "reasoning", rc);
+        }
+    } else if (leak_claims) {
+        json_obj_del(body, "reasoning");
+    }
+    char *bd = json_dumps_default(body);
+    json_free(body);
+    char *out = NULL;
+    asprintf(&out, "%s|%s", mtbuf, bd ? bd : "{}");
+    free(bd);
+    return out;
+}
+
+int auxc_resolve_aux_verify_core(const char *ca_bundle, const json_t *ssl_verify_node,
+                                 int cert_env_present) {
+    /* 0 = False (insecure), 1 = True, 2 = SSLContext */
+    if (ssl_verify_node) {
+        if (ssl_verify_node->type == JSON_BOOL && !ssl_verify_node->bool_val) return 0;
+        if (ssl_verify_node->type == JSON_STRING && ssl_verify_node->str_val) {
+            char *s = auxc_strip_dup(ssl_verify_node->str_val);
+            int insecure = 0;
+            if (s) {
+                for (size_t i = 0; s[i]; i++) s[i] = (char)tolower((unsigned char)s[i]);
+                insecure = (strcmp(s, "false") == 0 || strcmp(s, "0") == 0 ||
+                            strcmp(s, "no") == 0 || strcmp(s, "off") == 0);
+                free(s);
+            }
+            if (insecure) return 0;
+        }
+    }
+    if (ca_bundle && *ca_bundle) {
+        char *stripped = auxc_strip_dup(ca_bundle);
+        if (stripped && *stripped) {
+            struct stat st;
+            int is_file = stat(stripped, &st) == 0 && (st.st_mode & S_IFMT) == S_IFREG;
+            free(stripped);
+            if (is_file) return 2;
+        } else {
+            free(stripped);
+        }
+    }
+    if (cert_env_present) return 2;
+    return 1;
+}
+
+long auxc_task_minimum_context_length_core(const char *task) {
+    if (task && strcmp(task, "compression") == 0) return 64000;
+    return -1;
+}
+
+

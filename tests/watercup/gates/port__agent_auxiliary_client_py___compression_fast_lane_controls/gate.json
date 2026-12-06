@@ -3,22 +3,30 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_compression_fast_lane_controls",
+  "c_fn": "*auxc_compression_fast_lane_controls_core",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_compression_fast_lane_controls",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"task\": \"compression\", \"max_tokens\": null, \"extra_body\": {}, \"actual_provider\": \"openai\", \"actual_model\": \"gpt-5-mini\", \"requested_provider\": \"openai\", \"requested_model\": \"gpt-5-mini\", \"route_config\": {\"provider\": \"openai\", \"model\": \"gpt-5-mini\", \"reasoning_effort\": \"none\"}, \"leak_guard\": {}}",
+    "{\"task\": \"vision\", \"max_tokens\": 100, \"extra_body\": {\"x\": 1}, \"actual_provider\": \"openai\", \"actual_model\": \"gpt-5-mini\", \"requested_provider\": null, \"requested_model\": null, \"route_config\": {}, \"leak_guard\": {}}",
+    "{\"task\": \"compression\", \"max_tokens\": null, \"extra_body\": {\"reasoning\": {\"effort\": \"high\"}}, \"actual_provider\": \"openai\", \"actual_model\": \"gpt-4o\", \"requested_provider\": \"openai\", \"requested_model\": \"gpt-4o\", \"route_config\": {\"provider\": \"openai\", \"model\": \"gpt-4o\", \"reasoning_effort\": \"none\"}, \"leak_guard\": {\"provider\": \"openai\", \"model\": \"gpt-4o\", \"reasoning_effort\": \"none\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/agent/auxiliary_client_gaps.c"
+    "src/agent/auxiliary_client_gaps.c",
+    "src/agent/auxiliary_client.c",
+    "src/agent/auxiliary_client_runtime.c",
+    "src/agent/auxiliary_client_flow.c",
+    "src/agent/auxiliary_client_flow2.c",
+    "src/agent/auxiliary_client_flow3.c",
+    "src/agent/auxiliary_client_flow4.c",
+    "src/agent/aux_accounting.c",
+    "src/agent/auxiliary_async_rebuild.c",
+    "src/agent/auxiliary_call_outcome.c",
+    "src/agent/auxiliary_client_helpers.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +41,6 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core)."
 }

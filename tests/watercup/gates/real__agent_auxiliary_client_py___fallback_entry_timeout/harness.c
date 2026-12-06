@@ -1,21 +1,24 @@
-/* gate: real__agent_auxiliary_client_py___fallback_entry_timeout — GAP sentinel for _fallback_entry_timeout */
+/* gate: _fallback_entry_timeout */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_fallback_entry_timeout";
-}
-
+#include "json.h"
+extern double auxc_fallback_entry_timeout_core(const json_t *task_cfg, const char *fb_label);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _fallback_entry_timeout <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_fallback_entry_timeout");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *tv = fx ? json_obj_get(fx, "cfg") : NULL;
+        double r = auxc_fallback_entry_timeout_core(tv, (json_obj_get(fx, "label") && json_obj_get(fx, "label")->type == JSON_STRING ? json_obj_get(fx, "label")->str_val : NULL));
+        char pack[128];
+        if (r < 0) snprintf(pack, sizeof(pack), "none"); else snprintf(pack, sizeof(pack), "%g", r);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
