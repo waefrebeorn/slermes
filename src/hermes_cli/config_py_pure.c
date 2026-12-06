@@ -1239,67 +1239,113 @@ json_t *get_custom_provider_model_capability(const char *model,
  * routed through; anything else canonicalizes to (str(raw).strip(), "").
  * PoP: split_model_config_default @ hermes_cli/config.py:split_model_config_default
  */
+/* python str() for the scalar/container shapes split_model meets */
+static void cfg_py_str(const json_t *v, char *out, size_t out_sz) {
+    if (!v) { snprintf(out, out_sz, "None"); return; }
+    switch (v->type) {
+        case JSON_NULL: snprintf(out, out_sz, "None"); return;
+        case JSON_BOOL: snprintf(out, out_sz, "%s", v->bool_val ? "True" : "False"); return;
+        case JSON_NUMBER: {
+            double d = v->num_val;
+            if (d == (double)(long long)d && d > -9.0e18 && d < 9.0e18)
+                snprintf(out, out_sz, "%lld", (long long)d);
+            else
+                snprintf(out, out_sz, "%.17g", d);
+            return;
+        }
+        case JSON_STRING: snprintf(out, out_sz, "%s", v->str_val ? v->str_val : ""); return;
+        case JSON_ARRAY: {
+            size_t w = 0;
+            out[0] = '\0';
+            w += (size_t)snprintf(out, out_sz, "[");
+            for (size_t i = 0; i < v->c.count; i++) {
+                char tmp[1024];
+                if (i) w += (size_t)snprintf(out + w, out_sz - w, ", ");
+                cfg_py_str(v->c.items[i], tmp, sizeof(tmp));
+                /* nested strings need repr quotes */
+                if (v->c.items[i]->type == JSON_STRING)
+                    w += (size_t)snprintf(out + w, out_sz - w, "'%s'", tmp);
+                else
+                    w += (size_t)snprintf(out + w, out_sz - w, "%s", tmp);
+            }
+            snprintf(out + w, out_sz - w, "]");
+            return;
+        }
+        case JSON_OBJECT: {
+            size_t w = 0;
+            out[0] = '\0';
+            w += (size_t)snprintf(out, out_sz, "{");
+            for (size_t i = 0; i < v->c.count; i++) {
+                char tmp[1024];
+                if (i) w += (size_t)snprintf(out + w, out_sz - w, ", ");
+                cfg_py_str(v->c.items[i], tmp, sizeof(tmp));
+                if (v->c.items[i]->type == JSON_STRING)
+                    w += (size_t)snprintf(out + w, out_sz - w, "'%s': '%s'", v->c.keys[i], tmp);
+                else
+                    w += (size_t)snprintf(out + w, out_sz - w, "'%s': %s", v->c.keys[i], tmp);
+            }
+            snprintf(out + w, out_sz - w, "}");
+            return;
+        }
+        default: snprintf(out, out_sz, ""); return;
+    }
+}
+
+static int cfg_py_truthy(const json_t *v) {
+    if (!v) return 0;
+    switch (v->type) {
+        case JSON_NULL: return 0;
+        case JSON_BOOL: return v->bool_val ? 1 : 0;
+        case JSON_NUMBER: return v->num_val != 0;
+        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
+        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+        default: return 0;
+    }
+}
+
+static void cfg_strip_inplace(char *s) {
+    char *a = s;
+    while (*a && isspace((unsigned char)*a)) a++;
+    if (a != s) memmove(s, a, strlen(a) + 1);
+    size_t n = strlen(s);
+    while (n > 0 && isspace((unsigned char)s[n - 1])) s[--n] = '\0';
+}
+
 void split_model_config_default(const json_t *raw_default, char **out_model,
                                 char **out_provider) {
     char *model = strdup(""), *provider = strdup("");
     if (raw_default && raw_default->type == JSON_OBJECT) {
         json_t *prov = json_obj_get(raw_default, "provider");
-        const char *ptext = (prov && prov->type == JSON_STRING) ? prov->str_val : "";
-        /* str(x or "") then strip: non-string truthy values stringify via str(). */
-        char pbuf[64];
-        if (prov && prov->type != JSON_STRING && prov->type != JSON_NULL) {
-            snprintf(pbuf, sizeof(pbuf), "%g", prov->num_val);
-            ptext = pbuf;
+        if (!cfg_py_truthy(prov)) prov = NULL;
+        if (prov) {
+            char buf[2048];
+            cfg_py_str(prov, buf, sizeof(buf));
+            free(provider);
+            provider = strdup(buf);
         }
-        free(provider);
-        provider = strdup(ptext ? ptext : "");
-        char *ps = provider;
-        while (*ps && isspace((unsigned char)*ps)) ps++;
-        memmove(provider, ps, strlen(ps) + 1);
-        size_t plen = strlen(provider);
-        while (plen > 0 && isspace((unsigned char)provider[plen - 1])) provider[--plen] = '\0';
-
         /* model = raw.get("model") or raw.get("default") */
         json_t *mv = json_obj_get(raw_default, "model");
-        if (!mv || mv->type == JSON_NULL) mv = json_obj_get(raw_default, "default");
-        if (mv) {
-            if (mv->type == JSON_STRING) {
-                free(model);
-                model = strdup(mv->str_val ? mv->str_val : "");
-            } else if (mv->type == JSON_NUMBER) {
-                free(model);
-                char mbuf[64];
-                snprintf(mbuf, sizeof(mbuf), "%g", mv->num_val);
-                model = strdup(mbuf);
-            } else if (mv->type == JSON_BOOL) {
-                free(model);
-                model = strdup("True");   /* str(True) */
-            }
+        if (!cfg_py_truthy(mv)) mv = json_obj_get(raw_default, "default");
+        if (cfg_py_truthy(mv)) {
+            char buf[2048];
+            cfg_py_str(mv, buf, sizeof(buf));
+            free(model);
+            model = strdup(buf);
         }
-        char *ms = model;
-        while (*ms && isspace((unsigned char)*ms)) ms++;
-        memmove(model, ms, strlen(ms) + 1);
-        size_t mlen = strlen(model);
-        while (mlen > 0 && isspace((unsigned char)model[mlen - 1])) model[--mlen] = '\0';
-    } else if (raw_default && raw_default->type != JSON_NULL) {
-        char buf[256];
-        if (raw_default->type == JSON_STRING) {
-            snprintf(buf, sizeof(buf), "%s", raw_default->str_val ? raw_default->str_val : "");
-        } else if (raw_default->type == JSON_NUMBER) {
-            snprintf(buf, sizeof(buf), "%g", raw_default->num_val);
-        } else {
-            snprintf(buf, sizeof(buf), "%s", raw_default->bool_val ? "True" : "False");
-        }
+        cfg_strip_inplace(provider);
+        cfg_strip_inplace(model);
+    } else if (raw_default && cfg_py_truthy(raw_default)) {
+        /* LIVE: str(raw_default or "") -- falsy scalars become "" */
+        char buf[2048];
+        cfg_py_str(raw_default, buf, sizeof(buf));
         free(model);
         model = strdup(buf);
-        char *ms = model;
-        while (*ms && isspace((unsigned char)*ms)) ms++;
-        memmove(model, ms, strlen(ms) + 1);
-        size_t mlen = strlen(model);
-        while (mlen > 0 && isspace((unsigned char)model[mlen - 1])) model[--mlen] = '\0';
+        cfg_strip_inplace(model);
+    } else {
+        /* str(None or "") -> "" after strip; model/provider stay empty */
     }
-    if (out_model) *out_model = model; else free(model);
-    if (out_provider) *out_provider = provider; else free(provider);
+    *out_model = model;
+    *out_provider = provider;
 }
 
 static int cpi_str_in_set(const char *s, const char *const *set) {

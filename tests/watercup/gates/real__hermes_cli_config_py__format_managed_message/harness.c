@@ -1,21 +1,23 @@
-/* gate: real__hermes_cli_config_py__format_managed_message — GAP sentinel for format_managed_message */
+/* gate: real__hermes_cli_config_py__format_managed_message
+ * Fixtures "ACTION|SYSTEM" ("-" = NULL). Pack the message. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "format_managed_message";
-}
-
+extern char *cfg_format_managed_message(const char *action, const char *managed_system);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s format_managed_message <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("format_managed_message");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *fix = argv[i];
+        const char *bar = strchr(fix, '|');
+        char *action = bar ? strndup(fix, (size_t)(bar - fix)) : strdup(fix);
+        const char *sys = bar ? bar + 1 : "-";
+        const char *actp = strcmp(action, "-") == 0 ? NULL : action;
+        const char *sysp = strcmp(sys, "-") == 0 ? NULL : sys;
+        char *res = cfg_format_managed_message(actp, sysp);
+        WCUP_VALSTR(res ? res : "NULL");
+        free(res); free(action);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

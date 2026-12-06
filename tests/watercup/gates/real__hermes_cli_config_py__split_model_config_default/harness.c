@@ -1,21 +1,25 @@
-/* gate: real__hermes_cli_config_py__split_model_config_default — GAP sentinel for split_model_config_default */
+/* gate: real__hermes_cli_config_py__split_model_config_default
+ * Fixtures are JSON values; pack "<model>|<provider>". */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "split_model_config_default";
-}
-
+#include "json.h"
+extern void split_model_config_default(const json_t *raw_default, char **out_model, char **out_provider);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s split_model_config_default <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("split_model_config_default");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *v = json_parse(argv[i], &err);
+        char *model = NULL, *prov = NULL;
+        split_model_config_default(v, &model, &prov);
+        char pack[8192];
+        snprintf(pack, sizeof(pack), "%s|%s", model ? model : "", prov ? prov : "");
+        WCUP_VALSTR(pack);
+        free(model); free(prov);
+        if (v) json_free(v);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

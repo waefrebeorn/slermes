@@ -98,11 +98,14 @@ char *cfg_format_docker_update_message(void) {
 
 /* PoP: cfg_format_managed_message @ hermes_cli/config.py:format_managed_message */
 char *cfg_format_managed_message(const char *action, const char *managed_system) {
-    /* Python: "managed by X; use its package manager to <action>". */
+    /* LIVE: "Cannot {action}: this Hermes installation is managed by
+     * {system}.\nUse your package manager to upgrade or reinstall Hermes."
+     * action NULL -> LIVE default "modify this Hermes installation";
+     * system NULL/empty -> "a package manager" (LIVE `or` semantics). */
     char *out = NULL;
-    asprintf(&out, "Hermes is managed by %s — use the package manager to %s",
-             managed_system ? managed_system : "a package manager",
-             action ? action : "update");
+    asprintf(&out, "Cannot %s: this Hermes installation is managed by %s.\nUse your package manager to upgrade or reinstall Hermes.",
+             action ? action : "modify this Hermes installation",
+             (managed_system && managed_system[0]) ? managed_system : "a package manager");
     return out;
 }
 
