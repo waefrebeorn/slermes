@@ -103,54 +103,43 @@ json_t *config_items_by_unique_name(const json_t *items)
  *  default (90) only when the user actually set max_turns somewhere; otherwise
  *  leave it absent. Returns a NEW object (caller frees) or NULL on bad input.
  * ===========================================================================  */
-/* PoP: config_normalize_max_turns @ hermes_cli/config.py:_normalize_max_turns_config */
+/* PoP: config_normalize_max_turns @ hermes_cli/config.py:_normalize_max_turns_config
+ * LIVE: config=dict(config); agent=dict(config.get("agent") or {}); move root
+ * max_turns only when agent lacks the key; attach agent only when non-empty
+ * or already present (sparse saves must not grow agent:{}); pop root key.
+ * A non-dict truthy agent raises in LIVE (dict(x)) -> NULL here. Key order
+ * preserved in place (json_object_set keeps an existing key's position). */
 json_t *config_normalize_max_turns(const json_t *config_in)
 {
     if (!config_in || config_in->type != JSON_OBJECT) return NULL;
-
-    /* DEFAULT_CONFIG["agent"]["max_turns"] == 90 */
-    const double DEFAULT_MAX_TURNS = 90.0;
-
     json_t *config = json_copy(config_in);
     if (!config) return NULL;
 
-    json_t *agent_cfg = json_obj_get(config, "agent");
-    json_t *agent = (agent_cfg && agent_cfg->type == JSON_OBJECT)
-                        ? json_copy(agent_cfg)
-                        : json_object();
+    json_t *agent_in = json_obj_get(config, "agent");
+    json_t *agent;
+    int agent_present = (agent_in != NULL);
+    if (!agent_in || agent_in->type == JSON_NULL) {
+        agent = json_object();
+    } else if (agent_in->type == JSON_OBJECT) {
+        agent = json_copy(agent_in);
+    } else {
+        /* dict(non-dict) raises TypeError/ValueError in LIVE */
+        json_free(config);
+        return NULL;
+    }
     if (!agent) { json_free(config); return NULL; }
 
-    int had_root = (json_obj_get(config, "max_turns") != NULL);
-    int had_agent = (json_obj_get(agent, "max_turns") != NULL);
+    json_t *root_mt = json_obj_get(config, "max_turns");
+    if (root_mt && !json_obj_get(agent, "max_turns"))
+        json_set(agent, "max_turns", json_copy(root_mt));
 
-    if (had_root && !had_agent) {
-        json_t *mt = json_obj_get(config, "max_turns");
-        json_set(agent, "max_turns", json_copy(mt));
+    if (json_object_size(agent) > 0 || agent_present) {
+        json_object_set(config, "agent", agent); /* owned by config */
+    } else {
+        json_free(agent);
     }
-    /* Only inject the default when the user explicitly set max_turns
-     * (either root-level or under agent). Otherwise leave it absent. */
-    if (!had_root && !had_agent) {
-        /* deliberately do not inject the default */
-    } else if (json_obj_get(agent, "max_turns") == NULL) {
-        json_set(agent, "max_turns", json_number(DEFAULT_MAX_TURNS));
-    }
-
-    /* Rebuild config without the root-level max_turns key (no remove helper),
-     * then attach the migrated agent block. */
-    json_t *out = json_object();
-    if (!out) { json_free(agent); json_free(config); return NULL; }
-    size_t n = json_object_size(config);
-    for (size_t i = 0; i < n; i++) {
-        const char *k = json_object_get_key_at(config, i);
-        json_t *v = json_object_get_at(config, i);
-        if (!k || !v) continue;
-        if (strcmp(k, "max_turns") == 0) continue; /* drop root key */
-        json_set(out, k, json_copy(v));
-    }
-    json_set(out, "agent", agent); /* agent now owned by out */
-
-    json_free(config);
-    return out;
+    json_obj_del(config, "max_turns");
+    return config;
 }
 
 /* ===========================================================================
