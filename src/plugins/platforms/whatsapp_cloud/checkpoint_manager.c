@@ -91,7 +91,7 @@ static void git_env(void) {
 /* PoP: run_git_idx @ plugins/platforms/whatsapp_cloud/adapter.py:run_git */
 static bool run_git(const char *repo_path, const char *cmd, char *out, size_t out_len) {
     char full_cmd[MAX_PATH * 2];
-    snprintf(full_cmd, sizeof(full_cmd), "cd '%s' && git %s 2>&1", repo_path, cmd);
+    { char *_q = hcsstuck_shlex_quote(repo_path); snprintf(full_cmd, sizeof(full_cmd), "cd %s && git %s 2>&1", _q ? _q : "", cmd); free(_q); }
     FILE *fp = popen(full_cmd, "r");
     if (!fp) return false;
     if (out && out_len > 0) {
@@ -340,11 +340,16 @@ static bool run_git_idx(const char *shadow_repo, const char *working_dir,
                           char *out, size_t out_len) {
     char full_cmd[MAX_PATH * 3];
     char env[MAX_PATH * 3];
-    snprintf(env, sizeof(env), "GIT_DIR='%s' GIT_WORK_TREE='%s'",
-             shadow_repo, working_dir ? working_dir : ".");
+    { char *_qa = hcsstuck_shlex_quote(shadow_repo);
+      char *_qb = hcsstuck_shlex_quote(working_dir ? working_dir : ".");
+      snprintf(env, sizeof(env), "GIT_DIR=%s GIT_WORK_TREE=%s",
+               _qa ? _qa : "", _qb ? _qb : "");
+      free(_qa); free(_qb); }
     if (index_file && index_file[0]) {
         size_t l = strlen(env);
-        snprintf(env + l, sizeof(env) - l, " GIT_INDEX_FILE='%s'", index_file);
+        char *_qi = hcsstuck_shlex_quote(index_file);
+        snprintf(env + l, sizeof(env) - l, " GIT_INDEX_FILE=%s", _qi ? _qi : "");
+        free(_qi);
     }
     snprintf(full_cmd, sizeof(full_cmd), "%s git %s 2>&1", env, cmd);
     FILE *fp = popen(full_cmd, "r");

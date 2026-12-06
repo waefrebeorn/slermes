@@ -321,7 +321,7 @@ char *wgc_worktree_lock_is_live(const char *repo_root,
     char *const args[] = {"-sm", (char *)path, NULL};
     /* du is not git; run it directly */
     char cmd[4400];
-    snprintf(cmd, sizeof(cmd), "du -sm '%s' 2>/dev/null", path);
+    { char *_q = hcsstuck_shlex_quote(path); snprintf(cmd, sizeof(cmd), "du -sm %s 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return 0;
     char line[256];

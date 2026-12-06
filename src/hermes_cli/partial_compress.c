@@ -38,6 +38,7 @@
 #include "cli_cmd_gateway.h"
 #include "cli_cmd_skills.h"
 #include "cli_cmd_tools.h"
+#include "noc_w5_hermesconst_b6148b.h"
 #include "cli_cmd_mcp.h"
 #include "cli_cmd_kanban.h"
 #include "cli_cmd_parity.h"
@@ -764,7 +765,7 @@ void pc_handoff_write_request(const char *handoff_id, const char *platform,
 
     /* Ensure directory exists */
     char mkdir_cmd[8192];
-    snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p %s", handoff_dir);
+    { char *_q = hcsstuck_shlex_quote(handoff_dir); snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p %s", _q ? _q : ""); free(_q); }
     system(mkdir_cmd);
 
     json_node_t *req = json_new_object();

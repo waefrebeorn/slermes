@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 
 /* === dissolved from ports_wrappers.c === */
@@ -42,7 +43,7 @@ int hermes_cli_pets_u_cmd_remove(const char *arg) {
         return 1;
     }
     char cmd[1300];
-    snprintf(cmd, sizeof(cmd), "rm -rf '%s'", path);
+    { char *_q = hcsstuck_shlex_quote(path); snprintf(cmd, sizeof(cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
     system(cmd);
     printf("\xE2\x9C\x93 removed %s\n", arg);
     return 0;

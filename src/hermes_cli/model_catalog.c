@@ -16,6 +16,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "hermes_json.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Home fallback when no home env is configured: <user home>/<dotdir>.
  * Static buffer: use the result immediately. */
@@ -1126,7 +1127,7 @@ int hermes_cli_model_catalog_u_write_disk_cache(const char *arg) {
     memcpy(path, arg, plen); path[plen] = '\0';
     if (!plen) { printf("\n"); return 0; }
     char cmd[1600];
-    snprintf(cmd, sizeof(cmd), "mkdir -p '%s' 2>/dev/null", path);
+    { char *_q = hcsstuck_shlex_quote(path); snprintf(cmd, sizeof(cmd), "mkdir -p %s 2>/dev/null", _q ? _q : ""); free(_q); }
     system(cmd);
     FILE *fp = fopen(path, "w");
     if (!fp) { printf("cache write failed\n"); return 0; }
