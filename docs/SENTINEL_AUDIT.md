@@ -34,3 +34,14 @@ claiming the code is missing when it isn't.
 
 The Python cup object has **only `valstr`** (no `valint`). Integer results must be rendered as text on BOTH sides or the
 cups can never be equal -- a whole class of "mismatch" was produced by comparing a WCUP_VALINT cup with a valstr one.
+
+## CORRECTION (same session, measured after the paragraph above)
+
+The paragraph claiming an integer-encoding class of mismatch is WRONG and is corrected here in place rather than
+deleted. `WCUP_VALINT` is a compatibility macro (`watercup.h:120`) that formats the value with `snprintf("%lld")` and
+calls `wcup_valstr` -- so an integer result already carves the same cup as the Python side. `watercup_py.valstr` likewise
+folds `true`/`false` (any case) to `1`/`0`, so a C `1` and a Python `True` agree.
+
+Consequence: the "C=e8ab2b5f PY=0c1b6d89" style mismatches seen while testing the 217 conversions were NOT encoding
+artefacts. They are behavioural or contract differences, which makes the per-function-contract conclusion above stronger,
+not weaker.
