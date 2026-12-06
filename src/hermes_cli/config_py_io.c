@@ -542,6 +542,27 @@ int config_py_write_platform_config_field(const char *platform_key, const char *
  * ============================================================ */
 
 /* PoP: config_py_get_compatible_custom_providers @ hermes_cli/config.py:get_compatible_custom_providers */
+/* JoP: config_py_get_compatible_custom_providers @ config.py:get_compatible_custom_providers
+ * Legacy list + providers dict normalized, then deduped: repeated
+ * provider_key dropped; repeated (name, base_url, model) triples with
+ * both name and base_url dropped. (The earlier port skipped dedupe.) */
+static void cfg_cust_norm_field(const json_t *entry, const char *field, char *out, size_t out_sz) {
+    json_t *v = json_object_get(entry, field);
+    const char *s = "";
+    if (v && v->type == JSON_STRING) s = v->str_val ? v->str_val : "";
+    /* str(entry.get(field, "") or "") -- numbers/bools stringify in LIVE */
+    else if (v && v->type == JSON_NUMBER) { snprintf(out, out_sz, "%g", v->num_val); return; }
+    else if (v && v->type == JSON_BOOL) { snprintf(out, out_sz, "%s", v->bool_val ? "True" : "False"); return; }
+    snprintf(out, out_sz, "%s", s);
+    /* strip + lower */
+    char *a = out;
+    while (*a && isspace((unsigned char)*a)) a++;
+    if (a != out) memmove(out, a, strlen(a) + 1);
+    size_t n = strlen(out);
+    while (n > 0 && isspace((unsigned char)out[n - 1])) out[--n] = '\0';
+    for (size_t i = 0; out[i]; i++) out[i] = (char)tolower((unsigned char)out[i]);
+}
+
 json_t *config_py_get_compatible_custom_providers(const json_t *config) {
     json_t *compatible = json_new_array();
     if (!config) return compatible;
@@ -571,7 +592,47 @@ json_t *config_py_get_compatible_custom_providers(const json_t *config) {
             if (n && n->type == JSON_OBJECT) json_array_append(compatible, n);
         }
     }
-    return compatible;
+    /* dedupe walk (LIVE get_compatible_custom_providers tail) */
+    json_t *out = json_array();
+    char seen_pk[256][512];
+    int n_pk = 0;
+    char seen_pairs[256][1536];
+    int n_pairs = 0;
+    for (size_t i = 0; i < compatible->c.count; i++) {
+        json_t *entry = compatible->c.items[i];
+        char pk[512], nm[512], mdl[512], bu[1024];
+        cfg_cust_norm_field(entry, "provider_key", pk, sizeof(pk));
+        cfg_cust_norm_field(entry, "name", nm, sizeof(nm));
+        cfg_cust_norm_field(entry, "model", mdl, sizeof(mdl));
+        {
+            json_t *v = json_object_get(entry, "base_url");
+            const char *s = (v && v->type == JSON_STRING) ? (v->str_val ? v->str_val : "") : "";
+            snprintf(bu, sizeof(bu), "%s", s);
+            /* strip + rstrip('/') + lower */
+            char *a = bu;
+            while (*a && isspace((unsigned char)*a)) a++;
+            if (a != bu) memmove(bu, a, strlen(a) + 1);
+            size_t n = strlen(bu);
+            while (n > 0 && isspace((unsigned char)bu[n - 1])) bu[--n] = '\0';
+            while (n > 0 && bu[n - 1] == '/') bu[--n] = '\0';
+            for (size_t j = 0; bu[j]; j++) bu[j] = (char)tolower((unsigned char)bu[j]);
+        }
+        char pair[1536];
+        snprintf(pair, sizeof(pair), "%s\x1f%s\x1f%s", nm, bu, mdl);
+        int dup = 0;
+        if (pk[0]) {
+            for (int j = 0; j < n_pk; j++) if (strcmp(seen_pk[j], pk) == 0) { dup = 1; break; }
+        }
+        if (!dup && nm[0] && bu[0]) {
+            for (int j = 0; j < n_pairs; j++) if (strcmp(seen_pairs[j], pair) == 0) { dup = 1; break; }
+        }
+        if (dup) continue;
+        json_append(out, json_copy(entry));
+        if (pk[0] && n_pk < 256) snprintf(seen_pk[n_pk++], sizeof(seen_pk[0]), "%s", pk);
+        if (nm[0] && bu[0] && n_pairs < 256) snprintf(seen_pairs[n_pairs++], sizeof(seen_pairs[0]), "%s", pair);
+    }
+    json_free(compatible);
+    return out;
 }
 
 /* ============================================================

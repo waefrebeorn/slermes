@@ -7,14 +7,22 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "get_compatible_custom_providers",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"custom_providers\":[{\"name\":\"a\",\"base_url\":\"https://x.example\",\"api_key\":\"k1\"}]}",
+    "{\"custom_providers\":[{\"name\":\"a\",\"base_url\":\"https://x.example\"},{\"name\":\"A\",\"base_url\":\"https://x.example/\"}]}",
+    "{\"providers\":{\"p1\":{\"base_url\":\"https://y.example\",\"model\":\"m1\"}}}",
+    "{\"custom_providers\":\"bogus\",\"providers\":{\"p1\":{\"base_url\":\"https://y.example\"}}}",
+    "{\"custom_providers\":[{\"name\":\"a\",\"base_url\":\"https://x.example\"},{\"name\":\"a\",\"base_url\":\"https://x.example\",\"model\":\"m2\"}]}",
+    "{\"providers\":{\"p1\":{\"base_url\":\"https://y.example\",\"enabled\":false},\"p2\":{\"base_url\":\"https://z.example\"}}}",
+    "{}",
+    "{\"custom_providers\":[{\"base_url\":\"https://no-name.example\"}]}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_io.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +34,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was PORT_BLIND. Dedupe walk added (provider_key + name/base_url/model triples); entry normalization rides the measured normalize_custom_provider_entry_json seam."
 }
