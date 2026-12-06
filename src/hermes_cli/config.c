@@ -2037,25 +2037,480 @@ int config_get_config_value_core(const json_t *cfg, const char *key,
 
 /* === Config display === */
 
-/* PoP: config_show_config @ hermes_cli/config.py:show_config */
-void config_show_config(void) {
-    const char *home = getenv("HERMES_HOME");
-    if (!home) return;
-    char path[1024];
-    snprintf(path, sizeof(path), "%s/.hermes/config.json", home);
-    FILE *f = fopen(path, "r");
-    if (!f) {
-        printf("No config file found at %s\n", path);
-        return;
+/* show_config core (config_show.py:show_config): pure rendering over a
+ * caller-supplied config + resolved leaves (paths, env values, anthropic
+ * key, ghost, personality, managed sets, skill vars). Plain-text output
+ * (color() is inert off-tty, as in the captured twin). */
+static int cfg_py_truthy2(const json_t *v) {
+    if (!v) return 0;
+    switch (v->type) {
+        case JSON_NULL: return 0;
+        case JSON_BOOL: return v->bool_val ? 1 : 0;
+        case JSON_NUMBER: return v->num_val != 0;
+        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
+        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+        default: return 0;
     }
-    char buf[4096];
-    size_t n = fread(buf, 1, sizeof(buf) - 1, f);
-    buf[n] = '\0';
-    fclose(f);
-    printf("\n  Hermes Configuration\n");
-    printf("  %s\n\n", path);
-    /* Print raw config (real impl would format nicely) */
-    printf("%s\n", buf);
+}
+
+static void cfg_py_str2(const json_t *v, char *out, size_t out_sz) {
+    if (!v) { snprintf(out, out_sz, "None"); return; }
+    switch (v->type) {
+        case JSON_NULL: snprintf(out, out_sz, "None"); return;
+        case JSON_BOOL: snprintf(out, out_sz, "%s", v->bool_val ? "True" : "False"); return;
+        case JSON_NUMBER: {
+            double d = v->num_val;
+            if (d == (double)(long long)d && d > -9.0e18 && d < 9.0e18)
+                snprintf(out, out_sz, "%lld", (long long)d);
+            else
+                snprintf(out, out_sz, "%.17g", d);
+            return;
+        }
+        case JSON_STRING: snprintf(out, out_sz, "%s", v->str_val ? v->str_val : ""); return;
+        case JSON_ARRAY: {
+            size_t w = (size_t)snprintf(out, out_sz, "[");
+            for (size_t i = 0; i < v->c.count; i++) {
+                char tmp[2048];
+                cfg_py_str2(v->c.items[i], tmp, sizeof(tmp));
+                if (v->c.items[i]->type == JSON_STRING)
+                    w += (size_t)snprintf(out + w, out_sz - w, "%s'%s'", i ? ", " : "", tmp);
+                else
+                    w += (size_t)snprintf(out + w, out_sz - w, "%s%s", i ? ", " : "", tmp);
+            }
+            snprintf(out + w, out_sz - w, "]");
+            return;
+        }
+        case JSON_OBJECT: {
+            size_t w = (size_t)snprintf(out, out_sz, "{");
+            for (size_t i = 0; i < v->c.count; i++) {
+                char tmp[2048];
+                cfg_py_str2(v->c.items[i], tmp, sizeof(tmp));
+                if (v->c.items[i]->type == JSON_STRING)
+                    w += (size_t)snprintf(out + w, out_sz - w, "%s'%s': '%s'", i ? ", " : "", v->c.keys[i], tmp);
+                else
+                    w += (size_t)snprintf(out + w, out_sz - w, "%s'%s': %s", i ? ", " : "", v->c.keys[i], tmp);
+            }
+            snprintf(out + w, out_sz - w, "}");
+            return;
+        }
+        default: snprintf(out, out_sz, ""); return;
+    }
+}
+
+static const char *cfg_env_or(const json_t *envdict, const char *name) {
+    json_t *v = (envdict && envdict->type == JSON_OBJECT) ? json_object_get(envdict, name) : NULL;
+    return (v && v->type == JSON_STRING) ? (v->str_val ? v->str_val : "") : NULL;
+}
+
+static void cfg_buf_add(char *out, size_t out_sz, size_t *pos, const char *fmt, ...) {
+    if (*pos >= out_sz) return;
+    va_list ap;
+    va_start(ap, fmt);
+    int n = vsnprintf(out + *pos, out_sz - *pos, fmt, ap);
+    va_end(ap);
+    if (n > 0) *pos += (size_t)n;
+}
+
+static void cfg_show_section(char *out, size_t out_sz, size_t *pos, const char *title) {
+    cfg_buf_add(out, out_sz, pos, "\n\xE2\x97\x86 %s\n", title);
+}
+
+static char *cfg_redact_key(const char *value) {
+    if (!value) return strdup("(not set)");
+    char *m = cfg_mask_secret(value);
+    if (!m || !m[0]) { free(m); return strdup("(not set)"); }
+    return m;
+}
+
+static const char *cfg_cfg_str_or(const json_t *cfg, const char *key, const char *dflt) {
+    json_t *v = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : dflt;
+}
+
+char *config_show_config_core(const json_t *cfg,
+                              const char *config_path, const char *env_path,
+                              const char *project_root,
+                              const json_t *envdict,
+                              const char *anthropic_key,
+                              const char *managed_dir,
+                              const json_t *managed_keys, const json_t *managed_env,
+                              const char *keys_note,
+                              const char *active_personality,
+                              const char *env_ghost,
+                              long default_timeout,
+                              const json_t *skill_vars) {
+    size_t cap = 65536, pos = 0;
+    char *out = (char *)calloc(1, cap);
+    if (!out) return NULL;
+    const json_t *empty = NULL;
+    (void)empty;
+    cfg_buf_add(out, cap, &pos, "\n");
+    cfg_buf_add(out, cap, &pos, "\xE2\x94\x8C");
+    for (int i = 0; i < 57; i++) cfg_buf_add(out, cap, &pos, "\xE2\x94\x80");
+    cfg_buf_add(out, cap, &pos, "\xE2\x94\x90\n");
+    cfg_buf_add(out, cap, &pos, "\xE2\x94\x82              \xE2\x98\xA4 Hermes Configuration                    \xE2\x94\x82\n");
+    cfg_buf_add(out, cap, &pos, "\xE2\x94\x94");
+    for (int i = 0; i < 57; i++) cfg_buf_add(out, cap, &pos, "\xE2\x94\x80");
+    cfg_buf_add(out, cap, &pos, "\xE2\x94\x98\n");
+    /* managed banner */
+    {
+        int has_keys = managed_keys && managed_keys->type == JSON_ARRAY && managed_keys->c.count > 0;
+        int has_env = managed_env && managed_env->type == JSON_ARRAY && managed_env->c.count > 0;
+        if (has_keys || has_env) {
+            cfg_buf_add(out, cap, &pos,
+                "\n  \xE2\x9A\xB7 Some settings are managed by your administrator (%s) and cannot be changed\n",
+                managed_dir ? managed_dir : "");
+            const json_t *sets[2] = {managed_keys, managed_env};
+            const char *labels[2] = {"config", "env"};
+            for (int s = 0; s < 2; s++) {
+                if (!sets[s] || sets[s]->c.count == 0) continue;
+                /* sorted join */
+                const char *names[256];
+                int nn = 0;
+                for (size_t i = 0; i < sets[s]->c.count && nn < 256; i++) {
+                    json_t *it = sets[s]->c.items[i];
+                    if (it && it->type == JSON_STRING) names[nn++] = it->str_val;
+                }
+                for (int i = 1; i < nn; i++) {
+                    const char *v = names[i];
+                    int j = i;
+                    while (j > 0 && strcmp(names[j - 1], v) > 0) { names[j] = names[j - 1]; j--; }
+                    names[j] = v;
+                }
+                cfg_buf_add(out, cap, &pos, "    Managed %s keys: ", labels[s]);
+                for (int i = 0; i < nn; i++) cfg_buf_add(out, cap, &pos, "%s%s", i ? ", " : "", names[i]);
+                cfg_buf_add(out, cap, &pos, "\n");
+            }
+        }
+    }
+    if (keys_note && keys_note[0])
+        cfg_buf_add(out, cap, &pos, "\n  %s\n", keys_note);
+    cfg_show_section(out, cap, &pos, "Paths");
+    cfg_buf_add(out, cap, &pos, "  Config:       %s\n", (config_path && config_path[0]) ? config_path : ".");
+    cfg_buf_add(out, cap, &pos, "  Secrets:      %s\n", (env_path && env_path[0]) ? env_path : ".");
+    cfg_buf_add(out, cap, &pos, "  Install:      %s\n", (project_root && project_root[0]) ? project_root : ".");
+    cfg_show_section(out, cap, &pos, "API Keys");
+    {
+        static const char *api_keys[][2] = {
+            {"OPENROUTER_API_KEY", "OpenRouter"}, {"VOICE_TOOLS_OPENAI_KEY", "OpenAI (STT/TTS)"},
+            {"EXA_API_KEY", "Exa"}, {"PARALLEL_API_KEY", "Parallel"}, {"FIRECRAWL_API_KEY", "Firecrawl"},
+            {"TAVILY_API_KEY", "Tavily"}, {"PERPLEXITY_API_KEY", "Perplexity"},
+            {"BROWSERBASE_API_KEY", "Browserbase"}, {"BROWSER_USE_API_KEY", "Browser Use"},
+            {"FAL_KEY", "FAL"}, {NULL, NULL}};
+        for (int i = 0; api_keys[i][0]; i++) {
+            char *r = cfg_redact_key(cfg_env_or(envdict, api_keys[i][0]));
+            cfg_buf_add(out, cap, &pos, "  %-14s %s\n", api_keys[i][1], r);
+            free(r);
+        }
+        char *r = cfg_redact_key(anthropic_key);
+        cfg_buf_add(out, cap, &pos, "  %-14s %s\n", "Anthropic", r);
+        free(r);
+    }
+    /* Model */
+    cfg_show_section(out, cap, &pos, "Model");
+    {
+        json_t *mv = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, "model") : NULL;
+        char mbuf[8192];
+        if (!mv) {
+            snprintf(mbuf, sizeof(mbuf), "not set");
+        } else {
+            json_t *red = config_redact_config_value_json(mv);
+            cfg_py_str2(red, mbuf, sizeof(mbuf));
+            json_free(red);
+        }
+        cfg_buf_add(out, cap, &pos, "  Model:        %s\n", mbuf);
+        json_t *agent = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, "agent") : NULL;
+        json_t *mt = (agent && agent->type == JSON_OBJECT) ? json_object_get(agent, "max_turns") : NULL;
+        char mtbuf[2048];
+        if (mt) cfg_py_str2(mt, mtbuf, sizeof(mtbuf));
+        else snprintf(mtbuf, sizeof(mtbuf), "None");
+        cfg_buf_add(out, cap, &pos, "  Max turns:    %s\n", mtbuf);
+        if (env_ghost) {
+            char gs[64], ms[2048];
+            snprintf(gs, sizeof(gs), "%s", env_ghost);
+            /* strip both for compare (python str().strip()) */
+            char *a = gs;
+            while (*a && isspace((unsigned char)*a)) a++;
+            char *b = mtbuf;
+            while (*b && isspace((unsigned char)*b)) b++;
+            size_t ga = strlen(a), gb = strlen(b);
+            while (ga > 0 && isspace((unsigned char)a[ga - 1])) a[--ga] = '\0';
+            while (gb > 0 && isspace((unsigned char)b[gb - 1])) b[--gb] = '\0';
+            (void)ms;
+            if (strcmp(a, b) != 0)
+                cfg_buf_add(out, cap, &pos,
+                    "                \xE2\x9A\xA0 .env has stale HERMES_MAX_ITERATIONS=%s (run 'hermes doctor --fix' to remove)\n",
+                    env_ghost);
+        }
+    }
+    /* Display */
+    cfg_show_section(out, cap, &pos, "Display");
+    {
+        json_t *display = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, "display") : NULL;
+        const char *pers = active_personality;
+        char pbuf[1024];
+        if (!pers || !pers[0]) {
+            json_t *pv = (display && display->type == JSON_OBJECT) ? json_object_get(display, "personality") : NULL;
+            if (pv && cfg_py_truthy2(pv)) { cfg_py_str2(pv, pbuf, sizeof(pbuf)); pers = pbuf; }
+            else pers = "none";
+        }
+        cfg_buf_add(out, cap, &pos, "  Personality:  %s\n", pers);
+        json_t *sr = (display && display->type == JSON_OBJECT) ? json_object_get(display, "show_reasoning") : NULL;
+        cfg_buf_add(out, cap, &pos, "  Reasoning:    %s\n", (sr ? cfg_py_truthy2(sr) : 1) ? "on" : "off");
+        json_t *bc = (display && display->type == JSON_OBJECT) ? json_object_get(display, "bell_on_complete") : NULL;
+        json_t *bp = (display && display->type == JSON_OBJECT) ? json_object_get(display, "bell_on_prompt") : NULL;
+        cfg_buf_add(out, cap, &pos, "  Bell:         complete=%s, prompt=%s\n",
+                    (bc && cfg_py_truthy2(bc)) ? "on" : "off", (bp && cfg_py_truthy2(bp)) ? "on" : "off");
+        json_t *ump = (display && display->type == JSON_OBJECT) ? json_object_get(display, "user_message_preview") : NULL;
+        json_t *fl = (ump && ump->type == JSON_OBJECT) ? json_object_get(ump, "first_lines") : NULL;
+        json_t *ll = (ump && ump->type == JSON_OBJECT) ? json_object_get(ump, "last_lines") : NULL;
+        char flb[64], llb[64];
+        if (fl) cfg_py_str2(fl, flb, sizeof(flb)); else snprintf(flb, sizeof(flb), "2");
+        if (ll) cfg_py_str2(ll, llb, sizeof(llb)); else snprintf(llb, sizeof(llb), "2");
+        cfg_buf_add(out, cap, &pos, "  User preview: first %s line(s), last %s line(s)\n", flb, llb);
+    }
+    /* Terminal */
+    cfg_show_section(out, cap, &pos, "Terminal");
+    {
+        json_t *term = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, "terminal") : NULL;
+        const char *backend = cfg_cfg_str_or(term, "backend", "local");
+        cfg_buf_add(out, cap, &pos, "  Backend:      %s\n", backend);
+        char cwd[2048];
+        cfg_py_str2((term && term->type == JSON_OBJECT) ? json_object_get(term, "cwd") : NULL, cwd, sizeof(cwd));
+        if (!term || !json_object_get(term, "cwd")) snprintf(cwd, sizeof(cwd), ".");
+        cfg_buf_add(out, cap, &pos, "  Working dir:  %s\n", cwd);
+        json_t *to = (term && term->type == JSON_OBJECT) ? json_object_get(term, "timeout") : NULL;
+        char tob[64];
+        if (to) cfg_py_str2(to, tob, sizeof(tob));
+        else snprintf(tob, sizeof(tob), "%ld", default_timeout);
+        cfg_buf_add(out, cap, &pos, "  Timeout:      %ss\n", tob);
+        const char *defimg = "nousresearch/hermes-sandbox:desktop";
+        if (strcmp(backend, "docker") == 0) {
+            cfg_buf_add(out, cap, &pos, "  Docker image: %s\n", cfg_cfg_str_or(term, "docker_image", defimg));
+        } else if (strcmp(backend, "modal") == 0) {
+            cfg_buf_add(out, cap, &pos, "  Modal image:  %s\n", cfg_cfg_str_or(term, "modal_image", defimg));
+            cfg_buf_add(out, cap, &pos, "  Modal token:  %s\n",
+                        cfg_env_or(envdict, "MODAL_TOKEN_ID") ? "configured" : "(not set)");
+        } else if (strcmp(backend, "daytona") == 0) {
+            cfg_buf_add(out, cap, &pos, "  Daytona image: %s\n", cfg_cfg_str_or(term, "daytona_image", defimg));
+            cfg_buf_add(out, cap, &pos, "  API key:      %s\n",
+                        cfg_env_or(envdict, "DAYTONA_API_KEY") ? "configured" : "(not set)");
+        } else if (strcmp(backend, "vercel_sandbox") == 0) {
+            const char *vr = NULL;
+            json_t *v1 = (term && term->type == JSON_OBJECT) ? json_object_get(term, "vercel_runtime") : NULL;
+            json_t *v2 = (term && term->type == JSON_OBJECT) ? json_object_get(term, "vercel_image") : NULL;
+            if (v1 && cfg_py_truthy2(v1) && v1->type == JSON_STRING) vr = v1->str_val;
+            else if (v2 && cfg_py_truthy2(v2) && v2->type == JSON_STRING) vr = v2->str_val;
+            if (!vr) vr = "vercel/sandbox/universal:latest";
+            cfg_buf_add(out, cap, &pos, "  Vercel image:   %s\n", vr);
+            int auth = cfg_env_or(envdict, "VERCEL_OIDC_TOKEN") ||
+                       (cfg_env_or(envdict, "VERCEL_TOKEN") && cfg_env_or(envdict, "VERCEL_PROJECT_ID") &&
+                        cfg_env_or(envdict, "VERCEL_TEAM_ID"));
+            cfg_buf_add(out, cap, &pos, "  Vercel auth:    %s\n", auth ? "configured" : "(not set)");
+        } else if (strcmp(backend, "ssh") == 0) {
+            const char *h = cfg_env_or(envdict, "TERMINAL_SSH_HOST");
+            const char *u = cfg_env_or(envdict, "TERMINAL_SSH_USER");
+            cfg_buf_add(out, cap, &pos, "  SSH host:     %s\n", h ? h : "(not set)");
+            cfg_buf_add(out, cap, &pos, "  SSH user:     %s\n", u ? u : "(not set)");
+        }
+    }
+    /* Timezone */
+    cfg_show_section(out, cap, &pos, "Timezone");
+    {
+        json_t *tz = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, "timezone") : NULL;
+        char tzb[2048];
+        if (tz && cfg_py_truthy2(tz)) cfg_py_str2(tz, tzb, sizeof(tzb));
+        else snprintf(tzb, sizeof(tzb), "(server-local)");
+        cfg_buf_add(out, cap, &pos, "  Timezone:     %s\n", tzb);
+    }
+    /* Compression */
+    cfg_show_section(out, cap, &pos, "Context Compression");
+    {
+        json_t *comp = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, "compression") : NULL;
+        json_t *en = (comp && comp->type == JSON_OBJECT) ? json_object_get(comp, "enabled") : NULL;
+        int enabled = en ? cfg_py_truthy2(en) : 1;
+        cfg_buf_add(out, cap, &pos, "  Enabled:      %s\n", enabled ? "yes" : "no");
+        if (enabled) {
+            json_t *th = (comp && comp->type == JSON_OBJECT) ? json_object_get(comp, "threshold") : NULL;
+            double thr = (th && th->type == JSON_NUMBER) ? th->num_val : 0.50;
+            cfg_buf_add(out, cap, &pos, "  Threshold:    %.0f%%\n", thr * 100.0);
+            json_t *tt = (comp && comp->type == JSON_OBJECT) ? json_object_get(comp, "threshold_tokens") : NULL;
+            long long ttv = 0;
+            int tt_ok = 0;
+            if (tt) {
+                if (tt->type == JSON_NUMBER) { ttv = (long long)tt->num_val; tt_ok = 1; }
+                else if (tt->type == JSON_BOOL) { ttv = tt->bool_val ? 1 : 0; tt_ok = 1; }
+                else if (tt->type == JSON_STRING && tt->str_val) {
+                    char *e = NULL;
+                    long long v = strtoll(tt->str_val, &e, 10);
+                    if (e && e != tt->str_val && *e == '\0') { ttv = v; tt_ok = 1; }
+                }
+            }
+            if (tt_ok && ttv > 0) {
+                char num[64];
+                snprintf(num, sizeof(num), "%lld", ttv);
+                /* thousands separators */
+                char grouped[64];
+                {
+                    size_t nl = strlen(num), w = 0;
+                    int neg = (nl > 0 && num[0] == '-');
+                    size_t digits = nl - (neg ? 1 : 0);
+                    size_t first = digits % 3;
+                    if (first == 0) first = 3;
+                    size_t idx = neg ? 1 : 0;
+                    if (neg) grouped[w++] = '-';
+                    for (size_t i = 0; i < digits; i++) {
+                        if (i > 0 && i >= first && (i - first) % 3 == 0) grouped[w++] = ',';
+                        grouped[w++] = num[idx + i];
+                    }
+                    grouped[w] = '\0';
+                }
+                cfg_buf_add(out, cap, &pos, "  Token cap:    %s tokens (takes lower of ratio vs absolute)\n", grouped);
+            }
+            json_t *tr = (comp && comp->type == JSON_OBJECT) ? json_object_get(comp, "target_ratio") : NULL;
+            double trv = (tr && tr->type == JSON_NUMBER) ? tr->num_val : 0.20;
+            cfg_buf_add(out, cap, &pos, "  Target ratio: %.0f%% of threshold preserved\n", trv * 100.0);
+            json_t *pln = (comp && comp->type == JSON_OBJECT) ? json_object_get(comp, "protect_last_n") : NULL;
+            json_t *pfn = (comp && comp->type == JSON_OBJECT) ? json_object_get(comp, "protect_first_n") : NULL;
+            char b1[64], b2[64];
+            if (pln) cfg_py_str2(pln, b1, sizeof(b1)); else snprintf(b1, sizeof(b1), "20");
+            if (pfn) cfg_py_str2(pfn, b2, sizeof(b2)); else snprintf(b2, sizeof(b2), "3");
+            cfg_buf_add(out, cap, &pos, "  Protect last: %s messages\n", b1);
+            cfg_buf_add(out, cap, &pos, "  Protect first: %s non-system head messages\n", b2);
+            json_t *aux = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, "auxiliary") : NULL;
+            json_t *ac = (aux && aux->type == JSON_OBJECT) ? json_object_get(aux, "compression") : NULL;
+            json_t *am = (ac && ac->type == JSON_OBJECT) ? json_object_get(ac, "model") : NULL;
+            const char *am_s = (am && cfg_py_truthy2(am) && am->type == JSON_STRING) ? am->str_val : "(auto)";
+            cfg_buf_add(out, cap, &pos, "  Model:        %s\n", am_s);
+            json_t *ap = (ac && ac->type == JSON_OBJECT) ? json_object_get(ac, "provider") : NULL;
+            const char *ap_s = (ap && ap->type == JSON_STRING && ap->str_val) ? ap->str_val : "auto";
+            /* LIVE: comp_provider = aux_comp.get('provider', 'auto'); print iff truthy and != 'auto'.
+             * a non-string provider defaults are handled by python truthiness; keep string form. */
+            if (ap && cfg_py_truthy2(ap) && !(ap->type == JSON_STRING && strcmp(ap_s, "auto") == 0)) {
+                char pb[2048];
+                cfg_py_str2(ap, pb, sizeof(pb));
+                cfg_buf_add(out, cap, &pos, "  Provider:     %s\n", pb);
+            }
+        }
+    }
+    /* Aux overrides (Vision only in LIVE) */
+    {
+        json_t *aux = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, "auxiliary") : NULL;
+        json_t *vis = (aux && aux->type == JSON_OBJECT) ? json_object_get(aux, "vision") : NULL;
+        json_t *prov = (vis && vis->type == JSON_OBJECT) ? json_object_get(vis, "provider") : NULL;
+        json_t *mdl = (vis && vis->type == JSON_OBJECT) ? json_object_get(vis, "model") : NULL;
+        const char *prov_s = (prov && prov->type == JSON_STRING && prov->str_val && prov->str_val[0]) ? prov->str_val : "auto";
+        const char *mdl_s = (mdl && mdl->type == JSON_STRING && mdl->str_val) ? mdl->str_val : "";
+        int has_override = !((prov == NULL || (prov->type == JSON_STRING && strcmp(prov_s, "auto") == 0)) && (!mdl || !cfg_py_truthy2(mdl)));
+        if (has_override) {
+            cfg_show_section(out, cap, &pos, "Auxiliary Models (overrides)");
+            if (mdl_s && mdl_s[0])
+                cfg_buf_add(out, cap, &pos, "  %-12s  provider=%s, model=%s\n", "Vision", prov_s, mdl_s);
+            else
+                cfg_buf_add(out, cap, &pos, "  %-12s  provider=%s\n", "Vision", prov_s);
+        }
+    }
+    /* Messaging */
+    cfg_show_section(out, cap, &pos, "Messaging Platforms");
+    {
+        static const char *labels[][2] = {{"Telegram", "TELEGRAM_BOT_TOKEN"}, {"Discord", "DISCORD_BOT_TOKEN"}};
+        for (int i = 0; i < 2; i++) {
+            char lab[32];
+            snprintf(lab, sizeof(lab), "%s:", labels[i][0]);
+            cfg_buf_add(out, cap, &pos, "  %-13s %s\n", lab,
+                        cfg_env_or(envdict, labels[i][1]) ? "configured" : "not configured");
+        }
+    }
+    /* Skill settings */
+    if (skill_vars && skill_vars->type == JSON_ARRAY && skill_vars->c.count > 0) {
+        cfg_show_section(out, cap, &pos, "Skill Settings");
+        for (size_t i = 0; i < skill_vars->c.count; i++) {
+            json_t *var = skill_vars->c.items[i];
+            const char *k = cfg_cfg_str_or(var, "key", "");
+            const char *sk = cfg_cfg_str_or(var, "skill", "");
+            json_t *val = (var && var->type == JSON_OBJECT) ? json_object_get(var, "value") : NULL;
+            char vb[2048];
+            if (val && cfg_py_truthy2(val)) cfg_py_str2(val, vb, sizeof(vb));
+            else snprintf(vb, sizeof(vb), "(not set)");
+            cfg_buf_add(out, cap, &pos, "  %-20s %s  [%s]\n", k, vb, sk);
+        }
+    }
+    cfg_buf_add(out, cap, &pos, "\n");
+    for (int i = 0; i < 60; i++) cfg_buf_add(out, cap, &pos, "\xE2\x94\x80");
+    cfg_buf_add(out, cap, &pos, "\n");
+    cfg_buf_add(out, cap, &pos, "  hermes config edit     # Edit config file\n");
+    cfg_buf_add(out, cap, &pos, "  hermes config set <key> <value>\n");
+    cfg_buf_add(out, cap, &pos, "  hermes setup           # Run setup wizard\n");
+    cfg_buf_add(out, cap, &pos, "\n");
+    return out;
+}
+
+/* PoP: config_show_config @ hermes_cli/config.py:show_config */
+extern json_t *config_py_load_config_impl(int want_deepcopy);
+extern char *cfg_get_env_value(const char *key, const char *env_val, const char *env_file_contents);
+
+char *config_file_path_resolved(void);
+
+void config_show_config(void) {
+    /* Delegate to the measured core with live resolutions. The .env file
+     * dict is read through the tokenizer core for env lookups. */
+    char *cfg_path = config_file_path_resolved();
+    char env_path[4096];
+    config_get_env_path(env_path, sizeof(env_path));
+    char rootbuf[4096];
+    config_get_project_root(".", rootbuf, sizeof(rootbuf));
+    json_t *cfg = config_py_load_config_impl(1);
+    if (!cfg) cfg = json_object();
+    /* env dict: process env for the known names + .env file contents */
+    char *file_contents = NULL;
+    {
+        FILE *f = fopen(env_path, "rb");
+        if (f) {
+            fseek(f, 0, SEEK_END);
+            long sz = ftell(f);
+            fseek(f, 0, SEEK_SET);
+            if (sz >= 0) {
+                file_contents = (char *)malloc((size_t)sz + 1);
+                size_t n = fread(file_contents, 1, (size_t)sz, f);
+                file_contents[n] = '\0';
+            }
+            fclose(f);
+        }
+    }
+    json_t *envdict = json_object();
+    {
+        static const char *names[] = {
+            "OPENROUTER_API_KEY", "VOICE_TOOLS_OPENAI_KEY", "EXA_API_KEY", "PARALLEL_API_KEY",
+            "FIRECRAWL_API_KEY", "TAVILY_API_KEY", "PERPLEXITY_API_KEY", "BROWSERBASE_API_KEY",
+            "BROWSER_USE_API_KEY", "FAL_KEY", "ANTHROPIC_API_KEY", "MODAL_TOKEN_ID",
+            "DAYTONA_API_KEY", "VERCEL_OIDC_TOKEN", "VERCEL_TOKEN", "VERCEL_PROJECT_ID",
+            "VERCEL_TEAM_ID", "TERMINAL_SSH_HOST", "TERMINAL_SSH_USER",
+            "TELEGRAM_BOT_TOKEN", "DISCORD_BOT_TOKEN", "HERMES_MAX_ITERATIONS", NULL};
+        for (int i = 0; names[i]; i++) {
+            char *v = cfg_get_env_value(names[i], getenv(names[i]), file_contents);
+            if (v) {
+                json_object_set(envdict, names[i], json_string(v));
+                free(v);
+            }
+        }
+    }
+    const char *ghost = NULL;
+    {
+        json_t *gv = json_object_get(envdict, "HERMES_MAX_ITERATIONS");
+        if (gv && gv->type == JSON_STRING) ghost = gv->str_val;
+    }
+    char *rendered = config_show_config_core(cfg, cfg_path ? cfg_path : "", env_path,
+                                             rootbuf, envdict,
+                                             cfg_env_or(envdict, "ANTHROPIC_API_KEY"),
+                                             NULL, NULL, NULL, NULL, NULL, ghost, 180, NULL);
+    if (rendered) {
+        fputs(rendered, stdout);
+        free(rendered);
+    }
+    free(file_contents);
+    free(cfg_path);
+    json_free(envdict);
+    json_free(cfg);
 }
 
 /* PoP: config_edit_config @ hermes_cli/config.py:edit_config

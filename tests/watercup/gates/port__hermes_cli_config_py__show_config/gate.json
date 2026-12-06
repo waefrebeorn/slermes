@@ -3,22 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "config_show_config",
-  "py_module": "hermes_cli/config.py",
+  "c_fn": "config_show_config_core",
+  "py_module": "hermes_cli/config_show.py",
   "py_fn": "show_config",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"cfg\": {\"model\": \"m1\", \"agent\": {\"max_turns\": 7}, \"display\": {}, \"terminal\": {\"backend\": \"docker\"}, \"compression\": {}, \"auxiliary\": {}, \"timezone\": \"UTC\"}, \"env\": {\"OPENROUTER_API_KEY\": \"sk-or-secret-12345\"}, \"paths\": {\"config\": \"CFG\", \"env\": \"ENV\", \"root\": \"ROOT\"}}",
+    "{\"cfg\": {\"model\": {\"default\": \"gpt-x\", \"api_key\": \"sk-secretvalue99\"}, \"terminal\": {\"backend\": \"ssh\", \"timeout\": 30}, \"display\": {\"show_reasoning\": false, \"personality\": \"pirate\", \"user_message_preview\": {\"first_lines\": 3}}, \"compression\": {\"enabled\": false}, \"auxiliary\": {\"vision\": {\"provider\": \"openai\", \"model\": \"vision-1\"}}, \"timezone\": \"\"}, \"env\": {\"TERMINAL_SSH_HOST\": \"h.example\", \"TELEGRAM_BOT_TOKEN\": \"tok\"}, \"anthropic\": \"sk-ant-secret-1234\", \"paths\": {\"config\": \"C\", \"env\": \"E\", \"root\": \"R\"}, \"ghost\": \"99\", \"personality\": \"captain\", \"managed_dir\": \"/adm\", \"managed_keys\": [\"b.key\", \"a.key\"], \"managed_env\": [], \"note\": \"other profile note\", \"skill_vars\": [{\"key\": \"skills.x.key\", \"skill\": \"xskill\", \"value\": \"v1\"}, {\"key\": \"skills.y.key\", \"skill\": \"y\", \"value\": \"\"}]}",
+    "{\"cfg\": {}, \"env\": {}, \"paths\": {\"config\": \"\", \"env\": \"\", \"root\": \"\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config.c"
+    "src/hermes_cli/config.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_io.c",
+    "src/agent/secret_scope.c",
+    "lib/libdifflib/difflib.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +33,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
-  "previous_classification": "DEAD_PATH"
+  "classification": "PORTED",
+  "previous_classification": "DEAD_PATH",
+  "note": "PORTED (measured core). Was ERROR (generated harness: strings as cfg). Full section rendering over caller-supplied leaves (paths/env/anthropic/ghost/personality/managed/skill vars); CLI stub delegates with live resolutions."
 }
