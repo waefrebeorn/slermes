@@ -757,7 +757,7 @@ int skills_hub_list_installed(char names[][128], int max_count) {
     ensure_dir(base); /* ensure base dir exists */
 
     char cmd[HERMES_PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "ls -1 '%s' 2>/dev/null | head -%d", base, max_count);
+    { char *_q = hcsstuck_shlex_quote(base); snprintf(cmd, sizeof(cmd), "ls -1 %s 2>/dev/null | head -%d", _q ? _q : "", max_count); free(_q); }
 
     FILE *f = popen(cmd, "r");
     if (!f) return 0;

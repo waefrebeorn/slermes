@@ -38,6 +38,7 @@
 
 #include "desktop_app.h"
 #include "port_utils_ports.h"
+#include "noc_w5_hermesconst_b6148b.h"
 #include "desktop_state.h"
 #include "hermes.h"
 #include "hive.h"
@@ -332,14 +333,12 @@ char *desktop_file_dialog_open(const char *title, const char *filter) {
     /* Prefer desktop-native selectors. */
     char cmd[1024];
     if (system("command -v zenity >/dev/null 2>&1") == 0) {
-        snprintf(cmd, sizeof(cmd), "zenity --file-selection --title '%s'",
-                 title ? title : "Open");
+        { char *_q = hcsstuck_shlex_quote(title ? title : "Open"); snprintf(cmd, sizeof(cmd), "zenity --file-selection --title %s", _q ? _q : ""); free(_q); }
         char *r = desktop_run_selector(cmd);
         if (r) return r;
     }
     if (system("command -v kdialog >/dev/null 2>&1") == 0) {
-        snprintf(cmd, sizeof(cmd), "kdialog --getopenfilename . '%s'",
-                 title ? title : "Open");
+        { char *_q = hcsstuck_shlex_quote(title ? title : "Open"); snprintf(cmd, sizeof(cmd), "kdialog --getopenfilename . %s", _q ? _q : ""); free(_q); }
         char *r = desktop_run_selector(cmd);
         if (r) return r;
     }
@@ -361,16 +360,18 @@ char *desktop_file_dialog_save(const char *title, const char *default_name, cons
     (void)filter;
     char cmd[1024];
     if (system("command -v zenity >/dev/null 2>&1") == 0) {
-        snprintf(cmd, sizeof(cmd), "zenity --file-selection --save --confirm-overwrite --title '%s'%s%s",
-                 title ? title : "Save",
-                 default_name ? " --filename " : "",
-                 default_name ? default_name : "");
+        { char *_qt = hcsstuck_shlex_quote(title ? title : "Save");
+          char *_qf = default_name ? hcsstuck_shlex_quote(default_name) : NULL;
+          snprintf(cmd, sizeof(cmd), "zenity --file-selection --save --confirm-overwrite --title %s%s%s",
+                   _qt ? _qt : "",
+                   default_name ? " --filename " : "",
+                   _qf ? _qf : "");
+          free(_qt); free(_qf); }
         char *r = desktop_run_selector(cmd);
         if (r) return r;
     }
     if (system("command -v kdialog >/dev/null 2>&1") == 0) {
-        snprintf(cmd, sizeof(cmd), "kdialog --getsavefilename . '%s'",
-                 default_name ? default_name : "");
+        { char *_q = hcsstuck_shlex_quote(default_name ? default_name : ""); snprintf(cmd, sizeof(cmd), "kdialog --getsavefilename . %s", _q ? _q : ""); free(_q); }
         char *r = desktop_run_selector(cmd);
         if (r) return r;
     }
@@ -386,8 +387,7 @@ char *desktop_file_dialog_save(const char *title, const char *default_name, cons
 char *desktop_file_dialog_pick_dir(const char *title) {
     char cmd[1024];
     if (system("command -v zenity >/dev/null 2>&1") == 0) {
-        snprintf(cmd, sizeof(cmd), "zenity --file-selection --directory --title '%s'",
-                 title ? title : "Select Directory");
+        { char *_q = hcsstuck_shlex_quote(title ? title : "Select Directory"); snprintf(cmd, sizeof(cmd), "zenity --file-selection --directory --title %s", _q ? _q : ""); free(_q); }
         char *r = desktop_run_selector(cmd);
         if (r) return r;
     }
@@ -419,11 +419,11 @@ bool desktop_open_external(const char *url) {
     return true;
 #elif defined(__APPLE__)
     char cmd[2048];
-    snprintf(cmd, sizeof(cmd), "open '%s'", url);
+    { char *_q = hcsstuck_shlex_quote(url); snprintf(cmd, sizeof(cmd), "open %s", _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 #else
     char cmd[2048];
-    snprintf(cmd, sizeof(cmd), "xdg-open '%s' 2>/dev/null", url);
+    { char *_q = hcsstuck_shlex_quote(url); snprintf(cmd, sizeof(cmd), "xdg-open %s 2>/dev/null", _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 #endif
 }
@@ -928,20 +928,19 @@ bool desktop_voice_output_speak(const char *text) {
     /* Prefer an available TTS engine; speak asynchronously so callers don't block. */
     char cmd[8200];
     if (system("command -v espeak >/dev/null 2>&1") == 0) {
-        snprintf(cmd, sizeof(cmd), "espeak --stdin >/dev/null 2>&1 & echo '%s' | espeak >/dev/null 2>&1 &",
-                 text);
+        { char *_q = hcsstuck_shlex_quote(text); snprintf(cmd, sizeof(cmd), "espeak --stdin >/dev/null 2>&1 & echo %s | espeak >/dev/null 2>&1 &", _q ? _q : ""); free(_q); }
         system(cmd);
         g_voice_speaking = false;
         return true;
     }
     if (system("command -v festival >/dev/null 2>&1") == 0) {
-        snprintf(cmd, sizeof(cmd), "echo '%s' | festival --tts >/dev/null 2>&1 &", text);
+        { char *_q = hcsstuck_shlex_quote(text); snprintf(cmd, sizeof(cmd), "echo %s | festival --tts >/dev/null 2>&1 &", _q ? _q : ""); free(_q); }
         system(cmd);
         g_voice_speaking = false;
         return true;
     }
 #ifdef __APPLE__
-    snprintf(cmd, sizeof(cmd), "say '%s' >/dev/null 2>&1 &", text);
+    { char *_q = hcsstuck_shlex_quote(text); snprintf(cmd, sizeof(cmd), "say %s >/dev/null 2>&1 &", _q ? _q : ""); free(_q); }
     system(cmd);
     g_voice_speaking = false;
     return true;
@@ -1042,8 +1041,9 @@ bool desktop_context_menu_show(int x, int y, const context_menu_item_t *items,
         char cmd[8192];
         int pos = snprintf(cmd, sizeof(cmd), "zenity --list --title 'Menu' --column 'Action'");
         for (int i = 0; i < item_count && pos < (int)sizeof(cmd) - 256; i++) {
-            pos += snprintf(cmd + pos, sizeof(cmd) - (size_t)pos, " '%s'",
-                            items[i].label ? items[i].label : "");
+            { char *_q = hcsstuck_shlex_quote(items[i].label ? items[i].label : "");
+              pos += snprintf(cmd + pos, sizeof(cmd) - (size_t)pos, " %s", _q ? _q : "");
+              free(_q); }
         }
         FILE *f = popen(cmd, "r");
         if (f) {
@@ -1382,9 +1382,10 @@ bool desktop_oauth_login(const char *provider, oauth_cb cb) {
              provider);
 
     char cmd[1100];
-    snprintf(cmd, sizeof(cmd), "xdg-open '%s' >/dev/null 2>&1 || "
-             "open '%s' >/dev/null 2>&1 || start '%s' >/dev/null 2>&1",
-             authorize_url, authorize_url, authorize_url);
+    { char *_q = hcsstuck_shlex_quote(authorize_url);
+      snprintf(cmd, sizeof(cmd), "xdg-open %s >/dev/null 2>&1 || open %s >/dev/null 2>&1 || start %s >/dev/null 2>&1",
+               _q ? _q : "", _q ? _q : "", _q ? _q : "");
+      free(_q); }
     int rc = system(cmd);
     (void)rc;
 
