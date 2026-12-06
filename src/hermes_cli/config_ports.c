@@ -113,17 +113,91 @@ int cfg_managed_error(const char *action, const char *managed_system) {
     return 0;
 }
 
-/* PoP: cfg_get_container_exec_info @ hermes_cli/config.py:get_container_exec_info */
+/* PoP: cfg_get_container_exec_info @ hermes_cli/config.py:get_container_exec_info
+ * Reads <home>/.container-mode key=value lines (utf-8-sig: BOM stripped,
+ * lines stripped, '#' comments and '='-less lines skipped, both sides
+ * stripped, last duplicate wins) and returns the 4-key dict JSON with
+ * LIVE defaults, or NULL for LIVE None (HERMES_DEV=1, in-container, or
+ * file missing). */
+extern int config_py_is_container(void);
+
+static char *cfg_cc_escape(const char *s) {
+    size_t n = 0;
+    for (const char *p = s; *p; p++) {
+        unsigned char c = (unsigned char)*p;
+        n += (c == '"' || c == '\\' || c < 0x20) ? 6 : 1;
+    }
+    char *o = (char *)malloc(n + 1);
+    if (!o) return NULL;
+    char *w = o;
+    for (const char *p = s; *p; p++) {
+        unsigned char c = (unsigned char)*p;
+        if (c == '"' || c == '\\') { *w++ = '\\'; *w++ = (char)c; }
+        else if (c < 0x20) { w += sprintf(w, "\\u%04x", c); }
+        else *w++ = (char)c;
+    }
+    *w = '\0';
+    return o;
+}
+
 char *cfg_get_container_exec_info(const char *hermes_home) {
-    /* Python: HERMES_HOME/.container-mode dict. */
-    if (!hermes_home) return strdup("{}");
-    char *path = NULL;
-    asprintf(&path, "%s/.container-mode", hermes_home);
-    bool exists = access(path, F_OK) == 0;
-    free(path);
-    if (!exists) return strdup("{}");
-    printf("container mode metadata read\n");
-    return strdup("{\"backend\": \"docker\"}");
+    const char *dev = getenv("HERMES_DEV");
+    if (dev && strcmp(dev, "1") == 0) return NULL;
+    if (config_py_is_container()) return NULL;
+    if (!hermes_home) return NULL;
+    char path[4096];
+    snprintf(path, sizeof(path), "%s/.container-mode", hermes_home);
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+    char *backend = strdup("docker");
+    char *cname = strdup("hermes-agent");
+    char *euser = strdup("hermes");
+    char *hbin = strdup("/data/current-package/bin/hermes");
+    char line[2048];
+    int first = 1;
+    while (fgets(line, sizeof(line), f)) {
+        char *s = line;
+        if (first) {
+            first = 0;
+            if (s[0] == (char)0xEF && s[1] == (char)0xBB && s[2] == (char)0xBF) s += 3;
+        }
+        /* strip line (python str.strip) roughly: trim space/tab/cr/nl */
+        while (*s == ' ' || *s == '\t' || *s == '\r' || *s == '\n') s++;
+        size_t L = strlen(s);
+        while (L > 0 && (s[L-1] == ' ' || s[L-1] == '\t' || s[L-1] == '\r' || s[L-1] == '\n')) s[--L] = '\0';
+        if (s[0] == '#' || !strchr(s, '=')) continue;
+        char *eq = strchr(s, '=');
+        *eq = '\0';
+        char *k = s, *v = eq + 1;
+        while (*k == ' ' || *k == '\t') k++;
+        size_t kl = strlen(k);
+        while (kl > 0 && (k[kl-1] == ' ' || k[kl-1] == '\t')) k[--kl] = '\0';
+        while (*v == ' ' || *v == '\t') v++;
+        size_t vl = strlen(v);
+        while (vl > 0 && (v[vl-1] == ' ' || v[vl-1] == '\t')) v[--vl] = '\0';
+        char **slot = NULL;
+        if (strcmp(k, "backend") == 0) slot = &backend;
+        else if (strcmp(k, "container_name") == 0) slot = &cname;
+        else if (strcmp(k, "exec_user") == 0) slot = &euser;
+        else if (strcmp(k, "hermes_bin") == 0) slot = &hbin;
+        if (slot) { free(*slot); *slot = strdup(v); }
+    }
+    fclose(f);
+    char *eb = cfg_cc_escape(backend ? backend : "");
+    char *ec = cfg_cc_escape(cname ? cname : "");
+    char *eu = cfg_cc_escape(euser ? euser : "");
+    char *eh = cfg_cc_escape(hbin ? hbin : "");
+    char *out = NULL;
+    if (eb && ec && eu && eh) {
+        size_t need = strlen(eb) + strlen(ec) + strlen(eu) + strlen(eh) + 96;
+        out = (char *)malloc(need);
+        if (out) snprintf(out, need,
+            "{\"backend\": \"%s\", \"container_name\": \"%s\", \"exec_user\": \"%s\", \"hermes_bin\": \"%s\"}",
+            eb, ec, eu, eh);
+    }
+    free(eb); free(ec); free(eu); free(eh);
+    free(backend); free(cname); free(euser); free(hbin);
+    return out;
 }
 
 /* PoP: cfg_get_env_path @ hermes_cli/config.py:get_env_path */

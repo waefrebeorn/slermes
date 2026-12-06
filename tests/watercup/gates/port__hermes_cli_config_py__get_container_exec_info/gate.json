@@ -7,18 +7,24 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "get_container_exec_info",
   "inputs": [
-    "hello",
-    "world",
+    "backend=podman\ncontainer_name=box\n",
     "",
-    "test123",
-    "NULL"
+    "# comment\nnoeqline\nbackend = docker \n",
+    "MISSING",
+    "DEV1\nbackend=x",
+    "hermes_bin=/usr/bin/hermes\nexec_user=root",
+    "backend=a\nbackend=b",
+    "BOM:backend=podman"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config.c"
+    "src/hermes_cli/config.c",
+    "src/hermes_cli/config_ports.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -30,9 +36,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
+  "note": "PORTED (measured). Was BUILD FAIL (0-arg harness) over a stub port (printed + canned JSON). Implemented per LIVE: HERMES_DEV/in-container/missing -> None, utf-8-sig key=value parse with defaults."
 }
