@@ -27,10 +27,11 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
+  "classification": "NON_DISCRIMINATING",
   "relabel_note": "phantom py_fn: hermes_cli/clipboard.py does not expose _macos_save (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_clipboard_py___macos_save"
-  ]
+  ],
+  "note": "NON-DISCRIMINATING as built, and the reason is the CONTRACT, not the fixture count. Each of these returns bool after shelling out to an external program (_windows_save -> powershell.exe via _ps_clipboard, _wsl_save -> wsl.exe, _wayland_save -> wl-paste, _xclip_save -> xclip), and on this host the answer is a constant False for every input -- so five fixtures produce one cup and the gate proves nothing. A boolean is the wrong observable: the reference's real output is the ARGV and PAYLOAD handed to the tool. Fix = SHIM PATH: a fake xclip/wl-paste/wsl/powershell first on PATH that records argv and stdin to a file, cupping 'tool_argv + payload bytes + return'. That is how subprocess-driving code is normally tested (fake executable on PATH, not a real clipboard)."
 }
