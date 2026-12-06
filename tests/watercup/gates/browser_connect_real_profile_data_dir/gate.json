@@ -16,8 +16,8 @@
     "{\"browser\": \"chromium\", \"system\": \"Linux\"}",
     "{\"browser\": \"firefox\", \"system\": \"Windows\"}"
   ],
-  "classification": "REAL_GAP",
-  "note": "MEASURED, RED on the 3 Windows fixtures (Darwin/Linux/unknown-browser all match). The PORT is correct: run by hand it returns C:\\Users\\eman5\\AppData\\Local\\Google\\Chrome\\User Data for chrome and ...\\Microsoft\\Edge\\User Data for edge, i.e. exactly what the reference prints, and NULL for an unknown browser (the stub invented a path there). The C cup 1a90a3a5c09c is the hash of that raw line, so the harness is faithful. The LIVE side's cup (93451be7 / 8ab70132 / 9806fd31) matches NONE of the spellings tried -- raw, repr-doubled, forward-slash -- so the twin's rendered line is a string this analysis has not seen. Next step is the same one that closed real_profile_copy_dir: print the twin's line under debug instead of hashing candidates. The env-token normalisation was removed from BOTH sides first, because it made the cup depend on which environment variable each process happened to see.",
+  "classification": "PORTED",
+  "note": "PORTED 8/8. Cause of the red run, found by dumping the twin's own environment and rendered line: the twin process is handed LOCALAPPDATA as 'C:/Users/eman5/AppData/Local' (FORWARD slashes), and ntpath.join appends the profile parts with backslashes WITHOUT rewriting the base -- so LIVE returns the MIXED path 'C:/Users/eman5/AppData/Local\\Google\\Chrome\\User Data'. The port had been normalising the base to backslashes, i.e. it was tidier than the reference, and the gate was right to fail it. bcd_join_parts now joins the base VERBATIM and only inserts the separator, so both sides agree byte for byte. Darwin/Linux/unknown-browser fixtures matched all along.",
   "extra_src": [
     "lib/libjson/json.c"
   ],

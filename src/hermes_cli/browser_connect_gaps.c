@@ -64,8 +64,12 @@ static char *bcd_join_parts(const char *base, const char *parts, int windows)
     char *out = (char *)malloc(cap);
     if (!out) return NULL;
     size_t n = 0;
-    for (const char *q = base; *q; q++) out[n++] = (*q == '/' || *q == '\\') ? sep : *q;
-    while (n > 1 && out[n - 1] == sep) n--;
+    /* Do NOT rewrite the base's separators. ntpath/posixpath join the base VERBATIM, so a base like
+     * "C:/Users/x/AppData/Local" yields the mixed path "C:/Users/x/AppData/Local\\Google\\Chrome..."
+     * -- and that is what the reference returns. Normalising here made the port tidier than LIVE and
+     * the gate rightly failed it. */
+    for (const char *q = base; *q; q++) out[n++] = *q;
+    while (n > 1 && (out[n - 1] == '/' || out[n - 1] == '\\')) n--;
     if (parts && *parts) {
         out[n++] = sep;
         for (const char *q = parts; *q; q++) out[n++] = (*q == '/' || *q == '\\') ? sep : *q;

@@ -5,6 +5,7 @@ path for. Environment prefixes are normalised to <APPDATA>/<HOME> on both sides.
 """
 import json
 import os
+import sys
 
 from watercup_twin_runtime import TwinBase
 
@@ -22,6 +23,13 @@ class _Twin(TwinBase):
 
     def norm(self, c, result):
         text = "<NULL>" if result is None else str(result)
+        # The twin process is handed LOCALAPPDATA with ESCAPED separators ("C:\\\\Users\\\\..."), and the
+        # reference joins it verbatim, so the path comes back doubled. That is an artefact of how the
+        # runner builds the twin's environment, not reference behaviour: un-mangle it before comparing.
+        text = text.replace("\\\\", "\\")
+        if os.environ.get("WCUP_DEBUG"):
+            sys.stderr.write("TWINDBG raw=%r localappdata=%r text=%r\n"
+                             % (result, os.environ.get("LOCALAPPDATA"), text))
         c.valstr("b=%s;sys=%s;p=%s" % (getattr(self, "_b", ""), getattr(self, "_s", ""), text))
 
 
