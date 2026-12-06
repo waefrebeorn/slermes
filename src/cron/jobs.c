@@ -1733,187 +1733,776 @@ static char *normalize_optional_text(const json_t *value, bool strip_trailing_sl
 /* ── CRUD ─────────────────────────────────────────────────────────── */
 
 /* PoP: cronjobs_create_job @ cron/jobs.py:create_job */
-json_t *cronjobs_create_job(const cronjobs_create_opts *o, char **err) {
-    if (!o || !o->schedule) { set_err(err, "schedule is required"); return NULL; }
+/* gateway lifecycle direct-scan subset (Branch A-D regexes + executed
+ * service-manager submit/bootstrap). Heredoc masking, token-splice passes and
+ * the referenced-script walk are NOT reproduced (documented subset). */
+static char *cfg_strndup(const char *s, size_t n) {
+    char *r = (char *)malloc(n + 1);
+    if (!r) return NULL;
+    memcpy(r, s, n);
+    r[n] = '\0';
+    return r;
+}
 
-    json_t *parsed = cronjobs_parse_schedule(o->schedule, err);
-    if (!parsed) return NULL;
-    const char *kind = json_object_get_string(parsed, "kind", "");
+static time_t cfg_timegm2(const struct tm *tmv) {
+    /* days-from-civil (Howard Hinnant algorithm), epoch seconds UTC */
+    long long y = (long long)tmv->tm_year + 1900;
+    int m = tmv->tm_mon + 1;
+    int d = tmv->tm_mday;
+    y -= (m <= 2);
+    long long era = (y >= 0 ? y : y - 399) / 400;
+    long long yoe = y - era * 400;
+    long long doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    long long doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    long long days = era * 146097 + doe - 719468;
+    return (time_t)(days * 86400 + tmv->tm_hour * 3600 + tmv->tm_min * 60 + tmv->tm_sec);
+}
 
-    int repeat = o->repeat;
-    bool has_repeat = o->has_repeat && o->repeat > 0;
-    if (strcmp(kind, "once") == 0 && !has_repeat) { repeat = 1; has_repeat = true; }
-
-    const char *deliver = o->deliver;
-    char *deliver_owned = NULL;
-    if (!deliver)
-        deliver = (o->origin && !json_is_null(o->origin)) ? "origin" : "local";
-
-    char *job_id = new_job_id();
-    char *now = now_iso();
-
-    json_t *skills = cronjobs_normalize_skill_list(o->skill, o->skills);
-    char *model = normalize_optional_cstr(o->model, false);
-    char *provider = normalize_optional_cstr(o->provider, false);
-    char *base_url = normalize_optional_cstr(o->base_url, true);
-    char *script = o->script ? str_strip_dup(o->script) : NULL;
-    if (script && !*script) { free(script); script = NULL; }
-    bool no_agent = o->no_agent;
-
-    if (no_agent && !script) {
-        set_err(err, "no_agent=True requires a script");
-        json_free(parsed); json_free(skills);
-        free(job_id); free(now); free(model); free(provider); free(base_url);
-        free(deliver_owned);
-        return NULL;
+static int cfg_lc_contains_ci(const char *hay, const char *needle) {
+    size_t nl = strlen(needle);
+    for (const char *p = hay; *p; p++) {
+        size_t i = 0;
+        while (i < nl && p[i] && tolower((unsigned char)p[i]) == tolower((unsigned char)needle[i])) i++;
+        if (i == nl) return 1;
     }
+    return 0;
+}
 
-    /* _validate_job_mode_invariants: monitor_script/monitor_url are mutually
-     * exclusive with each other, with no_agent, and require a script. */
+static int cfg_lifecycle_blocked(const char *prompt, const char *script) {
+    char *combined = NULL;
     {
-        char *iv = cronjobs_validate_job_mode_invariants(o->monitor_script,
-                                                        o->monitor_url,
-                                                        no_agent, script);
-        if (iv) {
-            set_err(err, iv); free(iv);
-            json_free(parsed); json_free(skills);
-            free(job_id); free(now); free(model); free(provider); free(base_url);
-            free(script); free(deliver_owned);
-            return NULL;
-        }
-    }
-
-    json_t *toolsets = NULL;
-    if (o->enabled_toolsets && json_is_array(o->enabled_toolsets)) {
-        json_t *tmp = json_array();
-        size_t n = json_array_size(o->enabled_toolsets);
-        for (size_t i = 0; i < n; i++) {
-            char *t = str_strip_dup(json_string_value(json_array_get(o->enabled_toolsets, i)));
-            if (t && *t) json_append(tmp, json_string(t));
-            free(t);
-        }
-        if (json_array_size(tmp) > 0) toolsets = tmp; else json_free(tmp);
-    }
-
-    json_t *context_from = NULL;
-    if (o->context_from) {
-        if (json_is_string(o->context_from)) {
-            char *t = str_strip_dup(json_string_value(o->context_from));
-            if (t && *t) { context_from = json_array(); json_append(context_from, json_string(t)); }
-            free(t);
-        } else if (json_is_array(o->context_from)) {
-            json_t *tmp = json_array();
-            size_t n = json_array_size(o->context_from);
-            for (size_t i = 0; i < n; i++) {
-                char *t = str_strip_dup(json_string_value(json_array_get(o->context_from, i)));
-                if (t && *t) json_append(tmp, json_string(t));
-                free(t);
+        const char *pr = prompt ? prompt : "";
+        size_t need = strlen(pr) + 2;
+        char *script_text = NULL;
+        if (script && *script) {
+            char cand[4096];
+            const char *path = script;
+            struct stat st;
+            if (stat(script, &st) != 0) {
+                const char *home = getenv("HERMES_HOME");
+                if (!home) home = getenv("SLERMES_HOME");
+                if (home) {
+                    snprintf(cand, sizeof(cand), "%s/scripts/%s", home, script);
+                    if (stat(cand, &st) == 0) path = cand;
+                }
             }
-            if (json_array_size(tmp) > 0) context_from = tmp; else json_free(tmp);
+            FILE *f = fopen(path, "rb");
+            if (f) {
+                fseek(f, 0, SEEK_END);
+                long sz = ftell(f);
+                fseek(f, 0, SEEK_SET);
+                if (sz >= 0 && sz < 1024 * 1024) {
+                    script_text = (char *)malloc((size_t)sz + 1);
+                    size_t got = fread(script_text, 1, (size_t)sz, f);
+                    script_text[got] = '\0';
+                }
+                fclose(f);
+            }
+        }
+        if (script_text) need += strlen(script_text) + 1;
+        combined = (char *)malloc(need + 1);
+        snprintf(combined, need + 1, "%s%s%s", pr, script_text ? "\n" : "", script_text ? script_text : "");
+        free(script_text);
+    }
+    {
+        char *w = combined;
+        for (char *r = combined; *r; r++) {
+            if (r[0] == '\\' && r[1] == '\n') { *w++ = ' '; r++; while (r[1] == ' ' || r[1] == '\t') r++; }
+            else if (r[0] == '\\' && r[1] == '\r' && r[2] == '\n') { *w++ = ' '; r += 2; while (r[1] == ' ' || r[1] == '\t') r++; }
+            else *w++ = *r;
+        }
+        *w = '\0';
+    }
+    int blocked = 0;
+    {
+        const char *verbs[] = {"restart", "stop", "uninstall", NULL};
+        const char *p = combined;
+        while (*p && !blocked) {
+            const char *h = NULL;
+            for (const char *q = p; *q; q++) {
+                if ((q == combined || !(isalnum((unsigned char)q[-1]) || q[-1] == '_' || q[-1] == '/' || q[-1] == '.' || q[-1] == '-')) &&
+                    (q[0] == 'h' || q[0] == 'H') && (q[1] == 'e' || q[1] == 'E') &&
+                    (q[2] == 'r' || q[2] == 'R') && (q[3] == 'm' || q[3] == 'M') &&
+                    (q[4] == 'e' || q[4] == 'E') && (q[5] == 's' || q[5] == 'S')) { h = q; break; }
+            }
+            if (!h) break;
+            const char *q = h + 6;
+            if (*q == '.') {
+                const char *suf[] = {"exe", "cmd", "bat", "com", "ps1", NULL};
+                int matched = 0;
+                for (int i = 0; suf[i]; i++) {
+                    size_t l = strlen(suf[i]);
+                    size_t j = 0;
+                    while (j < l && q[1 + j] && tolower((unsigned char)q[1 + j]) == suf[i][j]) j++;
+                    if (j == l) { q += 1 + l; matched = 1; break; }
+                }
+                if (!matched) { p = h + 6; continue; }
+            }
+            while (*q && isspace((unsigned char)*q)) q++;
+            int isgw = 1;
+            const char *gw = "gateway";
+            for (int i = 0; i < 7; i++) { if (tolower((unsigned char)q[i]) != gw[i]) { isgw = 0; break; } }
+            if (!isgw) { p = h + 6; continue; }
+            q += 7;
+            while (*q && isspace((unsigned char)*q)) q++;
+            for (int vi = 0; verbs[vi]; vi++) {
+                size_t vl = strlen(verbs[vi]);
+                size_t j = 0;
+                while (j < vl && q[j] && tolower((unsigned char)q[j]) == verbs[vi][j]) j++;
+                if (j == vl && !(isalnum((unsigned char)q[vl]) || q[vl] == '_')) blocked = 1;
+            }
+            p = h + 6;
         }
     }
-
-    char *workdir = NULL;
-    if (o->workdir) {
-        char *werr = NULL;
-        workdir = cronjobs_normalize_workdir(o->workdir, &werr);
-        if (werr) {
-            set_err(err, werr); free(werr);
-            json_free(parsed); json_free(skills); json_free(toolsets); json_free(context_from);
-            free(job_id); free(now); free(model); free(provider); free(base_url); free(script);
-            return NULL;
+    if (!blocked) {
+        static const char *pats[] = {
+            "launchctl kickstart", "launchctl unload", "launchctl load", "launchctl stop",
+            "launchctl restart", "launchctl submit", "launchctl bootstrap", "launchctl bootout",
+            "launchctl remove", "launchctl disable", NULL};
+        for (int i = 0; pats[i] && !blocked; i++) {
+            if (cfg_lc_contains_ci(combined, pats[i])) {
+                const char *base = strrchr(pats[i], ' ');
+                if ((base && (strstr(base, "submit") || strstr(base, "bootstrap")))) blocked = 1;
+                else if (cfg_lc_contains_ci(combined, "hermes") && cfg_lc_contains_ci(combined, "gateway")) blocked = 1;
+            }
         }
     }
+    if (!blocked && cfg_lc_contains_ci(combined, "systemctl")) {
+        const char *p = combined;
+        while ((p = strstr(p, "systemctl")) != NULL) {
+            const char *q = p + 9;
+            for (;;) {
+                while (*q && isspace((unsigned char)*q)) q++;
+                if (*q == '-') { while (*q && !isspace((unsigned char)*q)) q++; continue; }
+                break;
+            }
+            if (cfg_lc_contains_ci(q, "restart") || cfg_lc_contains_ci(q, "stop") || cfg_lc_contains_ci(q, "start")) {
+                const char *nl = strchr(q, '\n');
+                size_t seglen = nl ? (size_t)(nl - q) : strlen(q);
+                char *seg = cfg_strndup(q, seglen);
+                if (seg && cfg_lc_contains_ci(seg, "hermes") && cfg_lc_contains_ci(seg, "gateway")) blocked = 1;
+                free(seg);
+            }
+            p = q;
+            if (blocked) break;
+        }
+    }
+    if (!blocked) {
+        static const char *killers[] = {"pkill", "kill", "taskkill", "stop-process", NULL};
+        for (int ki = 0; killers[ki] && !blocked; ki++) {
+            const char *p = combined;
+            size_t kl = strlen(killers[ki]);
+            while ((p = strstr(p, killers[ki])) != NULL) {
+                int boundary_before = (p == combined) || !(isalnum((unsigned char)p[-1]) || p[-1] == '_');
+                int boundary_after = !(isalnum((unsigned char)p[kl]) || p[kl] == '_');
+                if (boundary_before && boundary_after) {
+                    const char *nl = strchr(p, '\n');
+                    size_t seglen = nl ? (size_t)(nl - p) : strlen(p);
+                    char *seg = cfg_strndup(p, seglen);
+                    if (seg && cfg_lc_contains_ci(seg, "hermes") && cfg_lc_contains_ci(seg, "gateway")) blocked = 1;
+                    free(seg);
+                    if (blocked) break;
+                }
+                p += kl;
+            }
+        }
+    }
+    free(combined);
+    return blocked;
+}
 
-    char *prompt_text = o->prompt ? xstrdup(o->prompt) : xstrdup("");
+/* PoP: cronjobs_create_job_core @ cron/jobs.py:create_job
+ * Faithful flow over a params JSON object (create_job kwargs). Seams:
+ * now_epoch/hermes_off model _hermes_now(); fixed_id replaces uuid4;
+ * main_provider/main_model model _main_model_pin(). jobs_path is the
+ * store file appended to. Returns the job object or NULL with
+ * *err_kind set (static token). */
+static json_t *cfg_create_fail(const char **err_kind, const char *kind) {
+    if (err_kind) *err_kind = kind;
+    return NULL;
+}
 
-    char *lc_err = cron_lifecycle_check_gateway_lifecycle(prompt_text, script);
-    if (lc_err) {
-        set_err(err, lc_err); free(lc_err);
-        json_free(parsed); json_free(skills); json_free(toolsets); json_free(context_from);
-        free(job_id); free(now); free(model); free(provider); free(base_url);
-        free(script); free(workdir); free(prompt_text);
-        return NULL;
+static int cfg_py_truthy_any(const json_t *v) {
+    if (!v) return 0;
+    switch (v->type) {
+        case JSON_NULL: return 0;
+        case JSON_BOOL: return v->bool_val ? 1 : 0;
+        case JSON_NUMBER: return v->num_val != 0;
+        case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
+        case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+        default: return 0;
+    }
+}
+
+static char *cfg_opt_text(const json_t *v, int strip_trailing_slash) {
+    if (!v || v->type != JSON_STRING) return NULL;
+    char *s = str_strip_dup(v->str_val ? v->str_val : "");
+    if (!s) return NULL;
+    if (strip_trailing_slash) {
+        size_t n = strlen(s);
+        while (n > 0 && s[n - 1] == '/') s[--n] = '\0';
+    }
+    if (!*s) { free(s); return NULL; }
+    return s;
+}
+
+static void cfg_iso_format2(long long epoch, long long off, char *out, size_t out_sz) {
+    time_t wt = (time_t)(epoch + off);
+    struct tm tmv;
+    gmtime_r(&wt, &tmv);
+    char base[32];
+    strftime(base, sizeof(base), "%Y-%m-%dT%H:%M:%S", &tmv);
+    long long ao = off < 0 ? -off : off;
+    snprintf(out, out_sz, "%s%c%02lld:%02lld", base, off < 0 ? '-' : '+', ao / 3600, (ao % 3600) / 60);
+}
+
+static void cfg_create_free_strs(char *a, char *b, char *c, char *d, char *e, char *f, char *g, char *h) {
+    free(a); free(b); free(c); free(d); free(e); free(f); free(g); free(h);
+}
+
+json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
+                                 long long now_epoch, long long hermes_off,
+                                 const char *fixed_id,
+                                 const char *main_provider, const char *main_model,
+                                 const char **err_kind) {
+    if (err_kind) *err_kind = NULL;
+    if (!params || params->type != JSON_OBJECT) return cfg_create_fail(err_kind, "params");
+    json_t *job = NULL;
+    char *now_iso = NULL;
+    json_t *parsed_j = NULL;
+    char *model = NULL, *provider = NULL, *base_url = NULL, *script = NULL;
+    char *mscript = NULL, *murl = NULL, *interp = NULL, *workdir = NULL;
+    char *prompt_text = NULL, *name_s = NULL;
+    json_t *skills = NULL, *toolsets = NULL, *context_from = NULL, *failure_deliver = NULL;
+    char *reasoning = NULL;
+    char *tz_name = NULL;
+    int paused = 0;
+    const char *paused_reason = NULL;
+#define CF_FAIL(k) do { \
+    if (parsed_j) json_free(parsed_j); \
+    if (skills) json_free(skills); \
+    if (toolsets) json_free(toolsets); \
+    if (context_from) json_free(context_from); \
+    if (failure_deliver) json_free(failure_deliver); \
+    cfg_create_free_strs(model, provider, base_url, script, mscript, murl, interp, workdir); \
+    free(reasoning); free(tz_name); free(prompt_text); free(name_s); free(now_iso); \
+    return cfg_create_fail(err_kind, (k)); } while (0)
+
+    json_t *pv = json_object_get(params, "paused");
+    if (pv && pv->type != JSON_NULL) {
+        if (pv->type != JSON_BOOL) CF_FAIL("paused-type");
+        paused = pv->bool_val ? 1 : 0;
+    }
+    json_t *prv = json_object_get(params, "paused_reason");
+    if (prv && prv->type != JSON_NULL) {
+        if (prv->type != JSON_STRING) CF_FAIL("paused-reason-type");
+        paused_reason = prv->str_val ? prv->str_val : "";
+        if (!paused) CF_FAIL("paused-reason-needs-paused");
     }
 
-    const char *label = NULL;
-    if (*prompt_text) label = prompt_text;
-    else if (json_array_size(skills) > 0) label = json_string_value(json_array_get(skills, 0));
-    else if (no_agent && script) label = script;
-    else label = "cron job";
-    char label_buf[64];
-    hermes_strlcpy(label_buf, label, 50); label_buf[50] = '\0';
-    char *label_stripped = str_strip_dup(label_buf);
+    const char *schedule_s = NULL;
+    {
+        json_t *sv = json_object_get(params, "schedule");
+        if (!sv || sv->type != JSON_STRING) CF_FAIL("schedule");
+        schedule_s = sv->str_val ? sv->str_val : "";
+    }
+    const char *pkind = NULL;
+    parsed_j = cronjobs_parse_schedule_core(schedule_s, now_epoch, hermes_off, &pkind);
+    if (!parsed_j) CF_FAIL(pkind ? pkind : "cron");
+    const char *kind = json_object_get_string(parsed_j, "kind", "");
 
-    json_t *job = json_object();
-    json_set(job, "id", json_string(job_id));
-    if (o->name) json_set(job, "name", json_string(o->name));
-    else json_set(job, "name", json_string(label_stripped));
+    long long repeat_val = -1;
+    int repeat_is_none = 1;
+    {
+        json_t *rv = json_object_get(params, "repeat");
+        if (rv && rv->type != JSON_NULL) {
+            if (rv->type == JSON_STRING) {
+                char *ls = str_strip_dup(rv->str_val ? rv->str_val : "");
+                str_tolower_inplace(ls);
+                if (!*ls || strcmp(ls, "forever") == 0 || strcmp(ls, "infinite") == 0 ||
+                    strcmp(ls, "inf") == 0 || strcmp(ls, "none") == 0) {
+                } else if (strcmp(ls, "once") == 0 || strcmp(ls, "one") == 0 || strcmp(ls, "1x") == 0) {
+                    repeat_val = 1; repeat_is_none = 0;
+                } else {
+                    char *e = NULL;
+                    long long v = strtoll(ls, &e, 10);
+                    if (!e || e == ls || *e != '\0') {
+                        free(ls);
+                        CF_FAIL("repeat");
+                    }
+                    repeat_val = v; repeat_is_none = (v <= 0);
+                }
+                free(ls);
+            } else if (rv->type == JSON_NUMBER) {
+                long long v = (long long)rv->num_val;
+                repeat_val = v; repeat_is_none = (v <= 0);
+            } else if (rv->type == JSON_BOOL) {
+                repeat_val = rv->bool_val ? 1 : 0;
+                repeat_is_none = !rv->bool_val;
+            } else {
+                CF_FAIL("repeat");
+            }
+            if (!repeat_is_none && repeat_val <= 0) repeat_is_none = 1;
+        }
+    }
+    if (strcmp(kind, "once") == 0 && repeat_is_none) { repeat_val = 1; repeat_is_none = 0; }
+
+    const char *deliver = NULL;
+    {
+        json_t *dv = json_object_get(params, "deliver");
+        json_t *ov = json_object_get(params, "origin");
+        if (!dv || dv->type == JSON_NULL)
+            deliver = (ov && ov->type != JSON_NULL) ? "origin" : "local";
+        else if (dv->type == JSON_STRING)
+            deliver = dv->str_val ? dv->str_val : "";
+        else
+            deliver = "";
+    }
+
+    model = cfg_opt_text(json_object_get(params, "model"), 0);
+    provider = cfg_opt_text(json_object_get(params, "provider"), 0);
+    base_url = cfg_opt_text(json_object_get(params, "base_url"), 1);
+    script = cfg_opt_text(json_object_get(params, "script"), 0);
+    mscript = cfg_opt_text(json_object_get(params, "monitor_script"), 0);
+    murl = cfg_opt_text(json_object_get(params, "monitor_url"), 0);
+    interp = cfg_opt_text(json_object_get(params, "interpreter"), 0);
+    {
+        json_t *tv = json_object_get(params, "enabled_toolsets");
+        if (tv && tv->type != JSON_NULL) {
+            if (tv->type != JSON_ARRAY) CF_FAIL("toolsets");
+            toolsets = json_array();
+            for (size_t i = 0; i < tv->c.count; i++) {
+                json_t *it = tv->c.items[i];
+                char buf[1024];
+                if (it && it->type == JSON_STRING) snprintf(buf, sizeof(buf), "%s", it->str_val ? it->str_val : "");
+                else if (it && it->type == JSON_NUMBER) snprintf(buf, sizeof(buf), "%g", it->num_val);
+                else if (it && it->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", it->bool_val ? "True" : "False");
+                else continue;
+                char *tsz = str_strip_dup(buf);
+                if (tsz && *tsz) json_append(toolsets, json_string(tsz));
+                free(tsz);
+            }
+        }
+    }
+    {
+        const char *ws = NULL;
+        json_t *wv = json_object_get(params, "workdir");
+        if (wv && wv->type == JSON_STRING) ws = wv->str_val;
+        else if (wv && wv->type != JSON_NULL) ws = "";
+        if (ws) {
+            char *werr = NULL;
+            workdir = cronjobs_normalize_workdir(ws, &werr);
+            if (werr) {
+                const char *k = strstr(werr, "absolute") ? "workdir-abs" :
+                                (strstr(werr, "does not exist") ? "workdir-missing" : "workdir-notdir");
+                free(werr);
+                CF_FAIL(k);
+            }
+        }
+    }
+    int no_agent = 0;
+    {
+        json_t *nv = json_object_get(params, "no_agent");
+        no_agent = cfg_py_truthy_any(nv);
+    }
+    {
+        json_t *cv = json_object_get(params, "context_from");
+        if (cv && cv->type == JSON_STRING) {
+            char *tsz = str_strip_dup(cv->str_val ? cv->str_val : "");
+            if (tsz && *tsz) { context_from = json_array(); json_append(context_from, json_string(tsz)); }
+            free(tsz);
+        } else if (cv && cv->type == JSON_ARRAY) {
+            json_t *tmp = json_array();
+            for (size_t i = 0; i < cv->c.count; i++) {
+                json_t *it = cv->c.items[i];
+                char buf[1024];
+                if (it && it->type == JSON_STRING) snprintf(buf, sizeof(buf), "%s", it->str_val ? it->str_val : "");
+                else if (it && it->type == JSON_NUMBER) snprintf(buf, sizeof(buf), "%g", it->num_val);
+                else if (it && it->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", it->bool_val ? "True" : "False");
+                else continue;
+                char *tsz = str_strip_dup(buf);
+                if (tsz && *tsz) json_append(tmp, json_string(tsz));
+                free(tsz);
+            }
+            if (tmp->c.count > 0) context_from = tmp; else json_free(tmp);
+        }
+    }
+    {
+        json_t *fv = json_object_get(params, "failure_deliver");
+        if (fv && fv->type == JSON_ARRAY) {
+            char joined[4096];
+            joined[0] = '\0';
+            for (size_t i = 0; i < fv->c.count; i++) {
+                json_t *it = fv->c.items[i];
+                char buf[1024];
+                if (it && it->type == JSON_STRING) snprintf(buf, sizeof(buf), "%s", it->str_val ? it->str_val : "");
+                else if (it && it->type == JSON_NUMBER) snprintf(buf, sizeof(buf), "%g", it->num_val);
+                else if (it && it->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", it->bool_val ? "True" : "False");
+                else continue;
+                char *tsz = str_strip_dup(buf);
+                if (tsz && *tsz) {
+                    if (joined[0]) strncat(joined, ",", sizeof(joined) - strlen(joined) - 1);
+                    strncat(joined, tsz, sizeof(joined) - strlen(joined) - 1);
+                }
+                free(tsz);
+            }
+            if (joined[0]) failure_deliver = json_string(joined);
+        } else if (fv && fv->type == JSON_STRING) {
+            char *tsz = cfg_opt_text(fv, 0);
+            if (tsz) { failure_deliver = json_string(tsz); free(tsz); }
+        }
+    }
+    long long grace_minutes_val = 0;
+    int grace_present = 0;
+    {
+        json_t *tzv = json_object_get(params, "timezone");
+        if (tzv && tzv->type != JSON_NULL) {
+            if (tzv->type != JSON_STRING) CF_FAIL("tz");
+            char *ts = str_strip_dup(tzv->str_val ? tzv->str_val : "");
+            if (ts && *ts) {
+                int valid = (strcmp(ts, "UTC") == 0);
+                if (!valid) {
+                    const char *roots[3];
+                    roots[0] = getenv("TZDIR");
+                    roots[1] = "/usr/share/zoneinfo/";
+                    roots[2] = "C:/msys64/usr/share/zoneinfo/";
+                    char zp[1024];
+                    for (int ri = 0; ri < 3 && !valid; ri++) {
+                        if (!roots[ri]) continue;
+                        snprintf(zp, sizeof(zp), "%s%s", roots[ri], ts);
+                        struct stat zst;
+                        if (stat(zp, &zst) == 0) valid = 1;
+                    }
+                }
+                if (!valid) { free(ts); CF_FAIL("tz"); }
+                tz_name = ts;
+            } else free(ts);
+        }
+        json_t *gv = json_object_get(params, "grace_minutes");
+        if (gv && gv->type != JSON_NULL) {
+            long gm = 0;
+            int has = 0;
+            if (gv->type == JSON_STRING) {
+                const char *s = gv->str_val ? gv->str_val : "";
+                while (*s && isspace((unsigned char)*s)) s++;
+                size_t n = strlen(s);
+                while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+                if (n == 0) has = 0;
+                else {
+                    size_t i0 = (s[0] == '+' || s[0] == '-') ? 1 : 0;
+                    int digs = i0 < n;
+                    for (size_t k = i0; k < n; k++) if (!isdigit((unsigned char)s[k])) digs = 0;
+                    if (!digs) CF_FAIL("grace");
+                    char buf[64];
+                    if (n >= sizeof(buf)) n = sizeof(buf) - 1;
+                    memcpy(buf, s, n); buf[n] = '\0';
+                    gm = strtol(buf, NULL, 10);
+                    has = 1;
+                }
+            } else if (gv->type == JSON_NUMBER) {
+                double d = gv->num_val;
+                gm = (long)d;
+                if ((double)gm != d) CF_FAIL("grace");
+                has = 1;
+            } else {
+                CF_FAIL("grace");
+            }
+            if (has && (gm < 0 || gm > 24 * 60)) CF_FAIL("grace");
+            grace_minutes_val = gm;
+            grace_present = has;
+        }
+    }
+    int catch_up_kind = 0, catch_up_val = 0;
+    {
+        json_t *cv = json_object_get(params, "catch_up");
+        if (cv && cv->type != JSON_NULL) {
+            if (cv->type != JSON_BOOL) CF_FAIL("catch-up");
+            catch_up_kind = 1;
+            catch_up_val = cv->bool_val ? 1 : 0;
+        }
+    }
+    int wrap_kind = 0, wrap_val = 0;
+    {
+        json_t *wv = json_object_get(params, "wrap_response");
+        if (wv && wv->type != JSON_NULL) {
+            if (wv->type != JSON_BOOL) CF_FAIL("wrap-response");
+            wrap_kind = 1;
+            wrap_val = wv->bool_val ? 1 : 0;
+        }
+    }
+    {
+        const char *skill_c = NULL;
+        json_t *sv = json_object_get(params, "skill");
+        if (sv && sv->type == JSON_STRING) skill_c = sv->str_val;
+        skills = cronjobs_normalize_skill_list(skill_c, json_object_get(params, "skills"));
+    }
+    int attach_kind = 0, attach_val = 0;
+    {
+        json_t *av = json_object_get(params, "attach_to_session");
+        if (av && av->type == JSON_BOOL) { attach_kind = 1; attach_val = av->bool_val ? 1 : 0; }
+    }
+    {
+        json_t *rv = json_object_get(params, "reasoning_effort");
+        if (rv && rv->type != JSON_NULL) {
+            char *rerr = NULL;
+            if (rv->type == JSON_STRING) {
+                reasoning = cronjobs_normalize_reasoning_effort(rv->str_val ? rv->str_val : "", &rerr);
+            } else {
+                char buf[128];
+                if (rv->type == JSON_NUMBER) snprintf(buf, sizeof(buf), "%g", rv->num_val);
+                else if (rv->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", rv->bool_val ? "True" : "False");
+                else snprintf(buf, sizeof(buf), "");
+                reasoning = cronjobs_normalize_reasoning_effort(buf, &rerr);
+            }
+            if (rerr) { free(rerr); CF_FAIL("reasoning"); }
+        }
+    }
+    if (mscript && murl) CF_FAIL("mode");
+    if ((mscript || murl) && no_agent) CF_FAIL("mode");
+    if (no_agent && !script) CF_FAIL("mode");
+    if (script) {
+        int has_space = 0;
+        for (const char *q = script; *q; q++) if (isspace((unsigned char)*q)) { has_space = 1; break; }
+        if (has_space) {
+            char cand[4096];
+            int exists = 0;
+            struct stat cst;
+            if (script[0] == '~') {
+                const char *h = getenv("HOME");
+                if (!h) h = getenv("USERPROFILE");
+                if (h) { snprintf(cand, sizeof(cand), "%s%s", h, script + 1); exists = stat(cand, &cst) == 0; }
+            } else if (script[0] == '/' || script[0] == '\\' ||
+                       (((script[0] >= 'A' && script[0] <= 'Z') || (script[0] >= 'a' && script[0] <= 'z')) && script[1] == ':')) {
+                exists = stat(script, &cst) == 0;
+            } else {
+                const char *home = getenv("HERMES_HOME");
+                if (!home) home = getenv("SLERMES_HOME");
+                if (home) { snprintf(cand, sizeof(cand), "%s/scripts/%s", home, script); exists = stat(cand, &cst) == 0; }
+                if (!exists) exists = stat(script, &cst) == 0;
+            }
+            if (!exists) CF_FAIL("mode");
+        }
+    }
+    if (grace_present && strcmp(kind, "cron") != 0) CF_FAIL("knobs");
+    {
+        json_t *pv2 = json_object_get(params, "prompt");
+        char *coerced = cronjobs_coerce_job_text(pv2, "");
+        prompt_text = str_strip_dup(coerced ? coerced : "");
+        free(coerced);
+    }
+    if (!prompt_text[0] && !script && (!skills || skills->c.count == 0)) CF_FAIL("empty");
+    if (cfg_lifecycle_blocked(prompt_text, script)) CF_FAIL("gateway");
+    {
+        json_t *nv = json_object_get(params, "name");
+        const char *raw_name = (nv && nv->type == JSON_STRING) ? nv->str_val : NULL;
+        if (!raw_name || !*raw_name) {
+            const char *label_source = NULL;
+            char *owned_label = NULL;
+            if (prompt_text[0]) label_source = prompt_text;
+            else if (skills && skills->c.count > 0) label_source = json_string_value(skills->c.items[0]);
+            else if (no_agent && script) label_source = script;
+            else label_source = "cron job";
+            owned_label = xstrdup(label_source);
+            if (owned_label && strlen(owned_label) > 50) owned_label[50] = '\0';
+            name_s = owned_label ? str_strip_dup(owned_label) : NULL;
+            free(owned_label);
+            if (!name_s || !*name_s) { free(name_s); name_s = xstrdup("cron job"); }
+        } else {
+            name_s = xstrdup(raw_name);
+        }
+        if (!name_s) name_s = xstrdup("cron job");
+    }
+    {
+        json_t *pv3 = json_object_get(params, "pinned");
+        int pinned = pv3 && pv3->type == JSON_BOOL && pv3->bool_val;
+        if (pinned && !model) {
+            free(provider);
+            provider = main_provider ? xstrdup(main_provider) : NULL;
+            model = main_model ? xstrdup(main_model) : NULL;
+        }
+    }
+    char nowbuf[64];
+    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    now_iso = xstrdup(nowbuf);
+    char *next_run = NULL;
+    if (strcmp(kind, "once") == 0) {
+        const char *run_at = json_object_get_string(parsed_j, "run_at", NULL);
+        int ok = 0;
+        if (run_at) {
+            time_t rt = iso_to_ts(run_at);
+            if (rt != (time_t)-1 && (double)(now_epoch - (long long)rt) <= 120.0) ok = 1;
+        }
+        if (!ok) { free(next_run); CF_FAIL("past-grace"); }
+        next_run = xstrdup(run_at);
+    } else if (strcmp(kind, "interval") == 0) {
+        json_t *mv = json_object_get(parsed_j, "minutes");
+        long long mins = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
+        char nb[64];
+        cfg_iso_format2(now_epoch + mins * 60, hermes_off, nb, sizeof(nb));
+        next_run = xstrdup(nb);
+    } else if (strcmp(kind, "cron") == 0) {
+        const char *expr = json_object_get_string(parsed_j, "expr", NULL);
+        cron_expr_t *ce = expr ? cron_parse(expr, NULL) : NULL;
+        if (ce) {
+            time_t wt = (time_t)(now_epoch + hermes_off);
+            struct tm from, nxt;
+            gmtime_r(&wt, &from);
+            if (cron_next(ce, &from, &nxt)) {
+                time_t nt = cfg_timegm2(&nxt);
+                char nb[64];
+                cfg_iso_format2((long long)nt - hermes_off, hermes_off, nb, sizeof(nb));
+                next_run = xstrdup(nb);
+            }
+            cron_free(ce);
+        }
+    }
+    job = json_object();
+    json_set(job, "id", json_string(fixed_id ? fixed_id : ""));
+    json_set(job, "name", json_string(name_s));
     json_set(job, "prompt", json_string(prompt_text));
     json_set(job, "skills", json_copy(skills));
-    if (json_array_size(skills) > 0)
-        json_set(job, "skill", json_string(json_string_value(json_array_get(skills, 0))));
-    else json_set(job, "skill", json_null());
+    if (skills && skills->c.count > 0)
+        json_set(job, "skill", json_copy(skills->c.items[0]));
+    else
+        json_set(job, "skill", json_null());
     json_set(job, "model", model ? json_string(model) : json_null());
     json_set(job, "provider", provider ? json_string(provider) : json_null());
-    json_set(job, "provider_snapshot", json_null());
-    json_set(job, "model_snapshot", json_null());
     json_set(job, "base_url", base_url ? json_string(base_url) : json_null());
     json_set(job, "script", script ? json_string(script) : json_null());
     json_set(job, "no_agent", json_bool(no_agent));
-    json_set(job, "context_from", context_from ? context_from : json_null());
-    json_set(job, "schedule", json_copy(parsed));
-    json_set(job, "schedule_display",
-             json_string(json_object_get_string(parsed, "display", o->schedule)));
-    json_t *rep = json_object();
-    json_set(rep, "times", has_repeat ? json_number(repeat) : json_null());
-    json_set(rep, "completed", json_number(0));
-    json_set(job, "repeat", rep);
-    json_set(job, "enabled", json_bool(true));
-    json_set(job, "state", json_string("scheduled"));
-    json_set(job, "paused_at", json_null());
-    json_set(job, "paused_reason", json_null());
-    json_set(job, "created_at", json_string(now));
-    char *next = cronjobs_compute_next_run(parsed, NULL);
-    json_set(job, "next_run_at", next ? json_string(next) : json_null());
-    free(next);
+    json_set(job, "monitor_script", mscript ? json_string(mscript) : json_null());
+    json_set(job, "monitor_url", murl ? json_string(murl) : json_null());
+    json_set(job, "monitor_state", json_null());
+    json_set(job, "context_from", context_from ? json_copy(context_from) : json_null());
+    json_set(job, "schedule", json_copy(parsed_j));
+    {
+        const char *sdisp = json_object_get_string(parsed_j, "display", NULL);
+        json_set(job, "schedule_display", json_string(sdisp ? sdisp : schedule_s));
+    }
+    {
+        json_t *rep = json_object();
+        json_set(rep, "times", repeat_is_none ? json_null() : json_number((double)repeat_val));
+        json_set(rep, "completed", json_number(0));
+        json_set(job, "repeat", rep);
+    }
+    json_set(job, "enabled", json_bool(!paused));
+    json_set(job, "state", json_string(paused ? "paused" : "scheduled"));
+    json_set(job, "paused_at", paused ? json_string(now_iso) : json_null());
+    if (paused) {
+        char *prs = paused_reason ? str_strip_dup(paused_reason) : NULL;
+        if (prs && *prs) json_set(job, "paused_reason", json_string(prs));
+        else json_set(job, "paused_reason", json_string("Created paused; awaiting operator approval."));
+        free(prs);
+    } else {
+        json_set(job, "paused_reason", json_null());
+    }
+    json_set(job, "created_at", json_string(now_iso));
+    json_set(job, "next_run_at", !paused && next_run ? json_string(next_run) : json_null());
     json_set(job, "last_run_at", json_null());
     json_set(job, "last_status", json_null());
     json_set(job, "last_error", json_null());
     json_set(job, "last_delivery_error", json_null());
-    json_set(job, "deliver", json_string(deliver));
-    json_set(job, "origin", (o->origin && !json_is_null(o->origin)) ? json_copy(o->origin) : json_null());
-    json_set(job, "enabled_toolsets", toolsets ? toolsets : json_null());
-    json_set(job, "workdir", workdir ? json_string(workdir) : json_null());
-    if (o->attach_to_session >= 0)
-        json_set(job, "attach_to_session", json_bool(o->attach_to_session != 0));
-
-    /* monitor_script/monitor_url are stored verbatim (stripped); default null. */
+    json_set(job, "last_delivery_unverified", json_null());
+    json_set(job, "last_failure", json_null());
+    json_set(job, "failure_streak", json_number(0));
+    json_set(job, "deliver", json_string(deliver ? deliver : "local"));
     {
-        char *ms = normalize_optional_cstr(o->monitor_script, false);
-        char *mu = o->monitor_url ? str_strip_dup(o->monitor_url) : NULL;
-        if (mu && !*mu) { free(mu); mu = NULL; }
-        json_set(job, "monitor_script", ms ? json_string(ms) : json_null());
-        json_set(job, "monitor_url", mu ? json_string(mu) : json_null());
-        free(ms); free(mu);
+        json_t *ov = json_object_get(params, "origin");
+        json_set(job, "origin", ov ? json_copy(ov) : json_null());
     }
-    /* _set_preflight_alerted default: False on creation. */
-    json_set(job, "preflight_alerted", json_bool(false));
+    json_set(job, "enabled_toolsets", toolsets ? json_copy(toolsets) : json_null());
+    json_set(job, "workdir", workdir ? json_string(workdir) : json_null());
+    if (attach_kind) json_set(job, "attach_to_session", json_bool(attach_val));
+    if (reasoning) json_set(job, "reasoning_effort", json_string(reasoning));
+    if (failure_deliver) json_set(job, "failure_deliver", json_copy(failure_deliver));
+    if (interp) json_set(job, "interpreter", json_string(interp));
+    if (tz_name) json_set(job, "timezone", json_string(tz_name));
+    if (grace_present) json_set(job, "grace_minutes", json_number((double)grace_minutes_val));
+    if (catch_up_kind) json_set(job, "catch_up", json_bool(catch_up_val));
+    if (wrap_kind) json_set(job, "wrap_response", json_bool(wrap_val));
 
-    int lk = cronjobs_lock();
-    char *lerr = NULL;
-    json_t *jobs = cronjobs_load_jobs(&lerr);
-    free(lerr);
-    if (!jobs) jobs = json_array();
-    json_append(jobs, json_copy(job));
-    cronjobs_save_jobs(jobs);
-    json_free(jobs);
-    cronjobs_unlock(lk);
+    {
+        json_t *existing = json_array();
+        FILE *ef = jobs_path ? fopen(jobs_path, "rb") : NULL;
+        if (ef) {
+            fseek(ef, 0, SEEK_END);
+            long sz = ftell(ef);
+            fseek(ef, 0, SEEK_SET);
+            if (sz > 0) {
+                char *contents = (char *)malloc((size_t)sz + 1);
+                size_t nn = fread(contents, 1, (size_t)sz, ef);
+                contents[nn] = '\0';
+                json_t *data = json_parse(contents, NULL);
+                if (data) {
+                    int rep2 = 0;
+                    json_t *loaded = cronjobs_load_jobs_core(data, &rep2);
+                    if (loaded) { json_free(existing); existing = loaded; }
+                    json_free(data);
+                }
+                free(contents);
+            }
+            fclose(ef);
+        }
+        json_append(existing, json_copy(job));
+        json_t *doc = json_object();
+        json_set(doc, "jobs", existing);
+        char *ser = json_dumps_default(doc);
+        json_free(doc);
+        if (jobs_path && ser) {
+            FILE *wf = fopen(jobs_path, "wb");
+            if (wf) { fputs(ser, wf); fclose(wf); }
+        }
+        free(ser);
+    }
 
-    json_free(parsed); json_free(skills);
-    free(job_id); free(now); free(model); free(provider); free(base_url);
-    free(script); free(workdir); free(prompt_text); free(label_stripped);
-    free(deliver_owned);
+    json_free(parsed_j);
+    if (skills) json_free(skills);
+    if (toolsets) json_free(toolsets);
+    if (context_from) json_free(context_from);
+    if (failure_deliver) json_free(failure_deliver);
+    cfg_create_free_strs(model, provider, base_url, script, mscript, murl, interp, workdir);
+    free(reasoning); free(tz_name); free(prompt_text); free(name_s); free(now_iso); free(next_run);
+    return job;
+#undef CF_FAIL
+}
+
+json_t *cronjobs_create_job(const cronjobs_create_opts *o, char **err) {
+    if (!o || !o->schedule) { set_err(err, "schedule is required"); return NULL; }
+    json_t *params = json_object();
+    json_set(params, "prompt", o->prompt ? json_string(o->prompt) : json_null());
+    json_set(params, "schedule", json_string(o->schedule));
+    if (o->name) json_set(params, "name", json_string(o->name));
+    if (o->has_repeat) json_set(params, "repeat", json_number((double)o->repeat));
+    if (o->deliver) json_set(params, "deliver", json_string(o->deliver));
+    if (o->origin) json_set(params, "origin", json_copy(o->origin));
+    if (o->skill) json_set(params, "skill", json_string(o->skill));
+    if (o->skills) json_set(params, "skills", json_copy(o->skills));
+    if (o->model) json_set(params, "model", json_string(o->model));
+    if (o->provider) json_set(params, "provider", json_string(o->provider));
+    if (o->base_url) json_set(params, "base_url", json_string(o->base_url));
+    if (o->script) json_set(params, "script", json_string(o->script));
+    if (o->context_from) json_set(params, "context_from", json_copy(o->context_from));
+    if (o->enabled_toolsets) json_set(params, "enabled_toolsets", json_copy(o->enabled_toolsets));
+    if (o->workdir) json_set(params, "workdir", json_string(o->workdir));
+    json_set(params, "no_agent", json_bool(o->no_agent));
+    if (o->attach_to_session >= 0) json_set(params, "attach_to_session", json_bool(o->attach_to_session != 0));
+    if (o->monitor_script) json_set(params, "monitor_script", json_string(o->monitor_script));
+    if (o->monitor_url) json_set(params, "monitor_url", json_string(o->monitor_url));
+    char *jobs_path = cronjobs_jobs_file();
+    time_t now_t = time(NULL);
+    struct tm lt, gt;
+    localtime_r(&now_t, &lt);
+    gmtime_r(&now_t, &gt);
+    time_t lt_as_utc = cfg_timegm2(&lt);
+    long long off = (long long)(lt_as_utc - (long long)now_t);
+    (void)gt;
+    char *jid = new_job_id();
+    const char *kind = NULL;
+    json_t *job = cronjobs_create_job_core(params, jobs_path, (long long)now_t, off, jid, NULL, NULL, &kind);
+    if (!job) set_err(err, kind ? kind : "create failed");
+    free(jobs_path);
+    free(jid);
+    json_free(params);
     return job;
 }
 

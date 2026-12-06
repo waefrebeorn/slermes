@@ -3,18 +3,41 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "create_job",
+  "c_fn": "cronjobs_create_job_core",
   "py_module": "cron/jobs.py",
   "py_fn": "create_job",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"hello world\", \"schedule\": \"30m\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"daily check\", \"schedule\": \"0 9 * * *\", \"name\": \"\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"30m\", \"paused\": true, \"paused_reason\": \"  waiting \"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"x\", \"schedule\": \"2026-01-01T06:00:00+05:30\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"x\", \"schedule\": \"2025-12-31T00:00:00+05:30\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"x\", \"schedule\": \"2026-01-01T05:29:00+05:30\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"  \", \"schedule\": \"30m\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"30m\", \"reasoning_effort\": \"bogus\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"30m\", \"repeat\": \"banana\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"30m\", \"workdir\": \"C:/nonexistent-xyz-123\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"GWCMD now\", \"schedule\": \"30m\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"30m\", \"grace_minutes\": 5}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"\", \"schedule\": \"30m\", \"skills\": [\"s1\", \"s2\"]}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"30m\", \"monitor_script\": \"a.sh\", \"monitor_url\": \"http://x\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"30m\", \"pinned\": true, \"_main_provider\": \"mp\", \"_main_model\": \"mm\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"30m\", \"enabled_toolsets\": []}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"not a schedule\"}",
+    "{\"_now\": 1767225600, \"_off\": 19800, \"_id\": \"fixedjob0001\", \"prompt\": \"p\", \"schedule\": \"30m\", \"workdir\": \"relative/dir\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c",
+    "src/cron/cron_jobs_fields.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +49,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Rewrote create flow over params core (paused guards, repeat/field normalizers, mode invariants, knobs, empty-payload, lifecycle subset, pinned model, next-run). Lifecycle guard is a documented subset (direct branches; heredoc masking/token-splice/referenced-script walk not reproduced). Fixed-offset tz only."
 }

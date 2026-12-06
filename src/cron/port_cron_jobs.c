@@ -238,160 +238,62 @@ bool cronjobs_save_jobs(const json_t *jobs) {
 /* ── CRUD ─────────────────────────────────────────────────────────── */
 
 /* PoP: cronjobs_create_job @ cron/jobs.py:create_job */
+static time_t pcj_timegm2(const struct tm *tmv) {
+    long long y = (long long)tmv->tm_year + 1900;
+    int m = tmv->tm_mon + 1;
+    int d = tmv->tm_mday;
+    y -= (m <= 2);
+    long long era = (y >= 0 ? y : y - 399) / 400;
+    long long yoe = y - era * 400;
+    long long doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    long long doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    long long days = era * 146097 + doe - 719468;
+    return (time_t)(days * 86400 + tmv->tm_hour * 3600 + tmv->tm_min * 60 + tmv->tm_sec);
+}
+
+extern json_t *cronjobs_create_job_core(const json_t *params, const char *jobs_path,
+                                        long long now_epoch, long long hermes_off,
+                                        const char *fixed_id,
+                                        const char *main_provider, const char *main_model,
+                                        const char **err_kind);
+
 json_t *cronjobs_create_job(const cronjobs_create_opts *o, char **err) {
     if (!o || !o->schedule) { set_err(err, "schedule is required"); return NULL; }
-
-    json_t *parsed = cronjobs_parse_schedule(o->schedule, err);
-    if (!parsed) return NULL;
-    const char *kind = json_object_get_string(parsed, "kind", "");
-
-    int repeat = o->repeat;
-    bool has_repeat = o->has_repeat && o->repeat > 0;
-    if (strcmp(kind, "once") == 0 && !has_repeat) { repeat = 1; has_repeat = true; }
-
-    const char *deliver = o->deliver;
-    char *deliver_owned = NULL;
-    if (!deliver)
-        deliver = (o->origin && !json_is_null(o->origin)) ? "origin" : "local";
-
-    char *job_id = new_job_id();
-    char *now = now_iso();
-
-    json_t *skills = cronjobs_normalize_skill_list(o->skill, o->skills);
-    char *model = normalize_optional_cstr(o->model, false);
-    char *provider = normalize_optional_cstr(o->provider, false);
-    char *base_url = normalize_optional_cstr(o->base_url, true);
-    char *script = o->script ? str_strip_dup(o->script) : NULL;
-    if (script && !*script) { free(script); script = NULL; }
-    bool no_agent = o->no_agent;
-
-    if (no_agent && !script) {
-        set_err(err, "no_agent=True requires a script");
-        json_free(parsed); json_free(skills);
-        free(job_id); free(now); free(model); free(provider); free(base_url);
-        free(deliver_owned);
-        return NULL;
-    }
-
-    json_t *toolsets = NULL;
-    if (o->enabled_toolsets && json_is_array(o->enabled_toolsets)) {
-        json_t *tmp = json_array();
-        size_t n = json_array_size(o->enabled_toolsets);
-        for (size_t i = 0; i < n; i++) {
-            char *t = str_strip_dup(json_string_value(json_array_get(o->enabled_toolsets, i)));
-            if (t && *t) json_append(tmp, json_string(t));
-            free(t);
-        }
-        if (json_array_size(tmp) > 0) toolsets = tmp; else json_free(tmp);
-    }
-
-    json_t *context_from = NULL;
-    if (o->context_from) {
-        if (json_is_string(o->context_from)) {
-            char *t = str_strip_dup(json_string_value(o->context_from));
-            if (t && *t) { context_from = json_array(); json_append(context_from, json_string(t)); }
-            free(t);
-        } else if (json_is_array(o->context_from)) {
-            json_t *tmp = json_array();
-            size_t n = json_array_size(o->context_from);
-            for (size_t i = 0; i < n; i++) {
-                char *t = str_strip_dup(json_string_value(json_array_get(o->context_from, i)));
-                if (t && *t) json_append(tmp, json_string(t));
-                free(t);
-            }
-            if (json_array_size(tmp) > 0) context_from = tmp; else json_free(tmp);
-        }
-    }
-
-    char *workdir = NULL;
-    if (o->workdir) {
-        char *werr = NULL;
-        workdir = cronjobs_normalize_workdir(o->workdir, &werr);
-        if (werr) {
-            set_err(err, werr); free(werr);
-            json_free(parsed); json_free(skills); json_free(toolsets); json_free(context_from);
-            free(job_id); free(now); free(model); free(provider); free(base_url); free(script);
-            return NULL;
-        }
-    }
-
-    char *prompt_text = o->prompt ? xstrdup(o->prompt) : xstrdup("");
-
-    char *lc_err = cron_lifecycle_check_gateway_lifecycle(prompt_text, script);
-    if (lc_err) {
-        set_err(err, lc_err); free(lc_err);
-        json_free(parsed); json_free(skills); json_free(toolsets); json_free(context_from);
-        free(job_id); free(now); free(model); free(provider); free(base_url);
-        free(script); free(workdir); free(prompt_text);
-        return NULL;
-    }
-
-    const char *label = NULL;
-    if (*prompt_text) label = prompt_text;
-    else if (json_array_size(skills) > 0) label = json_string_value(json_array_get(skills, 0));
-    else if (no_agent && script) label = script;
-    else label = "cron job";
-    char label_buf[64];
-    hermes_strlcpy(label_buf, label, 50); label_buf[50] = '\0';
-    char *label_stripped = str_strip_dup(label_buf);
-
-    json_t *job = json_object();
-    json_set(job, "id", json_string(job_id));
-    if (o->name) json_set(job, "name", json_string(o->name));
-    else json_set(job, "name", json_string(label_stripped));
-    json_set(job, "prompt", json_string(prompt_text));
-    json_set(job, "skills", json_copy(skills));
-    if (json_array_size(skills) > 0)
-        json_set(job, "skill", json_string(json_string_value(json_array_get(skills, 0))));
-    else json_set(job, "skill", json_null());
-    json_set(job, "model", model ? json_string(model) : json_null());
-    json_set(job, "provider", provider ? json_string(provider) : json_null());
-    json_set(job, "provider_snapshot", json_null());
-    json_set(job, "model_snapshot", json_null());
-    json_set(job, "base_url", base_url ? json_string(base_url) : json_null());
-    json_set(job, "script", script ? json_string(script) : json_null());
-    json_set(job, "no_agent", json_bool(no_agent));
-    json_set(job, "context_from", context_from ? context_from : json_null());
-    json_set(job, "schedule", json_copy(parsed));
-    json_set(job, "schedule_display",
-             json_string(json_object_get_string(parsed, "display", o->schedule)));
-    json_t *rep = json_object();
-    json_set(rep, "times", has_repeat ? json_number(repeat) : json_null());
-    json_set(rep, "completed", json_number(0));
-    json_set(job, "repeat", rep);
-    json_set(job, "enabled", json_bool(true));
-    json_set(job, "state", json_string("scheduled"));
-    json_set(job, "paused_at", json_null());
-    json_set(job, "paused_reason", json_null());
-    json_set(job, "created_at", json_string(now));
-    char *next = cronjobs_compute_next_run(parsed, NULL);
-    json_set(job, "next_run_at", next ? json_string(next) : json_null());
-    free(next);
-    json_set(job, "last_run_at", json_null());
-    json_set(job, "last_status", json_null());
-    json_set(job, "last_error", json_null());
-    json_set(job, "last_delivery_error", json_null());
-    json_set(job, "deliver", json_string(deliver));
-    json_set(job, "origin", (o->origin && !json_is_null(o->origin)) ? json_copy(o->origin) : json_null());
-    json_set(job, "enabled_toolsets", toolsets ? toolsets : json_null());
-    json_set(job, "workdir", workdir ? json_string(workdir) : json_null());
-    if (o->attach_to_session >= 0)
-        json_set(job, "attach_to_session", json_bool(o->attach_to_session != 0));
-
-    int lk = cronjobs_lock();
-    char *lerr = NULL;
-    json_t *jobs = cronjobs_load_jobs(&lerr);
-    free(lerr);
-    if (!jobs) jobs = json_array();
-    json_append(jobs, json_copy(job));
-    cronjobs_save_jobs(jobs);
-    json_free(jobs);
-    cronjobs_unlock(lk);
-
-    json_free(parsed); json_free(skills);
-    free(job_id); free(now); free(model); free(provider); free(base_url);
-    free(script); free(workdir); free(prompt_text); free(label_stripped);
-    free(deliver_owned);
+    json_t *params = json_object();
+    json_set(params, "prompt", o->prompt ? json_string(o->prompt) : json_null());
+    json_set(params, "schedule", json_string(o->schedule));
+    if (o->name) json_set(params, "name", json_string(o->name));
+    if (o->has_repeat) json_set(params, "repeat", json_number((double)o->repeat));
+    if (o->deliver) json_set(params, "deliver", json_string(o->deliver));
+    if (o->origin) json_set(params, "origin", json_copy(o->origin));
+    if (o->skill) json_set(params, "skill", json_string(o->skill));
+    if (o->skills) json_set(params, "skills", json_copy(o->skills));
+    if (o->model) json_set(params, "model", json_string(o->model));
+    if (o->provider) json_set(params, "provider", json_string(o->provider));
+    if (o->base_url) json_set(params, "base_url", json_string(o->base_url));
+    if (o->script) json_set(params, "script", json_string(o->script));
+    if (o->context_from) json_set(params, "context_from", json_copy(o->context_from));
+    if (o->enabled_toolsets) json_set(params, "enabled_toolsets", json_copy(o->enabled_toolsets));
+    if (o->workdir) json_set(params, "workdir", json_string(o->workdir));
+    json_set(params, "no_agent", json_bool(o->no_agent));
+    if (o->attach_to_session >= 0) json_set(params, "attach_to_session", json_bool(o->attach_to_session != 0));
+    if (o->monitor_script) json_set(params, "monitor_script", json_string(o->monitor_script));
+    if (o->monitor_url) json_set(params, "monitor_url", json_string(o->monitor_url));
+    char *jobs_path = cronjobs_jobs_file();
+    time_t now_t = time(NULL);
+    struct tm lt, gt;
+    localtime_r(&now_t, &lt);
+    gmtime_r(&now_t, &gt);
+    time_t lt_as_utc = pcj_timegm2(&lt);
+    long long off = (long long)(lt_as_utc - (long long)now_t);
+    (void)gt;
+    char *jid = new_job_id();
+    const char *kind = NULL;
+    json_t *job = cronjobs_create_job_core(params, jobs_path, (long long)now_t, off, jid, NULL, NULL, &kind);
+    if (!job) set_err(err, kind ? kind : "create failed");
+    free(jobs_path);
+    free(jid);
+    json_free(params);
     return job;
 }
 
