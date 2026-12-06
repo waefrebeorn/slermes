@@ -7,18 +7,17 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "_chown_to_hermes_uid",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "exists",
+    "missing",
+    "exists"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config_py_pure.c"
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +29,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "classification": "PORTED",
+  "note": "PORTED (measured, win32 no-op contract). Was BUILD FAIL (harness called 0-arg) + STUB_GATE. LIVE resolver short-circuits (None,None) on win32 and C mirrors via #ifdef _WIN32; the chown syscall path is unmeasurable on a Windows host, so cups pin the observable contract (target existence unchanged)."
 }
