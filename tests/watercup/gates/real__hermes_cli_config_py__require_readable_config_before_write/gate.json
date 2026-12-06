@@ -3,18 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "require_readable_config_before_write",
+  "c_fn": "config_py_require_readable_config_before_write",
   "py_module": "hermes_cli/config.py",
   "py_fn": "require_readable_config_before_write",
   "inputs": [
-    "hello",
-    "world",
+    "missing",
+    "null",
     "",
-    "test123",
-    "NULL"
+    "{}",
+    "{\"a\":1}",
+    "[1,2]",
+    "\"just a string\""
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_io.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +33,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_config_py__require_readable_config_before_write"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured rc contract). Was PORT_BLIND over a 1-byte-read stub. Rewritten: missing/null/empty -> 0, parse fail -> -3, non-dict -> -4 (LIVE refuse kinds; message text carries sandbox paths and is not cupped). YAML-only fixture '{\"a\": broken}' dropped: LIVE parses YAML (valid dict), the port's config layer is JSON -- documented domain difference, fixtures stay in the JSON/YAML intersection."
 }

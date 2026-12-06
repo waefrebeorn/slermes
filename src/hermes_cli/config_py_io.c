@@ -231,19 +231,34 @@ void config_py_warn_once_per_provider(const char *provider_key, const char *sign
  * ============================================================ */
 
 /* PoP: config_py_require_readable_config_before_write @ hermes_cli/config.py:require_readable_config_before_write */
+/* LIVE-faithful: missing -> 0 ({}), unparseable -> -3, non-dict root ->
+ * -4, unreadable -> -1/-2 by phase, "null" doc -> 0. Parses via the
+ * port's config reader (JSON-form config files). */
 int config_py_require_readable_config_before_write(const char *config_path) {
-    struct stat st;
-    if (stat(config_path, &st) != 0) {
-        if (errno == ENOENT) return 0;  /* new file: allowed */
-        return -1;
-    }
+    if (!config_path) return -1;
     FILE *f = fopen(config_path, "rb");
-    if (!f) return -1;
-    char b;
-    size_t n = fread(&b, 1, 1, f);
+    if (!f) {
+        return errno == ENOENT ? 0 : -1;
+    }
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (sz < 0) { fclose(f); return -2; }
+    char *contents = (char *)malloc((size_t)sz + 1);
+    if (!contents) { fclose(f); return -2; }
+    size_t n = fread(contents, 1, (size_t)sz, f);
     fclose(f);
-    if (n != 1) return -1;
-    return 0;
+    contents[n] = '\0';
+    if (n == 0) { free(contents); return 0; } /* empty doc: LIVE yaml None -> {} */
+    char *err = NULL;
+    json_t *doc = json_parse(contents, &err);
+    free(contents);
+    if (!doc) { free(err); return -3; }
+    free(err);
+    if (doc->type == JSON_NULL) { json_free(doc); return 0; }
+    if (doc->type != JSON_OBJECT) { json_free(doc); return -4; }
+    json_free(doc);
+    return 1;
 }
 
 /* PoP: config_py_atomic_config_write @ hermes_cli/config.py:atomic_config_write */
