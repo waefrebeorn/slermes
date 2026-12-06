@@ -18,6 +18,20 @@
 #include "hermes_logger.h"
 #include "base64.h"
 #include "libwebsocket/websocket.h"
+#include "noc_w5_hermesconst_b6148b.h"
+
+/* Shell-quote helpers for the curl command builders below: every
+ * interpolated URL/payload is quoted with the gated shlex port, and
+ * JSON string values are escaped before embedding. */
+extern void json_escape_arg(const char *src, char *dst, size_t dst_sz);
+static char *cf_q(const char *s) { return hcsstuck_shlex_quote(s ? s : ""); }
+static char *cf_qurl(const char *a, const char *b, const char *c) {
+    char *tmp = NULL;
+    if (asprintf(&tmp, "%s%s%s", a ? a : "", b ? b : "", c ? c : "") < 0) return NULL;
+    char *q = hcsstuck_shlex_quote(tmp);
+    free(tmp);
+    return q;
+}
 
 /* ── Camofox URL resolution ───────────────────────────────────── */
 
@@ -53,7 +67,7 @@ bool check_camofox_available(void) {
     if (!url) return false;
     /* Attempt a simple HTTP GET to /health or / */
     char cmd[512];
-    snprintf(cmd, sizeof(cmd), "curl -s -o /dev/null -w '%%{http_code}' %s 2>/dev/null", url);
+    { char *_q = cf_q(url); snprintf(cmd, sizeof(cmd), "curl -s -o /dev/null -w '%%{http_code}' %s 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) { free(url); return false; }
     char code[16] = {0};
@@ -160,7 +174,12 @@ char *rewrite_loopback_url_for_camofox(const char *url) {
 char *_adopt_existing_tab(const char *camofox_url, const char *url) {
     if (!camofox_url || !url) return NULL;
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "curl -s -X POST %s/tabs/adopt -d '{\"url\":\"%s\"}' 2>/dev/null", camofox_url, url);
+    { char _esc[2048]; json_escape_arg(url, _esc, sizeof(_esc));
+      char _json[2200]; snprintf(_json, sizeof(_json), "{\"url\":\"%s\"}", _esc);
+      char *_qu = cf_qurl(camofox_url, "/tabs/adopt", NULL);
+      char *_qp = cf_q(_json);
+      snprintf(cmd, sizeof(cmd), "curl -s -X POST %s -d %s 2>/dev/null", _qu ? _qu : "", _qp ? _qp : "");
+      free(_qu); free(_qp); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char buf[1024] = {0};
@@ -176,9 +195,12 @@ char *_adopt_existing_tab(const char *camofox_url, const char *url) {
 char *ensure_tab(const char *camofox_url, const char *url, bool new_window) {
     if (!camofox_url) return NULL;
     char buf[1024];
-    snprintf(buf, sizeof(buf),
-             "curl -s -X POST %s/tabs/ensure -d '{\"url\":\"%s\",\"new_window\":%s}' 2>/dev/null",
-             camofox_url, url, new_window ? "true" : "false");
+    { char _esc[2048]; json_escape_arg(url, _esc, sizeof(_esc));
+      char _json[2200]; snprintf(_json, sizeof(_json), "{\"url\":\"%s\",\"new_window\":%s}", _esc, new_window ? "true" : "false");
+      char *_qu = cf_qurl(camofox_url, "/tabs/ensure", NULL);
+      char *_qp = cf_q(_json);
+      snprintf(buf, sizeof(buf), "curl -s -X POST %s -d %s 2>/dev/null", _qu ? _qu : "", _qp ? _qp : "");
+      free(_qu); free(_qp); }
     FILE *fp = popen(buf, "r");
     if (!fp) return NULL;
     char resp[1024] = {0};
@@ -194,7 +216,7 @@ char *ensure_tab(const char *camofox_url, const char *url, bool new_window) {
 void drop_session(const char *camofox_url, const char *session_id) {
     if (!camofox_url || !session_id) return;
     char cmd[512];
-    snprintf(cmd, sizeof(cmd), "curl -s -X DELETE %s/sessions/%s 2>/dev/null", camofox_url, session_id);
+    { char *_qu = cf_qurl(camofox_url, "/sessions/", session_id); snprintf(cmd, sizeof(cmd), "curl -s -X DELETE %s 2>/dev/null", _qu ? _qu : ""); free(_qu); }
     system(cmd);
 }
 
@@ -202,7 +224,7 @@ void drop_session(const char *camofox_url, const char *session_id) {
 void camofox_soft_cleanup(const char *camofox_url) {
     if (!camofox_url) return;
     char cmd[512];
-    snprintf(cmd, sizeof(cmd), "curl -s -X POST %s/sessions/cleanup 2>/dev/null", camofox_url);
+    { char *_qu = cf_qurl(camofox_url, "/sessions/cleanup", NULL); snprintf(cmd, sizeof(cmd), "curl -s -X POST %s 2>/dev/null", _qu ? _qu : ""); free(_qu); }
     system(cmd);
 }
 
@@ -212,7 +234,7 @@ void camofox_soft_cleanup(const char *camofox_url) {
 char *get_raw(const char *camofox_url, const char *path) {
     if (!camofox_url || !path) return NULL;
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "curl -s %s%s 2>/dev/null", camofox_url, path);
+    { char *_qu = cf_qurl(camofox_url, path, NULL); snprintf(cmd, sizeof(cmd), "curl -s %s 2>/dev/null", _qu ? _qu : ""); free(_qu); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char buf[8192] = {0};
@@ -230,9 +252,13 @@ char *get_raw(const char *camofox_url, const char *path) {
 char *camofox_navigate(const char *camofox_url, const char *session_id, const char *url) {
     if (!camofox_url || !url) return NULL;
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s -X POST %s/sessions/%s/navigate -d '{\"url\":\"%s\"}' 2>/dev/null",
-             camofox_url, session_id, url);
+    { char _esc[2048]; json_escape_arg(url, _esc, sizeof(_esc));
+      char _json[2200]; snprintf(_json, sizeof(_json), "{\"url\":\"%s\"}", _esc);
+      char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/navigate", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      char *_qp = cf_q(_json);
+      snprintf(cmd, sizeof(cmd), "curl -s -X POST %s -d %s 2>/dev/null", _qu ? _qu : "", _qp ? _qp : "");
+      free(_qu); free(_qp); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[512] = {0};
@@ -250,9 +276,12 @@ char *camofox_navigate(const char *camofox_url, const char *session_id, const ch
 char *camofox_click(const char *camofox_url, const char *session_id, int x, int y, bool right_click) {
     if (!camofox_url || !session_id) return NULL;
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s -X POST %s/sessions/%s/click -d '{\"x\":%d,\"y\":%d,\"button\":\"%s\"}' 2>/dev/null",
-             camofox_url, session_id, x, y, right_click ? "right" : "left");
+    { char _json[512]; snprintf(_json, sizeof(_json), "{\"x\":%d,\"y\":%d,\"button\":\"%s\"}", x, y, right_click ? "right" : "left");
+      char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/click", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      char *_qp = cf_q(_json);
+      snprintf(cmd, sizeof(cmd), "curl -s -X POST %s -d %s 2>/dev/null", _qu ? _qu : "", _qp ? _qp : "");
+      free(_qu); free(_qp); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[512] = {0};
@@ -268,9 +297,13 @@ char *camofox_click(const char *camofox_url, const char *session_id, int x, int 
 char *camofox_type(const char *camofox_url, const char *session_id, const char *text) {
     if (!camofox_url || !session_id || !text) return NULL;
     char cmd[1536];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s -X POST %s/sessions/%s/type -d '{\"text\":\"%s\"}' 2>/dev/null",
-             camofox_url, session_id, text);
+    { char _esc[2048]; json_escape_arg(text, _esc, sizeof(_esc));
+      char _json[2200]; snprintf(_json, sizeof(_json), "{\"text\":\"%s\"}", _esc);
+      char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/type", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      char *_qp = cf_q(_json);
+      snprintf(cmd, sizeof(cmd), "curl -s -X POST %s -d %s 2>/dev/null", _qu ? _qu : "", _qp ? _qp : "");
+      free(_qu); free(_qp); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[512] = {0};
@@ -286,9 +319,12 @@ char *camofox_type(const char *camofox_url, const char *session_id, const char *
 char *camofox_scroll(const char *camofox_url, const char *session_id, int dx, int dy) {
     if (!camofox_url || !session_id) return NULL;
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s -X POST %s/sessions/%s/scroll -d '{\"dx\":%d,\"dy\":%d}' 2>/dev/null",
-             camofox_url, session_id, dx, dy);
+    { char _json[256]; snprintf(_json, sizeof(_json), "{\"dx\":%d,\"dy\":%d}", dx, dy);
+      char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/scroll", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      char *_qp = cf_q(_json);
+      snprintf(cmd, sizeof(cmd), "curl -s -X POST %s -d %s 2>/dev/null", _qu ? _qu : "", _qp ? _qp : "");
+      free(_qu); free(_qp); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[512] = {0};
@@ -306,8 +342,10 @@ char *camofox_scroll(const char *camofox_url, const char *session_id, int dx, in
 char *camofox_back(const char *camofox_url, const char *session_id) {
     if (!camofox_url || !session_id) return NULL;
     char cmd[512];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s -X POST %s/sessions/%s/back 2>/dev/null", camofox_url, session_id);
+    { char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/back", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      snprintf(cmd, sizeof(cmd), "curl -s -X POST %s 2>/dev/null", _qu ? _qu : "");
+      free(_qu); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[256] = {0};
@@ -323,9 +361,13 @@ char *camofox_back(const char *camofox_url, const char *session_id) {
 char *camofox_press(const char *camofox_url, const char *session_id, const char *key) {
     if (!camofox_url || !session_id || !key) return NULL;
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s -X POST %s/sessions/%s/press -d '{\"key\":\"%s\"}' 2>/dev/null",
-             camofox_url, session_id, key);
+    { char _esc[512]; json_escape_arg(key, _esc, sizeof(_esc));
+      char _json[640]; snprintf(_json, sizeof(_json), "{\"key\":\"%s\"}", _esc);
+      char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/press", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      char *_qp = cf_q(_json);
+      snprintf(cmd, sizeof(cmd), "curl -s -X POST %s -d %s 2>/dev/null", _qu ? _qu : "", _qp ? _qp : "");
+      free(_qu); free(_qp); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[256] = {0};
@@ -343,8 +385,10 @@ char *camofox_press(const char *camofox_url, const char *session_id, const char 
 char *camofox_close(const char *camofox_url, const char *session_id) {
     if (!camofox_url || !session_id) return NULL;
     char cmd[512];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s -X POST %s/sessions/%s/close 2>/dev/null", camofox_url, session_id);
+    { char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/close", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      snprintf(cmd, sizeof(cmd), "curl -s -X POST %s 2>/dev/null", _qu ? _qu : "");
+      free(_qu); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[256] = {0};
@@ -362,8 +406,10 @@ char *camofox_close(const char *camofox_url, const char *session_id) {
 char *camofox_snapshot(const char *camofox_url, const char *session_id) {
     if (!camofox_url || !session_id) return NULL;
     char cmd[512];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s %s/sessions/%s/screenshot 2>/dev/null", camofox_url, session_id);
+    { char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/screenshot", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      snprintf(cmd, sizeof(cmd), "curl -s %s 2>/dev/null", _qu ? _qu : "");
+      free(_qu); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[8192] = {0};
@@ -379,8 +425,10 @@ char *camofox_snapshot(const char *camofox_url, const char *session_id) {
 json_t *camofox_get_images(const char *camofox_url, const char *session_id) {
     if (!camofox_url || !session_id) return NULL;
     char cmd[512];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s %s/sessions/%s/images 2>/dev/null", camofox_url, session_id);
+    { char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/images", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      snprintf(cmd, sizeof(cmd), "curl -s %s 2>/dev/null", _qu ? _qu : "");
+      free(_qu); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[4096] = {0};
@@ -401,9 +449,13 @@ json_t *camofox_get_images(const char *camofox_url, const char *session_id) {
 json_t *camofox_vision(const char *camofox_url, const char *session_id, const char *prompt) {
     if (!camofox_url || !session_id) return NULL;
     char cmd[1536];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s -X POST %s/sessions/%s/vision -d '{\"prompt\":\"%s\"}' 2>/dev/null",
-             camofox_url, session_id, prompt ? prompt : "");
+    { char _esc[2048]; json_escape_arg(prompt ? prompt : "", _esc, sizeof(_esc));
+      char _json[2200]; snprintf(_json, sizeof(_json), "{\"prompt\":\"%s\"}", _esc);
+      char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/vision", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      char *_qp = cf_q(_json);
+      snprintf(cmd, sizeof(cmd), "curl -s -X POST %s -d %s 2>/dev/null", _qu ? _qu : "", _qp ? _qp : "");
+      free(_qu); free(_qp); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char resp[4096] = {0};
@@ -424,9 +476,13 @@ json_t *camofox_vision(const char *camofox_url, const char *session_id, const ch
 char *camofox_console(const char *camofox_url, const char *session_id, const char *cmd) {
     if (!camofox_url || !session_id) return NULL;
     char http_cmd[1536];
-    snprintf(http_cmd, sizeof(http_cmd),
-             "curl -s -X POST %s/sessions/%s/evaluate -d '{\"code\":\"%s\"}' 2>/dev/null",
-             camofox_url, session_id, cmd ? cmd : "");
+    { char _esc[2048]; json_escape_arg(cmd ? cmd : "", _esc, sizeof(_esc));
+      char _json[2200]; snprintf(_json, sizeof(_json), "{\"code\":\"%s\"}", _esc);
+      char _up[1024]; snprintf(_up, sizeof(_up), "/sessions/%s/evaluate", session_id);
+      char *_qu = cf_qurl(camofox_url, _up, NULL);
+      char *_qp = cf_q(_json);
+      snprintf(http_cmd, sizeof(http_cmd), "curl -s -X POST %s -d %s 2>/dev/null", _qu ? _qu : "", _qp ? _qp : "");
+      free(_qu); free(_qp); }
     FILE *fp = popen(http_cmd, "r");
     if (!fp) return NULL;
     char resp[4096] = {0};
