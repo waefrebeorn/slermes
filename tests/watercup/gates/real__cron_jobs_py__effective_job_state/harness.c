@@ -1,21 +1,23 @@
-/* gate: real__cron_jobs_py__effective_job_state — GAP sentinel for effective_job_state */
+/* gate: effective_job_state -- JSON job fixture -> pack result */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "effective_job_state";
-}
-
+#include "json.h"
+extern char *cronjobs_effective_job_state(const json_t *job);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s effective_job_state <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("effective_job_state");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *job = json_parse(argv[i], &err);
+        char pack[8192];
+        char *r = cronjobs_effective_job_state(job);
+        snprintf(pack, sizeof(pack), "%s", r ? r : "NULL");
+        free(r);
+        WCUP_VALSTR(pack);
+        if (job) json_free(job);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

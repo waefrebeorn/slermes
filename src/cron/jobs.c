@@ -452,6 +452,69 @@ json_t *cronjobs_apply_skill_fields(const json_t *job) {
 
 /* ── Text coercion / display ──────────────────────────────────────── */
 
+void cronjobs_py_repr(const json_t *v, char **bufp, size_t *capp, size_t *wp) {
+    char tmp[1024];
+    size_t need;
+    if (!v) return;
+    switch (v->type) {
+        case JSON_NULL: need = 5; break;
+        case JSON_BOOL: need = 6; break;
+        case JSON_NUMBER: need = 32; break;
+        case JSON_STRING: need = strlen(v->str_val ? v->str_val : "") + 3; break;
+        case JSON_ARRAY: case JSON_OBJECT: need = 64; break;
+        default: need = 8; break;
+    }
+    while (*wp + need + 8 > *capp) { *capp *= 2; *bufp = realloc(*bufp, *capp); }
+    char *buf = *bufp;
+    size_t *w = wp;
+    if (v->type == JSON_NULL) { memcpy(buf + *w, "None", 4); *w += 4; }
+    else if (v->type == JSON_BOOL) { const char *s = v->bool_val ? "True" : "False"; size_t l = strlen(s); memcpy(buf + *w, s, l); *w += l; }
+    else if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d == (long long)d) *w += (size_t)snprintf(buf + *w, *capp - *w, "%lld", (long long)d);
+        else *w += (size_t)snprintf(buf + *w, *capp - *w, "%.17g", d);
+    }
+    else if (v->type == JSON_STRING) {
+        const char *s = v->str_val ? v->str_val : "";
+        buf[(*w)++] = '\'';
+        for (const char *q = s; *q; q++) {
+            if (*w + 3 > *capp) { *capp *= 2; *bufp = realloc(*bufp, *capp); buf = *bufp; }
+            if (*q == '\'') buf[(*w)++] = '\\';
+            buf[(*w)++] = *q;
+        }
+        buf[(*w)++] = '\'';
+    }
+    else if (v->type == JSON_ARRAY) {
+        buf[(*w)++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) { memcpy(buf + *w, ", ", 2); *w += 2; }
+            cronjobs_py_repr(v->c.items[i], bufp, capp, wp);
+            buf = *bufp;
+        }
+        buf[(*w)++] = ']';
+    }
+    else if (v->type == JSON_OBJECT) {
+        buf[(*w)++] = '{';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) { memcpy(buf + *w, ", ", 2); *w += 2; }
+            buf[(*w)++] = '\'';
+            for (const char *q = v->c.keys[i]; *q; q++) {
+                if (*w + 3 > *capp) { *capp *= 2; *bufp = realloc(*bufp, *capp); buf = *bufp; }
+                if (*q == '\'') buf[(*w)++] = '\\';
+                buf[(*w)++] = *q;
+            }
+            buf[(*w)++] = '\'';
+            buf[(*w)++] = ':';
+            buf[(*w)++] = ' ';
+            cronjobs_py_repr(v->c.items[i], bufp, capp, wp);
+            buf = *bufp;
+        }
+        buf[(*w)++] = '}';
+    }
+    (void)tmp;
+    (*bufp)[*wp] = '\0';
+}
+
 /* PoP: cronjobs_coerce_job_text @ cron/jobs.py:_coerce_job_text */
 char *cronjobs_coerce_job_text(const json_t *value, const char *fallback) {
     if (!value || json_is_null(value)) return xstrdup(fallback ? fallback : "");
@@ -464,6 +527,19 @@ char *cronjobs_coerce_job_text(const json_t *value, const char *fallback) {
         return xstrdup(buf);
     }
     if (json_is_bool(value)) return xstrdup(json_is_true(value) ? "True" : "False");
+    if (json_is_array(value) || json_is_object(value)) {
+        /* str(dict/list) = python repr */
+        char *buf = NULL;
+        size_t cap = 256, wpos = 0;
+        buf = (char *)malloc(cap);
+        buf[0] = '\0';
+        /* iterative emit via recursion through a helper macro-free walk */
+        /* (small recursive emitter inline) */
+        extern void cronjobs_py_repr(const json_t *v, char **bufp, size_t *capp, size_t *wp);
+        cronjobs_py_repr(value, &buf, &cap, &wpos);
+        (void)wpos;
+        return buf;
+    }
     return xstrdup(fallback ? fallback : "");
 }
 
@@ -560,6 +636,7 @@ static bool cronjobs_state_is_pause_paused_at(const json_t *pa) {
     }
     if (json_is_number(pa)) return json_number_value(pa) != 0.0;
     if (json_is_bool(pa)) return json_is_true(pa);
+    if (json_is_array(pa) || json_is_object(pa)) return pa->c.count > 0;
     return false;
 }
 
@@ -577,7 +654,19 @@ bool cronjobs_has_pause_marker(const json_t *job) {
 /* PoP: cronjobs_is_job_runnable @ cron/jobs.py:is_job_runnable */
 bool cronjobs_is_job_runnable(const json_t *job) {
     if (!job) return false;
-    if (!json_get_bool(job, "enabled", true)) return false;
+    {
+        /* LIVE: bool(job.get("enabled", True)) -- python truthiness */
+        json_t *en = json_object_get(job, "enabled");
+        int enabled = 1;
+        if (en) {
+            if (en->type == JSON_BOOL) enabled = en->bool_val ? 1 : 0;
+            else if (en->type == JSON_NUMBER) enabled = en->num_val != 0;
+            else if (en->type == JSON_STRING) enabled = en->str_val && en->str_val[0] != '\0';
+            else if (en->type == JSON_NULL) enabled = 0;
+            else enabled = en->c.count > 0;
+        }
+        if (!enabled) return false;
+    }
     if (cronjobs_has_pause_marker(job)) return false;
     return true;
 }

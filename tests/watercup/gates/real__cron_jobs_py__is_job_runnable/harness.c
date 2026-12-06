@@ -1,21 +1,24 @@
-/* gate: real__cron_jobs_py__is_job_runnable — GAP sentinel for is_job_runnable */
+/* gate: is_job_runnable -- JSON job fixture -> pack result */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "is_job_runnable";
-}
+#include "json.h"
+extern bool cronjobs_is_job_runnable(const json_t *job);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s is_job_runnable <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("is_job_runnable");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *job = json_parse(argv[i], &err);
+        json_t *res = NULL;
+        char pack[4096];
+        snprintf(pack, sizeof(pack), "%d", cronjobs_is_job_runnable(job) ? 1 : 0);
+        WCUP_VALSTR(pack);
+        if (res) json_free(res);
+        if (job) json_free(job);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

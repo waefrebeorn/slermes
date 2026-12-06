@@ -1,21 +1,24 @@
-/* gate: real__cron_jobs_py___has_pause_marker — GAP sentinel for _has_pause_marker */
+/* gate: _has_pause_marker -- JSON job fixture -> pack result */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_has_pause_marker";
-}
+#include "json.h"
+extern bool cronjobs_has_pause_marker(const json_t *job);
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _has_pause_marker <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_has_pause_marker");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *job = json_parse(argv[i], &err);
+        json_t *res = NULL;
+        char pack[4096];
+        snprintf(pack, sizeof(pack), "%d", cronjobs_has_pause_marker(job) ? 1 : 0);
+        WCUP_VALSTR(pack);
+        if (res) json_free(res);
+        if (job) json_free(job);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
