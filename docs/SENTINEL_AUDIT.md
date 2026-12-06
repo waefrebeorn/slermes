@@ -45,3 +45,21 @@ folds `true`/`false` (any case) to `1`/`0`, so a C `1` and a Python `True` agree
 Consequence: the "C=e8ab2b5f PY=0c1b6d89" style mismatches seen while testing the 217 conversions were NOT encoding
 artefacts. They are behavioural or contract differences, which makes the per-function-contract conclusion above stronger,
 not weaker.
+
+## CORRECTION 2 (same session): "PoP-proven" overcounts
+
+The 1,160 figure above counts sentinels whose gate.json target appears in SOME `PoP: sym @ module:fn` comment. Checking
+whether the C symbol's NAME corresponds to the Python function splits it:
+
+| bucket | count |
+|---|---|
+| C symbol name matches the python name | 1,049 |
+| PoP comment points at an unrelated symbol | 111 |
+
+Examples of the second bucket: `hermes_cli/config.py:redact_key` is claimed by `cmd_status`; `hermes_cli/setup.py:setup_tools`
+by `cmd_setup`; `hermes_cli/commands.py:resolve_command` by `cmd_commands`. Those PoP comments are not evidence of a port --
+they attach one Python name to an unrelated C function. That is a distinct defect class from "sentinel lies about coverage",
+and it means a PoP comment can never be taken as proof on its own.
+
+The work queue for the name-consistent 1,049 is `docs/SENTINEL_QUEUE.md`, with the 111 mislabelled ones listed separately so
+their PoP comments get fixed rather than trusted.
