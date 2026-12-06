@@ -1202,3 +1202,25 @@ Two traps found while triaging:
 * Not every claimed PoP is findable. `is_claude_code_token_valid` has a C symbol
   (`antr_is_claude_code_token_valid`) but no `PoP:` comment anywhere in `src/`; the provenance index had matched a mention,
   not a marker. Treat this list as candidates to verify, never as proven ports.
+
+## The 341 "signature unavailable" entries, broken down
+
+The bucket is not one problem:
+
+| cause | count |
+|---|---|
+| target is a CLASS METHOD (gate names `Class.method` as a free function) | 182 |
+| target name absent from the module | 129 |
+| module does not exist at the pinned path | 27 |
+| def nested inside a function/conditional | 3 |
+
+The 129 "absent" entries split again under inspection: 8 are **assignment aliases** (`cmd_auth = _forward_command("cmd_auth",
+"hermes_cli.auth_commands", "auth_command")`), 59 have no `def` and no assignment in the module, and the rest were already
+deleted as duplicate sentinels. Aliases are NOT missing functionality -- they forward to another module, so gating them
+means resolving the forwarding chain, which the parity baseline does not record.
+
+Do not delete the "absent" ones on a name scan alone: `cmd_auth` has zero `def cmd_auth(` hits yet exists as an alias three
+lines away. Verify by reading the module before removing any gate.
+
+Class methods (182) cannot be gated as free functions at all; they need an instance fixture, which is a contract decision
+per class.
