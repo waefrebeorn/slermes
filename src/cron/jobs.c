@@ -2602,129 +2602,560 @@ json_t *cronjobs_list_jobs(bool include_disabled) {
 }
 
 /* PoP: cronjobs_update_job @ cron/jobs.py:update_job */
+/* PoP: cronjobs_update_job_core @ cron/jobs.py:update_job (+@1154 helpers)
+ * jobs is the loaded records array (mutated in place on success: element
+ * replaced with the raw updated record). Returns the normalized updated
+ * record or NULL. *found=0 when no job matched (err_kind stays NULL).
+ * Seams: now_epoch/hermes_off model _hermes_now(); main_* model the
+ * main-model pin. Named timezone pins resolve only "UTC" (off 0);
+ * other names fall back to hermes_off (documented subset). */
+static int cfg_repeat_value(const json_t *v, long long *out_val, int *out_is_none) {
+    /* normalize_repeat_value -> (times or None); returns 0 ok, -1 raise */
+    *out_val = 0;
+    *out_is_none = 1;
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) {
+        char *ls = str_strip_dup(v->str_val ? v->str_val : "");
+        str_tolower_inplace(ls);
+        if (!*ls || strcmp(ls, "forever") == 0 || strcmp(ls, "infinite") == 0 ||
+            strcmp(ls, "inf") == 0 || strcmp(ls, "none") == 0) {
+            free(ls);
+            return 0;
+        }
+        if (strcmp(ls, "once") == 0 || strcmp(ls, "one") == 0 || strcmp(ls, "1x") == 0) {
+            free(ls);
+            *out_val = 1;
+            *out_is_none = 0;
+            return 0;
+        }
+        char *e = NULL;
+        long long parsed = strtoll(ls, &e, 10);
+        if (!e || e == ls || *e != '\0') { free(ls); return -1; }
+        free(ls);
+        *out_val = parsed;
+        *out_is_none = (parsed <= 0);
+        return 0;
+    }
+    if (v->type == JSON_NUMBER) {
+        long long parsed = (long long)v->num_val;
+        *out_val = parsed;
+        *out_is_none = (parsed <= 0);
+        return 0;
+    }
+    if (v->type == JSON_BOOL) {
+        *out_val = v->bool_val ? 1 : 0;
+        *out_is_none = !v->bool_val;
+        return 0;
+    }
+    return -1;
+}
+
+static char *cfg_next_run_core(const json_t *schedule, long long now_epoch, long long hermes_off, long long pin_off) {
+    if (!schedule || schedule->type != JSON_OBJECT) return NULL;
+    const char *kind = json_object_get_string(schedule, "kind", "");
+    if (strcmp(kind, "once") == 0) {
+        const char *run_at = json_object_get_string(schedule, "run_at", NULL);
+        if (!run_at) return NULL;
+        time_t rt = iso_to_ts(run_at);
+        if (rt == (time_t)-1) return NULL;
+        if ((double)(now_epoch - (long long)rt) <= 120.0) return xstrdup(run_at);
+        return NULL;
+    }
+    if (strcmp(kind, "interval") == 0) {
+        /* LIVE interval branch ignores the job zone: elapsed+minutes rendered
+         * in the base (hermes) zone. */
+        json_t *mv = json_object_get(schedule, "minutes");
+        long long mins = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
+        char nb[64];
+        cfg_iso_format2(now_epoch + mins * 60, hermes_off, nb, sizeof(nb));
+        return xstrdup(nb);
+    }
+    if (strcmp(kind, "cron") == 0) {
+        const char *expr = json_object_get_string(schedule, "expr", NULL);
+        cron_expr_t *ce = expr ? cron_parse(expr, NULL) : NULL;
+        if (!ce) return NULL;
+        time_t wt = (time_t)(now_epoch + pin_off);
+        struct tm from, nxt;
+        gmtime_r(&wt, &from);
+        char *result = NULL;
+        if (cron_next(ce, &from, &nxt)) {
+            time_t nt = cfg_timegm2(&nxt);
+            char nb[64];
+            cfg_iso_format2((long long)nt - pin_off, pin_off, nb, sizeof(nb));
+            result = xstrdup(nb);
+        }
+        cron_free(ce);
+        return result;
+    }
+    return NULL;
+}
+
+static long long cfg_tzpin_off(const json_t *tzv, long long hermes_off) {
+    if (tzv && tzv->type == JSON_STRING && tzv->str_val && strcmp(tzv->str_val, "UTC") == 0)
+        return 0;
+    return hermes_off;
+}
+
+static int cfg_is_recoverable_error_job(const json_t *job) {
+    if (!job || job->type != JSON_OBJECT) return 0;
+    const char *state = json_object_get_string(job, "state", "");
+    if (strcmp(state, "error") != 0) return 0;
+    json_t *sched = json_object_get(job, "schedule");
+    const char *kind = (sched && sched->type == JSON_OBJECT)
+        ? json_object_get_string(sched, "kind", "") : "";
+    return strcmp(kind, "cron") == 0 || strcmp(kind, "interval") == 0;
+}
+
+json_t *cronjobs_update_job_core(json_t *jobs, const char *job_id, const json_t *updates_in,
+                                 long long now_epoch, long long hermes_off,
+                                 const char *main_provider, const char *main_model,
+                                 const char **err_kind, int *found) {
+    if (err_kind) *err_kind = NULL;
+    if (found) *found = 0;
+    if (!jobs || jobs->type != JSON_ARRAY || !job_id || !updates_in || updates_in->type != JSON_OBJECT)
+        return cfg_create_fail(err_kind, "params");
+    json_t *upd = json_copy(updates_in);
+    json_t *updated = NULL;
+    json_t *result = NULL;
+    char *tmp_s = NULL;
+#define UF_FAIL(k) do { \
+    if (err_kind) *err_kind = (k); \
+    if (upd) json_free(upd); \
+    if (updated) json_free(updated); \
+    free(tmp_s); \
+    return NULL; } while (0)
+    if (json_object_get(upd, "id")) UF_FAIL("immutable");
+    long idx = -1;
+    json_t *job = NULL;
+    for (size_t i = 0; i < jobs->c.count; i++) {
+        json_t *it = jobs->c.items[i];
+        if (it && it->type == JSON_OBJECT) {
+            json_t *idv = json_object_get(it, "id");
+            if (idv && idv->type == JSON_STRING && idv->str_val && strcmp(idv->str_val, job_id) == 0) {
+                idx = (long)i;
+                job = it;
+                break;
+            }
+        }
+    }
+    if (idx < 0) { json_free(upd); return NULL; }
+    if (found) *found = 1;
+    /* _rederive_repeat_for_schedule_change */
+    if (json_object_get(upd, "schedule") && !json_object_get(upd, "repeat")) {
+        json_t *ns = json_object_get(upd, "schedule");
+        json_t *ns_obj = ns;
+        json_t *parsed_ns = NULL;
+        if (ns->type == JSON_STRING) {
+            const char *pk2 = NULL;
+            parsed_ns = cronjobs_parse_schedule_core(ns->str_val ? ns->str_val : "", now_epoch, hermes_off, &pk2);
+            if (!parsed_ns) UF_FAIL(pk2 ? pk2 : "cron");
+            json_object_set(upd, "schedule", parsed_ns);
+            ns_obj = parsed_ns;
+        }
+        const char *old_kind = "";
+        json_t *os = json_object_get(job, "schedule");
+        if (os && os->type == JSON_OBJECT) old_kind = json_object_get_string(os, "kind", "");
+        const char *new_kind = "";
+        if (ns_obj && ns_obj->type == JSON_OBJECT) new_kind = json_object_get_string(ns_obj, "kind", "");
+        if (strcmp(old_kind, new_kind) != 0) {
+            json_t *rep = json_object();
+            json_t *orep = json_object_get(job, "repeat");
+            json_t *times_v = NULL;
+            if (orep && orep->type == JSON_OBJECT) {
+                for (size_t i = 0; i < orep->c.count; i++)
+                    json_object_set(rep, orep->c.keys[i], json_copy(orep->c.items[i]));
+                times_v = json_object_get(rep, "times");
+            }
+            int times_none = (!times_v || times_v->type == JSON_NULL);
+            int times_one = (times_v && times_v->type == JSON_NUMBER && times_v->num_val == 1.0);
+            if (strcmp(new_kind, "once") == 0 && times_none) {
+                json_object_set(rep, "times", json_number(1));
+                if (!json_object_get(rep, "completed")) json_object_set(rep, "completed", json_number(0));
+                json_object_set(upd, "repeat", rep);
+            } else if (strcmp(new_kind, "once") != 0 && strcmp(old_kind, "once") == 0 && times_one) {
+                json_object_set(rep, "times", json_null());
+                if (!json_object_get(rep, "completed")) json_object_set(rep, "completed", json_number(0));
+                json_object_set(upd, "repeat", rep);
+            } else {
+                json_free(rep);
+            }
+        }
+    }
+    /* _normalize_job_updates: field normalizers */
+    {
+        json_t *tv = json_object_get(upd, "enabled_toolsets");
+        if (tv) {
+            if (tv->type == JSON_NULL) {
+                /* stays null */
+            } else if (tv->type == JSON_ARRAY) {
+                json_t *out = json_array();
+                for (size_t i = 0; i < tv->c.count; i++) {
+                    json_t *it = tv->c.items[i];
+                    char buf[1024];
+                    if (it && it->type == JSON_STRING) snprintf(buf, sizeof(buf), "%s", it->str_val ? it->str_val : "");
+                    else if (it && it->type == JSON_NUMBER) snprintf(buf, sizeof(buf), "%g", it->num_val);
+                    else if (it && it->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", it->bool_val ? "True" : "False");
+                    else continue;
+                    char *tsz = str_strip_dup(buf);
+                    if (tsz && *tsz) json_append(out, json_string(tsz));
+                    free(tsz);
+                }
+                json_object_set(upd, "enabled_toolsets", out);
+            } else UF_FAIL("toolsets");
+        }
+    }
+    {
+        json_t *wv = json_object_get(upd, "workdir");
+        if (wv) {
+            int clear = (wv->type == JSON_NULL) ||
+                        (wv->type == JSON_BOOL && !wv->bool_val) ||
+                        (wv->type == JSON_NUMBER && wv->num_val == 0);
+            if (!clear && wv->type == JSON_STRING) {
+                char *ws2 = str_strip_dup(wv->str_val ? wv->str_val : "");
+                clear = (!ws2 || !*ws2);
+                free(ws2);
+            }
+            if (clear) {
+                json_object_set(upd, "workdir", json_null());
+            } else if (wv->type == JSON_STRING) {
+                char *werr = NULL;
+                char *wd = cronjobs_normalize_workdir(wv->str_val ? wv->str_val : "", &werr);
+                if (werr) {
+                    const char *k = strstr(werr, "absolute") ? "workdir-abs" :
+                                    (strstr(werr, "does not exist") ? "workdir-missing" : "workdir-notdir");
+                    free(werr);
+                    UF_FAIL(k);
+                }
+                json_object_set(upd, "workdir", wd ? json_string(wd) : json_null());
+                free(wd);
+            } else UF_FAIL("workdir-abs");
+        }
+    }
+    {
+        const char *optkeys[] = {"monitor_script", "monitor_url", "interpreter"};
+        for (int oi = 0; oi < 3; oi++) {
+            json_t *ov = json_object_get(upd, optkeys[oi]);
+            if (ov) {
+                char *tsz = cfg_opt_text(ov, 0);
+                json_object_set(upd, optkeys[oi], tsz ? json_string(tsz) : json_null());
+                free(tsz);
+            }
+        }
+    }
+    {
+        json_t *rv = json_object_get(upd, "reasoning_effort");
+        if (rv && rv->type != JSON_NULL) {
+            char *rerr = NULL;
+            char *rr = NULL;
+            if (rv->type == JSON_STRING) {
+                rr = cronjobs_normalize_reasoning_effort(rv->str_val ? rv->str_val : "", &rerr);
+            } else {
+                char buf[128];
+                if (rv->type == JSON_NUMBER) snprintf(buf, sizeof(buf), "%g", rv->num_val);
+                else if (rv->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", rv->bool_val ? "True" : "False");
+                else snprintf(buf, sizeof(buf), "");
+                rr = cronjobs_normalize_reasoning_effort(buf, &rerr);
+            }
+            if (rerr) { free(rerr); free(rr); UF_FAIL("reasoning"); }
+            json_object_set(upd, "reasoning_effort", rr ? json_string(rr) : json_null());
+            free(rr);
+        }
+    }
+    {
+        json_t *tzv = json_object_get(upd, "timezone");
+        if (tzv) {
+            if (tzv->type == JSON_NULL) {
+                /* stays null */
+            } else if (tzv->type == JSON_STRING) {
+                char *ts = str_strip_dup(tzv->str_val ? tzv->str_val : "");
+                if (!ts || !*ts) {
+                    json_object_set(upd, "timezone", json_null());
+                    free(ts);
+                } else {
+                    int valid = (strcmp(ts, "UTC") == 0);
+                    if (!valid) {
+                        const char *roots[3];
+                        roots[0] = getenv("TZDIR");
+                        roots[1] = "/usr/share/zoneinfo/";
+                        roots[2] = "C:/msys64/usr/share/zoneinfo/";
+                        char zp[1024];
+                        for (int ri = 0; ri < 3 && !valid; ri++) {
+                            if (!roots[ri]) continue;
+                            snprintf(zp, sizeof(zp), "%s%s", roots[ri], ts);
+                            struct stat zst;
+                            if (stat(zp, &zst) == 0) valid = 1;
+                        }
+                    }
+                    if (!valid) { free(ts); UF_FAIL("tz"); }
+                    json_object_set(upd, "timezone", json_string(ts));
+                    free(ts);
+                }
+            } else UF_FAIL("tz");
+        }
+    }
+    {
+        json_t *gv = json_object_get(upd, "grace_minutes");
+        if (gv && gv->type != JSON_NULL) {
+            long gm = 0;
+            int has = 0;
+            if (gv->type == JSON_STRING) {
+                const char *s = gv->str_val ? gv->str_val : "";
+                while (*s && isspace((unsigned char)*s)) s++;
+                size_t n = strlen(s);
+                while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+                if (n == 0) has = 0;
+                else {
+                    size_t i0 = (s[0] == '+' || s[0] == '-') ? 1 : 0;
+                    int digs = i0 < n;
+                    for (size_t k = i0; k < n; k++) if (!isdigit((unsigned char)s[k])) digs = 0;
+                    if (!digs) UF_FAIL("grace");
+                    char buf[64];
+                    if (n >= sizeof(buf)) n = sizeof(buf) - 1;
+                    memcpy(buf, s, n); buf[n] = '\0';
+                    gm = strtol(buf, NULL, 10);
+                    has = 1;
+                }
+            } else if (gv->type == JSON_NUMBER) {
+                gm = (long)gv->num_val;
+                if ((double)gm != gv->num_val) UF_FAIL("grace");
+                has = 1;
+            } else UF_FAIL("grace");
+            if (has && (gm < 0 || gm > 24 * 60)) UF_FAIL("grace");
+            if (has) json_object_set(upd, "grace_minutes", json_number((double)gm));
+        }
+    }
+    {
+        json_t *cv = json_object_get(upd, "catch_up");
+        if (cv && cv->type != JSON_NULL && cv->type != JSON_BOOL) UF_FAIL("catch-up");
+    }
+    {
+        json_t *wv = json_object_get(upd, "wrap_response");
+        if (wv && wv->type != JSON_NULL && wv->type != JSON_BOOL) UF_FAIL("wrap-response");
+    }
+    {
+        json_t *rp = json_object_get(upd, "repeat");
+        if (rp) {
+            long long comp = 0;
+            json_t *orep = json_object_get(job, "repeat");
+            if (orep && orep->type == JSON_OBJECT) {
+                json_t *cv2 = json_object_get(orep, "completed");
+                if (cv2 && cv2->type == JSON_NUMBER) comp = (long long)cv2->num_val;
+            }
+            if (rp->type == JSON_OBJECT) {
+                json_t *nr = json_copy(rp);
+                long long rv2 = 0;
+                int rnone = 1;
+                if (cfg_repeat_value(json_object_get(nr, "times"), &rv2, &rnone) != 0) {
+                    json_free(nr);
+                    UF_FAIL("repeat");
+                }
+                json_object_set(nr, "times", rnone ? json_null() : json_number((double)rv2));
+                if (!json_object_get(nr, "completed"))
+                    json_object_set(nr, "completed", json_number((double)comp));
+                json_object_set(upd, "repeat", nr);
+            } else {
+                long long rv2 = 0;
+                int rnone = 1;
+                if (cfg_repeat_value(rp, &rv2, &rnone) != 0) UF_FAIL("repeat");
+                json_t *nr = json_object();
+                json_object_set(nr, "times", rnone ? json_null() : json_number((double)rv2));
+                json_object_set(nr, "completed", json_number((double)comp));
+                json_object_set(upd, "repeat", nr);
+            }
+        }
+    }
+    /* _apply_pin_update */
+    {
+        json_t *pinv = json_object_get(upd, "pinned");
+        if (pinv) {
+            int pinned = cfg_py_truthy_any(pinv);
+            json_obj_del(upd, "pinned");
+            if (!json_object_get(upd, "model")) {
+                if (pinned) {
+                    char *jm = cfg_opt_text(json_object_get(job, "model"), 0);
+                    if (!jm) {
+                        json_object_set(upd, "provider", main_provider ? json_string(main_provider) : json_null());
+                        json_object_set(upd, "model", main_model ? json_string(main_model) : json_null());
+                    }
+                    free(jm);
+                } else {
+                    json_object_set(upd, "provider", json_null());
+                    json_object_set(upd, "model", json_null());
+                }
+            }
+        }
+    }
+    /* merged = _apply_skill_fields({**job, **upd}) */
+    {
+        json_t *merged = json_copy(job);
+        for (size_t i = 0; i < upd->c.count; i++)
+            json_object_set(merged, upd->c.keys[i], json_copy(upd->c.items[i]));
+        updated = cronjobs_apply_skill_fields(merged);
+        json_free(merged);
+    }
+    /* terminal guard #1 */
+    {
+        const char *st = json_object_get_string(updated, "state", NULL);
+        json_t *en = json_object_get(updated, "enabled");
+        json_t *nra = json_object_get(updated, "next_run_at");
+        int state_ok = (st && (strcmp(st, "completed") == 0 || strcmp(st, "error") == 0));
+        int triggers = !state_ok ||
+                       (en && en->type == JSON_BOOL && en->bool_val) ||
+                       (nra && nra->type != JSON_NULL);
+        if (cronjobs_is_terminal_job(job) && !cfg_is_recoverable_error_job(job) && triggers)
+            UF_FAIL("terminal");
+    }
+    /* mode invariants recheck on merged */
+    if (json_object_get(upd, "monitor_script") || json_object_get(upd, "monitor_url") ||
+        json_object_get(upd, "no_agent") || json_object_get(upd, "script")) {
+        char *ms = cfg_opt_text(json_object_get(updated, "monitor_script"), 0);
+        char *mu = cfg_opt_text(json_object_get(updated, "monitor_url"), 0);
+        char *sc = cfg_opt_text(json_object_get(updated, "script"), 0);
+        int na = cfg_py_truthy_any(json_object_get(updated, "no_agent"));
+        char *merr = cronjobs_validate_job_mode_invariants(ms, mu, na != 0, sc);
+        free(ms); free(mu); free(sc);
+        if (merr) { free(merr); UF_FAIL("mode"); }
+    }
+    /* empty payload recheck */
+    if (json_object_get(upd, "prompt") || json_object_get(upd, "script") ||
+        json_object_get(upd, "skill") || json_object_get(upd, "skills") ||
+        json_object_get(upd, "no_agent")) {
+        if (cronjobs_job_payload_is_empty(updated)) UF_FAIL("empty");
+    }
+    /* schedule knobs validation + prune */
+    if (json_object_get(upd, "timezone") || json_object_get(upd, "grace_minutes")) {
+        json_t *sched = json_object_get(updated, "schedule");
+        const char *skind = (sched && sched->type == JSON_OBJECT)
+            ? json_object_get_string(sched, "kind", "") : "";
+        json_t *gv = json_object_get(updated, "grace_minutes");
+        if (gv && gv->type != JSON_NULL && strcmp(skind, "cron") != 0) UF_FAIL("knobs");
+        /* prune inherited knobs */
+        json_t *tzv = json_object_get(updated, "timezone");
+        if (tzv && (tzv->type == JSON_NULL ||
+                    (tzv->type == JSON_STRING && (!tzv->str_val || !*tzv->str_val)) ||
+                    (tzv->type == JSON_BOOL && !tzv->bool_val) ||
+                    (tzv->type == JSON_NUMBER && tzv->num_val == 0)))
+            json_obj_del(updated, "timezone");
+        gv = json_object_get(updated, "grace_minutes");
+        if (gv && gv->type == JSON_NULL) json_obj_del(updated, "grace_minutes");
+    }
+    /* schedule / timezone next_run handling */
+    if (json_object_get(upd, "schedule")) {
+        json_t *sched = json_object_get(updated, "schedule");
+        json_t *sched_obj = sched;
+        json_t *parsed_s = NULL;
+        if (sched && sched->type == JSON_STRING) {
+            const char *pk3 = NULL;
+            parsed_s = cronjobs_parse_schedule_core(sched->str_val ? sched->str_val : "", now_epoch, hermes_off, &pk3);
+            if (!parsed_s) UF_FAIL(pk3 ? pk3 : "cron");
+            json_object_set(updated, "schedule", parsed_s);
+            sched_obj = parsed_s;
+        }
+        json_t *sd = json_object_get(upd, "schedule_display");
+        if (sd) {
+            json_object_set(updated, "schedule_display", json_copy(sd));
+        } else {
+            const char *disp = (sched_obj && sched_obj->type == JSON_OBJECT)
+                ? json_object_get_string(sched_obj, "display", NULL) : NULL;
+            if (disp) json_object_set(updated, "schedule_display", json_string(disp));
+            /* else keep existing schedule_display */
+        }
+        const char *ustate = json_object_get_string(updated, "state", "");
+        if (strcmp(ustate, "paused") != 0) {
+            long long off2 = cfg_tzpin_off(json_object_get(updated, "timezone"), hermes_off);
+            char *nr2 = cfg_next_run_core(sched_obj, now_epoch, hermes_off, off2);
+            const char *nkind = (sched_obj && sched_obj->type == JSON_OBJECT)
+                ? json_object_get_string(sched_obj, "kind", "") : "";
+            if (!nr2 && strcmp(nkind, "once") == 0) {
+                free(nr2);
+                UF_FAIL("past-grace");
+            }
+            json_object_set(updated, "next_run_at", nr2 ? json_string(nr2) : json_null());
+            free(nr2);
+        }
+        json_obj_del(updated, "quota_hold_until");
+        json_obj_del(updated, "quota_hold_cron_expr");
+    } else if (json_object_get(upd, "timezone")) {
+        const char *ustate = json_object_get_string(updated, "state", "");
+        if (strcmp(ustate, "paused") != 0) {
+            long long off2 = cfg_tzpin_off(json_object_get(updated, "timezone"), hermes_off);
+            char *nr2 = cfg_next_run_core(json_object_get(updated, "schedule"), now_epoch, hermes_off, off2);
+            if (nr2) {
+                json_object_set(updated, "next_run_at", json_string(nr2));
+                free(nr2);
+            }
+        }
+    }
+    if (json_object_get(upd, "schedule") || json_object_get(upd, "next_run_at") ||
+        json_object_get(upd, "enabled") || json_object_get(upd, "state") ||
+        json_object_get(upd, "timezone"))
+        json_obj_del(updated, "pending_slot");
+    /* _fill_missing_next_run */
+    {
+        json_t *en = json_object_get(updated, "enabled");
+        int enabled = (!en || en->type == JSON_NULL) ? 1 : cfg_py_truthy_any(en);
+        const char *ustate = json_object_get_string(updated, "state", "");
+        json_t *nra = json_object_get(updated, "next_run_at");
+        int nra_missing = (!nra || nra->type == JSON_NULL ||
+                           (nra->type == JSON_STRING && (!nra->str_val || !*nra->str_val)) ||
+                           (nra->type == JSON_BOOL && !nra->bool_val) ||
+                           (nra->type == JSON_NUMBER && nra->num_val == 0));
+        if (enabled && strcmp(ustate, "paused") != 0 && nra_missing) {
+            long long off2 = cfg_tzpin_off(json_object_get(updated, "timezone"), hermes_off);
+            char *nr2 = cfg_next_run_core(json_object_get(updated, "schedule"), now_epoch, hermes_off, off2);
+            json_t *sched = json_object_get(updated, "schedule");
+            const char *skind = (sched && sched->type == JSON_OBJECT)
+                ? json_object_get_string(sched, "kind", "") : "";
+            if (!nr2 && strcmp(skind, "once") == 0) UF_FAIL("past-grace-fill");
+            json_object_set(updated, "next_run_at", nr2 ? json_string(nr2) : json_null());
+            free(nr2);
+        }
+    }
+    /* terminal guard #2 */
+    {
+        const char *st = json_object_get_string(updated, "state", NULL);
+        json_t *en = json_object_get(updated, "enabled");
+        json_t *nra = json_object_get(updated, "next_run_at");
+        int state_ok = (st && (strcmp(st, "completed") == 0 || strcmp(st, "error") == 0));
+        int triggers = !state_ok ||
+                       (en && en->type == JSON_BOOL && en->bool_val) ||
+                       (nra && nra->type != JSON_NULL);
+        if (cronjobs_is_terminal_job(job) && !cfg_is_recoverable_error_job(job) && triggers)
+            UF_FAIL("terminal");
+    }
+    json_free(jobs->c.items[idx]);
+    jobs->c.items[idx] = json_copy(updated);
+    result = cronjobs_normalize_job_record(updated);
+    json_free(upd);
+    json_free(updated);
+    free(tmp_s);
+    return result;
+#undef UF_FAIL
+}
+
 json_t *cronjobs_update_job(const char *job_id, const json_t *updates, char **err) {
-    if (!job_id || !json_is_object(updates)) return NULL;
-    /* Immutable field guard: id. */
+    if (!job_id || !updates || updates->type != JSON_OBJECT) return NULL;
     if (json_object_get(updates, "id")) {
         set_err(err, "Cron job field(s) cannot be updated: id");
         return NULL;
     }
-
     int lk = cronjobs_lock();
     char *lerr = NULL;
     json_t *jobs = cronjobs_load_jobs(&lerr);
     free(lerr);
     if (!jobs) { cronjobs_unlock(lk); return NULL; }
-
-    json_t *result = NULL;
-    long idx = find_job_index(jobs, job_id);
-    if (idx >= 0) {
-        json_t *job = json_array_get(jobs, (size_t)idx);
-        char *prev_axes = inference_axes_key(job);
-
-        /* merged = {**job, **updates} */
-        json_t *merged = json_copy(job);
-        size_t un = json_array_size(updates); (void)un;
-        /* iterate updates object keys */
-        for (size_t i = 0; ; i++) {
-            const char *k = json_object_get_key_at(updates, i);
-            if (!k) break;
-            json_t *v = json_object_get_at(updates, i);
-            /* workdir special handling */
-            if (strcmp(k, "workdir") == 0) {
-                if (!v || json_is_null(v) ||
-                    (json_is_string(v) && !*json_string_value(v)) ||
-                    (json_is_bool(v) && !json_is_true(v))) {
-                    json_set(merged, "workdir", json_null());
-                    continue;
-                }
-                char *werr = NULL;
-                char *wd = cronjobs_normalize_workdir(json_string_value(v), &werr);
-                if (werr) { set_err(err, werr); free(werr); json_free(merged); free(prev_axes); goto unlock; }
-                json_set(merged, "workdir", wd ? json_string(wd) : json_null());
-                free(wd);
-                continue;
-            }
-            json_set(merged, k, json_copy(v));
-        }
-
-        /* apply_skill_fields */
-        json_t *updated = cronjobs_apply_skill_fields(merged);
-        json_free(merged);
-
-        bool schedule_changed = json_object_get(updates, "schedule") != NULL;
-        bool inf_touched = json_object_get(updates, "provider") || json_object_get(updates, "model") ||
-                           json_object_get(updates, "base_url") || json_object_get(updates, "no_agent");
-        char *new_axes = inference_axes_key(updated);
-        bool inf_changed = inf_touched && prev_axes && new_axes && strcmp(prev_axes, new_axes) != 0;
-        free(new_axes);
-
-        if (json_object_get(updates, "skills") || json_object_get(updates, "skill")) {
-            json_t *ns = cronjobs_normalize_skill_list(
-                json_object_get_string(updated, "skill", NULL),
-                json_object_get(updated, "skills"));
-            json_set(updated, "skills", json_copy(ns));
-            if (json_array_size(ns) > 0)
-                json_set(updated, "skill", json_string(json_string_value(json_array_get(ns, 0))));
-            else json_set(updated, "skill", json_null());
-            json_free(ns);
-        }
-
-        if (schedule_changed) {
-            json_t *sched = json_object_get(updated, "schedule");
-            if (json_is_string(sched)) {
-                json_t *ps = cronjobs_parse_schedule(json_string_value(sched), err);
-                if (!ps) { free(prev_axes); json_free(updated); goto unlock; }
-                json_set(updated, "schedule", ps);
-                sched = json_object_get(updated, "schedule");
-            }
-            json_t *sd_upd = json_object_get(updates, "schedule_display");
-            if (sd_upd) json_set(updated, "schedule_display", json_copy(sd_upd));
-            else json_set(updated, "schedule_display",
-                          json_string(json_object_get_string(sched, "display",
-                                       json_object_get_string(updated, "schedule_display", "?"))));
-            if (strcmp(json_object_get_string(updated, "state", ""), "paused") != 0) {
-                char *nn = cronjobs_compute_next_run(sched, NULL);
-                json_set(updated, "next_run_at", nn ? json_string(nn) : json_null());
-                free(nn);
-            }
-        }
-
-        if (inf_changed) {
-            /* single-home: no live resolver → null snapshots (fail-open). */
-            json_set(updated, "provider_snapshot", json_null());
-            json_set(updated, "model_snapshot", json_null());
-        }
-
-        bool enabled = json_get_bool(updated, "enabled", true);
-        bool paused = strcmp(json_object_get_string(updated, "state", ""), "paused") == 0;
-        json_t *nra = json_object_get(updated, "next_run_at");
-        bool no_next = !nra || json_is_null(nra) ||
-                       (json_is_string(nra) && !*json_string_value(nra));
-        if (enabled && !paused && no_next) {
-            char *nn = cronjobs_compute_next_run(json_object_get(updated, "schedule"), NULL);
-            json_set(updated, "next_run_at", nn ? json_string(nn) : json_null());
-            free(nn);
-        }
-
-        /* jobs[idx] = updated */
-        json_t *newjobs = json_array();
-        size_t n = json_array_size(jobs);
-        for (size_t i = 0; i < n; i++) {
-            if ((long)i == idx) json_append(newjobs, json_copy(updated));
-            else json_append(newjobs, json_copy(json_array_get(jobs, i)));
-        }
-        cronjobs_save_jobs(newjobs);
-        result = cronjobs_normalize_job_record(updated);
-        json_free(newjobs);
-        json_free(updated);
-        free(prev_axes);
-    }
-
-unlock:
+    time_t now_t = time(NULL);
+    struct tm lt;
+    localtime_r(&now_t, &lt);
+    long long off = (long long)(cfg_timegm2(&lt) - (long long)now_t);
+    const char *kind = NULL;
+    int found = 0;
+    json_t *r = cronjobs_update_job_core(jobs, job_id, updates, (long long)now_t, off, NULL, NULL, &kind, &found);
+    if (r && found) cronjobs_save_jobs(jobs);
+    if (!r && kind) set_err(err, kind);
     json_free(jobs);
     cronjobs_unlock(lk);
-    return result;
+    return r;
 }
 
 /* PoP: cronjobs_pause_job @ cron/jobs.py:pause_job */
