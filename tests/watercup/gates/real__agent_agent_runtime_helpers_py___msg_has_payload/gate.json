@@ -3,15 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_msg_has_payload",
+  "c_fn": "msg_has_payload",
   "py_module": "session_rules/turns.py",
   "py_fn": "_msg_has_payload",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"role\": \"user\", \"content\": \"hello\"}",
+    "{\"role\": \"user\", \"content\": \"\"}",
+    "{\"role\": \"assistant\", \"content\": \"\", \"codex_message_items\": [{\"type\": \"message\"}]}",
+    "{\"role\": \"assistant\", \"content\": null}",
+    "{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"1\"}]}",
+    "{\"role\": \"assistant\", \"reasoning_content\": \"   \"}",
+    "{\"role\": \"assistant\", \"reasoning_content\": \"x\"}",
+    "{\"role\": \"assistant\", \"reasoning\": [\"a\"]}",
+    "{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"hi\"}]}",
+    "{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"\"}]}",
+    "{\"role\": \"assistant\", \"content\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +32,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "agent_runtime_helpers_msg_has_payload"
   ],
-  "note": "py_module re-pointed to session_rules/turns.py: the gate named a module that does not def _msg_has_payload (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED 11/11 with real message dicts. The C entry takes a parsed json_t*, so the fixture IS the argument -- no encoding layer. Discriminating cases: content:'' WITH codex_message_items present must be TRUE (the structural checks are ORed and always run -- an early return on string content made them unreachable and rewrote designed-empty Codex turns); whitespace-only reasoning_content must be FALSE while 'x' is TRUE; list-of-blocks content is judged by its blocks; content:None is not a payload but content:0/False/{} would count, because Python tests `content not in (None, \"\")`."
 }
