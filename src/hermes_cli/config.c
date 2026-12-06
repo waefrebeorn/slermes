@@ -789,12 +789,150 @@ void config_get_container_exec_info(char *out_json, size_t out_sz) {
 
 /* === Path helpers === */
 
-/* PoP: config_get_env_path @ hermes_cli/config.py:get_env_path */
+/* PoP: config_get_env_path @ hermes_cli/config.py:get_env_path
+ * LIVE: get_hermes_home() / ".env" where home = stripped HERMES_HOME
+ * (expandvars then expanduser) else the platform default
+ * (win32: %LOCALAPPDATA%/hermes<suffix>). The context-local override
+ * (hermes_scope) has no C equivalent in this TU and is ignored.
+ * Path normalization mirrors pathlib joining: a "." home collapses to
+ * a bare ".env", leading "./" segments drop, duplicate slashes merge. */
+static void cfg_trim(char *s) {
+    size_t n = strlen(s);
+    size_t a = 0;
+    while (a < n && isspace((unsigned char)s[a])) a++;
+    while (n > a && isspace((unsigned char)s[n - 1])) n--;
+    memmove(s, s + a, n - a);
+    s[n - a] = '\0';
+}
+
+static void cfg_expandvars(char *s, size_t sz) {
+    /* ntpath.expandvars: %VAR%, $VAR, ${VAR}; unknown names stay literal */
+    char tmp[4096];
+    size_t w = 0;
+    for (size_t i = 0; s[i] && w + 1 < sizeof(tmp); ) {
+        const char *val = NULL;
+        char name[256];
+        size_t adv = 0;
+        if (s[i] == '%' && s[i + 1] && s[i + 1] != '%') {
+            const char *e = strchr(s + i + 1, '%');
+            if (e && (size_t)(e - s - i - 1) < sizeof(name)) {
+                size_t nl = (size_t)(e - (s + i + 1));
+                memcpy(name, s + i + 1, nl); name[nl] = '\0';
+                val = getenv(name); adv = nl + 2;
+            }
+        } else if (s[i] == '$' && s[i + 1] == '{') {
+            const char *e = strchr(s + i + 2, '}');
+            if (e && (size_t)(e - s - i - 2) < sizeof(name)) {
+                size_t nl = (size_t)(e - (s + i + 2));
+                memcpy(name, s + i + 2, nl); name[nl] = '\0';
+                val = getenv(name); adv = nl + 3;
+            }
+        } else if (s[i] == '$' && (isalpha((unsigned char)s[i + 1]) || s[i + 1] == '_')) {
+            size_t j = i + 1;
+            while (isalnum((unsigned char)s[j]) || s[j] == '_') j++;
+            size_t nl = j - i - 1;
+            if (nl < sizeof(name)) {
+                memcpy(name, s + i + 1, nl); name[nl] = '\0';
+                val = getenv(name); adv = nl + 1;
+            }
+        }
+        if (val && adv) {
+            size_t vl = strlen(val);
+            if (w + vl >= sizeof(tmp)) break;
+            memcpy(tmp + w, val, vl); w += vl;
+            i += adv;
+        } else {
+            tmp[w++] = s[i++];
+        }
+    }
+    tmp[w] = '\0';
+    snprintf(s, sz, "%s", tmp);
+}
+
+static void cfg_env_path_normalize(char *s) {
+    /* collapse duplicate separators and "/./" segments, drop leading "./" */
+    char tmp[4096];
+    size_t w = 0;
+    int prev_sep = 0;
+    for (size_t i = 0; s[i]; i++) {
+        char c = s[i];
+        if (c == '\\') c = '/';
+        if (c == '/') {
+            if (prev_sep) continue;
+            /* "/./" (and leading "./") collapse away */
+            if (s[i + 1] == '.' && (s[i + 2] == '/' || s[i + 2] == '\0')) { i += 1; continue; }
+            prev_sep = 1;
+        } else prev_sep = 0;
+        if (w + 1 < sizeof(tmp)) tmp[w++] = c;
+    }
+    tmp[w] = '\0';
+    /* pathlib: leading "./" segments drop from relative paths */
+    while (tmp[0] == '.' && tmp[1] == '/') memmove(tmp, tmp + 2, strlen(tmp) - 1);
+    char *r = tmp;
+    if (r[0] == '/' && r[1] != '\0') {
+        /* pathlib keeps relative paths relative: "./x" -> "x" */
+        memmove(tmp, tmp + 1, strlen(tmp));
+    }
+    snprintf(s, 4096, "%s", r);
+}
+
 void config_get_env_path(char *out, size_t out_sz) {
-    const char *home = getenv("HERMES_HOME");
-    if (!home) home = getenv("HOME");
-    if (!home) { out[0] = '\0'; return; }
-    snprintf(out, out_sz, "%s/.env", home);
+    char home[4096];
+    home[0] = '\0';
+    const char *raw_home = getenv("HERMES_HOME");
+    char buf[4096];
+    buf[0] = '\0';
+    if (raw_home) snprintf(buf, sizeof(buf), "%s", raw_home);
+    cfg_trim(buf);
+    if (buf[0]) {
+        cfg_expandvars(buf, sizeof(buf));
+        /* expanduser: leading ~ or ~/ or ~\ -> user home. ntpath on win32
+         * prefers USERPROFILE (a POSIX-form HOME like /c/Users/x is ignored). */
+        if (buf[0] == '~' && (buf[1] == '\0' || buf[1] == '/' || buf[1] == '\\')) {
+#ifdef _WIN32
+            const char *uh = getenv("USERPROFILE");
+            if (!uh || !*uh) uh = getenv("HOME");
+#else
+            const char *uh = getenv("HOME");
+            if (!uh || !*uh) uh = getenv("USERPROFILE");
+#endif
+            if (uh && *uh) {
+                char nb[4096];
+                snprintf(nb, sizeof(nb), "%s%s", uh, buf + 1);
+                snprintf(buf, sizeof(buf), "%s", nb);
+            }
+        }
+        snprintf(home, sizeof(home), "%s", buf);
+    } else {
+#ifdef _WIN32
+        char lad[4096];
+        lad[0] = '\0';
+        const char *la = getenv("LOCALAPPDATA");
+        if (la) snprintf(lad, sizeof(lad), "%s", la);
+        cfg_trim(lad);
+        const char *suffix = getenv("HERMES_DATA_DIR_SUFFIX");
+        if (!suffix) suffix = "";
+        if (lad[0]) {
+            snprintf(home, sizeof(home), "%s/hermes%s", lad, suffix);
+        } else {
+            const char *uh = getenv("USERPROFILE");
+            if (!uh) uh = "";
+            snprintf(home, sizeof(home), "%s/AppData/Local/hermes%s", uh, suffix);
+        }
+#else
+        const char *uh = getenv("HOME");
+        if (!uh) uh = "";
+        const char *suffix = getenv("HERMES_DATA_DIR_SUFFIX");
+        if (!suffix) suffix = "";
+        snprintf(home, sizeof(home), "%s/.hermes%s", uh, suffix);
+#endif
+    }
+    cfg_env_path_normalize(home);
+    if (strcmp(home, ".") == 0 || home[0] == '\0') {
+        snprintf(out, out_sz, ".env");
+    } else {
+        snprintf(out, out_sz, "%s/.env", home);
+    }
 }
 
 /* PoP: config_get_project_root @ hermes_cli/config.py:get_project_root */
