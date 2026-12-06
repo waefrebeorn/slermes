@@ -22,11 +22,12 @@
     "lib/libjson/json.c"
   ],
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "| --- | --- |",
+    "|---|---|",
+    "| a | b |",
+    "---",
+    "| :---: | ---: |",
+    ""
   ],
   "notes": "True when row is a markdown table separator line.",
   "inputs_out_of_domain": [
@@ -35,8 +36,9 @@
   "out_of_domain_reason": "Python split_table_row(None) raises TypeError (NoneType has no len()); C NULL is a null pointer, not None, and the port's NULL guard returns false. The divergence is real but a bool cup cannot express 'raises'.",
   "out_of_domain_raises": "TypeError",
   "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
+  "classification": "UNMEASURED",
   "relabel_note": "duplicate binding: this directory and real__agent_markdown_tables_py__is_table_divider both point at agent/markdown_tables.py:is_table_divider. Only one claim per function may be counted, and real__agent_markdown_tables_py__is_table_divider is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__agent_markdown_tables_py__is_table_divider"
+  "superseded_by": "real__agent_markdown_tables_py__is_table_divider",
+  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer."
 }

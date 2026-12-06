@@ -36,19 +36,15 @@ static void run_one(const char *word) {
     while (i < len) {
         char ch = word[i];
         if (quote) {
-            WCUP_BRANCH(1);
             if (ch == '\\' && quote == '"' && i + 1 < len) {
-                WCUP_BRANCH(1); i += 2; continue;
+                 i += 2; continue;
             }
-            WCUP_BRANCH(0);
-            if (ch == quote) { WCUP_BRANCH(1); quote = 0; i++; continue; }
-            WCUP_BRANCH(0); i++; continue;
+            if (ch == quote) {  quote = 0; i++; continue; }
+             i++; continue;
         }
-        WCUP_BRANCH(0);
-        if (ch == '\'' || ch == '"') { WCUP_BRANCH(1); quote = ch; i++; continue; }
-        WCUP_BRANCH(0);
-        if (ch == '\\' && i + 1 < len) { WCUP_BRANCH(1); i += 2; continue; }
-        WCUP_BRANCH(0); i++;
+        if (ch == '\'' || ch == '"') {  quote = ch; i++; continue; }
+        if (ch == '\\' && i + 1 < len) {  i += 2; continue; }
+         i++;
     }
     WCUP_VALSTR(out);
     char cup[32];

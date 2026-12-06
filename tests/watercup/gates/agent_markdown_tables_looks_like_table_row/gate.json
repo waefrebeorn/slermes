@@ -22,17 +22,19 @@
     "lib/libjson/json.c"
   ],
   "inputs": [
-    "hello",
     "| a | b |",
-    "",
-    "a_b-c",
-    "| x |"
+    "a | b | c",
+    "a | b",
+    "no pipes at all",
+    "|",
+    ""
   ],
   "notes": "True when row could plausibly be a markdown table row.",
-  "classification": "PORTED",
+  "classification": "UNMEASURED",
   "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
   "supersedes": [
     "agent_markdown_tables_py__looks_like_table_row",
     "real__agent_markdown_tables_py__looks_like_table_row"
-  ]
+  ],
+  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer."
 }

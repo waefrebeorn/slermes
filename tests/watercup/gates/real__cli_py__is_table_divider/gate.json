@@ -7,11 +7,12 @@
   "py_module": "agent/markdown_tables.py",
   "py_fn": "is_table_divider",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "| --- | --- |",
+    "|---|---|",
+    "| a | b |",
+    "---",
+    "| :---: | ---: |",
+    ""
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,10 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
   "relabel_note": "phantom py_fn: cli.py does not expose is_table_divider (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "cli_py__is_table_divider"
-  ]
+  ],
+  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer."
 }

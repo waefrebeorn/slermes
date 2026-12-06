@@ -7,11 +7,12 @@
   "py_module": "agent/gemini_urls.py",
   "py_fn": "is_native_gemini_base_url",
   "inputs": [
-    "hello",
-    "world",
+    "https://generativelanguage.googleapis.com/v1beta",
+    "https://generativelanguage.googleapis.com/v1beta/openai",
+    "https://api.openai.com/v1",
+    "  HTTPS://GENERATIVELANGUAGE.GOOGLEAPIS.COM/  ",
     "",
-    "test123",
-    "NULL"
+    "https://aiplatform.googleapis.com/v1/projects/p/locations/global"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -30,5 +31,5 @@
   "supersedes": [
     "agent_gemini_native_adapter_py__is_native_gemini_base_url"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer."
 }

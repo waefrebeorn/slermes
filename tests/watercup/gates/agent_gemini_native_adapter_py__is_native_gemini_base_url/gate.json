@@ -7,11 +7,12 @@
   "py_module": "agent/gemini_urls.py",
   "py_fn": "is_native_gemini_base_url",
   "inputs": [
-    "hello",
-    "world",
+    "https://generativelanguage.googleapis.com/v1beta",
+    "https://generativelanguage.googleapis.com/v1beta/openai",
+    "https://api.openai.com/v1",
+    "  HTTPS://GENERATIVELANGUAGE.GOOGLEAPIS.COM/  ",
     "",
-    "test123",
-    "NULL"
+    "https://aiplatform.googleapis.com/v1/projects/p/locations/global"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,8 +28,9 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
+  "classification": "UNMEASURED",
   "relabel_note": "duplicate binding: this directory and real__agent_gemini_native_adapter_py__is_native_gemini_base_url both point at agent/gemini_native_adapter.py:is_native_gemini_base_url. Only one claim per function may be counted, and real__agent_gemini_native_adapter_py__is_native_gemini_base_url is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__agent_gemini_native_adapter_py__is_native_gemini_base_url"
+  "superseded_by": "real__agent_gemini_native_adapter_py__is_native_gemini_base_url",
+  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer."
 }
