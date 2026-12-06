@@ -1052,6 +1052,69 @@ json_t *config_py_get_config_value(const json_t *cfg, const char *dotted_key, co
 }
 
 /* PoP: config_py_unset_config_value @ hermes_cli/config.py:unset_config_value */
+/* PoP: config_unset_config_value_core @ config.py:unset_config_value
+ * Decision core over a caller-supplied user_config (mutated in place):
+ * managed -> 0 (message only, LIVE returns); key-managed -> 1;
+ * env branches (provider/setting) report env_found; config branch does
+ * redirect+legacy nested unsets plus the terminal env side-removal and
+ * reports not-removed as 1. Stdout wording is not reproduced here (the
+ * gate cups exit + mutated config). */
+extern void config_redirect_platform_display_key(const char *key, char *out_key, size_t ksz,
+                                                 char *out_note, size_t nsz);
+extern int cfg_is_env_config_key(const char *key);
+
+static const char *cfg_terminal_env_var_for_key(const char *key);
+
+int config_unset_config_value_core(const char *key, json_t *user_config,
+                                   int managed, int key_managed,
+                                   int env_kind, int env_found,
+                                   int terminal_env_removed) {
+    if (managed) return 0;
+    if (key_managed) return 1;
+    if (env_kind == 1 || env_kind == 2) return env_found ? 0 : 1;
+    if (!key) return 1;
+    /* legacy key (gateway.platforms.*) from the ORIGINAL spelling */
+    char segs[64][256];
+    int nseg = 0;
+    {
+        size_t sl = 0;
+        const char *p = key;
+        while (1) {
+            char ch = *p;
+            if (ch == '\\' && p[1] == '.') { ch = '.'; p++; }
+            if (ch == '.' || ch == '\0') {
+                if (nseg < 64) { segs[nseg][sl] = '\0'; nseg++; }
+                sl = 0;
+                if (ch == '\0') break;
+                p++;
+                continue;
+            }
+            if (nseg < 64 && sl < 255) segs[nseg][sl++] = ch;
+            p++;
+        }
+    }
+    char legacy[1024];
+    legacy[0] = '\0';
+    int has_legacy = 0;
+    if (nseg >= 3 && strcmp(segs[0], "gateway") == 0 && strcmp(segs[1], "platforms") == 0) {
+        for (int i = 0; i < nseg; i++) {
+            if (i) strncat(legacy, ".", sizeof(legacy) - strlen(legacy) - 1);
+            strncat(legacy, segs[i], sizeof(legacy) - strlen(legacy) - 1);
+        }
+        has_legacy = 1;
+    }
+    char rkey[1024], note[1024];
+    config_redirect_platform_display_key(key, rkey, sizeof(rkey), note, sizeof(note));
+    int removed = config_py_unset_nested(user_config, rkey);
+    if (has_legacy) removed = config_py_unset_nested(user_config, legacy) || removed;
+    const char *env_var = cfg_terminal_env_var_for_key(rkey);
+    if (!env_var && strcmp(rkey, "terminal.singularity_image") == 0)
+        env_var = "TERMINAL_SINGULARITY_IMAGE";
+    if (env_var && strcmp(rkey, "terminal.cwd") != 0)
+        removed = terminal_env_removed || removed;
+    return removed ? 0 : 1;
+}
+
 int config_py_unset_config_value(json_t *cfg, const char *dotted_key) {
     return config_py_unset_nested(cfg, dotted_key);
 }
@@ -1498,6 +1561,16 @@ s_terminal_config_env_map[] = {
     {"persistent_shell", "TERMINAL_PERSISTENT_SHELL"},
     {NULL, NULL},
 };
+static const char *cfg_terminal_env_var_for_key(const char *key) {
+    if (strncmp(key, "terminal.", 9) != 0) return NULL;
+    const char *short_key = key + 9;
+    for (int i = 0; s_terminal_config_env_map[i].key; i++) {
+        if (strcmp(s_terminal_config_env_map[i].key, short_key) == 0)
+            return s_terminal_config_env_map[i].env_var;
+    }
+    return NULL;
+}
+
 
 /* PoP: cli_terminal_config_value_is_bridgeable @ hermes_cli/config.py:_terminal_config_value_is_bridgeable */
 static bool cli_terminal_config_value_is_bridgeable(const char *key, const json_t *value) {

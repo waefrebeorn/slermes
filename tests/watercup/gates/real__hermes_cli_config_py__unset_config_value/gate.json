@@ -3,18 +3,27 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "unset_config_value",
+  "c_fn": "config_unset_config_value_core",
   "py_module": "hermes_cli/config.py",
   "py_fn": "unset_config_value",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "a.b|{\"a\":{\"b\":1,\"c\":2}}|0|0|0|0|0",
+    "a.b|{\"a\":{\"c\":2}}|0|0|0|0|0",
+    "a|{\"a\":1}|1|0|0|0|0",
+    "a|{\"a\":1}|0|1|0|0|0",
+    "OPENAI_API_KEY|{}|0|0|1|1|0",
+    "OPENAI_API_KEY|{}|0|0|1|0|0",
+    "terminal.backend|{\"terminal\":{\"backend\":\"docker\"}}|0|0|0|0|1",
+    "terminal.cwd|{\"terminal\":{\"cwd\":\"/x\"}}|0|0|0|0|1",
+    "platforms.telegram.streaming|{\"display\":{\"platforms\":{\"telegram\":{\"streaming\":true,\"x\":1}}}}|0|0|0|0|0",
+    "gateway.platforms.telegram.streaming|{\"gateway\":{\"platforms\":{\"telegram\":{\"streaming\":true}}}}|0|0|0|0|0"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +35,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Was ERROR (generated harness: strings as dicts). Decision core: managed/key-managed exits, env branches via verdicts, redirect+legacy nested unsets (measured), terminal env side-removal. Stdout wording not cupped."
 }
