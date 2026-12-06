@@ -29,6 +29,15 @@
 #include <signal.h>
 #include <errno.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 #define EXEC_MAX_OUTPUT 65536
 #define EXEC_DEFAULT_TIMEOUT 60
 
@@ -101,7 +110,7 @@ static char *run_python(const char *code, int timeout_sec, bool sandbox_mode) {
         return strdup("{\"error\":\"Cannot create temp file\"}");
     int fd = -1;
 #else
-    char tmp_path[] = "/tmp/hermes_exec_XXXXXX.py";
+    char tmp_path[1024]; snprintf(tmp_path, sizeof(tmp_path), "%s/hermes_exec_XXXXXX.py", hermes_temp_dir_cached());
     int fd = mkstemps(tmp_path, 3);
     if (fd < 0) return strdup("{\"error\":\"Cannot create temp file\"}");
 #endif

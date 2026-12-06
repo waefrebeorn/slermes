@@ -27,6 +27,15 @@
 #include "hermes_encode.h"
 #include "port_utils_ports.h"
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 
 /* ================================================================
  *  Constants
@@ -1906,8 +1915,7 @@ bool email_imap_init(void) {
             snprintf(g_email.attach_dir, sizeof(g_email.attach_dir),
                      "%s/.hermes/attachments", home);
         } else {
-            snprintf(g_email.attach_dir, sizeof(g_email.attach_dir),
-                     "/tmp/hermes-attachments");
+            snprintf(g_email.attach_dir, sizeof(g_email.attach_dir), "%s/hermes-attachments", hermes_temp_dir_cached());
         }
     }
 

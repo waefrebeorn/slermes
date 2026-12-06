@@ -14,6 +14,14 @@
 
 #include "libcrypto/crypto.h"
 
+/* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
+static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+    extern void hermes_temp_dir(char *, size_t);
+    char td[1024];
+    hermes_temp_dir(td, sizeof(td));
+    snprintf(buf, sz, "%s/%s", td, name);
+}
+
 /* PoP: cli_tools_tool_result_storage__resolve_storage_dir @ tools/tool_result_storage.py:_resolve_storage_dir */
 
 /* Port of Python tools/tool_result_storage.py:_resolve_storage_dir */
@@ -27,7 +35,7 @@ int cli_tools_tool_result_storage__resolve_storage_dir(
     if (env_temp_dir && env_temp_dir[0]) {
         snprintf(output, output_size, "%s/hermes-results", env_temp_dir);
     } else {
-        strncpy(output, "/tmp/hermes-results", output_size - 1);
+        { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes-results"); strncpy(output, _p, output_size - 1); }
         output[output_size - 1] = '\0';
     }
     return 0;

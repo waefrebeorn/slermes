@@ -19,6 +19,15 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /*
  * capture_gateway_argv — Return the live argv of a running gateway process.
  *
@@ -164,7 +173,7 @@ void guard_named_profile_under_multiplexer(const char* profile_name, bool force)
 
     /* Check for running gateway with this profile */
     char pid_path[256];
-    snprintf(pid_path, sizeof(pid_path), "/tmp/hermes-gateway-%s.pid", profile_name);
+    snprintf(pid_path, sizeof(pid_path), "%s/hermes-gateway-%s.pid", hermes_temp_dir_cached(), profile_name);
 
     int fd = open(pid_path, O_RDONLY);
     if (fd < 0) {

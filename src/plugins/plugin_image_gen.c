@@ -25,6 +25,26 @@
 #include <unistd.h>
 #include <time.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>.
+ * Static buffer: use the result immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* ================================================================
  *  Config
  * ================================================================ */
@@ -187,8 +207,7 @@ static char *fal_api_call(const char *json_body) {
 static char *fal_api_call(const char *json_body) {
     /* Build temp file path for response */
     char resp_path[256];
-    snprintf(resp_path, sizeof(resp_path),
-             "/tmp/fal_resp_%d_%ld.json", getpid(), (long)time(NULL));
+    snprintf(resp_path, sizeof(resp_path), "%s/fal_resp_%d_%ld.json", hermes_temp_dir_cached(), getpid(), (long)time(NULL));
 
     /* Get API key */
     const char *api_key = getenv("FAL_API_KEY");
@@ -556,8 +575,7 @@ int plugin_init(void) {
         snprintf(g_state_path, sizeof(g_state_path),
                  "%s/.hermes/plugins/image-gen/state.json", home);
     } else {
-        snprintf(g_state_path, sizeof(g_state_path),
-                 "/tmp/.hermes/plugins/image-gen/state.json");
+        snprintf(g_state_path, sizeof(g_state_path), "%s/plugins/image-gen/state.json", home_fallback_dir(".hermes"));
     }
 
     /* Try to read API key from env */

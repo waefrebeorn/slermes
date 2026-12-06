@@ -7,6 +7,14 @@
 #include <math.h>
 #include "hermes_json.h"
 #include "hermes_logger.h"
+
+/* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
+static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+    extern void hermes_temp_dir(char *, size_t);
+    char td[1024];
+    hermes_temp_dir(td, sizeof(td));
+    snprintf(buf, sz, "%s/%s", td, name);
+}
 /* ── Revival wave 2: injected seam I/O + Python exception model ─────────────
  *
  * The nine revived functions keep their fixed C signatures.  I/O reaches the
@@ -977,7 +985,7 @@ void reject_unsafe_stash_restore(const char *git_cmd, const char *cwd, const cha
 
 /* PoP: fleet_restart_pending_marker_path @ hermes_cli/update_cmd_fleet.py:_fleet_restart_pending_marker_path */
 char *fleet_restart_pending_marker_path(void) {
-    return strdup("/tmp/.hermes-fleet-restart-pending");
+    { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), ".hermes-fleet-restart-pending"); return strdup(_p); }
 }
 
 /* PoP: write_fleet_restart_pending_marker @ hermes_cli/update_cmd_fleet.py:_write_fleet_restart_pending_marker */

@@ -33,6 +33,23 @@
 #include <errno.h>
 #include <alsa/asoundlib.h>
 
+/* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
+static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+    extern void hermes_temp_dir(char *, size_t);
+    char td[1024];
+    hermes_temp_dir(td, sizeof(td));
+    snprintf(buf, sz, "%s/%s", td, name);
+}
+
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* Native wake-word audio backend: ALSA device enumeration + capture.
  * Replaces the Python sounddevice/numpy subprocess probes. */
 
@@ -990,7 +1007,7 @@ static void ww_detector_halt_locked(ww_detector_t *det)
     /* Create the stop marker so the Python capture loop exits; the C
      * reader thread then falls out of fgets and can be joined. */
     char stop_file[96];
-    snprintf(stop_file, sizeof(stop_file), "/tmp/hermes-ww-stop-%ld", (long)getpid());
+    snprintf(stop_file, sizeof(stop_file), "%s/hermes-ww-stop-%ld", hermes_temp_dir_cached(), (long)getpid());
     FILE *mf = fopen(stop_file, "w");
     if (mf) fclose(mf);
     pthread_t th = det->thread;
@@ -1051,7 +1068,7 @@ void *ww_detector_run(void *arg)
 
     /* Stop marker so the Python capture loop can exit on halt. */
     char stop_file[96];
-    snprintf(stop_file, sizeof(stop_file), "/tmp/hermes-ww-stop-%ld", (long)getpid());
+    snprintf(stop_file, sizeof(stop_file), "%s/hermes-ww-stop-%ld", hermes_temp_dir_cached(), (long)getpid());
     unlink(stop_file);
 
     /* Build the capture command. The mic loop + ML inference run in the
@@ -1206,11 +1223,13 @@ void ww_detector_stop(ww_detector_t *det)
 /* PoP: ww_lock_path @ tools/wake_word.py:_lock_path */
 char *ww_lock_path(void)
 {
-    /* Use /tmp as the default lock directory. */
-    size_t need = strlen("/tmp/runtime/wake-word.lock") + 1;
+    /* Lock file under the temp dir (LIVE: tempfile-based runtime dir). */
+    char ref[1024];
+    hermes_scratch_join(ref, sizeof(ref), "runtime/wake-word.lock");
+    size_t need = strlen(ref) + 1;
     char *path = malloc(need);
     if (!path) return NULL;
-    snprintf(path, need, "/tmp/runtime/wake-word.lock");
+    snprintf(path, need, "%s", ref);
     return path;
 }
 
@@ -1474,7 +1493,7 @@ char *ww_sherpa_model_root(void)
         out = malloc(need);
         if (out) snprintf(out, need, "%s/cache/wakewords", home);
     } else {
-        out = strdup("/tmp/hermes/cache/wakewords");
+        { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes/cache/wakewords"); out = strdup(_p); }
     }
     return out;
 }
@@ -1482,7 +1501,9 @@ char *ww_sherpa_model_root(void)
 /* PoP: ww_ensure_sherpa_model @ tools/wake_word_engines.py:_ensure_sherpa_model */
 char *ww_ensure_sherpa_model(const char *root)
 {
-    const char *base = root && *root ? root : "/tmp/hermes/cache/wakewords";
+    char _fb[1024];
+    hermes_scratch_join(_fb, sizeof(_fb), "hermes/cache/wakewords");
+    const char *base = root && *root ? root : _fb;
     size_t need = strlen(base) + strlen("/") + strlen(WW_SH_SHERPA_MODEL_DIR) + 1;
     char *target = malloc(need);
     if (!target) return NULL;
@@ -1610,10 +1631,10 @@ ww_engine_t *ww_engine_create(const json_t *cfg)
         }
         if (!eng->keywords_file) {
             /* Fall back to a minimal keywords file with the raw phrase. */
-            char *kw_path = malloc(strlen("/tmp/hermes-kws-fallback.txt") + 1);
+            char _kwref[1024];
+            hermes_scratch_join(_kwref, sizeof(_kwref), "hermes-kws-fallback.txt");
+            char *kw_path = strdup(_kwref);
             if (kw_path) {
-                snprintf(kw_path, strlen("/tmp/hermes-kws-fallback.txt") + 1,
-                         "/tmp/hermes-kws-fallback.txt");
                 FILE *kf = fopen(kw_path, "w");
                 if (kf) {
                     fprintf(kf, "%s @%s\n", eng->phrase,
@@ -1646,7 +1667,7 @@ bool ww_engine_process(ww_engine_t *eng, const int16_t *frame, size_t n)
      * the verdict captured on stdout; the C side applies the shared
      * confirmation-streak policy — the engine-rule part, not model math. */
     char tmp[64];
-    snprintf(tmp, sizeof(tmp), "/tmp/hermes-ww-frame-%ld.bin", (long)getpid());
+    snprintf(tmp, sizeof(tmp), "%s/hermes-ww-frame-%ld.bin", hermes_temp_dir_cached(), (long)getpid());
 
     FILE *out = fopen(tmp, "wb");
     if (!out) return false;

@@ -24,6 +24,14 @@
 #include <sys/un.h>
 #include <time.h>
 
+/* Scratch dir mirroring tempfile.gettempdir(). Static buffer: use immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 #define CONTROL_SOCKET_FILENAME "gateway.sock"
 #define CONTROL_SOCKET_POINTER_FILENAME "gateway.sock.path"
 
@@ -115,7 +123,7 @@ char *control_socket_fallback_socket_path(const char *home)
         return cand;
     }
     free(cand);
-    cand = cs_fmt("/tmp/hermes-gw-%s.sock", h);
+    cand = cs_fmt("%s/hermes-gw-%s.sock", hermes_temp_dir_cached(), h);
     free(h);
     return cand; /* returned even when too long — bind fails non-fatally */
 }

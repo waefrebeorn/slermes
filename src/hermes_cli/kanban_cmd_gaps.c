@@ -26,6 +26,15 @@
 #include <sys/stat.h>
 #include <signal.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 extern char *kanban_profile_author(void);
 extern long kanban_worker_run_id_for(const char *task_id);
 extern char *kanban_fmt_ts(long ts);
@@ -3683,8 +3692,8 @@ char *run_slash(const char *rest) {
     fflush(stdout); fflush(stderr);
     /* stdout/stderr are not lvalues on MinGW (they expand to a pointer
      * expression), so redirect the underlying descriptors instead. */
-    char out_path[] = "/tmp/slermes_kb_out.XXXXXX";
-    char err_path[] = "/tmp/slermes_kb_err.XXXXXX";
+    char out_path[1024]; snprintf(out_path, sizeof(out_path), "%s/slermes_kb_out.XXXXXX", hermes_temp_dir_cached());
+    char err_path[1024]; snprintf(err_path, sizeof(err_path), "%s/slermes_kb_err.XXXXXX", hermes_temp_dir_cached());
     int out_fd = mkstemp(out_path), err_fd = mkstemp(err_path);
     fflush(stdout); fflush(stderr);
     int saved_out_fd = dup(fileno(stdout)), saved_err_fd = dup(fileno(stderr));

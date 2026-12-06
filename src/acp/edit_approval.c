@@ -13,6 +13,22 @@
 #include <string.h>
 #include <ctype.h>
 
+/* Scratch dir mirroring tempfile.gettempdir(). Static buffer: use immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+/* True when path == root or under root/ (root trailing separators ignored). */
+static bool path_under_root(const char *path, const char *root) {
+    if (!path || !root || !*root) return false;
+    size_t n = strlen(root);
+    while (n > 1 && (root[n - 1] == '/' || root[n - 1] == '\\')) n--;
+    if (strncmp(path, root, n) != 0) return false;
+    return path[n] == '\0' || path[n] == '/' || path[n] == '\\';
+}
+
 /* ================================================================
  *  Sensitive path detection
  * ================================================================ */
@@ -234,10 +250,9 @@ bool acp_should_auto_approve_edit(
         return true;
 
     if (strcmp(policy, "workspace_session") == 0) {
-        /* Auto-approve if in /tmp or under cwd */
-        if (strncmp(proposal->path, "/tmp/", 5) == 0)
-            return true;
-        if (strncmp(proposal->path, "/private/tmp/", 13) == 0)
+        /* Auto-approve if under the temp dir (LIVE: tempfile.gettempdir()
+         * resolved -- /private/tmp on macOS included) or under cwd */
+        if (path_under_root(proposal->path, hermes_temp_dir_cached()))
             return true;
         if (cwd && *cwd) {
             size_t cwd_len = strlen(cwd);

@@ -1542,11 +1542,11 @@ void skills_hub_set_override(const char *name, const char *value) {
 
 /* PoP: skills_hub_hermes_home @ tools/skills_hub.py:_hermes_home */
 const char *skills_hub_hermes_home(void) {
-    const char *h = getenv("HERMES_HOME");
-    if (h && h[0]) return h;
-    h = getenv("HOME");
-    if (h && h[0]) return h;
-    return "/tmp/hermes";
+    /* LIVE: get_hermes_home() -- the canonical resolver, not an env chain. */
+    static char buf[1024];
+    extern void hermes_get_home(char *, size_t);
+    hermes_get_home(buf, sizeof(buf));
+    return buf;
 }
 
 /* PoP: skills_hub_getattr @ tools/skills_hub.py:__getattr__ */

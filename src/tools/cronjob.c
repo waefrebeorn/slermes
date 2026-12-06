@@ -19,6 +19,14 @@
 #include <sys/stat.h>
 #include <time.h>
 
+/* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
+static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+    extern void hermes_temp_dir(char *, size_t);
+    char td[1024];
+    hermes_temp_dir(td, sizeof(td));
+    snprintf(buf, sz, "%s/%s", td, name);
+}
+
 /* Schema — extended with notification, retry, pause/resume/run, update fields */
 static const char *SCHEMA = "{"
     "\"type\":\"object\","
@@ -377,7 +385,7 @@ char *cronjob_handler(const char *args_json, const char *task_id) {
                     if (!home) home = "/tmp";
                     char log_file[1100];
                     snprintf(log_file, sizeof(log_file), "%s/.hermes/cron_runs/%s.json", home, name);
-                    mkdir("/tmp/cron_runs", 0755); /* fail silently if exists */
+                    { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "cron_runs"); mkdir(_d, 0755); } /* fail silently if exists */
                     FILE *lf = fopen(log_file, "a");
                     if (lf) {
                         time_t now = time(NULL);

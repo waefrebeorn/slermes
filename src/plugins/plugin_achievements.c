@@ -20,6 +20,17 @@
 #include <unistd.h>
 #include <time.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>.
+ * Static buffer: use the result immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* ================================================================
  *  Achievement definitions
  * ================================================================ */
@@ -407,8 +418,7 @@ int plugin_init(void) {
         snprintf(g_state_path, sizeof(g_state_path),
                  "%s/.hermes/plugins/achievements/state.json", home);
     } else {
-        snprintf(g_state_path, sizeof(g_state_path),
-                 "/tmp/.hermes/plugins/achievements/state.json");
+        snprintf(g_state_path, sizeof(g_state_path), "%s/plugins/achievements/state.json", home_fallback_dir(".hermes"));
     }
 
     load_state();

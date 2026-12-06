@@ -31,6 +31,23 @@
 #include <pthread.h>
 #ifdef __linux__
 #include <alsa/asoundlib.h>
+
+/* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
+static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+    extern void hermes_temp_dir(char *, size_t);
+    char td[1024];
+    hermes_temp_dir(td, sizeof(td));
+    snprintf(buf, sz, "%s/%s", td, name);
+}
+
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
 #else
 /* No ALSA outside Linux (Windows/macOS) — recorder functions are
  * compiled out (see below). */
@@ -469,7 +486,7 @@ char *create_audio_recorder(const char *output_path, int max_seconds,
         return strdup("Recorder already running");
     }
 
-    if (!output_path) output_path = "/tmp/hermes_voice_recording.wav";
+    if (!output_path) { static char _def[1024]; hermes_scratch_join(_def, sizeof(_def), "hermes_voice_recording.wav"); output_path = _def; }
     snprintf(g_recorder.output_path, sizeof(g_recorder.output_path), "%s", output_path);
     g_recorder.sample_rate = sample_rate > 0 ? sample_rate : VOICE_SAMPLE_RATE;
     g_recorder.channels = channels > 0 ? channels : VOICE_CHANNELS;
@@ -610,9 +627,9 @@ char *voice_recorder_stop(void) {
     if (peak < VOICE_SILENCE_RMS_THRESHOLD) { free(buf); return NULL; }
 
     char wav_path[1024];
-    snprintf(wav_path, sizeof(wav_path), "/tmp/hermes_voice/recording_%ld.wav",
+    snprintf(wav_path, sizeof(wav_path), "%s/hermes_voice/recording_%ld.wav", hermes_temp_dir_cached(),
              (long)time(NULL));
-    mkdir("/tmp/hermes_voice", 0755);
+    { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "hermes_voice"); mkdir(_d, 0755); }
     if (voice_write_wav(wav_path, buf, n * sizeof(int16_t), sr, channels, 16) == 0)
         result = strdup(wav_path);
     free(buf);
@@ -818,7 +835,7 @@ char **split_wav_for_transcription(const char *file_path, int chunk_seconds, int
     
     /* Use sox to split the file */
     char out_dir[512];
-    snprintf(out_dir, sizeof(out_dir), "/tmp/hermes_wav_chunks_%d", getpid());
+    snprintf(out_dir, sizeof(out_dir), "%s/hermes_wav_chunks_%d", hermes_temp_dir_cached(), getpid());
     mkdir(out_dir, 0755);
     
     char cmd[1024];
@@ -1012,7 +1029,7 @@ int cleanup_temp_recordings(void) {
 
 char *voice_record(const char *output_path, int max_seconds) {
     (void)max_seconds;
-    if (!output_path) output_path = "/tmp/hermes_voice_input.wav";
+    if (!output_path) { static char _def[1024]; hermes_scratch_join(_def, sizeof(_def), "hermes_voice_input.wav"); output_path = _def; }
     /* Use the VAD-backed recorder: start, then stop on silence (the
      * callback writes the WAV). Mirrors the Python flow where silence
      * detection ends the capture. */
@@ -1208,8 +1225,8 @@ char *voice_listen_for_speech(int (*should_stop)(void),
                 if (quiet >= endpoint_blocks) break;
             }
             char wav_path[1024];
-            snprintf(wav_path, sizeof(wav_path), "/tmp/hermes_voice/barge_%ld.wav", (long)time(NULL));
-            mkdir("/tmp/hermes_voice", 0755);
+            snprintf(wav_path, sizeof(wav_path), "%s/hermes_voice/barge_%ld.wav", hermes_temp_dir_cached(), (long)time(NULL));
+            { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "hermes_voice"); mkdir(_d, 0755); }
             if (voice_write_wav(wav_path, frames, flen * sizeof(int16_t),
                                 VOICE_SAMPLE_RATE, VOICE_CHANNELS, 16) == 0)
                 out_path = strdup(wav_path);
@@ -1468,8 +1485,8 @@ int voice_default_input_samplerate(void) {
 void voice_play_int16_via_tempfile(const int16_t *samples, size_t n, int sample_rate) {
     if (!samples || n == 0) return;
     char tmp_path[256];
-    snprintf(tmp_path, sizeof(tmp_path), "/tmp/hermes_voice/blip_%ld.wav", (long)time(NULL));
-    mkdir("/tmp/hermes_voice", 0755);
+    snprintf(tmp_path, sizeof(tmp_path), "%s/hermes_voice/blip_%ld.wav", hermes_temp_dir_cached(), (long)time(NULL));
+    { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "hermes_voice"); mkdir(_d, 0755); }
     if (voice_write_wav(tmp_path, samples, n * sizeof(int16_t),
                         sample_rate ? sample_rate : VOICE_SAMPLE_RATE,
                         1 /* mono */, 16) == 0) {
@@ -1669,7 +1686,7 @@ char *voice_full_duplex_listen(int (*should_stop)(void),
         if (floor_locked && !grace_remaining) trip_now = (above_count >= trip_needed && above);
         if (trip_now) {
             if (on_trigger) on_trigger(playing ? "playback" : "generation");
-            if (!pre_roll_blocks) { out_path = strdup("/tmp/hermes_voice/barge_full.wav"); break; }
+            if (!pre_roll_blocks) { { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes_voice/barge_full.wav"); out_path = strdup(_p); } break; }
             size_t cap = (size_t)(pre_roll_count + max_blocks) * block * VOICE_CHANNELS + 1024;
             int16_t *frames = (int16_t *)malloc(cap * sizeof(int16_t));
             size_t flen = 0;
@@ -1694,8 +1711,8 @@ char *voice_full_duplex_listen(int (*should_stop)(void),
                     if (quiet >= endpoint_blocks) break;
                 }
                 char wav_path[1024];
-                snprintf(wav_path, sizeof(wav_path), "/tmp/hermes_voice/barge_%ld.wav", (long)time(NULL));
-                mkdir("/tmp/hermes_voice", 0755);
+                snprintf(wav_path, sizeof(wav_path), "%s/hermes_voice/barge_%ld.wav", hermes_temp_dir_cached(), (long)time(NULL));
+                { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "hermes_voice"); mkdir(_d, 0755); }
                 if (voice_write_wav(wav_path, frames, flen * sizeof(int16_t),
                                     VOICE_SAMPLE_RATE, VOICE_CHANNELS, 16) == 0)
                     out_path = strdup(wav_path);

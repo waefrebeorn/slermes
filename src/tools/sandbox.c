@@ -16,6 +16,22 @@
 #include <fnmatch.h>
 #include <ctype.h>
 
+/* Scratch dir mirroring tempfile.gettempdir(). Static buffer: use immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+/* True when path == root or under root/ (root trailing separators ignored). */
+static bool path_under_root(const char *path, const char *root) {
+    if (!path || !root || !*root) return false;
+    size_t n = strlen(root);
+    while (n > 1 && (root[n - 1] == '/' || root[n - 1] == '\\')) n--;
+    if (strncmp(path, root, n) != 0) return false;
+    return path[n] == '\0' || path[n] == '/' || path[n] == '\\';
+}
+
 #ifndef SB_PATH_MAX
 #define SB_PATH_MAX 4096
 #endif
@@ -441,7 +457,7 @@ bool is_safe_path(const char *path) {
         /* Resolved path must be under HOME, /tmp/, or /dev/ */
         const char *home = getenv("HOME");
         bool under_home = home && strncmp(resolved, home, strlen(home)) == 0;
-        bool under_tmp = strncmp(resolved, "/tmp/", 5) == 0;
+        bool under_tmp = path_under_root(resolved, hermes_temp_dir_cached());
         bool under_dev = strncmp(resolved, "/dev/", 5) == 0;
         bool under_proc_self = strncmp(resolved, "/proc/self/", 11) == 0;
         free(resolved);
@@ -452,10 +468,15 @@ bool is_safe_path(const char *path) {
 
     /* Path doesn't exist yet (write/create) — fallback to static checks */
     /* Block absolute paths outside home */
-    if (path[0] == '/' && strncmp(path, getenv("HOME"), strlen(getenv("HOME"))) != 0) {
-        /* Allow /tmp/ and common paths */
-        if (strncmp(path, "/tmp/", 5) != 0 && strncmp(path, "/dev/", 5) != 0)
-            return false;
+    {
+        extern void hermes_user_home(char *, size_t);
+        char homebuf[1024];
+        hermes_user_home(homebuf, sizeof(homebuf));
+        if (path[0] == '/' && strncmp(path, homebuf, strlen(homebuf)) != 0) {
+            /* Allow temp dir and common paths */
+            if (!path_under_root(path, hermes_temp_dir_cached()) && strncmp(path, "/dev/", 5) != 0)
+                return false;
+        }
     }
     return true;
 }

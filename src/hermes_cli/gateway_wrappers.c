@@ -16,6 +16,22 @@
 #include <sys/stat.h>
 #include "hermes_json.h"
 
+/* Scratch dir mirroring tempfile.gettempdir(). Static buffer: use immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+/* True when path == root or under root/ (root trailing separators ignored). */
+static bool path_under_root(const char *path, const char *root) {
+    if (!path || !root || !*root) return false;
+    size_t n = strlen(root);
+    while (n > 1 && (root[n - 1] == '/' || root[n - 1] == '\\')) n--;
+    if (strncmp(path, root, n) != 0) return false;
+    return path[n] == '\0' || path[n] == '/' || path[n] == '\\';
+}
+
 /* PoP: cgw_has_process_service_mismatch @ hermes_cli/gateway.py:has_process_service_mismatch */
 int cgw_has_process_service_mismatch(const char *arg) {
     /* Python: service_installed and running and not service_running.
@@ -1298,10 +1314,17 @@ int cgw_u_refuse_temp_home_service_write(const char *arg) {
         const char *val = eq + 12;
         const char *eol = val;
         while (eol < hay + dlen && *eol != '\n' && *eol != '\r' && *eol != '"' && *eol != ' ') eol++;
-        if (strncmp(val, "/tmp/", 5) == 0 || strncmp(val, "/var/tmp/", 9) == 0) {
+        {
+            static const char *roots[] = {"/tmp/", "/var/tmp/", "/private/tmp/", "/private/var/tmp/"};
+            bool is_temp = path_under_root(val, hermes_temp_dir_cached());
+            size_t ri;
+            for (ri = 0; ri < sizeof(roots) / sizeof(roots[0]) && !is_temp; ri++)
+                is_temp = strncmp(val, roots[ri], strlen(roots[ri])) == 0;
+        if (is_temp) {
             hit = val;
             hitlen = (size_t)(eol - val);
             break;
+        }
         }
         q = eol;
     }

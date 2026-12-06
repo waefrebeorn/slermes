@@ -216,7 +216,7 @@ char *get_chat_argv_lock(const char *app)
     if (!app) return strdup("");
     char *lock_path = malloc(4096);
     if (!lock_path) return NULL;
-    snprintf(lock_path, 4096, "/tmp/.hermes/chat_%s.lock", app);
+    snprintf(lock_path, 4096, "%s/chat_%s.lock", home_fallback_dir(".hermes"), app);
     return lock_path;
 }
 

@@ -21,6 +21,17 @@
 #include <unistd.h>
 #include <time.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>.
+ * Static buffer: use the result immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* ================================================================
  *  Constants
  * ================================================================ */
@@ -427,8 +438,7 @@ int plugin_init(void) {
         snprintf(g_skills_dir, sizeof(g_skills_dir),
                  "%s/.hermes/skills", home);
     } else {
-        snprintf(g_skills_dir, sizeof(g_skills_dir),
-                 "/tmp/.hermes/skills");
+        snprintf(g_skills_dir, sizeof(g_skills_dir), "%s/skills", home_fallback_dir(".hermes"));
     }
 
     /* Initial scan */

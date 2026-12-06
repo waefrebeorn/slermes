@@ -18,6 +18,15 @@
 #include "transcribe_helpers.h"
 #include "transcription_tools_pure.h"
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 #define TRT_MAX_FILE_SIZE (25 * 1024 * 1024)
 #define TRT_VAD_MIN_SILENCE_MS_DEFAULT 2000
 #define TRT_DEFAULT_LOCAL_MODEL "base"
@@ -636,7 +645,7 @@ char *trt_trim_silence_for_cloud_stt(const char *file_path,
              threshold_db, keep_seconds, threshold_db, keep_seconds);
 
     /* Build a temp work dir + trimmed path. */
-    char tmpl[] = "/tmp/hermes-stt-trim-XXXXXX";
+    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/hermes-stt-trim-XXXXXX", hermes_temp_dir_cached());
     char *work_dir = mkdtemp(tmpl);
     if (!work_dir) return NULL;
     const char *slash = strrchr(file_path, '/');

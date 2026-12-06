@@ -7,6 +7,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
+static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+    extern void hermes_temp_dir(char *, size_t);
+    char td[1024];
+    hermes_temp_dir(td, sizeof(td));
+    snprintf(buf, sz, "%s/%s", td, name);
+}
+
 /* PoP: cli_tools_environments_singularity__load_snapshots @ tools/environments/singularity.py:_find_singularity_executable */
 const char* cli_tools_environments_singularity__find_singularity_executable(void) {
     const char *path;
@@ -140,7 +148,7 @@ int cli_tools_environments_singularity__get_scratch_dir(char *buf, size_t bufsiz
             return 0;
         }
     }
-    strncpy(buf, "/tmp/hermes-singularity", bufsize - 1);
+    { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes-singularity"); strncpy(buf, _p, bufsize - 1); }
     buf[bufsize - 1] = '\0';
     hermes_log(LOG_DEBUG, "singularity", "_get_scratch_dir: default=%s", buf);
     return 0;
@@ -160,7 +168,7 @@ int cli_tools_environments_singularity__get_apptainer_cache_dir(char *buf, size_
     }
     char scratch[2048];
     if (cli_tools_environments_singularity__get_scratch_dir(scratch, sizeof(scratch)) != 0) {
-        strncpy(buf, "/tmp/hermes-singularity/.apptainer", bufsize - 1);
+        { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes-singularity/.apptainer"); strncpy(buf, _p, bufsize - 1); }
     } else {
         snprintf(buf, bufsize, "%s/.apptainer", scratch);
     }

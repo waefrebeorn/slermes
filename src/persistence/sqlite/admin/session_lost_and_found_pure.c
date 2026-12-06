@@ -22,6 +22,15 @@
 #include <string.h>
 #include <strings.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 #define LAF_EPOCH_LOW  1000000000.0
 #define LAF_EPOCH_HIGH 4000000000.0
 
@@ -176,7 +185,7 @@ static char *laf_strndup(const char *s, size_t n)
 int laf_cli_supports_recover(const char *binary)
 {
     if (!binary || !*binary) return 0;
-    char tmpl[] = "/tmp/hermes-recover-probe-XXXXXX";
+    char tmpl[1024]; snprintf(tmpl, sizeof(tmpl), "%s/hermes-recover-probe-XXXXXX", hermes_temp_dir_cached());
     char *scratch = mkdtemp(tmpl);
     if (!scratch) return 0;
     char dbpath[512];

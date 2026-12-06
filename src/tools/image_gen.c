@@ -16,6 +16,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
 /* ================================================================
  *  OpenAI DALL-E Image Generation
  * ================================================================ */
@@ -87,7 +96,7 @@ static char *openai_image_generate(const char *prompt, const char *aspect_ratio,
     char *image_ref = NULL;
     if (b64) {
         char filename[256];
-        snprintf(filename, sizeof(filename), "/tmp/slermes_img_openai_%ld.png", (long)time(NULL));
+        snprintf(filename, sizeof(filename), "%s/slermes_img_openai_%ld.png", hermes_temp_dir_cached(), (long)time(NULL));
         size_t out_len = 0;
         unsigned char *decoded = base64_decode(b64, &out_len);
         if (decoded && out_len > 0) {
@@ -483,7 +492,7 @@ char *image_generate_handler(const char *args_json, const char *task_id) {
     int dl_ok = 0;
     char dl_error[256] = "";
     if (save_local) {
-        snprintf(filename, sizeof(filename), "/tmp/slermes_img_%ld.png",
+        snprintf(filename, sizeof(filename), "%s/slermes_img_%ld.png", hermes_temp_dir_cached(),
             (long)time(NULL));
 
         http_t *dh = http_new(60);

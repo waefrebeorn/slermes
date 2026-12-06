@@ -18,6 +18,15 @@
 #include <time.h>
 #include <windows.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 
 static bool x11_is_available(void) {
     if (!getenv("DISPLAY")) return false;
@@ -48,8 +57,7 @@ static cu_capture_t *x11_capture(const char *mode, const char *app) {
     /* Try ImageMagick import for screenshot */
     if (_has_cmd("import")) {
         char tmp_path[256];
-        snprintf(tmp_path, sizeof(tmp_path),
-                 "/tmp/cu_capture_%d.png", getpid());
+        snprintf(tmp_path, sizeof(tmp_path), "%s/cu_capture_%d.png", hermes_temp_dir_cached(), getpid());
 
         char cmd[512];
         snprintf(cmd, sizeof(cmd),

@@ -56,6 +56,15 @@
 #include "noc_w30_runtime_3588a2_p1.h"
 #include "noc_w30_runtime_3588a2_p2.h"
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* ====================================================================== */
 /* Python value helpers                                                   */
 /* ====================================================================== */
@@ -534,7 +543,7 @@ json_t *w30_rt_p1_x_socket_bound(const json_t *req) {
     if (!tv || tv->type != JSON_STRING) return json_bool(0); /* no /proc/net/unix read: False */
     text = tv->str_val ? tv->str_val : "";
     rt_number(json_obj_get(req, "num"), &num);
-    snprintf(needle, sizeof(needle), "/tmp/.X11-unix/X%.0f", num);
+    snprintf(needle, sizeof(needle), "/tmp/.X11-unix/X%.0f", num); /* X11 socket dir is always /tmp/.X11-unix */
 
     p = text;
     while (*p && !found) {

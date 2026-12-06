@@ -33,6 +33,15 @@ static const char *SCHEMA = "{"
 #ifdef _WIN32
 #include "terminal_cmd.h"
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* Was popen() into a /tmp temp file: on Windows the interpreter is not there and /tmp does not exist,
  * so every probe returned NULL and the tool said "ffprobe returned no output" about a file it had
  * successfully stat'd. Use the native runner and hand back its stdout. */
@@ -86,7 +95,7 @@ static char *run_cmd_full(const char *fmt, ...) {
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
 
-    char tmp[] = "/tmp/hermes_video_XXXXXX";
+    char tmp[1024]; snprintf(tmp, sizeof(tmp), "%s/hermes_video_XXXXXX", hermes_temp_dir_cached());
     int fd = mkstemp(tmp);
     if (fd < 0) { pclose(fp); return NULL; }
 

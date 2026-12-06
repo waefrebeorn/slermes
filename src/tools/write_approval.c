@@ -35,7 +35,7 @@ char *pending_dir(const char *subsystem)
 {
     if (!subsystem) {
         hermes_log(LOG_WARNING, "port", "pending_dir: null subsystem");
-        return strdup("/tmp/.hermes/approvals");
+        { char _p[1024]; snprintf(_p, sizeof(_p), "%s/approvals", home_fallback_dir(".hermes")); return strdup(_p); }
     }
     const char *home = getenv("HERMES_HOME");
     if (!home) home = home_fallback_dir(".hermes");

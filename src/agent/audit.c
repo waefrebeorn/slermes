@@ -18,6 +18,23 @@
 #include <unistd.h>
 #include "port_utils_ports.h"
 
+/* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
+static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
+    extern void hermes_temp_dir(char *, size_t);
+    char td[1024];
+    hermes_temp_dir(td, sizeof(td));
+    snprintf(buf, sz, "%s/%s", td, name);
+}
+
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* ================================================================
  *  Audit Log State
  * ================================================================ */
@@ -51,7 +68,7 @@ bool audit_init(const char *log_dir) {
     } else {
         const char *home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HOME");
-        if (!home) home = "/tmp";
+        if (!home) home = hermes_temp_dir_cached();
         snprintf(log_path, sizeof(log_path), "%s/.slermes/logs/security.log", home);
 
         /* Ensure logs directory exists */
@@ -66,13 +83,13 @@ bool audit_init(const char *log_dir) {
     g_audit_file = fopen(log_path, "a");
     if (!g_audit_file) {
         /* Try /tmp as fallback */
-        g_audit_file = fopen("/tmp/hermes_security.log", "a");
+        { char _p[1024]; hermes_scratch_join(_p, sizeof(_p), "hermes_security.log"); g_audit_file = fopen(_p, "a"); }
         if (!g_audit_file) {
             g_audit_path[0] = '\0';
             pthread_mutex_unlock(&g_audit_mutex);
             return false;
         }
-        snprintf(g_audit_path, sizeof(g_audit_path), "/tmp/hermes_security.log");
+        snprintf(g_audit_path, sizeof(g_audit_path), "%s/hermes_security.log", hermes_temp_dir_cached());
     }
 
     setbuf(g_audit_file, NULL); /* Unbuffered */

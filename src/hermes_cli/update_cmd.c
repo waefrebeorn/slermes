@@ -45,6 +45,15 @@
 #include "gateway_status.h"
 #include "port_utils_ports.h"
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* ── _format_time_ago ──────────────────────────────────────────── */
 /* PoP: uc_format_time_ago @ hermes_cli/update_cmd_maint.py:_format_time_ago */
 const char *uc_format_time_ago(const char *iso_ts)
@@ -2471,7 +2480,7 @@ int uc_normalize_managed_eol(const char *git_cmd[], const char *repo_root)
                 }
             }
         }
-        char tmp_path[] = "/tmp/uc_eol_paths_XXXXXX";
+        char tmp_path[1024]; snprintf(tmp_path, sizeof(tmp_path), "%s/uc_eol_paths_XXXXXX", hermes_temp_dir_cached());
         int fd = mkstemp(tmp_path);
         if (fd >= 0) {
             FILE *f = fdopen(fd, "wb");
@@ -3260,7 +3269,7 @@ int uc_install_psutil_android_compat(const char *install_cmd_prefix[])
     if (!install_cmd_prefix || !install_cmd_prefix[0]) return -1;
 
     /* Create a temp directory for the build */
-    char tmp_template[] = "/tmp/psutil_build_XXXXXX";
+    char tmp_template[1024]; snprintf(tmp_template, sizeof(tmp_template), "%s/psutil_build_XXXXXX", hermes_temp_dir_cached());
     char *tmp_dir = mkdtemp(tmp_template);
     if (!tmp_dir) return -1;
 
@@ -3518,7 +3527,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
     printf("→ Downloading latest version...\n");
 
     /* Create temp directory */
-    char tmp_template[] = "/tmp/hermes-update-XXXXXX";
+    char tmp_template[1024]; snprintf(tmp_template, sizeof(tmp_template), "%s/hermes-update-XXXXXX", hermes_temp_dir_cached());
     char *tmp_dir = mkdtemp(tmp_template);
     if (!tmp_dir) {
         printf("✗ ZIP update failed: cannot create temp directory\n");
@@ -3997,7 +4006,7 @@ int uc_validate_critical_files_syntax(const char *root,
     }
 
     /* Compile each present critical file with py_compile into a temp cfile. */
-    char tmp_template[] = "/tmp/hermes-syntax-check-XXXXXX";
+    char tmp_template[1024]; snprintf(tmp_template, sizeof(tmp_template), "%s/hermes-syntax-check-XXXXXX", hermes_temp_dir_cached());
     char *tmp_dir = mkdtemp(tmp_template);
     if (!tmp_dir) {
         return -1;

@@ -37,7 +37,15 @@
 #define WATCH_GLOBAL_MAX_PER_WINDOW 15
 #define WATCH_GLOBAL_WINDOW_SECONDS 10
 #define WATCH_GLOBAL_COOLDOWN_SECONDS 30
-#define CHECKPOINT_PATH "/tmp/processes.json"
+/* Checkpoint path under the temp dir (was a baked /tmp literal). */
+static const char *checkpoint_path(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    char td[1024];
+    hermes_temp_dir(td, sizeof(td));
+    snprintf(buf, sizeof(buf), "%s/processes.json", td);
+    return buf;
+}
 #define MAX_DAEMON_GRACE_DEFAULT 2.0
 
 static ProcessRegistry g_registry = {0};
@@ -1213,7 +1221,7 @@ int kill_all(const char *task_id_filter, const char *source,
 void write_checkpoint(void) {
     registry_init();
     pthread_mutex_lock(&g_registry.lock);
-    FILE *fp = fopen(CHECKPOINT_PATH, "w");
+    FILE *fp = fopen(checkpoint_path(), "w");
     if (!fp) { pthread_mutex_unlock(&g_registry.lock); return; }
     fprintf(fp, "[\n");
     for (int i = 0; i < g_registry.running_count; i++) {
@@ -1240,7 +1248,7 @@ void write_checkpoint(void) {
 /* PoP: recover_from_checkpoint @ tools/process_registry.py:ProcessRegistry.recover_from_checkpoint */
 int recover_from_checkpoint(void) {
     registry_init();
-    FILE *fp = fopen(CHECKPOINT_PATH, "r");
+    FILE *fp = fopen(checkpoint_path(), "r");
     if (!fp) return 0;
     fseek(fp, 0, SEEK_END);
     long size = ftell(fp);

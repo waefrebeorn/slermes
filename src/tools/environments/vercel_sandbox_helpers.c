@@ -21,6 +21,15 @@
 #include <sys/stat.h>
 #include "hermes_json.h"
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 #define VERCEL_SNAPSHOT_STORE_NAME "vercel_sandbox_snapshots.json"
 #define VERCEL_DEFAULT_CWD "/workspace"
 #define VERCEL_CREATE_RETRY_ATTEMPTS 3
@@ -369,7 +378,7 @@ int ve_vercel_bulk_download(vercel_sandbox_client_t *client, const char *remote_
     char *archive_member_clean = archive_member;
     if (archive_member[0] == '/') archive_member_clean = archive_member + 1;
     char remote_tar[1024];
-    snprintf(remote_tar, sizeof(remote_tar), "/tmp/.hermes_sync.%ld.tar", (long)getpid());
+    snprintf(remote_tar, sizeof(remote_tar), "/tmp/.hermes_sync.%ld.tar", (long)getpid()); /* remote sandbox path */
     char cmd[2048];
     snprintf(cmd, sizeof(cmd), "tar cf %s -C / %s", remote_tar, archive_member_clean);
     char *args_json = NULL;

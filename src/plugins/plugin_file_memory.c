@@ -21,6 +21,15 @@
 #include <ctype.h>
 #include <sys/stat.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* ================================================================
  *  Internal constants
  * ================================================================ */
@@ -284,7 +293,7 @@ int plugin_init(void) {
         if (home2 && *home2)
             snprintf(g_store_path, sizeof(g_store_path), "%s/.hermes/file_memory.dat", home2);
         else
-            snprintf(g_store_path, sizeof(g_store_path), "/tmp/hermes_file_memory.dat");
+            snprintf(g_store_path, sizeof(g_store_path), "%s/hermes_file_memory.dat", hermes_temp_dir_cached());
     }
     ensure_dir(g_store_path);
 

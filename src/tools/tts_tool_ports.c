@@ -17,6 +17,15 @@
 #include "hermes_logger.h"
 #include "port_utils_ports.h"
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
     char *d = strdup(s);
@@ -263,7 +272,7 @@ char *tts_configured_command_tts_output_path(const char *config_json) {
     /* Python: temp path w/ provider output_format extension. */
     char *fmt = tts_get_command_tts_output_format(config_json, NULL);
     char *out = NULL;
-    asprintf(&out, "/tmp/hermes_tts_%ld.%s", (long)rand(), fmt ? fmt : "wav");
+    asprintf(&out, "%s/hermes_tts_%ld.%s", hermes_temp_dir_cached(), (long)rand(), fmt ? fmt : "wav");
     free(fmt);
     return out;
 }
@@ -850,7 +859,7 @@ char *tts_sync_player_synthesize_to_tmp(tts_sync_player_t *player, const char *c
     /* Python: tempfile + text_to_speech_tool. */
     if (!player || player->stopped || !cleaned) return NULL;
     char tmp_path[256];
-    snprintf(tmp_path, sizeof(tmp_path), "/tmp/hermes_tts_%ld.mp3",
+    snprintf(tmp_path, sizeof(tmp_path), "%s/hermes_tts_%ld.mp3", hermes_temp_dir_cached(),
              (long)(rand() ^ (long)cleaned));
     /* In C, actual synthesis goes through the TTS tool. Here we create
      * an empty temp file (the synthesis is done by the caller). */

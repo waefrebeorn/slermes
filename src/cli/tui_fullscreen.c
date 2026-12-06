@@ -914,7 +914,15 @@ typedef struct {
  *  P199: GATEWAY — JSON-RPC backend via FIFO
  * ================================================================== */
 
-#define RPC_FIFO_PATH "/tmp/slermes-tui-rpc"
+/* FIFO path under the temp dir (was a baked /tmp literal). */
+static const char *rpc_fifo_path(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    char td[1024];
+    hermes_temp_dir(td, sizeof(td));
+    snprintf(buf, sizeof(buf), "%s/slermes-tui-rpc", td);
+    return buf;
+}
 #define RPC_BUF_SIZE 65536
 #define RPC_LINE_MAX 32768
 
@@ -2827,7 +2835,7 @@ static void tui_draw_gateway_status(void) {
     int y = 2;
     mvwprintw(win, y++, 0, " RPC Status:     %s",
               tui.gateway.state == RPC_CONNECTED ? "Connected" : "Idle");
-    mvwprintw(win, y++, 0, " FIFO Path:      %s", RPC_FIFO_PATH);
+    mvwprintw(win, y++, 0, " FIFO Path:      %s", rpc_fifo_path());
     mvwprintw(win, y++, 0, " FIFO FD:        %d", tui.gateway.fifo_fd);
     mvwprintw(win, y++, 0, " Read Buffer:    %d/%d bytes",
               tui.gateway.read_pos, (int)sizeof(tui.gateway.read_buf));
@@ -3339,10 +3347,10 @@ static void tui_draw_skill_browser(void) {
 /* Create FIFO for RPC communication */
 static bool tui_gateway_init(void) {
     /* Remove old FIFO if exists */
-    unlink(RPC_FIFO_PATH);
+    unlink(rpc_fifo_path());
 
     /* Create new FIFO */
-    if (mkfifo(RPC_FIFO_PATH, 0600) != 0) {
+    if (mkfifo(rpc_fifo_path(), 0600) != 0) {
         /* Non-fatal: gateway mode is optional */
         tui.gateway.state = RPC_IDLE;
         tui.gateway.fifo_fd = -1;
@@ -3354,7 +3362,7 @@ static bool tui_gateway_init(void) {
     tui.gateway.fifo_fd = -1;
     tui.gateway.read_pos = 0;
 
-    tui_eventpub_init(RPC_FIFO_PATH);  /* Init with FIFO path */
+    tui_eventpub_init(rpc_fifo_path());  /* Init with FIFO path */
     tui_slash_init_all();              /* T06: Register all slash commands */
 
     return true;
@@ -3364,7 +3372,7 @@ static bool tui_gateway_init(void) {
 static bool tui_gateway_connect(void) {
     if (tui.gateway.fifo_fd >= 0) return true;
 
-    tui.gateway.fifo_fd = open(RPC_FIFO_PATH, O_RDONLY | O_NONBLOCK);
+    tui.gateway.fifo_fd = open(rpc_fifo_path(), O_RDONLY | O_NONBLOCK);
     if (tui.gateway.fifo_fd < 0) return false;
 
     tui.gateway.state = RPC_CONNECTED;
@@ -3471,7 +3479,7 @@ static void tui_gateway_poll(void) {
 static void tui_gateway_send(const char *method, const char *params_json) {
     /* Write to FIFO (agent process reads from other end) */
     char write_fifo[64];
-    snprintf(write_fifo, sizeof(write_fifo), "%s.out", RPC_FIFO_PATH);
+    snprintf(write_fifo, sizeof(write_fifo), "%s.out", rpc_fifo_path());
 
     int fd = open(write_fifo, O_WRONLY | O_NONBLOCK);
     if (fd < 0) return;
@@ -4675,7 +4683,7 @@ void tui_fullscreen_cleanup(void) {
     /* Clean up gateway FIFO */
     if (tui.gateway.fifo_fd >= 0)
         close(tui.gateway.fifo_fd);
-    unlink(RPC_FIFO_PATH);
+    unlink(rpc_fifo_path());
 
     /* Free input history */
     for (int i = 0; i < tui.input.history_count; i++)

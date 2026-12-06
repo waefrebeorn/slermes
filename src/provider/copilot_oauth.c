@@ -11,6 +11,15 @@
 #include <unistd.h>
 #include <time.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 #define COPILOT_CLIENT_ID       "Ov23li8tweQw6odWQebz"
 #define DEVICE_CODE_URL         "https://github.com/login/device/code"
 #define OAUTH_TOKEN_URL         "https://github.com/login/oauth/access_token"
@@ -78,7 +87,7 @@ int copilot_device_code_flow(char *out_token, size_t token_sz) {
              "client_id=%s&scope=read:user%%20copilot", COPILOT_CLIENT_ID);
 
     char resp_file[64];
-    snprintf(resp_file, sizeof(resp_file), "/tmp/copilot_dev_XXXXXX");
+    snprintf(resp_file, sizeof(resp_file), "%s/copilot_dev_XXXXXX", hermes_temp_dir_cached());
     int fd = mkstemp(resp_file);
     if (fd < 0) return 1;
     close(fd);
@@ -134,7 +143,7 @@ int copilot_device_code_flow(char *out_token, size_t token_sz) {
         sleep(POLL_INTERVAL_SEC + 3);
 
         char token_file[64];
-        snprintf(token_file, sizeof(token_file), "/tmp/copilot_tok_XXXXXX");
+        snprintf(token_file, sizeof(token_file), "%s/copilot_tok_XXXXXX", hermes_temp_dir_cached());
         fd = mkstemp(token_file);
         if (fd < 0) continue;
         close(fd);

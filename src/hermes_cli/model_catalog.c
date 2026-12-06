@@ -17,6 +17,17 @@
 #include <ctype.h>
 #include "hermes_json.h"
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>.
+ * Static buffer: use the result immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* ── Static catalog: provider -> model list ──────────────────────────── */
 
 typedef struct {
@@ -1057,7 +1068,7 @@ int hermes_cli_model_catalog_u_cache_path(const char *arg) {
     char homebuf[512];
     if (!home || !home[0]) {
         const char *hd = getenv("HOME");
-        if (!hd || !hd[0]) { printf("/tmp/.hermes/cache/model_catalog.json\n"); return 0; }
+        if (!hd || !hd[0]) { printf("%s/cache/model_catalog.json\n", home_fallback_dir(".hermes")); return 0; }
         snprintf(homebuf, sizeof(homebuf), "%s/.hermes", hd);
         home = homebuf;
     }

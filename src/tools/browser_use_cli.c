@@ -215,30 +215,60 @@ void bu_workspace_dir(const char *task_id, char *out, size_t out_sz) {
 /* PoP: bu_find_screenshot @ tools/browser_use_cli.py:_find_screenshot */
 void bu_find_screenshot(const char *stdout_str, double since_time, char *out, size_t out_sz) {
     out[0] = '\0';
-    /* Look for image file paths in stdout */
+    if (!stdout_str) return;
+    /* LIVE _IMAGE_PATH_RE: ((?:[A-Za-z]:[\\/]|/)[^\s"']+?\.(?:png|jpe?g|webp))
+     * IGNORECASE, reversed -- the LAST printed path that exists with
+     * mtime >= since-1 wins. (The old scanner only looked for /tmp/ or
+     * /home/ prefixes and never stat'ed anything.) */
     const char *p = stdout_str;
-    char last_match[1024] = {0};
+    char best[1024] = {0};
     while (*p) {
-        if (strncmp(p, "/tmp/", 5) == 0 || strncmp(p, "/home/", 6) == 0) {
-            const char *start = p;
-            while (*p && *p != ' ' && *p != '\n' && *p != '\r' && *p != '\t') p++;
-            size_t len = (size_t)(p - start);
-            if (len < sizeof(last_match) && len > 4) {
-                /* Check if it looks like an image */
-                const char *ext = start + len - 4;
-                if (strcmp(ext, ".png") == 0 || strcmp(ext, ".jpg") == 0 ||
-                    strcmp(ext, ".webp") == 0) {
-                    memcpy(last_match, start, len);
-                    last_match[len] = '\0';
-                }
+        int is_drive = ((p[0] >= 'A' && p[0] <= 'Z') || (p[0] >= 'a' && p[0] <= 'z')) &&
+                       p[1] == ':' && (p[2] == '\\' || p[2] == '/');
+        if (*p != '/' && !is_drive) { p++; continue; }
+        const char *tok_end = p;
+        while (*tok_end && *tok_end != ' ' && *tok_end != '\n' && *tok_end != '\r' &&
+               *tok_end != '\t' && *tok_end != '"' && *tok_end != '\'')
+            tok_end++;
+        /* first .ext (ci) at least one char past the prefix */
+        size_t extlen = 0;
+        const char *cand_end = NULL;
+        const char *q;
+        for (q = p + (is_drive ? 3 : 1) + 1; q < tok_end; q++) {
+            if (*q != '.') continue;
+            const char *e = q + 1;
+            size_t rem = (size_t)(tok_end - e);
+            char low[8];
+            size_t li;
+            if (rem < 3 || rem > 4) continue;
+            for (li = 0; li < rem; li++) {
+                char c = e[li];
+                low[li] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
             }
-        } else {
-            p++;
+            low[rem] = '\0';
+            if (strcmp(low, "png") == 0 || strcmp(low, "jpg") == 0 ||
+                strcmp(low, "jpeg") == 0 || strcmp(low, "webp") == 0) {
+                extlen = rem;
+                cand_end = e + rem;
+                break;
+            }
         }
+        if (!cand_end) { p++; continue; }
+        size_t clen = (size_t)(cand_end - p);
+        if (clen > 3 && clen < sizeof(best)) {
+            char cand[1024];
+            memcpy(cand, p, clen);
+            cand[clen] = '\0';
+            struct stat st;
+            if (stat(cand, &st) == 0 && S_ISREG(st.st_mode) &&
+                (double)st.st_mtime >= since_time - 1.0) {
+                memcpy(best, cand, clen + 1);
+            }
+        }
+        p = cand_end;
+        (void)extlen;
     }
-    if (last_match[0]) {
-        snprintf(out, out_sz, "%s", last_match);
-    }
+    if (best[0]) snprintf(out, out_sz, "%s", best);
 }
 
 /* PoP: bu_native_screenshot_result @ tools/browser_use_cli.py:_native_screenshot_result */

@@ -18,6 +18,15 @@
 #include <time.h>
 #include <ctype.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* ================================================================
  *  Internal: HTTP helpers via curl popen
  * ================================================================ */
@@ -27,8 +36,7 @@ static char *http_post(const char *url, const char *auth_header, const char *jso
     if (!url) return NULL;
 
     char resp_path[256];
-    snprintf(resp_path, sizeof(resp_path),
-             "/tmp/billing_post_%d_%ld.json", getpid(), (long)time(NULL));
+    snprintf(resp_path, sizeof(resp_path), "%s/billing_post_%d_%ld.json", hermes_temp_dir_cached(), getpid(), (long)time(NULL));
 
     /* Escape JSON body for shell */
     size_t body_len = json_body ? strlen(json_body) : 0;
@@ -105,8 +113,7 @@ static char *http_patch(const char *url, const char *auth_header, const char *js
     if (!url) return NULL;
 
     char resp_path[256];
-    snprintf(resp_path, sizeof(resp_path),
-             "/tmp/billing_patch_%d_%ld.json", getpid(), (long)time(NULL));
+    snprintf(resp_path, sizeof(resp_path), "%s/billing_patch_%d_%ld.json", hermes_temp_dir_cached(), getpid(), (long)time(NULL));
 
     /* Escape JSON body for shell */
     size_t body_len = json_body ? strlen(json_body) : 0;

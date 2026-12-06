@@ -25,6 +25,15 @@
 #include <time.h>
 #include <ctype.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* ================================================================
  *  Browser State
  * ================================================================ */
@@ -2091,7 +2100,7 @@ static char *cdp_generate_pdf(json_node_t *result) {
     }
 
     char pdf_path[256];
-    snprintf(pdf_path, sizeof(pdf_path), "/tmp/hermes_browser_%ld.pdf", (long)time(NULL));
+    snprintf(pdf_path, sizeof(pdf_path), "%s/hermes_browser_%ld.pdf", hermes_temp_dir_cached(), (long)time(NULL));
 
     size_t decoded_len = 0;
     unsigned char *decoded = base64_decode(pdf_data, &decoded_len);

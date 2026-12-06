@@ -19,6 +19,15 @@
 #include <sys/types.h>
 #include "libjson/json.h"
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* Regex constants mirror the Python module-level compiled patterns.
  * We use strstr/strchr-based scanning instead of regcomp to avoid
  * REG_ESPACE failures on large joined alternations (see slermes lesson #32). */
@@ -368,7 +377,7 @@ bool ne_upgrade_managed_npm(const char *npm, const char *npm_range,
     }
 
     /* Create temp dir */
-    char tmpdir[] = "/tmp/hermes-npm-upgrade-XXXXXX";
+    char tmpdir[1024]; snprintf(tmpdir, sizeof(tmpdir), "%s/hermes-npm-upgrade-XXXXXX", hermes_temp_dir_cached());
     if (mkdtemp(tmpdir) == NULL) {
         if (!quiet) fprintf(stderr, "  ✗ Could not create temp dir\n");
         return false;

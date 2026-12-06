@@ -12,6 +12,15 @@
 #include <errno.h>
 #include <pwd.h>
 
+/* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
+ * cli/paths.c). Static buffer: use the result immediately. */
+static const char *hermes_temp_dir_cached(void) {
+    static char buf[1024];
+    extern void hermes_temp_dir(char *, size_t);
+    hermes_temp_dir(buf, sizeof(buf));
+    return buf;
+}
+
 /* ── Static home path buffer ──────────────────────────────────────── */
 static char s_slermes_home[1024] = {0};
 static bool s_initialized = false;
@@ -44,7 +53,7 @@ static const char *resolve_home(void) {
         if (user_home && user_home[0])
             snprintf(native, sizeof(native), "%s/%s", user_home, SLERMES_HOME_DEFAULT);
         else
-            snprintf(native, sizeof(native), "/tmp/%s", SLERMES_HOME_DEFAULT);
+            snprintf(native, sizeof(native), "%s/%s", hermes_temp_dir_cached(), SLERMES_HOME_DEFAULT);
     }
 
     const char *env_home = getenv("HERMES_HOME");
