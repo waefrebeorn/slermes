@@ -15,6 +15,19 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
+#include "noc_w5_hermesconst_b6148b.h"
+
+/* Quote one shell word (LIVE shlex.quote via the gated port). */
+static char *ssh_q(const char *s) { return hcsstuck_shlex_quote(s ? s : ""); }
+
+/* user@host as ONE quoted shell word. */
+static char *ssh_userhost(const char *u, const char *h) {
+    char *tmp = NULL;
+    if (asprintf(&tmp, "%s@%s", u ? u : "", h ? h : "") < 0) return NULL;
+    char *q = hcsstuck_shlex_quote(tmp);
+    free(tmp);
+    return q;
+}
 
 /* Run a fully-formed shell command via /bin/sh and return its exit status
  * (0 on success, -1 on failure to spawn or non-zero remote exit). Used by the
@@ -82,19 +95,24 @@ int cli_tools_environments_ssh__build_ssh_command(char *buf, size_t bufsz,
      * Returns the number of characters written, or -1 on error.
      */
     if (!buf || bufsz == 0) return -1;
+    char *qsock = ssh_q(control_socket ? control_socket : "~/.ssh/control-%h-%p-%r");
+    char *quh = ssh_userhost(user, host);
+    char *qkey = (key_path && key_path[0]) ? ssh_q(key_path) : NULL;
+    if (!qsock || !quh) { free(qsock); free(quh); free(qkey); return -1; }
     int written = snprintf(buf, bufsz,
         "ssh -o ControlPath=%s -o ControlMaster=auto -o ControlPersist=300 "
         "-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10",
-        control_socket ? control_socket : "~/.ssh/control-%h-%p-%r");
+        qsock);
     if (port != 22 && written > 0 && (size_t)written < bufsz) {
         written += snprintf(buf + written, bufsz - written, " -p %d", port);
     }
-    if (key_path && key_path[0] && (size_t)written < bufsz) {
-        written += snprintf(buf + written, bufsz - written, " -i %s", key_path);
+    if (qkey && (size_t)written < bufsz) {
+        written += snprintf(buf + written, bufsz - written, " -i %s", qkey);
     }
     if ((size_t)written < bufsz) {
-        written += snprintf(buf + written, bufsz - written, " %s@%s", user, host);
+        written += snprintf(buf + written, bufsz - written, " %s", quh);
     }
+    free(qsock); free(quh); free(qkey);
     hermes_log(LOG_DEBUG, "ssh_env",
                "_build_ssh_command: host=%s@%d port=%d", user, port, port);
     return written;
@@ -183,12 +201,28 @@ int cli_tools_environments_ssh__scp_upload(const char *host_path, const char *re
     snprintf(parent, sizeof(parent), "%.*s",
              (int)(strrchr(remote_path, '/') ? strrchr(remote_path, '/') - remote_path : 0),
              remote_path);
+    char *quh = ssh_userhost(user, host);
+    char *qpar = ssh_q(parent[0] ? parent : ".");
+    char *qhost = ssh_q(host_path);
+    char *dest_tok = NULL;
+    char *qdest = NULL;
+    if (quh && qpar && qhost && asprintf(&dest_tok, "%s@%s:%s", user, host, remote_path) >= 0)
+        qdest = hcsstuck_shlex_quote(dest_tok);
     char cmd[4096];
-    int n = snprintf(cmd, sizeof(cmd),
-        "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s@%s 'mkdir -p %s' && "
-        "scp -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s %s@%s:%s",
-        user, host, parent[0] ? parent : ".",
-        host_path, user, host, remote_path);
+    int n = -1;
+    if (quh && qpar && qhost && qdest) {
+        char remote[1024];
+        snprintf(remote, sizeof(remote), "mkdir -p %s", qpar);
+        char *qremote = hcsstuck_shlex_quote(remote);
+        if (qremote) {
+            n = snprintf(cmd, sizeof(cmd),
+                "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s %s && "
+                "scp -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s %s",
+                quh, qremote, qhost, qdest);
+            free(qremote);
+        }
+    }
+    free(quh); free(qpar); free(qhost); free(dest_tok); free(qdest);
     (void)port; (void)key_path; (void)control_socket;
     if (n < 0 || (size_t)n >= sizeof(cmd)) return -1;
     return ssh_run(cmd);
@@ -215,16 +249,31 @@ int cli_tools_environments_ssh__ssh_bulk_upload(const char *user, const char *ho
     char base[1024];
     snprintf(base, sizeof(base), "%s", remote_base ? remote_base : "~/.hermes");
     char cmd[8192];
-    int n = snprintf(cmd, sizeof(cmd),
-        "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s@%s "
-        "'mkdir -p %s && tar xf - --no-overwrite-dir -C %s'",
-        user, host, base, base);
+    int n = -1;
+    {
+        char *quh = ssh_userhost(user, host);
+        char *qb = ssh_q(base);
+        char remote[2048];
+        char *qremote = NULL;
+        if (quh && qb) {
+            snprintf(remote, sizeof(remote), "mkdir -p %s && tar xf - --no-overwrite-dir -C %s", qb, qb);
+            qremote = hcsstuck_shlex_quote(remote);
+        }
+        if (quh && qremote) {
+            n = snprintf(cmd, sizeof(cmd),
+                "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s %s",
+                quh, qremote);
+        }
+        free(quh); free(qb); free(qremote);
+    }
     if (n < 0 || (size_t)n >= sizeof(cmd)) return -1;
     /* Build the local tar command prefix. */
     char tarbuf[8192];
     int tn = snprintf(tarbuf, sizeof(tarbuf), "tar cf -");
     for (int i = 0; i < file_count && tn < (int)sizeof(tarbuf) - 1; i++) {
-        tn += snprintf(tarbuf + tn, sizeof(tarbuf) - tn, " %s", files[i]);
+        char *qf = ssh_q(files[i]);
+        tn += snprintf(tarbuf + tn, sizeof(tarbuf) - tn, " %s", qf ? qf : "");
+        free(qf);
     }
     if (tn < 0 || (size_t)tn >= sizeof(tarbuf)) return -1;
     /* Compose: tar cf - files | ssh ... 'tar xf - ...' */
@@ -253,10 +302,24 @@ int cli_tools_environments_ssh__ssh_bulk_download(const char *user, const char *
     char base[1024];
     snprintf(base, sizeof(base), "%s", remote_base ? remote_base : "~/.hermes");
     char cmd[8192];
-    int n = snprintf(cmd, sizeof(cmd),
-        "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s@%s "
-        "'tar cf - -C / %s' > %s",
-        user, host, base, local_dest);
+    int n = -1;
+    {
+        char *quh = ssh_userhost(user, host);
+        char *qb = ssh_q(base);
+        char *qd = ssh_q(local_dest);
+        char remote[2048];
+        char *qremote = NULL;
+        if (quh && qb) {
+            snprintf(remote, sizeof(remote), "tar cf - -C / %s", qb);
+            qremote = hcsstuck_shlex_quote(remote);
+        }
+        if (quh && qremote && qd) {
+            n = snprintf(cmd, sizeof(cmd),
+                "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s %s > %s",
+                quh, qremote, qd);
+        }
+        free(quh); free(qb); free(qd); free(qremote);
+    }
     if (n < 0 || (size_t)n >= sizeof(cmd)) return -1;
     return ssh_run(cmd);
 }
@@ -276,16 +339,26 @@ int cli_tools_environments_ssh__ssh_delete(const char *user, const char *host,
                "_ssh_delete: deleting %d path(s) on %s@%s", path_count, user, host);
     /* Real batch delete: ssh ... "rm -f <quoted paths>" */
     char cmd[8192];
-    int n = snprintf(cmd, sizeof(cmd),
-        "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s@%s 'rm -f",
-        user, host);
-    if (n < 0 || (size_t)n >= sizeof(cmd)) return -1;
-    for (int i = 0; i < path_count && n < (int)sizeof(cmd) - 4; i++) {
-        /* quote each path */
-        n += snprintf(cmd + n, sizeof(cmd) - n, " '%s'", remote_paths[i]);
+    int n = -1;
+    {
+        char *quh = ssh_userhost(user, host);
+        char remote[4096];
+        int rn = snprintf(remote, sizeof(remote), "rm -f");
+        int i;
+        for (i = 0; i < path_count && rn < (int)sizeof(remote) - 4; i++) {
+            char *qp = ssh_q(remote_paths[i]);
+            rn += snprintf(remote + rn, sizeof(remote) - rn, " %s", qp ? qp : "");
+            free(qp);
+        }
+        char *qremote = (quh && rn > 0 && rn < (int)sizeof(remote)) ? hcsstuck_shlex_quote(remote) : NULL;
+        if (quh && qremote) {
+            n = snprintf(cmd, sizeof(cmd),
+                "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s %s",
+                quh, qremote);
+        }
+        free(quh); free(qremote);
     }
-    if (n < (int)sizeof(cmd) - 2) { cmd[n++] = '\''; cmd[n] = '\0'; }
-    else { cmd[sizeof(cmd) - 1] = '\0'; return -1; }
+    if (n < 0 || (size_t)n >= sizeof(cmd)) return -1;
     return ssh_run(cmd);
 }
 
@@ -307,9 +380,12 @@ int cli_tools_environments_ssh__run_bash(const char *user, const char *host,
 
     /* Build and run: ssh user@host bash [-l] -c '<escaped cmd>'. */
     char cmd[4096];
-    int n = snprintf(cmd, sizeof(cmd), "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s@%s bash %s -c %s",
-                     user, host, login_shell ? "-l" : "",
+    char *quh = ssh_userhost(user, host);
+    if (!quh) return -1;
+    int n = snprintf(cmd, sizeof(cmd), "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 %s bash %s -c %s",
+                     quh, login_shell ? "-l" : "",
                      "'" /* open quote */);
+    free(quh);
     /* Append the (single-quote-escaped) command. */
     for (const char *p = cmd_string; *p && n < (int)sizeof(cmd) - 4; p++) {
         if (*p == '\'') { cmd[n++] = '\''; cmd[n++] = '\\'; cmd[n++] = '\''; cmd[n++] = '\''; }
