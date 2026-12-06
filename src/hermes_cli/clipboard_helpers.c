@@ -309,13 +309,47 @@ bool clipboard_windows_save(const char *out_path) {
 }
 
 /* ── Linux ───────────────────────────────────────────────────── */
-/* PoP: clipboard_linux_save @ hermes_cli/clipboard.py:_linux_save */
-int clipboard_linux_save(const char *text) {
-    if (!text) return -1;
-    FILE *fp = popen("xclip -selection clipboard 2>/dev/null", "w");
-    if (!fp) return -1;
-    fputs(text, fp);
-    return pclose(fp);
+bool clipboard_wsl_save(const char *out_path);
+bool clipboard_wayland_save(const char *out_path);
+bool clipboard_xclip_save(const char *out_path);
+
+/* Gate hook mirroring a twin patching LIVE's _is_wsl: -1 auto, 0/1 forced. */
+static int clip_wsl_override = -1;
+void clipboard_linux_set_wsl_override(int v) { clip_wsl_override = v; }
+
+/* LIVE is_wsl: "microsoft" in /proc/version, case-insensitive, cached. */
+static bool clip_is_wsl(void) {
+    if (clip_wsl_override >= 0) return clip_wsl_override != 0;
+    static int cached = -1;
+    if (cached < 0) {
+        cached = 0;
+        FILE *f = fopen("/proc/version", "r");
+        if (f) {
+            char buf[4096];
+            size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+            fclose(f);
+            buf[n] = 0;
+            size_t i;
+            for (i = 0; buf[i]; i++) {
+                if (buf[i] >= 'A' && buf[i] <= 'Z') buf[i] = (char)(buf[i] - 'A' + 'a');
+            }
+            if (strstr(buf, "microsoft") != NULL) cached = 1;
+        }
+    }
+    return cached != 0;
+}
+
+/* PoP: clipboard_linux_save @ hermes_cli/clipboard.py:_linux_save
+ * Dispatcher, not a text pipe: try each ENABLED backend's image save in
+ * order (WSL via powershell.exe, Wayland when WAYLAND_DISPLAY is set,
+ * X11 xclip always). The old PoP popped text into xclip's stdin and
+ * returned pclose status -- a different function entirely. */
+bool clipboard_linux_save(const char *out_path) {
+    if (!out_path) return false;
+    if (clip_is_wsl() && clipboard_wsl_save(out_path)) return true;
+    const char *wd = getenv("WAYLAND_DISPLAY");
+    if (wd && *wd && clipboard_wayland_save(out_path)) return true;
+    return clipboard_xclip_save(out_path);
 }
 
 /* PoP: clipboard_wsl_has_image @ hermes_cli/clipboard.py:_wsl_has_image */

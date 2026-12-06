@@ -7,18 +7,21 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "_linux_save",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_03oxtjoo.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_1prasip_.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_p42owa9a.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_00y8p2fv.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_yoweahma.txt"
+    "wsl-ok",
+    "wsl-fail-xclip",
+    "wsl-fail-wayland",
+    "wayland-ok",
+    "wayland-fail-xclip",
+    "xclip-only",
+    "allfail"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\clipboard_helpers.c"
+    "src\\hermes_cli\\clipboard_helpers.c",
+    "src/hermes_posix_compat.c"
   ],
   "cflags": [
     "-I",
@@ -30,11 +33,10 @@
     "-I",
     "src"
   ],
-  "classification": "NON_DISCRIMINATING",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_clipboard_py___linux_save"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
-  "note": "NON-DISCRIMINATING as built, and the reason is the CONTRACT, not the fixture count. Each of these returns bool after shelling out to an external program (_windows_save -> powershell.exe via _ps_clipboard, _wsl_save -> wsl.exe, _wayland_save -> wl-paste, _xclip_save -> xclip), and on this host the answer is a constant False for every input -- so five fixtures produce one cup and the gate proves nothing. A boolean is the wrong observable: the reference's real output is the ARGV and PAYLOAD handed to the tool. Fix = SHIM PATH: a fake xclip/wl-paste/wsl/powershell first on PATH that records argv and stdin to a file, cupping 'tool_argv + payload bytes + return'. That is how subprocess-driving code is normally tested (fake executable on PATH, not a real clipboard)."
+  "note": "PORTED via PATH shims (was NON_DISCRIMINATING). _linux_save is a dispatcher: enabled backends WSL -> Wayland -> X11, first successful save wins. All three fakes share one argv log so order and short-circuiting are cupped. Twin patches _is_wsl per fixture; C mirrors via clipboard_linux_set_wsl_override. C defect fixed: old PoP popped TEXT into xclip stdin and returned pclose status -- a different function; now bool dispatcher over wsl/wayland/xclip saves with LIVE is_wsl semantics (/proc/version, lowercase, cached)."
 }
