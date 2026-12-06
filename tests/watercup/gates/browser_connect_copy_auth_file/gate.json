@@ -1,0 +1,32 @@
+{
+  "name": "browser_connect_copy_auth_file",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "bcd_copy_auth_file",
+  "py_module": "hermes_cli/browser_connect.py",
+  "py_fn": "_copy_auth_file",
+  "inputs": [
+    "{\"case\":\"plain\",\"name\":\"Preferences\",\"rows\":0}",
+    "{\"case\":\"db\",\"name\":\"Cookies\",\"rows\":3}",
+    "{\"case\":\"missing\",\"name\":\"missing\",\"rows\":0}"
+  ],
+  "classification": "PORTED",
+  "note": "PORTED 3/3. The C body was a NO-OP (`void copy_auth_file(...) {}`), so every caller believed the auth state had been snapshotted while nothing happened -- a silent wrong-identity risk. It now creates the destination directory, uses a real SQLite ONLINE BACKUP with the reference's progress/deadline rule for Cookies/Login Data/Web Data/Login Data For Account, and a metadata-preserving copy for anything else; success is NULL, failure is the reason. Measured: a non-DB file copies (destination present), a 3-row Cookies DB backs up with 3 rows readable in the destination, and a missing source reports failure instead of silence. Gate lesson: NORM_NONE had to be set because None means SUCCESS here and the runtime renders None as \"\", which made success look like a blind twin on every fixture.",
+  "extra_src": [
+    "lib/libjson/json.c",
+    "lib/libdb/sqlite3.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "lib/libdb",
+    "-I",
+    "src"
+  ]
+}

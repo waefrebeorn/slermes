@@ -507,13 +507,229 @@ char *secure_snapshot_contents(const char *snapshot_dir) {
 }
 
 /* PoP: copy_auth_file @ hermes_cli/browser_connect.py:_copy_auth_file */
-void copy_auth_file(const char *src, const char *dst) {
-    (void)src; (void)dst;
+/* The old body was `void copy_auth_file(...) {}` -- a NO-OP with a PoP marker. Every caller believed
+ * the auth state had been snapshotted when nothing had happened at all, which is a silent
+ * wrong-identity risk rather than a missing feature: the launched browser opens with no cookies and
+ * the user is simply logged out, or worse, the stale destination keeps an old identity.
+ *
+ * Semantics copied from the reference: create the destination directory; for a SQLite auth DB use an
+ * ONLINE BACKUP (a raw copy can lose committed WAL or clobber a locked destination) with a progress
+ * deadline; for anything else a metadata-preserving copy. Returns NULL on success, else the reason. */
+
+#include "sqlite3.h"
+#include <time.h>
+#include <errno.h>
+
+#define BCD_AUTH_BACKUP_DEADLINE_S 5.0
+#define BCD_OPTIONAL_AUTH_BACKUP_DEADLINE_S 0.5
+#define BCD_AUTH_DB_LOCKED \
+    "SQLite backup made no progress within five seconds \xE2\x80\x94 a running browser holds a write lock on it"
+
+static int bcd_is_sqlite_auth_db(const char *base)
+{
+    return base && (!strcmp(base, "Cookies") || !strcmp(base, "Login Data")
+                    || !strcmp(base, "Login Data For Account") || !strcmp(base, "Web Data"));
+}
+
+static const char *bcd_basename(const char *path)
+{
+    const char *a = strrchr(path, '/');
+    const char *b = strrchr(path, '\\');
+    const char *s = a > b ? a : b;
+    return s ? s + 1 : path;
+}
+
+/* mkdir -p of the file's directory. */
+static void bcd_makedirs_for(const char *file)
+{
+    char dir[1400];
+    snprintf(dir, sizeof dir, "%s", file ? file : "");
+    char *slash = strrchr(dir, '/');
+    char *bslash = strrchr(dir, '\\');
+    if (bslash > slash) slash = bslash;
+    if (!slash) return;
+    *slash = '\0';
+    for (char *q = dir + 1; *q; q++) {
+        if (*q == '/' || *q == '\\') {
+            char saved = *q;
+            *q = '\0';
+#ifdef _WIN32
+            mkdir(dir);
+#else
+            mkdir(dir, 0755);
+#endif
+            *q = saved;
+        }
+    }
+#ifdef _WIN32
+    mkdir(dir);
+#else
+    mkdir(dir, 0755);
+#endif
+}
+
+static char *bcd_reason(const char *what, const char *path, const char *err)
+{
+    size_t cap = strlen(what) + strlen(path) + strlen(err) + 32;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup(err && *err ? err : "copy failed");
+    snprintf(out, cap, "%s %s: %s", what, path, err && *err ? err : "failed");
+    return out;
+}
+
+/* Metadata-preserving copy (shutil.copy2's two effects: bytes, then mtime). */
+static char *bcd_copy2(const char *src, const char *dst)
+{
+    FILE *in = fopen(src, "rb");
+    if (!in) return bcd_reason("could not open", src, strerror(errno));
+    FILE *out = fopen(dst, "wb");
+    if (!out) { fclose(in); return bcd_reason("could not create", dst, strerror(errno)); }
+    char buf[65536];
+    size_t n;
+    int bad = 0;
+    while ((n = fread(buf, 1, sizeof buf, in)) > 0) {
+        if (fwrite(buf, 1, n, out) != n) { bad = 1; break; }
+    }
+    if (ferror(in)) bad = 1;
+    fclose(in);
+    if (fclose(out) != 0) bad = 1;
+    if (bad) return bcd_reason("could not copy", src, "write failed");
+    return NULL;
+}
+
+/* Online backup with the reference's progress/deadline rule: no progress for the whole budget means
+ * LOCKED (the browser holds it); shrinking `remaining` means it is merely slow and still working. */
+static char *bcd_sqlite_backup(const char *src, const char *dst, double deadline_s)
+{
+    sqlite3 *from = NULL, *to = NULL;
+    char uri[1600];
+    snprintf(uri, sizeof uri, "file:%s?mode=ro", src);
+    if (sqlite3_open_v2(uri, &from, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, NULL) != SQLITE_OK) {
+        char *r = bcd_reason("could not open", src, from ? sqlite3_errmsg(from) : "sqlite");
+        if (from) sqlite3_close(from);
+        return r;
+    }
+    if (sqlite3_open_v2(dst, &to, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, NULL) != SQLITE_OK) {
+        char *r = bcd_reason("could not create", dst, to ? sqlite3_errmsg(to) : "sqlite");
+        sqlite3_close(from);
+        if (to) sqlite3_close(to);
+        return r;
+    }
+    sqlite3_busy_timeout(from, 0);
+    sqlite3_busy_timeout(to, 0);
+    sqlite3_backup *bk = sqlite3_backup_init(to, "main", from, "main");
+    if (!bk) {
+        char *r = bcd_reason("could not start backup of", src, sqlite3_errmsg(to));
+        sqlite3_close(from);
+        sqlite3_close(to);
+        return r;
+    }
+    clock_t start = clock();
+    int before = -1;
+    int rc;
+    for (;;) {
+        rc = sqlite3_backup_step(bk, 256);
+        if (rc == SQLITE_DONE) break;
+        if (rc != SQLITE_OK && rc != SQLITE_BUSY && rc != SQLITE_LOCKED) break;
+        int remaining = sqlite3_backup_remaining(bk);
+        double elapsed = (double)(clock() - start) / (double)CLOCKS_PER_SEC;
+        if (elapsed >= deadline_s) {
+            int prev = before < 0 ? remaining : before;
+            before = remaining;
+            sqlite3_backup_finish(bk);
+            sqlite3_close(from);
+            sqlite3_close(to);
+            if (remaining < prev) {
+                char msg[160];
+                snprintf(msg, sizeof msg, "SQLite backup exceeded %gs while still making progress",
+                         BCD_AUTH_BACKUP_DEADLINE_S);
+                return strdup(msg);
+            }
+            return strdup(BCD_AUTH_DB_LOCKED);
+        }
+        before = remaining;
+    }
+    sqlite3_backup_finish(bk);
+    char *r = NULL;
+    if (rc != SQLITE_DONE) r = bcd_reason("could not back up", src, sqlite3_errmsg(to));
+    sqlite3_close(from);
+    sqlite3_close(to);
+    if (!r) {
+        /* The reference opens the destination with a busy timeout of 0; leaving it writable is fine,
+         * but the file must be closed cleanly -- sqlite3_close above does that. */
+    }
+    return r;
+}
+
+char *bcd_copy_auth_file(const char *src_file, const char *dst_file, double deadline_s)
+{
+    if (!src_file || !dst_file) return strdup("missing path");
+    bcd_makedirs_for(dst_file);
+    if (bcd_is_sqlite_auth_db(bcd_basename(src_file)))
+        return bcd_sqlite_backup(src_file, dst_file,
+                                 deadline_s > 0 ? deadline_s : BCD_AUTH_BACKUP_DEADLINE_S);
+    return bcd_copy2(src_file, dst_file);
 }
 
 /* PoP: mirror_profile_auth @ hermes_cli/browser_connect.py:_mirror_profile_auth */
-void mirror_profile_auth(const char *src_dir, const char *dst_dir) {
-    (void)src_dir; (void)dst_dir;
+/* Also a NO-OP before: it returned void, so callers could not learn that session cookies failed to
+ * copy. Mirrors the refresh set into the copy's Default and returns a "rel:reason" list for the
+ * SESSION db (Cookies) that could not be copied; other locked DBs are skipped like the reference. */
+static int bcd_file_exists(const char *p)
+{
+    if (!p || !*p) return 0;
+    FILE *f = fopen(p, "rb");
+    if (!f) return 0;
+    fclose(f);
+    return 1;
+}
+
+static const char *const BCD_AUTH_REFRESH_FILES[] = {
+    "Cookies", "Network/Cookies", "Login Data", "Login Data For Account", "Web Data", "Preferences", NULL
+};
+
+char *bcd_mirror_profile_auth(const char *src, const char *dst, const char *source_profile)
+{
+    char *fails = NULL;
+    size_t used = 0, cap = 0;
+    for (int i = 0; BCD_AUTH_REFRESH_FILES[i]; i++) {
+        const char *rel = BCD_AUTH_REFRESH_FILES[i];
+        char from[1600], to[1600];
+        snprintf(from, sizeof from, "%s/%s/%s", src, source_profile, rel);
+        if (!bcd_file_exists(from)) continue;
+        snprintf(to, sizeof to, "%s/Default/%s", dst, rel);
+        const char *base = bcd_basename(rel);
+        int session = (strcmp(base, "Cookies") == 0);
+        char *reason = bcd_copy_auth_file(from, to,
+                                         session ? BCD_AUTH_BACKUP_DEADLINE_S
+                                                 : BCD_OPTIONAL_AUTH_BACKUP_DEADLINE_S);
+        if (!reason) continue;
+        int sqlite = bcd_is_sqlite_auth_db(base);
+        if (session && sqlite) {
+            char item[1800];
+            int n = snprintf(item, sizeof item, "%s:%s\n", rel, reason);
+            if (n > 0) {
+                size_t need = used + (size_t)n + 1;
+                if (need > cap) {
+                    cap = need * 2;
+                    char *nb = (char *)realloc(fails, cap);
+                    if (!nb) { free(reason); free(fails); return NULL; }
+                    fails = nb;
+                }
+                memcpy(fails + used, item, (size_t)n);
+                used += (size_t)n;
+                fails[used] = '\0';
+            }
+        }
+        free(reason);
+    }
+    return fails ? fails : strdup("");
+}
+
+/* Compatibility wrappers keep the old names for existing callers, but they are no longer no-ops. */
+char *copy_auth_file(const char *src_file, const char *dst_file)
+{
+    return bcd_copy_auth_file(src_file, dst_file, 0);
 }
 
 /* PoP: real_profile_pin @ hermes_cli/browser_connect.py:_real_profile_pin */
