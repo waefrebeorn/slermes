@@ -1,17 +1,15 @@
-"""twin for hermes_cli/config.py:_env_ref_var_name (thin: shared runtime, cross-OS)."""
+import json as _json
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/config.py"
     PY_FN = "_env_ref_var_name"
-    C_FN = "_env_ref_var_name"
-
+    C_FN = "config_py_env_ref_var_name"
+    def call(self, inp, inputs, idx=0):
+        result = self._fn(inp)
+        return result if result is not None else "none"
     def norm(self, c, result):
-        c.valstr(str(result))
-
-
+        c.valstr(result)
 _t = _Twin()
 trace = _t.trace
 run = _t.run

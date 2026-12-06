@@ -1,21 +1,16 @@
-/* gate: real__hermes_cli_config_py___env_ref_var_name — GAP sentinel for _env_ref_var_name */
+/* gate: real__hermes_cli_config_py___env_ref_var_name -- pack name or "none" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_env_ref_var_name";
-}
-
+extern char *config_py_env_ref_var_name(const char *ref);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _env_ref_var_name <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_env_ref_var_name");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *res = config_py_env_ref_var_name(argv[i]);
+        WCUP_VALSTR(res ? res : "none");
+        free(res);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

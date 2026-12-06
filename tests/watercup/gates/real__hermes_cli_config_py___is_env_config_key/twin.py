@@ -1,17 +1,14 @@
-"""twin for hermes_cli/config.py:_is_env_config_key (thin: shared runtime, cross-OS)."""
+import json as _json
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/config.py"
     PY_FN = "_is_env_config_key"
-    C_FN = "config_is_env_config_key"
-
+    C_FN = "config_py_is_env_config_key"
+    def call(self, inp, inputs, idx=0):
+        return "1" if self._fn(inp) else "0"
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
-
-
+        c.valstr(result)
 _t = _Twin()
 trace = _t.trace
 run = _t.run

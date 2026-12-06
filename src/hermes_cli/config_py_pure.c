@@ -765,10 +765,12 @@ char *config_py_env_ref_var_name(const char *ref) {
         memmove(r, name, strlen(name) + 1);
         return r;
     }
-    if (strchr(r, ':') && r[0] >= 'a' && r[0] <= 'z') {
-        /* looks like a non-env source prefix */
-        free(r);
-        return NULL;
+    /* _is_non_env_secret_ref: ^[a-z][a-z0-9_-]*:  (the old loose
+     * ':'+lowercase check wrongly rejected "aB:x" as a source ref) */
+    if (r[0] >= 'a' && r[0] <= 'z') {
+        size_t i = 1;
+        while ((r[i] >= 'a' && r[i] <= 'z') || (r[i] >= '0' && r[i] <= '9') || r[i] == '_' || r[i] == '-') i++;
+        if (r[i] == ':') { free(r); return NULL; }
     }
     return r;
 }
@@ -1072,7 +1074,7 @@ int config_py_save_value(const char *dotted_key, json_t *value) {
 #include "port_personality.h"
 
 /* TURN_LIMIT_UNLIMITED = sys.maxsize (hermes_cli/config.py:3092). */
-#define SLERMES_TURN_LIMIT_UNLIMITED ((long)LONG_MAX)
+#define SLERMES_TURN_LIMIT_UNLIMITED ((long long)9223372036854775807LL) /* sys.maxsize; MinGW long is 32-bit (LLP64) */
 
 /* _NIX_MANAGED_SYSTEMS = {"nixos", "home-manager"} (config.py:342). */
 static const char *const s_nix_managed_systems[] = {"nixos", "home-manager", NULL};
@@ -1227,7 +1229,7 @@ static int cpi_str_in_set(const char *s, const char *const *set) {
  * null/bool/unparseable → default; numbers ≤ 0 and the unlimited spellings →
  * PoP: resolve_turn_limit @ hermes_cli/config.py:resolve_turn_limit
  */
-long resolve_turn_limit(const json_t *raw, long default_value) {
+long long resolve_turn_limit(const json_t *raw, long long default_value) {
     static const char *const unlimited_spellings[] = {
         "none", "null", "unlimited", "infinite", "infinity", "inf",
         "\xe2\x88\x9e", "-1", "0", NULL, /* \u221e = infinity sign */
@@ -1235,7 +1237,7 @@ long resolve_turn_limit(const json_t *raw, long default_value) {
     if (!raw || raw->type == JSON_NULL) return default_value;
     if (raw->type == JSON_BOOL) return default_value;  /* bool rejected explicitly */
     if (raw->type == JSON_NUMBER) {
-        long n = (long)raw->num_val;   /* int(raw): truncates floats */
+        long long n = (long long)raw->num_val;   /* int(raw): truncates floats */
         if (n <= 0) return SLERMES_TURN_LIMIT_UNLIMITED;
         return n;
     }
@@ -1249,15 +1251,32 @@ long resolve_turn_limit(const json_t *raw, long default_value) {
         for (char *q = s; *q; q++) *q = (char)tolower((unsigned char)*q);
         if (!s[0]) return default_value;
         if (cpi_str_in_set(s, unlimited_spellings)) return SLERMES_TURN_LIMIT_UNLIMITED;
+        /* python int(): single underscores between digits are allowed */
+        {
+            char clean[128];
+            size_t w = 0;
+            for (size_t i = 0; s[i] && w + 1 < sizeof(clean); i++) {
+                if (s[i] == '_' && i > 0 && isdigit((unsigned char)s[i - 1]) &&
+                    isdigit((unsigned char)s[i + 1])) continue;
+                clean[w++] = s[i];
+            }
+            clean[w] = '\0';
+            snprintf(s, sizeof(s), "%s", clean);
+        }
         /* try: n = int(s); except: n = int(float(s)); except: return default */
+        {
+            const char *hx = s;
+            if (*hx == '+' || *hx == '-') hx++;
+            if (hx[0] == '0' && (hx[1] == 'x' || hx[1] == 'X')) return default_value;
+        }
         char *end = NULL;
         errno = 0;
-        long n = strtol(s, &end, 10);
+        long long n = strtoll(s, &end, 10);
         if (end == s || (end && *end != '\0') || errno == ERANGE) {
             errno = 0;
             double d = strtod(s, &end);
             if (end == s || (end && *end != '\0')) return default_value;  /* unparseable */
-            n = (long)d;   /* int(float(s)) truncates toward zero */
+            n = (long long)d;   /* int(float(s)) truncates toward zero */
         }
         if (n <= 0) return SLERMES_TURN_LIMIT_UNLIMITED;
         return n;

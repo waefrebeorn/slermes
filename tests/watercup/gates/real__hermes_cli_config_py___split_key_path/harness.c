@@ -1,21 +1,19 @@
-/* gate: real__hermes_cli_config_py___split_key_path — GAP sentinel for _split_key_path */
+/* gate: real__hermes_cli_config_py___split_key_path -- pack JSON array dump */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_split_key_path";
-}
-
+#include "json.h"
+extern json_t *config_py_split_key_path(const char *key);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _split_key_path <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_split_key_path");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        json_t *res = config_py_split_key_path(argv[i]);
+        char *dump = res ? json_dumps_default(res) : NULL;
+        WCUP_VALSTR(dump ? dump : "NULL");
+        free(dump);
+        if (res) json_free(res);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

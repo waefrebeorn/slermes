@@ -1922,6 +1922,10 @@ static void cfg_yaml_emit_block(const json_t *v, int indent, char *out, size_t o
     }
 }
 
+int config_py_is_env_config_key(const char *key) {
+    return key ? cfg_is_env_config_key(key) : 0;
+}
+
 int config_get_config_value_core(const json_t *cfg, const char *key,
                                  const char *env_value, int env_routed,
                                  int redact_enabled, int as_json, int raw,

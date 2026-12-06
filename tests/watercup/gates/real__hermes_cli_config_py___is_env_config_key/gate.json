@@ -3,18 +3,31 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_env_config_key",
+  "c_fn": "config_py_is_env_config_key",
   "py_module": "hermes_cli/config.py",
   "py_fn": "_is_env_config_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "OPENAI_API_KEY",
+    "openai_api_key",
+    "FAL_KEY",
+    "SOME_API_KEY",
+    "SOME_TOKEN",
+    "MY_SECRET",
+    "model.name",
+    "TERMINAL_SSH_HOST",
+    "TERMINAL_SSH",
+    "TERMINAL_SSHX",
+    "API_KEY",
+    "_TOKEN",
+    "token",
+    "HOME_CHANNEL"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "lib/libdifflib/difflib.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +39,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_config_py___is_env_config_key"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured). Was PORT_BLIND. Exposed the measured cfg_is_env_config_key (config.c, shared with redact/get cores) via a public wrapper."
 }

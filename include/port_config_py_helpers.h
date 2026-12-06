@@ -283,7 +283,7 @@ json_t *get_custom_provider_model_capability(const char *model, const char *base
 /* PoP: split_model_config_default @ hermes_cli/config.py:split_model_config_default */
 void split_model_config_default(const json_t *raw_default, char **out_model, char **out_provider);
 /* PoP: resolve_turn_limit @ hermes_cli/config.py:resolve_turn_limit */
-long resolve_turn_limit(const json_t *raw, long default_value);
+long long resolve_turn_limit(const json_t *raw, long long default_value);
 /* PoP: render_personality_prompt @ hermes_cli/config.py:render_personality_prompt */
 char *render_personality_prompt(const json_t *value);
 /* PoP: terminal_config_owned_env_vars @ hermes_cli/config.py:terminal_config_owned_env_vars */

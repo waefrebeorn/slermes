@@ -7,14 +7,36 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "resolve_turn_limit",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "90|90",
+    "\"42\"|7",
+    "\" 42 \"|7",
+    "\"-1\"|7",
+    "\"0\"|7",
+    "\"none\"|7",
+    "\"Infinity\"|7",
+    "\"inf\"|7",
+    "\"abc\"|7",
+    "\"\"|7",
+    "\"3.9\"|7",
+    "\"-5\"|7",
+    "0|7",
+    "-3|7",
+    "2|7",
+    "2.7|7",
+    "true|7",
+    "false|7",
+    "null|7",
+    "\"1_0\"|7",
+    "\"0x10\"|7",
+    "[1,2]|7",
+    "{\"a\":1}|7",
+    "\"  NONE \"|7"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +48,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was PORT_BLIND. Fixes on measured port: python digit-underscore parsing fitted, strtod hex-float guard (0x10 -> default per LIVE)."
 }
