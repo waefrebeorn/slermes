@@ -19,7 +19,8 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = os.path.join(REPO, ".testbin")
 SRC = os.path.join(REPO, "src", "agent", "bedrock_adapter.c")
-GCC = r"C:\winlibs\mingw64\bin\gcc.exe"
+GCC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
 PY = sys.executable
 
 CASES = ["hello", "", "   ", "\t", " x ", "a b", "x\ty", "  \t  ",
@@ -46,7 +47,7 @@ def build() -> bool:
     for d in ("include/compat", "include", "lib", "src", "lib/libjson", "lib/libhash",
               "lib/libcrypto", "lib/libuuid", "lib/libplugin", "lib/libhive", "lib/hive"):
         inc += ["-I", os.path.join(REPO, *d.split("/"))]
-    inc += ["-I", "C:/winlibs/extra-inc", "-I", "C:/winlibs/extra-inc/tre"]
+    inc += ["-I", os.path.join(_WINLIBS_ROOT, "extra-inc"), "-I", os.path.join(_WINLIBS_ROOT, "extra-inc", "tre")]
     r = subprocess.run([GCC, "-std=c11", "-O1", "-D_GNU_SOURCE", "-include", "hermes_win32.h"] + inc +
                        ["-o", os.path.join(TB, "sth.exe"), drv, SRC,
                         os.path.join(REPO, "lib", "libjson", "json.o")], capture_output=True, text=True)

@@ -28,7 +28,8 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
 PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
 BIN = os.path.join(REPO, ".testbin")
 
@@ -42,7 +43,7 @@ SRCS = [
     "src/agent/image_token_cost.c",
 ]
 INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "-I", "lib/libjson",
-            "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", "C:/winlibs/extra-inc",
+            "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", os.path.join(_WINLIBS_ROOT, "extra-inc"),
             "-D_GNU_SOURCE", "-include", "hermes_win32.h"]
 
 # Never stub these: they ARE the behaviour under test. A stub here deletes the port from the measurement.

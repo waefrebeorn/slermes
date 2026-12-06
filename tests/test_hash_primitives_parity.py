@@ -21,8 +21,8 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
-
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
 CASES = [
     (b"", b"key"),
     (b"abc", b"key"),
@@ -68,14 +68,14 @@ def main() -> int:
     with open(src, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(DRIVER)
     inc = ["-I", os.path.join(REPO, "lib", "libhash"), "-I", os.path.join(REPO, "include"),
-           "-I", "C:/winlibs/extra-inc"]
+           "-I", os.path.join(_WINLIBS_ROOT, "extra-inc")]
     r = subprocess.run([CC] + inc + ["-D_GNU_SOURCE", "-c", os.path.join(REPO, "lib", "libhash", "hash.c"),
                                      "-o", obj], capture_output=True, text=True)
     if r.returncode != 0:
         print("compile failed:\n" + r.stderr[-1200:], file=sys.stderr)
         return 2
     r = subprocess.run([CC, src, obj, "-I", os.path.join(REPO, "lib", "libhash"), "-D_GNU_SOURCE",
-                        "-L", "C:/winlibs/extra-libs", "-lcrypto", "-o", exe], capture_output=True, text=True)
+                        "-L", os.path.join(_WINLIBS_ROOT, "extra-libs"), "-lcrypto", "-o", exe], capture_output=True, text=True)
     if r.returncode != 0:
         print("link failed:\n" + r.stderr[-1200:], file=sys.stderr)
         return 2

@@ -9,9 +9,11 @@ dispatcher is what decides which deferred tool the model is even shown.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
 
 REPO = Path(__file__).resolve().parents[2]
 EXE = REPO / ".testbin" / "tool_search_diff.exe"
@@ -38,11 +40,11 @@ def schema_json(name, desc, params):
 def build():
     if EXE.exists():
         EXE.unlink()
-    cc = "C:/winlibs/mingw64/bin/gcc.exe"
+    cc = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
     cmd = [cc, "-O1", "-w", "-include", "hermes_win32.h", "-D_GNU_SOURCE",
            "-I", "include/compat", "-I", "include", "-I", "src", "-I", "lib", "-I", "lib/libjson",
            "src/tools/tool_search.c", "tests/unit/tool_search_diff.c", "lib/libjson/json.o",
-           "-L", "C:/winlibs/extra-libs", "-ltre", "-o", str(EXE)]
+           "-L", os.path.join(_WINLIBS_ROOT, "extra-libs"), "-ltre", "-o", str(EXE)]
     r = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True)
     if r.returncode != 0:
         print("cannot build the harness:\n" + (r.stderr or "")[:900])

@@ -32,11 +32,12 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
-OBJCOPY = r"C:\winlibs\mingw64\bin\objcopy.exe"
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
+OBJCOPY = os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "objcopy.exe")
 PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
-TRE_INC = r"C:/winlibs/extra-inc"
-TRE_LIB = r"C:/winlibs/extra-libs"
+TRE_INC = ros.path.join(_WINLIBS_ROOT, "extra-inc")
+TRE_LIB = ros.path.join(_WINLIBS_ROOT, "extra-libs")
 WS = (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1"
       r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace")
 

@@ -42,7 +42,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "wat
 import oracle_client  # noqa: E402  (one baker at a time; see tests/bake_lock.py)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-_CC = r"C:\winlibs\mingw64\bin\gcc.exe"
+_CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
 _CCACHE = r"C:\msys64\mingw64\bin\ccache.exe"
 # ccache in front of the compiler. Every gate compiles its harness AND the whole of lib/libjson/json.c (139 KB) at
 # -O3 from scratch, and those inputs are byte-identical across areas: compilation was measured at 93.7% of total gate
@@ -57,7 +58,7 @@ BIN = os.path.join(REPO, ".testbin", "bake_all")
 
 # The repo's real build include set, copied from build/*.mk. A hand-assembled subset cost three separate
 # debugging rounds (db/plugin/skill, then hive, then skillusage -> `fatal error: skill_usage.h`).
-INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "-I", "src/cli", "-I", "src/cron", "-I", "src/gateway", "-I", "src/hermes_cli", "-I", "src/tools", "-I", "lib/libjson", "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", "lib/libdb", "-I", "lib/libplugin", "-I", "lib/libskillusage", "-I", "lib/libmcp", "-I", "lib/libuuid", "-I", "lib/libhive", "-I", "lib/hive", "-I", "lib/libcron", "-I", "lib/libcredentialfiles", "-I", "lib/libcsv", "-I", "lib/libcurses_widget", "-I", "lib/libdifflib", "-I", "lib/libdotenv", "-I", "lib/libglob", "-I", "lib/libhttp", "-I", "lib/libomap", "-I", "lib/libpath", "-I", "lib/libproc", "-I", "lib/libtemplate", "-I", "lib/libtextwrap", "-I", "lib/libtui", "-I", "lib/libyaml", "-I", "lib/whisper_cpp/include", "-I", "C:/winlibs/extra-inc", "-I", "C:/winlibs/extra-inc/tre",
+INCLUDES = ["-I", "include/compat", "-I", "include", "-I", "lib", "-I", "src", "-I", "src/cli", "-I", "src/cron", "-I", "src/gateway", "-I", "src/hermes_cli", "-I", "src/tools", "-I", "lib/libjson", "-I", "lib/libregex", "-I", "lib/libhash", "-I", "lib/libcrypto", "-I", "lib/libdb", "-I", "lib/libplugin", "-I", "lib/libskillusage", "-I", "lib/libmcp", "-I", "lib/libuuid", "-I", "lib/libhive", "-I", "lib/hive", "-I", "lib/libcron", "-I", "lib/libcredentialfiles", "-I", "lib/libcsv", "-I", "lib/libcurses_widget", "-I", "lib/libdifflib", "-I", "lib/libdotenv", "-I", "lib/libglob", "-I", "lib/libhttp", "-I", "lib/libomap", "-I", "lib/libpath", "-I", "lib/libproc", "-I", "lib/libtemplate", "-I", "lib/libtextwrap", "-I", "lib/libtui", "-I", "lib/libyaml", "-I", "lib/whisper_cpp/include", "-I", os.path.join(_WINLIBS_ROOT, "extra-inc"), "-I", os.path.join(_WINLIBS_ROOT, "extra-inc", "tre"),
             "-D_GNU_SOURCE", "-include", "hermes_win32.h"]
 
 # The list above was hand-assembled from build/*.mk and kept missing directories -- lib/libtooloutput among them. Any
@@ -140,7 +141,7 @@ def symbol_index() -> dict[str, str]:
         _INDEX = d["idx"]
         _DUP = d.get("dup", {})
         return _INDEX
-    nm = r"C:\winlibs\mingw64\bin\nm.exe"
+    nm = os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "nm.exe")
     objs: list[str] = []
     for root in ("src", "lib"):
         for dirpath, _dirs, files in os.walk(os.path.join(REPO, root)):
@@ -468,7 +469,7 @@ def build(name: str) -> tuple[str | None, str]:
     for _ in range(200):
         extra = ([stub] if stubs else []) + objs[2:]
         cmd = list(CC) + objs[:2] + extra + INCLUDES + extra_inc + (["--coverage", "-dumpdir", BIN + os.sep] if cov else []) + ["-o", exe, "-lws2_32",
-                                                          "-LC:/winlibs/extra-libs",
+                                                          "-L" + os.path.join(_WINLIBS_ROOT, "extra-libs"),
                                                           "-lpcre2-8", "-ltre", "-lz", "-lcrypto", "-lssl"]
         res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
         if res.returncode == 0 and os.path.isfile(exe):
@@ -514,7 +515,7 @@ def build(name: str) -> tuple[str | None, str]:
                 reason = lines[0] if lines else "?"
             other = [l for l in lines if l != reason and "collect2.exe" not in l]
             tail = (" | also=" + other[0][:90]) if other else ""
-            return None, ("link: " + reason.replace(str("C:/winlibs"),"")[:260] + (" | missing=" + ",".join(missing[:4]) if missing else "") + tail)
+            return None, ("link: " + reason.replace(_WINLIBS_ROOT,"")[:260] + (" | missing=" + ",".join(missing[:4]) if missing else "") + tail)
         stubs += stubable
         with open(stub, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("\n".join(f"void *{m}(void) {{ return 0; }}" for m in stubs))

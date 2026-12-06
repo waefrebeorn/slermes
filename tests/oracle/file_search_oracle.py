@@ -14,12 +14,14 @@ Usage: python tests/oracle/file_search_oracle.py [--keep]
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
 
 REPO = Path(__file__).resolve().parents[2]
 EXE = REPO / ".testbin" / "file_search_diff.exe"
@@ -42,7 +44,7 @@ def build() -> Path:
         return EXE
     # The build's own compiler: the msys2 one declares strndup in <string.h>, which collides with the
     # windows shim in include/hermes_win32.h. Same toolchain as the product or the harness is a lie.
-    cc = "C:/winlibs/mingw64/bin/gcc.exe"
+    cc = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
     if not Path(cc).exists():
         cc = "gcc"
     cmd = [cc, "-O1", "-w", "-include", "hermes_win32.h", "-D_GNU_SOURCE",
@@ -50,7 +52,7 @@ def build() -> Path:
            "-I", "lib", "-I", "lib/libjson", "-I", "lib/libregex",
            "src/tools/file_search.c", "tests/unit/file_search_diff.c",
            "lib/libjson/json.o", "lib/libregex/hermes_regex.o",
-           "-L", "C:/winlibs/extra-libs", "-ltre", "-o", str(EXE)]
+           "-L", os.path.join(_WINLIBS_ROOT, "extra-libs"), "-ltre", "-o", str(EXE)]
     r = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True)
     if r.returncode != 0:
         print("cannot build the harness:\n" + (r.stderr or "")[:800])

@@ -31,8 +31,8 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
-
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
 CASES = [
     ("m", "abc", "xabc", 0),          # the bug this test exists for
     ("m", "abc", "abcdef", 0),
@@ -93,8 +93,8 @@ def main() -> int:
     # Compile the library source, not a stale object: that is the whole point of the check.
     r = subprocess.run([CC, src, os.path.join(REPO, "lib", "libregex", "hermes_regex.c"),
                         "-I", os.path.join(REPO, "lib", "libregex"),
-                        "-I", "C:/winlibs/extra-inc", "-I", "C:/winlibs/extra-inc/tre", "-D_GNU_SOURCE",
-                        "-L", "C:/winlibs/extra-libs", "-ltre", "-o", exe], capture_output=True, text=True)
+                        "-I", os.path.join(_WINLIBS_ROOT, "extra-inc"), "-I", os.path.join(_WINLIBS_ROOT, "extra-inc", "tre"), "-D_GNU_SOURCE",
+                        "-L", os.path.join(_WINLIBS_ROOT, "extra-libs"), "-ltre", "-o", exe], capture_output=True, text=True)
     if r.returncode != 0:
         print("build failed:\n" + r.stderr[-1200:], file=sys.stderr)
         return 2

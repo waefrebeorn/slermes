@@ -29,8 +29,9 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
-OBJCOPY = r"C:\winlibs\mingw64\bin\objcopy.exe"
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
+OBJCOPY = os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "objcopy.exe")
 PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
 WS = (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1"
       r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace")
@@ -101,9 +102,9 @@ def main() -> int:
     with open(src, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(DRIVER)
     inc = ["-I", os.path.join(REPO, "include"), "-I", os.path.join(REPO, "lib"),
-           "-I", os.path.join(REPO, "lib", "libjson"), "-I", r"C:/winlibs/extra-inc"]
+           "-I", os.path.join(REPO, "lib", "libjson"), "-I", ros.path.join(_WINLIBS_ROOT, "extra-inc")]
     # link the REAL regex engine + libtre: regex_* must never be stubbed (a stub makes the harness lie)
-    engine = [os.path.join(REPO, "lib", "libregex", "hermes_regex.o"), "-L", r"C:/winlibs/extra-libs", "-ltre"]
+    engine = [os.path.join(REPO, "lib", "libregex", "hermes_regex.o"), "-L", ros.path.join(_WINLIBS_ROOT, "extra-libs"), "-ltre"]
     stubs: list[str] = []
     while True:
         extra = [stub] if stubs else []

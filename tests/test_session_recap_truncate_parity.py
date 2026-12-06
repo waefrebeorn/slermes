@@ -23,7 +23,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
 WS = (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1"
       r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace")
 

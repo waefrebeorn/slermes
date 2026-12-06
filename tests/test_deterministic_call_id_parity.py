@@ -31,8 +31,9 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
-OBJCOPY = r"C:\winlibs\mingw64\bin\objcopy.exe"
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
+OBJCOPY = os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "objcopy.exe")
 PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
 WS = (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1"
       r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace")
@@ -109,9 +110,9 @@ def main() -> int:
                         "-I", os.path.join(REPO, "include", "compat"),
                         "-I", os.path.join(REPO, "include"), "-I", os.path.join(REPO, "lib"),
                         "-I", os.path.join(REPO, "lib", "libjson"), "-I", os.path.join(REPO, "lib", "libcrypto"),
-                        "-I", r"C:/winlibs/extra-inc", "-D_GNU_SOURCE", "-include", "hermes_win32.h",
+                        "-I", ros.path.join(_WINLIBS_ROOT, "extra-inc"), "-D_GNU_SOURCE", "-include", "hermes_win32.h",
                         "-Wno-implicit-function-declaration",
-                        "-L", r"C:/winlibs/extra-libs", "-lcrypto", "-o", exe],
+                        "-L", ros.path.join(_WINLIBS_ROOT, "extra-libs"), "-lcrypto", "-o", exe],
                        capture_output=True, text=True)
     if b.returncode != 0:
         print(b.stderr[-1500:], file=sys.stderr)

@@ -33,9 +33,8 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
-OBJCOPY = r"C:\winlibs\mingw64\bin\objcopy.exe"
-
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+OBJCOPY = os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "objcopy.exe")
 CASES = [
     {"b": 1, "a": 2, "c": [1, 2, 3]},
     {"z": {"y": {"x": []}}},

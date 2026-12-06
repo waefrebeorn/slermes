@@ -8,6 +8,7 @@ _context_route_mismatch stubbed from the routes_match field.
 import os
 import subprocess
 import tempfile
+_REPO_SH = "/" + str(Path(__file__).resolve().parents[1])[0].lower() + str(Path(__file__).resolve().parents[1])[2:].replace("\\", "/")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASH = "C:/msys64/usr/bin/bash.exe"
@@ -56,7 +57,7 @@ def main() -> int:
         with open(src, "w", encoding="utf-8", newline="\n") as f:
             f.write(DRIVER)
         script = (
-            'cd /c/Users/eman5/slermes; source build/winlibs-env.sh; '
+            f"cd {_REPO_SH}; source build/winlibs-env.sh; "
             f'gcc -Ilib/libjson -Iinclude -o "{exe.replace(chr(92), "/")}" '
             f'"{src.replace(chr(92), "/")}" '
             'src/cli/route_identity_flow.o lib/libjson/json.o -lm'

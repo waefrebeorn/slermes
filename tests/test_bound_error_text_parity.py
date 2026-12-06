@@ -21,7 +21,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = os.path.join(REPO, ".testbin")
 SRC = os.path.join(REPO, "src", "tools", "registry_error_text.c")
-GCC = r"C:\winlibs\mingw64\bin\gcc.exe"
+GCC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
 PY = sys.executable
 
 CASES = [

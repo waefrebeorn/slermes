@@ -30,10 +30,11 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
-OBJCOPY = r"C:\winlibs\mingw64\bin\objcopy.exe"
-TRE_INC = r"C:/winlibs/extra-inc"
-TRE_LIB = r"C:/winlibs/extra-libs"
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
+OBJCOPY = os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "objcopy.exe")
+TRE_INC = ros.path.join(_WINLIBS_ROOT, "extra-inc")
+TRE_LIB = ros.path.join(_WINLIBS_ROOT, "extra-libs")
 
 DRIVER = r"""
 #include <stdio.h>

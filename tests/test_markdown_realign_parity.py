@@ -26,8 +26,9 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CC = r"C:\winlibs\mingw64\bin\gcc.exe"
-OBJCOPY = r"C:\winlibs\mingw64\bin\objcopy.exe"
+CC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
+_WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/"))
+OBJCOPY = os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "objcopy.exe")
 PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
 WS = (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1"
       r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace")
@@ -36,7 +37,7 @@ INCS = []
 for _d in ("include/compat", "include", "lib", "lib/libdb", "lib/libskillusage", "src", "lib/libjson",
            "lib/libplugin", "lib/libhive", "lib/hive", "lib/libmcp"):
     INCS += ["-I", os.path.join(REPO, *_d.split("/"))]
-INCS += ["-I", "C:/winlibs/extra-inc"]
+INCS += ["-I", os.path.join(_WINLIBS_ROOT, "extra-inc")]
 INCS += ["-include", "hermes_win32.h"]
 
 T1 = "| a | bbbb |\n|---|---|\n| 11 | 2222 |\n"

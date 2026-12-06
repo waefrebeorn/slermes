@@ -23,7 +23,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TB = os.path.join(REPO, ".testbin")
 OBJ = os.path.join(REPO, "src", "agent", "redact_gaps.o")
-GCC = r"C:\winlibs\mingw64\bin\gcc.exe"
+GCC = os.environ.get("CC") or os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", "gcc.exe")
 PY = sys.executable
 WS = r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1\environments\604f24761f31407bb4ee85fcd7acfe20\workspace"
 
