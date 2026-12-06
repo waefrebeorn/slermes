@@ -27,11 +27,11 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "UNMEASURED",
+  "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: hermes_cli/clipboard.py does not expose _write_base64_image (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_clipboard_py___write_base64_image"
   ],
-  "note": "CORRECTION: the previous bulk annotation on this gate was WRONG. A glob matched 27 clipboard gates and stamped the 'subprocess / shim PATH' note on all of them, including functions that never spawn a process. This function is not subprocess-driven, so that note does not apply to it and its real blocker still has to be measured. The classification was also set in bulk without a run; treat it as UNSET until a fixture is written against this function's own contract."
+  "note": "Measured: runner ERROR -- LIVE hermes_cli/clipboard.py has no _write_base64_image. The C clipboard_write_base64_image has no callers in src/ and no reference function to measure parity against (the LIVE equivalents are _get_ps_exe probing and _ps_clipboard strict-decode extraction, both gated separately). Dead parity target; function deletion is a dead-path-tier decision, not an unmeasured gap."
 }
