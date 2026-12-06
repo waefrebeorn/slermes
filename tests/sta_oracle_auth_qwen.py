@@ -13,9 +13,10 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
-os.environ.setdefault("USERPROFILE", r"C:\Users\eman5")
+os.environ.setdefault("USERPROFILE", "C:/Users/" + getpass.getuser())
 import types as _types  # noqa: E402
 import hermes_cli.auth_qwen as Q  # noqa: E402
+import getpass
 
 # hermes_cli.auth pulls utils -> ruamel.yaml, which is not installed here. The
 # module under test only imports two helpers from it lazily, so stub them.

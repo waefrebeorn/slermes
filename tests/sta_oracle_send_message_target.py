@@ -19,7 +19,7 @@ sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent
 # dir the registry has no parser and _parse_target_ref returns (None, None,
 # False) for "123456:789" -- a platform artefact, not a C defect. Point
 # discovery at the live tree so both sides see the same platform set.
-os.environ["HERMES_BUNDLED_PLUGINS"] = "C:/Users/eman5/hermes-agent/plugins"
+os.environ["HERMES_BUNDLED_PLUGINS"] = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "plugins")
 import gateway.outbound.send as sm
 _ldm.rebind_used(sm, 'sm', ["gateway.outbound.senders", "gateway.outbound.targets"], Path(__file__))
 

@@ -4,7 +4,7 @@ import os
 import json, sys, os, types
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util
-spec = importlib.util.spec_from_file_location("vh_mod", "C:/Users/eman5/hermes-agent/agent/verify_hooks.py")
+spec = importlib.util.spec_from_file_location("vh_mod", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/verify_hooks.py"))
 mod = importlib.util.module_from_spec(spec)
 utils_mod = types.ModuleType("utils")
 utils_mod.is_truthy_value = lambda v, default=False: (

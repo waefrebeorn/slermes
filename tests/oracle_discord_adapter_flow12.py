@@ -26,7 +26,7 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 _REPO = Path(__file__).resolve().parent.parent
 Q = os.path.expanduser("~/hermes-agent")
 if not os.path.exists(os.path.join(Q, "plugins", "platforms", "discord", "adapter.py")):
-    for _cand in (str(_REPO.parent / "hermes-agent"), "C:/Users/eman5/hermes-agent"):
+    for _cand in (str(_REPO.parent / "hermes-agent"), os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")):
         if os.path.exists(os.path.join(_cand, "plugins", "platforms", "discord", "adapter.py")):
             Q = _cand
             break

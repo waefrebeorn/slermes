@@ -14,7 +14,7 @@ The shell wrapper sta_oracle_test.sh runs this comparison across all cases.
 import sys, json
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util as u
-spec = u.spec_from_file_location("pp", "C:/Users/eman5/hermes-agent/tools/patch_parser.py")
+spec = u.spec_from_file_location("pp", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/patch_parser.py"))
 mod = u.module_from_spec(spec)
 try:
     sys.modules['pp'] = mod  # dataclasses need this

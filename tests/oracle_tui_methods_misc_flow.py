@@ -106,7 +106,7 @@ Q = _find_quarry()
 
 # Import the quarry, not whatever hermes_cli an install left on sys.path. Without this the reference resolved
 # hermes_cli.codex_runtime_switch to
-#   C:\Users\eman5\AppData\Local\hermes\installs\<id>\environments\<id>\workspace\hermes_cli\codex_runtime_switch.py
+#   <workspace>\hermes_cli\codex_runtime_switch.py
 # which has no runtime_flag_args, so 12 _mirror_slash_side_effects cases recorded an ImportError as the EXPECTED answer
 # and the port was graded against a copy of the reference that is not the reference. A baked-in ImportError is always
 # worth reading as "the oracle imported the wrong tree" before it is read as a port defect.
@@ -547,7 +547,7 @@ for _pkg in ("agent", "hermes_cli", "tools", "persistence",
 # hermes_cli.codex_runtime_switch.runtime_flag_args: the reference routes `/model --runtime` on this predicate
 # (hermes_cli/codex_runtime_switch.py:44). The `hermes_cli` stub below sets __path__ = [] so the submodule is NOT taken
 # from the quarry -- it resolved to an INSTALLED Hermes copy
-# (C:\Users\eman5\AppData\Local\hermes\installs\<id>\...\workspace\hermes_cli\codex_runtime_switch.py), which has no
+# (<workspace>/hermes_cli/codex_runtime_switch.py), which has no
 # runtime_flag_args, and twelve _mirror_slash_side_effects cases recorded that ImportError as the EXPECTED answer. Load
 # the real function from the quarry by AST instead of copying it, so it cannot drift from the reference.
 _CRS_SRC = _os_real.path.join(Q, "hermes_cli", "codex_runtime_switch.py")

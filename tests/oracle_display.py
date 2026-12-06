@@ -2,7 +2,7 @@
 """Oracle for the agent/display.py C port (tests/t_port_display.c).
 
 Reads the harness JSONL on stdin and grades every row against the REAL
-reference functions imported from C:/Users/eman5/hermes-agent/agent/display.py.
+reference functions imported from <quarry>/agent/display.py.
 Prints one final line:  ORACLE display: <N> cases, <M> mismatches
 Exits 1 when M > 0.  Mismatch detail goes to stderr.
 """

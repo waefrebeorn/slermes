@@ -8,13 +8,14 @@ oracle is the live code itself."""
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
 def main() -> int:
-    src = open("C:/Users/eman5/hermes-agent/hermes_cli/dashboard_auth/audit.py",
+    src = open(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/dashboard_auth/audit.py"),
                encoding="utf-8").read()
     g = {"Any": None, "json": json}
     for n in ast.parse(src).body:

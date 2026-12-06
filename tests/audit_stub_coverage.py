@@ -134,7 +134,7 @@ def _candidates_from_text(text: str) -> list[str]:
     out: list[str] = []
     for pat in (SRC_PAT, SRC_PAT2):
         out.extend(pat.findall(text))
-    # absolute literals, e.g. "C:/Users/eman5/hermes-agent/gateway/x.py"
+    # absolute literals, e.g. os.path.join(os.environ.get("SLERMES_QUARRY", "<quarry>"), "gateway/x.py")
     for m in re.finditer(r'["\']([A-Za-z]:/[^"\']*hermes-agent/([^"\']+\.py))["\']', text):
         out.append(m.group(2))
     # `/`-joined Path segments: _QUARRY / "acp_adapter" / "gateway_server.py"

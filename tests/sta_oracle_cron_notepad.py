@@ -19,7 +19,7 @@ sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent
 # needs USERPROFILE, and hermes_constants resolves a platform default home at
 # import time. Point it at the real profile — the DB path is passed explicitly.
 import os  # noqa: E402
-os.environ.setdefault("USERPROFILE", r"C:\Users\eman5")
+os.environ.setdefault("USERPROFILE", "C:/Users/" + getpass.getuser())
 
 # `import cron.notepad` runs cron/__init__.py, which pulls cron.jobs -> utils ->
 # ruamel.yaml (not installed here). Load the module file directly and stub the
@@ -27,16 +27,17 @@ os.environ.setdefault("USERPROFILE", r"C:\Users\eman5")
 import importlib.util  # noqa: E402
 import os  # noqa: E402
 import types  # noqa: E402
+import getpass
 
 _pkg = types.ModuleType("cron")
-_pkg.__path__ = ["C:/Users/eman5/hermes-agent/cron"]
+_pkg.__path__ = [os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron")]
 sys.modules.setdefault("cron", _pkg)
 _stub = types.ModuleType("cron.jobs")
 _stub._ensure_cron_dir = lambda p: os.makedirs(p, exist_ok=True)
 sys.modules.setdefault("cron.jobs", _stub)
 
 _spec = importlib.util.spec_from_file_location(
-    "cron.notepad", "C:/Users/eman5/hermes-agent/cron/notepad.py")
+    "cron.notepad", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/notepad.py"))
 NP = importlib.util.module_from_spec(_spec)
 sys.modules["cron.notepad"] = NP
 _spec.loader.exec_module(NP)

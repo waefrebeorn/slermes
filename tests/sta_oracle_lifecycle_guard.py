@@ -4,7 +4,7 @@ import os
 import json, sys, os, types
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util
-spec = importlib.util.spec_from_file_location("lg_mod", "C:/Users/eman5/hermes-agent/cron/lifecycle_guard.py")
+spec = importlib.util.spec_from_file_location("lg_mod", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "cron/lifecycle_guard.py"))
 mod = importlib.util.module_from_spec(spec)
 try:
     sys.modules['lg_mod'] = mod  # dataclasses need this

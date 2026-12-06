@@ -10,7 +10,7 @@ import sys
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util as u
 
-spec = u.spec_from_file_location("disp", "C:/Users/eman5/hermes-agent/agent/display.py")
+spec = u.spec_from_file_location("disp", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/display.py"))
 mod = u.module_from_spec(spec)
 try:
     sys.modules['disp'] = mod  # dataclasses need this

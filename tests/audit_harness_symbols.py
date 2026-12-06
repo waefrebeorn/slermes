@@ -9,7 +9,7 @@ The 243 harness-only areas split three ways and the difference decides everythin
               the harness describes an API that does not exist; an oracle would only formalise it.
 
 Reads the `/* PoP: <c_symbol> @ <module>:<python_fn> */` annotations in src/ (the port's own claim
-about what it ports), not guesses, and verifies the claim against C:/Users/eman5/hermes-agent.
+about what it ports), not guesses, and verifies the claim against <quarry>.
 """
 import json
 import os

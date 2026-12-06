@@ -25,7 +25,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = REPO / "tests/oracle/build"
 
 INSTRUMENT = ("LINK", "COMPILE", "NO-OUTPUT", "ORACLE-BROKEN")

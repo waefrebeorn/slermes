@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util as u
 
-spec = u.spec_from_file_location("ss", "C:/Users/eman5/hermes-agent/tools/schema_sanitizer.py")
+spec = u.spec_from_file_location("ss", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/schema_sanitizer.py"))
 mod = u.module_from_spec(spec)
 try:
     sys.modules['ss'] = mod  # dataclasses need this

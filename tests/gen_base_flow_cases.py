@@ -737,7 +737,7 @@ for c in CASES:
     lines.append("    " + c_str(js) + ",")
 lines.append("};")
 lines.append("#endif /* BASE_FLOW_CASES_H */")
-target = Path(r"C:/Users/eman5/slermes/tests/base_flow_cases.h")
+target = Path(__file__).resolve().parents[1] / "tests" / "base_flow_cases.h"
 target.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="")
 print("cases:", len(CASES))
 from collections import Counter

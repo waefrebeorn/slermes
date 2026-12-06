@@ -33,7 +33,7 @@ if "utils" not in sys.modules:
 
 if "tools" not in sys.modules:
     _pkg = types.ModuleType("tools")
-    _pkg.__path__ = ["C:/Users/eman5/hermes-agent/tools"]
+    _pkg.__path__ = [os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools")]
     sys.modules["tools"] = _pkg
 
 _prep = types.ModuleType("tools.vision_tools_image_prep")

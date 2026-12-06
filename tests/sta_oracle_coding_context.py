@@ -47,7 +47,7 @@ def emit_find_git_root(c):
     # Python child, so bounded_git_probe returns "" even inside a real repo.
     # Fall back to the portable git the C side uses.
     candidates = ["git"]
-    portable = r"C:\Users\eman5\AppData\Local\hermes\tools\git-2.53.0-win32-x64\mingw64\bin\git.exe"
+    portable = os.environ.get("HERMES_GIT_EXE") or str(Path.home() / "AppData" / "Local" / "hermes" / "tools" / "git-2.53.0-win32-x64" / "mingw64" / "bin" / "git.exe")
     if os.path.isfile(portable):
         candidates.append(portable)
     root = ""

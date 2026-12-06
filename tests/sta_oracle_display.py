@@ -2,7 +2,7 @@
 """sta_oracle_display.py -- diffs the C agent/display.py port against the LIVE source.
 
 Reads the harness JSONL on stdin. Expected values come from the real
-agent.display module in the quarry (C:/Users/eman5/hermes-agent): the legacy
+agent.display module in the quarry (<quarry>): the legacy
 shell helpers and the new pure formatting ports are both called live. The
 quarry import chain needs the project venv; when the current interpreter
 lacks the deps we re-exec under it (stdin survives execv), mirroring

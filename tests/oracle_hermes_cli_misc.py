@@ -21,6 +21,7 @@ import ast
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -44,16 +45,16 @@ def load(src_path, names, seeds=None):
 def main() -> int:
     fns = {}
     fns["displaysrc"] = load(
-        "C:/Users/eman5/hermes-agent/hermes_cli/auth_commands.py",
+        os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth_commands.py"),
         ["_display_source"])["_display_source"]
-    reg = load("C:/Users/eman5/hermes-agent/agent/delegation_registry.py",
+    reg = load(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/delegation_registry.py"),
                ["configured_backend"],
                seeds={"DEFAULT_BACKEND": "default",
                       "Mapping": __import__("collections.abc", fromlist=["Mapping"]).Mapping,
                       "lower_key": (lambda s: s.strip().lower())})
     fns["backend"] = reg["configured_backend"]
     fns["safeint"] = load(
-        "C:/Users/eman5/hermes-agent/agent/context_compressor_telemetry.py",
+        os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/context_compressor_telemetry.py"),
         ["_safe_int"])["_safe_int"]
 
     total = 0

@@ -4,7 +4,7 @@ import os
 import json, sys, os, types
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util
-spec = importlib.util.spec_from_file_location("disp_mod", "C:/Users/eman5/hermes-agent/agent/display.py")
+spec = importlib.util.spec_from_file_location("disp_mod", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/display.py"))
 mod = importlib.util.module_from_spec(spec)
 try:
     sys.modules['disp_mod'] = mod  # dataclasses need this

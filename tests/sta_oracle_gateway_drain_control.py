@@ -4,7 +4,7 @@ import os
 import json, sys, os, types
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util
-spec = importlib.util.spec_from_file_location("dc_mod", "C:/Users/eman5/hermes-agent/gateway/drain_control.py")
+spec = importlib.util.spec_from_file_location("dc_mod", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/drain_control.py"))
 mod = importlib.util.module_from_spec(spec)
 utils_mod = types.ModuleType("utils")
 import json as _json

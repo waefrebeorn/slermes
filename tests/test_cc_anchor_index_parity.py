@@ -38,8 +38,7 @@ OBJCOPY = os.path.join(os.environ.get("WINLIBS", r"C:\winlibs\mingw64"), "bin", 
 PYBIN = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), ".venv", "Scripts", "python.exe")
 TRE_INC = ros.path.join(_WINLIBS_ROOT, "extra-inc")
 TRE_LIB = ros.path.join(_WINLIBS_ROOT, "extra-libs")
-WS = (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1"
-      r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace")
+WS = os.environ.get("HERMES_WS", (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1" r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace"))
 
 CORPUS = (
     "Fix #156671 and #156671 again, commit 33bb28b78c twice 33bb28b78c. "

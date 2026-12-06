@@ -30,9 +30,9 @@ for _stream in (sys.stdin, sys.stdout, sys.stderr):
         pass
 
 # Developer tree = the Hermes checkout, a SIBLING of the slermes repo.
-# Four dirnames up from this file is C:/Users/eman5 -- the parent of slermes,
+# Four dirnames up from this file is <home> -- the parent of slermes,
 # not the checkout -- so `from tools.X import ...` resolved to
-# C:\Users\eman5\tools\X.py and every such oracle failed. Pick the sibling
+# <home>/tools/X.py and every such oracle failed. Pick the sibling
 # that actually exists.
 _PARENT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__)))))

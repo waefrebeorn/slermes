@@ -26,7 +26,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(REPO, "tests", "oracle_quarantine", "MANIFEST.md")
 QUARANTINE = os.path.join(REPO, "tests", "oracle_quarantine")
-GIT = r"C:\Users\eman5\AppData\Local\hermes\tools\git-2.53.0-win32-x64\mingw64\bin\git.exe"
+GIT = os.environ.get("HERMES_GIT_EXE") or str(Path.home() / "AppData" / "Local" / "hermes" / "tools" / "git-2.53.0-win32-x64" / "mingw64" / "bin" / "git.exe")
 if not os.path.isfile(GIT):
     GIT = "git"
 

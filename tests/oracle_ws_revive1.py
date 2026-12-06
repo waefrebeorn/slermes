@@ -44,7 +44,7 @@ from pathlib import Path
 from typing import Any, Callable, Collection, Optional
 
 _REPO = Path(__file__).resolve().parent.parent
-HERMES_ROOT = Path(r"C:/Users/eman5/hermes-agent")
+HERMES_ROOT = Path(ros.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 if str(HERMES_ROOT) not in sys.path:
     sys.path.insert(0, str(HERMES_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))

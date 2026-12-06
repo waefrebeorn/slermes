@@ -14,7 +14,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
 def main() -> int:
-    src = open("C:/Users/eman5/hermes-agent/tools/skills_hub_github.py",
+    src = open(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/skills_hub_github.py"),
                encoding="utf-8").read()
     g = {"Optional": None, "httpx": __import__("types").ModuleType("httpx")}
     m = None

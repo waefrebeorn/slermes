@@ -74,7 +74,7 @@ def main() -> int:
             PA._legacy_gateway_json_names = fake_legacy
             reg = SimpleNamespace(activation_env=lambda n: declared)
             wp = PA.activation_predicate(yaml_cfg={}, platform_names=[],
-                                         home=Path("C:/Users/eman5/slermes/.testbin"),
+                                         home=Path(__file__).resolve().parents[1] / ".testbin",
                                          registry=reg)
             want = bool(wp(c["name"]))
             if bool(c["ret"]) != want:

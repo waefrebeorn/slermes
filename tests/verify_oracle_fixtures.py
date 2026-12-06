@@ -19,7 +19,7 @@ import re
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIX = REPO / "tests/oracle/fixtures"
 ORACLES = REPO / "tests"
 

@@ -12,7 +12,7 @@ import sys
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-ROOT = "C:/Users/eman5/hermes-agent"
+ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = ROOT + "/persistence/sqlite/conversation/_store/write_guards.py"
 DOTTED = "persistence.sqlite.conversation._store.write_guards"
 sys.path.insert(0, ROOT)

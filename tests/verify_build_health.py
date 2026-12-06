@@ -22,14 +22,15 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
+import getpass
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # GNU/MSYS `timeout` (and some native launchers) strip USERPROFILE from the
 # environment, and ccache refuses to run without it -- every source then
 # "fails" with one ccache error and the gate reports 0/N clean. Set it if absent.
-os.environ.setdefault("USERPROFILE", "C:/Users/eman5")
-os.environ.setdefault("LOCALAPPDATA", "C:/Users/eman5/AppData/Local")
+os.environ.setdefault("USERPROFILE", "C:/Users/" + getpass.getuser())
+os.environ.setdefault("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))
 BASELINE = ROOT / "tests" / ".build_health_baseline.json"
 CACHE = ROOT / ".testbin" / "health_cache.json"
 CACHE_VERSION = 1

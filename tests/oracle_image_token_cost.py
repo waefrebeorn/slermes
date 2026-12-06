@@ -23,14 +23,14 @@ def main() -> int:
     # and image_token_cost.py inlines `from agent.model_metadata import
     # _count_image_tokens`. Ast-extract the needed defs + constant and expose the
     # extracted fn as a fake agent.model_metadata module so count_images works.
-    md_src = open("C:/Users/eman5/hermes-agent/agent/model_metadata.py",
+    md_src = open(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/model_metadata.py"),
                   encoding="utf-8").read()
     mns = {}
     body = [n for n in ast.parse(md_src).body
             if (isinstance(n, ast.FunctionDef) and n.name in
                 ("_count_image_tokens", "_count_parts"))]
     # _IMAGE_PART_TYPES moved to session_rules/turns.py in the live tree.
-    turns_src = open("C:/Users/eman5/hermes-agent/session_rules/turns.py",
+    turns_src = open(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "session_rules/turns.py"),
                      encoding="utf-8").read()
     body += [n for n in ast.parse(turns_src).body
              if isinstance(n, ast.Assign)

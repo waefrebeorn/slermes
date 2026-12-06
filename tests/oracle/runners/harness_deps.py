@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path("C:/Users/eman5/slermes")
+ROOT = Path(__file__).resolve().parents[3]
 SEARCH = [ROOT / "include", ROOT / "src", ROOT / "lib", ROOT / "include/compat"]
 INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
 

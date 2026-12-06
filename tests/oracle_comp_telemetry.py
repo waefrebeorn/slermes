@@ -11,6 +11,7 @@ harness drives the pure (parametrized) C ports, so the oracle ast-extracts
 _compression_method, binds a tiny fake self, and mirrors clamp/margin."""
 import ast
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -23,7 +24,7 @@ def _clamp_failure(f):
 
 
 def main() -> int:
-    src = open("C:/Users/eman5/hermes-agent/agent/context_compressor_telemetry.py",
+    src = open(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/context_compressor_telemetry.py"),
                encoding="utf-8").read()
     mns = {}
     tree = ast.parse(src)

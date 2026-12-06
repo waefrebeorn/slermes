@@ -15,11 +15,11 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
 WIN_SEP = "\\"
 
-HERMES_ROOT = r"C:\Users\eman5\hermes-agent"
+HERMES_ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if HERMES_ROOT not in sys.path:
     sys.path.insert(0, HERMES_ROOT)
 
-RECEIPT = r"C:\Users\eman5\hermes-agent\hermes_cli\update_receipt.py"
+RECEIPT = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/update_receipt.py")
 WANTED = ["_str_records", "_run_file", "_launcher_correlation_id"]
 
 

@@ -11,9 +11,9 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-TOOLS = r"C:\Users\eman5\hermes-agent\tui_gateway\methods_tools.py"
-MSGS = r"C:\Users\eman5\hermes-agent\tui_gateway\user_messages.py"
-SERVER = r"C:\Users\eman5\hermes-agent\tui_gateway\server.py"
+TOOLS = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tui_gateway/methods_tools.py")
+MSGS = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tui_gateway/user_messages.py")
+SERVER = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tui_gateway/server.py")
 
 WANTED = {
     TOOLS: ["_str_arg", "_mcp_plugin_write_error", "_busy_error"],

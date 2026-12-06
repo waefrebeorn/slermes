@@ -15,6 +15,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 def _default_quarry():
     _env = os.environ.get("SLERMES_QUARRY")
@@ -26,7 +27,7 @@ def _default_quarry():
         if os.path.isdir(_cand):
             return _cand
         _here = os.path.dirname(_here)
-    return "C:/Users/eman5/hermes-agent"
+    return os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 
 
 QUARRY = _default_quarry()
@@ -199,10 +200,10 @@ def _tracked() -> tuple[str, ...]:
 
     native_root = os.path.abspath(QUARRY).replace(os.sep, "/")
     portables = [
-        r"C:\Users\eman5\AppData\Local\hermes\tools\git-2.53.0-win32-x64\mingw64\bin\git.exe",
-        r"C:\Users\eman5\AppData\Local\hermes\tools\git-2.53.0-win32-x64\mingw64\cmd\git.exe",
+        str(Path.home() / "AppData" / "Local" / "hermes" / "tools" / "git-2.53.0-win32-x64" / "mingw64" / "bin" / "git.exe"),
+        str(Path.home() / "AppData" / "Local" / "hermes" / "tools" / "git-2.53.0-win32-x64" / "mingw64" / "cmd" / "git.exe"),
     ]
-    exec_path = r"C:\Users\eman5\AppData\Local\hermes\tools\git-2.53.0-win32-x64\mingw64\libexec\git-core"
+    exec_path = str(Path.home() / "AppData" / "Local" / "hermes" / "tools" / "git-2.53.0-win32-x64" / "mingw64" / "libexec" / "git-core")
     env = dict(os.environ)
     if os.path.isdir(exec_path):
         env["GIT_EXEC_PATH"] = exec_path

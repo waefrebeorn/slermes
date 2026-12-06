@@ -32,9 +32,9 @@ def extract(path, names, seeds):
 
 
 def main() -> int:
-    fo = extract("C:/Users/eman5/hermes-agent/tools/file_operations.py",
+    fo = extract(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/file_operations.py"),
                  {"_is_image", "IMAGE_EXTENSIONS"}, {"os": os})
-    be = extract("C:/Users/eman5/hermes-agent/tools/binary_extensions.py",
+    be = extract(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/binary_extensions.py"),
                  {"has_binary_extension", "BINARY_EXTENSIONS",
                   "_has_extension_in", "_lower_suffix", "_strip_sidecar_marker",
                   # _strip_sidecar_marker reads _SQLITE_EXTENSIONS; leaving it out

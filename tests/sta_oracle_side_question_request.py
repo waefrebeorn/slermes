@@ -28,7 +28,7 @@ except Exception:
 
     spec = importlib.util.spec_from_file_location(
         "agent.side_question_request",
-        "C:/Users/eman5/hermes-agent/agent/side_question_request.py")
+        os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/side_question_request.py"))
     SQ = importlib.util.module_from_spec(spec)
     sys.modules["agent.side_question_request"] = SQ
     spec.loader.exec_module(SQ)

@@ -14,9 +14,10 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
-os.environ.setdefault("USERPROFILE", r"C:\Users\eman5")
+os.environ.setdefault("USERPROFILE", "C:/Users/" + getpass.getuser())
 import types as _types  # noqa: E402
 from urllib.parse import urlparse  # noqa: E402
+import getpass
 
 # agent.anthropic_credentials imports utils -> hermes_yaml -> ruamel.yaml, which
 # is not installed here. Stub utils with the same two definitions the module

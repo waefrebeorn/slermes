@@ -20,8 +20,7 @@ import glob
 import os
 import sys
 
-WS = (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1"
-      r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace")
+WS = os.environ.get("HERMES_WS", (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1" r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace"))
 
 C_ONLY_NAMES = ("chunk_digest", "_LEAN_DIGEST", "_serialize_turns_for_digest")
 

@@ -12,6 +12,7 @@ the oracle still runs the LIVE code, not a copy:
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -26,7 +27,7 @@ class _P:
 
 
 def main() -> int:
-    src = open("C:/Users/eman5/hermes-agent/hermes_cli/auth_commands.py",
+    src = open(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth_commands.py"),
                encoding="utf-8").read()
     g = {"Any": None}
     got = set()

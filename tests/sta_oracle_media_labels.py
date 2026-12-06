@@ -12,11 +12,11 @@ import sys
 from types import SimpleNamespace
 
 sources = [
-    ("C:/Users/eman5/hermes-agent/gateway/relay/media.py",
+    (os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/relay/media.py"),
      {"_fn": "media_base_url", "method": None}),
-    ("C:/Users/eman5/hermes-agent/gateway/relay/media.py", None),
-    ("C:/Users/eman5/hermes-agent/hermes_cli/platforms.py", None),
-    ("C:/Users/eman5/hermes-agent/hermes_cli/browser_credential.py", None),
+    (os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/relay/media.py"), None),
+    (os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/platforms.py"), None),
+    (os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/browser_credential.py"), None),
 ]
 
 NS = {}

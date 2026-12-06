@@ -18,6 +18,7 @@ import urllib.parse
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -42,7 +43,7 @@ def grab(path, names, method_of=None, seeds=None):
 
 
 def main() -> int:
-    media = grab("C:/Users/eman5/hermes-agent/gateway/relay/media.py",
+    media = grab(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/relay/media.py"),
                  ["media_base_url", "is_relay_media_url"],
                  method_of="RelayMediaClient")
     base_url = media["media_base_url"]
@@ -50,11 +51,11 @@ def main() -> int:
     class RelayClient:
         is_relay_media_url = media["is_relay_media_url"]
 
-    platforms = grab("C:/Users/eman5/hermes-agent/hermes_cli/platforms.py",
+    platforms = grab(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/platforms.py"),
                      ["_plugin_label"])
     plugin_label = platforms["_plugin_label"]
 
-    creds = grab("C:/Users/eman5/hermes-agent/hermes_cli/browser_credential.py",
+    creds = grab(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/browser_credential.py"),
                  ["generation_of"])
     generation = creds["generation_of"]
 

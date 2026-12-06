@@ -4,7 +4,7 @@ import ast, json, sys, types, __future__
 from pathlib import Path
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 if str(Q) not in sys.path:
     sys.path.insert(0, str(Q))
 GATE = "w19_tool_6f4666"

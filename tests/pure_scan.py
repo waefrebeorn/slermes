@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 import os
 
-SLERMES = Path("C:/Users/eman5/slermes")
+SLERMES = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERMES = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 GAPS = SLERMES / "src" / "cli" / "cli_gaps.c"
 

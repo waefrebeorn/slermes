@@ -2,7 +2,7 @@ import os
 #!/usr/bin/env python3
 """Oracle: agent/turn_context.py _compression_made_progress vs LIVE Python."""
 import json, sys, os
-sys.path.insert(0, "C:/Users/eman5/hermes-agent/agent")
+sys.path.insert(0, os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent"))
 import turn_context as mod
 
 mm = 0

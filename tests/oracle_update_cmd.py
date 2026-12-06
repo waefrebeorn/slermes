@@ -17,11 +17,11 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
 WIN_SEP = "\\"
 
-HERMES_ROOT = r"C:\Users\eman5\hermes-agent"
+HERMES_ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if HERMES_ROOT not in sys.path:
     sys.path.insert(0, HERMES_ROOT)
 
-UPD = r"C:\Users\eman5\hermes-agent\hermes_cli\update_cmd.py"
+UPD = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/update_cmd.py")
 WANTED = ["_called_process_error_cmd_parts", "_called_process_error_is_git",
           "_called_process_error_is_python_dep_install",
           "_format_update_failure_stage", "_should_zip_fallback_on_update_error"]

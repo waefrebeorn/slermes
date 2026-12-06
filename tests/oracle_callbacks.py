@@ -7,13 +7,14 @@ the harness-emitted var/reason/msg; compare the rebuilt dict against C 'out'.
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 
 def main() -> int:
-    src = open("C:/Users/eman5/hermes-agent/hermes_cli/callbacks.py",
+    src = open(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/callbacks.py"),
                encoding="utf-8").read()
     g = {"Any": None, "Dict": None}
     got = False

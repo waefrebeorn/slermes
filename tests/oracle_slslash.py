@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Differential oracle for adapter_slash_payload.py (gate slslash)."""
 import importlib.util, json, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"; sys.path.insert(0, Q)
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"); sys.path.insert(0, Q)
 MAP = {"new":"/new","model":"/model","compact":"/compress","help":"/help","status":"/status",
        "config":"/config","sessions":"/sessions","resume":"/resume","compress":"/compress"}
 cp = types.ModuleType("hermes_cli.commands_platforms")

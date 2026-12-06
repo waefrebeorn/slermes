@@ -9,6 +9,7 @@ inputs, so the oracle is the live code (not a C copy)."""
 import ast
 import json
 import sys
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -54,7 +55,7 @@ def _arr(v):
 
 
 def main() -> int:
-    g = extract("C:/Users/eman5/hermes-agent/gateway/platforms/access_policy_mixin.py")
+    g = extract(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platforms/access_policy_mixin.py"))
     for k in NAMES:
         if k not in g:
             print(f"ORACLE access_policy: live {k} not extracted")

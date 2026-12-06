@@ -23,7 +23,7 @@ live = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = live
 spec.loader.exec_module(live)
 
-STORE = Path("C:/Users/eman5/AppData/Local/hermes/cache/scratch/prune_store")
+STORE = Path.home() / "AppData" / "Local" / "hermes" / "cache" / "scratch" / "prune_store"
 METADATA = "TREE" + "\x00" + "A-DATE" + "\x00" + "C-DATE" + "\x00" + "BODY"
 
 

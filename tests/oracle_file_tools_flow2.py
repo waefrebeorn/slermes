@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Oracle for file_tools_flow2.c — tools/file_tools.py UNCLAIMED remainder.
 
-LIVE authority: C:/Users/eman5/hermes-agent/tools/file_tools.py (READ-ONLY quarry).
+LIVE authority: <quarry>/tools/file_tools.py (READ-ONLY quarry).
 A CRLF-aware PoP grep of src/tools/file_tools*.c first: every def already claimed
 by a PoP annotation (read_file_tool, write_file_tool, patch_tool, search_tool,
 _truncate_to_char_budget, _get_file_ops, the _handle_* wrappers, ...) is SEAMED

@@ -13,8 +13,8 @@ from types import SimpleNamespace
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 files = [
-    "C:/Users/eman5/hermes-agent/agent/terminal_env_provider.py",
-    "C:/Users/eman5/hermes-agent/gateway/platforms/access_policy_mixin.py",
+    os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/terminal_env_provider.py"),
+    os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platforms/access_policy_mixin.py"),
 ]
 
 NS = {}

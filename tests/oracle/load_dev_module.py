@@ -23,7 +23,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-REPO = Path("C:/Users/eman5/slermes")
+REPO = Path(__file__).resolve().parents[2]
 
 
 def roots() -> list[Path]:

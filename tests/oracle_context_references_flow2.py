@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Oracle for src/agent/context_references_flow2.c — agent/context_references.py
-FLOW remainder (LIVE authority: C:/Users/eman5/hermes-agent/context_references.py).
+FLOW remainder (LIVE authority: <quarry>/context_references.py).
 
 The 10 ported defs are AST-extracted from the quarry (no heavy
 agent.context_references import). Collaborators that other PoP sets own, plus

@@ -6,7 +6,7 @@ with the C output for the same record. Nothing is skipped: the ``build_*`` guida
 the C port renders it from the same generated catalog.
 
 Usage:  python tests/oracle/onboarding_reminders_oracle.py [--keep]
-Env:    HERMES_QUARRY (default C:/Users/eman5/hermes-agent)
+Env:    HERMES_QUARRY (default <quarry>)
 """
 from __future__ import annotations
 

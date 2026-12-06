@@ -6,7 +6,7 @@ reference from `in` driven by the SAME scripted seams, and diffs ordered trace +
 return. Pure leaves diff the value directly. Fail-closed: any reference exception
 becomes a {"__raise__": ...} expectation; a harness crash is caught by the runner.
 
-Reference quarry (READ-ONLY): C:/Users/eman5/hermes-agent
+Reference quarry (READ-ONLY): <quarry>
   tools/skill_usage.py, agent/model_metadata.py, agent/usage_anchor.py
 
 Projections (fixed C signatures narrower than Python):

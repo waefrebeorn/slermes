@@ -15,6 +15,7 @@ import json
 import re
 import sys
 import unicodedata
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -35,13 +36,13 @@ def x_extract(path, names, seeds=None):
 
 
 def main() -> int:
-    eve = x_extract("C:/Users/eman5/hermes-agent/gateway/platforms/event.py",
+    eve = x_extract(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/platforms/event.py"),
                     {"clean_attachment_filename", "_MAX_FILENAME_CHARS", "_ATTACHMENT_REF_RE"},
                     {"unicodedata": unicodedata, "re": re})
     if "_ATTACHMENT_REF_RE" not in eve or not callable(type(eve.get("_ATTACHMENT_REF_RE"))) if False else True:
         pass
     # ensure _ATTACHMENT_REF_RE is a compiled pattern; event.py had it as re (Assign)
-    aco = x_extract("C:/Users/eman5/hermes-agent/agent/auxiliary_call_outcome.py",
+    aco = x_extract(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/auxiliary_call_outcome.py"),
                     {"embedded_provider_error", "is_cancellation"})
     clean = eve["clean_attachment_filename"]
     refre = eve.get("_ATTACHMENT_REF_RE")

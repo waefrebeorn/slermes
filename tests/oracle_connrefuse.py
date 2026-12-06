@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Differential oracle for connector_refusals.py (gate connrefuse)."""
 import importlib.util, json, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"; sys.path.insert(0, Q)
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"); sys.path.insert(0, Q)
 
 def stub(name, **attrs):
     parts = name.split(".")

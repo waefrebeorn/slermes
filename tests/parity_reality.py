@@ -27,7 +27,7 @@ import sys
 from collections import defaultdict
 
 # Roots are DERIVED, never hardcoded. This file shipped pinned to
-# C:/Users/eman5/slermes, which is not this worktree (the work clone is
+# <repo>, which is not this worktree (the work clone is
 # slermes-work): every consumer -- gap_queue, gap_triage, the parity scanners --
 # globbed `src/**/*.c` under a 55 MB corpse directory, found 0 files, and
 # therefore reported "0 placeholders in 0 clusters" while 184 PoP-claimed bodies

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Oracle for web_files_flow2.c — hermes_cli/web_routers/files.py UNCLAIMED FLOW.
 
-LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/web_routers/files.py
+LIVE authority: <quarry>/hermes_cli/web_routers/files.py
 A CRLF-aware PoP grep over src/ + tests/ found NO claim on these five names (the
 sibling helpers fs_list / fs_read_text / _fs_mime_type / _chat_image_extension /
 _fsync helpers etc. ARE claimed and are NOT re-ported here). This oracle drives

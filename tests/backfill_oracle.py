@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 import os
 
-SLERMES = Path("C:/Users/eman5/slermes")
+SLERMES = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERMES = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 PORT_C = SLERMES / "src" / "cli"
 TESTS = SLERMES / "tests"
@@ -104,7 +104,7 @@ def write_oracle(hname: str, targets) -> str:
     # ast-extract each target
     for mod, fn in targets:
         safe = camel(fn)
-        lines.append(f'SRC_{safe.upper()} = "C:/Users/eman5/hermes-agent/{mod}"')
+        lines.append(f'SRC_{safe.upper()} = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "{mod}")')
     lines.append("")
     binds = {}
     for mod, fn in targets:

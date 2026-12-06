@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Oracle for upstream Hermes gateway/__init__.py lazy export table."""
 import importlib.util, json, os, sys
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q="C:/Users/eman5/hermes-agent"; sys.path.insert(0,Q)
+Q=os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"); sys.path.insert(0,Q)
 SRC=os.path.join(Q,"gateway/__init__.py")
 sp=importlib.util.spec_from_file_location("gwinit_live",SRC)
 live=importlib.util.module_from_spec(sp); sys.modules[sp.name]=live; sp.loader.exec_module(live)

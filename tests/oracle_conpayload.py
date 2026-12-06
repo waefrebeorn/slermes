@@ -2,7 +2,7 @@
 """Oracle for tui_gateway/connector_payload.py (connector_ui_payload)."""
 import importlib.util, json, sys
 import os
-sys.path.insert(0, r"C:\Users\eman5\hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tui_gateway/connector_payload.py")

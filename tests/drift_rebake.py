@@ -1,6 +1,6 @@
 """Re-bake and re-record the areas whose fixtures the reference moved under us.
 
-The live reference checkout (C:/Users/eman5/hermes-agent) is not frozen: between sessions it gained
+The live reference checkout (<quarry>) is not frozen: between sessions it gained
 `cache_warm_until` on SessionUsageResult and a `conversation.cards` capability, and the baker rewrote
 33 fixtures with the reference's new answers. A fixture is only true if the PORT reproduces it, so
 every area whose fixture moved must be re-baked and re-recorded now: green areas stay green, and RED
@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PY = r"C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe"
+PY = ros.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), ".venv/Scripts/python.exe")
 
 LIST = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, ".testbin", "drift_areas.txt")
 areas = [l.strip() for l in open(LIST, encoding="utf-8") if l.strip()]

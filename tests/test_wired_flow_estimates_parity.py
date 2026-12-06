@@ -118,7 +118,7 @@ def build() -> str:
 def main() -> int:
     exe = build()
     want = json.loads(subprocess.run([PYBIN, "-c", PY_SCRIPT,
-                                      r"C:\Users\eman5\hermes-agent"],
+                                      os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")],
                                      input=json.dumps(CASES), capture_output=True, text=True).stdout)
     assert len(want) == len(CASES), (len(want), len(CASES))
 

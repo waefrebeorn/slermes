@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Differential oracle for theme_bridge.py (gate themeb)."""
 import importlib.util, json, os, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"; sys.path.insert(0, Q)
+Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"); sys.path.insert(0, Q)
 def stub_pkg(name):
     if name not in sys.modules:
         m = types.ModuleType(name); m.__path__ = [os.path.join(Q, *name.split("."))]; sys.modules[name] = m

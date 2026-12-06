@@ -23,9 +23,9 @@ def _extract(path, wanted):
     return {k: ns[k] for k in wanted}
 
 
-DC_N = _extract("C:/Users/eman5/hermes-agent/hermes_cli/auth_commands.py",
+DC_N = _extract(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth_commands.py"),
                 {"_display_source"})
-SI_N = _extract("C:/Users/eman5/hermes-agent/agent/context_compressor_telemetry.py",
+SI_N = _extract(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/context_compressor_telemetry.py"),
                 {"_safe_int"})
 
 import agent.delegation_registry as DR  # noqa: E402

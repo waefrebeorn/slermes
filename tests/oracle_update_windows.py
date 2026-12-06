@@ -19,14 +19,14 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 # interpreter runs it (MSYS2 python reports '/', Windows reports '\'). Pin it.
 WIN_SEP = "\\"
 
-HERMES_ROOT = r"C:\Users\eman5\hermes-agent"
+HERMES_ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if HERMES_ROOT not in sys.path:
     sys.path.insert(0, HERMES_ROOT)
 
-UPD = r"C:\Users\eman5\hermes-agent\hermes_cli\update_cmd_windows.py"
-STATUS = r"C:\Users\eman5\hermes-agent\gateway\status.py"
-INLINE = r"C:\Users\eman5\hermes-agent\gateway\status_inline_source.py"
-SCAN = r"C:\Users\eman5\hermes-agent\hermes_cli\_scan_venv_blockers.py"
+UPD = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/update_cmd_windows.py")
+STATUS = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/status.py")
+INLINE = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway/status_inline_source.py")
+SCAN = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/_scan_venv_blockers.py")
 
 WANTED = {
     UPD: ["_lower_dir_prefix", "_cwd_prefix", "_hermes_holder_subcommand",

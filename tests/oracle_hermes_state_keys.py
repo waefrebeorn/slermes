@@ -10,7 +10,7 @@ import json
 import os
 import sys
 
-for _quarry in ("C:/Users/eman5/hermes-agent", os.path.expanduser("~/hermes-agent")):
+for _quarry in (os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), os.path.expanduser("~/hermes-agent")):
     if os.path.isdir(os.path.join(_quarry, "persistence")):
         sys.path.insert(0, _quarry)
         break

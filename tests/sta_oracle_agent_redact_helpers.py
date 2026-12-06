@@ -4,7 +4,7 @@ import os
 import json, sys, os
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util
-spec = importlib.util.spec_from_file_location("redact_mod", "C:/Users/eman5/hermes-agent/agent/redact.py")
+spec = importlib.util.spec_from_file_location("redact_mod", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/redact.py"))
 mod = importlib.util.module_from_spec(spec)
 sys.modules['redact_mod'] = mod  # dataclasses need this
 spec.loader.exec_module(mod)

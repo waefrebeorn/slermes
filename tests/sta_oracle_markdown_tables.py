@@ -11,7 +11,7 @@ For the narrow-terminal vertical fallback, pass available_width (e.g. 20).
 import sys
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 import importlib.util as u
-spec = u.spec_from_file_location("mt", "C:/Users/eman5/hermes-agent/agent/markdown_tables.py")
+spec = u.spec_from_file_location("mt", os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/markdown_tables.py"))
 mod = u.module_from_spec(spec)
 try:
     sys.modules['mt'] = mod  # dataclasses need this

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Oracle for src/agent/memory_manager_flow3.c — agent/memory_manager.py
-remainder beyond flow2 (LIVE authority: C:/Users/eman5/hermes-agent/agent/memory_manager.py).
+remainder beyond flow2 (LIVE authority: <quarry>/agent/memory_manager.py).
 
 The 9 ported defs are AST-extracted from the quarry (no heavy
 agent.memory_manager import). Collaborators other PoP sets own (_scrub,

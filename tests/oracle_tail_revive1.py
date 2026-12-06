@@ -30,7 +30,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 _REPO = Path(__file__).resolve().parent.parent
-HERMES_ROOT = Path(r"C:/Users/eman5/hermes-agent")
+HERMES_ROOT = Path(ros.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 if str(HERMES_ROOT) not in sys.path:
     sys.path.insert(0, str(HERMES_ROOT))
 os.environ.setdefault("HOME", str(_REPO.parent.parent))

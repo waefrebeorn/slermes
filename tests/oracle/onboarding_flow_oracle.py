@@ -9,7 +9,7 @@ The C port is pure, so it can be compared case by case. This script:
   3. compares the two structurally and reports every mismatch with the path that differs.
 
 Usage:  python tests/oracle/onboarding_flow_oracle.py [--keep]
-Env:    HERMES_QUARRY (default C:/Users/eman5/hermes-agent)
+Env:    HERMES_QUARRY (default <quarry>)
 """
 from __future__ import annotations
 

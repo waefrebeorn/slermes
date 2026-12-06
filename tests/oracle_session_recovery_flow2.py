@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Oracle for session_recovery_flow2.c — "hermes_cli/session_recovery.py remainder"
-(live authority: C:/Users/eman5/hermes-agent/persistence/sqlite/admin/_recovery.py).
+(live authority: <quarry>/persistence/sqlite/admin/_recovery.py).
 
 Drives the LIVE defs with SCRIPTED I/O. The 12 ported functions are AST-extracted
 from the quarry. CLAIMED siblings (_table_columns, _source_fingerprint) and

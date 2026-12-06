@@ -153,7 +153,7 @@ class CFunction:
     is_static: bool = False
     return_type: str = ""
 
-_PY_ROOTS = [SLERMES_DIR, Path("C:/Users/eman5/hermes-agent")]
+_PY_ROOTS = [SLERMES_DIR, Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))]
 _PY_MODULE_CACHE: dict = {}
 
 

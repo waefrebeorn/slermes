@@ -10,6 +10,7 @@ import ast
 import json
 import sys
 import types
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -30,7 +31,7 @@ def _empty(v):
 
 
 def main() -> int:
-    src = open("C:/Users/eman5/hermes-agent/hermes_cli/plugins_aux_tasks.py",
+    src = open(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/plugins_aux_tasks.py"),
                encoding="utf-8").read()
     g = {"Any": None, "Dict": None, "Optional": None, "logging": __import__("logging"),
          "logger": types.SimpleNamespace(warning=lambda *a, **k: None)}

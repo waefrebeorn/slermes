@@ -17,7 +17,7 @@ import json
 import shlex
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 from gateway.status_inline_source import (  # noqa: E402
     command_line_runs_inline_source,

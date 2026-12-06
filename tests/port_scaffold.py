@@ -38,9 +38,7 @@ from pathlib import Path
 import os
 
 HERMES = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
-SLERMES = Path("C:/Users/eman5/slermes")
-
-
+SLERMES = Path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def live_def(module: str, func: str):
     """Return (source_text_of_def, file_path) ast-extracted verbatim, or None."""
     p = HERMES / module
@@ -182,7 +180,7 @@ def main() -> int:
         f"import json\n"
         f"import sys\n"
         f"\n"
-        f'SRC = "C:/Users/eman5/hermes-agent/{args.module}"\n'
+        f'SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "{args.module}")\n'
         f"\n"
         f"\n"
         f"def main() -> int:\n"

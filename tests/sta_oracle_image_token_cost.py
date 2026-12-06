@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 
 # Build a namespace holding exactly the live MM definitions under test.
-src = open("C:/Users/eman5/hermes-agent/agent/model_metadata.py",
+src = open(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/model_metadata.py"),
            encoding="utf-8").read()
 tree = ast.parse(src)
 wanted = {"_IMAGE_PART_TYPES", "_count_parts", "_count_image_tokens"}
