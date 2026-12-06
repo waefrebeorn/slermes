@@ -27,9 +27,9 @@
     "src"
   ],
   "previous_classification": "STUB_GATE",
-  "classification": "NON_DISCRIMINATING",
+  "classification": "UNMEASURED",
   "relabel_note": "duplicate binding: this directory and port__hermes_cli_clipboard_py___is_png_file both point at hermes_cli/clipboard.py:_is_png_file. Only one claim per function may be counted, and port__hermes_cli_clipboard_py___is_png_file is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "port__hermes_cli_clipboard_py___is_png_file",
-  "note": "NON-DISCRIMINATING as built, and the reason is the CONTRACT, not the fixture count. Each of these returns bool after shelling out to an external program (_windows_save -> powershell.exe via _ps_clipboard, _wsl_save -> wsl.exe, _wayland_save -> wl-paste, _xclip_save -> xclip), and on this host the answer is a constant False for every input -- so five fixtures produce one cup and the gate proves nothing. A boolean is the wrong observable: the reference's real output is the ARGV and PAYLOAD handed to the tool. Fix = SHIM PATH: a fake xclip/wl-paste/wsl/powershell first on PATH that records argv and stdin to a file, cupping 'tool_argv + payload bytes + return'. That is how subprocess-driving code is normally tested (fake executable on PATH, not a real clipboard)."
+  "note": "CORRECTION: the previous bulk annotation on this gate was WRONG. A glob matched 27 clipboard gates and stamped the 'subprocess / shim PATH' note on all of them, including functions that never spawn a process. This function is not subprocess-driven, so that note does not apply to it and its real blocker still has to be measured. The classification was also set in bulk without a run; treat it as UNSET until a fixture is written against this function's own contract."
 }
