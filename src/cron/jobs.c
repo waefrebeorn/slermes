@@ -7572,6 +7572,36 @@ json_t *cronjobs_get_due_jobs_core(json_t *raw_jobs, long long now_epoch, long l
     return due;
 }
 
+/* PoPs: _ensure_croniter/_current_cron_store cores @ cron/jobs.py.
+ * ensure_croniter state: has_state -1 unknown / 0 false / 1 true;
+ * retry_at monotonic deadline (60s retry window). */
+int cronjobs_ensure_croniter_core(int *has_state, double *retry_at,
+                                  int import_ok, double now_mono) {
+    if (!has_state || !retry_at) return 0;
+    if (*has_state == -1 && now_mono >= *retry_at) {
+        if (import_ok) *has_state = 1;
+        else *retry_at = now_mono + 60.0;
+    }
+    return *has_state == 1;
+}
+
+char *cronjobs_current_cron_store_core(const char *override_dir,
+                                       const char *constants_dir,
+                                       const char *snapshot_dir,
+                                       const char *home_dir,
+                                       const char *hermes_dir) {
+    if (override_dir && *override_dir) return xstrdup(override_dir);
+    if (!constants_dir) constants_dir = "";
+    if (!snapshot_dir) snapshot_dir = "";
+    if (strcmp(constants_dir, snapshot_dir) != 0) return xstrdup(constants_dir);
+    if (home_dir && hermes_dir && strcmp(home_dir, hermes_dir) == 0)
+        return xstrdup(constants_dir);
+    if (!home_dir) return xstrdup(constants_dir);
+    char buf[4096];
+    snprintf(buf, sizeof(buf), "%s/cron", home_dir);
+    return xstrdup(buf);
+}
+
 bool cronjobs_claim_is_live(const json_t *claim, time_t now, double ttl_seconds)
 {
     if (!claim || !json_is_object(claim)) return false;

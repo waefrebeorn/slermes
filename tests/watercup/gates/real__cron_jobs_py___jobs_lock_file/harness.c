@@ -1,21 +1,25 @@
-/* gate: real__cron_jobs_py___jobs_lock_file — GAP sentinel for _jobs_lock_file */
+/* gate: _jobs_lock_file -- pack ".jobs.lock" shape */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_jobs_lock_file";
-}
-
+extern char *cronjobs_jobs_lock_file(void);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _jobs_lock_file <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
+    setenv("SLERMES_HOME", ".", 1);
+    setenv("HERMES_HOME", ".", 1);
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_jobs_lock_file");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *r = cronjobs_jobs_lock_file();
+        char pack[256];
+        if (!r) snprintf(pack, sizeof(pack), "null");
+        else {
+            const char *base = strrchr(r, '/');
+            if (!base) base = strrchr(r, '\\');
+            snprintf(pack, sizeof(pack), "%s", base ? base + 1 : r);
+        }
+        WCUP_VALSTR(pack);
+        free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

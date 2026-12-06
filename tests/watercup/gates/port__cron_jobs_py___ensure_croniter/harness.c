@@ -1,21 +1,31 @@
-/* gate: {'name': 'port__cron_jobs_py___ensure_croniter', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': 'port', 'py_module': 'cron/jobs.py', 'py_fn': '_ensure_croniter', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/cron/jobs_helpers.c', 'src/plugins/platforms/qqbot/shell_hooks.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src'], 'classification': 'PORTED'} — GAP sentinel for _ensure_croniter */
+/* gate: _ensure_croniter core -- {"has":-1/0/1,"retry":secs,"import_ok":0/1,"now":secs} pack has:retry:result */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_ensure_croniter";
-}
-
+#include "json.h"
+extern int cronjobs_ensure_croniter_core(int *has_state, double *retry_at,
+                                         int import_ok, double now_mono);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _ensure_croniter <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_ensure_croniter");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *hv = fx ? json_obj_get(fx, "has") : NULL;
+        json_t *rv = fx ? json_obj_get(fx, "retry") : NULL;
+        json_t *iv = fx ? json_obj_get(fx, "import_ok") : NULL;
+        json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+        int has = (hv && hv->type == JSON_NUMBER) ? (int)hv->num_val : -1;
+        double retry = (rv && rv->type == JSON_NUMBER) ? rv->num_val : 0.0;
+        int ok = cronjobs_ensure_croniter_core(&has, &retry,
+            (iv && iv->type == JSON_BOOL && iv->bool_val) ? 1 : 0,
+            nv ? nv->num_val : 0.0);
+        char pack[128];
+        snprintf(pack, sizeof(pack), "%d:%g:%d", has, retry, ok);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

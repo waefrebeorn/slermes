@@ -3,18 +3,30 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "fire_claim_fence",
+  "c_fn": "cron_jobs_fire_claim_fence",
   "py_module": "cron/jobs.py",
   "py_fn": "fire_claim_fence",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"jobs\": [{\"id\": \"j1\", \"fire_claim\": {\"at\": \"2026-01-01T05:29:00+05:30\", \"by\": \"ownerA\"}}], \"id\": \"j1\", \"owner\": \"ownerA\"}",
+    "{\"jobs\": [{\"id\": \"j1\", \"fire_claim\": {\"at\": \"2026-01-01T05:29:00+05:30\", \"by\": \"ownerA\"}}], \"id\": \"j1\", \"owner\": \"ownerB\"}",
+    "{\"jobs\": [{\"id\": \"j1\"}], \"id\": \"j1\", \"owner\": \"ownerA\"}",
+    "{\"jobs\": [], \"id\": \"nope\", \"owner\": \"ownerA\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c",
+    "src/cron/cron_jobs_fields.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "src/cron/cron_jobs_paths.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +38,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Fence + claim ownership check."
 }
