@@ -40,5 +40,5 @@
   "na_class": "zero-params",
   "previous_classification": "STUB_GATE",
   "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash.",
-  "note": "UNMEASURED, blocked on a STALE HARNESS SIGNATURE, not a missing port: the harness never compiled against the current C shape (see the compiler error in gate_um1.log: wrong arity for a symbol that exists, or a void function assigned to a variable). Fixing it needs the present C signature plus a cup that expresses the real contract."
+  "note": "PARKED, not convertible as a cup: the function SHA-256s HOST STATE -- config.yaml/.env mtime+size, the git commit or derived version, and the git banner 'local' state. No fixture varies it, and the twin and the C harness run in different environments, so a differential cup would compare two machines rather than two implementations. A usable oracle would have to pin all three inputs on both sides first."
 }
