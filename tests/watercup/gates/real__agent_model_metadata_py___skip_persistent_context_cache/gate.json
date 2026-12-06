@@ -30,5 +30,8 @@
   ],
   "note": "strip().lower() comparison: LM Studio (with a space) is NOT lmstudio; a null provider is empty",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "new port, measured 11/11 against LIVE Python. Two providers must never be short-circuited by the DISK cache: lmstudio (the loaded context is transient) and openai-codex (the window is entitlement-specific, so a persisted fallback would suppress revalidation). The comparison is strip().lower(), so ' LMStudio ' and 'OpenAI-Codex ' skip while 'LM Studio' (with a space) and 'lmstudio-x' do not, and a null provider is empty."
+  "relabel_note": "new port, measured 11/11 against LIVE Python. Two providers must never be short-circuited by the DISK cache: lmstudio (the loaded context is transient) and openai-codex (the window is entitlement-specific, so a persisted fallback would suppress revalidation). The comparison is strip().lower(), so ' LMStudio ' and 'OpenAI-Codex ' skip while 'LM Studio' (with a space) and 'lmstudio-x' do not, and a null provider is empty.",
+  "supersedes": [
+    "agent_model_metadata_py___skip_persistent_context_cache"
+  ]
 }

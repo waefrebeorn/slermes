@@ -30,5 +30,8 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and port__hermes_cli_env_loader_py__get_secret_source_values both point at hermes_cli/env_loader.py:get_secret_source_values. Only one claim per function may be counted, and port__hermes_cli_env_loader_py__get_secret_source_values is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "port__hermes_cli_env_loader_py__get_secret_source_values"
+  "superseded_by": "port__hermes_cli_env_loader_py__get_secret_source_values",
+  "supersedes": [
+    "port__hermes_cli_env_loader_py__get_secret_source_values"
+  ]
 }

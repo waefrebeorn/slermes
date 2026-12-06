@@ -27,11 +27,13 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "phantom py_fn: tools/approval.py does not expose _strip_shell_word_syntax (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and approval_strip_shell_word_syntax both point at tools/approval_detection.py:_strip_shell_word_syntax. Only one claim per function may be counted, and approval_strip_shell_word_syntax is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "REAL_GAP",
   "supersedes": [
     "approval_strip_shell_word_syntax"
   ],
-  "note": "Still red after the ladder fix on its sibling, and it never HAD a ladder -- so the divergence is elsewhere: its harness names a different C function and its fixtures now carry real quote/escape inputs. Next step is to read that harness and check which symbol it calls before changing the port."
+  "note": "Still red after the ladder fix on its sibling, and it never HAD a ladder -- so the divergence is elsewhere: its harness names a different C function and its fixtures now carry real quote/escape inputs. Next step is to read that harness and check which symbol it calls before changing the port.",
+  "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _strip_shell_word_syntax (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "approval_strip_shell_word_syntax"
 }

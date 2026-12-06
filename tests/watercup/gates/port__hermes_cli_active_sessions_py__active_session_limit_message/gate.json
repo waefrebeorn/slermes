@@ -33,5 +33,8 @@
   "previous_relabel_note": "withdrawn: the C body of hermes_cli_active_sessions_active_session_limit_message (src\\hermes_cli\\active_sessions.c) reads the expected answer out of its own argument -- a state test (arg[0]=='1') or a tab-encoded 'state\\tresult' it echoes back -- so no fixture can make this gate fail. It proves the harness can encode a value, not that the port computes one.",
   "superseded_by": "hermes_cli_active_sessions_py__active_session_limit_message",
   "measured": "MATCH",
-  "measured_note": "5/5 cases: no holders, one holder, x2 ordering, age detail, and unknown-surface holders. The old port printed pre-refactor wording with no holder detail at all."
+  "measured_note": "5/5 cases: no holders, one holder, x2 ordering, age detail, and unknown-surface holders. The old port printed pre-refactor wording with no holder detail at all.",
+  "supersedes": [
+    "hermes_cli_active_sessions_py__active_session_limit_message"
+  ]
 }

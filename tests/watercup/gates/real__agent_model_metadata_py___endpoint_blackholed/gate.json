@@ -30,5 +30,8 @@
   ],
   "note": "TTL >= boundary, expiry DELETES the entry, ttl<=0 disables without clearing, key includes the port with scheme defaults",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "measured 11/11 against LIVE Python with the clock and TTL injected on both sides (a fake monotonic clock plus a rebound TTL constant in the twin; mm_blackhole_set_clock_ns / mm_blackhole_set_ttl in C). Pinned: the age test is >=, so exactly 30s is expired; EXPIRY DELETES the entry (the cup prints len= so a port that keeps the stale entry is caught even though its boolean answer is identical); ttl <= 0 disables the check WITHOUT clearing the cache (len stays 1); and the key includes the port with the scheme default applied, so https://h:8443 and https://h:443 are different endpoints while https://h and https://h:443 are the same one."
+  "relabel_note": "measured 11/11 against LIVE Python with the clock and TTL injected on both sides (a fake monotonic clock plus a rebound TTL constant in the twin; mm_blackhole_set_clock_ns / mm_blackhole_set_ttl in C). Pinned: the age test is >=, so exactly 30s is expired; EXPIRY DELETES the entry (the cup prints len= so a port that keeps the stale entry is caught even though its boolean answer is identical); ttl <= 0 disables the check WITHOUT clearing the cache (len stays 1); and the key includes the port with the scheme default applied, so https://h:8443 and https://h:443 are different endpoints while https://h and https://h:443 are the same one.",
+  "supersedes": [
+    "agent_model_metadata_py___endpoint_blackholed"
+  ]
 }

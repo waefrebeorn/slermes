@@ -14,5 +14,8 @@
     "chromium"
   ],
   "classification": "PORTED",
-  "note": "PORTED 5/5. The stub returned \"/tmp/hermes-profile-copy\" for every browser on every platform; the port now returns <hermes home>/browser-profile/<browser> with the platform separator. The RED run before this was a one-character bug in the HARNESS normaliser, not in the port: it moved the tail to hit+5 while replacing with \"<HOME>\" (6 bytes), so every line came out as \"<HOME\\browser-profile\\brave\" with the closing '>' eaten. Dumping the harness line under WCUP_DEBUG=1 found it in one run after four runs of inferring from cup hashes -- the same lesson as 45d9893bb3293faa: print the string, do not decode the hash."
+  "note": "PORTED 5/5. The stub returned \"/tmp/hermes-profile-copy\" for every browser on every platform; the port now returns <hermes home>/browser-profile/<browser> with the platform separator. The RED run before this was a one-character bug in the HARNESS normaliser, not in the port: it moved the tail to hit+5 while replacing with \"<HOME>\" (6 bytes), so every line came out as \"<HOME\\browser-profile\\brave\" with the closing '>' eaten. Dumping the harness line under WCUP_DEBUG=1 found it in one run after four runs of inferring from cup hashes -- the same lesson as 45d9893bb3293faa: print the string, do not decode the hash.",
+  "supersedes": [
+    "port__hermes_cli_browser_connect_py__real_profile_copy_dir"
+  ]
 }

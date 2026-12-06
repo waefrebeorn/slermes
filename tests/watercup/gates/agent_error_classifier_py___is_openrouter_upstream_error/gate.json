@@ -26,10 +26,12 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__agent_error_classifier_py___is_openrouter_upstream_error both point at agent/error_classifier.py:_is_openrouter_upstream_error. Only one claim per function may be counted, and port__agent_error_classifier_py___is_openrouter_upstream_error is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "supersedes": [
     "port__agent_error_classifier_py___is_openrouter_upstream_error"
-  ]
+  ],
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "superseded_by": "port__agent_error_classifier_py___is_openrouter_upstream_error"
 }

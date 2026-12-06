@@ -34,7 +34,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/platforms/whatsapp_common.py does not expose _is_dm_allowed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_platforms_weixin_py___is_dm_allowed both point at gateway/platforms/access_policy_mixin.py:_is_dm_allowed. Only one claim per function may be counted, and real__gateway_platforms_weixin_py___is_dm_allowed is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: gateway/platforms/whatsapp_common.py does not expose _is_dm_allowed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "real__gateway_platforms_weixin_py___is_dm_allowed"
 }

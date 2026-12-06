@@ -19,5 +19,8 @@
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "note": "PORTED (6/6). Fixture is the client CLASS name; the reference is isinstance() over the three adapters that stream inside .create(). The port now has aux__client_streams_internally_class() for that question, kept SEPARATE from aux__client_streams_internally(client_kind) which answers a provider string -- overloading one function would have hidden the difference (a raw anthropic-provider client is False upstream, True in the provider form). Twin builds real adapter instances with object.__new__ so no __init__ side effects run, and a plain object for non-adapters."
+  "note": "PORTED (6/6). Fixture is the client CLASS name; the reference is isinstance() over the three adapters that stream inside .create(). The port now has aux__client_streams_internally_class() for that question, kept SEPARATE from aux__client_streams_internally(client_kind) which answers a provider string -- overloading one function would have hidden the difference (a raw anthropic-provider client is False upstream, True in the provider form). Twin builds real adapter instances with object.__new__ so no __init__ side effects run, and a plain object for non-adapters.",
+  "supersedes": [
+    "real__agent_auxiliary_client_py___client_streams_internally"
+  ]
 }

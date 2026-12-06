@@ -30,10 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "DUPLICATE",
   "supersedes": [
     "hermes_cli_env_loader_py___env_keys_defined_in_dotenv"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_env_loader_py___env_keys_defined_in_dotenv both point at hermes_cli/env_loader.py:_env_keys_defined_in_dotenv. Only one claim per function may be counted, and hermes_cli_env_loader_py___env_keys_defined_in_dotenv is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
+  "superseded_by": "hermes_cli_env_loader_py___env_keys_defined_in_dotenv"
 }

@@ -22,5 +22,8 @@
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "note": "Fixture is a Codex Responses event. Measures every delta type in the live _CODEX_PROGRESS_DELTA_TYPES frozenset (exec'd from source, not copied) with non-empty and empty delta, a lifecycle frame, the function_call branch with an id vs all-empty fields, a message item that must be false, and an empty event."
+  "note": "Fixture is a Codex Responses event. Measures every delta type in the live _CODEX_PROGRESS_DELTA_TYPES frozenset (exec'd from source, not copied) with non-empty and empty delta, a lifecycle frame, the function_call branch with an id vs all-empty fields, a message item that must be false, and an empty event.",
+  "supersedes": [
+    "port__agent_auxiliary_client_py___codex_event_has_content"
+  ]
 }

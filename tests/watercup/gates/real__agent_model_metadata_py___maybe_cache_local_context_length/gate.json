@@ -27,5 +27,8 @@
   ],
   "note": "persist only at/above MINIMUM_CONTEXT_LENGTH=64000; below it the file must be untouched",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "new port, measured 7/7 against LIVE Python. Policy: a probed local window is persisted only at or above MINIMUM_CONTEXT_LENGTH (64_000); a sub-minimum window is still RETURNED to the caller so agent_init rejects it, but must never enter the disk cache, or a stale 32K entry would outlive every restart and suppress the rejection. The fixtures bracket the threshold from both sides (63999 untouched, 64000 written) plus replacement of an existing 8192 with 32768 (untouched) and 65536 (written)."
+  "relabel_note": "new port, measured 7/7 against LIVE Python. Policy: a probed local window is persisted only at or above MINIMUM_CONTEXT_LENGTH (64_000); a sub-minimum window is still RETURNED to the caller so agent_init rejects it, but must never enter the disk cache, or a stale 32K entry would outlive every restart and suppress the rejection. The fixtures bracket the threshold from both sides (63999 untouched, 64000 written) plus replacement of an existing 8192 with 32768 (untouched) and 65536 (written).",
+  "supersedes": [
+    "agent_model_metadata_py___maybe_cache_local_context_length"
+  ]
 }

@@ -14,5 +14,8 @@
     "firefox.desktop"
   ],
   "classification": "PORTED",
-  "note": "PORTED 5/5 against LIVE. The scan is measured through the reference's own _classify_default with the LIVE tables, so the ordering rules are the thing compared: google-chrome-beta.desktop -> __unsupported_channel__ (channels checked FIRST, because the channel name contains the stable fragment) and brave-origin.desktop -> brave-origin (Origin before bare brave). The shell-out (xdg-settings) is NOT part of this gate; only the pure decision is."
+  "note": "PORTED 5/5 against LIVE. The scan is measured through the reference's own _classify_default with the LIVE tables, so the ordering rules are the thing compared: google-chrome-beta.desktop -> __unsupported_channel__ (channels checked FIRST, because the channel name contains the stable fragment) and brave-origin.desktop -> brave-origin (Origin before bare brave). The shell-out (xdg-settings) is NOT part of this gate; only the pure decision is.",
+  "supersedes": [
+    "port__hermes_cli_browser_connect_py___detect_default_linux"
+  ]
 }

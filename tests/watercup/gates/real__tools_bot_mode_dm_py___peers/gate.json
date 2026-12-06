@@ -28,5 +28,8 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: tools/bot_mode_dm.py does not expose _peers (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "real__tools_bot_mode_probe_py___peers"
+  ]
 }

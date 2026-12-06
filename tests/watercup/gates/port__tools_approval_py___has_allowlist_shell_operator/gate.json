@@ -33,10 +33,10 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "duplicate binding: this directory and approval_has_allowlist_shell_operator both point at tools/approval.py:_has_allowlist_shell_operator. Only one claim per function may be counted, and approval_has_allowlist_shell_operator is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _has_allowlist_shell_operator (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and approval_has_allowlist_shell_operator both point at tools/approval_floors.py:_has_allowlist_shell_operator. Only one claim per function may be counted, and approval_has_allowlist_shell_operator is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "REAL_GAP",
+  "previous_relabel_note": "duplicate binding: this directory and approval_has_allowlist_shell_operator both point at tools/approval.py:_has_allowlist_shell_operator. Only one claim per function may be counted, and approval_has_allowlist_shell_operator is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "superseded_by": "approval_has_allowlist_shell_operator",
   "note": "REAL GAP, now MEASURED: quote-aware fixtures expose that the C port covers only the unquoted-path subset (its harness header says so). LIVE keeps metacharacters inside quotes literal, keeps $ active inside double quotes, and reparses operands for -e/--eval and test -v; the C path does not. Fixtures are real commands, so the divergence is visible instead of hidden behind hello/world/''."
 }

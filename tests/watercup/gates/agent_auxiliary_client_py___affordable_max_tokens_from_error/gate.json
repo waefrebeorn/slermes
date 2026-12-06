@@ -22,5 +22,8 @@
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "note": "Fixture is the exception text. Measures the regex (comma grouping, IGNORECASE), the 64-token margin, the 512 floor (576 -> 512 survives, 500 -> null), the no-number path, an unusable phrase, plain unrelated text, and the FIRST-match rule when the phrase appears twice. PORTED (9/9). Needed one twin fix: the reference returns None and the port answers JSON null, so the twin emits the literal token 'null' (the string \"None\" produced a different cup on every no-number fixture)."
+  "note": "Fixture is the exception text. Measures the regex (comma grouping, IGNORECASE), the 64-token margin, the 512 floor (576 -> 512 survives, 500 -> null), the no-number path, an unusable phrase, plain unrelated text, and the FIRST-match rule when the phrase appears twice. PORTED (9/9). Needed one twin fix: the reference returns None and the port answers JSON null, so the twin emits the literal token 'null' (the string \"None\" produced a different cup on every no-number fixture).",
+  "supersedes": [
+    "port__agent_auxiliary_client_py___affordable_max_tokens_from_error"
+  ]
 }

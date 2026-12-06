@@ -31,5 +31,9 @@
   ],
   "note": "the dump half of atomic_yaml_write: byte-exact against yaml.safe_dump(sort_keys=False, default_flow_style=False) Non-ASCII is carried as \\u escapes INSIDE the JSON fixture, not as raw bytes: the Windows command line re-encodes argv, so a raw UTF-8 fixture arrives as mojibake (and a BOM as '?').",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "new component, measured 11/11 BYTE-EXACT against yaml.safe_dump(sort_keys=False, default_flow_style=False). yaml_dump_json() in lib/libyaml is the dumper half that utils.atomic_yaml_write needs (the C atomic write took pre-rendered text; Python hands it a dict). Rules pinned: 2-space nested mappings, INDENTLESS sequences under a key, a nested container starting ON the dash line ('- - 1', '- b: 1'), {} and [], single-quoted scalars for 'x: y' / '' / 'true' / '123' / '#hash' / '- dash' / leading or trailing space, and allow_unicode=False double-quoting with \\xNN escapes for non-ASCII. Known limit: libjson has no int/float distinction, so an integral double is emitted as an integer; the cache only stores ints and the fixtures avoid integral floats."
+  "relabel_note": "new component, measured 11/11 BYTE-EXACT against yaml.safe_dump(sort_keys=False, default_flow_style=False). yaml_dump_json() in lib/libyaml is the dumper half that utils.atomic_yaml_write needs (the C atomic write took pre-rendered text; Python hands it a dict). Rules pinned: 2-space nested mappings, INDENTLESS sequences under a key, a nested container starting ON the dash line ('- - 1', '- b: 1'), {} and [], single-quoted scalars for 'x: y' / '' / 'true' / '123' / '#hash' / '- dash' / leading or trailing space, and allow_unicode=False double-quoting with \\xNN escapes for non-ASCII. Known limit: libjson has no int/float distinction, so an integral double is emitted as an integer; the cache only stores ints and the fixtures avoid integral floats.",
+  "supersedes": [
+    "real__utils_py__atomic_yaml_write",
+    "utils_py__atomic_yaml_write"
+  ]
 }

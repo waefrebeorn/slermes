@@ -28,5 +28,8 @@
     "lib/libdb",
     "-I",
     "src"
+  ],
+  "supersedes": [
+    "real__hermes_cli_browser_connect_py___copy_auth_file"
   ]
 }

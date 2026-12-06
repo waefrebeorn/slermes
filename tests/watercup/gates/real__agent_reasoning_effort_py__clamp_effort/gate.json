@@ -28,7 +28,6 @@
     "{\"effort\": \"medium\", \"supported\": [\"low\", \"custom\"], \"overrides\": null}"
   ],
   "supersedes": [
-    "port__agent_reasoning_effort_py__clamp_effort",
     "reasoning_effort_clamp_effort"
   ],
   "previous_classification": "PORTED",

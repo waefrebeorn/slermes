@@ -30,5 +30,8 @@
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and port__hermes_cli_gui_uninstall_py___remove_path both point at hermes_cli/gui_uninstall.py:_remove_path. Only one claim per function may be counted, and port__hermes_cli_gui_uninstall_py___remove_path is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "port__hermes_cli_gui_uninstall_py___remove_path"
+  "superseded_by": "port__hermes_cli_gui_uninstall_py___remove_path",
+  "supersedes": [
+    "port__hermes_cli_gui_uninstall_py___remove_path"
+  ]
 }

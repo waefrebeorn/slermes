@@ -47,7 +47,6 @@
   "classification": "PORTED",
   "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
   "supersedes": [
-    "model_metadata_is_local_endpoint",
-    "real__agent_model_metadata_py__is_local_endpoint"
+    "model_metadata_is_local_endpoint"
   ]
 }

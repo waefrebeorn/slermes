@@ -26,10 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: both this dir and hermes_cli_browser_connect_py__manual_chrome_debug_command point at hermes_cli/browser_connect.py:manual_chrome_debug_command; only the keeper is counted. Its own measurement is kept in measured_note so the evidence is not lost, but it must not contribute a second row.",
-  "previous_relabel_note": "duplicate binding: this directory and hermes_cli_browser_connect_py__manual_chrome_debug_command both point at hermes_cli/browser_connect.py:manual_chrome_debug_command. Only one claim per function may be counted, and hermes_cli_browser_connect_py__manual_chrome_debug_command is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "classification": "DUPLICATE",
+  "previous_classification": "PORTED",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_browser_connect_py__manual_chrome_debug_command both point at hermes_cli/browser_connect.py:manual_chrome_debug_command. Only one claim per function may be counted, and hermes_cli_browser_connect_py__manual_chrome_debug_command is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "duplicate binding: both this dir and hermes_cli_browser_connect_py__manual_chrome_debug_command point at hermes_cli/browser_connect.py:manual_chrome_debug_command; only the keeper is counted. Its own measurement is kept in measured_note so the evidence is not lost, but it must not contribute a second row.",
   "superseded_by": "hermes_cli_browser_connect_py__manual_chrome_debug_command",
   "measured_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body.",
   "note": " PORTED 5/5 against LIVE. The C body was not a port: it echoed a pre-baked 'system\\tresult' string and printed literal '<port>'/'<dir>' placeholders on Darwin. It now resolves candidates per system (mac app paths, PATH + ProgramFiles/LOCALAPPDATA installs, linux which/paths, WSL /mnt/c) and joins argv with Windows list2cmdline or POSIX shlex.quote rules. Two gate-side lessons baked into the files: TwinBase renders None as \"\" unless NORM_NONE=True (so four distinct non-answers collapsed to one cup), and the Hermes home prefix is normalised to <HOME> on both sides because it is an environment fact, not behaviour."

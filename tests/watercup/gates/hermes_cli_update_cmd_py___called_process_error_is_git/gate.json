@@ -21,5 +21,8 @@
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "note": "PORTED (8/8 against live Python). Replaces a STUB_GATE whose fixtures were 'hello'/'world'. Fixture is argv0 text; both sides build a CalledProcessError with cmd=that text, so this measures the STRING-cmd path the reference actually takes: shlex.split inside _called_process_error_cmd_parts, separator normalisation, the {git, git.exe} set, case folding and gitk/git.cmd negatives. The port needed upd_called_process_error_is_git_str (a shlex-compatible splitter) to be faithful: with the argv-based entry point alone it answered True for 'C:\\Program Files\\Git\\cmd\\git.exe' where the reference answers False.",
-  "twin_source_exec": true
+  "twin_source_exec": true,
+  "supersedes": [
+    "port__hermes_cli_update_cmd_py___called_process_error_is_git"
+  ]
 }

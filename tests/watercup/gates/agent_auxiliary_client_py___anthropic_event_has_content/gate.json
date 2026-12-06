@@ -23,5 +23,8 @@
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "note": "PORTED (10/10 against live Python, first run). Fixture is a stream event as JSON; the port's function takes json_t* and the twin builds the same dict. Measures every delta field (text/thinking/partial_json/signature) empty vs non-empty, the tool_use branch (id or name present vs both empty), a text content_block that must be false, an unknown type and an empty event. Module is loaded by SOURCE because auxiliary_client constructs HTTP clients at import time."
+  "note": "PORTED (10/10 against live Python, first run). Fixture is a stream event as JSON; the port's function takes json_t* and the twin builds the same dict. Measures every delta field (text/thinking/partial_json/signature) empty vs non-empty, the tool_use branch (id or name present vs both empty), a text content_block that must be false, an unknown type and an empty event. Module is loaded by SOURCE because auxiliary_client constructs HTTP clients at import time.",
+  "supersedes": [
+    "port__agent_auxiliary_client_py___anthropic_event_has_content"
+  ]
 }

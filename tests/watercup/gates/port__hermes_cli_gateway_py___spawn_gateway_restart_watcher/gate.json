@@ -30,10 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "DUPLICATE",
   "supersedes": [
     "hermes_cli_gateway_py___spawn_gateway_restart_watcher"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_gateway_py___spawn_gateway_restart_watcher both point at hermes_cli/gateway.py:_spawn_gateway_restart_watcher. Only one claim per function may be counted, and hermes_cli_gateway_py___spawn_gateway_restart_watcher is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
+  "superseded_by": "hermes_cli_gateway_py___spawn_gateway_restart_watcher"
 }

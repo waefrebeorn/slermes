@@ -28,5 +28,8 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: agent/agent_runtime_helpers.py does not expose _tool_call_id_variants (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "real__agent_context_compressor_py___tool_call_id_variants"
+  ]
 }

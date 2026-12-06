@@ -19,5 +19,8 @@
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "note": "Fixture is {\"declared\":[flags],\"flag\":NAME}. Both sides get the same attribute set: the twin puts them on a stub object, the harness registers them in the declaration registry. Covers a declared flag, an undeclared flag, no declarations at all, a second declared flag, the empty flag name and a case mismatch. NOT measurable through this C API: truthiness of a NON-boolean value (e.g. the string 'false' is truthy in Python but the port models only presence) -- recorded as a limitation, not scored."
+  "note": "Fixture is {\"declared\":[flags],\"flag\":NAME}. Both sides get the same attribute set: the twin puts them on a stub object, the harness registers them in the declaration registry. Covers a declared flag, an undeclared flag, no declarations at all, a second declared flag, the empty flag name and a case mismatch. NOT measurable through this C API: truthiness of a NON-boolean value (e.g. the string 'false' is truthy in Python but the port models only presence) -- recorded as a limitation, not scored.",
+  "supersedes": [
+    "port__agent_auxiliary_client_py___client_declares"
+  ]
 }

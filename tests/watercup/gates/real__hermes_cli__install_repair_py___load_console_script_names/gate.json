@@ -28,5 +28,9 @@
   ],
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: hermes_cli/_install_repair.py does not expose _load_console_script_names (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "previous_classification": "REAL_GAP",
+  "supersedes": [
+    "hermes_cli_main_py___load_console_script_names",
+    "real__hermes_cli_main_py___load_console_script_names"
+  ]
 }

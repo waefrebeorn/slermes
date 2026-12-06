@@ -36,5 +36,8 @@
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "superseded_by": "agent_error_classifier_py___is_openrouter_upstream_error",
   "measured": "MATCH",
-  "measured_note": "8 cases: provider name, metadata.provider_name, metadata.raw, stripped+case-folded message and provider, near-miss message, error not a dict, uppercase message with empty metadata."
+  "measured_note": "8 cases: provider name, metadata.provider_name, metadata.raw, stripped+case-folded message and provider, near-miss message, error not a dict, uppercase message with empty metadata.",
+  "supersedes": [
+    "agent_error_classifier_py___is_openrouter_upstream_error"
+  ]
 }

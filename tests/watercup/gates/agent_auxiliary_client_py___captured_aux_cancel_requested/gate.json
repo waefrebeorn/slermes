@@ -18,5 +18,8 @@
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "note": "Fixture is the value the cancellation source answers; the twin wraps it in a callable because the reference takes a callable, and the port takes the already-evaluated result. Measures bool() semantics: 0 false, 1 true, -1 true, 2 true. NOT measured: the exception-swallowing branch -- the port's signature has no way to express 'the check raised', so that path stays untested and is recorded here rather than scored."
+  "note": "Fixture is the value the cancellation source answers; the twin wraps it in a callable because the reference takes a callable, and the port takes the already-evaluated result. Measures bool() semantics: 0 false, 1 true, -1 true, 2 true. NOT measured: the exception-swallowing branch -- the port's signature has no way to express 'the check raised', so that path stays untested and is recorded here rather than scored.",
+  "supersedes": [
+    "real__agent_auxiliary_client_py___captured_aux_cancel_requested"
+  ]
 }

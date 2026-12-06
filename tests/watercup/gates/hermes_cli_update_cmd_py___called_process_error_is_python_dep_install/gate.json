@@ -22,5 +22,8 @@
   "twin_source_exec": true,
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
-  "note": "PORTED (9/9 against live Python). Replaces a STUB_GATE. Fixture is the failed command as ONE string, which is what the reference actually holds: _called_process_error_cmd_parts splits it WITHOUT treating backslash as an escape (posix=False semantics), so 'C:\\Python\\Scripts\\pip.exe install x' keeps its backslashes and resolves to the pip family. Measures ensurepip, install+{pip,uv}, pip.exe via a Windows path, and the negatives uv --version / git install / pip list / empty."
+  "note": "PORTED (9/9 against live Python). Replaces a STUB_GATE. Fixture is the failed command as ONE string, which is what the reference actually holds: _called_process_error_cmd_parts splits it WITHOUT treating backslash as an escape (posix=False semantics), so 'C:\\Python\\Scripts\\pip.exe install x' keeps its backslashes and resolves to the pip family. Measures ensurepip, install+{pip,uv}, pip.exe via a Windows path, and the negatives uv --version / git install / pip list / empty.",
+  "supersedes": [
+    "port__hermes_cli_update_cmd_py___called_process_error_is_python_dep_install"
+  ]
 }

@@ -30,10 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "NON_DISCRIMINATING",
-  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "previous_classification": "NON_DISCRIMINATING",
   "dead_python_path": "hermes_cli/subcommands/claw.py",
-  "relabel_note": "NON_DISCRIMINATING: nothing comparable is traced. Python's build_*_parser returns None (argparse attaches as a side effect -- signature is '-> None'), the twin normalises that to the string '0', and the C binds a printf sentence like 'logs parser attached' and returns 0. The gate therefore compares a description against \"0\". No implementation of that C body can make it pass, and no port would be validated by it. Body: src\\hermes_cli\\subcommands\\claw.c. To make this measurable the C would have to build a real option table and the harness compare THAT; not attempted here.",
-  "previous_relabel_note": "python module hermes_cli/subcommands/claw.py does not import, so build_claw_parser can never be reached; the gate is a dead path, not a port gap",
+  "relabel_note": "duplicate binding: this directory and hermes_cli_subcommands_claw_py__build_claw_parser both point at hermes_cli/subcommands/claw.py:build_claw_parser. Only one claim per function may be counted, and hermes_cli_subcommands_claw_py__build_claw_parser is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "NON_DISCRIMINATING: nothing comparable is traced. Python's build_*_parser returns None (argparse attaches as a side effect -- signature is '-> None'), the twin normalises that to the string '0', and the C binds a printf sentence like 'logs parser attached' and returns 0. The gate therefore compares a description against \"0\". No implementation of that C body can make it pass, and no port would be validated by it. Body: src\\hermes_cli\\subcommands\\claw.c. To make this measurable the C would have to build a real option table and the harness compare THAT; not attempted here.",
   "superseded_by": "hermes_cli_subcommands_claw_py__build_claw_parser"
 }

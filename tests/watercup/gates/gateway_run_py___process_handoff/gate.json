@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE: the C side is a descriptive print stub -- a one-string signature (const char *arg) whose body contains ONLY printf and return, identified in src\\gateway\\run_wrappers.c. Such a body cannot implement the Python function it is annotated with: the annotation supplies the parity claim and the printf supplies the gate output. Criterion: descriptive printf (format string talks about the behaviour) + zero logic tokens (no switch/malloc/strcmp/loop/json_*) + one-string signature. 21 further hits in the same sweep DO contain logic and were deliberately left unrelabelled pending individual reading -- this note covers only the zero-logic ones. Census tool: tests/watercup/audit_descriptive_printf_stubs.py",
-  "previous_relabel_note": "phantom py_fn: gateway/run.py does not expose _process_handoff (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__gateway_run_py___process_handoff both point at gateway/run_startup.py:_process_handoff. Only one claim per function may be counted, and real__gateway_run_py___process_handoff is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "STUB_GATE: the C side is a descriptive print stub -- a one-string signature (const char *arg) whose body contains ONLY printf and return, identified in src\\gateway\\run_wrappers.c. Such a body cannot implement the Python function it is annotated with: the annotation supplies the parity claim and the printf supplies the gate output. Criterion: descriptive printf (format string talks about the behaviour) + zero logic tokens (no switch/malloc/strcmp/loop/json_*) + one-string signature. 21 further hits in the same sweep DO contain logic and were deliberately left unrelabelled pending individual reading -- this note covers only the zero-logic ones. Census tool: tests/watercup/audit_descriptive_printf_stubs.py",
   "superseded_by": "real__gateway_run_py___process_handoff"
 }

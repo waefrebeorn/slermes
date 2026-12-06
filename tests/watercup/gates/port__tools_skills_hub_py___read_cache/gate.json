@@ -34,7 +34,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/skills_hub.py does not expose _read_cache (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and port__hermes_cli_plugin_index_py___read_cache both point at agent/image_token_cost.py:_read_cache. Only one claim per function may be counted, and port__hermes_cli_plugin_index_py___read_cache is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: tools/skills_hub.py does not expose _read_cache (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "port__hermes_cli_plugin_index_py___read_cache"
 }

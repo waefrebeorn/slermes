@@ -26,7 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/account_usage.py does not expose _is_finite_num (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and agent_account_usage_is_finite_num both point at agent/account_usage_nous.py:_is_finite_num. Only one claim per function may be counted, and agent_account_usage_is_finite_num is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: agent/account_usage.py does not expose _is_finite_num (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "superseded_by": "agent_account_usage_is_finite_num"
 }

@@ -27,10 +27,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "UNMEASURED",
-  "relabel_note": "duplicate binding: this directory and real__cli_py__looks_like_table_row both point at cli.py:looks_like_table_row. Only one claim per function may be counted, and real__cli_py__looks_like_table_row is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_relabel_note": "phantom py_fn: cli.py does not expose looks_like_table_row (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__cli_py__looks_like_table_row",
+  "previous_classification": "UNMEASURED",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and agent_markdown_tables_looks_like_table_row both point at agent/markdown_tables.py:looks_like_table_row. Only one claim per function may be counted, and agent_markdown_tables_looks_like_table_row is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "duplicate binding: this directory and real__cli_py__looks_like_table_row both point at cli.py:looks_like_table_row. Only one claim per function may be counted, and real__cli_py__looks_like_table_row is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "superseded_by": "agent_markdown_tables_looks_like_table_row",
   "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer."
 }

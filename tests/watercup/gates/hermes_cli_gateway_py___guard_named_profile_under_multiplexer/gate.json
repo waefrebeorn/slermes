@@ -27,5 +27,8 @@
   "relabel_note": "duplicate binding: this directory and port__hermes_cli_gateway_py___guard_named_profile_under_multiplexer both point at hermes_cli/gateway.py:_guard_named_profile_under_multiplexer. Only one claim per function may be counted, and port__hermes_cli_gateway_py___guard_named_profile_under_multiplexer is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "STUB_GATE",
   "previous_relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one.",
-  "superseded_by": "port__hermes_cli_gateway_py___guard_named_profile_under_multiplexer"
+  "superseded_by": "port__hermes_cli_gateway_py___guard_named_profile_under_multiplexer",
+  "supersedes": [
+    "port__hermes_cli_gateway_py___guard_named_profile_under_multiplexer"
+  ]
 }

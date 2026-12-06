@@ -44,5 +44,8 @@
   ],
   "note": "https-only, port None/443, no userinfo/query/fragment, host lower, path case-sensitive with trailing slash stripped",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "new port, measured 25/25 against LIVE Python on the first run. The C that carried this name read a 'state' and a 'result' field out of its own argument and printed them, so it could never disagree with its input. Real semantics: two endpoint-scoped claims (api.kimi.com/coding[/v1] k3|kimi-k3|kimi-k3-cot -> 1 Mi, and integrate.api.nvidia.com/v1 deepseek-ai/deepseek-v4-pro -> 262144) accepted ONLY for a canonical url: scheme https (case-insensitive), port absent/empty/443 (a non-numeric or >65535 port is urlparse's ValueError -> None, NOT 'no port'), no userinfo, no query, no fragment, host lowercased, path compared case-sensitively with trailing slashes stripped, model stripped and lowercased."
+  "relabel_note": "new port, measured 25/25 against LIVE Python on the first run. The C that carried this name read a 'state' and a 'result' field out of its own argument and printed them, so it could never disagree with its input. Real semantics: two endpoint-scoped claims (api.kimi.com/coding[/v1] k3|kimi-k3|kimi-k3-cot -> 1 Mi, and integrate.api.nvidia.com/v1 deepseek-ai/deepseek-v4-pro -> 262144) accepted ONLY for a canonical url: scheme https (case-insensitive), port absent/empty/443 (a non-numeric or >65535 port is urlparse's ValueError -> None, NOT 'no port'), no userinfo, no query, no fragment, host lowercased, path compared case-sensitively with trailing slashes stripped, model stripped and lowercased.",
+  "supersedes": [
+    "agent_model_metadata_py___endpoint_scoped_context_length"
+  ]
 }

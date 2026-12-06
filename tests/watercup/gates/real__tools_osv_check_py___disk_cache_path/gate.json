@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "py_module re-pointed to tools/mcp/osv_check.py: the gate named a module that does not def _disk_cache_path (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "DUPLICATE",
+  "note": "py_module re-pointed to tools/mcp/osv_check.py: the gate named a module that does not def _disk_cache_path (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "superseded_by": "real__agent_secret_sources_bitwarden_py___disk_cache_path",
+  "relabel_note": "duplicate binding: this directory and real__agent_secret_sources_bitwarden_py___disk_cache_path both point at tools/mcp/osv_check.py:_disk_cache_path. Only one claim per function may be counted, and real__agent_secret_sources_bitwarden_py___disk_cache_path is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

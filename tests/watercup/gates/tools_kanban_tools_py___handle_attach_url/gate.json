@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE: argv-shaped print stub. Body in src\\tools\\kanban_tools.c prints a canned description or result and returns a constant; where it splits at all it only does strchr(arg,'\\t') on a synthetic \"a\\tb\\tc\" protocol string, which is not the Python function's behaviour. The one-string signature cannot express the Python parameters (tab-splitting was the only 'logic' present). Annotation claims parity; body supplies a printf. Census: tests/watercup/audit_descriptive_printf_stubs.py",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__tools_kanban_tools_py___handle_attach_url both point at tools/kanban_tools.py:_handle_attach_url. Only one claim per function may be counted, and real__tools_kanban_tools_py___handle_attach_url is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "STUB_GATE: argv-shaped print stub. Body in src\\tools\\kanban_tools.c prints a canned description or result and returns a constant; where it splits at all it only does strchr(arg,'\\t') on a synthetic \"a\\tb\\tc\" protocol string, which is not the Python function's behaviour. The one-string signature cannot express the Python parameters (tab-splitting was the only 'logic' present). Annotation claims parity; body supplies a printf. Census: tests/watercup/audit_descriptive_printf_stubs.py",
   "superseded_by": "real__tools_kanban_tools_py___handle_attach_url"
 }

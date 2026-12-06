@@ -26,6 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "py_module re-pointed to plugins/platforms/a2a/adapter.py: the gate named a module that does not def _client_ip (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "DUPLICATE",
+  "note": "py_module re-pointed to plugins/platforms/a2a/adapter.py: the gate named a module that does not def _client_ip (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "superseded_by": "real__hermes_cli_dashboard_auth_middleware_py___client_ip",
+  "relabel_note": "duplicate binding: this directory and real__hermes_cli_dashboard_auth_middleware_py___client_ip both point at plugins/platforms/a2a/adapter.py:_client_ip. Only one claim per function may be counted, and real__hermes_cli_dashboard_auth_middleware_py___client_ip is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board."
 }

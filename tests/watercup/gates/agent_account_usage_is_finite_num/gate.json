@@ -30,5 +30,8 @@
     "NULL"
   ],
   "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates"
+  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "supersedes": [
+    "real__agent_account_usage_py___is_finite_num"
+  ]
 }
