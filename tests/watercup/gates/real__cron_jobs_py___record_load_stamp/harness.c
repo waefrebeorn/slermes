@@ -1,21 +1,28 @@
-/* gate: real__cron_jobs_py___record_load_stamp — GAP sentinel for _record_load_stamp */
+/* gate: _record_load_stamp core -- fixtures "DEPTH|STAMP_JSON" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_record_load_stamp";
-}
-
+#include "json.h"
+extern void cronjobs_record_load_stamp_core(json_t *state, const json_t *stamp_json);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _record_load_stamp <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_record_load_stamp");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *fix = argv[i];
+        const char *bar = strchr(fix, '|');
+        char *err = NULL;
+        json_t *state = json_object();
+        json_set(state, "depth", json_number(bar ? atof(fix) : 0));
+        json_set(state, "load_stamp", json_string("ORIGINAL"));
+        json_t *stamp = bar ? json_parse(bar + 1, &err) : NULL;
+        cronjobs_record_load_stamp_core(state, stamp);
+        char *dump = json_dumps_default(state);
+        WCUP_VALSTR(dump ? dump : "NULL");
+        free(dump);
+        json_free(state);
+        if (stamp) json_free(stamp);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

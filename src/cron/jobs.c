@@ -3129,6 +3129,17 @@ char *cronjobs_jobs_file_stamp(void) {
  * save path can fast-path the shrink-merge to a single stat(). No-op outside a
  * critical section (mirrors Python's depth guard). Port of
  * _record_load_stamp — the None-arg form is cronjobs_records_invalidate_stamp. */
+/* PoP: cronjobs_record_load_stamp_core @ cron/jobs.py:_record_load_stamp
+ * state: {"depth": n, "load_stamp": <any JSON or null>}. Sets load_stamp
+ * to stamp_json (may be NULL node) only when depth > 0. */
+void cronjobs_record_load_stamp_core(json_t *state, const json_t *stamp_json) {
+    if (!state || state->type != JSON_OBJECT) return;
+    json_t *d = json_object_get(state, "depth");
+    long depth = (d && d->type == JSON_NUMBER) ? (long)d->num_val : 0;
+    if (depth <= 0) return;
+    json_object_set(state, "load_stamp", stamp_json ? json_copy(stamp_json) : json_null());
+}
+
 void cronjobs_record_load_stamp(const char *stamp) {
     if (g_cron_lock_depth <= 0) return;
     free(g_cron_load_stamp);
