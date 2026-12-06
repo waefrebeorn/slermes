@@ -7,14 +7,20 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "write_clipboard_text",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "darwin-ok",
+    "darwin-fail",
+    "win32-ok",
+    "win32-fail",
+    "linux-wsl",
+    "linux-wayland",
+    "linux-wayland-fail-xclip",
+    "linux-allfail"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_posix_compat.c",
+    "src/tools/voice_mode_pure.c",
+    "src/hermes_cli/partial_compress.c"
   ],
   "cflags": [
     "-I",
@@ -27,9 +33,9 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "classification": "PORTED",
   "supersedes": [
     "port__hermes_cli_clipboard_py__write_clipboard_text"
-  ]
+  ],
+  "note": "PORTED (measured). Was STUB_GATE (print-stub C that never ran a tool). C now executes LIVE candidate order through hermes_spawn seam with null-device stdio and 10s timeouts; empty text still runs candidates. Fakes drain stdin and log payload hex, so routing is cupped, not just rc."
 }
