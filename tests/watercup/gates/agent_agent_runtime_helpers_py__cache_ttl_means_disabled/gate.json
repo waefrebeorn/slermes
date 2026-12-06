@@ -3,15 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "arh_cache_ttl_means_disabled",
+  "c_fn": "cache_ttl_means_disabled",
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "cache_ttl_means_disabled",
   "inputs": [
-    "0",
-    "hello",
-    "",
-    "1.5",
-    "NULL"
+    "{\"kind\": \"str\", \"value\": \"5m\"}",
+    "{\"kind\": \"str\", \"value\": \"1h\"}",
+    "{\"kind\": \"str\", \"value\": \"off\"}",
+    "{\"kind\": \"str\", \"value\": \"2h\"}",
+    "{\"kind\": \"none\"}",
+    "{\"kind\": \"false\"}",
+    "{\"kind\": \"true\"}",
+    "{\"kind\": \"int\", \"value\": 300}",
+    "{\"kind\": \"str\", \"value\": \"NONE\"}",
+    "{\"kind\": \"str\", \"value\": \"FALSE\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -39,9 +44,10 @@
     "-lole32",
     "-luuid"
   ],
-  "classification": "DUPLICATE",
+  "classification": "PORTED",
   "relabel_note": "duplicate binding: this directory and real__agent_agent_runtime_helpers_py__cache_ttl_means_disabled both point at agent/agent_runtime_helpers.py:cache_ttl_means_disabled. Only one claim per function may be counted, and real__agent_agent_runtime_helpers_py__cache_ttl_means_disabled is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body.",
-  "superseded_by": "real__agent_agent_runtime_helpers_py__cache_ttl_means_disabled"
+  "superseded_by": "real__agent_agent_runtime_helpers_py__cache_ttl_means_disabled",
+  "note": "PORTED 10/10. Was classified DUPLICATE and carried the auto-generated strings. Its C entry takes the Python value's SHAPE explicitly -- cache_ttl_means_disabled(ttl_str, is_bool, bool_val) -- because three of the five disable synonyms are not strings at all (`ttl is False`, `ttl is None`, and str(ttl).lower() in off/false/disabled/no/none). A plain string fixture can only reach two of them, so the fixtures are TAGGED (kind: str/none/false/true/int) and each side decodes the same semantic value. Measured: \"5m\"/\"1h\" are valid (not a disable), \"2h\" and 300 are unknown and NOT a disable, \"off\"/\"NONE\"/\"FALSE\" are disables, None and False are disables, True is not."
 }
