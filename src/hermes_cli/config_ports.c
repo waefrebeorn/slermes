@@ -708,23 +708,41 @@ long cfg_reload_env(const char *path) {
 }
 
 /* PoP: cfg_get_env_value @ hermes_cli/config.py:get_env_value */
+extern json_t *secretscope_parse_env_text(const char *text);
+
+/* shared .env lookup over parsed contents; NULL when absent */
+static char *cfg_dotenv_get(const char *key, const char *env_file_contents) {
+    if (!key || !env_file_contents) return NULL;
+    json_t *parsed = secretscope_parse_env_text(env_file_contents);
+    json_t *v = parsed ? json_obj_get(parsed, key) : NULL;
+    char *r = (v && v->type == JSON_STRING) ? strdup(v->str_val ? v->str_val : "") : NULL;
+    if (parsed) json_free(parsed);
+    return r;
+}
+
+/* PoP: cfg_get_env_value @ hermes_cli/config.py:get_env_value
+ * environ first (set-empty counts: LIVE checks `val is None`), else the
+ * .env file dict. env_val NULL = unset. */
 char *cfg_get_env_value(const char *key, const char *env_val, const char *env_file_contents) {
-    /* Python: os.environ first, then .env file. */
-    if (env_val && *env_val) return strdup(env_val);
-    if (key && env_file_contents) {
-        size_t klen = strlen(key);
-        const char *p = env_file_contents;
-        while ((p = strstr(p, key)) != NULL) {
-            if (p[klen] == '=' && (p == env_file_contents || p[-1] == '\n')) {
-                const char *q = p + klen + 1;
-                const char *e = q;
-                while (*e && *e != '\n') e++;
-                return strndup(q, (size_t)(e - q));
-            }
-            p += klen;
-        }
+    if (env_val) return strdup(env_val);
+    return cfg_dotenv_get(key, env_file_contents);
+}
+
+/* PoP: cfg_get_env_value_prefer_dotenv_core @ config.py:get_env_value_prefer_dotenv
+ * .env wins; an op:// raw yields to a non-empty environ value; else
+ * raw or environ (None only when both are missing). */
+char *cfg_get_env_value_prefer_dotenv_core(const char *key, const char *env_val, const char *env_file_contents) {
+    char *raw = cfg_dotenv_get(key, env_file_contents);
+    const char *raw_s = raw ? raw : "";
+    const char *p = raw_s;
+    while (*p && isspace((unsigned char)*p)) p++;
+    if (strncmp(p, "op://", 5) == 0 && env_val && env_val[0]) {
+        free(raw);
+        return strdup(env_val);
     }
-    return NULL;
+    if (raw_s[0]) return raw;
+    free(raw);
+    return env_val ? strdup(env_val) : NULL;
 }
 
 /* PoP: cfg_redact_config_value @ hermes_cli/config.py:redact_config_value */

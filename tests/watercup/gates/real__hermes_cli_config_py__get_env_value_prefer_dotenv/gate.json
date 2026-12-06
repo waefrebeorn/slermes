@@ -3,18 +3,26 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_env_value_prefer_dotenv",
+  "c_fn": "cfg_get_env_value_prefer_dotenv_core",
   "py_module": "hermes_cli/config.py",
   "py_fn": "get_env_value_prefer_dotenv",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "WC_KEY|envval|WC_KEY=fileval",
+    "WC_KEY|-|WC_KEY=fileval",
+    "WC_KEY|envval|",
+    "WC_KEY|-|",
+    "WC_KEY|scopedval|WC_KEY=op://vault/item",
+    "WC_KEY|-|WC_KEY=op://vault/item",
+    "WC_KEY||WC_KEY=op://vault/item",
+    "WC_KEY|envval|WC_KEY="
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_ports.c",
+    "src/agent/secret_scope.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +34,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was PORT_BLIND over an inverted port (env-first, no op:// carve-out). Rewritten: .env first, op:// yields to non-empty environ, else raw-or-environ. config_py_io delegate now reads the real file through the same core."
 }

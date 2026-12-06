@@ -355,30 +355,35 @@ void config_py_inject_platform_plugin_env_vars(json_t *env, const json_t *config
  * ============================================================ */
 
 /* PoP: config_py_get_env_value_prefer_dotenv @ hermes_cli/config.py:get_env_value_prefer_dotenv */
+extern char *cfg_get_env_value_prefer_dotenv_core(const char *key, const char *env_val, const char *env_file_contents);
+
 char *config_py_get_env_value_prefer_dotenv(const char *key) {
     if (!key) return NULL;
-    /* prefer process env (which .env is loaded into) */
-    const char *v = getenv(key);
-    if (v) return strdup(v);
-    /* else read from .env file on disk */
+    /* LIVE prefers the .env file over the process env (op:// carve-out in
+     * the core). Read the file contents and delegate. */
     char home[HERMES_PATH_MAX];
     hermes_get_home(home, sizeof home);
     char envpath[HERMES_PATH_MAX];
     snprintf(envpath, sizeof envpath, "%s/.env", home);
-    FILE *f = fopen(envpath, "r");
-    if (!f) return NULL;
-    char line[4096];
-    char *found = NULL;
-    size_t klen = strlen(key);
-    while (fgets(line, sizeof line, f)) {
-        char *nl = strchr(line, '\n'); if (nl) *nl = '\0';
-        if (strncmp(line, key, klen) != 0) continue;
-        if (line[klen] != '=') continue;
-        found = strdup(line + klen + 1);
-        break;
+    char *contents = NULL;
+    FILE *f = fopen(envpath, "rb");
+    if (f) {
+        fseek(f, 0, SEEK_END);
+        long sz = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        if (sz >= 0) {
+            contents = (char *)malloc((size_t)sz + 1);
+            if (contents) {
+                size_t n = fread(contents, 1, (size_t)sz, f);
+                contents[n] = '\0';
+            }
+        }
+        fclose(f);
     }
-    fclose(f);
-    return found;
+    const char *env_val = getenv(key);
+    char *r = cfg_get_env_value_prefer_dotenv_core(key, env_val, contents);
+    free(contents);
+    return r;
 }
 
 /* ============================================================
