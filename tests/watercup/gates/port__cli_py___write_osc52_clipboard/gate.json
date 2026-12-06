@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_write_osc52_clipboard",
+  "c_fn": "tui_fullscreen_clipboard_copy",
   "py_module": "hermes_cli/cli_terminal_mixin.py",
-  "py_fn": "_write_osc52_clipboard",
+  "py_fn": "CLITerminalMixin._write_osc52_clipboard",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "plain;68656c6c6f",
+    "tmux;68656c6c6f",
+    "screen;68656c6c6f",
+    "plain;",
+    "plain;68c3a96c6c6f"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libbase64/base64.c",
+    "src/cli/tui_win.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: cli.py does not expose _write_osc52_clipboard (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "PORTED (measured). Was DEAD_PATH via a module-level hasattr check that missed methods; the fn lives on CLITerminalMixin. C ports (tui_fullscreen.c + tui_win.c copies) aligned to LIVE bytes: BEL terminator (was ST), tmux DCS passthrough with ESC doubling, screen wrap via STY, empty text still emits. Gate links tui_win.c TU + libbase64."
 }

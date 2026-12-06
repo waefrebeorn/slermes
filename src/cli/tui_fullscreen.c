@@ -3803,12 +3803,21 @@ void tui_fullscreen_warn(const char *fmt, ...) {
 
 /* OSC52 clipboard copy — writes text to system clipboard via terminal escape. */
 void tui_fullscreen_clipboard_copy(const char *text) {
-    if (!text || !*text) return;
-    size_t len = strlen(text);
-    char *b64 = base64_encode((const unsigned char *)text, len);
+    /* LIVE _write_osc52_clipboard: seq = ESC ]52;c;<b64> BEL (empty text
+     * still emits), tmux DCS passthrough doubling inner ESCs, screen
+     * DCS wrap via STY. Was: ST terminator, no wraps, empty suppressed. */
+    if (!text) text = "";
+    char *b64 = base64_encode((const unsigned char *)text, strlen(text));
     if (!b64) return;
-    /* OSC52: ESC ] 52 ; c ; <base64> ST */
-    printf("\x1b]52;c;%s\x1b\\", b64);
+    const char *tmux = getenv("TMUX");
+    const char *sty = getenv("STY");
+    if (tmux && *tmux) {
+        printf("\x1bPtmux;\x1b\x1b]52;c;%s\x07\x1b\\", b64);
+    } else if (sty && *sty) {
+        printf("\x1bP\x1b]52;c;%s\x07\x1b\\", b64);
+    } else {
+        printf("\x1b]52;c;%s\x07", b64);
+    }
     fflush(stdout);
     free(b64);
 }
