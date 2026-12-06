@@ -92,6 +92,9 @@ int main(int argc, char **argv) {
         fputs(strcmp(mode, "has2") == 0 ? "True\n" : "False\n", stdout);
         return 0;
     }
+    if (contains(script, "Set-Clipboard")) {
+        return strcmp(mode, "write-fail") == 0 ? 1 : 0;
+    }
     if (contains(script, "GetImage()")) {
         if (strcmp(mode, "strat1") == 0 || strcmp(mode, "pwsh") == 0) {
             fputs("iVBORw0KGgpXQ1VQ\n", stdout);

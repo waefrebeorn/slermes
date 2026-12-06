@@ -3,22 +3,27 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "has_clipboard_image",
+  "c_fn": "clipboard_has_clipboard_image",
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "has_clipboard_image",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "win32-has1",
+    "win32-hasnone",
+    "linux-wayland",
+    "linux-xclip",
+    "linux-none",
+    "darwin-png",
+    "darwin-furl-missing",
+    "darwin-furl-present"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/clipboard_gaps3.c"
+    "src/hermes_cli/clipboard_gaps3.c",
+    "src/hermes_cli/clipboard_helpers.c",
+    "src/hermes_posix_compat.c"
   ],
   "cflags": [
     "-I",
@@ -33,9 +38,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "note": "PORTED (measured). Was STUB_GATE over clipboard_gaps3.c strdup(\"\") stub (now delegating to the real dispatcher). clipboard_has_clipboard_image added to clipboard_helpers.c: darwin _macos_has_image, win32 _windows_has_image, linux any(enabled has) with wsl/wayland gating. CLIP_WC_PLATFORM override mirrors twin sys.platform patch."
 }

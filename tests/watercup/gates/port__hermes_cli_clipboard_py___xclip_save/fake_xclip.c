@@ -61,6 +61,31 @@ int main(int argc, char **argv) {
         fputs("image/png\nUTF8_STRING\n", stdout);
         return 0;
     }
+    {
+        int stdin_mode = 0;
+        int i2;
+        for (i2 = 1; i2 < argc; i2++) {
+            if (strcmp(argv[i2], "-in") == 0) stdin_mode = 1;
+        }
+        if (stdin_mode) {
+            char hex[8192];
+            size_t o = 0;
+            int c;
+#ifdef _WIN32
+            _setmode(_fileno(stdin), 0x8000);
+#endif
+            while ((c = getchar()) != EOF && o + 3 < sizeof(hex)) {
+                o += (size_t)snprintf(hex + o, sizeof(hex) - o, "%02x", c);
+            }
+            hex[o] = '\0';
+            const char *log2 = getenv("WC_SHIM_LOG");
+            if (log2 && *log2) {
+                FILE *f2 = fopen(log2, "ab");
+                if (f2) { fprintf(f2, " stdin:%s\n", hex); fclose(f2); }
+            }
+            return strcmp(mode, "textfail") == 0 ? 1 : 0;
+        }
+    }
     if (strcmp(mode, "fail") == 0) return 3;
     if (strcmp(mode, "empty") == 0) return 0;
     fwrite(PAYLOAD, 1, sizeof(PAYLOAD), stdout);

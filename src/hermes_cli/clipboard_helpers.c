@@ -993,3 +993,30 @@ bool clipboard_xclip_save(const char *out_path) {
     struct stat st;
     return stat(out_path, &st) == 0 && st.st_size > 0;
 }
+
+/* PoP: clipboard_has_clipboard_image @ hermes_cli/clipboard.py:has_clipboard_image
+ * LIVE dispatcher: darwin -> _macos_has_image, win32 -> _windows_has_image,
+ * else any(enabled and has()) over WSL/Wayland/X11 backends. The
+ * CLIP_WC_PLATFORM override is the gate hook (twin patches sys.platform). */
+bool clipboard_has_clipboard_image(void) {
+    const char *platform = getenv("CLIP_WC_PLATFORM");
+    if (!platform || !*platform) {
+#if defined(__APPLE__)
+        platform = "darwin";
+#elif defined(_WIN32)
+        platform = "win32";
+#else
+        platform = "linux";
+#endif
+    }
+    if (strcmp(platform, "darwin") == 0) {
+        return clipboard_macos_has_image();
+    }
+    if (strcmp(platform, "win32") == 0) {
+        return clipboard_windows_has_image();
+    }
+    if (clip_is_wsl() && clipboard_wsl_has_image()) return true;
+    const char *wd = getenv("WAYLAND_DISPLAY");
+    if (wd && *wd && clipboard_wayland_has_image()) return true;
+    return clipboard_xclip_has_image();
+}

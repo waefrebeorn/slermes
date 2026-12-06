@@ -10,4 +10,5 @@
 /* ── hermes_cli/clipboard.py: 1 missing functions ── */
 
 /* PoP: has_clipboard_image @ hermes_cli/clipboard.py:has_clipboard_image */
-char *has_clipboard_image(void) { return strdup(""); }
+extern bool clipboard_has_clipboard_image(void);
+char *has_clipboard_image(void) { return strdup(clipboard_has_clipboard_image() ? "1" : "0"); }
