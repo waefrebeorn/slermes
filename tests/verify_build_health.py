@@ -30,7 +30,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # environment, and ccache refuses to run without it -- every source then
 # "fails" with one ccache error and the gate reports 0/N clean. Set it if absent.
 os.environ.setdefault("USERPROFILE", "C:/Users/" + getpass.getuser())
-os.environ.setdefault("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))
+os.environ.setdefault("LOCALAPPDATA", os.path.join(os.path.expanduser("~"), "AppData", "Local"))
 BASELINE = ROOT / "tests" / ".build_health_baseline.json"
 CACHE = ROOT / ".testbin" / "health_cache.json"
 CACHE_VERSION = 1

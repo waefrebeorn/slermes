@@ -131,7 +131,7 @@ char *lspi_install_pip(const char *pkg, const char *bin_name) {
     /* Python: pip into hermes-owned target. */
     if (!pkg) return NULL;
     char *cmd = NULL;
-    asprintf(&cmd, "pip install --target %s %s >/dev/null 2>&1", lspi_hermes_lsp_bin_dir(), pkg);
+    { char *_qd = hcsstuck_shlex_quote(lspi_hermes_lsp_bin_dir()); char *_qp = hcsstuck_shlex_quote(pkg); asprintf(&cmd, "pip install --target %s %s >/dev/null 2>&1", _qd ? _qd : "", _qp ? _qp : ""); free(_qd); free(_qp); }
     int rc = system(cmd);
     free(cmd);
     return rc == 0 ? lspi_existing_binary(bin_name ? bin_name : pkg) : NULL;

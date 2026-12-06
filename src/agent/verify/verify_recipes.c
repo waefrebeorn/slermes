@@ -275,10 +275,10 @@ char *recipe_script_runner(const char *package_manager, const char *entry)
 {
     if (!entry) return NULL;
     const char *pm = package_manager ? package_manager : "npm";
-    if (strcmp(pm, "pnpm") == 0) { char *r=NULL; asprintf(&r,"pnpm %s",entry); return r; }
-    if (strcmp(pm, "bun") == 0) { char *r=NULL; asprintf(&r,"bun run %s",entry); return r; }
-    if (strcmp(pm, "yarn") == 0) { char *r=NULL; asprintf(&r,"yarn %s",entry); return r; }
-    char *r=NULL; asprintf(&r, "npm run %s", entry); return r;
+    { char *_q = hcsstuck_shlex_quote(entry); if (strcmp(pm, "pnpm") == 0) { char *r=NULL; asprintf(&r,"pnpm %s",_q?_q:""); free(_q); return r; } free(_q); }
+    { char *_q = hcsstuck_shlex_quote(entry); if (strcmp(pm, "bun") == 0) { char *r=NULL; asprintf(&r,"bun run %s",_q?_q:""); free(_q); return r; } free(_q); }
+    { char *_q = hcsstuck_shlex_quote(entry); if (strcmp(pm, "yarn") == 0) { char *r=NULL; asprintf(&r,"yarn %s",_q?_q:""); free(_q); return r; } free(_q); }
+    { char *_q = hcsstuck_shlex_quote(entry); char *r=NULL; asprintf(&r, "npm run %s", _q?_q:""); free(_q); return r; }
 }
 
 /* PoP: names @ agent/verify/recipes.py:_parse_make_targets */
@@ -338,7 +338,7 @@ static char *script_runner(const char *pm, const char *entry)
     if (strcmp(pm ? pm : "npm", "pnpm") == 0) { char *r=NULL; asprintf(&r,"pnpm %s",entry); return r; }
     if (strcmp(pm ? pm : "npm", "bun") == 0) { char *r=NULL; asprintf(&r,"bun run %s",entry); return r; }
     if (strcmp(pm ? pm : "npm", "yarn") == 0) { char *r=NULL; asprintf(&r,"yarn %s",entry); return r; }
-    char *r=NULL; asprintf(&r, "npm run %s", entry); return r;
+    { char *_q = hcsstuck_shlex_quote(entry); char *r=NULL; asprintf(&r, "npm run %s", _q?_q:""); free(_q); return r; }
 }
 
 /* PoP: recipe_detect_node @ agent/verify/recipes.py:_detect_node_recipe */
