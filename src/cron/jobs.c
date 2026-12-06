@@ -13,6 +13,8 @@ static int jstr_eq(const json_t *node, const char *s);
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <signal.h>
+#include <errno.h>
 
 #include "hermes_cron.h"
 #include "scheduler.h"
@@ -4075,6 +4077,61 @@ void cronjobs_record_persisted_error_recovery(const json_t *job,
  * direct jobs.json edit can change schedule.expr while leaving a stale
  * next_run_at (#93049). Validation is best-effort: anything unverifiable
  * reports a match so the fire path keeps its existing semantics. */
+static int cfg_cron_expr_fields(const char *expr) {
+    int n = 0;
+    const char *p = expr;
+    while (*p) {
+        while (*p == ' ' || *p == '\t') p++;
+        if (!*p) break;
+        n++;
+        while (*p && *p != ' ' && *p != '\t') p++;
+    }
+    return n;
+}
+
+/* occurrence test at an explicit offset (aware) or system-local (naive) */
+static bool cfg_cron_matches_at(const cron_expr_t *ce, const char *expr,
+                                long long epoch, long long off, int aware) {
+    time_t wall;
+    struct tm occ;
+    if (aware) {
+        wall = (time_t)(epoch + off);
+        gmtime_r(&wall, &occ);
+    } else {
+        time_t tt = (time_t)epoch;
+        localtime_r(&tt, &occ);
+    }
+    if (!cron_match(ce, &occ)) return false;
+    if (cfg_cron_expr_fields(expr) == 5 && occ.tm_sec != 0) return false;
+    return true;
+}
+
+/* PoP: cronjobs_classify_stale_core @ cron/jobs.py:_classify_stale_cron_next_run */
+const char *cronjobs_classify_stale_core(const json_t *schedule,
+                                         long long raw_epoch, long long raw_off, int raw_aware,
+                                         long long epoch, long long off, int aware) {
+    if (!schedule || strcmp(json_object_get_string(schedule, "kind", ""), "cron") != 0)
+        return "match";
+    const char *expr = json_object_get_string(schedule, "expr", NULL);
+    if (!expr || !*expr) return "match";
+    cron_expr_t *ce = cron_parse(expr, NULL);
+    if (!ce) return "match";
+    int m = cfg_cron_matches_at(ce, expr, epoch, off, aware);
+    if (m) { cron_free(ce); return "match"; }
+    long long raw_wall = raw_epoch + (raw_aware ? raw_off : 0);
+    long long wall = epoch + (aware ? off : 0);
+    /* naive wall fields: epoch itself is the wall reading for naive inputs
+     * in this core's encoding (epoch param = wall seconds when naive) */
+    if (!raw_aware) raw_wall = raw_epoch;
+    if (!aware) wall = epoch;
+    if (raw_wall != wall && cfg_cron_matches_at(ce, expr, raw_epoch, raw_off, raw_aware)) {
+        cron_free(ce);
+        return "timezone_migration";
+    }
+    cron_free(ce);
+    return "expr_edit";
+}
+
 bool cronjobs_cron_next_run_matches_expr(const json_t *schedule,
                                          const char *next_run_iso)
 {
@@ -4086,9 +4143,42 @@ bool cronjobs_cron_next_run_matches_expr(const json_t *schedule,
     if (!ce) return true;
     time_t ts = iso_to_ts(next_run_iso);
     if (ts == (time_t)-1) { cron_free(ce); return true; }
+    /* LIVE compares at the instant's own offset (prev occurrence in its
+     * tz), second granularity: croniter occurrences sit at sec=0 for
+     * 5-field exprs, so a stored instant matches iff its fields match
+     * and its seconds are 0 (6-field exprs carry their own sec field). */
+    long long off = 0;
+    {
+        const char *s = next_run_iso;
+        const char *plus = strrchr(s, '+');
+        const char *minus = strrchr(s, '-');
+        const char *zc = strrchr(s, 'Z');
+        const char *mark = NULL;
+        int sign = 1;
+        if (plus && plus > s + 10) { mark = plus; sign = 1; }
+        else if (minus && minus > s + 10) { mark = minus; sign = -1; }
+        if (mark) {
+            int oh = 0, om = 0;
+            if (sscanf(mark + 1, "%2d:%2d", &oh, &om) >= 1 || sscanf(mark + 1, "%2d%2d", &oh, &om) >= 1)
+                off = sign * (oh * 3600LL + om * 60LL);
+        } else if (zc) {
+            off = 0;
+        } else {
+            /* naive: system-local offset at that instant */
+            struct tm lt;
+            time_t tt = ts;
+            localtime_r(&tt, &lt);
+#ifdef _WIN32
+            off = SLERMES_TM_GMTOFF(&lt);
+#else
+            off = lt.tm_gmtoff;
+#endif
+        }
+    }
+    time_t wall = ts + (time_t)off;
     struct tm occurrence;
-    localtime_r(&ts, &occurrence);
-    bool matches = cron_match(ce, &occurrence);
+    gmtime_r(&wall, &occurrence);
+    bool matches = cron_match(ce, &occurrence) && (occurrence.tm_sec == 0 || cfg_cron_expr_fields(expr) != 5);
     cron_free(ce);
     return matches;
 }
@@ -4147,7 +4237,42 @@ bool cronjobs_claim_is_live(const json_t *claim, time_t now, double ttl_seconds)
     time_t ts = iso_to_ts(at);
     if (ts == (time_t)-1) return false;
     double age = difftime(now, ts);
-    return age >= 0.0 && age < ttl_seconds;
+    if (!(age >= 0.0 && age < ttl_seconds)) return false;
+    /* _claim_owner_is_dead: adopted_by or by = "host:pid[:token]";
+     * same-host numeric pid that no longer exists -> dead. Any probe
+     * ambiguity fails safe (not dead). */
+    {
+        const char *by = json_object_get_string(claim, "adopted_by", NULL);
+        if (!by || !*by) by = json_object_get_string(claim, "by", NULL);
+        if (by && *by) {
+            const char *colon = strchr(by, ':');
+            if (colon && colon != by) {
+                const char *p2 = colon + 1;
+                const char *colon2 = strchr(p2, ':');
+                size_t p2len = colon2 ? (size_t)(colon2 - p2) : strlen(p2);
+                int digits = p2len > 0;
+                for (size_t i = 0; i < p2len; i++)
+                    if (p2[i] < '0' || p2[i] > '9') { digits = 0; break; }
+                if (digits) {
+                    char host[256];
+                    if (gethostname(host, sizeof(host)) == 0) {
+                        host[sizeof(host) - 1] = '\0';
+                        if (strlen(host) == (size_t)(colon - by) &&
+                            strncmp(by, host, (size_t)(colon - by)) == 0) {
+                            char pidbuf[32];
+                            size_t cp = p2len < sizeof(pidbuf) - 1 ? p2len : sizeof(pidbuf) - 1;
+                            memcpy(pidbuf, p2, cp);
+                            pidbuf[cp] = '\0';
+                            long pid = strtol(pidbuf, NULL, 10);
+                            if (pid > 0 && kill(pid, 0) != 0 && errno == ESRCH)
+                                return false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return true;
 }
 
 /* ================================================================
