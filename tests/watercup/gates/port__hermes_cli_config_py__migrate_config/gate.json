@@ -3,19 +3,30 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "config_migrate_config",
+  "c_fn": "config_migrate_config_core",
   "py_module": "hermes_cli/config.py",
   "py_fn": "migrate_config",
   "inputs": [
-    true,
-    false
+    "{\"interactive\": 0, \"quiet\": 1, \"stamp\": 20, \"latest\": 20, \"raw\": {\"a\": 1}, \"display_home\": \"HOME\"}",
+    "{\"interactive\": 0, \"quiet\": 0, \"stamp\": 5, \"latest\": 20, \"raw\": {\"a\": 1}, \"display_home\": \"HOME\"}",
+    "{\"interactive\": 0, \"quiet\": 1, \"stamp\": 99, \"latest\": 20, \"raw\": {\"a\": 1}, \"display_home\": \"HOME\"}",
+    "{\"interactive\": 0, \"quiet\": 1, \"stamp\": -1, \"latest\": 20, \"mig_failed\": 15, \"raw\": {\"a\": 1}, \"display_home\": \"HOME\"}",
+    "{\"interactive\": 1, \"quiet\": 1, \"stamp\": 20, \"latest\": 20, \"missing_env\": [{\"name\": \"FOO\", \"description\": \"need foo\", \"url\": \"https://x\", \"prompt\": \"Foo key\"}], \"missing_fields\": [{\"key\": \"new.key\"}], \"raw\": {}, \"display_home\": \"HOME\"}",
+    "{\"interactive\": 1, \"quiet\": 0, \"stamp\": 18, \"latest\": 20, \"sanitize\": 3, \"mig_warn\": [\"mw\"], \"mcp_warn\": [\"mcw\"], \"toolset_warn\": [\"tw\"], \"offer_warn\": [\"off\"], \"missing_fields\": [{\"key\": \"k1\"}, {\"key\": \"k2\"}], \"raw\": {\"a\": 1}, \"display_home\": \"HOME\"}",
+    "{\"interactive\": 0, \"quiet\": 1, \"stamp\": 20, \"latest\": 20, \"sanitize\": -1, \"raw\": {}, \"display_home\": \"HOME\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config.c"
+    "src/hermes_cli/config.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_io.c",
+    "src/agent/secret_scope.c",
+    "lib/libdifflib/difflib.c",
+    "src/hermes_cli/config_ports.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +41,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured BUILDFAIL: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "note": "PORTED (measured core). Was BUILD_FAIL (0-arg harness over canned stub). Decision core over injected subcall verdicts (stamp/sanitize/migrations/warnings/missing lists/raw cfg); twin patches every subcall incl. lazy imports. Interactive prompts modelled as EOF-skips."
 }

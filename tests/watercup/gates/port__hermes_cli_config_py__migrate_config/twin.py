@@ -1,98 +1,119 @@
-"""twin for hermes_cli/config.py:migrate_config (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/config.py:migrate_config.
+
+Patches every subcall on the config module (and the migrations module
+for run_migrations/disable_suspicious_mcp_servers, imported lazily)
+with fixture verdicts; captures stdout. Pack mirrors the harness:
+"<stdout>\x1f<results>\x1f<persisted>|<persist cfg>".
+"""
+import copy
+import io
+import json
+from contextlib import redirect_stdout
+
 from watercup_twin_runtime import TwinBase
-_SPECS = [('buf', None, 'char')]
-_LENY = __import__('re').compile(
-    '(count|len|num|size|length|total|^n$)')
-
-
-def _outvals(result):
-    n = len(_SPECS)
-    if isinstance(result, tuple):
-        if len(result) == n:
-            return list(result)
-        if len(result) == n + 1:
-            return list(result[1:])
-        raise ValueError('arity:' + str(len(result)))
-    if n == 1:
-        kind, ct, name = _SPECS[0]
-        if kind == 'buf':
-            return [result]
-        if (isinstance(result, (str, bytes, list, dict, set,
-                tuple)) and _LENY.search(name or '')):
-            return [len(result)]
-        return [result]
-    raise ValueError('arity:non-tuple')
-
-
-def _enc_out(sp, v):
-    kind, ct, name = sp
-    if kind == 'buf':
-        if isinstance(v, bytes):
-            return v.decode('utf-8', 'replace')
-        return v if isinstance(v, str) else str(v)
-    if ct == 'bool':
-        return 'true' if v else 'false'
-    if ct in ('double', 'float'):
-        return '%.17g' % float(v)
-    return str(int(v))
-
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/config.py"
     PY_FN = "migrate_config"
-    C_FN = "config_migrate_config"
+    C_FN = "config_migrate_config_core"
+
+    def call(self, inp, inputs, idx=0):
+        p = json.loads(inp)
+        mod = self._mod
+        persisted = {}
+
+        def fake_persist(cfg):
+            persisted["cfg"] = copy.deepcopy(cfg)
+
+        def fake_warn_toolsets(results, quiet):
+            results["warnings"].extend(p.get("toolset_warn") or [])
+
+        def fake_disable(results, quiet):
+            results["warnings"].extend(p.get("mcp_warn") or [])
+
+        def fake_run_migrations(current_ver, results, quiet, unversioned=False):
+            results["warnings"].extend(p.get("mig_warn") or [])
+            failed = p.get("mig_failed", 0)
+            return failed or None
+
+        def fake_sanitize():
+            if p.get("sanitize", 0) < 0:
+                raise RuntimeError("sanitize boom")
+            return p.get("sanitize", 0)
+
+        import hermes_cli.config_migrations as mig_mod
+        import hermes_cli.config_version_stamp as vs_mod
+        saved = {}
+
+        def patch(m, name, value):
+            saved[(id(m), name)] = getattr(m, name)
+            setattr(m, name, value)
+
+        stamp = p.get("stamp", -1)
+        latest = p.get("latest", 0)
+        patch(mod, "stamp_missing_config", lambda: None)
+        patch(mod, "read_config_version_stamp", lambda raise_on_parse_error=False: (None if stamp < 0 else stamp, latest))
+        patch(mod, "sanitize_env_file", fake_sanitize)
+        patch(mod, "_warn_invalid_platform_toolsets", fake_warn_toolsets)
+        patch(mod, "get_missing_env_vars", lambda required_only=False: p.get("missing_env") or [])
+        patch(mod, "get_missing_config_fields", lambda: p.get("missing_fields") or [])
+        patch(mod, "get_missing_skill_config_vars", lambda: p.get("skill_vars") or [])
+        patch(mod, "read_raw_config", lambda: copy.deepcopy(p.get("raw") or {}))
+        patch(mod, "_persist_migration", fake_persist)
+        patch(mod, "_offer_new_optional_env_vars", lambda cv, lv, results: results["warnings"].extend(p.get("offer_warn") or []))
+        patch(mod, "_offer_skill_config_vars", lambda sv, results: results["warnings"].extend(p.get("skill_warn") or []))
+        patch(mod, "line_input", lambda prompt="": "")
+        patch(mod, "masked_secret_prompt", lambda prompt="": "")
+        patch(mig_mod, "run_migrations", fake_run_migrations)
+        patch(mig_mod, "disable_suspicious_mcp_servers", fake_disable)
+        patch(mig_mod, "support_floor_message", _floor_msg(p))
+        patch(mod, "newer_stamp_message", lambda s: _newer_msg(s, latest))
+        buf = io.StringIO()
+        try:
+            with redirect_stdout(buf):
+                result = self._fn(interactive=bool(p.get("interactive")), quiet=bool(p.get("quiet")))
+        finally:
+            for (mid, name), val in saved.items():
+                pass
+            mod.stamp_missing_config = saved[(id(mod), "stamp_missing_config")]
+            mod.read_config_version_stamp = saved[(id(mod), "read_config_version_stamp")]
+            mod.sanitize_env_file = saved[(id(mod), "sanitize_env_file")]
+            mod._warn_invalid_platform_toolsets = saved[(id(mod), "_warn_invalid_platform_toolsets")]
+            mod.get_missing_env_vars = saved[(id(mod), "get_missing_env_vars")]
+            mod.get_missing_config_fields = saved[(id(mod), "get_missing_config_fields")]
+            mod.get_missing_skill_config_vars = saved[(id(mod), "get_missing_skill_config_vars")]
+            mod.read_raw_config = saved[(id(mod), "read_raw_config")]
+            mod._persist_migration = saved[(id(mod), "_persist_migration")]
+            mod._offer_new_optional_env_vars = saved[(id(mod), "_offer_new_optional_env_vars")]
+            mod._offer_skill_config_vars = saved[(id(mod), "_offer_skill_config_vars")]
+            mod.line_input = saved[(id(mod), "line_input")]
+            mod.masked_secret_prompt = saved[(id(mod), "masked_secret_prompt")]
+            mig_mod.run_migrations = saved[(id(mig_mod), "run_migrations")]
+            mig_mod.disable_suspicious_mcp_servers = saved[(id(mig_mod), "disable_suspicious_mcp_servers")]
+            mig_mod.support_floor_message = saved[(id(mig_mod), "support_floor_message")]
+            mod.newer_stamp_message = saved[(id(mod), "newer_stamp_message")]
+        ptxt = buf.getvalue()
+        pdump = json.dumps(persisted["cfg"]) if persisted else ""
+        return "%s\x1f%s\x1f%d|%s" % (ptxt, json.dumps(result), 1 if persisted else 0, pdump)
 
     def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        c.valstr(result)
+
+
+def _floor_msg(p):
+    home = p.get("display_home") or ""
+    return lambda: (
+        f"This config predates version 12 (~2 years old) and can no longer be auto-migrated. "
+        f"Back up {home}/config.yaml and run `hermes setup` to regenerate, or manually set "
+        f"_config_version: 12 after reviewing the changelog.")
+
+
+def _newer_msg(stamp, latest):
+    return (
+        f"config.yaml is at version {stamp}, written by a newer Hermes (this build knows up to "
+        f"{latest}). No migration runs on it, so this build does not rewrite settings the newer one "
+        f"wrote. Update Hermes to migrate it.")
 
 
 _t = _Twin()

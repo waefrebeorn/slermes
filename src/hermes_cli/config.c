@@ -1425,6 +1425,136 @@ void config_warn_deprecated_cwd_env_vars(const char *config_json) {
 
 /* === Config migration === */
 
+static void cfg_buf_add(char *out, size_t out_sz, size_t *pos, const char *fmt, ...);
+static const char *cfg_cfg_str_or(const json_t *cfg, const char *key, const char *dflt);
+
+/* migrate_config core (config.py:migrate_config): the decision flow over
+ * caller-supplied subcall verdicts (stamp/sanitize/migrations/missing
+ * lists/warnings, raw config for the persist step). Returns the results
+ * dict JSON; *out_persisted/*out_persist_cfg report the stamp write.
+ * stdout text is appended to out_text. Interactive prompt reads are
+ * modelled as EOF-skips (empty answers), matching a closed stdin. */
+static void cfg_mig_append_warnings(json_t *results, const json_t *warns) {
+    if (!warns || warns->type != JSON_ARRAY) return;
+    json_t *w = json_object_get(results, "warnings");
+    for (size_t i = 0; i < warns->c.count; i++)
+        json_append(w, json_copy(warns->c.items[i]));
+}
+
+char *config_migrate_config_core(int interactive, int quiet,
+                                 long stamp, long latest,
+                                 int sanitize_fixes,
+                                 long migrations_failed,
+                                 const json_t *mig_warnings,
+                                 const json_t *mcp_warnings,
+                                 const json_t *toolset_warnings,
+                                 const json_t *offer_warnings,
+                                 const json_t *skill_offer_warnings,
+                                 const json_t *missing_env,
+                                 const json_t *missing_fields,
+                                 const json_t *skill_vars,
+                                 const json_t *raw_cfg,
+                                 const char *display_home,
+                                 int *out_persisted, json_t **out_persist_cfg,
+                                 char *out_text, size_t out_text_sz) {
+    size_t tpos = 0;
+    if (out_text && out_text_sz) out_text[0] = '\0';
+    if (out_persisted) *out_persisted = 0;
+    if (out_persist_cfg) *out_persist_cfg = NULL;
+    json_t *results = json_object();
+    json_object_set(results, "env_added", json_array());
+    json_object_set(results, "config_added", json_array());
+    json_object_set(results, "warnings", json_array());
+    long current_ver = stamp < 0 ? 0 : stamp;
+    int has_explicit = stamp >= 0;
+    const long SUPPORT_FLOOR = 12;
+    int floor_refused = has_explicit && current_ver < SUPPORT_FLOOR && current_ver < latest;
+    int newer = has_explicit && current_ver > latest;
+    /* sanitize_env_file: best-effort, exception swallowed */
+    if (!quiet && sanitize_fixes > 0) {
+        cfg_buf_add(out_text, out_text_sz, &tpos,
+                    "  \xE2\x9C\x93 Normalized .env line formatting (%d line(s) changed)\n", sanitize_fixes);
+    }
+    long failed = 0;
+    if (floor_refused || newer) {
+        char msg[4096];
+        if (newer) {
+            snprintf(msg, sizeof(msg),
+                     "config.yaml is at version %ld, written by a newer Hermes (this build knows up to "
+                     "%ld). No migration runs on it, so this build does not rewrite settings the newer one "
+                     "wrote. Update Hermes to migrate it.", current_ver, latest);
+        } else {
+            snprintf(msg, sizeof(msg),
+                     "This config predates version %ld (~2 years old) and can no longer be auto-migrated. "
+                     "Back up %s/config.yaml and run `hermes setup` to regenerate, or manually set "
+                     "_config_version: %ld after reviewing the changelog.",
+                     SUPPORT_FLOOR, display_home ? display_home : "", SUPPORT_FLOOR);
+        }
+        json_append(json_object_get(results, "warnings"), json_string(msg));
+        if (!quiet)
+            cfg_buf_add(out_text, out_text_sz, &tpos, "  \xE2\x9A\xA0 %s\n", msg);
+    } else {
+        failed = migrations_failed;
+        cfg_mig_append_warnings(results, mig_warnings);
+    }
+    long stamp_to = -1;
+    int has_stamp_to = 0;
+    if (!failed) { stamp_to = latest; has_stamp_to = 1; }
+    else if (has_explicit) { stamp_to = current_ver > failed - 1 ? current_ver : failed - 1; has_stamp_to = 1; }
+    if (!newer) cfg_mig_append_warnings(results, mcp_warnings);
+    cfg_mig_append_warnings(results, toolset_warnings);
+    if (has_stamp_to && current_ver < stamp_to && !quiet && !floor_refused) {
+        cfg_buf_add(out_text, out_text_sz, &tpos, "Config version: %ld \xE2\x86\x92 %ld\n", current_ver, stamp_to);
+    }
+    /* missing env (required_only) */
+    int has_missing = missing_env && missing_env->type == JSON_ARRAY && missing_env->c.count > 0;
+    if (has_missing && !quiet) {
+        cfg_buf_add(out_text, out_text_sz, &tpos, "\n\xE2\x9A\xA0\xEF\xB8\x8F  Missing required environment variables:\n");
+        for (size_t i = 0; i < missing_env->c.count; i++) {
+            const char *nm = cfg_cfg_str_or(missing_env->c.items[i], "name", "");
+            const char *ds = cfg_cfg_str_or(missing_env->c.items[i], "description", "");
+            cfg_buf_add(out_text, out_text_sz, &tpos, "   \xE2\x80\xA2 %s: %s\n", nm, ds);
+        }
+    }
+    if (interactive && has_missing) {
+        cfg_buf_add(out_text, out_text_sz, &tpos, "\nLet's configure them now:\n\n");
+        for (size_t i = 0; i < missing_env->c.count; i++) {
+            const char *nm = cfg_cfg_str_or(missing_env->c.items[i], "name", "");
+            const char *url = cfg_cfg_str_or(missing_env->c.items[i], "url", NULL);
+            const char *pr = cfg_cfg_str_or(missing_env->c.items[i], "prompt", NULL);
+            (void)pr; /* prompt text is emitted by the input seam (patched out in gates) */
+            if (url && url[0])
+                cfg_buf_add(out_text, out_text_sz, &tpos, "  Get your key at: %s\n", url);
+            char wmsg[1024];
+            snprintf(wmsg, sizeof(wmsg), "Skipped %s - some features may not work", nm);
+            json_append(json_object_get(results, "warnings"), json_string(wmsg));
+            cfg_buf_add(out_text, out_text_sz, &tpos, "\n");
+        }
+    }
+    if (interactive && !quiet)
+        cfg_mig_append_warnings(results, offer_warnings);
+    if (missing_fields && missing_fields->type == JSON_ARRAY) {
+        for (size_t i = 0; i < missing_fields->c.count; i++) {
+            const char *k = cfg_cfg_str_or(missing_fields->c.items[i], "key", NULL);
+            if (k) json_append(json_object_get(results, "config_added"), json_string(k));
+        }
+    }
+    if (has_stamp_to && current_ver < stamp_to && !floor_refused) {
+        json_t *pc = json_copy(raw_cfg && raw_cfg->type == JSON_OBJECT ? raw_cfg : json_object());
+        json_object_set(pc, "_config_version", json_number((double)stamp_to));
+        if (out_persisted) *out_persisted = 1;
+        if (out_persist_cfg) *out_persist_cfg = pc;
+        else json_free(pc);
+    }
+    if (skill_vars && skill_vars->type == JSON_ARRAY && skill_vars->c.count > 0 &&
+        interactive && !quiet && !newer) {
+        cfg_mig_append_warnings(results, skill_offer_warnings);
+    }
+    char *s = json_dumps_default(results);
+    json_free(results);
+    return s;
+}
+
 /* PoP: config_migrate_config @ hermes_cli/config.py:migrate_config */
 void config_migrate_config(int interactive, int quiet, char *out_json, size_t out_sz) {
     (void)interactive; (void)quiet;
