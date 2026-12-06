@@ -12,8 +12,11 @@
 #include <string.h>
 #include <stdbool.h>
 #include <unistd.h>
+#include <sys/stat.h>
 #ifdef _WIN32
 #include <windows.h>
+#include <process.h>
+#include <io.h>
 #endif
 #include "watercup.h"
 
@@ -39,6 +42,55 @@ static void prepend_path(const char *dir) {
     else snprintf(buf, sizeof(buf), "%s", dir);
 #endif
     set_env("PATH", buf);
+}
+
+/* The runner executes this harness BEFORE loading the twin, so the twin
+ * cannot build the fake tools for us on a clean tree. Build missing/stale
+ * shims here: exe_dir is tests/watercup/build, sources live in
+ * ../gates/<this gate>/. */
+static int file_exists(const char *p) {
+    FILE *f = fopen(p, "rb");
+    if (f) { fclose(f); return 1; }
+    return 0;
+}
+
+static void ensure_shim(const char *exe_dir, const char *exe_name,
+                        const char *gate_rel, const char *src_name) {
+    char exe[4096];
+    char src[4096];
+    snprintf(exe, sizeof(exe), "%s/%s", exe_dir, exe_name);
+    snprintf(src, sizeof(src), "%s/%s/%s", exe_dir, gate_rel, src_name);
+    struct stat est, sst;
+    if (file_exists(exe) && stat(exe, &est) == 0 && stat(src, &sst) == 0 &&
+        est.st_mtime >= sst.st_mtime) {
+        return;
+    }
+    if (!file_exists(src)) return;
+#ifdef _WIN32
+    /* No system(): cmd /c quote-stripping mangles quoted compiler paths.
+     * Spawn the compiler by argv instead -- no shell parsing at all. */
+    const char *own_argv0 = "C:/winlibs/mingw64/bin/gcc.exe";
+    if (file_exists(own_argv0)) {
+        const char *args[] = {own_argv0, "-O2", "-o", exe, src, NULL};
+        if (_spawnv(_P_WAIT, own_argv0, args) == 0 && file_exists(exe)) return;
+    }
+    {
+        const char *search[] = {"gcc", "cc"};
+        size_t i;
+        for (i = 0; i < sizeof(search) / sizeof(search[0]); i++) {
+            const char *args[] = {search[i], "-O2", "-o", exe, src, NULL};
+            if (_spawnvp(_P_WAIT, search[i], args) == 0 && file_exists(exe)) return;
+        }
+    }
+#else
+    const char *ccs[] = {"gcc", "cc"};
+    size_t i;
+    for (i = 0; i < sizeof(ccs) / sizeof(ccs[0]); i++) {
+        char cmd[8192];
+        snprintf(cmd, sizeof(cmd), "'%s' -O2 -o '%s' '%s'", ccs[i], exe, src);
+        if (system(cmd) == 0 && file_exists(exe)) return;
+    }
+#endif
 }
 
 static void read_log_desc(char *out, size_t outsz) {
@@ -83,6 +135,11 @@ int main(int argc, char **argv) {
         if (!dirbuf[0]) snprintf(dirbuf, sizeof(dirbuf), ".");
         shim_dir = dirbuf;
     }
+#ifdef _WIN32
+    ensure_shim(shim_dir, "xclip.exe", "../gates/port__hermes_cli_clipboard_py___xclip_save", "fake_xclip.c");
+#else
+    ensure_shim(shim_dir, "xclip", "../gates/port__hermes_cli_clipboard_py___xclip_save", "fake_xclip.c");
+#endif
     prepend_path(shim_dir);
     int i;
     for (i = 2; i < argc; i++) {
