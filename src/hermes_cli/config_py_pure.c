@@ -127,63 +127,114 @@ json_t *config_py_get_nested(const json_t *config, const char *dotted_key) {
     }
 }
 
-/* PoP: config_py_set_nested @ hermes_cli/config.py:_set_nested */
+/* PoP: config_py_set_nested @ hermes_cli/config.py:_set_nested
+ * Faithful port: escape-aware split (_split_key_path), greedy literal-key
+ * match (_greedy_literal_match), phantom-sibling ValueError guard
+ * (_phantom_sibling), LIVE setdefault semantics (a scalar intermediate
+ * errors on the next step instead of being silently replaced). Existing
+ * greedy-matched scalars ARE replaced with {} per LIVE. Error kind
+ * (ValueError/TypeError) collapses to -1 (callers check != 0). */
 int config_py_set_nested(json_t *config, const char *dotted_key, json_t *value) {
     if (!config || !dotted_key || !*dotted_key || !value) return -1;
-    /* collect segments */
+    /* _split_key_path: backslash-dot -> literal dot; other backslashes kept */
     char segs[64][256];
     int nseg = 0;
+    size_t sl = 0;
     const char *p = dotted_key;
-    const char *seg_start = dotted_key;
     while (1) {
-        int last = (*p == '\0' || *p == '.');
-        if (last) {
-            size_t seglen = (size_t)(p - seg_start);
-            if (seglen == 0 || seglen >= 256 || nseg >= 64) return -1;
-            memcpy(segs[nseg], seg_start, seglen);
-            segs[nseg][seglen] = '\0';
+        char ch = *p;
+        if (ch == '\\' && p[1] == '.') { ch = '.'; p++; }
+        if (ch == '.' || ch == '\0') {
+            if (nseg >= 64 || sl >= 256) return -1;
+            segs[nseg][sl] = '\0';
             nseg++;
-            if (*p == '\0') break;
-            seg_start = p + 1;
+            sl = 0;
+            if (ch == '\0') break;
+            p++;
+            continue;
         }
+        if (sl >= 255) return -1;
+        segs[nseg][sl++] = ch;
         p++;
     }
     json_t *cur = config;
-    for (int i = 0; i < nseg - 1; i++) {
-        const char *seg = segs[i];
+    int i = 0;
+    while (i < nseg) {
+        int remaining = nseg - i;
+        int at_leaf = (remaining == 1);
         if (cfg_is_array(cur)) {
+            const char *part = segs[i];
             char *end = NULL;
-            long idx = strtol(seg, &end, 10);
-            if (end == seg || *end != '\0') return -1;
+            long idx = strtol(part, &end, 10);
+            if (end == part || *end != '\0') return -1;
             if (idx < 0 || idx >= (long)cur->c.count) return -1;
-            cur = cur->c.items[idx];
-        } else if (cfg_is_object(cur)) {
-            json_t *existing = json_object_get(cur, seg);
-            if (!existing || (!cfg_is_object(existing) && !cfg_is_array(existing))) {
-                json_t *newobj = json_new_object();
-                json_object_set(cur, seg, newobj);
-                cur = newobj;
-            } else {
-                cur = existing;
+            if (at_leaf) {
+                json_array_set(cur, (size_t)idx, json_copy(value));
+                return 0;
             }
+            cur = cur->c.items[idx];
+            i += 1;
+        } else if (cfg_is_object(cur)) {
+            /* _greedy_literal_match: longest dot-join present wins */
+            int consumed = 0;
+            char lit[1024];
+            for (int n = remaining; n >= 1; n--) {
+                size_t ll = 0;
+                lit[0] = '\0';
+                for (int k = 0; k < n; k++) {
+                    size_t pl = strlen(segs[i + k]);
+                    if (ll + pl + 1 >= sizeof(lit)) { ll = sizeof(lit); break; }
+                    memcpy(lit + ll, segs[i + k], pl);
+                    ll += pl;
+                    if (k + 1 < n) lit[ll++] = '.';
+                }
+                if (ll >= sizeof(lit)) continue;
+                lit[ll] = '\0';
+                if (json_object_get(cur, lit)) { consumed = n; break; }
+            }
+            if (consumed > 0) {
+                if (i + consumed == nseg) {
+                    json_object_set(cur, lit, json_copy(value));
+                    return 0;
+                }
+                json_t *existing = json_object_get(cur, lit);
+                if (!cfg_is_object(existing) && !cfg_is_array(existing)) {
+                    json_t *newobj = json_new_object();
+                    json_object_set(cur, lit, newobj);
+                    existing = newobj;
+                }
+                cur = existing;
+                i += consumed;
+                continue;
+            }
+            const char *part = segs[i];
+            if (at_leaf) {
+                json_object_set(cur, part, json_copy(value));
+                return 0;
+            }
+            /* _phantom_sibling: refuse to shadow an existing dotted key */
+            {
+                size_t pl = strlen(part);
+                for (size_t k = 0; k < cur->c.count; k++) {
+                    const char *ek = cur->c.keys[k];
+                    if (ek && strncmp(ek, part, pl) == 0 && ek[pl] == '.') return -1;
+                }
+            }
+            /* setdefault(part, {}): create only when absent */
+            json_t *existing = json_object_get(cur, part);
+            if (!existing) {
+                json_t *newobj = json_new_object();
+                json_object_set(cur, part, newobj);
+                existing = newobj;
+            }
+            cur = existing;
+            i += 1;
         } else {
             return -1;
         }
         if (!cur) return -1;
     }
-    const char *last = segs[nseg - 1];
-    if (cfg_is_array(cur)) {
-        char *end = NULL;
-        long idx = strtol(last, &end, 10);
-        if (end == last || *end != '\0') return -1;
-        if (idx < 0 || idx >= (long)cur->c.count) return -1;
-        json_array_set(cur, (size_t)idx, json_copy(value));
-    } else if (cfg_is_object(cur)) {
-        json_object_set(cur, last, value);
-    } else {
-        return -1;
-    }
-    return 0;
+    return -1;
 }
 
 /* PoP: config_py_unset_nested @ hermes_cli/config.py:_unset_nested */
