@@ -196,10 +196,209 @@ bool clipboard_xclip_has_image(void) {
     return r != NULL;
 }
 
-/* PoP: clipboard_xclip_save @ hermes_cli/clipboard.py:_xclip_save */
-char *clipboard_xclip_save(const char *out_path) {
-    char cmd[512];
-    snprintf(cmd, sizeof(cmd), "xclip -selection clipboard -t image/png -o > %s 2>/dev/null", out_path ? out_path : "/tmp/clip.png");
-    run_cmd_silent(cmd);
-    return strdup(out_path ? out_path : "/tmp/clip.png");
+/* ── argv exec helpers (no shell) ────────────────────────────────
+ * _xclip_save drives an external program by argv. A shell string would
+ * break on destination paths containing spaces and cannot distinguish
+ * "tool missing" from "tool failed". POSIX: fork/execvp with a deadline
+ * (the Python timeout=). Windows: _spawnvp (PATH search) with the child's
+ * stdio redirected via dup2; _P_WAIT cannot be killed on a deadline, so
+ * the timeout is unenforced there. */
+#ifdef _WIN32
+#include <process.h>
+#include <io.h>
+#include <fcntl.h>
+#else
+#include <sys/wait.h>
+#include <signal.h>
+#include <time.h>
+#include <fcntl.h>
+#endif
+
+/* Run argv, capturing stdout fully (probe). Returns a malloc'd
+ * NUL-terminated buffer (*out_len = byte count) and *out_rc = exit code,
+ * or NULL when the program could not be spawned at all. */
+static char *clip_run_capture(char *const argv[], int timeout_secs,
+                              size_t *out_len, int *out_rc) {
+    *out_len = 0;
+    *out_rc = -1;
+#ifdef _WIN32
+    FILE *tmp = tmpfile();
+    if (!tmp) return NULL;
+    fflush(stdout);
+    int save_out = _dup(1);
+    int save_in = _dup(0);
+    FILE *nul = fopen("NUL", "rb");
+    if (save_out < 0 || save_in < 0 || !nul) {
+        if (save_out >= 0) _close(save_out);
+        if (save_in >= 0) _close(save_in);
+        if (nul) fclose(nul);
+        fclose(tmp);
+        return NULL;
+    }
+    _dup2(_fileno(tmp), 1);
+    _dup2(_fileno(nul), 0);
+    int rc = _spawnvp(_P_WAIT, argv[0], (const char *const *)argv);
+    fflush(stdout);
+    _dup2(save_out, 1);
+    _dup2(save_in, 0);
+    _close(save_out);
+    _close(save_in);
+    fclose(nul);
+    if (rc < 0) { fclose(tmp); return NULL; }
+    *out_rc = rc;
+    long sz = ftell(tmp);
+    if (sz < 0) sz = 0;
+    fseek(tmp, 0, SEEK_SET);
+    char *buf = malloc((size_t)sz + 1);
+    if (!buf) { fclose(tmp); return NULL; }
+    size_t rd = fread(buf, 1, (size_t)sz, tmp);
+    buf[rd] = 0;
+    *out_len = rd;
+    fclose(tmp);
+    return buf;
+#else
+    int fds[2];
+    if (pipe(fds) != 0) return NULL;
+    pid_t pid = fork();
+    if (pid < 0) { close(fds[0]); close(fds[1]); return NULL; }
+    if (pid == 0) {
+        int devnull = open("/dev/null", O_RDONLY);
+        if (devnull >= 0) { dup2(devnull, 0); close(devnull); }
+        dup2(fds[1], 1);
+        close(fds[0]);
+        close(fds[1]);
+        execvp(argv[0], argv);
+        _exit(127);
+    }
+    close(fds[1]);
+    int flags = fcntl(fds[0], F_GETFL, 0);
+    if (flags >= 0) fcntl(fds[0], F_SETFL, flags | O_NONBLOCK);
+    size_t cap = 1024, len = 0;
+    char *buf = malloc(cap);
+    if (!buf) { close(fds[0]); kill(pid, SIGKILL); waitpid(pid, NULL, 0); return NULL; }
+    time_t deadline = time(NULL) + (timeout_secs > 0 ? timeout_secs : 3);
+    int status = 0;
+    int reaped = 0;
+    while (1) {
+        char chunk[1024];
+        ssize_t r = read(fds[0], chunk, sizeof(chunk));
+        if (r > 0) {
+            if (len + (size_t)r + 1 > cap) {
+                cap = (len + (size_t)r + 1) * 2;
+                char *nb = realloc(buf, cap);
+                if (!nb) break;
+                buf = nb;
+            }
+            memcpy(buf + len, chunk, (size_t)r);
+            len += (size_t)r;
+            continue;
+        }
+        if (waitpid(pid, &status, WNOHANG) == pid) { reaped = 1; break; }
+        if (time(NULL) >= deadline) { kill(pid, SIGKILL); waitpid(pid, &status, 0); reaped = 1; *out_rc = -2; break; }
+        struct timespec ts = {0, 10000000};
+        nanosleep(&ts, NULL);
+    }
+    /* drain anything left after reap */
+    for (;;) {
+        char chunk[1024];
+        ssize_t r = read(fds[0], chunk, sizeof(chunk));
+        if (r <= 0) break;
+        if (len + (size_t)r + 1 > cap) {
+            cap = (len + (size_t)r + 1) * 2;
+            char *nb = realloc(buf, cap);
+            if (!nb) break;
+            buf = nb;
+        }
+        memcpy(buf + len, chunk, (size_t)r);
+        len += (size_t)r;
+    }
+    close(fds[0]);
+    if (!reaped) waitpid(pid, &status, 0);
+    if (*out_rc != -2) *out_rc = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+    buf[len] = 0;
+    *out_len = len;
+    return buf;
+#endif
+}
+
+/* Run argv with stdout redirected to the already-open dest file.
+ * Returns the exit code, or -1 if the program could not be spawned. */
+static int clip_run_to_file(char *const argv[], FILE *dest) {
+#ifdef _WIN32
+    fflush(stdout);
+    int save_out = _dup(1);
+    int save_in = _dup(0);
+    FILE *nul = fopen("NUL", "rb");
+    if (save_out < 0 || save_in < 0 || !nul) {
+        if (save_out >= 0) _close(save_out);
+        if (save_in >= 0) _close(save_in);
+        if (nul) fclose(nul);
+        return -1;
+    }
+    fflush(dest);
+    _dup2(_fileno(dest), 1);
+    _dup2(_fileno(nul), 0);
+    int rc = _spawnvp(_P_WAIT, argv[0], (const char *const *)argv);
+    fflush(stdout);
+    _dup2(save_out, 1);
+    _dup2(save_in, 0);
+    _close(save_out);
+    _close(save_in);
+    fclose(nul);
+    return rc;
+#else
+    fflush(dest);
+    pid_t pid = fork();
+    if (pid < 0) return -1;
+    if (pid == 0) {
+        int devnull = open("/dev/null", O_RDONLY);
+        if (devnull >= 0) { dup2(devnull, 0); close(devnull); }
+        dup2(fileno(dest), 1);
+        execvp(argv[0], argv);
+        _exit(127);
+    }
+    int status = 0;
+    time_t deadline = time(NULL) + 5; /* _pipe_to_file timeout=5 */
+    while (waitpid(pid, &status, WNOHANG) == 0) {
+        if (time(NULL) >= deadline) {
+            kill(pid, SIGKILL);
+            waitpid(pid, &status, 0);
+            return -2;
+        }
+        struct timespec ts = {0, 10000000};
+        nanosleep(&ts, NULL);
+    }
+    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+#endif
+}
+
+/* PoP: clipboard_xclip_save @ hermes_cli/clipboard.py:_xclip_save
+ * Contract (LIVE): probe TARGETS first -- a missing xclip or no image/png
+ * target returns False and dest is never touched. Otherwise stream the
+ * image/png payload into dest; any failure in that step unlinks dest and
+ * returns False. Success requires a non-empty dest. Returns bool, not the
+ * path: the old PoP shell form returned strdup(out_path) unconditionally
+ * and never probed at all. */
+bool clipboard_xclip_save(const char *out_path) {
+    if (!out_path) return false;
+    char *probe_argv[] = {"xclip", "-selection", "clipboard", "-t", "TARGETS", "-o", NULL};
+    size_t n = 0;
+    int rc = -1;
+    char *probe_out = clip_run_capture(probe_argv, 3, &n, &rc);
+    /* _xclip_save's probe ok() checks stdout only -- the exit code is
+     * deliberately ignored here (unlike _xclip_has_image). */
+    bool has_png = probe_out && strstr(probe_out, "image/png") != NULL;
+    free(probe_out);
+    if (!has_png) return false;
+    FILE *dest = fopen(out_path, "wb");
+    if (!dest) return false;
+    char *save_argv[] = {"xclip", "-selection", "clipboard", "-t", "image/png", "-o", NULL};
+    int src = clip_run_to_file(save_argv, dest);
+    fclose(dest);
+    if (src != 0) {
+        remove(out_path);
+        return false;
+    }
+    struct stat st;
+    return stat(out_path, &st) == 0 && st.st_size > 0;
 }
