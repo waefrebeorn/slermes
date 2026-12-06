@@ -7,12 +7,12 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_sweep_completed_oneshots",
   "inputs": [
-    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"2026-01-01T04:00:00+00:00\",\"id\":\"a\"},{\"state\":\"scheduled\",\"id\":\"b\"}]|1768000000|7|0",
-    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"2026-01-01T04:00:00+00:00\",\"id\":\"a\"}]|1768000000|0|0",
-    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"cron\"},\"last_run_at\":\"2026-01-01T04:00:00+00:00\",\"id\":\"a\"}]|1768000000|7|0",
-    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"bogus\",\"id\":\"a\"}]|1768000000|7|0",
-    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"2026-01-01T04:00:00\",\"id\":123}]|1768000000|7|19800",
-    "[{\"state\":\"error\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"2020-01-01T00:00:00+00:00\",\"id\":\"a\"}]|1768000000|7|0"
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"once\", \"run_at\": \"2025-12-01T08:00:00+05:30\"}, \"enabled\": true, \"state\": \"completed\", \"last_run_at\": \"2025-12-01T08:05:00+05:30\"}], \"now\": 1767225600, \"retention\": 7, \"_off\": 19800}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"once\", \"run_at\": \"2025-12-31T08:00:00+05:30\"}, \"enabled\": true, \"state\": \"completed\", \"last_run_at\": \"2025-12-31T08:05:00+05:30\"}], \"now\": 1767225600, \"retention\": 7, \"_off\": 19800}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"once\", \"run_at\": \"2025-12-01T08:00:00+05:30\"}, \"enabled\": true, \"state\": \"scheduled\", \"last_run_at\": \"2025-12-01T08:05:00+05:30\"}], \"now\": 1767225600, \"retention\": 7, \"_off\": 19800}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30}, \"enabled\": true, \"state\": \"completed\", \"last_run_at\": \"2025-12-01T08:05:00+05:30\"}], \"now\": 1767225600, \"retention\": 7, \"_off\": 19800}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"once\", \"run_at\": \"2025-12-01T08:00:00+05:30\"}, \"enabled\": true, \"state\": \"completed\", \"last_run_at\": null}], \"now\": 1767225600, \"retention\": 7, \"_off\": 19800}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"once\", \"run_at\": \"2025-12-01T08:00:00+05:30\"}, \"enabled\": true, \"state\": \"completed\", \"last_run_at\": \"2025-12-01T08:05:00+05:30\"}], \"now\": 1767225600, \"retention\": 0, \"_off\": 19800}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -28,7 +28,10 @@
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
     "src/agent/secret_scope.c",
-    "lib/libcron/cron.c"
+    "lib/libcron/cron.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c"
   ],
   "cflags": [
     "-I",
@@ -44,5 +47,5 @@
     "-DATADIR=\"/usr/share/hermes\""
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was GATE_DEFECT. Offset-aware ISO parse (was space-only sscanf ignoring offsets); str(rid) for removed ids; retention as core param."
+  "note": "PORTED (measured core). Retention strict-cutoff prune; removed ids collected."
 }

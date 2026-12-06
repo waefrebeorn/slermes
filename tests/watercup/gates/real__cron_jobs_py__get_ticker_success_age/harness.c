@@ -1,21 +1,30 @@
-/* gate: real__cron_jobs_py__get_ticker_success_age — GAP sentinel for get_ticker_success_age */
+/* gate: get_ticker_success_age -- fixtures content|null; pack kind */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <direct.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "get_ticker_success_age";
-}
-
+#include "json.h"
+extern double cronjobs_ticker_success_age(void);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s get_ticker_success_age <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
+    setenv("SLERMES_HOME", ".", 1);
+    setenv("HERMES_HOME", ".", 1);
+    mkdir("cron", 0755);
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("get_ticker_success_age");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        remove("cron/ticker_last_success");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *cv = fx ? json_obj_get(fx, "content") : NULL;
+        if (cv && cv->type == JSON_STRING) {
+            FILE *f = fopen("cron/ticker_last_success", "wb");
+            if (f) { fputs(cv->str_val ? cv->str_val : "", f); fclose(f); }
+        }
+        double r = cronjobs_ticker_success_age();
+        WCUP_VALSTR(r < 0 ? "none" : "age");
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

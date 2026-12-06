@@ -1,11 +1,8 @@
-"""twin for cron/jobs.py:_sweep_completed_oneshots (core form).
-
-Fixtures "JOBS_JSON|NOW_EPOCH|RETENTION|HERMES_OFF"; patches
-_completed_oneshot_retention_days and _parse_aware's hermes tz via a
-fixed-offset _hermes_now so naive stamps attach the fixture offset.
-"""
+"""twin for cron/jobs.py:_sweep_completed_oneshots."""
 import json
+import tempfile
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from watercup_twin_runtime import TwinBase
 
@@ -16,23 +13,18 @@ class _Twin(TwinBase):
     C_FN = "sweep_completed_oneshots_core"
 
     def call(self, inp, inputs, idx=0):
-        parts = inp.rsplit("|", 3)
-        jobs_s, now_s, retention_s, off_s = parts
-        jobs = json.loads(jobs_s)
-        off = int(off_s)
-        tz = timezone(timedelta(seconds=off))
-        now = datetime.fromtimestamp(int(now_s), tz=timezone.utc).astimezone(tz)
-        saved_ret = self._mod._completed_oneshot_retention_days
-        saved_now = self._mod._hermes_now
-        self._mod._completed_oneshot_retention_days = lambda: float(retention_s)
-        self._mod._hermes_now = lambda: now
+        fx = json.loads(inp)
+        mod = self._mod
+        saved = mod._completed_oneshot_retention_days
+        jobs = json.loads(json.dumps(fx.get("jobs", [])))
         removed_ids = set()
         try:
-            removed = self._fn(jobs, now, removed_ids=removed_ids)
+            mod._completed_oneshot_retention_days = lambda: fx.get("retention", 0)
+            now = datetime.fromtimestamp(fx.get("now", 0), tz=timezone.utc)
+            rem = self._fn(jobs, now, removed_ids=removed_ids)
+            return ("1" if rem else "0") + "|" + json.dumps(jobs) + "|" + json.dumps(sorted(removed_ids))
         finally:
-            self._mod._completed_oneshot_retention_days = saved_ret
-            self._mod._hermes_now = saved_now
-        return "%d|%s|%s" % (1 if removed else 0, json.dumps(jobs), json.dumps(sorted(removed_ids)))
+            mod._completed_oneshot_retention_days = saved
 
     def norm(self, c, result):
         c.valstr(result)

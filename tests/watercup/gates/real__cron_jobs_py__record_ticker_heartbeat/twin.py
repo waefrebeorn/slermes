@@ -1,52 +1,20 @@
-"""twin for cron/jobs.py:record_ticker_heartbeat (thin: shared runtime, cross-OS)."""
+"""twin for cron/jobs.py:record_ticker_heartbeat."""
+import json
+import tempfile
+import time as _time_mod
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
 
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+def _sandbox_store(mod, raw_jobs_file_text=None):
+    tmp = tempfile.mkdtemp(prefix="wc_ticker_")
+    cron_dir = Path(tmp) / "cron"
+    cron_dir.mkdir(parents=True, exist_ok=True)
+    jobs_file = cron_dir / "jobs.json"
+    if raw_jobs_file_text is not None:
+        jobs_file.write_text(raw_jobs_file_text, encoding="utf-8")
+    return mod._CronStorePaths(cron_dir, jobs_file, cron_dir / "output"), cron_dir
 
 
 class _Twin(TwinBase):
@@ -54,12 +22,33 @@ class _Twin(TwinBase):
     PY_FN = "record_ticker_heartbeat"
     C_FN = "cronjobs_record_ticker_heartbeat"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        store, cron_dir = _sandbox_store(mod)
+        saved = mod._current_cron_store
+        def shape(name):
+            p = cron_dir / name
+            if not p.exists():
+                return "none"
+            fields = p.read_text(encoding="utf-8").split()
+            if not fields:
+                return "empty"
+            try:
+                float(fields[0])
+                head = "T"
+            except ValueError:
+                head = fields[0]
+            return head + (":P" if len(fields) >= 2 else "")
+        try:
+            mod._current_cron_store = lambda: store
+            self._fn(bool(fx.get("success")))
+            return shape("ticker_heartbeat") + "|" + shape("ticker_last_success")
+        finally:
+            mod._current_cron_store = saved
+
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()

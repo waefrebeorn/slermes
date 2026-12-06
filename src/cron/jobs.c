@@ -243,6 +243,8 @@ char *cronjobs_validate_job_mode_invariants(const char *monitor_script,
 
 /* ── small utilities ──────────────────────────────────────────────── */
 
+static char *cfg_str_id_text(const json_t *v);
+
 static char *xstrdup(const char *s) {
     if (!s) return NULL;
     size_t n = strlen(s) + 1;
@@ -1295,7 +1297,30 @@ static void atomic_write_epoch(const char *path) {
 /* PoP: cronjobs_record_ticker_heartbeat @ cron/jobs.py:record_ticker_heartbeat */
 void cronjobs_record_ticker_heartbeat(bool success) {
     char *hb = cronjobs_ticker_heartbeat_file();
-    if (hb) { atomic_write_epoch(hb); free(hb); }
+    if (hb) {
+        /* LIVE heartbeat marker: "<epoch> <pid>" (success marker: epoch only). */
+        cronjobs_ensure_dirs();
+        char *dir = cronjobs_cron_dir();
+        if (dir) {
+            char tmp[PATH_MAX];
+            snprintf(tmp, sizeof(tmp), "%s/.hb_XXXXXX", dir);
+            int fd = mkstemp(tmp);
+            if (fd >= 0) {
+                char buf[96];
+                int L = snprintf(buf, sizeof(buf), "%ld %ld", (long)time(NULL), (long)getpid());
+                if (write(fd, buf, (size_t)L) == L) {
+                    fsync(fd);
+                    close(fd);
+                    if (util_rename_replace(tmp, hb) != 0) unlink(tmp);
+                } else {
+                    close(fd);
+                    unlink(tmp);
+                }
+            }
+        }
+        free(dir);
+        free(hb);
+    }
     if (success) {
         char *sc = cronjobs_ticker_success_file();
         if (sc) { atomic_write_epoch(sc); free(sc); }
@@ -1303,7 +1328,7 @@ void cronjobs_record_ticker_heartbeat(bool success) {
 }
 
 /* PoP: epoch_file_age @ cron/jobs.py:_epoch_file_age */
-static double epoch_file_age(const char *path) {
+double cronjobs_epoch_file_age_core(const char *path, long long now_epoch) {
     FILE *f = fopen(path, "rb");
     if (!f) return -1.0;
     fseek(f, 0, SEEK_END);
@@ -1325,8 +1350,80 @@ static double epoch_file_age(const char *path) {
     int ok = (endp && endp != p && (*endp == '\0' || isspace((unsigned char)*endp)));
     free(contents);
     if (!ok) return -1.0;
-    double age = (double)time(NULL) - stamp;
+    double age = (double)now_epoch - stamp;
     return age < 0.0 ? 0.0 : age;
+}
+
+static double epoch_file_age(const char *path) {
+    return cronjobs_epoch_file_age_core(path, (long long)time(NULL));
+}
+
+/* PoPs: record_ticker_error/clear_ticker_error/get_ticker_last_error cores
+ * @ cron/jobs.py. Paths are explicit for gate determinism. */
+char *cronjobs_ticker_last_error_core(const char *path) {
+    if (!path) return NULL;
+    FILE *f = fopen(path, "rb");
+    if (!f) return NULL;
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (sz < 0) { fclose(f); return NULL; }
+    char *contents = (char *)malloc((size_t)sz + 1);
+    if (!contents) { fclose(f); return NULL; }
+    size_t n = fread(contents, 1, (size_t)sz, f);
+    fclose(f);
+    contents[n] = '\0';
+    char *p = contents;
+    if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) p += 3;
+    /* splitlines: count lines, join lines[1:] with "\n", strip */
+    int lines = 0;
+    for (char *q = p; ; q++) {
+        if (*q == '\n' || *q == '\0') {
+            lines++;
+            if (!*q) break;
+        }
+    }
+    if (n > 0 && p[n - 1] == '\n') lines--; /* trailing newline is not an extra line */
+    if (lines < 2) { free(contents); return NULL; }
+    char *first_nl = strchr(p, '\n');
+    if (!first_nl) { free(contents); return NULL; }
+    char *joined = str_strip_dup(first_nl + 1);
+    /* str_strip_dup strips both ends; LIVE strips the JOINED string ✓ */
+    if (!joined || !*joined) { free(joined); free(contents); return NULL; }
+    /* collapse internal CR from CRLF files like python splitlines does */
+    for (char *q = joined; *q; q++) {
+        if (*q == '\r' && q[1] == '\n') memmove(q, q + 1, strlen(q));
+    }
+    free(contents);
+    return joined;
+}
+
+void cronjobs_record_ticker_error_core(const char *cron_dir, const char *message,
+                                       long long now_epoch) {
+    if (!cron_dir || !message) return;
+    mkdir_p(cron_dir, 0700);
+    char *stripped = str_strip_dup(message);
+    char tmp[PATH_MAX];
+    snprintf(tmp, sizeof(tmp), "%s/.terr_XXXXXX", cron_dir);
+    int fd = mkstemp(tmp);
+    if (fd < 0) { free(stripped); return; }
+    char buf[8192];
+    int L = snprintf(buf, sizeof(buf), "%lld\n%s\n", now_epoch, stripped ? stripped : "");
+    free(stripped);
+    if (write(fd, buf, (size_t)L) == L) {
+        fsync(fd);
+        close(fd);
+        char path[PATH_MAX];
+        snprintf(path, sizeof(path), "%s/ticker_last_error", cron_dir);
+        if (util_rename_replace(tmp, path) != 0) unlink(tmp);
+    } else {
+        close(fd);
+        unlink(tmp);
+    }
+}
+
+void cronjobs_clear_ticker_error_core(const char *path) {
+    if (path) unlink(path);
 }
 
 /* gate-directed wrapper: -1.0 sentinel = LIVE None */
@@ -1536,50 +1633,109 @@ bool cronjobs_save_jobs(const json_t *jobs) {
     return cronjobs_save_jobs_removed(jobs, NULL);
 }
 
+/* PoP: cronjobs_save_jobs_core @ cron/jobs.py:_save_jobs_unlocked
+ * Merge-unexpected (unless replace) + corrupt refusal, then write the
+ * {"jobs": merged, "updated_at": now_iso_str} payload to jobs_path.
+ * *out_corrupt set when the on-disk store is unparseable (fail closed). */
+bool cronjobs_save_jobs_core(const json_t *jobs, const json_t *removed_ids, int replace,
+                             const char *jobs_path, const char *now_iso_str, int *out_corrupt) {
+    if (out_corrupt) *out_corrupt = 0;
+    if (!jobs || !jobs_path) return false;
+    json_t *merged = NULL;
+    if (replace) {
+        merged = json_copy(jobs);
+    } else {
+        json_t *disk_jobs = NULL;
+        FILE *ef = fopen(jobs_path, "rb");
+        if (ef) {
+            fseek(ef, 0, SEEK_END);
+            long sz = ftell(ef);
+            fseek(ef, 0, SEEK_SET);
+            if (sz >= 0) {
+                char *contents = (char *)malloc((size_t)sz + 1);
+                size_t nn = fread(contents, 1, (size_t)sz, ef);
+                contents[nn] = '\0';
+                bool fb = false;
+                const char *ek = NULL;
+                json_t *data = cronjobs_parse_jobs_file_core(contents, &fb, &ek);
+                free(contents);
+                if (!data) {
+                    fclose(ef);
+                    if (out_corrupt) *out_corrupt = 1;
+                    return false;
+                }
+                disk_jobs = cronjobs_peek_jobs_unlocked_core(data);
+                json_free(data);
+                if (!disk_jobs) {
+                    fclose(ef);
+                    if (out_corrupt) *out_corrupt = 1;
+                    return false;
+                }
+            }
+            fclose(ef);
+        }
+        if (!disk_jobs) disk_jobs = json_array();
+        /* seen = str ids of payload + removed_ids */
+        json_t *seen = json_array();
+        for (size_t i = 0; i < jobs->c.count; i++) {
+            json_t *job = jobs->c.items[i];
+            if (!job || job->type != JSON_OBJECT) continue;
+            char *id = cfg_str_id_text(json_object_get(job, "id"));
+            if (id && *id) json_append(seen, json_string(id));
+            free(id);
+        }
+        if (removed_ids && removed_ids->type == JSON_ARRAY) {
+            for (size_t i = 0; i < removed_ids->c.count; i++) {
+                json_t *rv = removed_ids->c.items[i];
+                if (rv && rv->type == JSON_STRING && rv->str_val && *rv->str_val)
+                    json_append(seen, json_copy(rv));
+            }
+        }
+        merged = json_copy(jobs);
+        for (size_t i = 0; i < disk_jobs->c.count; i++) {
+            json_t *dj = disk_jobs->c.items[i];
+            if (!dj || dj->type != JSON_OBJECT) continue;
+            char *did = cfg_str_id_text(json_object_get(dj, "id"));
+            if (!did || !*did) { free(did); continue; }
+            int found_seen = 0;
+            for (size_t k = 0; k < seen->c.count; k++) {
+                const char *e = json_string_value(seen->c.items[k]);
+                if (e && strcmp(e, did) == 0) { found_seen = 1; break; }
+            }
+            if (!found_seen) {
+                json_append(seen, json_string(did));
+                json_append(merged, json_copy(dj));
+            }
+            free(did);
+        }
+        json_free(seen);
+        json_free(disk_jobs);
+    }
+    json_t *wrapper = json_object();
+    json_set(wrapper, "jobs", merged);
+    json_set(wrapper, "updated_at", json_string(now_iso_str ? now_iso_str : ""));
+    char *text = json_serialize_pretty(wrapper, 2);
+    json_free(wrapper);
+    if (!text) return false;
+    FILE *wf = fopen(jobs_path, "w");
+    if (!wf) { free(text); return false; }
+    fputs(text, wf);
+    fclose(wf);
+    free(text);
+    return true;
+}
+
 static bool cronjobs_save_jobs_removed(const json_t *jobs, const json_t *removed_ids) {
     cronjobs_ensure_dirs();
     char *path = cronjobs_jobs_file();
     if (!path) return false;
-
-    /* Shrink-merge guard (#80624): rescue on-disk jobs a concurrent writer
-     * created since this section loaded. Fast-paths to one stat() when the load
-     * stamp still matches (healthy no-race save). */
-    json_t *merged = cronjobs_merge_unexpected_disk_jobs(jobs, removed_ids);
-    json_t *payload = merged ? merged : json_copy(jobs);
-
-    json_t *wrapper = json_object();
-    json_set(wrapper, "jobs", json_copy(payload));
     char *ts = now_iso();
-    json_set(wrapper, "updated_at", json_string(ts ? ts : ""));
+    int corrupt = 0;
+    bool ok = cronjobs_save_jobs_core(jobs, removed_ids, 0, path, ts ? ts : "", &corrupt);
     free(ts);
-    char *text = json_serialize_pretty(wrapper, 2);
-    json_free(wrapper);
-    json_free(payload);
-    if (!text) { free(path); return false; }
-
-    char *dir = cronjobs_cron_dir();
-    char tmp[PATH_MAX];
-    snprintf(tmp, sizeof(tmp), "%s/.jobs_XXXXXX", dir ? dir : "/tmp");
-    free(dir);
-    int fd = mkstemp(tmp);
-    bool ok = false;
-    if (fd >= 0) {
-        size_t len = strlen(text);
-        if (write(fd, text, len) == (ssize_t)len) {
-            fsync(fd);
-            close(fd);
-            if (util_rename_replace(tmp, path) == 0) {
-                cronjobs_secure_file(path);
-                ok = true;
-            } else unlink(tmp);
-        } else {
-            close(fd);
-            unlink(tmp);
-        }
-    }
-    free(text);
+    if (ok && !corrupt) cronjobs_secure_file(path);
     free(path);
-    cronjobs_records_invalidate_stamp();
+    if (ok) cronjobs_records_invalidate_stamp();
     return ok;
 }
 
@@ -4478,6 +4634,21 @@ void cronjobs_records_invalidate_stamp(void) {
 }
 
 /* PoP: cronjobs_merge_unexpected_disk_jobs @ cron/jobs.py:_merge_unexpected_disk_jobs */
+/* str(id) coercion for merge seen-sets (LIVE str() on ids). */
+static char *cfg_str_id_text(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return NULL;
+    if (v->type == JSON_STRING) return v->str_val ? xstrdup(v->str_val) : NULL;
+    if (v->type == JSON_BOOL) return xstrdup(v->bool_val ? "True" : "False");
+    if (v->type == JSON_NUMBER) {
+        char buf[64];
+        double d = v->num_val;
+        if (d == (double)(long long)d) snprintf(buf, sizeof(buf), "%lld", (long long)d);
+        else snprintf(buf, sizeof(buf), "%g", d);
+        return xstrdup(buf);
+    }
+    return NULL;
+}
+
 json_t *cronjobs_merge_unexpected_disk_jobs(const json_t *jobs,
                                             const json_t *removed_ids) {
     char *cur = cronjobs_records_load_stamp();
@@ -4488,7 +4659,7 @@ json_t *cronjobs_merge_unexpected_disk_jobs(const json_t *jobs,
     }
     free(cur); free(disk);
     json_t *disk_jobs = cronjobs_peek_jobs_unlocked();
-    if (!disk_jobs) return json_copy(jobs);
+    if (!disk_jobs) return NULL; /* corrupt store: fail closed (LIVE raises) */
     json_t *intnd = json_array();
     if (removed_ids && json_is_array(removed_ids)) {
         size_t n = json_array_size(removed_ids);
@@ -4502,16 +4673,19 @@ json_t *cronjobs_merge_unexpected_disk_jobs(const json_t *jobs,
     size_t jn = jobs ? json_array_size(jobs) : 0;
     for (size_t i = 0; i < jn; i++) {
         json_t *job = json_array_get(jobs, i);
-        const char *id = json_object_get_string(job, "id", NULL);
+        if (!job || !json_is_object(job)) continue;
+        char *id = cfg_str_id_text(json_object_get(job, "id"));
         if (id && *id) json_append(new_ids, json_string(id));
+        free(id);
     }
     json_t *recovered = json_array();
     size_t dn = json_array_size(disk_jobs);
     for (size_t i = 0; i < dn; i++) {
         json_t *dj = json_array_get(disk_jobs, i);
         if (!json_is_object(dj)) continue;
-        const char *did = json_object_get_string(dj, "id", NULL);
-        if (!did || !*did) continue;
+        char *did_owned = cfg_str_id_text(json_object_get(dj, "id"));
+        const char *did = did_owned;
+        if (!did || !*did) { free(did_owned); continue; }
         bool keep = true;
         for (size_t k = 0; k < json_array_size(new_ids); k++)
             if (jstr_eq(json_array_get(new_ids, k), did))
@@ -4520,6 +4694,7 @@ json_t *cronjobs_merge_unexpected_disk_jobs(const json_t *jobs,
             for (size_t k = 0; k < json_array_size(intnd); k++)
                 if (jstr_eq(json_array_get(intnd, k), did))
                     { keep = false; break; }
+        free(did_owned);
         if (keep) json_append(recovered, json_copy(dj));
     }
     json_free(new_ids); json_free(intnd); json_free(disk_jobs);

@@ -1,32 +1,32 @@
-/* gate: _epoch_file_age -- pack age in whole days (bucketed) or "none" */
+/* gate: _epoch_file_age core -- {"content": str|null, "_now": epoch} pack %g/none */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
+#include <direct.h>
 #include "watercup.h"
-extern double cronjobs_epoch_file_age_at(const char *path);
-static void wf(const char *content) {
-    FILE *f = fopen("stamp.txt", "wb");
-    if (f) { fputs(content, f); fclose(f); }
-}
+#include "json.h"
+extern double cronjobs_epoch_file_age_core(const char *path, long long now_epoch);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
+    mkdir("cron", 0755);
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_epoch_file_age");
-        remove("stamp.txt");
-        char content[128];
-        if (strcmp(argv[i], "MISSING") != 0) {
-            if (strcmp(argv[i], "OLD") == 0) snprintf(content, sizeof(content), "%lld", (long long)time(NULL) - 90061);
-            else if (strcmp(argv[i], "FUTURE") == 0) snprintf(content, sizeof(content), "%lld", (long long)time(NULL) + 5000);
-            else if (strcmp(argv[i], "BOGUS") == 0) snprintf(content, sizeof(content), "notanumber");
-            else snprintf(content, sizeof(content), "%s", argv[i]);
-            wf(content);
+        remove("cron/ticker_heartbeat");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *cv = fx ? json_obj_get(fx, "content") : NULL;
+        json_t *nv = fx ? json_obj_get(fx, "_now") : NULL;
+        if (cv && cv->type == JSON_STRING) {
+            FILE *f = fopen("cron/ticker_heartbeat", "wb");
+            if (f) { fputs(cv->str_val ? cv->str_val : "", f); fclose(f); }
         }
-        double a = cronjobs_epoch_file_age_at("stamp.txt");
-        char pack[64];
-        if (a < 0) snprintf(pack, sizeof(pack), "none");
-        else snprintf(pack, sizeof(pack), "%lld", (long long)(a / 86400.0));
+        double r = cronjobs_epoch_file_age_core("cron/ticker_heartbeat", nv ? (long long)nv->num_val : 0);
+        char pack[128];
+        if (r < 0) snprintf(pack, sizeof(pack), "none");
+        else snprintf(pack, sizeof(pack), "%g", r);
         WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

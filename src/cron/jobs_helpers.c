@@ -431,7 +431,11 @@ bool sweep_completed_oneshots_core(json_t *raw_jobs, long long now_epoch,
                 else snprintf(rbuf, sizeof(rbuf), "%.17g", d);
             } else if (rid->type == JSON_NULL) rbuf[0] = '\0';
             else snprintf(rbuf, sizeof(rbuf), "%s", "");
-            if (rbuf[0]) json_append(removed_ids, json_string(rbuf));
+            int rid_truthy = rid && !(rid->type == JSON_NULL ||
+                (rid->type == JSON_BOOL && !rid->bool_val) ||
+                (rid->type == JSON_NUMBER && rid->num_val == 0.0) ||
+                (rid->type == JSON_STRING && (!rid->str_val || !*rid->str_val)));
+            if (rid_truthy && rbuf[0]) json_append(removed_ids, json_string(rbuf));
         }
     }
     return removed;

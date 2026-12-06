@@ -1,15 +1,43 @@
-"""twin for cron/jobs.py:get_ticker_last_error (thin: shared runtime, cross-OS)."""
+"""twin for cron/jobs.py:get_ticker_last_error."""
+import json
+import tempfile
+import time as _time_mod
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
+def _sandbox_store(mod, raw_jobs_file_text=None):
+    tmp = tempfile.mkdtemp(prefix="wc_ticker_")
+    cron_dir = Path(tmp) / "cron"
+    cron_dir.mkdir(parents=True, exist_ok=True)
+    jobs_file = cron_dir / "jobs.json"
+    if raw_jobs_file_text is not None:
+        jobs_file.write_text(raw_jobs_file_text, encoding="utf-8")
+    return mod._CronStorePaths(cron_dir, jobs_file, cron_dir / "output"), cron_dir
 
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/jobs.py"
     PY_FN = "get_ticker_last_error"
-    C_FN = "cron_jobs_get_ticker_last_error"
+    C_FN = "cronjobs_ticker_last_error_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        store, cron_dir = _sandbox_store(mod)
+        if fx.get("content") is not None:
+            (cron_dir / "ticker_last_error").write_text(fx["content"], encoding="utf-8")
+        saved = mod._current_cron_store
+        try:
+            mod._current_cron_store = lambda: store
+            r = self._fn()
+            return "none" if r is None else r
+        finally:
+            mod._current_cron_store = saved
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
