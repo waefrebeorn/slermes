@@ -24,6 +24,7 @@
 #include <errno.h>
 
 #include "libpath/path.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ── timeouts / caps (mirror web_git.py) ──────────────────────────────── */
 #define GIT_TIMEOUT_MS 30000
@@ -1210,16 +1211,13 @@ static char *gh_run(const char *cwd, const char **args, size_t n, bool *ok) {
     size_t cap = strlen(cwd) + 32;
     for (size_t i = 0; i < n; i++) cap += strlen(args[i]) + 4;
     char *cmd = malloc(cap);
-    int p = snprintf(cmd, cap, "cd \"%s\" && gh", cwd);
+    char *_qc0 = hcsstuck_shlex_quote(cwd);
+    int p = snprintf(cmd, cap, "cd %s && gh", _qc0 ? _qc0 : "");
+    free(_qc0);
     for (size_t i = 0; i < n; i++) {
-        const char *a = args[i];
-        bool need_q = (a[0] == '\0');
-        for (const char *q = a; *q; q++)
-            if (isspace((unsigned char)*q) || *q=='\'' || *q=='"' || *q=='(' || *q==')' ||
-                *q=='&' || *q=='|' || *q==';' || *q=='<' || *q=='>' || *q=='$' || *q=='\\' ||
-                *q=='`' || *q=='*' || *q=='?') { need_q = true; break; }
-        if (need_q) p += snprintf(cmd + p, cap - p, " '%s'", a);
-        else p += snprintf(cmd + p, cap - p, " %s", a);
+        char *_q = hcsstuck_shlex_quote(args[i]);
+        p += snprintf(cmd + p, cap - p, " %s", _q ? _q : "");
+        free(_q);
     }
     FILE *fp = popen(cmd, "r");
     free(cmd);

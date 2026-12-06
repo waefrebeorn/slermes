@@ -162,8 +162,10 @@ char *trt_transcode_audio_for_stt(const char *file_path, const char *work_dir, c
     char converted[1024];
     snprintf(converted, sizeof(converted), "%s/%s-stt.m4a", work_dir, stem_buf);
     char cmd[2048];
-    snprintf(cmd, sizeof(cmd), "%s -y -i '%s' -vn -ac 1 -ar 16000 -c:a aac -b:a 32k -movflags +faststart '%s' 2>/dev/null",
-             ffmpeg_path, file_path, converted);
+    { char *_qf = hcsstuck_shlex_quote(ffmpeg_path); char *_qi = hcsstuck_shlex_quote(file_path); char *_qo = hcsstuck_shlex_quote(converted);
+      snprintf(cmd, sizeof(cmd), "%s -y -i %s -vn -ac 1 -ar 16000 -c:a aac -b:a 32k -movflags +faststart %s 2>/dev/null",
+               _qf ? _qf : "", _qi ? _qi : "", _qo ? _qo : "");
+      free(_qf); free(_qi); free(_qo); }
     int rc = system(cmd);
     if (rc != 0) {
         if (error_out) *error_out = strdup("STT transcode failed");
@@ -269,7 +271,7 @@ char *trt_sysctl_value(const char *name) {
     /* Python: subprocess.check_output(["/usr/sbin/sysctl", "-n", name]). */
     if (!name) return NULL;
     char cmd[512];
-    snprintf(cmd, sizeof(cmd), "/usr/sbin/sysctl -n '%s' 2>/dev/null", name);
+    { char *_q = hcsstuck_shlex_quote(name); snprintf(cmd, sizeof(cmd), "/usr/sbin/sysctl -n %s 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *f = popen(cmd, "r");
     if (!f) return strdup("");
     char buf[256] = "";
@@ -448,7 +450,7 @@ char *trt_convert_caf_to_wav(const char *file_path) {
         return wav_path;
     /* Try afconvert (macOS only). */
 #ifdef __APPLE__
-    snprintf(cmd, sizeof(cmd), "afconvert '%s' '%s' -d LEI16 -f WAVE 2>/dev/null", file_path, wav_path);
+    { char *_qi = hcsstuck_shlex_quote(file_path); char *_qo = hcsstuck_shlex_quote(wav_path); snprintf(cmd, sizeof(cmd), "afconvert %s %s -d LEI16 -f WAVE 2>/dev/null", _qi ? _qi : "", _qo ? _qo : ""); free(_qi); free(_qo); }
     if (system(cmd) == 0 && access(wav_path, R_OK) == 0)
         return wav_path;
 #endif
@@ -499,12 +501,18 @@ int trt_run_ffmpeg_stt_encode(const char *ffmpeg, const char *input_path,
                               const char *output_path, const char *audio_filter) {
     if (!ffmpeg || !input_path || !output_path) return -1;
     char cmd[8192];
-    size_t off = (size_t)snprintf(cmd, sizeof(cmd), "%s -y -i '%s'", ffmpeg, input_path);
-    if (audio_filter && *audio_filter)
-        off += (size_t)snprintf(cmd + off, sizeof(cmd) - off, " -af '%s'", audio_filter);
+    char *_qf = hcsstuck_shlex_quote(ffmpeg);
+    char *_qi = hcsstuck_shlex_quote(input_path);
+    size_t off = (size_t)snprintf(cmd, sizeof(cmd), "%s -y -i %s", _qf ? _qf : "", _qi ? _qi : "");
+    free(_qf); free(_qi);
+    if (audio_filter && *audio_filter) {
+        char *_qfl = hcsstuck_shlex_quote(audio_filter);
+        off += (size_t)snprintf(cmd + off, sizeof(cmd) - off, " -af %s", _qfl ? _qfl : "");
+        free(_qfl);
+    }
     for (int i = 0; TRT_STT_M4A_ENCODE_ARGS[i]; i++)
         off += (size_t)snprintf(cmd + off, sizeof(cmd) - off, " %s", TRT_STT_M4A_ENCODE_ARGS[i]);
-    snprintf(cmd + off, sizeof(cmd) - off, " '%s' 2>/dev/null", output_path);
+    { char *_qo = hcsstuck_shlex_quote(output_path); snprintf(cmd + off, sizeof(cmd) - off, " %s 2>/dev/null", _qo ? _qo : ""); free(_qo); }
     /* Python subprocess.run(check=True, timeout=120, stdin=DEVNULL). */
     return system(cmd) == 0 ? 0 : -1;
 }
@@ -524,10 +532,12 @@ double trt_probe_audio_duration(const char *file_path, int *ok) {
     const char *ffprobe = transcribe_find_binary("ffprobe");
     if (!ffprobe) return -1.0;
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd),
-             "%s -v error -show_entries format=duration "
-             "-of default=noprint_wrappers=1:nokey=1 '%s' 2>/dev/null",
-             ffprobe, file_path);
+    { char *_qf = hcsstuck_shlex_quote(ffprobe); char *_qi = hcsstuck_shlex_quote(file_path);
+      snprintf(cmd, sizeof(cmd),
+               "%s -v error -show_entries format=duration "
+               "-of default=noprint_wrappers=1:nokey=1 %s 2>/dev/null",
+               _qf ? _qf : "", _qi ? _qi : "");
+      free(_qf); free(_qi); }
     FILE *f = popen(cmd, "r");
     if (!f) return -1.0;
     char buf[256];

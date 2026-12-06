@@ -31,6 +31,7 @@
 #include <pthread.h>
 #ifdef __linux__
 #include <alsa/asoundlib.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
 static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
@@ -1584,15 +1585,15 @@ bool voice_play_audio_file_impl(const char *file_path) {
                strcasecmp(ext, ".flac") == 0 || strcasecmp(ext, ".mp3") == 0 ||
                strcasecmp(ext, ".m4a") == 0)) {
 #ifdef __APPLE__
-        snprintf(cmd, sizeof(cmd), "afplay %s", file_path);
+        { char *_q = hcsstuck_shlex_quote(file_path); snprintf(cmd, sizeof(cmd), "afplay %s", _q ? _q : ""); free(_q); }
         if (system(cmd) == 0) return true;
 #endif
         if (access("ffplay", X_OK) == 0 || access("/usr/bin/ffplay", F_OK) == 0) {
-            snprintf(cmd, sizeof(cmd), "ffplay -nodisp -autoexit -loglevel quiet '%s'", file_path);
+            { char *_q = hcsstuck_shlex_quote(file_path); snprintf(cmd, sizeof(cmd), "ffplay -nodisp -autoexit -loglevel quiet %s", _q ? _q : ""); free(_q); }
             return system(cmd) == 0;
         }
         if (access("aplay", X_OK) == 0) {
-            snprintf(cmd, sizeof(cmd), "aplay -q '%s'", file_path);
+            { char *_q = hcsstuck_shlex_quote(file_path); snprintf(cmd, sizeof(cmd), "aplay -q %s", _q ? _q : ""); free(_q); }
             return system(cmd) == 0;
         }
     }

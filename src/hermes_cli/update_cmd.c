@@ -2563,22 +2563,14 @@ int uc_run_logged_subprocess(char *const argv[], const char *cwd,
     if (!cmd) return -1;
     int p = 0;
     if (cwd && *cwd) {
-        p += snprintf(cmd + p, cap - (size_t)p, "cd \"%s\" && ", cwd);
+        char *_qc = hcsstuck_shlex_quote(cwd);
+        p += snprintf(cmd + p, cap - (size_t)p, "cd %s && ", _qc ? _qc : "");
+        free(_qc);
     }
     for (size_t i = 0; argv[i]; i++) {
-        const char *a = argv[i];
-        bool need_q = (a[0] == '\0');
-        for (const char *q = a; *q; q++) {
-            if (isspace((unsigned char)*q) || *q == '\'' || *q == '"' ||
-                *q == '(' || *q == ')' || *q == '&' || *q == '|' ||
-                *q == ';' || *q == '<' || *q == '>' || *q == '$' ||
-                *q == '\\' || *q == '`' || *q == '*' || *q == '?') {
-                need_q = true;
-                break;
-            }
-        }
-        if (need_q) p += snprintf(cmd + p, cap - (size_t)p, " '%s'", a);
-        else p += snprintf(cmd + p, cap - (size_t)p, " %s", a);
+        char *_q = hcsstuck_shlex_quote(argv[i]);
+        p += snprintf(cmd + p, cap - (size_t)p, " %s", _q ? _q : "");
+        free(_q);
     }
     if ((size_t)p >= cap) { free(cmd); return -1; }
 
@@ -4155,8 +4147,10 @@ int uc_validate_critical_modules_import(const char *root,
 
     /* Run the probe: python -c <probe> in root. */
     char cmd[12000];
-    snprintf(cmd, sizeof(cmd), "cd \"%s\" && \"%s\" -c '%s' 2>&1",
-             root, interpreter, probe);
+    { char *_qr = hcsstuck_shlex_quote(root); char *_qi = hcsstuck_shlex_quote(interpreter); char *_qp = hcsstuck_shlex_quote(probe);
+      snprintf(cmd, sizeof(cmd), "cd %s && %s -c %s 2>&1",
+               _qr ? _qr : "", _qi ? _qi : "", _qp ? _qp : "");
+      free(_qr); free(_qi); free(_qp); }
 
     FILE *fp = popen(cmd, "r");
     if (!fp) return -1;

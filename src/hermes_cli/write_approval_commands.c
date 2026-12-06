@@ -576,7 +576,7 @@ void cmd_debug(const char *args, agent_state_t *state) {
                 struct stat st;
                 if (stat(logpath, &st) == 0) {
                     char cmd[2048];
-                    snprintf(cmd, sizeof(cmd), "tail -20 '%s' 2>/dev/null", logpath);
+                    { char *_q = hcsstuck_shlex_quote(logpath); snprintf(cmd, sizeof(cmd), "tail -20 %s 2>/dev/null", _q ? _q : ""); free(_q); }
                     FILE *lfp = popen(cmd, "r");
                     if (lfp) {
                         printf("\n%s (last 20 lines, %ld bytes):\n", log_files[i], (long)st.st_size);
