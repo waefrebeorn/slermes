@@ -7,11 +7,10 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "get_project_root",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "flat",
+    "nested",
+    "none",
+    "deep3"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
+  "note": "PORTED (measured). Was BUILD FAIL (0-arg harness) over an invented HERMES_PREFIX//usr/local stub. Signature now takes the package dir (LIVE __file__ anchor; no in-tree callers of the old form): parent walk <=2 levels for hermes_agent/compat, else the parent. 4 dir-tree cups MATCH."
 }

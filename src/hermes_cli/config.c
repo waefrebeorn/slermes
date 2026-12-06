@@ -935,15 +935,55 @@ void config_get_env_path(char *out, size_t out_sz) {
     }
 }
 
-/* PoP: config_get_project_root @ hermes_cli/config.py:get_project_root */
-void config_get_project_root(char *out, size_t out_sz) {
-    /* In C, project root is the install prefix */
-    const char *prefix = getenv("HERMES_PREFIX");
-    if (prefix) {
-        snprintf(out, out_sz, "%s", prefix);
-    } else {
-        snprintf(out, out_sz, "/usr/local");
+/* PoP: config_get_project_root @ hermes_cli/config.py:get_project_root
+ * LIVE: Path(project_root_str()) where the root is the parent of the
+ * hermes_cli package dir, walking up at most 2 levels for a folder
+ * holding hermes_agent/compat. The C port has no __file__, so the
+ * package dir arrives as `pkg_dir` (the hermes_cli-equivalent dir).
+ * No in-tree callers of the old (out, sz) form existed. */
+static int cfg_is_dir(const char *path) {
+    struct stat st;
+    return stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0;
+}
+
+static void cfg_dirname_of(char *path) {
+    size_t n = strlen(path);
+    while (n > 1 && (path[n - 1] == '/' || path[n - 1] == '\\')) path[--n] = '\0';
+    for (size_t i = n; i > 0; i--) {
+        if (path[i - 1] == '/' || path[i - 1] == '\\') { path[i - 1] = '\0'; return; }
     }
+    path[0] = '.';
+    path[1] = '\0';
+}
+
+void config_get_project_root(const char *pkg_dir, char *out, size_t out_sz) {
+    char resolved[4096];
+    resolved[0] = '\0';
+#ifdef _WIN32
+    if (pkg_dir && _fullpath(resolved, pkg_dir, sizeof(resolved))) { /* ok */ }
+    else if (pkg_dir) snprintf(resolved, sizeof(resolved), "%s", pkg_dir);
+#else
+    if (pkg_dir && realpath(pkg_dir, resolved)) { /* ok */ }
+    else if (pkg_dir) snprintf(resolved, sizeof(resolved), "%s", pkg_dir);
+#endif
+    char parent[4096];
+    snprintf(parent, sizeof(parent), "%s", resolved);
+    cfg_dirname_of(parent);
+    for (int lvl = 0; lvl < 2; lvl++) {
+        char probe[4096];
+        snprintf(probe, sizeof(probe), "%s/hermes_agent/compat", parent);
+        if (cfg_is_dir(probe)) {
+            snprintf(out, out_sz, "%s", parent);
+            return;
+        }
+        if (lvl == 0) cfg_dirname_of(parent);
+    }
+    /* LIVE returns `parent` (the FIRST parent, i.e. pkg_dir's parent) --
+     * `parent` was mutated in the loop; recompute it. */
+    char first[4096];
+    snprintf(first, sizeof(first), "%s", resolved);
+    cfg_dirname_of(first);
+    snprintf(out, out_sz, "%s", first);
 }
 
 /* PoP: config_ensure_hermes_home @ hermes_cli/config.py:ensure_hermes_home */
