@@ -743,7 +743,7 @@ int cronjobs_parse_duration(const char *s) {
     const char *p = stripped;
     long value = 0; int digits = 0;
     while (*p && isdigit((unsigned char)*p)) { value = value * 10 + (*p - '0'); p++; digits++; }
-    if (!digits) { free(stripped); return -1; }
+    if (!digits) value = 1;   /* LIVE: bare unit ("hour") defaults to 1 */
     while (*p && isspace((unsigned char)*p)) p++;
     /* unit must be one of the accepted whole words */
     static const char *units[] = {
@@ -773,24 +773,63 @@ static bool is_cron_field(const char *s) {
 }
 
 /* PoP: cronjobs_parse_schedule @ cron/jobs.py:parse_schedule */
-json_t *cronjobs_parse_schedule(const char *schedule_in, char **err) {
+/* ISO8601 format with numeric offset: epoch + offset -> "YYYY-MM-DDTHH:MM:SS+HH:MM" */
+static void cfg_iso_format_off(long long epoch, long long off, char *out, size_t out_sz) {
+    time_t wt = (time_t)(epoch + off);
+    struct tm tmv;
+    gmtime_r(&wt, &tmv);
+    char base[32];
+    strftime(base, sizeof(base), "%Y-%m-%dT%H:%M:%S", &tmv);
+    long long ao = off < 0 ? -off : off;
+    snprintf(out, out_sz, "%s%c%02lld:%02lld", base, off < 0 ? '-' : '+',
+             ao / 3600, (ao % 3600) / 60);
+}
+
+char *cronjobs_pure_natural_every_to_cron(const char *rest);
+
+/* PoP: cronjobs_parse_schedule_core @ cron/jobs.py:parse_schedule
+ * now_epoch/hermes_off model _hermes_now() (gate-directed seam; the
+ * wrapper passes the live clock + local offset). err_kind receives a
+ * static token: "cron" | "timestamp" | "duration" | "in-duration" |
+ * "invalid" (message text is not cupped; pack the kind). */
+json_t *cronjobs_parse_schedule_core(const char *schedule_in, long long now_epoch,
+                                     long long hermes_off, const char **err_kind) {
+    if (err_kind) *err_kind = NULL;
     char *schedule = str_strip_dup(schedule_in ? schedule_in : "");
-    if (!schedule) { set_err(err, "out of memory"); return NULL; }
+    if (!schedule) return NULL;
     char *original = xstrdup(schedule);
     char *lower = xstrdup(schedule);
     str_tolower_inplace(lower);
-
     json_t *out = NULL;
 
-    /* "every X" → recurring interval */
-    if (strncmp(lower, "every ", 6) == 0) {
+    int is_every = strncmp(lower, "every ", 6) == 0;
+    const char *rest = is_every ? schedule + 6 : lower;
+    char *rest_s = str_strip_dup(rest);
+    char *cron_expr = cronjobs_pure_natural_every_to_cron(rest_s);
+    if (cron_expr) {
+        char *cerr = NULL;
+        cron_expr_t *ce = cron_parse(cron_expr, &cerr);
+        free(cerr);
+        if (!ce) {
+            if (err_kind) *err_kind = "cron";
+            free(cron_expr); free(rest_s);
+            goto done;
+        }
+        cron_free(ce);
+        out = json_object();
+        json_set(out, "kind", json_string("cron"));
+        json_set(out, "expr", json_string(cron_expr));
+        json_set(out, "display", json_string(original));
+        free(cron_expr); free(rest_s);
+        goto done;
+    }
+    free(rest_s);
+    if (is_every) {
         char *dur = str_strip_dup(schedule + 6);
         int minutes = cronjobs_parse_duration(dur);
         free(dur);
         if (minutes < 0) {
-            char msg[128];
-            snprintf(msg, sizeof(msg), "Invalid duration in 'every' schedule");
-            set_err(err, msg);
+            if (err_kind) *err_kind = "duration";
             goto done;
         }
         out = json_object();
@@ -802,12 +841,12 @@ json_t *cronjobs_parse_schedule(const char *schedule_in, char **err) {
         goto done;
     }
 
-    /* Cron expression: >=5 space-separated fields, first 5 all cron-field chars */
+    /* Cron expression: >=5 fields, first 5 cron-field chars */
     {
-        /* tokenize on whitespace */
         char *dup = xstrdup(schedule);
         char *saveptr = NULL;
-        char *parts[8]; int np = 0;
+        char *parts[8];
+        int np = 0;
         for (char *tok = strtok_r(dup, " \t", &saveptr); tok && np < 8;
              tok = strtok_r(NULL, " \t", &saveptr))
             parts[np++] = tok;
@@ -818,16 +857,12 @@ json_t *cronjobs_parse_schedule(const char *schedule_in, char **err) {
         if (looks_cron) {
             char *cerr = NULL;
             cron_expr_t *ce = cron_parse(schedule, &cerr);
+            free(cerr);
             if (!ce) {
-                char msg[192];
-                snprintf(msg, sizeof(msg), "Invalid cron expression '%s': %s",
-                         schedule, cerr ? cerr : "parse error");
-                free(cerr);
-                set_err(err, msg);
+                if (err_kind) *err_kind = "cron";
                 goto done;
             }
             cron_free(ce);
-            free(cerr);
             out = json_object();
             json_set(out, "kind", json_string("cron"));
             json_set(out, "expr", json_string(schedule));
@@ -836,7 +871,7 @@ json_t *cronjobs_parse_schedule(const char *schedule_in, char **err) {
         }
     }
 
-    /* ISO timestamp: contains 'T' or matches ^\d{4}-\d{2}-\d{2} */
+    /* ISO timestamp */
     {
         bool has_t = strchr(schedule, 'T') != NULL;
         bool date_like = (strlen(schedule) >= 10 &&
@@ -846,59 +881,152 @@ json_t *cronjobs_parse_schedule(const char *schedule_in, char **err) {
                           isdigit((unsigned char)schedule[6]) && schedule[7] == '-' &&
                           isdigit((unsigned char)schedule[8]) && isdigit((unsigned char)schedule[9]));
         if (has_t || date_like) {
-            time_t ts = iso_to_ts(schedule);
-            if (ts == (time_t)-1) {
-                char msg[192];
-                snprintf(msg, sizeof(msg), "Invalid timestamp '%s'", schedule);
-                set_err(err, msg);
+            /* parse wall fields + optional offset ourselves for exactness */
+            long long epoch = 0, off = hermes_off;
+            int aware = 0, ok = 1;
+            {
+                const char *s = schedule;
+                int Y, Mo, D, H = 0, Mi = 0, Se = 0;
+                if (sscanf(s, "%4d-%2d-%2d", &Y, &Mo, &D) != 3) ok = 0;
+                const char *p = s + 10;
+                if (ok && (*p == 'T' || *p == 't' || *p == ' ')) {
+                    p++;
+                    if (sscanf(p, "%2d:%2d:%2d", &H, &Mi, &Se) < 1) {
+                        if (sscanf(p, "%2d:%2d", &H, &Mi) < 2) ok = 0;
+                    }
+                    p += 8;
+                    while (*p && *p != '+' && *p != '-' && *p != 'Z' && *p != 'z' && *p != '.') p++;
+                    if (*p == '.') { p++; while (isdigit((unsigned char)*p)) p++; }
+                    if (*p == 'Z' || *p == 'z') { aware = 1; off = 0; p++; }
+                    else if (*p == '+' || *p == '-') {
+                        int sign = (*p == '-') ? -1 : 1;
+                        int oh = 0, om = 0, consumed = 0;
+                        p++;
+                        if (sscanf(p, "%2d:%2d%n", &oh, &om, &consumed) >= 1) {
+                            /* ok */
+                        } else if (sscanf(p, "%2d%2d%n", &oh, &om, &consumed) >= 1) {
+                            /* ok */
+                        } else ok = 0;
+                        p += consumed;
+                        if (oh > 23 || om > 59) ok = 0;
+                        off = sign * (oh * 3600LL + om * 60LL);
+                        aware = 1;
+                    }
+                    while (*p && isspace((unsigned char)*p)) p++;
+                    if (*p) ok = 0;
+                }
+                if (ok) {
+                    /* python fromisoformat range validation (timegm would normalize) */
+                    static const int mdays[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+                    int leap = (Y % 4 == 0 && (Y % 100 != 0 || Y % 400 == 0));
+                    int dim = mdays[Mo - 1] + ((Mo == 2 && leap) ? 1 : 0);
+                    if (Y < 1 || Mo < 1 || Mo > 12 || D < 1 || D > dim || H > 23 || Mi > 59 || Se > 59) ok = 0;
+                }
+                if (ok) {
+                    struct tm tmv;
+                    tmv.tm_year = Y - 1900; tmv.tm_mon = Mo - 1; tmv.tm_mday = D;
+                    tmv.tm_hour = H; tmv.tm_min = Mi; tmv.tm_sec = Se;
+                    tmv.tm_isdst = 0;
+                    time_t wt = timegm(&tmv);
+                    if (wt == (time_t)-1 && !(Y == 1970 && Mo == 1 && D == 1)) ok = 0;
+                    else epoch = (long long)wt - off;
+                }
+            }
+            if (!ok) {
+                if (err_kind) *err_kind = "timestamp";
                 goto done;
             }
-            char *run_at = iso_local(ts);
-            struct tm lt; localtime_r(&ts, &lt);
-            char disp_time[32];
-            strftime(disp_time, sizeof(disp_time), "%Y-%m-%d %H:%M", &lt);
+            char run_at[64], disp_time[32];
+            cfg_iso_format_off(epoch, off, run_at, sizeof(run_at));
+            {
+                time_t wt = (time_t)(epoch + off);
+                struct tm tmv;
+                gmtime_r(&wt, &tmv);
+                strftime(disp_time, sizeof(disp_time), "%Y-%m-%d %H:%M", &tmv);
+            }
             out = json_object();
             json_set(out, "kind", json_string("once"));
             json_set(out, "run_at", json_string(run_at));
             char disp[64];
             snprintf(disp, sizeof(disp), "once at %s", disp_time);
             json_set(out, "display", json_string(disp));
-            free(run_at);
             goto done;
         }
     }
 
-    /* Duration like "30m"/"2h"/"1d" → one-shot from now */
+    /* "in <duration>" one-shot */
+    if (strncmp(lower, "in ", 3) == 0) {
+        char *dur = str_strip_dup(schedule + 3);
+        int minutes = cronjobs_parse_duration(dur);
+        if (minutes < 0) {
+            if (err_kind) *err_kind = "in-duration";
+            free(dur);
+            goto done;
+        }
+        long long run_epoch = now_epoch + (long long)minutes * 60;
+        char run_at[64];
+        cfg_iso_format_off(run_epoch, hermes_off, run_at, sizeof(run_at));
+        out = json_object();
+        json_set(out, "kind", json_string("once"));
+        json_set(out, "run_at", json_string(run_at));
+        char disp[128];
+        snprintf(disp, sizeof(disp), "once in %s", dur);
+        json_set(out, "display", json_string(disp));
+        free(dur);
+        goto done;
+    }
+
+    /* bare duration -> recurring interval (suppressed ValueError) */
     {
         int minutes = cronjobs_parse_duration(schedule);
         if (minutes >= 0) {
-            time_t run = time(NULL) + (time_t)minutes * 60;
-            char *run_at = iso_local(run);
             out = json_object();
-            json_set(out, "kind", json_string("once"));
-            json_set(out, "run_at", json_string(run_at));
-            char disp[64];
-            snprintf(disp, sizeof(disp), "once in %s", original);
+            json_set(out, "kind", json_string("interval"));
+            json_set(out, "minutes", json_number(minutes));
+            char disp[32];
+            snprintf(disp, sizeof(disp), "every %dm", minutes);
             json_set(out, "display", json_string(disp));
-            free(run_at);
             goto done;
         }
     }
 
-    {
-        char msg[256];
-        snprintf(msg, sizeof(msg),
-                 "Invalid schedule '%s'. Use: duration '30m'/'2h'/'1d', "
-                 "interval 'every 30m', cron '0 9 * * *', or timestamp "
-                 "'2026-02-03T14:00:00'", original);
-        set_err(err, msg);
-    }
-
+    if (err_kind) *err_kind = "invalid";
 done:
     free(schedule);
     free(original);
     free(lower);
     return out;
+}
+
+json_t *cronjobs_parse_schedule(const char *schedule_in, char **err) {
+    time_t now = time(NULL);
+    struct tm lt;
+    localtime_r(&now, &lt);
+#ifdef _WIN32
+    long long off = SLERMES_TM_GMTOFF(&lt);
+#else
+    long long off = lt.tm_gmtoff;
+#endif
+    const char *kind = NULL;
+    json_t *r = cronjobs_parse_schedule_core(schedule_in, (long long)now, off, &kind);
+    if (!r && err) {
+        char msg[512];
+        if (kind && strcmp(kind, "cron") == 0)
+            snprintf(msg, sizeof(msg), "Invalid cron expression '%s'", schedule_in ? schedule_in : "");
+        else if (kind && strcmp(kind, "timestamp") == 0)
+            snprintf(msg, sizeof(msg), "Invalid timestamp '%s'", schedule_in ? schedule_in : "");
+        else if (kind && strcmp(kind, "in-duration") == 0)
+            snprintf(msg, sizeof(msg), "Invalid duration after 'in '");
+        else if (kind && strcmp(kind, "duration") == 0)
+            snprintf(msg, sizeof(msg), "Invalid duration in 'every' schedule");
+        else
+            snprintf(msg, sizeof(msg),
+                     "Invalid schedule '%s'. Use: duration '30m'/'2h'/'1d', "
+                     "interval 'every 30m', cron '0 9 * * *', or timestamp "
+                     "'2026-02-03T14:00:00'", schedule_in ? schedule_in : "");
+        set_err(err, msg);
+    }
+    return r;
 }
 
 /* PoP: recoverable_oneshot_run_at @ cron/jobs.py:_recoverable_oneshot_run_at */

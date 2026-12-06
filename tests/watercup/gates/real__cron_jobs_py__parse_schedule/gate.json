@@ -3,18 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "parse_schedule",
+  "c_fn": "cronjobs_parse_schedule_core",
   "py_module": "cron/jobs.py",
   "py_fn": "parse_schedule",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "30m|1767225600|19800",
+    "every 30m|1767225600|19800",
+    "every monday 9am|1767225600|19800",
+    "weekdays at 9am|1767225600|19800",
+    "0 9 * * *|1767225600|19800",
+    "2026-02-03T14:00:00|1767225600|19800",
+    "2026-02-03T14:00:00+05:30|1767225600|19800",
+    "in 30m|1767225600|19800",
+    "every bogus|1767225600|19800",
+    "in bogus|1767225600|19800",
+    "garbage|1767225600|19800",
+    "hour|1767225600|19800",
+    "2026-13-45T99:99:99|1767225600|19800",
+    "2026-02-03|1767225600|19800"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +37,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Was GATE_DEFECT (gap sentinel). Rewritten per LIVE branch order (natural -> every-interval -> cron -> ISO -> in-duration -> bare-duration interval -> invalid); bare duration is recurring interval (was once in stub). Error kinds cupped, messages not."
 }
