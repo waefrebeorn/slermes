@@ -1221,8 +1221,12 @@ void config_py_secure_dir(const char *path) {
 }
 
 /* PoP: config_py_secure_file @ hermes_cli/config.py:_secure_file */
+extern const char *config_get_managed_system(void);
+
 void config_py_secure_file(const char *path) {
     if (!path) return;
+    /* LIVE _secure_file: skipped when managed (activation sets 0640) */
+    if (config_get_managed_system()) return;
     if (config_py_is_container()) return;
     struct stat st;
     if (stat(path, &st) == 0)

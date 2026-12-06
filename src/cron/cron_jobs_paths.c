@@ -106,37 +106,10 @@ char *cronjobs_ticker_heartbeat_file(void) { return home_join("cron/ticker_heart
 char *cronjobs_ticker_success_file(void) { return home_join("cron/ticker_last_success"); }
 
 
-/* PoP: cronjobs_job_output_dir @ cron/jobs.py:_job_output_dir */
-char *cronjobs_job_output_dir(const char *job_id, char **err) {
-    char *text = str_strip_dup(job_id ? job_id : "");
-    if (!text) return set_err(err, "out of memory");
-    /* Reject empty, ".", "..", or anything with path separators. */
-    if (!*text || strcmp(text, ".") == 0 || strcmp(text, "..") == 0 ||
-        strchr(text, '/') || strchr(text, '\\') || text[0] == '/') {
-        free(text);
-        return set_err(err, "Invalid cron job id for output path");
-    }
-    char *base = cronjobs_output_dir();
-    if (!base) { free(text); return set_err(err, "out of memory"); }
-    size_t n = strlen(base) + 1 + strlen(text) + 1;
-    char *out = malloc(n);
-    if (out) snprintf(out, n, "%s/%s", base, text);
-    free(base);
-    free(text);
-    if (!out) return set_err(err, "out of memory");
-    return out;
-}
 
 
-/* PoP: cronjobs_secure_dir @ cron/jobs.py:_secure_dir */ void cronjobs_secure_dir(const char *path) {
-    if (path) chmod(path, 0700); /* best-effort; ignore errors */
-}
 
 
-/* PoP: cronjobs_secure_file @ cron/jobs.py:_secure_file */ void cronjobs_secure_file(const char *path) {
-    struct stat st;
-    if (path && stat(path, &st) == 0) chmod(path, 0600);
-}
 
 
 /* PoP: cronjobs_ensure_dirs @ cron/jobs.py:ensure_dirs */

@@ -181,6 +181,52 @@ bool cronjobs_has_pause_marker(const json_t *job);
 bool cronjobs_is_job_runnable(const json_t *job);
 char *cronjobs_effective_job_state(const json_t *job);
 char *cronjobs_canonical_skill_ref(const char *raw);
+/* strict-JSON scan: unescaped control chars (<0x20) inside strings make
+ * python json.loads(strict) fail -> retry with strict=False. */
+static int cfg_json_has_control_in_string(const char *s) {
+    int in_str = 0;
+    for (const char *p = s; *p; p++) {
+        unsigned char c = (unsigned char)*p;
+        if (in_str) {
+            if (c == '\\') { if (p[1]) p++; continue; }
+            if (c == '"') { in_str = 0; continue; }
+            if (c < 0x20) return 1;
+        } else if (c == '"') in_str = 1;
+    }
+    return 0;
+}
+
+/* PoP: cronjobs_parse_jobs_file_core @ cron/jobs.py:_parse_jobs_file
+ * Content-based core: utf-8-sig BOM stripped by caller-visible bytes;
+ * strict parse, on control-char strings retry lenient (port parser is
+ * lenient) with fallback flag. Returns NULL + *err_kind on failure. */
+json_t *cronjobs_parse_jobs_file_core(const char *contents, bool *used_fallback,
+                                      const char **err_kind) {
+    if (used_fallback) *used_fallback = false;
+    if (err_kind) *err_kind = NULL;
+    if (!contents) { if (err_kind) *err_kind = "io"; return NULL; }
+    const char *p = contents;
+    if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) p += 3;
+    if (cfg_json_has_control_in_string(p)) {
+        char *err = NULL;
+        json_t *d = json_parse(p, &err);
+        free(err);
+        if (!d) { if (err_kind) *err_kind = "parse"; return NULL; }
+        if (used_fallback) *used_fallback = true;
+        return d;
+    }
+    char *err = NULL;
+    json_t *d = json_parse(p, &err);
+    if (!d) {
+        free(err);
+        /* strict retry would fail identically on syntax errors; python
+         * raises the strict=False error -- same kind either way */
+        if (err_kind) *err_kind = "parse";
+        return NULL;
+    }
+    return d;
+}
+
 json_t *cronjobs_parse_jobs_file(const char *path, bool *used_strict_fallback,
                                  char **err);
 json_t *cronjobs_peek_jobs_unlocked(void);
@@ -286,7 +332,8 @@ char *cronjobs_job_output_dir(const char *job_id, char **err) {
     if (!text) return set_err(err, "out of memory");
     /* Reject empty, ".", "..", or anything with path separators. */
     if (!*text || strcmp(text, ".") == 0 || strcmp(text, "..") == 0 ||
-        strchr(text, '/') || strchr(text, '\\') || text[0] == '/') {
+        strchr(text, '/') || strchr(text, '\\') || text[0] == '/' ||
+        ((text[0] >= 'A' && text[0] <= 'Z') || (text[0] >= 'a' && text[0] <= 'z')) && text[1] == ':') {
         free(text);
         return set_err(err, "Invalid cron job id for output path");
     }
@@ -302,14 +349,19 @@ char *cronjobs_job_output_dir(const char *job_id, char **err) {
 }
 
 /* PoP: cronjobs_secure_dir @ cron/jobs.py:_secure_dir */
+extern void config_py_secure_dir(const char *path);
  void cronjobs_secure_dir(const char *path) {
-    if (path) chmod(path, 0700); /* best-effort; ignore errors */
+    /* LIVE: delegates to hermes_cli.config._secure_dir (measured policy:
+     * managed/container/HERMES_HOME_MODE aware). */
+    config_py_secure_dir(path);
 }
 
 /* PoP: cronjobs_secure_file @ cron/jobs.py:_secure_file */
+extern void config_py_secure_file(const char *path);
  void cronjobs_secure_file(const char *path) {
-    struct stat st;
-    if (path && stat(path, &st) == 0) chmod(path, 0600);
+    /* LIVE: delegates to hermes_cli.config._secure_file (managed/container
+     * skip included). */
+    config_py_secure_file(path);
 }
 
 /* PoP: cronjobs_ensure_dirs @ cron/jobs.py:ensure_dirs */
@@ -2523,7 +2575,7 @@ static int cmp_str_desc(const void *a, const void *b) {
 }
 
 /* PoP: prune_job_output @ cron/jobs.py:_prune_job_output */
-static int prune_job_output(const char *dir, int keep) {
+int cronjobs_prune_job_output(const char *dir, int keep) {
     if (keep <= 0) return 0;
     DIR *d = opendir(dir);
     if (!d) return 0;
@@ -2581,7 +2633,7 @@ char *cronjobs_save_job_output(const char *job_id, const char *output) {
             else unlink(tmp);
         } else { close(fd); unlink(tmp); }
     }
-    prune_job_output(dir, cron_output_keep());
+    cronjobs_prune_job_output(dir, cron_output_keep());
     free(outfile);
     free(dir);
     return result;
@@ -3202,23 +3254,18 @@ json_t *cronjobs_parse_jobs_file(const char *path, bool *used_strict_fallback,
     }
     fclose(f);
     raw[len] = '\0';
-    char *p = raw;
-    if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB &&
-        (unsigned char)p[2] == 0xBF)
-        p += 3;
-    char *perr = NULL;
-    json_t *data = json_parse(p, &perr);
-    if (!data) {
-        char msg[256];
-        snprintf(msg, sizeof(msg), "Cron database corrupted and unrepairable: %s",
-                 perr ? perr : "parse error");
-        set_err(err, msg);
-        free(perr); free(raw);
-        return NULL;
+    {
+        bool fb = false;
+        const char *kind = NULL;
+        json_t *data = cronjobs_parse_jobs_file_core(raw, &fb, &kind);
+        if (used_strict_fallback) *used_strict_fallback = fb;
+        free(raw);
+        if (!data) {
+            set_err(err, "Cron database corrupted and unrepairable: parse error");
+            return NULL;
+        }
+        return data;
     }
-    if (used_strict_fallback) *used_strict_fallback = false;
-    free(raw);
-    return data;
 }
 
 /* === merged from port_jobs.c === */
@@ -3298,6 +3345,11 @@ int cron_jobs_use_cron_store(const char *arg) {
     printf("cron store routed to %.*s/cron\n",
            (int)(tab ? (size_t)(tab - arg) : strlen(arg)), arg);
     return 0;
+}
+
+/* PoP: cronjobs_get_cron_output_dir_core @ cron/jobs.py:get_cron_output_dir */
+char *cronjobs_get_cron_output_dir_core(const char *store_output_dir) {
+    return xstrdup(store_output_dir ? store_output_dir : "");
 }
 
 /* PoP: cron_jobs_get_cron_output_dir @ cron/jobs.py:get_cron_output_dir */
