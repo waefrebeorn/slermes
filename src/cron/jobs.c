@@ -4034,6 +4034,73 @@ bool cronjobs_job_is_stale_error_recurring(json_t *job,
 /* Persist a countable, probe-visible signal for one stale-error re-arm.
  * Best-effort: telemetry failures never break a tick. */
 static long g_persisted_error_recoveries = 0;
+/* PoP: cronjobs_append_telemetry_core @ cron/jobs.py:_append_telemetry_record
+ * recent.append(entry) bounded to last 20; appends json.dumps(entry)+"\n"
+ * to <dir>/<filename> (mkdir -p of dir first, best-effort). */
+void cronjobs_append_telemetry_core(const char *dir, const char *filename,
+                                    const json_t *entry, json_t *recent) {
+    if (recent && recent->type == JSON_ARRAY && entry) {
+        json_append(recent, json_copy(entry));
+        while (recent->c.count > 20) {
+            json_free(recent->c.items[0]);
+            json_array_remove(recent, 0);
+        }
+    }
+    if (!dir || !filename || !entry) return;
+    /* _ensure_cron_dir: mkdir parents best-effort */
+    {
+        char tmp[4096];
+        snprintf(tmp, sizeof(tmp), "%s", dir);
+        for (char *q = tmp + 1; *q; q++) {
+            if (*q == '/' || *q == '\\') { *q = '\0'; mkdir(tmp, 0755); *q = '/'; }
+        }
+        mkdir(tmp, 0755);
+    }
+    char path[8192];
+    snprintf(path, sizeof(path), "%s/%s", dir, filename);
+    FILE *fh = fopen(path, "a");
+    if (!fh) return;
+    char *ser = json_serialize(entry);
+    if (ser) {
+        /* json_serialize is compact; LIVE json.dumps uses default separators.
+         * Re-dump via libjson default for byte parity. */
+        char *err = NULL;
+        json_t *chk = json_parse(ser, &err);
+        free(err);
+        char *dflt = chk ? json_dumps_default(chk) : NULL;
+        fputs(dflt ? dflt : ser, fh);
+        fputc('\n', fh);
+        free(dflt);
+        if (chk) json_free(chk);
+    }
+    free(ser);
+    fclose(fh);
+}
+
+/* PoP: cronjobs_record_persisted_core @ cron/jobs.py:_record_persisted_error_recovery
+ * Entry shape + counter/recent/file side effects over explicit state. */
+json_t *cronjobs_record_persisted_core(const char *dir, const json_t *job,
+                                       const char *previous_next_run,
+                                       const char *rearmed_at,
+                                       json_t *recent, long *counter) {
+    json_t *entry = json_object();
+    if (!entry) return NULL;
+    json_t *idv = job ? json_object_get(job, "id") : NULL;
+    json_object_set(entry, "job_id", idv ? json_copy(idv) : json_new_null());
+    json_t *namev = job ? json_object_get(job, "name") : NULL;
+    int name_truthy = namev && !(namev->type == JSON_NULL ||
+        (namev->type == JSON_STRING && (!namev->str_val || !namev->str_val[0])) ||
+        (namev->type == JSON_BOOL && !namev->bool_val) ||
+        (namev->type == JSON_NUMBER && namev->num_val == 0));
+    json_object_set(entry, "name", json_copy(name_truthy ? namev : (idv ? idv : json_new_null())));
+    json_object_set(entry, "previous_next_run_at",
+                    previous_next_run ? json_string(previous_next_run) : json_new_null());
+    json_object_set(entry, "rearmed_at", json_string(rearmed_at ? rearmed_at : ""));
+    if (counter) *counter += 1;
+    cronjobs_append_telemetry_core(dir, "persisted_error_recoveries.jsonl", entry, recent);
+    return entry;
+}
+
 void cronjobs_record_persisted_error_recovery(const json_t *job,
                                               const char *previous_next_run)
 {

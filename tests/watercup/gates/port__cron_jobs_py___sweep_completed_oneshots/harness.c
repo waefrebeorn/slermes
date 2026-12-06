@@ -1,21 +1,47 @@
-/* gate: {'name': 'port__cron_jobs_py___sweep_completed_oneshots', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_sweep_completed_oneshots', 'py_module': 'cron/jobs.py', 'py_fn': '_sweep_completed_oneshots', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/cron/jobs_helpers.c', 'src/plugins/platforms/qqbot/shell_hooks.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src', '-DHERMES_VERSION="0.21.0"', '-DHERMES_RELEASE_DATE="2026-10-15"', '-DATADIR="/usr/share/hermes"'], 'classification': 'PORTED'} — GAP sentinel for _sweep_completed_oneshots */
+/* gate: _sweep_completed_oneshots core -- pack "<removed>|<jobs dump>|<ids dump>" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_sweep_completed_oneshots";
-}
-
+#include "json.h"
+extern bool sweep_completed_oneshots_core(json_t *raw_jobs, long long now_epoch,
+                                          double retention_days, long long hermes_off,
+                                          json_t *removed_ids);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _sweep_completed_oneshots <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_sweep_completed_oneshots");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *fix = argv[i];
+        const char *b1 = strrchr(fix, '|');
+        const char *b2 = b1 ? memchr(fix, 0, 0) : NULL;
+        (void)b2;
+        /* last three fields are numeric params; jobs json is everything before them */
+        const char *seps[3];
+        int nsep = 0;
+        for (const char *p = fix + strlen(fix); p > fix && nsep < 3;) {
+            p--;
+            if (*p == '|') seps[nsep++] = p;
+        }
+        char pack[16384];
+        if (nsep < 3) { snprintf(pack, sizeof(pack), "badfixture"); }
+        else {
+            char *err = NULL;
+            char *jobs_s = strndup(fix, (size_t)(seps[2] - fix));
+            json_t *jobs = json_parse(jobs_s, &err);
+            long long now = strtoll(seps[2] + 1, NULL, 10);
+            double retention = strtod(seps[1] + 1, NULL);
+            long long off = strtoll(seps[0] + 1, NULL, 10);
+            json_t *removed_ids = json_array();
+            int removed = sweep_completed_oneshots_core(jobs, now, retention, off, removed_ids);
+            char *jdump = jobs ? json_dumps_default(jobs) : NULL;
+            char *idump = json_dumps_default(removed_ids);
+            snprintf(pack, sizeof(pack), "%d|%s|%s", removed ? 1 : 0, jdump ? jdump : "null", idump ? idump : "null");
+            free(jdump); free(idump); free(jobs_s);
+            if (jobs) json_free(jobs);
+            json_free(removed_ids);
+            free(err);
+        }
+        WCUP_VALSTR(pack);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

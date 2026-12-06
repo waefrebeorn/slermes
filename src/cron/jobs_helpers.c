@@ -307,6 +307,32 @@ double completed_oneshot_retention_days_core(const json_t *cfg) {
     return days;
 }
 
+/* PoP: cron_output_keep_core @ cron/jobs.py:_cron_output_keep
+ * _cron_config_number("output_retention", 50, int) over a cfg param. */
+int cron_output_keep_core(const json_t *cfg) {
+    const int dflt = 50;
+    if (!cfg || cfg->type != JSON_OBJECT) return dflt;
+    json_t *cron_cfg = json_object_get(cfg, "cron");
+    if (!cron_cfg || cron_cfg->type != JSON_OBJECT) return dflt;
+    json_t *v = json_object_get(cron_cfg, "output_retention");
+    if (!v) return dflt;
+    if (v->type == JSON_NUMBER) return (int)v->num_val;
+    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    if (v->type == JSON_STRING && v->str_val) {
+        char *e = NULL;
+        long parsed = strtol(v->str_val, &e, 10);
+        /* python int("30") ok; int("30.5") ValueError -> default via cast(default) path:
+         * _cron_config_number: cast(cron_cfg.get(key, default)) -- cast failure raises ->
+         * except -> cast(default). Float strings fail int() -> default. */
+        if (e && e != v->str_val) {
+            while (*e && isspace((unsigned char)*e)) e++;
+            if (!*e) return (int)parsed;
+        }
+        return dflt;
+    }
+    return dflt;
+}
+
 double completed_oneshot_retention_days(void) {
     json_t *cfg = config_py_load_config_impl(0);
     double days = completed_oneshot_retention_days_core(cfg);
@@ -315,38 +341,122 @@ double completed_oneshot_retention_days(void) {
 }
 
 /* PoP: sweep_completed_oneshots @ cron/jobs.py:_sweep_completed_oneshots */
+/* ISO8601 -> epoch with offset handling (mirrors _parse_aware for the
+ * sweep: naive read as system-local). Returns 0 ok / -1 unparseable. */
+static int cfg_iso_to_epoch(const char *s, long long hermes_off, long long *out_epoch) {
+    if (!s || !*s) return -1;
+    int Y, Mo, D;
+    const char *p = s;
+    if (sscanf(p, "%4d-%2d-%2d", &Y, &Mo, &D) != 3) return -1;
+    p += 10;
+    int H = 0, Mi = 0, Se = 0;
+    long long off = hermes_off;
+    if (*p == 'T' || *p == 't' || *p == ' ') {
+        p++;
+        const char *q = p;
+        int vals[3] = {0, 0, 0};
+        int got = 0;
+        for (int i = 0; i < 3; i++) {
+            if (!isdigit((unsigned char)*q)) break;
+            vals[i] = (int)strtol(q, (char **)&q, 10);
+            got++;
+            if (*q == ':') q++;
+            else break;
+        }
+        if (got == 0 || got == 2 && q[-1] != ':' && q[-1] != '\0') { /* partial times */ }
+        H = vals[0]; Mi = vals[1]; Se = vals[2];
+        while (*p && *p != '+' && *p != '-' && *p != 'Z' && *p != 'z' && *p != '.') p++;
+        if (*p == '.') { p++; while (isdigit((unsigned char)*p)) p++; }
+        if (*p == 'Z' || *p == 'z') { off = 0; p++; }
+        else if (*p == '+' || *p == '-') {
+            int sign = (*p == '-') ? -1 : 1;
+            int oh = 0, om = 0, consumed = 0;
+            p++;
+            if (sscanf(p, "%2d:%2d%n", &oh, &om, &consumed) < 1 &&
+                sscanf(p, "%2d%2d%n", &oh, &om, &consumed) < 1) return -1;
+            p += consumed;
+            if (oh > 23 || om > 59) return -1;
+            off = sign * (oh * 3600LL + om * 60LL);
+        }
+    }
+    while (*p && isspace((unsigned char)*p)) p++;
+    if (*p) return -1;
+    static const int mdays[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    if (Mo < 1 || Mo > 12) return -1;
+    int leap = (Y % 4 == 0 && (Y % 100 != 0 || Y % 400 == 0));
+    int dim = mdays[Mo - 1] + ((Mo == 2 && leap) ? 1 : 0);
+    if (D < 1 || D > dim || H > 23 || Mi > 59 || Se > 59) return -1;
+    struct tm tmv;
+    tmv.tm_year = Y - 1900; tmv.tm_mon = Mo - 1; tmv.tm_mday = D;
+    tmv.tm_hour = H; tmv.tm_min = Mi; tmv.tm_sec = Se; tmv.tm_isdst = 0;
+    time_t wt = timegm(&tmv);
+    if (wt == (time_t)-1 && !(Y == 1970 && Mo == 1 && D == 1 && H == 0 && Mi == 0 && Se == 0)) return -1;
+    *out_epoch = (long long)wt - off;
+    return 0;
+}
+
+/* PoP: sweep_completed_oneshots_core @ cron/jobs.py:_sweep_completed_oneshots
+ * In-place prune of completed one-shots older than retention. */
+bool sweep_completed_oneshots_core(json_t *raw_jobs, long long now_epoch,
+                                   double retention_days, long long hermes_off,
+                                   json_t *removed_ids) {
+    if (!raw_jobs || raw_jobs->type != JSON_ARRAY) return false;
+    if (retention_days <= 0) return false;
+    double cutoff = (double)now_epoch - retention_days * 86400.0;
+    bool removed = false;
+    for (size_t i = raw_jobs->c.count; i-- > 0; ) {
+        json_t *rj = raw_jobs->c.items[i];
+        if (!rj || rj->type != JSON_OBJECT) continue;
+        json_t *st = json_object_get(rj, "state");
+        if (!st || st->type != JSON_STRING || strcmp(st->str_val ? st->str_val : "", "completed") != 0) continue;
+        json_t *sched = json_object_get(rj, "schedule");
+        const char *kind = (sched && sched->type == JSON_OBJECT) ? json_object_get_string(sched, "kind", "") : "";
+        if (strcmp(kind, "once") != 0) continue;
+        json_t *lr = json_object_get(rj, "last_run_at");
+        if (!lr || lr->type != JSON_STRING || !lr->str_val || !lr->str_val[0]) continue;
+        long long lr_epoch = 0;
+        if (cfg_iso_to_epoch(lr->str_val, hermes_off, &lr_epoch) != 0) continue;
+        if (!((double)lr_epoch < cutoff)) continue;
+        json_t *rid = json_object_get(rj, "id");
+        json_array_remove(raw_jobs, i);
+        removed = true;
+        if (removed_ids && removed_ids->type == JSON_ARRAY && rid) {
+            char rbuf[2048];
+            /* str(rid) */
+            if (rid->type == JSON_STRING) snprintf(rbuf, sizeof(rbuf), "%s", rid->str_val ? rid->str_val : "");
+            else if (rid->type == JSON_BOOL) snprintf(rbuf, sizeof(rbuf), "%s", rid->bool_val ? "True" : "False");
+            else if (rid->type == JSON_NUMBER) {
+                double d = rid->num_val;
+                if (d == (double)(long long)d) snprintf(rbuf, sizeof(rbuf), "%lld", (long long)d);
+                else snprintf(rbuf, sizeof(rbuf), "%.17g", d);
+            } else if (rid->type == JSON_NULL) rbuf[0] = '\0';
+            else snprintf(rbuf, sizeof(rbuf), "%s", "");
+            if (rbuf[0]) json_append(removed_ids, json_string(rbuf));
+        }
+    }
+    return removed;
+}
+
 bool sweep_completed_oneshots(json_t *raw_jobs, const char *now_iso,
                                json_t *removed_ids) {
     if (!raw_jobs || !json_is_array(raw_jobs)) return false;
     double retention = completed_oneshot_retention_days();
     if (retention <= 0) return false;
-    /* cutoff = now - retention_days (ISO compare via string; parse to epoch) */
-    double now_epoch = iso8601_to_epoch(now_iso);
-    double cutoff_epoch = now_epoch - retention * 86400.0;
-    bool removed = false;
-    /* iterate backwards so removal is safe */
-    size_t n = json_len(raw_jobs);
-    for (size_t i = n; i-- > 0; ) {
-        json_t *rj = json_get(raw_jobs, i);
-        if (!rj || rj->type != JSON_OBJECT) continue;
-        const char *st = json_get_str(rj, "state", "");
-        if (strcmp(st, "completed") != 0) continue;
-        json_t *sched = json_object_get(rj, "schedule");
-        const char *kind = sched ? json_get_str(sched, "kind", "") : "";
-        if (strcmp(kind, "once") != 0) continue;
-        const char *last_run = json_get_str(rj, "last_run_at", "");
-        if (!*last_run) continue;
-        double lr = iso8601_to_epoch(last_run);
-        if (lr < 0) continue;  /* unparseable → keep */
-        if (lr >= cutoff_epoch) continue;
-        const char *rid = json_get_str(rj, "id", "");
-        json_array_remove(raw_jobs, i);
-        removed = true;
-        if (removed_ids && removed_ids->type == JSON_ARRAY && *rid)
-            json_array_append(removed_ids, json_string(rid));
+    long long now_epoch = 0;
+    long long hermes_off = 0;
+    {
+        time_t now = time(NULL);
+        struct tm lt;
+        localtime_r(&now, &lt);
+#ifdef _WIN32
+        hermes_off = SLERMES_TM_GMTOFF(&lt);
+#else
+        hermes_off = lt.tm_gmtoff;
+#endif
+        now_epoch = (long long)now;
     }
-    (void)removed;
-    return removed;
+    (void)now_iso;
+    return sweep_completed_oneshots_core(raw_jobs, now_epoch, retention, hermes_off, removed_ids);
 }
 
 /* convert "YYYY-MM-DDTHH:MM:SS+ZZ:ZZ" -> epoch (UTC). Returns -1 on parse fail. */

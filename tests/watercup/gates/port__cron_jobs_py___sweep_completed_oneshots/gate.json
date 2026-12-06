@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_sweep_completed_oneshots",
+  "c_fn": "sweep_completed_oneshots_core",
   "py_module": "cron/jobs.py",
   "py_fn": "_sweep_completed_oneshots",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"2026-01-01T04:00:00+00:00\",\"id\":\"a\"},{\"state\":\"scheduled\",\"id\":\"b\"}]|1768000000|7|0",
+    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"2026-01-01T04:00:00+00:00\",\"id\":\"a\"}]|1768000000|0|0",
+    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"cron\"},\"last_run_at\":\"2026-01-01T04:00:00+00:00\",\"id\":\"a\"}]|1768000000|7|0",
+    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"bogus\",\"id\":\"a\"}]|1768000000|7|0",
+    "[{\"state\":\"completed\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"2026-01-01T04:00:00\",\"id\":123}]|1768000000|7|19800",
+    "[{\"state\":\"error\",\"schedule\":{\"kind\":\"once\"},\"last_run_at\":\"2020-01-01T00:00:00+00:00\",\"id\":\"a\"}]|1768000000|7|0"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -19,7 +20,15 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src/cron/jobs_helpers.c",
-    "src/plugins/platforms/qqbot/shell_hooks.c"
+    "src/plugins/platforms/qqbot/shell_hooks.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c",
+    "src/cron/cron_jobs_fields.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -34,7 +43,6 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Was GATE_DEFECT. Offset-aware ISO parse (was space-only sscanf ignoring offsets); str(rid) for removed ids; retention as core param."
 }

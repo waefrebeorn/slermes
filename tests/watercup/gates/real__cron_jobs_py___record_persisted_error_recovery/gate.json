@@ -3,18 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_record_persisted_error_recovery",
+  "c_fn": "cronjobs_record_persisted_core",
   "py_module": "cron/jobs.py",
   "py_fn": "_record_persisted_error_recovery",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"id\":\"j1\",\"name\":\"Job One\"}|2026-01-01T00:00:00+00:00|2026-01-02T03:04:05+00:00|[]|0",
+    "{\"id\":\"j2\"}|prev|2026-01-02T03:04:05+00:00|[{\"x\":1}]|41"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c",
+    "src/cron/cron_jobs_fields.c",
+    "src/cron/jobs_helpers.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +32,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Was GATE_DEFECT. Entry shape (job_id/name-or-id/prev/rearmed) + counter/recent/file side effects; name fallback fixed for missing name."
 }
