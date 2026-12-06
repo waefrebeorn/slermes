@@ -21,7 +21,10 @@
 #include "hermes_core_types.h"
 #include "hermes_agent.h"
 #include "hermes_json.h"
+#include "json.h"
 #include "hermes_logger.h"
+#include <math.h>
+#include <ctype.h>
 #include <math.h>
 
 /* Port of Python: _build_codex_gpt55_autoraise_notice
@@ -236,6 +239,51 @@ char *agent_agent_init_u_custom_provider_runtime_ids(const char *value) {
     if (out) snprintf(out, need, "[\"%s\",\"%s\"]", first, second);
     free(norm); free(prefixed);
     return out ? out : strdup("[]");
+}
+
+/* PoP: bcd_build_codex_gpt5_autoraise_notice @ agent/agent_init_compression_notice.py:_build_codex_gpt5_autoraise_notice */
+/* The stub PRINTED a notice and returned 0, using the raw argument as the model name -- so no gate could
+ * ever compare it with LIVE's returned banner, and the text it printed was wrong for every real input.
+ * This is the value function: (autoraise JSON, context_length or 0) -> malloc'd notice. */
+char *bcd_build_codex_gpt5_autoraise_notice(const char *autoraise_json, long context_length)
+{
+    char model[128] = "gpt-5.4/5.5";
+    double from_v = 0.0, to_v = 0.0;
+    if (autoraise_json && *autoraise_json) {
+        json_t *o = json_parse(autoraise_json, NULL);
+        if (o && o->type == JSON_OBJECT) {
+            json_t *m = json_obj_get(o, "model");
+            if (m && m->str_val && *m->str_val) {
+                snprintf(model, sizeof model, "%s", m->str_val);
+            }
+            json_t *fr = json_obj_get(o, "from");
+            json_t *to = json_obj_get(o, "to");
+            if (fr && fr->type == JSON_NUMBER) from_v = fr->num_val;
+            if (to && to->type == JSON_NUMBER) to_v = to->num_val;
+        }
+        /* rsplit("/", 1)[-1], lowercased, stripped */
+        char *slash = strrchr(model, '/');
+        if (slash) memmove(model, slash + 1, strlen(slash + 1) + 1);
+        for (char *q = model; *q; q++) *q = (char)tolower((unsigned char)*q);
+        char *a = model;
+        while (*a == ' ' || *a == '\t') a++;
+        if (a != model) memmove(model, a, strlen(a) + 1);
+        for (size_t n = strlen(model); n && (model[n - 1] == ' ' || model[n - 1] == '\t'); n--)
+            model[n - 1] = '\0';
+        if (o) json_free(o);
+    }
+    char cap[32];
+    if (context_length > 0) snprintf(cap, sizeof cap, "%ldK", (long)rint((double)context_length / 1000.0));
+    else snprintf(cap, sizeof cap, "%s", strncmp(model, "gpt-5.3-codex-spark", 19) == 0 ? "128K" : "272K");
+    long from_pct = (long)rint(from_v * 100.0);
+    long to_pct = (long)rint(to_v * 100.0);
+    char out[900];
+    snprintf(out, sizeof out,
+             "\xE2\x84\xB9 Codex %s caps context at %s, so auto-compaction was raised to %ld%% (from %ld%%) "
+             "to use more of the window before summarizing.\n"
+             "  Opt back out: hermes config set compression.codex_gpt55_autoraise false",
+             model, cap, to_pct, from_pct);
+    return strdup(out);
 }
 
 /* PoP: agent_agent_init_u_build_codex_gpt5_autoraise_notice @ agent/agent_init_compression_notice.py:_build_codex_gpt5_autoraise_notice */
