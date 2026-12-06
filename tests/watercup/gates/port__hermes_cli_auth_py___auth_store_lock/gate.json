@@ -38,5 +38,6 @@
   ],
   "classification": "UNMEASURED",
   "previous_classification": "PORTED",
-  "relabel_note": "MIS-BOUND, not a parity measurement. LIVE Python's _auth_store_lock is a CONTEXT MANAGER (acquire on enter, release on exit) over an flock; the C symbol this gate names, authstore_unlock(), is the RELEASE half only. Comparing a release helper to a context manager cannot be green regardless of implementation. The old harness also did not compile and emitted literal cups.\n\nIts previous PORTED claim was false: the harness did not compile (BUILD FAIL) and its cups "
+  "relabel_note": "MIS-BOUND, not a parity measurement. LIVE Python's _auth_store_lock is a CONTEXT MANAGER (acquire on enter, release on exit) over an flock; the C symbol this gate names, authstore_unlock(), is the RELEASE half only. Comparing a release helper to a context manager cannot be green regardless of implementation. The old harness also did not compile and emitted literal cups.\n\nIts previous PORTED claim was false: the harness did not compile (BUILD FAIL) and its cups ",
+  "note": "UNMEASURED, blocked on a STALE HARNESS SIGNATURE, not a missing port: the harness never compiled against the current C shape (see the compiler error in gate_um1.log: wrong arity for a symbol that exists, or a void function assigned to a variable). Fixing it needs the present C signature plus a cup that expresses the real contract."
 }

@@ -41,5 +41,6 @@
   ],
   "classification": "UNMEASURED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
+  "note": "UNMEASURED, blocked on a STALE HARNESS SIGNATURE, not a missing port: the harness never compiled against the current C shape (see the compiler error in gate_um1.log: wrong arity for a symbol that exists, or a void function assigned to a variable). Fixing it needs the present C signature plus a cup that expresses the real contract."
 }
