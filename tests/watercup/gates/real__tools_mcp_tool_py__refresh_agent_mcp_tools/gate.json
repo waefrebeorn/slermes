@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "refresh_agent_mcp_tools",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp_tool_agent.py",
   "py_fn": "refresh_agent_mcp_tools",
   "inputs": [
     "hello",

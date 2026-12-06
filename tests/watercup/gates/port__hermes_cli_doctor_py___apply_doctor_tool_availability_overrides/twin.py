@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/doctor.py"
+    PY_MODULE = "hermes_cli/doctor_tools.py"
     PY_FN = "_apply_doctor_tool_availability_overrides"
     C_FN = "doctor_apply_tool_availability_overrides"
 

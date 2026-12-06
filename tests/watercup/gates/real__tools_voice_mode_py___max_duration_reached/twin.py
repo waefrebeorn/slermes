@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/voice_mode.py"
+    PY_MODULE = "speech/voice/mode.py"
     PY_FN = "_max_duration_reached"
     C_FN = "audio_recorder_max_duration_reached"
 

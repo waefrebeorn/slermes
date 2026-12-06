@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
+    PY_MODULE = "gateway/session_recovery.py"
     PY_FN = "_claim_legacy_slack_key"
     C_FN = "_claim_legacy_slack_key"
 

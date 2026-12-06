@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_restart_handoff_probe_bounds",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "agent/context_compressor_window.py",
   "py_fn": "_restart_handoff_probe_bounds",
   "inputs": [
     "hello",

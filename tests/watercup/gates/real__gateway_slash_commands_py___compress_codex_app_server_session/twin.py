@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/slash_commands.py"
+    PY_MODULE = "gateway/slash_commands_session.py"
     PY_FN = "_compress_codex_app_server_session"
     C_FN = "_compress_codex_app_server_session"
 

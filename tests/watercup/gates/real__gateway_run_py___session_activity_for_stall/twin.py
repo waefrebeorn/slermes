@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_watchers.py"
     PY_FN = "_session_activity_for_stall"
     C_FN = "_session_activity_for_stall"
 

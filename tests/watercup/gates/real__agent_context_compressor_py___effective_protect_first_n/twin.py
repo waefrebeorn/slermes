@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
+    PY_MODULE = "agent/context_compressor_window.py"
     PY_FN = "_effective_protect_first_n"
     C_FN = "cc_effective_protect_first_n"
 

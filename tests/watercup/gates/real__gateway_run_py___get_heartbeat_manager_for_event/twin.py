@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_goals.py"
     PY_FN = "_get_heartbeat_manager_for_event"
     C_FN = "gw_get_heartbeat_manager_for_event"
 

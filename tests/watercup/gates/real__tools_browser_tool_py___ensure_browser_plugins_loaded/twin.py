@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "browser/session_cloud.py"
     PY_FN = "_ensure_browser_plugins_loaded"
     C_FN = "browser__ensure_browser_plugins_loaded"
 

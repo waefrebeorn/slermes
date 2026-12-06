@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_main",
-  "py_module": "tools/skill_linter.py",
+  "py_module": "hermes_cli/gateway_connection.py",
   "py_fn": "_main",
   "inputs": [
     "hello",

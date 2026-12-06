@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_notify_transport_reset",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_session.py",
   "py_fn": "_notify_transport_reset",
   "inputs": [
     "hello",

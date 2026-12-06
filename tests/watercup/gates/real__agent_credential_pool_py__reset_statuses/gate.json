@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "reset_statuses",
-  "py_module": "agent/credential_pool.py",
+  "py_module": "agent/credential_pool_admin.py",
   "py_fn": "reset_statuses",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "handle",
-  "py_module": "tools/mcp_oauth_manager.py",
+  "py_module": "tools/mcp/oauth_manager.py",
   "py_fn": "get_or_build_provider",
   "inputs": [
     "hello",

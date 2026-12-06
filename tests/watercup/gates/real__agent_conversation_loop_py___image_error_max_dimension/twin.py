@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
+    PY_MODULE = "agent/turn_recovery.py"
     PY_FN = "_image_error_max_dimension"
     C_FN = "cvl_image_error_max_dimension"
 

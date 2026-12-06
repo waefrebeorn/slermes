@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "memory_tool_pure_store_consolidation_failure",
-  "py_module": "tools/memory_tool.py",
+  "py_module": "tools/memory_tool_store.py",
   "py_fn": "_consolidation_failure",
   "inputs": [
     "hello",

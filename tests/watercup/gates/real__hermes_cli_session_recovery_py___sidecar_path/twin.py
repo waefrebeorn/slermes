@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/session_recovery.py"
+    PY_MODULE = "persistence/sqlite/admin/_recovery.py"
     PY_FN = "_sidecar_path"
     C_FN = "_sidecar_path"
 

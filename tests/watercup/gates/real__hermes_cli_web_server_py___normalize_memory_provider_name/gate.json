@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_normalize_memory_provider_name",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_memory.py",
   "py_fn": "_normalize_memory_provider_name",
   "inputs": [
     "hello",

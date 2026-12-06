@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
+    PY_MODULE = "tools/computer_use/cua_backend_input.py"
     PY_FN = "_run_input_action"
     C_FN = "_run_input_action"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_codex.py"
     PY_FN = "_sync_codex_pool_entries"
     C_FN = "auth_u_sync_codex_pool_entries"
 

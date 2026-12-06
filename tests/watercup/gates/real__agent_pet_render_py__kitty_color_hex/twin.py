@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/pet/render.py"
+    PY_MODULE = "agent/terminal_image.py"
     PY_FN = "kitty_color_hex"
     C_FN = "kitty_color_hex"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_client_direct_enabled",
-  "py_module": "tools/voice_client_config.py",
+  "py_module": "speech/voice/client_config.py",
   "py_fn": "_client_direct_enabled",
   "inputs": [
     "hello",

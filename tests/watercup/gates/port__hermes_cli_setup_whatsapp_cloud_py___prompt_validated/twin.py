@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/setup_whatsapp_cloud.py"
+    PY_MODULE = "plugins/platforms/whatsapp_cloud/setup_wizard.py"
     PY_FN = "_prompt_validated"
     C_FN = "hermes_cli_setup_whatsapp_clou_u_prompt_validated"
 

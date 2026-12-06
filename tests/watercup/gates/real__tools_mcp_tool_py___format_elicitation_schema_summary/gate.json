@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_format_elicitation_schema_summary",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/sampling.py",
   "py_fn": "_format_elicitation_schema_summary",
   "inputs": [
     "hello",

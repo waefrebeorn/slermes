@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_sync.py"
+    PY_MODULE = "tools/skills_sync_optional.py"
     PY_FN = "_index_installed_skill_dirs_by_name"
     C_FN = "_index_installed_skill_dirs_by_name"
 

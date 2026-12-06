@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_exit_external_drain",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_shutdown.py",
   "py_fn": "_exit_external_drain",
   "inputs": [
     "hello",

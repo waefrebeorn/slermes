@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/model_switch.py"
+    PY_MODULE = "hermes_cli/model_switch_providers.py"
     PY_FN = "_save_discovered_models_to_config"
     C_FN = "msw_u_save_discovered_models_to_config"
 

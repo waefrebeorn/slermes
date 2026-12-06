@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_remote_run_identity",
-  "py_module": "gateway/hosted_rooms.py",
+  "py_module": "persistence/sqlite/gateway/hosted_room_peers.py",
   "py_fn": "_remote_run_identity",
   "inputs": [
     "hello",

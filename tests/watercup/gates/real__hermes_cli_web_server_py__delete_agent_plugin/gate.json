@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "delete_agent_plugin",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/dashboard_ui.py",
   "py_fn": "delete_agent_plugin",
   "inputs": [
     "hello",

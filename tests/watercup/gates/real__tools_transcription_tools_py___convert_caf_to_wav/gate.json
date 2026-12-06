@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_convert_caf_to_wav",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/audio.py",
   "py_fn": "_convert_caf_to_wav",
   "inputs": [
     "hello",

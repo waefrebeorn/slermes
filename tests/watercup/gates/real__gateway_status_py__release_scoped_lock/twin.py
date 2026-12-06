@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
+    PY_MODULE = "gateway/status_scoped_locks.py"
     PY_FN = "release_scoped_lock"
     C_FN = "gwstatus_release_scoped_lock"
 

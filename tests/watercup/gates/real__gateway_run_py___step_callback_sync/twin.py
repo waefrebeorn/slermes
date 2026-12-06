@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_turn_progress.py"
     PY_FN = "_step_callback_sync"
     C_FN = "_step_callback_sync"
 

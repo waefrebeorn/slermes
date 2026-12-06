@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_coerce_float_extra",
-  "py_module": "gateway/platforms/weixin.py",
+  "py_module": "gateway/platforms/base.py",
   "py_fn": "_coerce_float_extra",
   "inputs": [
     "hello",

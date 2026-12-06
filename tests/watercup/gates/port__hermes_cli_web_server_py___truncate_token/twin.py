@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_oauth.py"
     PY_FN = "_truncate_token"
     C_FN = "web_truncate_token"
 

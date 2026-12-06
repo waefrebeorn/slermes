@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_open_session_db_for_active_scope",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/run.py",
   "py_fn": "_open_session_db_for_active_scope",
   "inputs": [
     "hello",

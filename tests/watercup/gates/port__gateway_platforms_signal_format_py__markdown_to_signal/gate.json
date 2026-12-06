@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "out_text",
-  "py_module": "gateway/platforms/signal_format.py",
+  "py_module": "plugins/platforms/signal/signal_format.py",
   "py_fn": "markdown_to_signal",
   "inputs": [
     "hello",

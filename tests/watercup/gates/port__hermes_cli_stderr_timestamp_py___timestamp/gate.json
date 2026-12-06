@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "stderr_ts_timestamp",
-  "py_module": "hermes_cli/stderr_timestamp.py",
+  "py_module": "gateway/hosted_room_driver.py",
   "py_fn": "_timestamp",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/browser_control_artifacts.py"
+    PY_MODULE = "plugins/platforms/a2a/protocol.py"
     PY_FN = "allow"
     C_FN = "allow"
 

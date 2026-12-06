@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "sitecopy/grpc/_server.py"
     PY_FN = "_send_message"
     C_FN = "_send_message"
 

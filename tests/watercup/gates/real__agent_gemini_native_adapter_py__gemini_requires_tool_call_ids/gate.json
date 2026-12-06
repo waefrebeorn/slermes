@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gemini_requires_tool_call_ids",
-  "py_module": "agent/gemini_native_adapter.py",
+  "py_module": "agent/gemini_model_family.py",
   "py_fn": "gemini_requires_tool_call_ids",
   "inputs": [
     "hello",

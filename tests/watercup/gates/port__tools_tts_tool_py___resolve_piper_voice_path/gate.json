@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tts_tool_resolve_piper_voice_path",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/local.py",
   "py_fn": "_resolve_piper_voice_path",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_gateway_platforms_wecom_callback__handle_verify",
-  "py_module": "gateway/platforms/whatsapp_cloud.py",
+  "py_module": "plugins/platforms/whatsapp_cloud/adapter.py",
   "py_fn": "_handle_verify",
   "inputs": [
     "hello",

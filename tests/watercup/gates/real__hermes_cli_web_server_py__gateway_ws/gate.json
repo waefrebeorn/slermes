@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gateway_ws",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/chat_ws.py",
   "py_fn": "gateway_ws",
   "inputs": [
     "hello",

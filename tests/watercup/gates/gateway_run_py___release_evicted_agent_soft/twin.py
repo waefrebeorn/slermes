@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_agent_cache.py"
     PY_FN = "_release_evicted_agent_soft"
     C_FN = "grun_u_release_evicted_agent_soft"
 

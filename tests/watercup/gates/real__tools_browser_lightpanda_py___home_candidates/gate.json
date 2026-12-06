@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_home_candidates",
-  "py_module": "tools/browser_lightpanda.py",
+  "py_module": "browser/lightpanda.py",
   "py_fn": "_home_candidates",
   "inputs": [
     "hello",

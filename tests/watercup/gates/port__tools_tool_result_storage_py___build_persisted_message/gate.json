@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_tool_result_storage__build_persisted_message",
-  "py_module": "tools/tool_result_storage.py",
+  "py_module": "tools/results.py",
   "py_fn": "_build_persisted_message",
   "inputs": [
     "hello",

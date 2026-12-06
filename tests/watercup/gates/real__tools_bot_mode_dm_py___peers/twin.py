@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/bot_mode_dm.py"
+    PY_MODULE = "tools/bot_mode_probe.py"
     PY_FN = "_peers"
     C_FN = "bot_mode_dm_peers"
 

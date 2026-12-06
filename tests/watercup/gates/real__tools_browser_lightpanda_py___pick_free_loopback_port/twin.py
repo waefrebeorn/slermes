@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_lightpanda.py"
+    PY_MODULE = "browser/lightpanda.py"
     PY_FN = "_pick_free_loopback_port"
     C_FN = "_pick_free_loopback_port"
 

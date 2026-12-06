@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/feishu_doc_tool.py"
+    PY_MODULE = "sitecopy/aiohttp/test_utils.py"
     PY_FN = "get_client"
     C_FN = "fdt2_get_client"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_notifications.py"
     PY_FN = "_cancel_process_completion_batch_tasks"
     C_FN = "_cancel_process_completion_batch_tasks"
 

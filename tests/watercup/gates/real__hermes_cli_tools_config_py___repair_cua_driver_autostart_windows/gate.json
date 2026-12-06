@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_repair_cua_driver_autostart_windows",
-  "py_module": "hermes_cli/tools_config.py",
+  "py_module": "hermes_cli/tools_config_cua.py",
   "py_fn": "_repair_cua_driver_autostart_windows",
   "inputs": [
     "hello",

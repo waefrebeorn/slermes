@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/transcription_tools.py"
+    PY_MODULE = "speech/transcription/transcriber.py"
     PY_FN = "_start_idle_unload_watcher"
     C_FN = "trt_start_idle_unload_watcher"
 

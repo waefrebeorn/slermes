@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_response_messages_turn_start_index",
-  "py_module": "gateway/platforms/api_server.py",
+  "py_module": "gateway/platforms/api_server_openai_routes.py",
   "py_fn": "_response_messages_turn_start_index",
   "inputs": [
     "hello",

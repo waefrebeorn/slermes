@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
+    PY_MODULE = "gateway/session_persistence.py"
     PY_FN = "_reconcile_recovered_routing_locked"
     C_FN = "_reconcile_recovered_routing_locked"
 

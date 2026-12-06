@@ -13,7 +13,7 @@
     "-I",
     "lib"
   ],
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_dashboard.py",
   "py_fn": "_normalise_theme_definition",
   "inputs": [
     "hello",

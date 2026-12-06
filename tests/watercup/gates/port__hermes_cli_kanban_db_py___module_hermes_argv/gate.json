@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_module_hermes_argv",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "_module_hermes_argv",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_terminal_mixin.py"
     PY_FN = "_schedule_focus_regain_redraw"
     C_FN = "hcli_schedule_focus_regain_redraw"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_format_db_size",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_platform.py",
   "py_fn": "_format_db_size",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_w4hjh3xw.txt",

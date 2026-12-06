@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_adapters_recovery.py"
     PY_FN = "_schedule_secondary_profile_startup_reconnect"
     C_FN = "_schedule_secondary_profile_startup_reconnect"
 

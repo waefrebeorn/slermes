@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_validated_runtime_venv",
-  "py_module": "tools/environments/local.py",
+  "py_module": "tools/environments/local_pythonpath.py",
   "py_fn": "_validated_runtime_venv",
   "inputs": [
     "hello",

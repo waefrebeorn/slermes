@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_human_wait_state",
-  "py_module": "tools/approval.py",
+  "py_module": "tools/approval_human_wait.py",
   "py_fn": "_human_wait_state",
   "inputs": [
     "hello",

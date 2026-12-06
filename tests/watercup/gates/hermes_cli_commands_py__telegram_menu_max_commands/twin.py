@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/commands.py"
+    PY_MODULE = "hermes_cli/commands_platforms.py"
     PY_FN = "telegram_menu_max_commands"
     C_FN = "commands_telegram_menu_max_commands"
 

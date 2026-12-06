@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/conversation/_store/core.py"
     PY_FN = "retag_kanban_worker_sessions"
     C_FN = "retag_kanban_worker_sessions"
 

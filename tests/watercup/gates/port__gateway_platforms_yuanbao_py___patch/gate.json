@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "http_patch",
-  "py_module": "gateway/platforms/yuanbao.py",
+  "py_module": "tools/memory_tool_store.py",
   "py_fn": "_patch",
   "inputs": [
     "hello",

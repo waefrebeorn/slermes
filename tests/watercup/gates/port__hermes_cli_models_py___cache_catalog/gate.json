@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "models_cache_catalog",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_pricing.py",
   "py_fn": "_cache_catalog",
   "inputs": [
     "hello",

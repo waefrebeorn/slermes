@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "agent_agent_init_u_codex_gpt55_autoraise_notice_state",
-  "py_module": "agent/agent_init.py",
+  "py_module": "agent/agent_init_compression_notice.py",
   "py_fn": "_codex_gpt55_autoraise_notice_state",
   "inputs": [
     "hello",

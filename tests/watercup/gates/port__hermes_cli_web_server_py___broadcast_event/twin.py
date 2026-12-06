@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/chat_ws.py"
     PY_FN = "_broadcast_event"
     C_FN = "ws_event_broadcast"
 

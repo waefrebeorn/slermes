@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/whatsapp_cloud.py"
+    PY_MODULE = "plugins/platforms/whatsapp_cloud/adapter.py"
     PY_FN = "_read_limited_request_body"
     C_FN = "whatsapp_cloud_read_limited_request_body"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/client.py"
     PY_FN = "_reset_server_error"
     C_FN = "mcp_auth_refresh_if_needed"
 

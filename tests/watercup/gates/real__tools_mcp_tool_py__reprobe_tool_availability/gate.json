@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "reprobe_tool_availability",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp_tool_agent.py",
   "py_fn": "reprobe_tool_availability",
   "inputs": [
     "hello",

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_nous.py"
     PY_FN = "_oauth_trace"
     C_FN = "auth_oauth_trace"
 

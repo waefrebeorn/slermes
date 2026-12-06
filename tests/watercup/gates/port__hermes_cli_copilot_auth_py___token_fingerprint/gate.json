@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_token_fingerprint",
-  "py_module": "hermes_cli/copilot_auth.py",
+  "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_token_fingerprint",
   "inputs": [
     "hello",

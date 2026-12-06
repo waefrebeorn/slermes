@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/vercel_sandbox.py"
+    PY_MODULE = "slermes/tools/environments/vercel_sandbox.py"
     PY_FN = "_detect_workspace_root"
     C_FN = "_detect_workspace_root"
 

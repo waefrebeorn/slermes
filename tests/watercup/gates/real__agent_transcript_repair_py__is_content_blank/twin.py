@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/transcript_repair.py"
+    PY_MODULE = "session_rules/turns.py"
     PY_FN = "is_content_blank"
     C_FN = "is_content_blank"
 

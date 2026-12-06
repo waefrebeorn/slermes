@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_recover_codex_tokens_from_cli",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_codex.py",
   "py_fn": "_recover_codex_tokens_from_cli",
   "inputs": [
     "hello",

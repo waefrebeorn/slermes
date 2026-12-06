@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_tool.py"
+    PY_MODULE = "speech/synthesis/delivery.py"
     PY_FN = "_wrap_pcm_as_wav"
     C_FN = "tts_wrap_pcm_as_wav"
 

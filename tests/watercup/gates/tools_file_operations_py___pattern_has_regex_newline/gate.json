@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "file_ops_pattern_has_regex_newline",
-  "py_module": "tools/file_operations.py",
+  "py_module": "tools/file_operations_search.py",
   "py_fn": "_pattern_has_regex_newline",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hermes_cli_claw_u_cmd_migrate",
-  "py_module": "hermes_cli/claw.py",
+  "py_module": "hermes_cli/gateway.py",
   "py_fn": "_cmd_migrate",
   "inputs": [
     "hello",

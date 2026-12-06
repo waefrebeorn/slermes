@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mcp_tool_register_server_tools",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/registration.py",
   "py_fn": "_register_server_tools",
   "inputs": [
     "hello",

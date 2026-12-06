@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "default_hermes_root_is_opt_data",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_files.py",
   "py_fn": "_default_hermes_root_is_opt_data",
   "inputs": [
     "hello",

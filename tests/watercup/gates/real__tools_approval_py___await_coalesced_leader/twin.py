@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_gateway_wait.py"
     PY_FN = "_await_coalesced_leader"
     C_FN = "_await_coalesced_leader"
 

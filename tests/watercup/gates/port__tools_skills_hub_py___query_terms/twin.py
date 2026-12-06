@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "tools/skills_hub_clawhub.py"
     PY_FN = "_query_terms"
     C_FN = "sh_query_terms"
 

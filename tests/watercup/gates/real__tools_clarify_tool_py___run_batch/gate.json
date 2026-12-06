@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_run_batch",
-  "py_module": "tools/clarify_tool.py",
+  "py_module": "agent/subagents/batch.py",
   "py_fn": "_run_batch",
   "inputs": [
     "hello",

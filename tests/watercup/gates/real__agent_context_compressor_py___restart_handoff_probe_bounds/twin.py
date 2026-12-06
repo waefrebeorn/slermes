@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
+    PY_MODULE = "agent/context_compressor_window.py"
     PY_FN = "_restart_handoff_probe_bounds"
     C_FN = "cc_restart_handoff_probe_bounds"
 

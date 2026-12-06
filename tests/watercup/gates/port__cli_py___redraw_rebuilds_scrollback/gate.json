@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_redraw_rebuilds_scrollback",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_terminal_mixin.py",
   "py_fn": "_redraw_rebuilds_scrollback",
   "inputs": [
     "hello",

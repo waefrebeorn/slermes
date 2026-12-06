@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_play_audio_file_impl",
-  "py_module": "tools/voice_mode.py",
+  "py_module": "speech/voice/mode.py",
   "py_fn": "_play_audio_file_impl",
   "inputs": [
     "hello",

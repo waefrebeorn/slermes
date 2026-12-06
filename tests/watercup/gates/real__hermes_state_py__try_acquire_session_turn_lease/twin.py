@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "agent/runtime_session_store.py"
     PY_FN = "try_acquire_session_turn_lease"
     C_FN = "try_acquire_session_turn_lease"
 

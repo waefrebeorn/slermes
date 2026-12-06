@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "wc_fingerprint",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_adapters.py",
   "py_fn": "_adapter_credential_fingerprint",
   "inputs": [
     "hello",

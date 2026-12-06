@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
+    PY_MODULE = "agent/completion_notices/rendering.py"
     PY_FN = "_format_age"
     C_FN = "_format_age"
 

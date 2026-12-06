@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "whatsapp_cloud_read_limited_request_body",
-  "py_module": "gateway/platforms/whatsapp_cloud.py",
+  "py_module": "plugins/platforms/whatsapp_cloud/adapter.py",
   "py_fn": "_read_limited_request_body",
   "inputs": [
     "hello",

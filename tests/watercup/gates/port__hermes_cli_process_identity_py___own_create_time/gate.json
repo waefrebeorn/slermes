@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "process_identity_own_create_time",
-  "py_module": "hermes_cli/process_identity.py",
+  "py_module": "hermes_cli/update_lock.py",
   "py_fn": "_own_create_time",
   "inputs": [
     "hello",

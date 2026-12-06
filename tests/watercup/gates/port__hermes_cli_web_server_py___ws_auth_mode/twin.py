@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_chat.py"
     PY_FN = "_ws_auth_mode"
     C_FN = "ws_auth_mode"
 

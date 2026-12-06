@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_log_tick_yield_once",
-  "py_module": "cron/scheduler.py",
+  "py_module": "cron/scheduler_tick.py",
   "py_fn": "_log_tick_yield_once",
   "inputs": [
     "hello",

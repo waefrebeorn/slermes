@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "provider_group_for_slug",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_catalog_static.py",
   "py_fn": "provider_group_for_slug",
   "inputs": [
     "hello",

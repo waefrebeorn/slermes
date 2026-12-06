@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/display.py"
+    PY_MODULE = "gateway/platforms/base.py"
     PY_FN = "_truncate_preview"
     C_FN = "agent_display_truncate_preview"
 

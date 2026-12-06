@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_reasoning_caps.py"
     PY_FN = "_reasoning_caps_disk_path"
     C_FN = "models_reasoning_caps_disk_path"
 

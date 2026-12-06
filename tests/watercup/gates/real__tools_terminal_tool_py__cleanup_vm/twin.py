@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
+    PY_MODULE = "tools/terminal_tool_lifecycle.py"
     PY_FN = "cleanup_vm"
     C_FN = "cleanup_vm"
 

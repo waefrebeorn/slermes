@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "voice_check_plugin_stt_provider",
-  "py_module": "tools/voice_mode.py",
+  "py_module": "speech/voice/mode.py",
   "py_fn": "_check_plugin_stt_provider",
   "inputs": [
     "hello",

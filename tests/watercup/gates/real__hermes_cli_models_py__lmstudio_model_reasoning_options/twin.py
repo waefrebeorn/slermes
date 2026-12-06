@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_local.py"
     PY_FN = "lmstudio_model_reasoning_options"
     C_FN = "lmstudio_model_reasoning_options"
 

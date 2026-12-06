@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_nearest_existing_path",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_workspace.py",
   "py_fn": "_nearest_existing_path",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_tf_s7ere.txt",

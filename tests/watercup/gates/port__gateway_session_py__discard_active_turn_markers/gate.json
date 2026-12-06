@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "session_discard_active_turn_markers",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/session_lifecycle.py",
   "py_fn": "discard_active_turn_markers",
   "inputs": [
     "hello",

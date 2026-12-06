@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_fallback_flood_retry_delay",
-  "py_module": "gateway/stream_consumer.py",
+  "py_module": "gateway/stream_consumer_fallback.py",
   "py_fn": "_fallback_flood_retry_delay",
   "inputs": [
     "hello",

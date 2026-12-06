@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/base.py"
+    PY_MODULE = "tools/environments/base_session_env.py"
     PY_FN = "_export_dump_excluding_session_vars"
     C_FN = "envb_export_dump_excluding_session_vars"
 

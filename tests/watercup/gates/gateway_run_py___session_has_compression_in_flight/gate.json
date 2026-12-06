@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_session_has_compression_in_flight",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_busy.py",
   "py_fn": "_session_has_compression_in_flight",
   "inputs": [
     "hello",

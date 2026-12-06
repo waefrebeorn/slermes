@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_read_windows_pyvenv_cfg",
-  "py_module": "cron/scheduler.py",
+  "py_module": "cron/scheduler_script.py",
   "py_fn": "_read_windows_pyvenv_cfg",
   "inputs": [
     "hello",

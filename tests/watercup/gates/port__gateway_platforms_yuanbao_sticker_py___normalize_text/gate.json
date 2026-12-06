@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_gateway_platforms_yuanbao_sticker__normalize_text",
-  "py_module": "gateway/platforms/yuanbao_sticker.py",
+  "py_module": "agent/vault_login_classifier.py",
   "py_fn": "_normalize_text",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local.py"
+    PY_MODULE = "pm/shell.py"
     PY_FN = "_bash_starts"
     C_FN = "envl_u_bash_starts"
 

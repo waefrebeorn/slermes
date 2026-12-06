@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/registry.py"
     PY_FN = "interrupt_subagent"
     C_FN = "dlg_interrupt_subagent"
 

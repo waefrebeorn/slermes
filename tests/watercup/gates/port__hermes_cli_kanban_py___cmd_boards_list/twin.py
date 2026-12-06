@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban.py"
+    PY_MODULE = "hermes_cli/kanban_boards.py"
     PY_FN = "_cmd_boards_list"
     C_FN = "kbn_cmd_boards_list"
 

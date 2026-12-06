@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_init.py"
+    PY_MODULE = "agent/agent_init_memory_provider.py"
     PY_FN = "_warn_memory_provider_unavailable"
     C_FN = "_warn_memory_provider_unavailable"
 

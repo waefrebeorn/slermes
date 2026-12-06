@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/transcription_tools.py"
+    PY_MODULE = "speech/transcription/audio.py"
     PY_FN = "_convert_caf_to_wav"
     C_FN = "_convert_caf_to_wav"
 

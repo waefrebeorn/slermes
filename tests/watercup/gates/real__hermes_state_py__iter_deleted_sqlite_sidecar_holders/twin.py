@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/_state/dbfile.py"
     PY_FN = "iter_deleted_sqlite_sidecar_holders"
     C_FN = "iter_deleted_sqlite_sidecar_holders"
 

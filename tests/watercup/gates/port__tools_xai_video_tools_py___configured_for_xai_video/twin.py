@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/xai_video_tools.py"
+    PY_MODULE = "plugins/video_gen/xai/__init__.py"
     PY_FN = "_configured_for_xai_video"
     C_FN = "tools_xai_video_tools_u_configured_for_xai_video"
 

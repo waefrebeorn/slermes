@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/hosted_room_driver.py"
+    PY_MODULE = "persistence/sqlite/gateway/hosted_room_driver.py"
     PY_FN = "_load_task"
     C_FN = "_load_task"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_profiles.py"
     PY_FN = "_config_profile_scope"
     C_FN = "wbs_config_profile_scope"
 

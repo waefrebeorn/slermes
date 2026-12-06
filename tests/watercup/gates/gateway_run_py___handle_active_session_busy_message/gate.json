@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_handle_active_session_busy_message",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_busy.py",
   "py_fn": "_handle_active_session_busy_message",
   "inputs": [
     "hello",

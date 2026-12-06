@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_linter.py"
+    PY_MODULE = "scripts/code_health/report.py"
     PY_FN = "format_findings"
     C_FN = "lint_format_findings"
 

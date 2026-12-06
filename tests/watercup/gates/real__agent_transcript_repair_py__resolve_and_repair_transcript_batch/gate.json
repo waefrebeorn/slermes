@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "resolve_and_repair_transcript_batch",
-  "py_module": "agent/transcript_repair.py",
+  "py_module": "persistence/sqlite/conversation/_store/transcript_repair.py",
   "py_fn": "resolve_and_repair_transcript_batch",
   "inputs": [
     "hello",

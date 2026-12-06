@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/main_desktop_tcc.py"
     PY_FN = "_macos_codesigning_identity_valid"
     C_FN = "_macos_codesigning_identity_valid"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/slash_commands.py"
+    PY_MODULE = "gateway/slash_commands_status.py"
     PY_FN = "_redact_matrix_session_key"
     C_FN = "_redact_matrix_session_key"
 

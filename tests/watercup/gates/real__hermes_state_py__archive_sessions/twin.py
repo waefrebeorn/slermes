@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "session_retention.py"
     PY_FN = "archive_sessions"
     C_FN = "hermes_state_archive_sessions"
 

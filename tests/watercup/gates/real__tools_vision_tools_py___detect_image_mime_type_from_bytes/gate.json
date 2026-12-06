@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_detect_image_mime_type_from_bytes",
-  "py_module": "tools/vision_tools.py",
+  "py_module": "tools/vision_tools_image_prep.py",
   "py_fn": "_detect_image_mime_type_from_bytes",
   "inputs": [
     "hello",

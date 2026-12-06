@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "rewind_to_message",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/conversation/_store/messages.py",
   "py_fn": "rewind_to_message",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "tools/skills_hub_clawhub.py"
     PY_FN = "_fetch_owner_handle"
     C_FN = "skillshub_fetch_owner_handle"
 

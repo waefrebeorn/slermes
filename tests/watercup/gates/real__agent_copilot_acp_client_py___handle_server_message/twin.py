@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/copilot_acp_client.py"
+    PY_MODULE = "agent/acp_client.py"
     PY_FN = "_handle_server_message"
     C_FN = "cli_agent_copilot_acp_client__handle_server_message"
 

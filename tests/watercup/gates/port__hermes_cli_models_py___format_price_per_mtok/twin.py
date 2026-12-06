@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_pricing.py"
     PY_FN = "_format_price_per_mtok"
     C_FN = "models_format_price_per_mtok"
 

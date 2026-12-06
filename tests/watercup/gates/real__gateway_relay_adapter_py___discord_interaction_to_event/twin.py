@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
+    PY_MODULE = "gateway/relay/adapter_discord_interaction.py"
     PY_FN = "_discord_interaction_to_event"
     C_FN = "gateway_relay_adapter_u_discord_interaction_to_event"
 

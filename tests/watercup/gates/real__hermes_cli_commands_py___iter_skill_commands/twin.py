@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/commands.py"
+    PY_MODULE = "hermes_cli/commands_completion.py"
     PY_FN = "_iter_skill_commands"
     C_FN = "cmd_iter_skill_commands"
 

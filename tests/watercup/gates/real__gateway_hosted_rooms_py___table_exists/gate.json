@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_table_exists",
-  "py_module": "gateway/hosted_rooms.py",
+  "py_module": "hermes_cli/kanban_db_connect.py",
   "py_fn": "_table_exists",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "remediation",
-  "py_module": "agent/secret_sources/bitwarden.py",
+  "py_module": "agent/secret_sources/base.py",
   "py_fn": "remediation",
   "inputs": [
     "hello",

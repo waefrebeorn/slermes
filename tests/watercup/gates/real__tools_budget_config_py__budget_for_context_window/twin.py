@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/budget_config.py"
+    PY_MODULE = "tools/results.py"
     PY_FN = "budget_for_context_window"
     C_FN = "budget_for_context_window"
 

@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/config.py"
     PY_FN = "_workspace_folder"
     C_FN = "mcp_workspace_folder"
 

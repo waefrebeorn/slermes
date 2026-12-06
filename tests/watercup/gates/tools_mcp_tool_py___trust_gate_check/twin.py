@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/handlers.py"
     PY_FN = "_trust_gate_check"
     C_FN = "mcp_trust_gate_check"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_desktop_unpacked_root",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_desktop.py",
   "py_fn": "_desktop_unpacked_root",
   "inputs": [
     "hello",

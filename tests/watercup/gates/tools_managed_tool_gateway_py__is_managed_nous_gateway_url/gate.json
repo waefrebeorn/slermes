@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_managed_tool_gateway_is_managed_nous_gateway_url",
-  "py_module": "tools/managed_tool_gateway.py",
+  "py_module": "tools/managed_gateway_auth.py",
   "py_fn": "is_managed_nous_gateway_url",
   "inputs": [
     "hello",

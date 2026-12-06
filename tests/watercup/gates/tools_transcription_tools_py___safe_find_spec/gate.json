@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "trt_safe_find_spec",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/transcriber.py",
   "py_fn": "_safe_find_spec",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_workspace.py"
     PY_FN = "_try_cleanup_parent_workspaces"
     C_FN = "kdb_try_cleanup_parent_workspaces"
 

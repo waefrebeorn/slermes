@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hs_is_disk_full_error",
-  "py_module": "hermes_state.py",
+  "py_module": "storage_errors.py",
   "py_fn": "is_disk_full_error",
   "inputs": [
     "hello",

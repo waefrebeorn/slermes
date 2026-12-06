@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_adapters.py"
     PY_FN = "_spawn_supervised"
     C_FN = "grun_u_spawn_supervised"
 

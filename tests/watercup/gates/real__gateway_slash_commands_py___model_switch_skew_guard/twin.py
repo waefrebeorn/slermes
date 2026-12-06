@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/slash_commands.py"
+    PY_MODULE = "gateway/slash_commands_model.py"
     PY_FN = "_model_switch_skew_guard"
     C_FN = "_model_switch_skew_guard"
 

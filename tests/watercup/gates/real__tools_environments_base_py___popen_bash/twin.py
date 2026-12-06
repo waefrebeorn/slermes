@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/base.py"
+    PY_MODULE = "tools/environments/base_output.py"
     PY_FN = "_popen_bash"
     C_FN = "envb_u_popen_bash"
 

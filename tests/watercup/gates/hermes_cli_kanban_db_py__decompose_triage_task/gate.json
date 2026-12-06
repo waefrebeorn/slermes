@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "kdbport_decompose_triage_task",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_graph.py",
   "py_fn": "decompose_triage_task",
   "inputs": [
     "hello",

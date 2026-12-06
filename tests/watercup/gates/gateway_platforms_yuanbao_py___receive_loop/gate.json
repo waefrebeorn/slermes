@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "yb_u_receive_loop",
-  "py_module": "gateway/platforms/yuanbao.py",
+  "py_module": "plugins/platforms/irc/adapter.py",
   "py_fn": "_receive_loop",
   "inputs": [
     "hello",

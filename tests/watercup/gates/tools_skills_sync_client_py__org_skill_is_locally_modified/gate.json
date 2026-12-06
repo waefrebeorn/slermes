@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ssc_org_skill_is_locally_modified",
-  "py_module": "tools/skills_sync_client.py",
+  "py_module": "slermes/tools/skills_sync_client.py",
   "py_fn": "org_skill_is_locally_modified",
   "inputs": [
     "hello",

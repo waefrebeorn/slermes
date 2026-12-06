@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_sync_client.py"
+    PY_MODULE = "slermes/tools/skills_sync_client.py"
     PY_FN = "set_device_name"
     C_FN = "ssc_set_device_name"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/conversation/_store/messages.py"
     PY_FN = "_exact_replayed_user_clone_key"
     C_FN = "_exact_replayed_user_clone_key"
 

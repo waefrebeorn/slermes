@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_modal_mixin.py"
     PY_FN = "_command_palette_visible_entries"
     C_FN = "_command_palette_visible_entries"
 

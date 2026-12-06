@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_load_stt_config",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/transcriber.py",
   "py_fn": "_load_stt_config",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
+    PY_MODULE = "agent/completion_notices/rendering.py"
     PY_FN = "_delegation_config"
     C_FN = "_delegation_config"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_boundary.py"
     PY_FN = "_gateway_ws_ticket_from_subprotocol"
     C_FN = "_gateway_ws_ticket_from_subprotocol"
 

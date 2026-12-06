@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "fo_densify_matches",
-  "py_module": "tools/file_operations.py",
+  "py_module": "tools/file_operations_common.py",
   "py_fn": "_densify_matches",
   "inputs": [
     "hello",

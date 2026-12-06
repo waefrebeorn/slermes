@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "dlg_summarize_tool_arguments",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "agent/subagents/results.py",
   "py_fn": "_summarize_tool_arguments",
   "inputs": [
     "hello",

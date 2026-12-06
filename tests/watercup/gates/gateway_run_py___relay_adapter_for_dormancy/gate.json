@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_relay_adapter_for_dormancy",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_shutdown.py",
   "py_fn": "_relay_adapter_for_dormancy",
   "inputs": [
     "hello",

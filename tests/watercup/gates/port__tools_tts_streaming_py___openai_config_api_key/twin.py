@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_streaming.py"
+    PY_MODULE = "speech/synthesis/streaming.py"
     PY_FN = "_openai_config_api_key"
     C_FN = "stts_openai_config_api_key"
 

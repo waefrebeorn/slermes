@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_local.py"
     PY_FN = "_load_ollama_cloud_cache"
     C_FN = "models_load_ollama_cloud_cache"
 

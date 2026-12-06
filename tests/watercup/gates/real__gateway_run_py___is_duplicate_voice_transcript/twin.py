@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_voice.py"
     PY_FN = "_is_duplicate_voice_transcript"
     C_FN = "_is_duplicate_voice_transcript"
 

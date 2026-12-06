@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local.py"
+    PY_MODULE = "tools/environments/local_env_policy.py"
     PY_FN = "_build_provider_env_blocklist"
     C_FN = "envl_u_build_provider_env_blocklist"
 

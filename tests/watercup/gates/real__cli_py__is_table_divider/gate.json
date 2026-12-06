@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_table_divider",
-  "py_module": "cli.py",
+  "py_module": "agent/markdown_tables.py",
   "py_fn": "is_table_divider",
   "inputs": [
     "hello",

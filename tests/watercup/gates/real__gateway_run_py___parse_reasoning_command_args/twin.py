@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_config_loaders.py"
     PY_FN = "_parse_reasoning_command_args"
     C_FN = "_parse_reasoning_command_args"
 

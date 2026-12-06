@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_prepare_local_audio",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/audio.py",
   "py_fn": "_prepare_local_audio",
   "inputs": [
     "hello",

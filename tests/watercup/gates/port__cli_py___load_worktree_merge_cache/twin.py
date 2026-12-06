@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/worktree_ops.py"
     PY_FN = "_load_worktree_merge_cache"
     C_FN = "_load_worktree_merge_cache"
 

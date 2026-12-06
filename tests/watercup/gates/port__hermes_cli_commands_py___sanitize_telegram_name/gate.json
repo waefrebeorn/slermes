@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "commands_sanitize_telegram_name",
-  "py_module": "hermes_cli/commands.py",
+  "py_module": "hermes_cli/commands_platforms.py",
   "py_fn": "_sanitize_telegram_name",
   "inputs": [
     "hello",

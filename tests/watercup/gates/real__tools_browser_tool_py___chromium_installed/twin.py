@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "hermes_cli/tools_config_post_setup.py"
     PY_FN = "_chromium_installed"
     C_FN = "browser_chromium_installed"
 

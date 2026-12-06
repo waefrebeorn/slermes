@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/toolsets.py"
     PY_FN = "_strip_blocked_tools"
     C_FN = "delegate_strip_blocked_tools"
 

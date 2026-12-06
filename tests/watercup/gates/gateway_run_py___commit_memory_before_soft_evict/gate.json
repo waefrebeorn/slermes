@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_commit_memory_before_soft_evict",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_agent_cache.py",
   "py_fn": "_commit_memory_before_soft_evict",
   "inputs": [
     "hello",

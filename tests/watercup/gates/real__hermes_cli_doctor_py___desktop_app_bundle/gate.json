@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_desktop_app_bundle",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_platform.py",
   "py_fn": "_desktop_app_bundle",
   "inputs": [
     "hello",

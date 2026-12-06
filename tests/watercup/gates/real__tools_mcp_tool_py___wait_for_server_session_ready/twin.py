@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/loop.py"
     PY_FN = "_wait_for_server_session_ready"
     C_FN = "mcp_wait_for_session_ready"
 

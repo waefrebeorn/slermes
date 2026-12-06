@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_strip_shell_word_syntax",
-  "py_module": "tools/approval.py",
+  "py_module": "tools/approval_detection.py",
   "py_fn": "_strip_shell_word_syntax",
   "inputs": [
     "hello",

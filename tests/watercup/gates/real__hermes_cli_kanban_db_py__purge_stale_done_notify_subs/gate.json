@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "purge_stale_done_notify_subs",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_notify.py",
   "py_fn": "purge_stale_done_notify_subs",
   "inputs": [
     "hello",

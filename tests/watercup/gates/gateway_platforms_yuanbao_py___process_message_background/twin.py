@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "gateway/platforms/base.py"
     PY_FN = "_process_message_background"
     C_FN = "yb_u_process_message_background"
 

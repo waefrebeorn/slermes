@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/loop.py"
     PY_FN = "_signal_reconnect"
     C_FN = "mcp_tool_signal_reconnect"
 

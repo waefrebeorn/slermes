@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_status_bar_mixin.py"
     PY_FN = "_agent_spacer_height"
     C_FN = "cl2_agent_spacer_height"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
+    PY_MODULE = "agent/auxiliary_managed_local.py"
     PY_FN = "_managed_local_netloc"
     C_FN = "_managed_local_netloc"
 

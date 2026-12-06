@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_server_registry_scope",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/client.py",
   "py_fn": "_server_registry_scope",
   "inputs": [
     "hello",

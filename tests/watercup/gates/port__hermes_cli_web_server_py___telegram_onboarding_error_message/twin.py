@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_messaging.py"
     PY_FN = "_telegram_onboarding_error_message"
     C_FN = "web_telegram_onboarding_error_message"
 

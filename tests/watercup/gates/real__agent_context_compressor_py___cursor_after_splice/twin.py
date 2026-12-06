@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
+    PY_MODULE = "agent/micro_compaction.py"
     PY_FN = "_cursor_after_splice"
     C_FN = "cc_micro_compact_cursor_after_splice"
 

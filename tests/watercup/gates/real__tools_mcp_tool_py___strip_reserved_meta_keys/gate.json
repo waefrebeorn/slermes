@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_strip_reserved_meta_keys",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/content.py",
   "py_fn": "_strip_reserved_meta_keys",
   "inputs": [
     "hello",

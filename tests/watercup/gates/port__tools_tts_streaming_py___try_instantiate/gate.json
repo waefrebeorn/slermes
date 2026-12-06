@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "resolve_streaming_provider_c_named",
-  "py_module": "tools/tts_streaming.py",
+  "py_module": "speech/synthesis/streaming.py",
   "py_fn": "_try_instantiate",
   "inputs": [
     "hello",

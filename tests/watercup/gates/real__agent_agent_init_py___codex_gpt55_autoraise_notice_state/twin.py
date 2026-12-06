@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_init.py"
+    PY_MODULE = "agent/agent_init_compression_notice.py"
     PY_FN = "_codex_gpt55_autoraise_notice_state"
     C_FN = "agent_agent_init_u_codex_gpt55_autoraise_notice_state"
 

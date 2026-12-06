@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_set",
-  "py_module": "tools/interrupt.py",
+  "py_module": "cron/cancellation.py",
   "py_fn": "is_set",
   "inputs": [
     "hello",

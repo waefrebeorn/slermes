@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_venv_scripts_dir",
-  "py_module": "hermes_cli/_install_repair.py",
+  "py_module": "hermes_cli/main_install_repair.py",
   "py_fn": "_venv_scripts_dir",
   "inputs": [
     "hello",

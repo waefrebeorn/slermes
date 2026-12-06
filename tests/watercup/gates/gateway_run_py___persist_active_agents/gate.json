@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_persist_active_agents",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_agent_cache.py",
   "py_fn": "_persist_active_agents",
   "inputs": [
     "hello",

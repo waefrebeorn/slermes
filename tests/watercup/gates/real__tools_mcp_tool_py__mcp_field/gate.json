@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mcp_field",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/common.py",
   "py_fn": "mcp_field",
   "inputs": [
     "hello",

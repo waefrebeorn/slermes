@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "gateway/platforms/access_policy_mixin.py"
     PY_FN = "_is_dm_intake_allowed"
     C_FN = "wx_u_is_dm_intake_allowed"
 

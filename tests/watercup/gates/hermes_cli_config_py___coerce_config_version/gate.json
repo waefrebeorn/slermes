@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "config_coerce_config_version",
-  "py_module": "hermes_cli/config.py",
+  "py_module": "hermes_cli/config_version_stamp.py",
   "py_fn": "_coerce_config_version",
   "inputs": [
     "hello",

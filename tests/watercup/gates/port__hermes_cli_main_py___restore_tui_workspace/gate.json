@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mn_restore_tui_workspace",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_tui_launch.py",
   "py_fn": "_restore_tui_workspace",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_pji04fh_.txt",

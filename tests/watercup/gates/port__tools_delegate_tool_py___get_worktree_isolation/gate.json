@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "dlg_get_worktree_isolation",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "agent/subagents/config.py",
   "py_fn": "_get_worktree_isolation",
   "inputs": [
     "hello",

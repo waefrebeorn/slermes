@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_enforce_prompt_length_limit",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/command.py",
   "py_fn": "_enforce_prompt_length_limit",
   "inputs": [
     "hello",

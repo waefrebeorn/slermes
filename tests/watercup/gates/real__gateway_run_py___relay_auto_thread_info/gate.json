@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_relay_auto_thread_info",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_topics.py",
   "py_fn": "_relay_auto_thread_info",
   "inputs": [
     "hello",

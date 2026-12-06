@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/bluebubbles.py"
+    PY_MODULE = "plugins/platforms/buzz/adapter.py"
     PY_FN = "_get_scoped_secret"
     C_FN = "_get_scoped_secret"
 

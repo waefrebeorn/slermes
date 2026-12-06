@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_get_loop_manager",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_loops_mixin.py",
   "py_fn": "_get_loop_manager",
   "inputs": [
     "hello",

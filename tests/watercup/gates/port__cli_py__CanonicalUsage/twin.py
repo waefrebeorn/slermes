@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "agent/usage_pricing.py"
     PY_FN = "CanonicalUsage"
     C_FN = "cli_canonical_usage_new"
 

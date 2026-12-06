@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"
+    PY_MODULE = "sitecopy/nemo_relay/integrations/deepagents/_events.py"
     PY_FN = "emit_mark"
     C_FN = "relay_emit_mark"
 

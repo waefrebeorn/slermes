@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/telegram_managed_bot.py"
+    PY_MODULE = "plugins/platforms/photon/auth.py"
     PY_FN = "poll_for_token"
     C_FN = "hermes_cli_telegram_managed_bo_poll_for_token"
 

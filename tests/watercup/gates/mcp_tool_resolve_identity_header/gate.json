@@ -17,7 +17,7 @@
     "lib/libpath"
   ],
   "extra_src": [],
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/errors.py",
   "py_fn": "_resolve_identity_header",
   "inputs": [
     "hello",

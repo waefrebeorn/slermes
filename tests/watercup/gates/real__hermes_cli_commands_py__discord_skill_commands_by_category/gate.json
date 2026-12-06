@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "discord_skill_commands_by_category",
-  "py_module": "hermes_cli/commands.py",
+  "py_module": "hermes_cli/commands_platforms.py",
   "py_fn": "discord_skill_commands_by_category",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_maybe_autoinstall_chromium",
-  "py_module": "tools/browser_tool.py",
+  "py_module": "browser/launcher.py",
   "py_fn": "_maybe_autoinstall_chromium",
   "inputs": [
     "hello",

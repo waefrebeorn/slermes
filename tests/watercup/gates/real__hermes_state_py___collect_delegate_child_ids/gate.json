@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_collect_delegate_child_ids",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/conversation/_store/sessions.py",
   "py_fn": "_collect_delegate_child_ids",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_prune_durable_records",
-  "py_module": "tools/async_delegation.py",
+  "py_module": "agent/subagents/background.py",
   "py_fn": "_prune_durable_records",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "models_probe_ollama_local_models",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_local.py",
   "py_fn": "probe_ollama_local_models",
   "inputs": [
     "hello",

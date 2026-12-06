@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_prompt_vercel_sandbox_settings",
-  "py_module": "hermes_cli/setup.py",
+  "py_module": "hermes_cli/setup_terminal.py",
   "py_fn": "_prompt_vercel_sandbox_settings",
   "inputs": [
     "hello",

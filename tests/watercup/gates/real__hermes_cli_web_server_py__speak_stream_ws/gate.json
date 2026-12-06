@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "speak_stream_ws",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/audio.py",
   "py_fn": "speak_stream_ws",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_save_sessions_json",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/session_persistence.py",
   "py_fn": "_save_sessions_json",
   "inputs": [
     "hello",

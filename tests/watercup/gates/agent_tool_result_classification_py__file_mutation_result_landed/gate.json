@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "trc_file_mutation_result_landed",
-  "py_module": "agent/tool_result_classification.py",
+  "py_module": "tools/results.py",
   "py_fn": "file_mutation_result_landed",
   "inputs": [
     "hello",

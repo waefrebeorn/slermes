@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_start_idle_unload_watcher",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/transcriber.py",
   "py_fn": "_start_idle_unload_watcher",
   "inputs": [
     0,

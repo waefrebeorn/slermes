@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resume_paused_platform",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_shutdown.py",
   "py_fn": "_resume_paused_platform",
   "inputs": [
     "hello",

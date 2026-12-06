@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "auth_nous_jwt_expires_at",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_nous.py",
   "py_fn": "_nous_jwt_expires_at",
   "inputs": [
     "hello",

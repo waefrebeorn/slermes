@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/gemini_schema.py"
+    PY_MODULE = "plugins/model-providers/google/schema.py"
     PY_FN = "sanitize_gemini_schema"
     C_FN = "sanitize_gemini_schema"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/commands.py"
+    PY_MODULE = "hermes_cli/commands_platforms.py"
     PY_FN = "discord_skill_commands_by_category"
     C_FN = "discord_skill_commands_by_category"
 

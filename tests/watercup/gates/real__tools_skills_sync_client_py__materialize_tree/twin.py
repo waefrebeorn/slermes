@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_sync_client.py"
+    PY_MODULE = "slermes/tools/skills_sync_client.py"
     PY_FN = "materialize_tree"
     C_FN = "ssc_materialize_tree"
 

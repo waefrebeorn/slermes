@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/process_identity.py"
+    PY_MODULE = "hermes_cli/update_lock.py"
     PY_FN = "_own_create_time"
     C_FN = "process_identity_own_create_time"
 

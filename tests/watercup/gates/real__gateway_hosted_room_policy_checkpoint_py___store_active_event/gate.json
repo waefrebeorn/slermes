@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_store_active_event",
-  "py_module": "gateway/hosted_room_policy_checkpoint.py",
+  "py_module": "persistence/sqlite/gateway/hosted_room_policy.py",
   "py_fn": "_store_active_event",
   "inputs": [
     "hello",

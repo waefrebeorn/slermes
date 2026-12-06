@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/transcription_tools.py"
+    PY_MODULE = "speech/transcription/transcriber.py"
     PY_FN = "_unload_local_model"
     C_FN = "trt_unload_local_model"
 

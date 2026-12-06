@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_gateway.py"
     PY_FN = "_display_system_platform"
     C_FN = "web_display_system_platform"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_effective_protect_first_n",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "agent/context_compressor_window.py",
   "py_fn": "_effective_protect_first_n",
   "inputs": [
     "hello",

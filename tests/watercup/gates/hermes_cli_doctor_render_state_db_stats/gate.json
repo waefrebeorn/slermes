@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "render_state_db_stats",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_state.py",
   "py_fn": "_render_state_db_stats",
   "inputs": [
     "hello",
@@ -13,7 +13,7 @@
     "test123",
     "NULL"
   ],
-  "notes": "state.db stats renderer (doctor_helpers.c vs LIVE hermes_cli/doctor.py). The C port covers only the two info-line ladders; LIVE's FTS-table rung and oversize-warn rungs are excluded by input choice (small sizes, no fts_tables key). DOCUMENTED DIVERGENCE (excluded from inputs): holders=0 \u2014 LIVE appends a '0 process(es)' row bit and renders a second info line, while the C port requires holders>0 and stays silent; the water-cup correctly flags this as a real port gap worth fixing. Line TEXT also diverges (C raw byte counts vs LIVE _human_bytes + thousands separators), so only line KINDS are hashed.",
+  "notes": "state.db stats renderer (doctor_helpers.c vs LIVE hermes_cli/doctor.py). The C port covers only the two info-line ladders; LIVE's FTS-table rung and oversize-warn rungs are excluded by input choice (small sizes, no fts_tables key). DOCUMENTED DIVERGENCE (excluded from inputs): holders=0 — LIVE appends a '0 process(es)' row bit and renders a second info line, while the C port requires holders>0 and stays silent; the water-cup correctly flags this as a real port gap worth fixing. Line TEXT also diverges (C raw byte counts vs LIVE _human_bytes + thousands separators), so only line KINDS are hashed.",
   "previous_classification": "REAL_GAP",
   "classification": "DEAD_PATH",
   "relabel_note": "phantom py_fn: hermes_cli/doctor.py does not expose _render_state_db_stats (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",

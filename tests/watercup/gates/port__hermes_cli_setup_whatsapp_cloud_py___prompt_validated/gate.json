@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hermes_cli_setup_whatsapp_clou_u_prompt_validated",
-  "py_module": "hermes_cli/setup_whatsapp_cloud.py",
+  "py_module": "plugins/platforms/whatsapp_cloud/setup_wizard.py",
   "py_fn": "_prompt_validated",
   "inputs": [
     "hello",

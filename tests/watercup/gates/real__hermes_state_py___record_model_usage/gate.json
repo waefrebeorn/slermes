@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_record_model_usage",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/conversation/_store/usage.py",
   "py_fn": "_record_model_usage",
   "inputs": [
     "hello",

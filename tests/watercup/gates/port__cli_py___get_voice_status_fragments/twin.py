@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_status_bar_mixin.py"
     PY_FN = "_get_voice_status_fragments"
     C_FN = "hcli_get_voice_status_fragments"
 

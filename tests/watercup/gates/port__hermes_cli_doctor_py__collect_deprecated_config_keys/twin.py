@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/doctor.py"
+    PY_MODULE = "hermes_cli/doctor_config.py"
     PY_FN = "collect_deprecated_config_keys"
     C_FN = "doctor_collect_deprecated_config_keys"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_pending_event_audio_paths",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_inbound_transcription.py",
   "py_fn": "_pending_event_audio_paths",
   "inputs": [
     "hello",

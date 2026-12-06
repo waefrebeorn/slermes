@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/whatsapp_cloud.py"
+    PY_MODULE = "plugins/platforms/whatsapp_cloud/adapter.py"
     PY_FN = "_send_media_from_path_or_link"
     C_FN = "whatsapp_cloud_send_media_from_path_or_link"
 

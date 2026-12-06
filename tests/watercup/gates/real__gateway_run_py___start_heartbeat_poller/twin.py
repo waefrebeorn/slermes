@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_goals.py"
     PY_FN = "_start_heartbeat_poller"
     C_FN = "_start_heartbeat_poller"
 

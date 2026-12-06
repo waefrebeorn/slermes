@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/tool_result_classification.py"
+    PY_MODULE = "tools/results.py"
     PY_FN = "tool_may_have_side_effect"
     C_FN = "agent_tool_result_classificati_tool_may_have_side_effect"
 

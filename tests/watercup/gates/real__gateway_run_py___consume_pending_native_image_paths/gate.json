@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_consume_pending_native_image_paths",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_inbound.py",
   "py_fn": "_consume_pending_native_image_paths",
   "inputs": [
     "hello",

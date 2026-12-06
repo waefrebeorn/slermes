@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/progress.py"
     PY_FN = "format_subagent_failure_line"
     C_FN = "format_subagent_failure_line"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "wx_u_split_text",
-  "py_module": "gateway/platforms/weixin.py",
+  "py_module": "plugins/platforms/slack/block_kit.py",
   "py_fn": "_split_text",
   "inputs": [
     "hello",

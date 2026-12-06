@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_preprocess_images_with_vision",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_stream_mixin.py",
   "py_fn": "_preprocess_images_with_vision",
   "inputs": [
     "hello",

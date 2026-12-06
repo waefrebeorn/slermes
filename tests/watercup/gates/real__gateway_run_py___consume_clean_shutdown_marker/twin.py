@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_startup.py"
     PY_FN = "_consume_clean_shutdown_marker"
     C_FN = "gw_consume_clean_shutdown_marker"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_prefill_input_buffer",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_modal_mixin.py",
   "py_fn": "_prefill_input_buffer",
   "inputs": [
     "hello",

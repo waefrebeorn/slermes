@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hcli_use_minimal_tui_chrome",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_status_bar_mixin.py",
   "py_fn": "_use_minimal_tui_chrome",
   "inputs": [
     "hello",

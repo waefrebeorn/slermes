@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/osv_check.py"
+    PY_MODULE = "tools/mcp/osv_check.py"
     PY_FN = "_parse_package_from_args"
     C_FN = "cli_tools_osv_check__parse_package_from_args"
 

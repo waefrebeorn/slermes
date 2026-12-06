@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_busy_new_command",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_busy.py",
   "py_fn": "_busy_new_command",
   "inputs": [
     "hello",

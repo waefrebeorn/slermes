@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
+    PY_MODULE = "tools/file_operations_search.py"
     PY_FN = "_maybe_warn_line_oriented_newline_pattern"
     C_FN = "file_pagination_ops_maybe_warn_line_oriented_newline_pattern"
 

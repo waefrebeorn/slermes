@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_delete_unreferenced_system_prompts",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/conversation/_store/core.py",
   "py_fn": "_delete_unreferenced_system_prompts",
   "inputs": [
     "hello",

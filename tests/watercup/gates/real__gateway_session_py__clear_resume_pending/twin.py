@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
+    PY_MODULE = "gateway/session_lifecycle.py"
     PY_FN = "clear_resume_pending"
     C_FN = "clear_resume_pending"
 

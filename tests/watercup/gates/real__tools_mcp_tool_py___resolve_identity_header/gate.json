@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve_identity_header",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/errors.py",
   "py_fn": "_resolve_identity_header",
   "inputs": [
     "hello",

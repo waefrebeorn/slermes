@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_supervisor.py"
+    PY_MODULE = "browser/supervisor_frames.py"
     PY_FN = "_enable_child_domains"
     C_FN = "browser_supervisor_enable_child_domains"
 

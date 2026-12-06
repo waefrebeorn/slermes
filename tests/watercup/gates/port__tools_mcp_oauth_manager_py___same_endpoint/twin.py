@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_oauth_manager.py"
+    PY_MODULE = "hermes_cli/model_assignment.py"
     PY_FN = "_same_endpoint"
     C_FN = "_same_endpoint"
 

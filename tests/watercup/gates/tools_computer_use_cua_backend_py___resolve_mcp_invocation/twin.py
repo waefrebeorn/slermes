@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
+    PY_MODULE = "tools/computer_use/cua_backend_driver.py"
     PY_FN = "_resolve_mcp_invocation"
     C_FN = "cua_u_resolve_mcp_invocation"
 

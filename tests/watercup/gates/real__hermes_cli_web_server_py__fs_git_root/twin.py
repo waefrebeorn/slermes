@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/files.py"
     PY_FN = "fs_git_root"
     C_FN = "handle_fs_git_root"
 

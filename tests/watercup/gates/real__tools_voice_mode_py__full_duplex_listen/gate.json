@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "full_duplex_listen",
-  "py_module": "tools/voice_mode.py",
+  "py_module": "speech/voice/mode.py",
   "py_fn": "full_duplex_listen",
   "inputs": [
     true,

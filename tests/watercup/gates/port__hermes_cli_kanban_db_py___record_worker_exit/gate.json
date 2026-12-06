@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "kdb_record_worker_exit",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "_record_worker_exit",
   "inputs": [
     0,

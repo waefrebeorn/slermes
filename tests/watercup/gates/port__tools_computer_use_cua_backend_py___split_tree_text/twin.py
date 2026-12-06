@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
+    PY_MODULE = "tools/computer_use/cua_backend_parse.py"
     PY_FN = "_split_tree_text"
     C_FN = "cua_backend_split_tree_text"
 

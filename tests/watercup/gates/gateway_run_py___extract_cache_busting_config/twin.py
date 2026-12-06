@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_agent_cache.py"
     PY_FN = "_extract_cache_busting_config"
     C_FN = "grun_u_extract_cache_busting_config"
 

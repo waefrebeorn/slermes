@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_translate_tool_call_to_gemini",
-  "py_module": "agent/gemini_native_adapter.py",
+  "py_module": "plugins/model-providers/google/native_adapter.py",
   "py_fn": "_translate_tool_call_to_gemini",
   "inputs": [
     "hello",

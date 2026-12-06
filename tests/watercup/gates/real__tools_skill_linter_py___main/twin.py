@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_linter.py"
+    PY_MODULE = "hermes_cli/gateway_connection.py"
     PY_FN = "_main"
     C_FN = "skill_linter_main"
 

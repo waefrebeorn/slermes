@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "models_format_price_per_mtok",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_pricing.py",
   "py_fn": "_format_price_per_mtok",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/main_dashboard.py"
     PY_FN = "_extract_scope_from_cgroup"
     C_FN = "main_g_extract_scope_from_cgroup"
 

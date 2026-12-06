@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_cron.py"
     PY_FN = "_normalize_dashboard_cron_script"
     C_FN = "ws_cron_normalize_script"
 

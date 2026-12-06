@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
+    PY_MODULE = "tools/computer_use/cua_backend_daemon.py"
     PY_FN = "_embedded_daemon_spawn_command"
     C_FN = "_embedded_daemon_spawn_command"
 

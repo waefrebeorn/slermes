@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_next_routing_generation_locked",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/session_persistence.py",
   "py_fn": "_next_routing_generation_locked",
   "inputs": [
     "hello",

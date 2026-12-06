@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "retry_last",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_session_mixin.py",
   "py_fn": "retry_last",
   "inputs": [
     "hello",

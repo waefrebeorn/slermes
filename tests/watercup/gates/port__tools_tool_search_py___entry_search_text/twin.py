@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_search.py"
+    PY_MODULE = "tools/tool_search_catalog.py"
     PY_FN = "_entry_search_text"
     C_FN = "ts_entry_search_text"
 

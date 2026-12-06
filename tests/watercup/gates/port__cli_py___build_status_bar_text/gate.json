@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hcli_build_status_bar_text",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_status_bar_mixin.py",
   "py_fn": "_build_status_bar_text",
   "inputs": [
     "hello",

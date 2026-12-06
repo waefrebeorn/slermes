@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/memory_tool.py"
+    PY_MODULE = "tools/memory_tool_store.py"
     PY_FN = "_parse_entries"
     C_FN = "memory_store_parse_entries"
 

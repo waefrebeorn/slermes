@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_clarify_batch_set_active",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_modal_mixin.py",
   "py_fn": "_clarify_batch_set_active",
   "inputs": [
     "hello",

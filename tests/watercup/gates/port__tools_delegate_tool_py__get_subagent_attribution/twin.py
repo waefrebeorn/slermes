@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/registry.py"
     PY_FN = "get_subagent_attribution"
     C_FN = "dlg_get_subagent_attribution"
 

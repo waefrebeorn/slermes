@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hcli_usage_reset",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_info_mixin.py",
   "py_fn": "_usage_reset",
   "inputs": [
     "hello",

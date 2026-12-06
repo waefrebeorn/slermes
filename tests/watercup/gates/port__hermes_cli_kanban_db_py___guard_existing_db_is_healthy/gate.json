@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_guard_existing_db_is_healthy",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_connect.py",
   "py_fn": "_guard_existing_db_is_healthy",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_nm0y5prw.txt",

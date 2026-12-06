@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_read_user_config",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_busy.py",
   "py_fn": "_read_user_config",
   "inputs": [
     "hello",

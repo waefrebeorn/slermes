@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/config.py"
     PY_FN = "_filter_suspicious_mcp_servers"
     C_FN = "_filter_suspicious_mcp_servers"
 

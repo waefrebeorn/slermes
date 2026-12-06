@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "interrupt_for_session",
-  "py_module": "tools/async_delegation.py",
+  "py_module": "agent/subagents/background.py",
   "py_fn": "interrupt_for_session",
   "inputs": [
     "hello",

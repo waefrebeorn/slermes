@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/qqbot/adapter.py"
+    PY_MODULE = "gateway/relay/ws_transport.py"
     PY_FN = "_fail_pending"
     C_FN = "qqbot_u_fail_pending"
 

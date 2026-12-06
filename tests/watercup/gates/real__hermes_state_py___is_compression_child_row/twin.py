@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/conversation/_store/compression.py"
     PY_FN = "_is_compression_child_row"
     C_FN = "_is_compression_child_row"
 

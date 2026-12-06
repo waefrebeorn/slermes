@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_open_session_db_at_path",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_sessions.py",
   "py_fn": "_open_session_db_at_path",
   "inputs": [
     "hello",

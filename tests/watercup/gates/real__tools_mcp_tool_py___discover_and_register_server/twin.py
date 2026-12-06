@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/discovery.py"
     PY_FN = "_discover_and_register_server"
     C_FN = "mcp_tool_discover_and_register_server"
 

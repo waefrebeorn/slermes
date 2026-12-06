@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/osv_check.py"
+    PY_MODULE = "tools/mcp/osv_check.py"
     PY_FN = "_cache_get"
     C_FN = "1"
 

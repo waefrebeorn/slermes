@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao_sticker.py"
+    PY_MODULE = "agent/vault_login_classifier.py"
     PY_FN = "_normalize_text"
     C_FN = "cli_gateway_platforms_yuanbao_sticker__normalize_text"
 

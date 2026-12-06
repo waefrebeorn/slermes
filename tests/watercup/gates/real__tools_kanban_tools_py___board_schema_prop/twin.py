@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/kanban_tools.py"
+    PY_MODULE = "tools/kanban_tools_schemas.py"
     PY_FN = "_board_schema_prop"
     C_FN = "_board_schema_prop"
 

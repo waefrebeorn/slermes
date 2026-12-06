@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
+    PY_MODULE = "scripts/check_tool_discovery.py"
     PY_FN = "_is_registry_register_call"
     C_FN = "tools_registry_u_is_registry_register_call"
 

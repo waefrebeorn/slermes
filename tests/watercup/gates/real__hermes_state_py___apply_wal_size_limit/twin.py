@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "sqlite_support.py"
     PY_FN = "_apply_wal_size_limit"
     C_FN = "_apply_wal_size_limit"
 

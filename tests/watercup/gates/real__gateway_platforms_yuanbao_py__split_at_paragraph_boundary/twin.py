@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "gateway/platforms/helpers.py"
     PY_FN = "split_at_paragraph_boundary"
     C_FN = "split_at_paragraph_boundary"
 

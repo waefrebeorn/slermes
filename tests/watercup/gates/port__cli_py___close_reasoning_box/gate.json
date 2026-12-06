@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hcli_close_reasoning_box",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_stream_mixin.py",
   "py_fn": "_close_reasoning_box",
   "inputs": [
     "hello",

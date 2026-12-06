@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/common.py"
     PY_FN = "_get_lifecycle_seconds"
     C_FN = "mcp_get_lifecycle_seconds"
 

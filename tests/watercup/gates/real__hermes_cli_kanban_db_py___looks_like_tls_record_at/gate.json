@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_looks_like_tls_record_at",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_connect.py",
   "py_fn": "_looks_like_tls_record_at",
   "inputs": [
     "hello",

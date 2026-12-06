@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_xai_video_tools_u_handle_xai_video_edit",
-  "py_module": "tools/xai_video_tools.py",
+  "py_module": "plugins/video_gen/xai/__init__.py",
   "py_fn": "_handle_xai_video_edit",
   "inputs": [
     "hello",

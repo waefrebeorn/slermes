@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_dispatch.py"
     PY_FN = "_classify_worker_exit"
     C_FN = "kdb_classify_worker_exit"
 

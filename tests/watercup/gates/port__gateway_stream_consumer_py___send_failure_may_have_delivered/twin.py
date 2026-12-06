@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/stream_consumer.py"
+    PY_MODULE = "gateway/stream_consumer_fallback.py"
     PY_FN = "_send_failure_may_have_delivered"
     C_FN = "sc_send_failure_may_have_delivered"
 

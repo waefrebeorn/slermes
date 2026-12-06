@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_busy.py"
     PY_FN = "_clear_goal_pending_continuations"
     C_FN = "grun_u_clear_goal_pending_continuations"
 

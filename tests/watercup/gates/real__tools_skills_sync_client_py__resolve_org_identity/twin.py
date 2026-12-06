@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_sync_client.py"
+    PY_MODULE = "slermes/tools/skills_sync_client.py"
     PY_FN = "resolve_org_identity"
     C_FN = "resolve_org_identity"
 

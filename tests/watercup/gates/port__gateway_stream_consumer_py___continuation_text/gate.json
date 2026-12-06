@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "sc_continuation_text",
-  "py_module": "gateway/stream_consumer.py",
+  "py_module": "gateway/stream_consumer_fallback.py",
   "py_fn": "_continuation_text",
   "inputs": [
     "hello",

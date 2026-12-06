@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/worktree_ops.py"
     PY_FN = "_save_worktree_merge_cache"
     C_FN = "cli_save_worktree_merge_cache"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_read_command_stt_output",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/command.py",
   "py_fn": "_read_command_stt_output",
   "inputs": [
     "hello",

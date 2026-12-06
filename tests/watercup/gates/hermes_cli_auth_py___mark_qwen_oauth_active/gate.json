@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "auth_u_mark_qwen_oauth_active",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_qwen.py",
   "py_fn": "_mark_qwen_oauth_active",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/transcription_tools.py"
+    PY_MODULE = "speech/transcription/local.py"
     PY_FN = "_try_lazy_install_stt"
     C_FN = "tsc_try_lazy_install_stt"
 

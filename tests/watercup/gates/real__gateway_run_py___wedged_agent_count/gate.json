@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_wedged_agent_count",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_shutdown.py",
   "py_fn": "_wedged_agent_count",
   "inputs": [
     "hello",

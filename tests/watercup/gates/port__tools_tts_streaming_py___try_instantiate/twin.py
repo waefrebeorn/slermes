@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_streaming.py"
+    PY_MODULE = "speech/synthesis/streaming.py"
     PY_FN = "_try_instantiate"
     C_FN = "resolve_streaming_provider_c_named"
 

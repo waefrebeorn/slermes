@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugin_index.py"
+    PY_MODULE = "tools/memory_tool_store.py"
     PY_FN = "_parse_entries"
     C_FN = "pindex_parse_entries"
 

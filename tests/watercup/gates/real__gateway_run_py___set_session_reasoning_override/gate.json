@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_set_session_reasoning_override",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_config_loaders.py",
   "py_fn": "_set_session_reasoning_override",
   "inputs": [
     "hello",

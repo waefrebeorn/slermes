@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_catalog_static.py"
     PY_FN = "provider_group_for_slug"
     C_FN = "provider_group_for_slug"
 

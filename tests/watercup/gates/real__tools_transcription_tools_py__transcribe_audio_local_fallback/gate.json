@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "transcribe_audio_local_fallback",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/transcriber.py",
   "py_fn": "transcribe_audio_local_fallback",
   "inputs": [
     "hello",

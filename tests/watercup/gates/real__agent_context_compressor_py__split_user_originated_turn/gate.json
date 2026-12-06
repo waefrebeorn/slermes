@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "split_user_originated_turn",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "session_rules/turns.py",
   "py_fn": "split_user_originated_turn",
   "inputs": [
     "hello",

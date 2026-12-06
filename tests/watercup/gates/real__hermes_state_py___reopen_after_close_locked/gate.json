@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_reopen_after_close_locked",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/_holder.py",
   "py_fn": "_reopen_after_close_locked",
   "inputs": [
     "hello",

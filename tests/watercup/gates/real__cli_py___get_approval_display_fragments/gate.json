@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_get_approval_display_fragments",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_tui_mixin.py",
   "py_fn": "_get_approval_display_fragments",
   "inputs": [
     "hello",

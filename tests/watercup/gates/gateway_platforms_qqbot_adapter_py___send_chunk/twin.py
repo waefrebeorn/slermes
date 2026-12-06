@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/qqbot/adapter.py"
+    PY_MODULE = "plugins/platforms/telegram/telegram_album.py"
     PY_FN = "_send_chunk"
     C_FN = "qqbot_u_send_chunk"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/voice_mode.py"
+    PY_MODULE = "speech/voice/mode.py"
     PY_FN = "play_beep"
     C_FN = "vmd_play_beep"
 

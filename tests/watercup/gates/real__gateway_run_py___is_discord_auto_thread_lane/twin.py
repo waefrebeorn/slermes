@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_topics.py"
     PY_FN = "_is_discord_auto_thread_lane"
     C_FN = "gw_is_discord_auto_thread_lane"
 

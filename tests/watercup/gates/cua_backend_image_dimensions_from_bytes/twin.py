@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
+    PY_MODULE = "tools/computer_use/cua_backend_parse.py"
     PY_FN = "_image_dimensions_from_bytes"
     C_FN = "PNG"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_background.py"
     PY_FN = "_run_background_task_inner"
     C_FN = "grun_u_run_background_task_inner"
 

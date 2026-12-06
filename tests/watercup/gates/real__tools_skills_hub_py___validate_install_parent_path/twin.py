@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "tools/skills_hub_models.py"
     PY_FN = "_validate_install_parent_path"
     C_FN = "hub_validate_install_parent_path"
 

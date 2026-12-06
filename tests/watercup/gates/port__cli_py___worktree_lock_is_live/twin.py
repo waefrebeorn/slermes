@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/worktree_ops.py"
     PY_FN = "_worktree_lock_is_live"
     C_FN = "_worktree_lock_is_live"
 

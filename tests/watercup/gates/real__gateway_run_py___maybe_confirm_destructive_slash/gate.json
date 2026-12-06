@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_maybe_confirm_destructive_slash",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_busy.py",
   "py_fn": "_maybe_confirm_destructive_slash",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "openrouter_model_reasoning_capabilities",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_reasoning_caps.py",
   "py_fn": "openrouter_model_reasoning_capabilities",
   "inputs": [
     "hello",

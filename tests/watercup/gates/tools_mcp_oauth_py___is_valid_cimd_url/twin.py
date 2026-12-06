@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_oauth.py"
+    PY_MODULE = "tools/mcp/oauth.py"
     PY_FN = "_is_valid_cimd_url"
     C_FN = "mcpo_is_valid_cimd_url"
 

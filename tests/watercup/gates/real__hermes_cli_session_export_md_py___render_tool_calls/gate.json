@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_render_tool_calls",
-  "py_module": "hermes_cli/session_export_md.py",
+  "py_module": "agent/moa_loop.py",
   "py_fn": "_render_tool_calls",
   "inputs": [
     "hello",

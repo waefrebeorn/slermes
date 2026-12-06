@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/model_setup_flows.py"
+    PY_MODULE = "hermes_cli/model_setup_flows_bedrock.py"
     PY_FN = "bedrock_region_geo_prefix"
     C_FN = "msf_bedrock_region_geo_prefix"
 

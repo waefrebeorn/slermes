@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_info_mixin.py"
     PY_FN = "_should_handle_background_command_inline"
     C_FN = "hcli_should_handle_background_command_inline"
 

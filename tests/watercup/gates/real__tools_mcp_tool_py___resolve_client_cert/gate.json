@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve_client_cert",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/errors.py",
   "py_fn": "_resolve_client_cert",
   "inputs": [
     "hello",

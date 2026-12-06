@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/messaging.py"
     PY_FN = "_validate_messaging_env_value"
     C_FN = "_validate_messaging_env_value"
 

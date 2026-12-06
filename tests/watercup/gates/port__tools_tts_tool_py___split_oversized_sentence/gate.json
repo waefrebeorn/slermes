@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_split_oversized_sentence",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/delivery.py",
   "py_fn": "_split_oversized_sentence",
   "inputs": [
     "hello",

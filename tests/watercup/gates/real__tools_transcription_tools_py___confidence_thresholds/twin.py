@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/transcription_tools.py"
+    PY_MODULE = "speech/transcription/local.py"
     PY_FN = "_confidence_thresholds"
     C_FN = "ts_confidence_thresholds"
 

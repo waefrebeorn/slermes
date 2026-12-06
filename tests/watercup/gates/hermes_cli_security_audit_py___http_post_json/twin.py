@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/security_audit.py"
+    PY_MODULE = "plugins/platforms/a2a/tools.py"
     PY_FN = "_http_post_json"
     C_FN = "hermes_cli_security_audit_u_http_post_json"
 

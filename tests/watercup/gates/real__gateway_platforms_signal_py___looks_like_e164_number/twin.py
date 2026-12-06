@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/signal.py"
+    PY_MODULE = "plugins/platforms/signal/adapter.py"
     PY_FN = "_looks_like_e164_number"
     C_FN = "sig_looks_like_e164"
 

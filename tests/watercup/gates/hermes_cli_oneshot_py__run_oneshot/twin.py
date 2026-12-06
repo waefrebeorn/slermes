@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/oneshot.py"
+    PY_MODULE = "agent/oneshot.py"
     PY_FN = "run_oneshot"
     C_FN = "hermes_cli_oneshot_run_oneshot"
 

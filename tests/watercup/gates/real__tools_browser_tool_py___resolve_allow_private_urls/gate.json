@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve_allow_private_urls",
-  "py_module": "tools/browser_tool.py",
+  "py_module": "utils/url_safety.py",
   "py_fn": "_resolve_allow_private_urls",
   "inputs": [
     "hello",

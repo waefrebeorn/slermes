@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/registry.py"
     PY_FN = "_is_descendant_of"
     C_FN = "dlg_is_descendant_of"
 

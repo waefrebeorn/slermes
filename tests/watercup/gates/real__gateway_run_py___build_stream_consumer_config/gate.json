@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_build_stream_consumer_config",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_turn.py",
   "py_fn": "_build_stream_consumer_config",
   "inputs": [
     "hello",

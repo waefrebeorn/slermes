@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/_schema.py"
     PY_FN = "_db_has_trigram_tool_calls_projection"
     C_FN = "_db_has_trigram_tool_calls_projection"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_send_update_notification",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_notifications_update.py",
   "py_fn": "_send_update_notification",
   "inputs": [
     "hello",

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tirith_security.py"
+    PY_MODULE = "plugins/platforms/discord/adapter.py"
     PY_FN = "_env_bool"
     C_FN = "_env_bool"
 

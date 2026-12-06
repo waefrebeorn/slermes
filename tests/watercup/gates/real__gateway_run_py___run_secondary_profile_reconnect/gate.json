@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_run_secondary_profile_reconnect",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_adapters_recovery.py",
   "py_fn": "_run_secondary_profile_reconnect",
   "inputs": [
     "hello",

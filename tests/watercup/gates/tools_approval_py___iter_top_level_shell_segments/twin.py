@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_detection.py"
     PY_FN = "_iter_top_level_shell_segments"
     C_FN = "appr_u_iter_top_level_shell_segments"
 

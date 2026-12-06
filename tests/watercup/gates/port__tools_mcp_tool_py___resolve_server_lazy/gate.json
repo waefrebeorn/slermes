@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mct_resolve_server_lazy",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/discovery.py",
   "py_fn": "_resolve_server_lazy",
   "inputs": [
     "hello",

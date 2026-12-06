@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_detection.py"
     PY_FN = "_iter_shell_command_word_spans"
     C_FN = "iter_shell_command_word_spans"
 

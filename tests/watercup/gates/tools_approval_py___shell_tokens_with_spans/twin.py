@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_shell_tokens.py"
     PY_FN = "_shell_tokens_with_spans"
     C_FN = "appr_u_shell_tokens_with_spans"
 

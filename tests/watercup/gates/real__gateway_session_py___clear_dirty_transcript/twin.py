@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
+    PY_MODULE = "gateway/session_transcript.py"
     PY_FN = "_clear_dirty_transcript"
     C_FN = "_clear_dirty_transcript"
 

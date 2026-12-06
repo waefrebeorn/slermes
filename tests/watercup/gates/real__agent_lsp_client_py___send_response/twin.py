@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/lsp/client.py"
+    PY_MODULE = "sitecopy/grpc/_server.py"
     PY_FN = "_send_response"
     C_FN = "lspc_send_response"
 

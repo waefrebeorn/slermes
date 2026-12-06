@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_content_blank",
-  "py_module": "agent/transcript_repair.py",
+  "py_module": "session_rules/turns.py",
   "py_fn": "is_content_blank",
   "inputs": [
     "hello",

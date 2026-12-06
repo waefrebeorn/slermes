@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
+    PY_MODULE = "tools/computer_use/cua_backend_session.py"
     PY_FN = "_is_closed_session_error"
     C_FN = "cua_u_is_closed_session_error"
 

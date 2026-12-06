@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "gateway/slash_access.py"
     PY_FN = "_coerce_list"
     C_FN = "_coerce_list"
 

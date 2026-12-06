@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_validate_dashboard_cron_context_from",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_cron.py",
   "py_fn": "_validate_dashboard_cron_context_from",
   "inputs": [
     "hello",

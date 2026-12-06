@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegation_output_schema.py"
+    PY_MODULE = "agent/subagents/output_schema.py"
     PY_FN = "validate_output"
     C_FN = "validate_output"
 

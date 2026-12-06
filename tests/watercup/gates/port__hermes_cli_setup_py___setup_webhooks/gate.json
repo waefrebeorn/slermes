@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "stp_setup_webhooks",
-  "py_module": "hermes_cli/setup.py",
+  "py_module": "hermes_cli/setup_platforms.py",
   "py_fn": "_setup_webhooks",
   "inputs": [
     "hello",

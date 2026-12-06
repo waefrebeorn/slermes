@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "collect_auto_append_media_tags",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_media_append.py",
   "py_fn": "_collect_auto_append_media_tags",
   "cflags": [
     "-I",

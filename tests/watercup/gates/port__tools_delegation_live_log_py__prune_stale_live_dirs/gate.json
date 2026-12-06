@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_delegation_live_log_prune_stale_live_dirs",
-  "py_module": "tools/delegation_live_log.py",
+  "py_module": "agent/subagents/live_log.py",
   "py_fn": "prune_stale_live_dirs",
   "inputs": [
     0,

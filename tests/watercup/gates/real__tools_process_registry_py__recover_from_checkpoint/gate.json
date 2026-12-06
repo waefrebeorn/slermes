@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "recover_from_checkpoint",
-  "py_module": "tools/process_registry.py",
+  "py_module": "tools/process_registry_checkpoint.py",
   "py_fn": "recover_from_checkpoint",
   "inputs": [
     "hello",

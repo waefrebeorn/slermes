@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/kanban_watchers.py"
+    PY_MODULE = "gateway/kanban_watchers_notifier.py"
     PY_FN = "_wake_scope_id"
     C_FN = "_wake_scope_id"
 

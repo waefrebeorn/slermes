@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/usage_pricing.py"
+    PY_MODULE = "persistence/sqlite/gateway/routing.py"
     PY_FN = "_to_int"
     C_FN = "cli_agent_usage_pricing__to_int"
 

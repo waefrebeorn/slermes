@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "browser_supervisor_on_dialog_closed",
-  "py_module": "tools/browser_supervisor.py",
+  "py_module": "browser/supervisor_dialogs.py",
   "py_fn": "_on_dialog_closed",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/web_tools.py"
+    PY_MODULE = "tools/web_tools_truncate.py"
     PY_FN = "_get_extract_char_limit"
     C_FN = "web_get_extract_char_limit"
 

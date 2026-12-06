@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_dispatch.py"
     PY_FN = "has_spawnable_review"
     C_FN = "kdb_has_spawnable_review"
 

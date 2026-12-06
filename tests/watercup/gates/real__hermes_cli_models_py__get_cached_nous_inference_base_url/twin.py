@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_pricing.py"
     PY_FN = "get_cached_nous_inference_base_url"
     C_FN = "get_cached_nous_inference_base_url"
 

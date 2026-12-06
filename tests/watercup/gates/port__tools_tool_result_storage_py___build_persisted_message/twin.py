@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_result_storage.py"
+    PY_MODULE = "tools/results.py"
     PY_FN = "_build_persisted_message"
     C_FN = "cli_tools_tool_result_storage__build_persisted_message"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_send_response",
-  "py_module": "agent/lsp/client.py",
+  "py_module": "sitecopy/grpc/_server.py",
   "py_fn": "_send_response",
   "inputs": [
     "hello",

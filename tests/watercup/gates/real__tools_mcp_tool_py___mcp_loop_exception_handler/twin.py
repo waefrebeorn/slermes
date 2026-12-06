@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/loop.py"
     PY_FN = "_mcp_loop_exception_handler"
     C_FN = "mcp_tool_mcp_loop_exception_handler"
 

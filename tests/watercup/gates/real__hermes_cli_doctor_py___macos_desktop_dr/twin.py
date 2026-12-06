@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/doctor.py"
+    PY_MODULE = "hermes_cli/doctor_platform.py"
     PY_FN = "_macos_desktop_dr"
     C_FN = "_macos_desktop_dr"
 

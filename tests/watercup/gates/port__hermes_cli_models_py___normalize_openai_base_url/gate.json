@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "models_normalize_openai_base_url",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_local.py",
   "py_fn": "_normalize_openai_base_url",
   "inputs": [
     "hello",

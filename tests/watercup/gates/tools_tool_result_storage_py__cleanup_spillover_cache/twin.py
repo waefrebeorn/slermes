@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_result_storage.py"
+    PY_MODULE = "tools/results.py"
     PY_FN = "cleanup_spillover_cache"
     C_FN = "tools_tool_result_storage_cleanup_spillover_cache"
 

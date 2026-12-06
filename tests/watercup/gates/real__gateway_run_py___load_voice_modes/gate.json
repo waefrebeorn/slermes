@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_load_voice_modes",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_voice.py",
   "py_fn": "_load_voice_modes",
   "inputs": [
     "hello",

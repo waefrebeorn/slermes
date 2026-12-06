@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "agent_subscription_view_can_change_plan",
-  "py_module": "agent/subscription_view.py",
+  "py_module": "agent/billing_view.py",
   "py_fn": "can_change_plan",
   "inputs": [
     "hello",

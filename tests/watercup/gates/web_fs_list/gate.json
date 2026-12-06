@@ -3,7 +3,7 @@
   "subsystem": "web",
   "c_src": "harness.c",
   "c_fn": "fs_list",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/files.py",
   "py_fn": "fs_list",
   "twin": "twin.py",
   "inputs": [

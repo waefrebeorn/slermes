@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_voice.py"
     PY_FN = "_handle_voice_channel_input"
     C_FN = "grun_u_handle_voice_channel_input"
 

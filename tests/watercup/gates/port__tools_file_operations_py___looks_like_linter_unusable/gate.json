@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "fo_looks_like_linter_unusable",
-  "py_module": "tools/file_operations.py",
+  "py_module": "tools/file_operations_lint.py",
   "py_fn": "_looks_like_linter_unusable",
   "inputs": [
     "hello",

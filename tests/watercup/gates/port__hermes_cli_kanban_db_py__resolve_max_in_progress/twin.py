@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_dispatch.py"
     PY_FN = "resolve_max_in_progress"
     C_FN = "kdb_resolve_max_in_progress"
 

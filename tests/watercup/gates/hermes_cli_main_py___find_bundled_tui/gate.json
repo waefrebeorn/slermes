@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "main_u_find_bundled_tui",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_tui_launch.py",
   "py_fn": "_find_bundled_tui",
   "inputs": [
     "hello",

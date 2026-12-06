@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "sqlite_support.py"
     PY_FN = "_enforce_macos_synchronous_full"
     C_FN = "hermes_state_enforce_macos_synchronous_full"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resample_audio_frame",
-  "py_module": "tools/wake_word.py",
+  "py_module": "speech/wake_word/listener.py",
   "py_fn": "_resample_audio_frame",
   "inputs": [
     "hello",

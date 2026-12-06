@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/code_execution_tool.py"
+    PY_MODULE = "tools/code_kernel.py"
     PY_FN = "_kill_process_group"
     C_FN = "code_exec_kill_process_group"
 

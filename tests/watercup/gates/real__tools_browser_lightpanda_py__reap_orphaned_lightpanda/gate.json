@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "reap_orphaned_lightpanda",
-  "py_module": "tools/browser_lightpanda.py",
+  "py_module": "browser/lightpanda.py",
   "py_fn": "reap_orphaned_lightpanda",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_table_atom",
-  "py_module": "gateway/platforms/yuanbao.py",
+  "py_module": "gateway/platforms/helpers.py",
   "py_fn": "is_table_atom",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_status_platform_key_allowed",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/status.py",
   "py_fn": "_status_platform_key_allowed",
   "inputs": [
     "hello",

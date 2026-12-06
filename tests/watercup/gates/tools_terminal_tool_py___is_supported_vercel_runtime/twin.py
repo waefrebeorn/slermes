@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
+    PY_MODULE = "tools/terminal_tool_backends.py"
     PY_FN = "_is_supported_vercel_runtime"
     C_FN = "termtool_is_supported_vercel_runtime"
 

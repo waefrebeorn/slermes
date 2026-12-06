@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/setup.py"
+    PY_MODULE = "hermes_cli/setup_platforms.py"
     PY_FN = "_prompt_telegram_bot_token"
     C_FN = "_prompt_telegram_bot_token"
 

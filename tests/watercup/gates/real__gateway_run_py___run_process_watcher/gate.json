@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_run_process_watcher",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_notifications.py",
   "py_fn": "_run_process_watcher",
   "inputs": [
     "hello",

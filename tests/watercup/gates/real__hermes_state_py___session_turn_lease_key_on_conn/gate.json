@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_session_turn_lease_key_on_conn",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/conversation/_store/compression.py",
   "py_fn": "_session_turn_lease_key_on_conn",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/message_sanitization.py"
+    PY_MODULE = "session_rules/turns.py"
     PY_FN = "tool_result_id_variants"
     C_FN = "tool_result_id_variants"
 

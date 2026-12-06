@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/health.py"
     PY_FN = "_schedule_tools_refresh"
     C_FN = "mct_schedule_tools_refresh"
 

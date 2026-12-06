@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_tool.py"
+    PY_MODULE = "speech/synthesis/providers.py"
     PY_FN = "_rewrite_gemini_tts_audio_tags"
     C_FN = "tts_rewrite_gemini_tts_audio_tags"
 

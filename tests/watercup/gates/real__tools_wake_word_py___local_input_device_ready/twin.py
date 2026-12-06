@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/wake_word.py"
+    PY_MODULE = "speech/wake_word/listener.py"
     PY_FN = "_local_input_device_ready"
     C_FN = "wake_local_input_device_ready"
 

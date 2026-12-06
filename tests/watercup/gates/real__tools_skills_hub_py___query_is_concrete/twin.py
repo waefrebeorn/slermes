@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "tools/skills_hub_models.py"
     PY_FN = "_query_is_concrete"
     C_FN = "_query_is_concrete"
 

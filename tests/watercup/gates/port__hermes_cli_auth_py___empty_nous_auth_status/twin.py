@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_nous.py"
     PY_FN = "_empty_nous_auth_status"
     C_FN = "auth_empty_nous_auth_status"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_lookup_supports_vision",
-  "py_module": "tools/computer_use/vision_routing.py",
+  "py_module": "agent/image_routing.py",
   "py_fn": "_lookup_supports_vision",
   "inputs": [
     "hello",

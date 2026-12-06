@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_validate_sqlite_header",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_connect.py",
   "py_fn": "_validate_sqlite_header",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_avcnmmki.txt",

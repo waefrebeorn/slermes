@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "tools/browser_url_policy.py"
     PY_FN = "evaluate_url_safety"
     C_FN = "evaluate_url_safety"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_parser_budget.py"
     PY_FN = "_scan_backtick_end"
     C_FN = "scan_backtick_end"
 

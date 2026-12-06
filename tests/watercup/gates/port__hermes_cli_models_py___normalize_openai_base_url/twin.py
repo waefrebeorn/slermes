@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_local.py"
     PY_FN = "_normalize_openai_base_url"
     C_FN = "models_normalize_openai_base_url"
 

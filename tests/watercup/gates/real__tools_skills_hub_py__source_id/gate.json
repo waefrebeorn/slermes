@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "source_id",
-  "py_module": "tools/skills_hub.py",
+  "py_module": "tools/skills_hub_models.py",
   "py_fn": "source_id",
   "inputs": [
     "hello",

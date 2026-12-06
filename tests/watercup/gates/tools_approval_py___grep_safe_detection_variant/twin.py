@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_grep_spans.py"
     PY_FN = "_grep_safe_detection_variant"
     C_FN = "appr_u_grep_safe_detection_variant"
 

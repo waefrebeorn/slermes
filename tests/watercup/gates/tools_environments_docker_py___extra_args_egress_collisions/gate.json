@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "envd_u_extra_args_egress_collisions",
-  "py_module": "tools/environments/docker.py",
+  "py_module": "tools/environments/docker_egress.py",
   "py_fn": "_extra_args_egress_collisions",
   "inputs": [
     "hello",

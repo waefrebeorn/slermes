@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gna_is_native_gemini_base_url",
-  "py_module": "agent/gemini_native_adapter.py",
+  "py_module": "agent/gemini_urls.py",
   "py_fn": "is_native_gemini_base_url",
   "inputs": [
     "hello",

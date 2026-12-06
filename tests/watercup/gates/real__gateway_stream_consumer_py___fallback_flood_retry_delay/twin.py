@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/stream_consumer.py"
+    PY_MODULE = "gateway/stream_consumer_fallback.py"
     PY_FN = "_fallback_flood_retry_delay"
     C_FN = "_fallback_flood_retry_delay"
 

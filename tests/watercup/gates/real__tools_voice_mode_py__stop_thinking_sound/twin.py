@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/voice_mode.py"
+    PY_MODULE = "speech/voice/mode.py"
     PY_FN = "stop_thinking_sound"
     C_FN = "voice_stop_thinking_sound"
 

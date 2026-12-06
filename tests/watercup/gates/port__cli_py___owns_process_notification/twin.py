@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_process_notifications.py"
     PY_FN = "_owns_process_notification"
     C_FN = "hcli_owns_process_notification"
 

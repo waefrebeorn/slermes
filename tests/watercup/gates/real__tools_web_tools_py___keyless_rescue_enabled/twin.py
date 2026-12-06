@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/web_tools.py"
+    PY_MODULE = "tools/web_tools_rescue.py"
     PY_FN = "_keyless_rescue_enabled"
     C_FN = "_keyless_rescue_enabled"
 

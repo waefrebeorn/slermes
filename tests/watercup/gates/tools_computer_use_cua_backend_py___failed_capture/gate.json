@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cua_u_failed_capture",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_capture.py",
   "py_fn": "_failed_capture",
   "inputs": [
     "hello",

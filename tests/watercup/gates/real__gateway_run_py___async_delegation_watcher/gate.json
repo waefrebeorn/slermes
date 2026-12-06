@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_async_delegation_watcher",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_notifications.py",
   "py_fn": "_async_delegation_watcher",
   "inputs": [
     "hello",

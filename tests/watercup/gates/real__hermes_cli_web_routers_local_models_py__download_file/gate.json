@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "download_file",
-  "py_module": "hermes_cli/web_routers/local_models.py",
+  "py_module": "scripts/releases/r2_multipart.py",
   "py_fn": "download_file",
   "inputs": [
     "hello",

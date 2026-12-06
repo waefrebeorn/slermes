@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_pet_queue_kitty_frame",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_status_bar_mixin.py",
   "py_fn": "_pet_queue_kitty_frame",
   "inputs": [
     "hello",

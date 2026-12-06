@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_voice_mixin.py"
     PY_FN = "_show_wake_word_status"
     C_FN = "hcli_show_wake_word_status"
 

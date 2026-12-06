@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_quarantine_stamp_ms",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_install_repair.py",
   "py_fn": "_quarantine_stamp_ms",
   "inputs": [
     "hello",

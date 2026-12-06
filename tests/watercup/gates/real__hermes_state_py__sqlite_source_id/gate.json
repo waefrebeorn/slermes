@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "sqlite_source_id",
-  "py_module": "hermes_state.py",
+  "py_module": "sqlite_support.py",
   "py_fn": "sqlite_source_id",
   "inputs": [
     "hello",

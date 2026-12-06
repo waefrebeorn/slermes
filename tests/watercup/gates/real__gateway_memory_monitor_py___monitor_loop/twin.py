@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/memory_monitor.py"
+    PY_MODULE = "agent/chat_completion_stream_monitor.py"
     PY_FN = "_monitor_loop"
     C_FN = "_monitor_loop"
 

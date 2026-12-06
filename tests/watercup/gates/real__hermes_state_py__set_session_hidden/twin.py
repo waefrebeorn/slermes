@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/conversation/_store/sessions.py"
     PY_FN = "set_session_hidden"
     C_FN = "set_session_hidden"
 

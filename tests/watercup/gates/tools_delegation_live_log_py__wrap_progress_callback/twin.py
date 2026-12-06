@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegation_live_log.py"
+    PY_MODULE = "agent/subagents/live_log.py"
     PY_FN = "wrap_progress_callback"
     C_FN = "tools_delegation_live_log_wrap_progress_callback"
 

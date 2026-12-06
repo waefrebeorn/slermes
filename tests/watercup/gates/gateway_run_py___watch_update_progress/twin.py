@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_notifications_update.py"
     PY_FN = "_watch_update_progress"
     C_FN = "grun_u_watch_update_progress"
 

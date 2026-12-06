@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_adapters.py"
     PY_FN = "_supervised_backoff"
     C_FN = "gw_supervised_backoff"
 

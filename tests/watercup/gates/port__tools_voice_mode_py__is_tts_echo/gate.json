@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "vmd_is_tts_echo",
-  "py_module": "tools/voice_mode.py",
+  "py_module": "speech/voice_mode_transcript.py",
   "py_fn": "is_tts_echo",
   "inputs": [
     "hello",

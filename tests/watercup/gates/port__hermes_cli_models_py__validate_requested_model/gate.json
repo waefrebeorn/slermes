@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "models_validate_requested_model",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_validate.py",
   "py_fn": "validate_requested_model",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "hermes_cli/process_identity.py"
     PY_FN = "_prune_dead_supervised_pgids"
     C_FN = "_prune_dead_supervised_pgids"
 

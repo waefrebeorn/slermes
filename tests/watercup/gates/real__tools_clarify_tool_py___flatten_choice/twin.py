@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/clarify_tool.py"
+    PY_MODULE = "plugins/platforms/discord/adapter.py"
     PY_FN = "_flatten_choice"
     C_FN = "_flatten_choice"
 

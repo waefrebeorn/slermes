@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_deregister_tools",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/server_run.py",
   "py_fn": "_deregister_tools",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "start_thinking_sound",
-  "py_module": "tools/voice_mode.py",
+  "py_module": "speech/voice/mode.py",
   "py_fn": "start_thinking_sound",
   "inputs": [
     "hello",

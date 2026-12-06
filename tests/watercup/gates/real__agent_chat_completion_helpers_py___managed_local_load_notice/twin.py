@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/chat_completion_helpers.py"
+    PY_MODULE = "agent/chat_completion_local.py"
     PY_FN = "_managed_local_load_notice"
     C_FN = "_managed_local_load_notice"
 

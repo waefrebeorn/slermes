@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/qqbot/adapter.py"
+    PY_MODULE = "scripts/ci/live_comment.py"
     PY_FN = "_api_request"
     C_FN = "qqbot_u_api_request"
 

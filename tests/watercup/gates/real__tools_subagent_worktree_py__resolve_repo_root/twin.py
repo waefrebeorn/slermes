@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/subagent_worktree.py"
+    PY_MODULE = "agent/subagents/worktree.py"
     PY_FN = "resolve_repo_root"
     C_FN = "resolve_repo_root"
 

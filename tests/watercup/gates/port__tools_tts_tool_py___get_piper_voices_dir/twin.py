@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_tool.py"
+    PY_MODULE = "speech/synthesis/local.py"
     PY_FN = "_get_piper_voices_dir"
     C_FN = "tts_get_piper_voices_dir"
 

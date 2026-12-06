@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_event_bytes",
-  "py_module": "gateway/hosted_room_replicas.py",
+  "py_module": "session_rules/hosted_rooms.py",
   "py_fn": "_event_bytes",
   "inputs": [
     "hello",

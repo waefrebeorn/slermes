@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
+    PY_MODULE = "cron/scheduler_tick.py"
     PY_FN = "_log_tick_yield_once"
     C_FN = "_log_tick_yield_once"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hcli_voice_stt_provider",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_voice_mixin.py",
   "py_fn": "_voice_stt_provider",
   "inputs": [
     "hello",

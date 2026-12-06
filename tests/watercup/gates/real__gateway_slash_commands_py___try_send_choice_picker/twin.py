@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/slash_commands.py"
+    PY_MODULE = "gateway/slash_commands_model.py"
     PY_FN = "_try_send_choice_picker"
     C_FN = "slash_try_send_choice_picker"
 

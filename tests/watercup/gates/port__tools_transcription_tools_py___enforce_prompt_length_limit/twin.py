@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/transcription_tools.py"
+    PY_MODULE = "speech/transcription/command.py"
     PY_FN = "_enforce_prompt_length_limit"
     C_FN = "_enforce_prompt_length_limit"
 

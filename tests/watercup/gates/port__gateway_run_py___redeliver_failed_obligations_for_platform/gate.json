@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_redeliver_failed_obligations_for_platform",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_startup.py",
   "py_fn": "_redeliver_failed_obligations_for_platform",
   "inputs": [
     "hello",

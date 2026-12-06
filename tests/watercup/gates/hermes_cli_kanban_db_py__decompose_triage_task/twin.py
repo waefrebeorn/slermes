@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_graph.py"
     PY_FN = "decompose_triage_task"
     C_FN = "kdbport_decompose_triage_task"
 

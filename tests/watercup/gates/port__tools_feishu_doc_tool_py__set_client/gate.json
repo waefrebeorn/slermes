@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "fdt2_set_client",
-  "py_module": "tools/feishu_doc_tool.py",
+  "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "set_client",
   "inputs": [
     "hello",

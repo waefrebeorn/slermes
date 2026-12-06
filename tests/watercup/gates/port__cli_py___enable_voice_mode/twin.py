@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_voice_mixin.py"
     PY_FN = "_enable_voice_mode"
     C_FN = "_enable_voice_mode"
 

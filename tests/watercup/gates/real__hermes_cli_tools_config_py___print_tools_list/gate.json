@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_print_tools_list",
-  "py_module": "hermes_cli/tools_config.py",
+  "py_module": "hermes_cli/tools_config_mcp.py",
   "py_fn": "_print_tools_list",
   "inputs": [
     "hello",

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/gateway/routing.py"
     PY_FN = "_delete_routing_entries_for_sessions"
     C_FN = "_delete_routing_entries_for_sessions"
 

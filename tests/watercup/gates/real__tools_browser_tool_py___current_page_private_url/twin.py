@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "tools/browser_cdp_tool.py"
     PY_FN = "_current_page_private_url"
     C_FN = "_current_page_private_url"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_protected_instruction_config",
-  "py_module": "tools/file_tools.py",
+  "py_module": "tools/file_tools_write_guards.py",
   "py_fn": "_protected_instruction_config",
   "inputs": [
     "hello",

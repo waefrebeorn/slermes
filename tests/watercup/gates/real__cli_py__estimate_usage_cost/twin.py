@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "agent/usage_pricing.py"
     PY_FN = "estimate_usage_cost"
     C_FN = "estimate_usage_cost"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_minimax_oauth_quarantine_on_terminal_refresh",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_minimax.py",
   "py_fn": "_minimax_oauth_quarantine_on_terminal_refresh",
   "inputs": [
     "hello",

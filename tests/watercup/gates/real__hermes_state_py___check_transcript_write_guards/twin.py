@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/conversation/_store/messages.py"
     PY_FN = "_check_transcript_write_guards"
     C_FN = "_check_transcript_write_guards"
 

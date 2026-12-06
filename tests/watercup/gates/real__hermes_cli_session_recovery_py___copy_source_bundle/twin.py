@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/session_recovery.py"
+    PY_MODULE = "persistence/sqlite/admin/_recovery.py"
     PY_FN = "_copy_source_bundle"
     C_FN = "sr_copy_source_bundle"
 

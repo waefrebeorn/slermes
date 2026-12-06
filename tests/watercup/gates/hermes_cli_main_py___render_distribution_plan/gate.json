@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "main_u_render_distribution_plan",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/profile_cmd.py",
   "py_fn": "_render_distribution_plan",
   "inputs": [
     "hello",

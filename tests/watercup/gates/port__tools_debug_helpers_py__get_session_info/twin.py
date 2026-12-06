@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/debug_helpers.py"
+    PY_MODULE = "browser/session.py"
     PY_FN = "get_session_info"
     C_FN = "get_session_info"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
+    PY_MODULE = "session_rules/turns.py"
     PY_FN = "split_user_originated_turn"
     C_FN = "split_user_originated_turn"
 

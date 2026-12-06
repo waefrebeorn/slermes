@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/process_bootstrap.py"
+    PY_MODULE = "hermes_bootstrap.py"
     PY_FN = "_interleave_addrinfos"
     C_FN = "_interleave_addrinfos"
 

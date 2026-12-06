@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_apply_model_assignment_sync",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_config.py",
   "py_fn": "_apply_model_assignment_sync",
   "inputs": [
     "hello",

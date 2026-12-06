@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ve_env_configure_attached_sandbox",
-  "py_module": "tools/environments/vercel_sandbox.py",
+  "py_module": "slermes/tools/environments/vercel_sandbox.py",
   "py_fn": "_configure_attached_sandbox",
   "inputs": [
     "hello",

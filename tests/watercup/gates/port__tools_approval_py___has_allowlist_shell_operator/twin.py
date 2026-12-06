@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_floors.py"
     PY_FN = "_has_allowlist_shell_operator"
     C_FN = "apr_has_allowlist_shell_operator"
 

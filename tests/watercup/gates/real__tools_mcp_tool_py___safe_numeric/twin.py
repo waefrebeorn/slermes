@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/common.py"
     PY_FN = "_safe_numeric"
     C_FN = "mcp_tool_safe_numeric"
 

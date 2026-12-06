@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/gateway/_routes.py"
     PY_FN = "apply_telegram_topic_migration"
     C_FN = "hermes_state_apply_telegram_topic_migration"
 

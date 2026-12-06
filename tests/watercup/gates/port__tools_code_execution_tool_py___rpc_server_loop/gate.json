@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "code_exec_rpc_server_loop",
-  "py_module": "tools/code_execution_tool.py",
+  "py_module": "tools/code_execution_rpc.py",
   "py_fn": "_rpc_server_loop",
   "inputs": [
     "hello",

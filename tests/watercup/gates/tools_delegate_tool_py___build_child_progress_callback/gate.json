@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_delegate_tool_u_build_child_progress_callback",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "agent/subagents/progress.py",
   "py_fn": "_build_child_progress_callback",
   "inputs": [
     0,

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
+    PY_MODULE = "agent/turn_recovery.py"
     PY_FN = "_try_refresh_nous_paid_entitlement_credentials"
     C_FN = "cvl_try_refresh_nous_paid_entitlement_credentials"
 

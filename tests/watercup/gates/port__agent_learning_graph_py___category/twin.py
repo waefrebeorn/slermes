@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/learning_graph.py"
+    PY_MODULE = "hermes_cli/config_defaults_env.py"
     PY_FN = "_category"
     C_FN = "_category"
 

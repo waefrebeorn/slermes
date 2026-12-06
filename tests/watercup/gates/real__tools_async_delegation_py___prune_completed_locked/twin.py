@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/async_delegation.py"
+    PY_MODULE = "agent/subagents/background.py"
     PY_FN = "_prune_completed_locked"
     C_FN = "prune_completed_locked"
 

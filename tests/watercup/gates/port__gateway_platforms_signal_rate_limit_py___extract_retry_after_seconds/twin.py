@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/signal_rate_limit.py"
+    PY_MODULE = "plugins/platforms/signal/signal_rate_limit.py"
     PY_FN = "_extract_retry_after_seconds"
     C_FN = "_extract_retry_after_seconds"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/sessions_cmd_browse.py"
     PY_FN = "_annotate_session_statuses"
     C_FN = "mn_annotate_session_statuses"
 

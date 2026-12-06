@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_env_bool",
-  "py_module": "tools/tirith_security.py",
+  "py_module": "plugins/platforms/discord/adapter.py",
   "py_fn": "_env_bool",
   "inputs": [
     "hello",

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/gemini_native_adapter.py"
+    PY_MODULE = "plugins/model-providers/google/native_adapter.py"
     PY_FN = "is_standard_key_auth_error"
     C_FN = "gna2_is_standard_key_auth_error"
 

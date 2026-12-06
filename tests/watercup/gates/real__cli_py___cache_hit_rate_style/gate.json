@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_cache_hit_rate_style",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_status_bar_mixin.py",
   "py_fn": "_cache_hit_rate_style",
   "inputs": [
     "hello",

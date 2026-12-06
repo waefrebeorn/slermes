@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_pricing.py"
     PY_FN = "_resolve_openrouter_api_key"
     C_FN = "models_resolve_openrouter_api_key"
 

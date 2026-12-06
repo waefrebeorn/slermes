@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_session_mixin.py"
     PY_FN = "_persist_active_session_before_close"
     C_FN = "cl2_persist_active_session_before_close"
 

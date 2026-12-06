@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_tui_mixin.py"
     PY_FN = "_register_extra_tui_keybindings"
     C_FN = "hcli_register_extra_tui_keybindings"
 

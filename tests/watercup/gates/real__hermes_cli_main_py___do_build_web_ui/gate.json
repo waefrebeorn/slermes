@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_do_build_web_ui",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_web_build.py",
   "py_fn": "_do_build_web_ui",
   "inputs": [
     "hello",

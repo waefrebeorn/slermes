@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/hosted_rooms.py"
+    PY_MODULE = "persistence/sqlite/gateway/hosted_room_peers.py"
     PY_FN = "_remote_run_identity"
     C_FN = "_remote_run_identity"
 

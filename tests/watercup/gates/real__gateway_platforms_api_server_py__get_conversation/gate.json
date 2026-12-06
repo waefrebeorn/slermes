@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "get_conversation",
-  "py_module": "gateway/platforms/api_server.py",
+  "py_module": "gateway/platforms/api_server_response_store.py",
   "py_fn": "get_conversation",
   "inputs": [
     "hello",

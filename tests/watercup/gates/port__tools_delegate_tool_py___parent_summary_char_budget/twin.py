@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/results.py"
     PY_FN = "_parent_summary_char_budget"
     C_FN = "tools_delegate_tool_u_parent_summary_char_budget"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_tool.py"
+    PY_MODULE = "tools/skills_tool_plugin.py"
     PY_FN = "_plugin_skill_linked_files"
     C_FN = "_plugin_skill_linked_files"
 

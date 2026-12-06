@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "check_macos_full_disk_access",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_platform.py",
   "py_fn": "check_macos_full_disk_access",
   "inputs": [
     "hello",

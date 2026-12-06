@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "get_command_args",
-  "py_module": "gateway/platforms/base.py",
+  "py_module": "gateway/platforms/event.py",
   "py_fn": "get_command_args",
   "inputs": [
     "hello",

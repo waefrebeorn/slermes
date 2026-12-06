@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "tools/skills_hub_github.py"
     PY_FN = "_filter_results_by_provider"
     C_FN = "hub_filter_results_by_provider"
 

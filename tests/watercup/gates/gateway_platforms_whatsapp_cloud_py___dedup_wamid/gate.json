@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "whatsapp_cloud_dedup_wamid",
-  "py_module": "gateway/platforms/whatsapp_cloud.py",
+  "py_module": "plugins/platforms/whatsapp_cloud/adapter.py",
   "py_fn": "_dedup_wamid",
   "inputs": [
     "hello",

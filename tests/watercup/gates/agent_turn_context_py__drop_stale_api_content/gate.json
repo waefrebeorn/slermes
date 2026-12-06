@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "agent_turn_context_drop_stale_api_content",
-  "py_module": "agent/turn_context.py",
+  "py_module": "session_rules/turns.py",
   "py_fn": "drop_stale_api_content",
   "inputs": [
     "hello",

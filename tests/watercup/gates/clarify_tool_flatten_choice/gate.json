@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "flatten_choice",
-  "py_module": "tools/clarify_tool.py",
+  "py_module": "plugins/platforms/discord/adapter.py",
   "py_fn": "_flatten_choice",
   "cflags": [],
   "extra_src": [],

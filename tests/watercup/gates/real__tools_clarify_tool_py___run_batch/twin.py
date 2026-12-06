@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/clarify_tool.py"
+    PY_MODULE = "agent/subagents/batch.py"
     PY_FN = "_run_batch"
     C_FN = "_run_batch"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "coerce_output_schema",
-  "py_module": "tools/delegation_output_schema.py",
+  "py_module": "agent/subagents/output_schema.py",
   "py_fn": "coerce_output_schema",
   "inputs": [
     "hello",

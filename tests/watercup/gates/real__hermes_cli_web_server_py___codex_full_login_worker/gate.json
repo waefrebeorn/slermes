@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_codex_full_login_worker",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/oauth.py",
   "py_fn": "_codex_full_login_worker",
   "inputs": [
     "hello",

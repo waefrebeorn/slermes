@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "envl_u_update_cwd",
-  "py_module": "tools/environments/local.py",
+  "py_module": "tools/environments/base.py",
   "py_fn": "_update_cwd",
   "inputs": [
     "hello",

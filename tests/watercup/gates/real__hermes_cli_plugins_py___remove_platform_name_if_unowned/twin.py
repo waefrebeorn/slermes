@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
+    PY_MODULE = "hermes_cli/plugins_ledger.py"
     PY_FN = "_remove_platform_name_if_unowned"
     C_FN = "_remove_platform_name_if_unowned"
 

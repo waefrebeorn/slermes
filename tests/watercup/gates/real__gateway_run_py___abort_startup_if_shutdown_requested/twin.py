@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_startup.py"
     PY_FN = "_abort_startup_if_shutdown_requested"
     C_FN = "grun_u_abort_startup_if_shutdown_requested"
 

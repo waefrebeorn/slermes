@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "budget_for_context_window",
-  "py_module": "tools/budget_config.py",
+  "py_module": "tools/results.py",
   "py_fn": "budget_for_context_window",
   "inputs": [
     0,

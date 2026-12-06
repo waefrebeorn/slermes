@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_skill_meta_to_payload",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/skills.py",
   "py_fn": "_skill_meta_to_payload",
   "inputs": [
     "hello",

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_notify.py"
     PY_FN = "advance_notify_cursor"
     C_FN = "kdb_advance_notify_cursor"
 

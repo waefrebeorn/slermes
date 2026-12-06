@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/local.py"
+    PY_MODULE = "tools/environments/base.py"
     PY_FN = "_update_cwd"
     C_FN = "envl_u_update_cwd"
 

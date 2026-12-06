@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_streaming.py"
+    PY_MODULE = "speech/synthesis/streaming.py"
     PY_FN = "resolve_streaming_provider"
     C_FN = "tools_tts_streaming_resolve_streaming_provider"
 

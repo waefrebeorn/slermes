@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
+    PY_MODULE = "tools/terminal_tool_sudo.py"
     PY_FN = "_count_real_sudo_invocations"
     C_FN = "tt_u_count_real_sudo_invocations"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_pulse_socket_reachable",
-  "py_module": "tools/voice_mode.py",
+  "py_module": "speech/voice/mode.py",
   "py_fn": "_pulse_socket_reachable",
   "inputs": [
     "hello",

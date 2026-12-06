@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_recover_unclean_sessions",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_startup.py",
   "py_fn": "_recover_unclean_sessions",
   "inputs": [
     "hello",

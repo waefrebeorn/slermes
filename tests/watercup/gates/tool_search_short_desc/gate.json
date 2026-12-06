@@ -11,7 +11,7 @@
     "lib/libjson"
   ],
   "extra_src": [],
-  "py_module": "tools/tool_search.py",
+  "py_module": "tools/tool_search_catalog.py",
   "py_fn": "_short_desc",
   "inputs": [
     "hello",

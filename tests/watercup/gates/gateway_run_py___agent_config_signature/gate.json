@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_agent_config_signature",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_agent_cache.py",
   "py_fn": "_agent_config_signature",
   "inputs": [
     "hello",

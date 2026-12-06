@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "dlg_subagent_stop_tool_call_history",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "agent/subagents/results.py",
   "py_fn": "_subagent_stop_tool_call_history",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "get_client",
-  "py_module": "tools/feishu_drive_tool.py",
+  "py_module": "sitecopy/aiohttp/test_utils.py",
   "py_fn": "get_client",
   "inputs": [
     "hello",

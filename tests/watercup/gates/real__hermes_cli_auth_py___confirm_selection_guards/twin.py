@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_model_picker.py"
     PY_FN = "_confirm_selection_guards"
     C_FN = "_confirm_selection_guards"
 

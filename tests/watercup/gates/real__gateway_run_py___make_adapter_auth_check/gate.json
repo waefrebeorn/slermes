@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_make_adapter_auth_check",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_adapters.py",
   "py_fn": "_make_adapter_auth_check",
   "inputs": [
     "hello",

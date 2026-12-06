@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_config_loaders.py"
     PY_FN = "_busy_profile_name_for_source"
     C_FN = "gw_busy_profile_name_for_source"
 

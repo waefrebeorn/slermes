@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_get_cron_job_sync",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/cron.py",
   "py_fn": "_get_cron_job_sync",
   "inputs": [
     "hello",

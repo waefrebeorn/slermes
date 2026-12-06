@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_forward_cron_fire_to_gateway",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_cron.py",
   "py_fn": "_forward_cron_fire_to_gateway",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "web_read_active_session_file",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/chat_ws.py",
   "py_fn": "_read_active_session_file",
   "inputs": [
     "hello",

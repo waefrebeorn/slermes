@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "sitecopy/aiohttp/client_middleware_digest_auth.py"
     PY_FN = "_authenticate"
     C_FN = "_authenticate"
 

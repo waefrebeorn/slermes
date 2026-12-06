@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "doctor_report_deprecated_config_and_env",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_config.py",
   "py_fn": "report_deprecated_config_and_env",
   "inputs": [
     "hello",

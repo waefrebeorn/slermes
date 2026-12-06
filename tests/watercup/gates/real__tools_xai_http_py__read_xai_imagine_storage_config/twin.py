@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/xai_http.py"
+    PY_MODULE = "plugins/image_gen/xai/storage.py"
     PY_FN = "read_xai_imagine_storage_config"
     C_FN = "read_xai_imagine_storage_config"
 

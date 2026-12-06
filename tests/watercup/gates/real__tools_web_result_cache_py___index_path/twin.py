@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/web_result_cache.py"
+    PY_MODULE = "agent/checkpoints/manager.py"
     PY_FN = "_index_path"
     C_FN = "_index_path"
 

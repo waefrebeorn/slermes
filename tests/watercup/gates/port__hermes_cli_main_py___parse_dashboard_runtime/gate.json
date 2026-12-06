@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "main_g_parse_dashboard_runtime",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_dashboard.py",
   "py_fn": "_parse_dashboard_runtime",
   "inputs": [
     "hello",

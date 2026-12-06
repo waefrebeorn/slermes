@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_profile_command",
-  "py_module": "hermes_cli/update_restart_recovery.py",
+  "py_module": "hermes_cli/memory_provider_migration.py",
   "py_fn": "_profile_command",
   "inputs": [
     "hello",

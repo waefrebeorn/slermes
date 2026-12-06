@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_format_async_delegation",
-  "py_module": "tools/process_registry.py",
+  "py_module": "agent/completion_notices/rendering.py",
   "py_fn": "_format_async_delegation",
   "inputs": [
     "hello",

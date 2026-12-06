@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "sanitize_gemini_schema",
-  "py_module": "agent/gemini_schema.py",
+  "py_module": "plugins/model-providers/google/schema.py",
   "py_fn": "sanitize_gemini_schema",
   "inputs": [
     "hello",

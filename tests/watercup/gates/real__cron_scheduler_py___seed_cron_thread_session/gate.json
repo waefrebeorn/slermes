@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_seed_cron_thread_session",
-  "py_module": "cron/scheduler.py",
+  "py_module": "cron/scheduler_delivery.py",
   "py_fn": "_seed_cron_thread_session",
   "inputs": [
     "hello",

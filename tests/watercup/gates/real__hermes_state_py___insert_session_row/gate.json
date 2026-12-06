@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_insert_session_row",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/conversation/_store/sessions.py",
   "py_fn": "_insert_session_row",
   "inputs": [
     "hello",

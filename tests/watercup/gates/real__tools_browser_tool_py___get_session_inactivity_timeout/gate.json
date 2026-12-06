@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_get_session_inactivity_timeout",
-  "py_module": "tools/browser_tool.py",
+  "py_module": "browser/session.py",
   "py_fn": "_get_session_inactivity_timeout",
   "inputs": [
     "hello",

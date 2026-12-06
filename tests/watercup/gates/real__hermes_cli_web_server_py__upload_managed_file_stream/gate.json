@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "upload_managed_file_stream",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/files.py",
   "py_fn": "upload_managed_file_stream",
   "inputs": [
     "hello",

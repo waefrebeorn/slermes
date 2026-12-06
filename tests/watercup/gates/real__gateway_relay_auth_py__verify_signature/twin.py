@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/auth.py"
+    PY_MODULE = "sitecopy/google/auth/crypt/__init__.py"
     PY_FN = "verify_signature"
     C_FN = "rlauth_verify_signature"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_deliver_to_bot_chat",
-  "py_module": "cron/scheduler.py",
+  "py_module": "cron/scheduler_delivery.py",
   "py_fn": "_deliver_to_bot_chat",
   "inputs": [
     "hello",

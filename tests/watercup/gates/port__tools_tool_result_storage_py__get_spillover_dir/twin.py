@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_result_storage.py"
+    PY_MODULE = "tools/results.py"
     PY_FN = "get_spillover_dir"
     C_FN = "tools_tool_result_storage_get_spillover_dir"
 

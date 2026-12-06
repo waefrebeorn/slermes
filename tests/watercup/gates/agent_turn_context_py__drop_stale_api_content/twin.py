@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/turn_context.py"
+    PY_MODULE = "session_rules/turns.py"
     PY_FN = "drop_stale_api_content"
     C_FN = "agent_turn_context_drop_stale_api_content"
 

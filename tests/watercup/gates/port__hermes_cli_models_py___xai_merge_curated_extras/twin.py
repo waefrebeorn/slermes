@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_catalog_static.py"
     PY_FN = "_xai_merge_curated_extras"
     C_FN = "models_xai_merge_curated_extras"
 

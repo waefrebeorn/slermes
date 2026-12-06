@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve_profile_for_key",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/session_recovery.py",
   "py_fn": "_resolve_profile_for_key",
   "inputs": [
     "hello",

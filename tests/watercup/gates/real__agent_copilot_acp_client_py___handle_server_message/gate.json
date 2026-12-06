@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_handle_server_message",
-  "py_module": "agent/copilot_acp_client.py",
+  "py_module": "agent/acp_client.py",
   "py_fn": "_handle_server_message",
   "inputs": [
     "hello",

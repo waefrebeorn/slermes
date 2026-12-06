@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/delivery_ledger.py"
+    PY_MODULE = "persistence/sqlite/gateway/_delivery_ledger.py"
     PY_FN = "_update_state"
     C_FN = "gateway_delivery_ledger_u_update_state"
 

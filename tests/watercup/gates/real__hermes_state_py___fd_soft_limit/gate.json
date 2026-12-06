@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_fd_soft_limit",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/_state/readpool.py",
   "py_fn": "_fd_soft_limit",
   "inputs": [
     "hello",

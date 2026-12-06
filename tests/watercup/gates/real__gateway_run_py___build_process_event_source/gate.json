@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_build_process_event_source",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_notifications.py",
   "py_fn": "_build_process_event_source",
   "inputs": [
     "hello",

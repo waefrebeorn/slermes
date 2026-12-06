@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_is_auth_error",
-  "py_module": "agent/auxiliary_client.py",
+  "py_module": "tools/mcp/errors.py",
   "py_fn": "_is_auth_error",
   "inputs": [
     "hello",

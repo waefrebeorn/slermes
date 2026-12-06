@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_table_inventory",
-  "py_module": "hermes_cli/session_recovery.py",
+  "py_module": "persistence/sqlite/admin/_recovery.py",
   "py_fn": "_table_inventory",
   "inputs": [
     "hello",

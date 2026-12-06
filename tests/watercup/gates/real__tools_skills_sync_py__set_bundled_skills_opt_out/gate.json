@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "set_bundled_skills_opt_out",
-  "py_module": "tools/skills_sync.py",
+  "py_module": "tools/skills_sync_bundled_ops.py",
   "py_fn": "set_bundled_skills_opt_out",
   "inputs": [
     true,

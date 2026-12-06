@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_shutdown.py"
     PY_FN = "_await_active_work_before_restart"
     C_FN = "gw_await_active_work_before_restart"
 

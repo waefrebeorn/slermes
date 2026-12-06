@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_topology_cache_get",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_gateway.py",
   "py_fn": "_topology_cache_get",
   "inputs": [
     "hello",

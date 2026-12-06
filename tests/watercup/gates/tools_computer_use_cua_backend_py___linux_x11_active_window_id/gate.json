@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cua_u_linux_x11_active_window_id",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_capture.py",
   "py_fn": "_linux_x11_active_window_id",
   "inputs": [
     "hello",

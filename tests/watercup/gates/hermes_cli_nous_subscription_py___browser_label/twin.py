@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/nous_subscription.py"
+    PY_MODULE = "agent/vault_backends/browser.py"
     PY_FN = "_browser_label"
     C_FN = "nsub_u_browser_label"
 

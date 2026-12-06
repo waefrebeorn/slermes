@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "retryable_user_text",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "session_rules/turns.py",
   "py_fn": "retryable_user_text",
   "inputs": [
     "hello",

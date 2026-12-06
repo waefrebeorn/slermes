@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "tools/memory_tool_store.py"
     PY_FN = "_patch"
     C_FN = "http_patch"
 

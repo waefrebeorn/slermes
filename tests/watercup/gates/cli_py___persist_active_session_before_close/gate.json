@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cl2_persist_active_session_before_close",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_session_mixin.py",
   "py_fn": "_persist_active_session_before_close",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "browser/session_lifecycle.py"
     PY_FN = "_session_expiry_timestamp"
     C_FN = "browser_tool_session_expiry_timestamp"
 

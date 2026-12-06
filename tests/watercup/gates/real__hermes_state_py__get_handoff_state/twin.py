@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "hermes_cli/gateway_session_store.py"
     PY_FN = "get_handoff_state"
     C_FN = "get_handoff_state"
 

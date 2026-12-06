@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/profiles.py"
+    PY_MODULE = "hermes_cli/profiles_export_scrub.py"
     PY_FN = "_should_redact_export_file"
     C_FN = "profiles_should_redact_export_file"
 

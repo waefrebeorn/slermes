@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_terminal_cfg_value",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/tools.py",
   "py_fn": "_terminal_cfg_value",
   "inputs": [
     "hello",

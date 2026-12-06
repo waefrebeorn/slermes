@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_make_default_profile_platform_event_handler",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_adapters.py",
   "py_fn": "_make_default_profile_platform_event_handler",
   "inputs": [
     "hello",

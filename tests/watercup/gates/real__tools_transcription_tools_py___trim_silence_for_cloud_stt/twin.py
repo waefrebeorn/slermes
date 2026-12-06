@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/transcription_tools.py"
+    PY_MODULE = "speech/transcription/audio.py"
     PY_FN = "_trim_silence_for_cloud_stt"
     C_FN = "_trim_silence_for_cloud_stt"
 

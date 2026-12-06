@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "web_elevenlabs_voice_label",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/audio.py",
   "py_fn": "_elevenlabs_voice_label",
   "inputs": [
     "hello",

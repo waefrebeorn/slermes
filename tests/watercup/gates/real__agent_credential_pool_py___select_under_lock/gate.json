@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_select_under_lock",
-  "py_module": "agent/credential_pool.py",
+  "py_module": "agent/credential_pool_selection.py",
   "py_fn": "_select_under_lock",
   "inputs": [
     "hello",

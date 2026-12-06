@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "root",
-  "py_module": "gateway/browser_control_artifacts.py",
+  "py_module": "tui_gateway/hosted_room_service.py",
   "py_fn": "root",
   "inputs": [
     "hello",

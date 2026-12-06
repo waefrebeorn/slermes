@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_voice_mixin.py"
     PY_FN = "_start_wake_word_listener"
     C_FN = "hcli_start_wake_word_listener"
 

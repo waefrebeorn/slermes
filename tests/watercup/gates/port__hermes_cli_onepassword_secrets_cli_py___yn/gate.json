@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hermes_cli_onepassword_secrets_u_yn",
-  "py_module": "hermes_cli/onepassword_secrets_cli.py",
+  "py_module": "hermes_cli/proxy_cli.py",
   "py_fn": "_yn",
   "inputs": [
     true,

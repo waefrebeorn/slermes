@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_turn.py"
     PY_FN = "_execute_mcp_reload"
     C_FN = "grun_u_execute_mcp_reload"
 

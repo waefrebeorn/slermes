@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
+    PY_MODULE = "tools/computer_use/cua_backend_session.py"
     PY_FN = "_lifecycle_coro"
     C_FN = "cua_u_lifecycle_coro"
 

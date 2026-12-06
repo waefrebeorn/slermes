@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_config_loaders.py"
     PY_FN = "_refresh_fallback_model"
     C_FN = "grun_u_refresh_fallback_model"
 

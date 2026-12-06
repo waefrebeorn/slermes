@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_safe_resource_attributes",
-  "py_module": "agent/monitoring/gateway_health_export.py",
+  "py_module": "agent/monitoring/otlp_exporter.py",
   "py_fn": "_safe_resource_attributes",
   "inputs": [
     "hello",

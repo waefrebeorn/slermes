@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/authz_mixin.py"
+    PY_MODULE = "gateway/run.py"
     PY_FN = "_adapter_for_source"
     C_FN = "authz_adapter_for_source"
 

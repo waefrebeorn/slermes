@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_busy.py"
     PY_FN = "_promote_queued_event"
     C_FN = "grun_u_promote_queued_event"
 

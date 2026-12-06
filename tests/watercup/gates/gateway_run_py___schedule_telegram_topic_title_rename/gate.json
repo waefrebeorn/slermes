@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_schedule_telegram_topic_title_rename",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_topics.py",
   "py_fn": "_schedule_telegram_topic_title_rename",
   "inputs": [
     "hello",

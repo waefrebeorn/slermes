@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_strip_invisible_unicode",
-  "py_module": "tools/cronjob_tools.py",
+  "py_module": "cron/prompt_scan.py",
   "py_fn": "_strip_invisible_unicode",
   "inputs": [
     "hello",

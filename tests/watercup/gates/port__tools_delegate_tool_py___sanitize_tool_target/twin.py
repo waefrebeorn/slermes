@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/results.py"
     PY_FN = "_sanitize_tool_target"
     C_FN = "dlg_sanitize_tool_target"
 

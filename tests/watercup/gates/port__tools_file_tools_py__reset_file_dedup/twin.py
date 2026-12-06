@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_tools.py"
+    PY_MODULE = "tools/file_tools_read_tracking.py"
     PY_FN = "reset_file_dedup"
     C_FN = "file_tools_reset_file_dedup"
 

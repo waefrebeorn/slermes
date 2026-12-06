@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_coerce_list",
-  "py_module": "gateway/platforms/weixin.py",
+  "py_module": "gateway/slash_access.py",
   "py_fn": "_coerce_list",
   "inputs": [
     "hello",

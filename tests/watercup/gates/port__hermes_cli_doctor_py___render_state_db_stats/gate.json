@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_render_state_db_stats",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_state.py",
   "py_fn": "_render_state_db_stats",
   "inputs": [
     "hello",

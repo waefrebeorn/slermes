@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/setup.py"
+    PY_MODULE = "hermes_cli/setup_tts.py"
     PY_FN = "_install_kittentts_deps"
     C_FN = "_install_kittentts_deps"
 

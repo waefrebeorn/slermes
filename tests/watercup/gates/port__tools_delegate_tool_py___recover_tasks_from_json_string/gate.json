@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_recover_tasks_from_json_string",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "tools/delegate_tool_tasks.py",
   "py_fn": "_recover_tasks_from_json_string",
   "inputs": [
     "hello",

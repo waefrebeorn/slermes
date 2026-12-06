@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/session_export.py"
+    PY_MODULE = "hermes_cli/sessions_cmd.py"
     PY_FN = "_render_jsonl"
     C_FN = "sexp_u_render_jsonl"
 

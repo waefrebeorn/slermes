@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "resolve_org_identity",
-  "py_module": "tools/skills_sync_client.py",
+  "py_module": "slermes/tools/skills_sync_client.py",
   "py_fn": "resolve_org_identity",
   "inputs": [
     "hello",

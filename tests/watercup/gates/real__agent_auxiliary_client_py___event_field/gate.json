@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_event_field",
-  "py_module": "agent/auxiliary_client.py",
+  "py_module": "agent/codex_runtime.py",
   "py_fn": "_event_field",
   "inputs": [
     "hello",

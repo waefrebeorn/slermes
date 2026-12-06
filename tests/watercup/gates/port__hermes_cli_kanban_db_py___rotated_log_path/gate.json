@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "kb_rotated_log_path",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_worker_log.py",
   "py_fn": "_rotated_log_path",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_0xq1q53f.txt",

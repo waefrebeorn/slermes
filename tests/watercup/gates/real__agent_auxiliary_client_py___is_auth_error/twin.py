@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
+    PY_MODULE = "tools/mcp/errors.py"
     PY_FN = "_is_auth_error"
     C_FN = "auxc_is_auth_error"
 

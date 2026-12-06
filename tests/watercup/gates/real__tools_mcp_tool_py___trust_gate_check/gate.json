@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_trust_gate_check",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/handlers.py",
   "py_fn": "_trust_gate_check",
   "inputs": [
     "hello",

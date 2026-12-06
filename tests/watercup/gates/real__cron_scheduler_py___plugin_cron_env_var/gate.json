@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_plugin_cron_env_var",
-  "py_module": "cron/scheduler.py",
+  "py_module": "cron/scheduler_delivery.py",
   "py_fn": "_plugin_cron_env_var",
   "inputs": [
     "hello",

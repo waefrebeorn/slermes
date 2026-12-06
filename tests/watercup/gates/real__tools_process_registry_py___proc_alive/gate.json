@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_proc_alive",
-  "py_module": "tools/process_registry.py",
+  "py_module": "tools/process_registry_termination.py",
   "py_fn": "_proc_alive",
   "inputs": [
     "hello",

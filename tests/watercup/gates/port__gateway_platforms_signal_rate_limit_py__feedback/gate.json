@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_gateway_platforms_signal_rate_limit_feedback",
-  "py_module": "gateway/platforms/signal_rate_limit.py",
+  "py_module": "plugins/platforms/signal/signal_rate_limit.py",
   "py_fn": "feedback",
   "inputs": [
     "hello",

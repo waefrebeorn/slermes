@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_turn_prepare.py"
     PY_FN = "_sync_session_model_from_agent"
     C_FN = "grun_u_sync_session_model_from_agent"
 

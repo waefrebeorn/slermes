@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mcp_tool_validate_remote_mcp_url",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/errors.py",
   "py_fn": "_validate_remote_mcp_url",
   "inputs": [
     "hello",

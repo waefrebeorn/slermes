@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_restart_systemd_gateway_units_best_effort",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_fleet.py",
   "py_fn": "_restart_systemd_gateway_units_best_effort",
   "inputs": [
     "hello",

@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_tools.py"
+    PY_MODULE = "tools/file_tools_write_guards.py"
     PY_FN = "_get_hermes_config_resolved"
     C_FN = "file_tools_get_hermes_config_resolved"
 

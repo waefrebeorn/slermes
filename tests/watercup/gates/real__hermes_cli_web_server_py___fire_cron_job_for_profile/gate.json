@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_fire_cron_job_for_profile",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_cron.py",
   "py_fn": "_fire_cron_job_for_profile",
   "inputs": [
     "hello",

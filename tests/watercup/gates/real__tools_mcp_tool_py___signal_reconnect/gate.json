@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_signal_reconnect",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/loop.py",
   "py_fn": "_signal_reconnect",
   "inputs": [
     "hello",

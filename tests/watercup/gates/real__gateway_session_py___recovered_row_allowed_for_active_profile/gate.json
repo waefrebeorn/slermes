@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_recovered_row_allowed_for_active_profile",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/session_recovery.py",
   "py_fn": "_recovered_row_allowed_for_active_profile",
   "inputs": [
     "hello",

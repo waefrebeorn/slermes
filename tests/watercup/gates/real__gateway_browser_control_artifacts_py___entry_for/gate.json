@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_entry_for",
-  "py_module": "gateway/browser_control_artifacts.py",
+  "py_module": "agent/credential_auth_recovery.py",
   "py_fn": "_entry_for",
   "inputs": [
     "hello",

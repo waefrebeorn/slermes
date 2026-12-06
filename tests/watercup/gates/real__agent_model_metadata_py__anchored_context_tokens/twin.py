@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/model_metadata.py"
+    PY_MODULE = "agent/usage_anchor.py"
     PY_FN = "anchored_context_tokens"
     C_FN = "anchored_context_tokens"
 

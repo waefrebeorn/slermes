@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/memory_manager.py"
+    PY_MODULE = "agent/think_scrubber.py"
     PY_FN = "_is_block_boundary"
     C_FN = "mgr_is_block_boundary"
 

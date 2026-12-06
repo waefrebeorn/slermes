@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_rename_discord_auto_thread_for_session_title",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_topics.py",
   "py_fn": "_rename_discord_auto_thread_for_session_title",
   "inputs": [
     "hello",

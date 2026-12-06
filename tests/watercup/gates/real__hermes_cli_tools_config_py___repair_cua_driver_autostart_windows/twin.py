@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/tools_config.py"
+    PY_MODULE = "hermes_cli/tools_config_cua.py"
     PY_FN = "_repair_cua_driver_autostart_windows"
     C_FN = "tools_config_repair_cua_driver_autostart_windows"
 

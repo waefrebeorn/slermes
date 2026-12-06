@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_pick_free_loopback_port",
-  "py_module": "tools/browser_lightpanda.py",
+  "py_module": "browser/lightpanda.py",
   "py_fn": "_pick_free_loopback_port",
   "inputs": [
     "hello",

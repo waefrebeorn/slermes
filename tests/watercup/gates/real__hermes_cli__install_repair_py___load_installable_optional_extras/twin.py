@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/_install_repair.py"
+    PY_MODULE = "hermes_cli/old_updater_main.py"
     PY_FN = "_load_installable_optional_extras"
     C_FN = "_load_installable_optional_extras"
 

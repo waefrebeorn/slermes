@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_disk_cache_path",
-  "py_module": "agent/secret_sources/onepassword.py",
+  "py_module": "tools/mcp/osv_check.py",
   "py_fn": "_disk_cache_path",
   "inputs": [
     "hello",

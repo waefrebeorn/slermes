@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "auto_continue_freshness_window",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/session_lifecycle.py",
   "py_fn": "auto_continue_freshness_window",
   "inputs": [
     "hello",

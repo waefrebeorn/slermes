@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "browser/session_lifecycle.py"
     PY_FN = "cleanup_browser"
     C_FN = "cleanup_browser"
 

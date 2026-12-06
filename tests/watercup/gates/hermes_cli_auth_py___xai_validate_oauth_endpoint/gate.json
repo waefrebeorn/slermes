@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "auth_u_xai_validate_oauth_endpoint",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_xai.py",
   "py_fn": "_xai_validate_oauth_endpoint",
   "inputs": [
     "hello",

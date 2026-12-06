@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "anchored_context_tokens",
-  "py_module": "agent/model_metadata.py",
+  "py_module": "agent/usage_anchor.py",
   "py_fn": "anchored_context_tokens",
   "inputs": [
     "hello",

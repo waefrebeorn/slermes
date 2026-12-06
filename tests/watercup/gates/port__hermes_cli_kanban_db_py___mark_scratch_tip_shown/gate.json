@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "kdb_mark_scratch_tip_shown",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_workspace.py",
   "py_fn": "_mark_scratch_tip_shown",
   "inputs": [
     "hello",

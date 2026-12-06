@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_install_kittentts_deps",
-  "py_module": "hermes_cli/setup.py",
+  "py_module": "hermes_cli/setup_tts.py",
   "py_fn": "_install_kittentts_deps",
   "inputs": [
     "hello",

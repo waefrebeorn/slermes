@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_strip_blocked_tools",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "agent/subagents/toolsets.py",
   "py_fn": "_strip_blocked_tools",
   "inputs": [
     "hello",

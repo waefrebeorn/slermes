@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "format_findings",
-  "py_module": "tools/skill_linter.py",
+  "py_module": "scripts/code_health/report.py",
   "py_fn": "format_findings",
   "inputs": [
     0,

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "doctor_has_provider_env_config",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_config.py",
   "py_fn": "_has_provider_env_config",
   "inputs": [
     "hello",

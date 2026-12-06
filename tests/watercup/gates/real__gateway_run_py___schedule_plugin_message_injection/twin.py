@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_plugin_injection.py"
     PY_FN = "_schedule_plugin_message_injection"
     C_FN = "_schedule_plugin_message_injection"
 

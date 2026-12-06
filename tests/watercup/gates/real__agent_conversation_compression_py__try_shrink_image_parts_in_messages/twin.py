@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
+    PY_MODULE = "agent/conversation_compression_image_shrink.py"
     PY_FN = "try_shrink_image_parts_in_messages"
     C_FN = "try_shrink_image_parts_in_messages"
 

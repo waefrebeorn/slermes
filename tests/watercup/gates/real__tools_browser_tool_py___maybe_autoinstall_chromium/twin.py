@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "browser/launcher.py"
     PY_FN = "_maybe_autoinstall_chromium"
     C_FN = "browser_maybe_autoinstall_chromium"
 

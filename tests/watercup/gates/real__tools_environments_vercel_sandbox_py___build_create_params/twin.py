@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/vercel_sandbox.py"
+    PY_MODULE = "slermes/tools/environments/vercel_sandbox.py"
     PY_FN = "_build_create_params"
     C_FN = "ve_build_create_params"
 

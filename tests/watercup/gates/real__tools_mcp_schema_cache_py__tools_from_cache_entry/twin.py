@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_schema_cache.py"
+    PY_MODULE = "tools/mcp/schema_cache.py"
     PY_FN = "tools_from_cache_entry"
     C_FN = "tools_from_cache_entry"
 

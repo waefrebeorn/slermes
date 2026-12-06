@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_lifecycle.py"
     PY_FN = "_process_start_marker"
     C_FN = "ws_process_start_marker"
 

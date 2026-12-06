@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/chat_ws.py"
     PY_FN = "console_ws"
     C_FN = "ws_console_handle_frame"
 

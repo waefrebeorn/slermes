@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_notifications_restart.py"
     PY_FN = "_send_restart_notification"
     C_FN = "grun_u_send_restart_notification"
 

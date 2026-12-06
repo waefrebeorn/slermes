@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/qqbot/utils.py"
+    PY_MODULE = "agent/transports/codex_app_server_session.py"
     PY_FN = "_get_hermes_version"
     C_FN = "_get_hermes_version"
 

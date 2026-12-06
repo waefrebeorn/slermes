@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_profiles.py"
     PY_FN = "_resolve_profile_dir"
     C_FN = "ws_chat_resolve_profile_dir"
 

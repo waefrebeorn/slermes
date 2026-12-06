@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_abort_startup_if_shutdown_requested",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_startup.py",
   "py_fn": "_abort_startup_if_shutdown_requested",
   "inputs": [
     "hello",

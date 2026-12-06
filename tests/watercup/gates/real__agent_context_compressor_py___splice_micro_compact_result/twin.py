@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
+    PY_MODULE = "agent/micro_compaction.py"
     PY_FN = "_splice_micro_compact_result"
     C_FN = "_splice_micro_compact_result"
 

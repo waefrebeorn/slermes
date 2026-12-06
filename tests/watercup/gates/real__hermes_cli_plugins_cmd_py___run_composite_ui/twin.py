@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins_cmd.py"
+    PY_MODULE = "hermes_cli/plugins_cmd_toggle.py"
     PY_FN = "_run_composite_ui"
     C_FN = "pcmd_run_composite_ui"
 

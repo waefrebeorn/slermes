@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_write_org_provenance",
-  "py_module": "tools/skills_sync_client.py",
+  "py_module": "slermes/tools/skills_sync_client.py",
   "py_fn": "_write_org_provenance",
   "inputs": [
     "hello",

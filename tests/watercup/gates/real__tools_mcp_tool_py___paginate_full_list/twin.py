@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/client.py"
     PY_FN = "_paginate_full_list"
     C_FN = "_paginate_full_list"
 

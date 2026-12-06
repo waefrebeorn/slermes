@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gateway_relay_adapter_u_render_interaction_options",
-  "py_module": "gateway/relay/adapter.py",
+  "py_module": "gateway/relay/adapter_discord_interaction.py",
   "py_fn": "_render_interaction_options",
   "inputs": [
     "hello",

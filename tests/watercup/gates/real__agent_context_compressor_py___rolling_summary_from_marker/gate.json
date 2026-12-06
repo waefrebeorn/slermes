@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_rolling_summary_from_marker",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "agent/micro_compaction.py",
   "py_fn": "_rolling_summary_from_marker",
   "inputs": [
     "hello",

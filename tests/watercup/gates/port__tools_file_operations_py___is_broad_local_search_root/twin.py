@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
+    PY_MODULE = "tools/file_operations_search.py"
     PY_FN = "_is_broad_local_search_root"
     C_FN = "_is_broad_local_search_root"
 

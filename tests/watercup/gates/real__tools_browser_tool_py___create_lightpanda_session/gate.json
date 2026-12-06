@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_create_lightpanda_session",
-  "py_module": "tools/browser_tool.py",
+  "py_module": "browser/session.py",
   "py_fn": "_create_lightpanda_session",
   "inputs": [
     "hello",

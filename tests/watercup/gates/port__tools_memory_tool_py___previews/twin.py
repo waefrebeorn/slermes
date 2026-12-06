@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/memory_tool.py"
+    PY_MODULE = "tui_gateway/project_tree.py"
     PY_FN = "_previews"
     C_FN = "memory_store_previews"
 

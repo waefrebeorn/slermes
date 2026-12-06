@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_dashboard_oauth.py"
+    PY_MODULE = "tools/mcp/dashboard_oauth.py"
     PY_FN = "dashboard_oauth_flow"
     C_FN = "tools_mcp_dashboard_oauth_dashboard_oauth_flow"
 

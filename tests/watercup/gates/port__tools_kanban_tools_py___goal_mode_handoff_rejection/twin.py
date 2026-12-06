@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/kanban_tools.py"
+    PY_MODULE = "hermes_cli/kanban.py"
     PY_FN = "_goal_mode_handoff_rejection"
     C_FN = "_goal_mode_handoff_rejection"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_home_fold.py"
     PY_FN = "_fold_home_prefixes"
     C_FN = "_fold_home_prefixes"
 

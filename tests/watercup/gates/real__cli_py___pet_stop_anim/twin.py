@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_status_bar_mixin.py"
     PY_FN = "_pet_stop_anim"
     C_FN = "cli__pet_stop_anim"
 

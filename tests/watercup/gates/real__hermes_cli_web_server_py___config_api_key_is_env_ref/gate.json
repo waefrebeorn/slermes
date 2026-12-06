@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_config_api_key_is_env_ref",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/config_env.py",
   "py_fn": "_config_api_key_is_env_ref",
   "inputs": [
     "hello",

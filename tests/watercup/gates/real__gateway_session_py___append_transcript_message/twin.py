@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
+    PY_MODULE = "gateway/session_transcript.py"
     PY_FN = "_append_transcript_message"
     C_FN = "_append_transcript_message"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_adapters.py"
     PY_FN = "_make_profile_busy_session_handler"
     C_FN = "gw_make_profile_busy_session_handler"
 

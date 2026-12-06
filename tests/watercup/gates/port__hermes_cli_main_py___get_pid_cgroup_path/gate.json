@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "main_g_get_pid_cgroup_path",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_dashboard.py",
   "py_fn": "_get_pid_cgroup_path",
   "inputs": [
     0,

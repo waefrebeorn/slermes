@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_session_stall_watcher",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_watchers.py",
   "py_fn": "_session_stall_watcher",
   "inputs": [
     "hello",

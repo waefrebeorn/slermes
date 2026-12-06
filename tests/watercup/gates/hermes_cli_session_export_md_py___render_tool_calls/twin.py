@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/session_export_md.py"
+    PY_MODULE = "agent/moa_loop.py"
     PY_FN = "_render_tool_calls"
     C_FN = "sexmd_u_render_tool_calls"
 

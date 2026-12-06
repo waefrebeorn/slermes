@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/wake_word.py"
+    PY_MODULE = "slermes/tools/wake_word.py"
     PY_FN = "_is_macos_arm64"
     C_FN = "ww_is_macos_arm64"
 

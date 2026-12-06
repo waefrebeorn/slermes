@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_build_child_system_prompt",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "agent/subagents/progress.py",
   "py_fn": "_build_child_system_prompt",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_oauth_manager.py"
+    PY_MODULE = "tools/mcp/oauth_manager.py"
     PY_FN = "reset_manager_for_tests"
     C_FN = "cli_tools_mcp_oauth_manager_reset_manager_for_tests"
 

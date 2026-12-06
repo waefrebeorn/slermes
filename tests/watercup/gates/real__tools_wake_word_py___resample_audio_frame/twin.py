@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/wake_word.py"
+    PY_MODULE = "speech/wake_word/listener.py"
     PY_FN = "_resample_audio_frame"
     C_FN = "wake_resample_audio_frame"
 

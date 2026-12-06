@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/worktree_cmd.py"
+    PY_MODULE = "tui_gateway/host_supervisor.py"
     PY_FN = "_repo_root"
     C_FN = "worktree_cmd_repo_root"
 

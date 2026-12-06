@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
+    PY_MODULE = "tools/file_operations_lint.py"
     PY_FN = "_looks_like_linter_unusable"
     C_FN = "fo_looks_like_linter_unusable"
 

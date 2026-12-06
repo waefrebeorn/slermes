@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_docker_sandbox_dir_candidates",
-  "py_module": "gateway/platforms/base.py",
+  "py_module": "gateway/platforms/docker_media_paths.py",
   "py_fn": "_docker_sandbox_dir_candidates",
   "inputs": [
     "hello",

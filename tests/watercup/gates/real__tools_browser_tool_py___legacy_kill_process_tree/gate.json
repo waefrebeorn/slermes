@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_legacy_kill_process_tree",
-  "py_module": "tools/browser_tool.py",
+  "py_module": "hermes_cli/_subprocess_compat.py",
   "py_fn": "_legacy_kill_process_tree",
   "inputs": [
     "hello",

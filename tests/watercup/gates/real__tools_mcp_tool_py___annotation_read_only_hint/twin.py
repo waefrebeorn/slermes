@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/registration.py"
     PY_FN = "_annotation_read_only_hint"
     C_FN = "mcp_annotation_read_only_hint"
 

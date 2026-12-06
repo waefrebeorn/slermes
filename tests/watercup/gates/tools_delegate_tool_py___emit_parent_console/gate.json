@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_delegate_tool_u_emit_parent_console",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "agent/subagents/progress.py",
   "py_fn": "_emit_parent_console",
   "inputs": [
     "hello",

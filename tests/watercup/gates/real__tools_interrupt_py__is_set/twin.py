@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/interrupt.py"
+    PY_MODULE = "cron/cancellation.py"
     PY_FN = "is_set"
     C_FN = "is_set"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
+    PY_MODULE = "cron/scheduler_preflight.py"
     PY_FN = "_primary_profile_routes_for_current_home"
     C_FN = "_primary_profile_routes_for_current_home"
 

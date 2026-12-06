@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/spawn.py"
     PY_FN = "_normalize_role"
     C_FN = "delegate_normalize_role"
 

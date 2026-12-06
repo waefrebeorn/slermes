@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_connect.py"
     PY_FN = "_migrate_add_optional_columns"
     C_FN = "kdbport_u_migrate_add_optional_columns"
 

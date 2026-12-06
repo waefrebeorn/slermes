@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/commands.py"
+    PY_MODULE = "hermes_cli/commands_completion.py"
     PY_FN = "_command_allowed"
     C_FN = "cmd_command_allowed"
 

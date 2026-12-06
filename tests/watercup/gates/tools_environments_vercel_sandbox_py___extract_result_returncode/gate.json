@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ve_extract_result_returncode",
-  "py_module": "tools/environments/vercel_sandbox.py",
+  "py_module": "slermes/tools/environments/vercel_sandbox.py",
   "py_fn": "_extract_result_returncode",
   "inputs": [
     "hello",

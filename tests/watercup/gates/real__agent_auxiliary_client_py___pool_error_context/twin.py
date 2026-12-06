@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
+    PY_MODULE = "agent/turn_recovery.py"
     PY_FN = "_pool_error_context"
     C_FN = "_pool_error_context"
 

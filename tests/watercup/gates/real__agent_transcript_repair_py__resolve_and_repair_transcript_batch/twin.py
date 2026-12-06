@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/transcript_repair.py"
+    PY_MODULE = "persistence/sqlite/conversation/_store/transcript_repair.py"
     PY_FN = "resolve_and_repair_transcript_batch"
     C_FN = "resolve_and_repair_transcript_batch"
 

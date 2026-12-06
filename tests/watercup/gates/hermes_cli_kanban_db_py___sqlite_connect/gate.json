@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "kdbport_u_sqlite_connect",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_connect.py",
   "py_fn": "_sqlite_connect",
   "inputs": [
     "hello",

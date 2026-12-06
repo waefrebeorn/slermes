@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gw_clear_durable_active_turn",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_inbound.py",
   "py_fn": "_clear_durable_active_turn",
   "inputs": [
     "hello",

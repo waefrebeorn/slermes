@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_tool_output_limits_u_coerce_positive_int",
-  "py_module": "tools/tool_output_limits.py",
+  "py_module": "tools/results.py",
   "py_fn": "_coerce_positive_int",
   "inputs": [
     "12\t7",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "apr2_mask_quoted_newlines",
-  "py_module": "tools/approval.py",
+  "py_module": "tools/approval_quoted_newlines.py",
   "py_fn": "_mask_quoted_newlines",
   "inputs": [
     "hello",

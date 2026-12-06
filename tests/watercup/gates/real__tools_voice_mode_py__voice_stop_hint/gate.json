@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "voice_stop_hint",
-  "py_module": "tools/voice_mode.py",
+  "py_module": "speech/voice_mode_transcript.py",
   "py_fn": "voice_stop_hint",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "rewind_session",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/session_transcript.py",
   "py_fn": "rewind_session",
   "inputs": [
     "hello",

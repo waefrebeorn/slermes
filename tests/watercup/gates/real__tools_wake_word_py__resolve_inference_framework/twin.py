@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/wake_word.py"
+    PY_MODULE = "slermes/tools/wake_word.py"
     PY_FN = "resolve_inference_framework"
     C_FN = "resolve_inference_framework"
 

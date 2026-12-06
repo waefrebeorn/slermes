@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_smart.py"
     PY_FN = "_strip_shell_comments"
     C_FN = "_strip_shell_comments"
 

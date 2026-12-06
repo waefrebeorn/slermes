@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_quoted_newlines.py"
     PY_FN = "_mask_quoted_newlines"
     C_FN = "apr2_mask_quoted_newlines"
 

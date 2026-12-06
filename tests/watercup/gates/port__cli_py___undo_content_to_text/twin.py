@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_session_mixin.py"
     PY_FN = "_undo_content_to_text"
     C_FN = "_undo_content_to_text"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tts_compose_gemini_tts_prompt",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/providers.py",
   "py_fn": "_compose_gemini_tts_prompt",
   "inputs": [
     "hello",

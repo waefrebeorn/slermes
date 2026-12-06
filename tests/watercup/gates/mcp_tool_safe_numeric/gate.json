@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "safe_numeric",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/common.py",
   "py_fn": "_safe_numeric",
   "inputs": [
     "hello",
@@ -13,7 +13,7 @@
     "test123",
     "NULL"
   ],
-  "notes": "Numeric config coercion (mcp_tool.c::mcp_tool_safe_numeric vs LIVE tools/mcp_tool.py::_safe_numeric). Input tokens are <value|NULL>\\t<default>; NULL encodes a null pointer. DOCUMENTED AGREEMENT-REGION RESTRICTION: the C port drops LIVE's coerce/minimum parameters entirely \u2014 strtod accepts floats ('3.7'->3.7), hex ('0x10'->16) and trailing garbage ('12abc'->12) where LIVE int() falls back to default, and LIVE clamps results below minimum=1 while C does not. The gate exercises only inputs where both sides agree: integer strings with int()-parseable forms >= 1, plus null/empty/unparseable defaults. Float/hex/garbage-suffix/sub-minimum inputs are known divergences worth a follow-up port fix.",
+  "notes": "Numeric config coercion (mcp_tool.c::mcp_tool_safe_numeric vs LIVE tools/mcp_tool.py::_safe_numeric). Input tokens are <value|NULL>\\t<default>; NULL encodes a null pointer. DOCUMENTED AGREEMENT-REGION RESTRICTION: the C port drops LIVE's coerce/minimum parameters entirely — strtod accepts floats ('3.7'->3.7), hex ('0x10'->16) and trailing garbage ('12abc'->12) where LIVE int() falls back to default, and LIVE clamps results below minimum=1 while C does not. The gate exercises only inputs where both sides agree: integer strings with int()-parseable forms >= 1, plus null/empty/unparseable defaults. Float/hex/garbage-suffix/sub-minimum inputs are known divergences worth a follow-up port fix.",
   "previous_classification": "DEAD_PATH",
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__tools_mcp_tool_py___safe_numeric both point at tools/mcp_tool.py:_safe_numeric. Only one claim per function may be counted, and real__tools_mcp_tool_py___safe_numeric is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_strip_ollama_cloud_suffix",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_local.py",
   "py_fn": "_strip_ollama_cloud_suffix",
   "inputs": [
     "hello",

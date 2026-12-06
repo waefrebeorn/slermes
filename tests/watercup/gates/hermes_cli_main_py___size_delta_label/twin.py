@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/sessions_cmd.py"
     PY_FN = "_size_delta_label"
     C_FN = "main_u_size_delta_label"
 

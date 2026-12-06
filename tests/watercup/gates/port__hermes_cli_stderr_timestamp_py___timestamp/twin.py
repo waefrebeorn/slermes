@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/stderr_timestamp.py"
+    PY_MODULE = "gateway/hosted_room_driver.py"
     PY_FN = "_timestamp"
     C_FN = "stderr_ts_timestamp"
 

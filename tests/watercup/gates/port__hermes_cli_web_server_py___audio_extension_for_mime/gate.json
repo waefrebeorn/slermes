@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "audio_extension_for_mime",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/audio.py",
   "py_fn": "_audio_extension_for_mime",
   "inputs": [
     "hello",

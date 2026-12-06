@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_clear_resume_pending_for_claimed_obligations",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_startup.py",
   "py_fn": "_clear_resume_pending_for_claimed_obligations",
   "inputs": [
     "hello",

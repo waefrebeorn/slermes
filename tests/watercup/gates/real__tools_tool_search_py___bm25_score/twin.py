@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tool_search.py"
+    PY_MODULE = "tools/tool_search_catalog.py"
     PY_FN = "_bm25_score"
     C_FN = "_bm25_score"
 

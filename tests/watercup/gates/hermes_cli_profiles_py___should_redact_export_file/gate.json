@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "profiles_should_redact_export_file",
-  "py_module": "hermes_cli/profiles.py",
+  "py_module": "hermes_cli/profiles_export_scrub.py",
   "py_fn": "_should_redact_export_file",
   "inputs": [
     "hello",

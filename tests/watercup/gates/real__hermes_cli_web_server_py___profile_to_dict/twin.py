@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/profiles.py"
     PY_FN = "_profile_to_dict"
     C_FN = "_profile_to_dict"
 

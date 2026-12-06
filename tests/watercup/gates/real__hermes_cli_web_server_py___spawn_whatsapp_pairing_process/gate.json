@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_spawn_whatsapp_pairing_process",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/messaging.py",
   "py_fn": "_spawn_whatsapp_pairing_process",
   "inputs": [
     "hello",

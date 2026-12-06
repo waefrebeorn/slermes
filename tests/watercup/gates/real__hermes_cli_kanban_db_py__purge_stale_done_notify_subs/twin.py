@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_notify.py"
     PY_FN = "purge_stale_done_notify_subs"
     C_FN = "purge_stale_done_notify_subs"
 

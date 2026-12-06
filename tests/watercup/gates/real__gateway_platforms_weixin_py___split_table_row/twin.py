@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "plugins/platforms/slack/adapter.py"
     PY_FN = "_split_table_row"
     C_FN = "_split_table_row"
 

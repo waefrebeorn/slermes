@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "agent/markdown_tables.py"
     PY_FN = "is_table_divider"
     C_FN = "cl2_is_table_divider"
 

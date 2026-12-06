@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_turn.py"
     PY_FN = "_resolve_enabled_toolsets_for_source"
     C_FN = "_resolve_enabled_toolsets_for_source"
 

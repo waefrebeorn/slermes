@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "kdb_check_respawn_guard",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_respawn_guard.py",
   "py_fn": "check_respawn_guard",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/feishu_drive_tool.py"
+    PY_MODULE = "agent/chat_completion_helpers.py"
     PY_FN = "set_client"
     C_FN = "cli_tools_feishu_drive_tool_set_client"
 

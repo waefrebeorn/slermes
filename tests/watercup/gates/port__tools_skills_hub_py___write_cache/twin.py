@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "hermes_cli/source_check.py"
     PY_FN = "_write_cache"
     C_FN = "skills_hub_write_cache"
 

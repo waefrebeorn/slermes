@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
+    PY_MODULE = "gateway/session_recovery.py"
     PY_FN = "_find_gateway_session_row"
     C_FN = "_find_gateway_session_row"
 

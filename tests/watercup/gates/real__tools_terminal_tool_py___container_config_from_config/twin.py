@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
+    PY_MODULE = "tools/terminal_tool_backends.py"
     PY_FN = "_container_config_from_config"
     C_FN = "terminal_container_config_from_config"
 

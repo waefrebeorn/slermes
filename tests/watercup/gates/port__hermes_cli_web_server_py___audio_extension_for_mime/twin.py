@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/audio.py"
     PY_FN = "_audio_extension_for_mime"
     C_FN = "audio_extension_for_mime"
 

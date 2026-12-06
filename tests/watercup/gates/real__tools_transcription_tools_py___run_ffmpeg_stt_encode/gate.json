@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_run_ffmpeg_stt_encode",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/audio.py",
   "py_fn": "_run_ffmpeg_stt_encode",
   "inputs": [
     "hello",

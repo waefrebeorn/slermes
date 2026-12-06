@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_synthesize_to_tmp",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/speaker.py",
   "py_fn": "_synthesize_to_tmp",
   "inputs": [
     "hello",

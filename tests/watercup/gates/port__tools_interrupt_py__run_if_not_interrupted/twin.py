@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/interrupt.py"
+    PY_MODULE = "tools/context.py"
     PY_FN = "run_if_not_interrupted"
     C_FN = "run_if_not_interrupted"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_thread_interrupted",
-  "py_module": "tools/interrupt.py",
+  "py_module": "tools/context.py",
   "py_fn": "is_thread_interrupted",
   "inputs": [
     0,

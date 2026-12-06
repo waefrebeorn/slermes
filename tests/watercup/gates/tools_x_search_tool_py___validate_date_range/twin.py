@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/x_search_tool.py"
+    PY_MODULE = "plugins/web/xai/x_search.py"
     PY_FN = "_validate_date_range"
     C_FN = "tools_x_search_tool_u_validate_date_range"
 

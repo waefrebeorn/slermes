@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "resolve_synchronous_level",
-  "py_module": "hermes_state.py",
+  "py_module": "sqlite_support.py",
   "py_fn": "resolve_synchronous_level",
   "inputs": [
     "hello",

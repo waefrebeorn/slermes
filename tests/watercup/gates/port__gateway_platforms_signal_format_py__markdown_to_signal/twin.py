@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/signal_format.py"
+    PY_MODULE = "plugins/platforms/signal/signal_format.py"
     PY_FN = "markdown_to_signal"
     C_FN = "out_text"
 

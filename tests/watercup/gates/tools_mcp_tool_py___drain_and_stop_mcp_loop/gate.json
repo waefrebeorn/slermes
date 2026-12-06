@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mct_drain_and_stop_mcp_loop",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/lifecycle.py",
   "py_fn": "_drain_and_stop_mcp_loop",
   "inputs": [
     "hello",

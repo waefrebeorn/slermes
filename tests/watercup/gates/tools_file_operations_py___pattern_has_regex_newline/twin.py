@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_operations.py"
+    PY_MODULE = "tools/file_operations_search.py"
     PY_FN = "_pattern_has_regex_newline"
     C_FN = "backslashes"
 

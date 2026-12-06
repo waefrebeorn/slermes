@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "apr_normalize_command_for_detection",
-  "py_module": "tools/approval.py",
+  "py_module": "tools/approval_detection.py",
   "py_fn": "_normalize_command_for_detection",
   "inputs": [
     "hello",

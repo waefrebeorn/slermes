@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_send_goal_status_notice",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_goals.py",
   "py_fn": "_send_goal_status_notice",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/actions.py"
     PY_FN = "_latest_update_receipt_summary"
     C_FN = "_latest_update_receipt_summary"
 

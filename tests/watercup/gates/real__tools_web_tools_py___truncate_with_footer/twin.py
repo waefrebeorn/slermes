@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/web_tools.py"
+    PY_MODULE = "tools/web_tools_truncate.py"
     PY_FN = "_truncate_with_footer"
     C_FN = "web_truncate_with_footer"
 

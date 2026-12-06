@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/sampling.py"
     PY_FN = "_build_tool_use_result"
     C_FN = "_build_tool_use_result"
 

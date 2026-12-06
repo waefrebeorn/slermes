@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_modal_mixin.py"
     PY_FN = "_approval_choices"
     C_FN = "hcli_approval_choices"
 

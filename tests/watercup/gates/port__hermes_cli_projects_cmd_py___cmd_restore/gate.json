@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hermes_cli_projects_cmd_u_cmd_restore",
-  "py_module": "hermes_cli/projects_cmd.py",
+  "py_module": "hermes_cli/curator.py",
   "py_fn": "_cmd_restore",
   "inputs": [
     "hello",

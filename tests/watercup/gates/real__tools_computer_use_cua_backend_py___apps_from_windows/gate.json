@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_apps_from_windows",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_parse.py",
   "py_fn": "_apps_from_windows",
   "inputs": [
     "hello",

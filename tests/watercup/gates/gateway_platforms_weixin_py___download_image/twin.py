@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "tools/vision_tools.py"
     PY_FN = "_download_image"
     C_FN = "wx_u_download_image"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/signal.py"
+    PY_MODULE = "plugins/platforms/signal/adapter.py"
     PY_FN = "_remember_sent_message_timestamp"
     C_FN = "_remember_sent_message_timestamp"
 

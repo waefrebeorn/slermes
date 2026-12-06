@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "browser/session.py"
     PY_FN = "_create_lightpanda_session"
     C_FN = "_create_lightpanda_session"
 

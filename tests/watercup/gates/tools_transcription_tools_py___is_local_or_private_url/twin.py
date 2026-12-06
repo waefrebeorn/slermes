@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/transcription_tools.py"
+    PY_MODULE = "speech/transcription/cloud.py"
     PY_FN = "_is_local_or_private_url"
     C_FN = "ts_is_local_or_private_url"
 

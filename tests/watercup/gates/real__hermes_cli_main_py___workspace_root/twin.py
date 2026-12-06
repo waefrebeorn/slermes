@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "scripts/ci/catalog_validate_pinned_entries.py"
     PY_FN = "_workspace_root"
     C_FN = "_workspace_root"
 

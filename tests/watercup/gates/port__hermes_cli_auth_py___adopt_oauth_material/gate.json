@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_adopt_oauth_material",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_oauth_grants.py",
   "py_fn": "_adopt_oauth_material",
   "inputs": [
     "hello",

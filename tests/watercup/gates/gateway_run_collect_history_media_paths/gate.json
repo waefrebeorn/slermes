@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "collect_history_media_paths",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_media_append.py",
   "py_fn": "_collect_history_media_paths",
   "cflags": [
     "-I",

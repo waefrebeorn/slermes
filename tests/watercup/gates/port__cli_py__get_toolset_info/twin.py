@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "toolsets.py"
     PY_FN = "get_toolset_info"
     C_FN = "cli_get_toolset_info"
 

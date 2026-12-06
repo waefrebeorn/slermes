@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "find_one_exchange",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "agent/micro_compaction.py",
   "py_fn": "_find_one_exchange",
   "cflags": [],
   "extra_src": [],
@@ -15,7 +15,7 @@
     "test123",
     "NULL"
   ],
-  "notes": "Exchange-finder splice cursor (context_compressor.c::cc_find_one_exchange vs LIVE agent/context_compressor.py::_find_one_exchange). Harness is a rung-for-rung traced copy of the REAL C port (incl. cc_is_assistant_with_output / summary-marker helpers); the twin drives the LIVE ContextCompressor._is_context_summary_message classmethod for marker detection. Inputs encode messages as ROLE|content-nonempty|tool_calls-nonempty|summary tokens. KNOWN DIVERGENCE (excluded from walk): LIVE's first walk breaks on assistant role alone, while the C port requires non-empty content/tool_calls (cc_is_assistant_with_output) \u2014 an empty-content assistant message in the walk region starts the exchange in LIVE but is skipped by C. Also excluded: non-dict messages and boundary roles other than user/system.",
+  "notes": "Exchange-finder splice cursor (context_compressor.c::cc_find_one_exchange vs LIVE agent/context_compressor.py::_find_one_exchange). Harness is a rung-for-rung traced copy of the REAL C port (incl. cc_is_assistant_with_output / summary-marker helpers); the twin drives the LIVE ContextCompressor._is_context_summary_message classmethod for marker detection. Inputs encode messages as ROLE|content-nonempty|tool_calls-nonempty|summary tokens. KNOWN DIVERGENCE (excluded from walk): LIVE's first walk breaks on assistant role alone, while the C port requires non-empty content/tool_calls (cc_is_assistant_with_output) — an empty-content assistant message in the walk region starts the exchange in LIVE but is skipped by C. Also excluded: non-dict messages and boundary roles other than user/system.",
   "previous_classification": "DEAD_PATH",
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__agent_context_compressor_py___find_one_exchange both point at agent/context_compressor.py:_find_one_exchange. Only one claim per function may be counted, and real__agent_context_compressor_py___find_one_exchange is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",

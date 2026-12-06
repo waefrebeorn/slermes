@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/gemini_native_adapter.py"
+    PY_MODULE = "plugins/model-providers/google/native_adapter.py"
     PY_FN = "_translate_tool_call_to_gemini"
     C_FN = "_translate_tool_call_to_gemini"
 

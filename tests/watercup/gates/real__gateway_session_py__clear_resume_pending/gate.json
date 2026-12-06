@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "clear_resume_pending",
-  "py_module": "gateway/session.py",
+  "py_module": "gateway/session_lifecycle.py",
   "py_fn": "clear_resume_pending",
   "inputs": [
     "hello",

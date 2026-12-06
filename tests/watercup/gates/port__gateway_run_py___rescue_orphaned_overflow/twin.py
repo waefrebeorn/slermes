@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_busy.py"
     PY_FN = "_rescue_orphaned_overflow"
     C_FN = "_rescue_orphaned_overflow"
 

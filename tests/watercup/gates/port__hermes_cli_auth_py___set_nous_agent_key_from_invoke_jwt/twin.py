@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "hermes_cli/auth_nous.py"
     PY_FN = "_set_nous_agent_key_from_invoke_jwt"
     C_FN = "auth_set_nous_agent_key_from_invoke_jwt"
 

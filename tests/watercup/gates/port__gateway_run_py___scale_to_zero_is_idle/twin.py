@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_shutdown.py"
     PY_FN = "_scale_to_zero_is_idle"
     C_FN = "scale_to_zero_is_idle"
 

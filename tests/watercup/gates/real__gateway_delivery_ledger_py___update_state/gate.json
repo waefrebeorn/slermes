@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_update_state",
-  "py_module": "gateway/delivery_ledger.py",
+  "py_module": "persistence/sqlite/gateway/_delivery_ledger.py",
   "py_fn": "_update_state",
   "inputs": [
     "hello",

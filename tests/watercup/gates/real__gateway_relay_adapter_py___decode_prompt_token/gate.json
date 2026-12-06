@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_decode_prompt_token",
-  "py_module": "gateway/relay/adapter.py",
+  "py_module": "gateway/relay/adapter_discord_interaction.py",
   "py_fn": "_decode_prompt_token",
   "inputs": [
     "hello",

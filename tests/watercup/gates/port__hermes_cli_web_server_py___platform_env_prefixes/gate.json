@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "web_platform_env_prefixes",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_messaging.py",
   "py_fn": "_platform_env_prefixes",
   "inputs": [
     "hello",

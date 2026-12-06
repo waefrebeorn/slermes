@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_run_dashboard_mcp_oauth",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_mcp.py",
   "py_fn": "_run_dashboard_mcp_oauth",
   "inputs": [
     "hello",

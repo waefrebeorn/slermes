@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_inbound_transcription.py"
     PY_FN = "_echo_pending_stt_transcripts_once"
     C_FN = "grun_u_echo_pending_stt_transcripts_once"
 

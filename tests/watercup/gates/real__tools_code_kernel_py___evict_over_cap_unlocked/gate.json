@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_evict_over_cap_unlocked",
-  "py_module": "tools/code_kernel.py",
+  "py_module": "tools/code_kernel_remote.py",
   "py_fn": "_evict_over_cap_unlocked",
   "inputs": [
     "hello",

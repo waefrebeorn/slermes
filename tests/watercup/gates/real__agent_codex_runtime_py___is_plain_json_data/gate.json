@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_is_plain_json_data",
-  "py_module": "agent/codex_runtime.py",
+  "py_module": "agent/sdk_transform_bypass.py",
   "py_fn": "_is_plain_json_data",
   "inputs": [
     "hello",

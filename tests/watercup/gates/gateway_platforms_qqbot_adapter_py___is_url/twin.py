@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/qqbot/adapter.py"
+    PY_MODULE = "persistence/sqlite/admin/_lost_and_found.py"
     PY_FN = "_is_url"
     C_FN = "qqbot_u_is_url"
 

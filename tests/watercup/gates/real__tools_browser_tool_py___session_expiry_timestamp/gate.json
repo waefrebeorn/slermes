@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_session_expiry_timestamp",
-  "py_module": "tools/browser_tool.py",
+  "py_module": "browser/session_lifecycle.py",
   "py_fn": "_session_expiry_timestamp",
   "inputs": [
     "hello",

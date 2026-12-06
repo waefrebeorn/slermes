@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_supervisor.py"
+    PY_MODULE = "browser/supervisor_dialogs.py"
     PY_FN = "_on_dialog_opening"
     C_FN = "browser_supervisor_on_dialog_opening"
 

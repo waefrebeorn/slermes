@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/_holder.py"
     PY_FN = "_sleep_before_write_retry"
     C_FN = "_sleep_before_write_retry"
 

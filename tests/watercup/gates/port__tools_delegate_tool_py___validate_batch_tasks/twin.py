@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "tools/delegate_tool_tasks.py"
     PY_FN = "_validate_batch_tasks"
     C_FN = "_validate_batch_tasks"
 

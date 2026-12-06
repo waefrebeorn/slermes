@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/pet/render.py"
+    PY_MODULE = "agent/terminal_image.py"
     PY_FN = "_kitty_apc"
     C_FN = "pet_kitty_apc"
 

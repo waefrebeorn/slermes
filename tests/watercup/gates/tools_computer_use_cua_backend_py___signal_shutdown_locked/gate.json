@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cua_u_signal_shutdown_locked",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_session.py",
   "py_fn": "_signal_shutdown_locked",
   "inputs": [
     "hello",

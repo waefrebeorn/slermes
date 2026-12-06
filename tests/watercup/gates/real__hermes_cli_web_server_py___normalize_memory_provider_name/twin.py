@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_memory.py"
     PY_FN = "_normalize_memory_provider_name"
     C_FN = "_normalize_memory_provider_name"
 

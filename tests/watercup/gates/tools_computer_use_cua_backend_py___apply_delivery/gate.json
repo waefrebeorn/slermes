@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cua_u_apply_delivery",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_input.py",
   "py_fn": "_apply_delivery",
   "inputs": [
     "hello",

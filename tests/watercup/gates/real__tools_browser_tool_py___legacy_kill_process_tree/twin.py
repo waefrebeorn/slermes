@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "hermes_cli/_subprocess_compat.py"
     PY_FN = "_legacy_kill_process_tree"
     C_FN = "browser__legacy_kill_process_tree"
 

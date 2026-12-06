@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_terminal_mixin.py"
     PY_FN = "_try_attach_clipboard_image"
     C_FN = "_try_attach_clipboard_image"
 

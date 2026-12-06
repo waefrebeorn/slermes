@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/toolsets.py"
     PY_FN = "_blocked_toolsets_for_role"
     C_FN = "tools_delegate_tool_u_blocked_toolsets_for_role"
 

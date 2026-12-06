@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "smt_u_background_review_has_read",
-  "py_module": "tools/skill_manager_tool.py",
+  "py_module": "tools/skill_manager_guards.py",
   "py_fn": "_background_review_has_read",
   "inputs": [
     "hello",

@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/url_safety.py"
+    PY_MODULE = "utils/url_safety.py"
     PY_FN = "normalize_url_for_request"
     C_FN = "cli_tools_url_safety_normalize_url_for_request"
 

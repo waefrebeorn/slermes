@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/whatsapp_common.py"
+    PY_MODULE = "gateway/platforms/access_policy_mixin.py"
     PY_FN = "_open_dm_opted_in"
     C_FN = "gateway_dm_opted_in"
 

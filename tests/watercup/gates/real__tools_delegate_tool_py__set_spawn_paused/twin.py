@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/registry.py"
     PY_FN = "set_spawn_paused"
     C_FN = "set_spawn_paused"
 

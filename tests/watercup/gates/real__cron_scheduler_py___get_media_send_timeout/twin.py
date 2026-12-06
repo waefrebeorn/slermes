@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
+    PY_MODULE = "cron/scheduler_script.py"
     PY_FN = "_get_media_send_timeout"
     C_FN = "_get_media_send_timeout"
 

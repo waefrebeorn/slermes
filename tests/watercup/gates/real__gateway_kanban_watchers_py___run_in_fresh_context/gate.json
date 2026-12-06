@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_run_in_fresh_context",
-  "py_module": "gateway/kanban_watchers.py",
+  "py_module": "gateway/kanban_watchers_common.py",
   "py_fn": "_run_in_fresh_context",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_discover_and_register_server",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/discovery.py",
   "py_fn": "_discover_and_register_server",
   "inputs": [
     "hello",

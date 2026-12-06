@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/setup.py"
     PY_FN = "_set_reasoning_effort"
     C_FN = "main_u_set_reasoning_effort"
 

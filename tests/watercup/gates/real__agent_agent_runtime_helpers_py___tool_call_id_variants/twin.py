@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
+    PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_tool_call_id_variants"
     C_FN = "_tool_call_id_variants"
 

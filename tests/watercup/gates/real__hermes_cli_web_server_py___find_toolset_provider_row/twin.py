@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/tools.py"
     PY_FN = "_find_toolset_provider_row"
     C_FN = "_find_toolset_provider_row"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "hermes_cli/dashboard_auth/listener_client.py"
     PY_FN = "use"
     C_FN = "yb2_mw_use"
 

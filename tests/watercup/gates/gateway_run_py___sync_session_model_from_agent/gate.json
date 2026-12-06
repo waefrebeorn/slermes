@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_sync_session_model_from_agent",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_turn_prepare.py",
   "py_fn": "_sync_session_model_from_agent",
   "inputs": [
     "hello",

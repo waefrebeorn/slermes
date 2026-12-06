@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_thread_context_propagate_context_to_thread",
-  "py_module": "tools/thread_context.py",
+  "py_module": "tools/context.py",
   "py_fn": "propagate_context_to_thread",
   "inputs": [
     "hello",

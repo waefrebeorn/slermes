@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "agent/subagents/child_run.py"
     PY_FN = "_dump_subagent_timeout_diagnostic"
     C_FN = "tools_delegate_tool_u_dump_subagent_timeout_diagnostic"
 

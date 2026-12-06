@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/discovery.py"
     PY_FN = "_record_connect_failure"
     C_FN = "mcp_record_connect_failure"
 

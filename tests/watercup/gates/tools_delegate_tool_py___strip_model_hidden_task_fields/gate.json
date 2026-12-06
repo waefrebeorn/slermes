@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_delegate_tool_u_strip_model_hidden_task_fields",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "tools/delegate_task_tool.py",
   "py_fn": "_strip_model_hidden_task_fields",
   "inputs": [
     "hello",

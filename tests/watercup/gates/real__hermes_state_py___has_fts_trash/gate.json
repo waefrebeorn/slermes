@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_has_fts_trash",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/_schema.py",
   "py_fn": "_has_fts_trash",
   "inputs": [
     "hello",

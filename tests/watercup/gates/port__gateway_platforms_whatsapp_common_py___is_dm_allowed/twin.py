@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/whatsapp_common.py"
+    PY_MODULE = "gateway/platforms/access_policy_mixin.py"
     PY_FN = "_is_dm_allowed"
     C_FN = "whatsapp_common_is_dm_allowed"
 

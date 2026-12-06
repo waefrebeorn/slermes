@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_gateway_session_origin_for_id",
-  "py_module": "gateway/slash_commands.py",
+  "py_module": "gateway/slash_commands_session.py",
   "py_fn": "_gateway_session_origin_for_id",
   "inputs": [
     "hello",

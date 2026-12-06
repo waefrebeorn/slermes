@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_validate_cua_driver_app_signature",
-  "py_module": "tools/computer_use/cua_backend.py",
+  "py_module": "tools/computer_use/cua_backend_daemon.py",
   "py_fn": "_validate_cua_driver_app_signature",
   "inputs": [
     "hello",

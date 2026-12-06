@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/slash_commands.py"
+    PY_MODULE = "gateway/slash_commands_session.py"
     PY_FN = "_same_origin_chat"
     C_FN = "slash_same_origin_chat"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve_secret",
-  "py_module": "agent/outbound_webhooks.py",
+  "py_module": "plugins/dashboard_auth/basic/__init__.py",
   "py_fn": "_resolve_secret",
   "inputs": [
     0,

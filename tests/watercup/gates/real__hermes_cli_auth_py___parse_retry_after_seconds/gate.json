@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_parse_retry_after_seconds",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/auth_codex.py",
   "py_fn": "_parse_retry_after_seconds",
   "inputs": [
     "hello",

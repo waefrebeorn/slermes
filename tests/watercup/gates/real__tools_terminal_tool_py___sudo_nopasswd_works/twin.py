@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/terminal_tool.py"
+    PY_MODULE = "tools/environments/base.py"
     PY_FN = "_sudo_nopasswd_works"
     C_FN = "_sudo_nopasswd_works"
 

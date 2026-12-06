@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_topics.py"
     PY_FN = "_schedule_telegram_topic_title_rename"
     C_FN = "grun_u_schedule_telegram_topic_title_rename"
 

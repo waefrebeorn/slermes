@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/commands.py"
+    PY_MODULE = "hermes_cli/commands_completion.py"
     PY_FN = "_stacked_skill_completions"
     C_FN = "_stacked_skill_completions"
 

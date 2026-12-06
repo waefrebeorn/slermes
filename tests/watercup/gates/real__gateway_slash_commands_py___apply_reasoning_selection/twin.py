@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/slash_commands.py"
+    PY_MODULE = "gateway/slash_commands_model.py"
     PY_FN = "_apply_reasoning_selection"
     C_FN = "slash_apply_reasoning_selection"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "models_xai_merge_curated_extras",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_catalog_static.py",
   "py_fn": "_xai_merge_curated_extras",
   "inputs": [
     "hello",

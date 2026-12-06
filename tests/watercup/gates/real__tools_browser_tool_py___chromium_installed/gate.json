@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_chromium_installed",
-  "py_module": "tools/browser_tool.py",
+  "py_module": "hermes_cli/tools_config_post_setup.py",
   "py_fn": "_chromium_installed",
   "inputs": [
     "hello",

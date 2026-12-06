@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_profile_setup_command",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/profiles.py",
   "py_fn": "_profile_setup_command",
   "inputs": [
     "hello",

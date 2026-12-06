@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
+    PY_MODULE = "gateway/relay/adapter_discord_interaction.py"
     PY_FN = "_decode_prompt_token"
     C_FN = "relay_helper_decode_prompt_token"
 

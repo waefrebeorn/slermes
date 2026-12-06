@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_unregistered_stt_provider_error",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/command.py",
   "py_fn": "_unregistered_stt_provider_error",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "doctor_build_apikey_providers_list",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_connectivity.py",
   "py_fn": "_build_apikey_providers_list",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "file_tools_uses_container_paths",
-  "py_module": "tools/file_tools.py",
+  "py_module": "tools/file_tools_paths.py",
   "py_fn": "_uses_container_paths",
   "inputs": [
     "hello",

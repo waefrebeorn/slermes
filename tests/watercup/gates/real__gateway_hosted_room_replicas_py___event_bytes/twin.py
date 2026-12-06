@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/hosted_room_replicas.py"
+    PY_MODULE = "session_rules/hosted_rooms.py"
     PY_FN = "_event_bytes"
     C_FN = "_event_bytes"
 

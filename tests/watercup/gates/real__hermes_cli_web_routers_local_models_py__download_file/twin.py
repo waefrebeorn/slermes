@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_routers/local_models.py"
+    PY_MODULE = "scripts/releases/r2_multipart.py"
     PY_FN = "download_file"
     C_FN = "download_file"
 

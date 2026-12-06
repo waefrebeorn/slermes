@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_restart_recovery.py"
+    PY_MODULE = "hermes_cli/memory_provider_migration.py"
     PY_FN = "_profile_command"
     C_FN = "_profile_command"
 

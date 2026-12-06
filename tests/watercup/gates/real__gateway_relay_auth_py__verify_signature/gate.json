@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "verify_signature",
-  "py_module": "gateway/relay/auth.py",
+  "py_module": "sitecopy/google/auth/crypt/__init__.py",
   "py_fn": "verify_signature",
   "inputs": [
     "hello",

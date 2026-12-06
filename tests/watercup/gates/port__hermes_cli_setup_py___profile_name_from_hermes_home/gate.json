@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "stp_profile_name_from_hermes_home",
-  "py_module": "hermes_cli/setup.py",
+  "py_module": "hermes_cli/setup_platforms.py",
   "py_fn": "_profile_name_from_hermes_home",
   "inputs": [
     "hello",

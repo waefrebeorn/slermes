@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_deps.py"
+    PY_MODULE = "agent/vault_backends/unlock.py"
     PY_FN = "get_session_token"
     C_FN = "get_session_token"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
+    PY_MODULE = "agent/agent_runtime_helpers_dead_connections.py"
     PY_FN = "cleanup_dead_connections"
     C_FN = "arh_cleanup_dead_connections"
 

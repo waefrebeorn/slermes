@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/content.py"
     PY_FN = "_render_mcp_dropped_block_notice"
     C_FN = "_render_mcp_dropped_block_notice"
 

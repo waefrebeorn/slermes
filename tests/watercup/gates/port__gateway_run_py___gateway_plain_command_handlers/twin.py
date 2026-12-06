@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_busy.py"
     PY_FN = "_gateway_plain_command_handlers"
     C_FN = "_gateway_plain_command_handlers"
 

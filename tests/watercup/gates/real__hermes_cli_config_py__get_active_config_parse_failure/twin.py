@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
+    PY_MODULE = "hermes_cli/config_read_errors.py"
     PY_FN = "get_active_config_parse_failure"
     C_FN = "get_active_config_parse_failure"
 

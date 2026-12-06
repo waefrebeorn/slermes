@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tts_rewrite_gemini_tts_audio_tags",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/providers.py",
   "py_fn": "_rewrite_gemini_tts_audio_tags",
   "inputs": [
     "hello",

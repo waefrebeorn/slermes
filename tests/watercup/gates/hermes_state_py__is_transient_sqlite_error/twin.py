@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/_state/errors.py"
     PY_FN = "is_transient_sqlite_error"
     C_FN = "is_transient_sqlite_error"
 

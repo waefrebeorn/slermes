@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "check_bluebubbles_requirements",
-  "py_module": "gateway/platforms/bluebubbles.py",
+  "py_module": "plugins/platforms/bluebubbles/adapter.py",
   "py_fn": "check_bluebubbles_requirements",
   "inputs": [
     "hello",

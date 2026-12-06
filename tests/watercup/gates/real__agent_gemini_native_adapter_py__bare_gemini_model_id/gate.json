@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "bare_gemini_model_id",
-  "py_module": "agent/gemini_native_adapter.py",
+  "py_module": "agent/reasoning_effort.py",
   "py_fn": "bare_gemini_model_id",
   "inputs": [
     "hello",

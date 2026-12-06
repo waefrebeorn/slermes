@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_flat_json_path",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/memory_providers.py",
   "py_fn": "_flat_json_path",
   "inputs": [
     "hello",

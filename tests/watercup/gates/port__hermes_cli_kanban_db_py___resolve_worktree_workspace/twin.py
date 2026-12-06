@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_workspace.py"
     PY_FN = "_resolve_worktree_workspace"
     C_FN = "_resolve_worktree_workspace"
 

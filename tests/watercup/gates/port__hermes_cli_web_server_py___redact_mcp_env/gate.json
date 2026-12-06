@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "web_redact_mcp_env",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_mcp.py",
   "py_fn": "_redact_mcp_env",
   "inputs": [
     "hello",

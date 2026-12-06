@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/_state/repair.py"
     PY_FN = "_record_repair_outcome"
     C_FN = "_record_repair_outcome"
 

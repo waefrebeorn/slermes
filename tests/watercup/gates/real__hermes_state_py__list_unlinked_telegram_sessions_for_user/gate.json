@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "list_unlinked_telegram_sessions_for_user",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/conversation/_store/telegram.py",
   "py_fn": "list_unlinked_telegram_sessions_for_user",
   "inputs": [
     "hello",

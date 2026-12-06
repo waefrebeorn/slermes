@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_create_adapter",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_adapters.py",
   "py_fn": "_create_adapter",
   "inputs": [
     "hello",

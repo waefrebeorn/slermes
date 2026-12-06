@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/message_content.py"
+    PY_MODULE = "session_rules/turns.py"
     PY_FN = "flatten_message_text"
     C_FN = "flatten_message_text"
 

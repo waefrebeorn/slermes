@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_managed_local_load_notice",
-  "py_module": "agent/chat_completion_helpers.py",
+  "py_module": "agent/chat_completion_local.py",
   "py_fn": "_managed_local_load_notice",
   "inputs": [
     "hello",

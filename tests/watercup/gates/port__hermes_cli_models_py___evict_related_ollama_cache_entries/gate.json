@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "models_evict_related_ollama_cache_entries",
-  "py_module": "hermes_cli/models.py",
+  "py_module": "hermes_cli/models_local.py",
   "py_fn": "_evict_related_ollama_cache_entries",
   "inputs": [
     "hello",

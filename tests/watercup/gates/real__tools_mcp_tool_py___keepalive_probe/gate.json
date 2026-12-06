@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_keepalive_probe",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/health.py",
   "py_fn": "_keepalive_probe",
   "inputs": [
     "hello",

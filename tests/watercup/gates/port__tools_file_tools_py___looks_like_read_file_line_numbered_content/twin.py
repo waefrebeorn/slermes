@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_tools.py"
+    PY_MODULE = "tools/file_tools_write_guards.py"
     PY_FN = "_looks_like_read_file_line_numbered_content"
     C_FN = "file_tools_looks_like_read_file_line_numbered_content"
 

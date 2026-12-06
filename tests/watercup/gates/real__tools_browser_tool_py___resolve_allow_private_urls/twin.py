@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "utils/url_safety.py"
     PY_FN = "_resolve_allow_private_urls"
     C_FN = "browser_tool_resolve_allow_private_urls"
 

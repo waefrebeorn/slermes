@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/config_env.py"
     PY_FN = "_get_env_vars_sync"
     C_FN = "ws_get_env_vars_sync"
 

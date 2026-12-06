@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/outbound_webhooks.py"
+    PY_MODULE = "plugins/dashboard_auth/basic/__init__.py"
     PY_FN = "_resolve_secret"
     C_FN = "_resolve_secret"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "agent/runtime_session_store.py"
     PY_FN = "release_session_turn_lease"
     C_FN = "release_session_turn_lease"
 

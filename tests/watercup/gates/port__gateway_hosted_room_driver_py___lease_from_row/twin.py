@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/hosted_room_driver.py"
+    PY_MODULE = "persistence/sqlite/gateway/hosted_room_driver.py"
     PY_FN = "_lease_from_row"
     C_FN = "_lease_from_row"
 

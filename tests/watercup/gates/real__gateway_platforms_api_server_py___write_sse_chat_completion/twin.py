@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
+    PY_MODULE = "gateway/platforms/api_server_openai_routes.py"
     PY_FN = "_write_sse_chat_completion"
     C_FN = "_write_sse_chat_completion"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_tool.py"
+    PY_MODULE = "speech/synthesis/lifecycle.py"
     PY_FN = "tts_lease_holders"
     C_FN = "tts_lease_holders"
 

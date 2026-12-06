@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/process_registry.py"
+    PY_MODULE = "agent/completion_notices/rendering.py"
     PY_FN = "_model_not_found_patterns"
     C_FN = "_model_not_found_patterns"
 

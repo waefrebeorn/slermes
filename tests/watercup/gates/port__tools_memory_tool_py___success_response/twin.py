@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/memory_tool.py"
+    PY_MODULE = "tools/memory_tool_store.py"
     PY_FN = "_success_response"
     C_FN = "memt_success_response"
 

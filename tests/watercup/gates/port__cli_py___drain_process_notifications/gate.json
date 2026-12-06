@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_drain_process_notifications",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_process_notifications.py",
   "py_fn": "_drain_process_notifications",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_post_turn_goal_continuation",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_goals.py",
   "py_fn": "_post_turn_goal_continuation",
   "inputs": [
     "hello",

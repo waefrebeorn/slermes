@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_record_codex_compaction_failure",
-  "py_module": "agent/conversation_compression.py",
+  "py_module": "agent/conversation_compression_codex.py",
   "py_fn": "_record_codex_compaction_failure",
   "inputs": [
     "hello",

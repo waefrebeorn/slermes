@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "dlg_interrupt_subagent",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "agent/subagents/registry.py",
   "py_fn": "interrupt_subagent",
   "inputs": [
     "hello",

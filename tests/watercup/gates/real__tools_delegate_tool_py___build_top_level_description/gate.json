@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_build_top_level_description",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "tools/delegate_task_tool.py",
   "py_fn": "_build_top_level_description",
   "inputs": [
     "hello",

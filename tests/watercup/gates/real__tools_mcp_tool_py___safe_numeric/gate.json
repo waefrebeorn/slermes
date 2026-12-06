@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_safe_numeric",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/common.py",
   "py_fn": "_safe_numeric",
   "inputs": [
     "hello",

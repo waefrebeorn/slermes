@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_mcp_dashboard_oauth_get_dashboard_oauth_flow",
-  "py_module": "tools/mcp_dashboard_oauth.py",
+  "py_module": "tools/mcp/dashboard_oauth.py",
   "py_fn": "get_dashboard_oauth_flow",
   "inputs": [
     "hello",

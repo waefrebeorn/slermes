@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/code_kernel.py"
+    PY_MODULE = "tools/code_kernel_remote.py"
     PY_FN = "_kernel_key"
     C_FN = "_kernel_key"
 

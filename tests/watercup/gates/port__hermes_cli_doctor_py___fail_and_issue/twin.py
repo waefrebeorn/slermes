@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/doctor.py"
+    PY_MODULE = "hermes_cli/doctor_report.py"
     PY_FN = "_fail_and_issue"
     C_FN = "doctor_fail_and_issue"
 

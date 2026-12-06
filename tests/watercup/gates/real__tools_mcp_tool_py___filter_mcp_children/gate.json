@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_filter_mcp_children",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "tools/mcp/lifecycle.py",
   "py_fn": "_filter_mcp_children",
   "inputs": [
     "hello",

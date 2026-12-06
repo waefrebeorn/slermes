@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ts_entry_search_text",
-  "py_module": "tools/tool_search.py",
+  "py_module": "tools/tool_search_catalog.py",
   "py_fn": "_entry_search_text",
   "inputs": [
     "hello",

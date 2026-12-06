@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_load_ephemeral_system_prompt",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_config_loaders.py",
   "py_fn": "_load_ephemeral_system_prompt",
   "inputs": [
     "hello",

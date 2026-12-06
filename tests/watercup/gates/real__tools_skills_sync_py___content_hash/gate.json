@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_content_hash",
-  "py_module": "tools/skills_sync.py",
+  "py_module": "tools/skills_sync_optional.py",
   "py_fn": "_content_hash",
   "inputs": [
     "hello",

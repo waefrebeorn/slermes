@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "grun_u_log_scale_to_zero_not_armed_reason",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_shutdown.py",
   "py_fn": "_log_scale_to_zero_not_armed_reason",
   "inputs": [
     "hello",

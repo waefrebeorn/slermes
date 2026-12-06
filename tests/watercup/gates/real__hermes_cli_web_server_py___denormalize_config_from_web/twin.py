@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_server_config.py"
     PY_FN = "_denormalize_config_from_web"
     C_FN = "_denormalize_config_from_web"
 

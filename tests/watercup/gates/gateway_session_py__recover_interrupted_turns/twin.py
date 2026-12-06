@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
+    PY_MODULE = "gateway/session_lifecycle.py"
     PY_FN = "recover_interrupted_turns"
     C_FN = "session_recover_interrupted_turns"
 

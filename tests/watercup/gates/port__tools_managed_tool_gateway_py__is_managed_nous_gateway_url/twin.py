@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/managed_tool_gateway.py"
+    PY_MODULE = "tools/managed_gateway_auth.py"
     PY_FN = "is_managed_nous_gateway_url"
     C_FN = "cli_tools_managed_tool_gateway_is_managed_nous_gateway_url"
 

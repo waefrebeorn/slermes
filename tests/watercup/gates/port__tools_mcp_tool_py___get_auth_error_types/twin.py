@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/errors.py"
     PY_FN = "_get_auth_error_types"
     C_FN = "mct_get_auth_error_types"
 

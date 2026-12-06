@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/vision_routing.py"
+    PY_MODULE = "agent/image_routing.py"
     PY_FN = "_lookup_supports_vision"
     C_FN = "tools_vision_lookup_supports"
 

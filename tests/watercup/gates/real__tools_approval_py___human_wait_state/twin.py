@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval.py"
+    PY_MODULE = "tools/approval_human_wait.py"
     PY_FN = "_human_wait_state"
     C_FN = "approval_human_wait_state"
 

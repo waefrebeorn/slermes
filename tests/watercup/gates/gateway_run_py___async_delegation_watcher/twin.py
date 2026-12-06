@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_notifications.py"
     PY_FN = "_async_delegation_watcher"
     C_FN = "grun_u_async_delegation_watcher"
 

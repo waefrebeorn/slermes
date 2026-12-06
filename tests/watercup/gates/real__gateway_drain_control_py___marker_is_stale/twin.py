@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/drain_control.py"
+    PY_MODULE = "gateway/status.py"
     PY_FN = "_marker_is_stale"
     C_FN = "_marker_is_stale"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_wake_scope_id",
-  "py_module": "gateway/kanban_watchers.py",
+  "py_module": "gateway/kanban_watchers_notifier.py",
   "py_fn": "_wake_scope_id",
   "inputs": [
     "hello",

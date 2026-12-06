@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
+    PY_MODULE = "gateway/session_recovery.py"
     PY_FN = "_create_entry_from_recovered_row"
     C_FN = "_create_entry_from_recovered_row"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "acquire_tts_lease",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/lifecycle.py",
   "py_fn": "acquire_tts_lease",
   "inputs": [
     "hello",

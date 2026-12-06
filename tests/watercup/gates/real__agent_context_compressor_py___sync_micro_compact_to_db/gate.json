@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_sync_micro_compact_to_db",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "agent/micro_compaction.py",
   "py_fn": "_sync_micro_compact_to_db",
   "inputs": [
     "hello",

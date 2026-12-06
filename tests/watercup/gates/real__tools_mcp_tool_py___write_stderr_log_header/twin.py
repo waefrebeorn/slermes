@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/config.py"
     PY_FN = "_write_stderr_log_header"
     C_FN = "mcp_tool_write_stderr_log_header"
 

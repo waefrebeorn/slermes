@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_tool.py"
+    PY_MODULE = "gateway/status.py"
     PY_FN = "_pid_exists"
     C_FN = "_pid_exists"
 

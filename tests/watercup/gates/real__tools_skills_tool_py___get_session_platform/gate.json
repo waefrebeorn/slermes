@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_get_session_platform",
-  "py_module": "tools/skills_tool.py",
+  "py_module": "tools/approval_context.py",
   "py_fn": "_get_session_platform",
   "inputs": [
     "hello",

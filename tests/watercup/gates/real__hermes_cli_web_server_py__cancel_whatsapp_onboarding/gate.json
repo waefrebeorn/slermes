@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cancel_whatsapp_onboarding",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/messaging.py",
   "py_fn": "cancel_whatsapp_onboarding",
   "inputs": [
     "hello",

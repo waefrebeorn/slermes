@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hermes_cli_security_audit_u_http_post_json",
-  "py_module": "hermes_cli/security_audit.py",
+  "py_module": "plugins/platforms/a2a/tools.py",
   "py_fn": "_http_post_json",
   "inputs": [
     "hello",

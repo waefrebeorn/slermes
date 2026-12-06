@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/approvals_suggest.py"
+    PY_MODULE = "gateway/hosted_rooms.py"
     PY_FN = "default_db_path"
     C_FN = "asuggest_default_db_path"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/interrupt.py"
+    PY_MODULE = "tools/context.py"
     PY_FN = "set_interrupt"
     C_FN = "tools_interrupt_set_interrupt"
 

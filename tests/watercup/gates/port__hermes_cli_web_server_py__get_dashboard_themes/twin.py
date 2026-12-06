@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server.py"
+    PY_MODULE = "hermes_cli/web_routers/dashboard_ui.py"
     PY_FN = "get_dashboard_themes"
     C_FN = "ws_theme_builtin_list"
 

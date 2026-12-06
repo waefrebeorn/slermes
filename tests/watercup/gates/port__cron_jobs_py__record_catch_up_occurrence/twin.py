@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/jobs.py"
+    PY_MODULE = "cron/occurrences.py"
     PY_FN = "record_catch_up_occurrence"
     C_FN = "record_catch_up_occurrence"
 

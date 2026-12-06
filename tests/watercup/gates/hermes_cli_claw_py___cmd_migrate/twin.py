@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/claw.py"
+    PY_MODULE = "hermes_cli/gateway.py"
     PY_FN = "_cmd_migrate"
     C_FN = "hermes_cli_claw_u_cmd_migrate"
 

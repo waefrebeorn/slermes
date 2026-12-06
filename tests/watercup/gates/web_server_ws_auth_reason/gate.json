@@ -9,7 +9,7 @@
     "include"
   ],
   "extra_src": [],
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_chat.py",
   "py_fn": "_ws_auth_reason",
   "inputs": [
     "hello",
@@ -18,7 +18,7 @@
     "test123",
     "NULL"
   ],
-  "notes": "WS-upgrade credential gate (_ws_auth_reason). Harness links the REAL web_server_ws_auth.c port; the out-of-path ticket store + accepted-host externals are stubbed with deterministic rules (only 'goodticket'/'goodinternal' validate) that the twin mirrors by monkeypatching LIVE hermes_cli.dashboard_auth.ws_tickets the same way. _SESSION_TOKEN pinned to 's3cret' both sides. DOCUMENTED DIVERGENCE avoided: LIVE has a WS-subprotocol ticket arm (_gateway_ws_ticket_from_subprotocol -> 'ticket-subprotocol') with no C counterpart \u2014 no subprotocol inputs are fed (query-param tickets only); REAL GAP worth a follow-up fix.",
+  "notes": "WS-upgrade credential gate (_ws_auth_reason). Harness links the REAL web_server_ws_auth.c port; the out-of-path ticket store + accepted-host externals are stubbed with deterministic rules (only 'goodticket'/'goodinternal' validate) that the twin mirrors by monkeypatching LIVE hermes_cli.dashboard_auth.ws_tickets the same way. _SESSION_TOKEN pinned to 's3cret' both sides. DOCUMENTED DIVERGENCE avoided: LIVE has a WS-subprotocol ticket arm (_gateway_ws_ticket_from_subprotocol -> 'ticket-subprotocol') with no C counterpart — no subprotocol inputs are fed (query-param tickets only); REAL GAP worth a follow-up fix.",
   "previous_classification": "DEAD_PATH",
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and port__hermes_cli_web_server_py___ws_auth_reason both point at hermes_cli/web_server.py:_ws_auth_reason. Only one claim per function may be counted, and port__hermes_cli_web_server_py___ws_auth_reason is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_tts_streaming_mark_speech_interrupted",
-  "py_module": "tools/tts_streaming.py",
+  "py_module": "speech/synthesis/streaming.py",
   "py_fn": "mark_speech_interrupted",
   "inputs": [
     "hello",

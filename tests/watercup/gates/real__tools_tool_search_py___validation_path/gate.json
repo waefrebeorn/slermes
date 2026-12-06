@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_validation_path",
-  "py_module": "tools/tool_search.py",
+  "py_module": "tools/tool_search_validation.py",
   "py_fn": "_validation_path",
   "inputs": [
     "hello",

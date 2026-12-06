@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
+    PY_MODULE = "gateway/status_scoped_locks.py"
     PY_FN = "release_all_scoped_locks"
     C_FN = "gwstatus_release_all_scoped_locks"
 

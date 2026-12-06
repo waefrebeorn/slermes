@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "cron/jobs.py"
     PY_FN = "get_job"
     C_FN = "cli_get_job"
 

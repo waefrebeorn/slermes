@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hcli_maybe_complete_loop_tick_after_turn",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_loops_mixin.py",
   "py_fn": "_maybe_complete_loop_tick_after_turn",
   "inputs": [
     "hello",

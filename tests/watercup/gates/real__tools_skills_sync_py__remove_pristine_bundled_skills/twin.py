@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_sync.py"
+    PY_MODULE = "tools/skills_sync_bundled_ops.py"
     PY_FN = "remove_pristine_bundled_skills"
     C_FN = "remove_pristine_bundled_skills"
 

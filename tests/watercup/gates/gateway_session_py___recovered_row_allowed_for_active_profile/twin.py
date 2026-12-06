@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session.py"
+    PY_MODULE = "gateway/session_recovery.py"
     PY_FN = "_recovered_row_allowed_for_active_profile"
     C_FN = "_recovered_row_allowed_for_active_profile"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_warm_goals_session_db",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_goals.py",
   "py_fn": "_warm_goals_session_db",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_vercel_upload",
-  "py_module": "tools/environments/vercel_sandbox.py",
+  "py_module": "slermes/tools/environments/vercel_sandbox.py",
   "py_fn": "_vercel_upload",
   "inputs": [
     "hello",

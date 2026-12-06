@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "evaluate_url_safety",
-  "py_module": "tools/browser_tool.py",
+  "py_module": "tools/browser_url_policy.py",
   "py_fn": "evaluate_url_safety",
   "inputs": [
     "hello",

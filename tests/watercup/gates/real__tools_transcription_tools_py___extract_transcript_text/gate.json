@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_extract_transcript_text",
-  "py_module": "tools/transcription_tools.py",
+  "py_module": "speech/transcription/cloud.py",
   "py_fn": "_extract_transcript_text",
   "inputs": [
     "hello",

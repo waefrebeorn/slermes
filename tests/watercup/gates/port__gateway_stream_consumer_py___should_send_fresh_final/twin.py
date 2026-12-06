@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/stream_consumer.py"
+    PY_MODULE = "gateway/stream_consumer_transport.py"
     PY_FN = "_should_send_fresh_final"
     C_FN = "sc_should_send_fresh_final"
 

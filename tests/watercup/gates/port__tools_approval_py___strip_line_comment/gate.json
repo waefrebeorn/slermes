@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "apr_strip_line_comment",
-  "py_module": "tools/approval.py",
+  "py_module": "tools/approval_smart.py",
   "py_fn": "_strip_line_comment",
   "inputs": [
     "hello",

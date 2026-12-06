@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tts_tool_strip_markdown_for_tts",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "speech/synthesis/text_normalize.py",
   "py_fn": "_strip_markdown_for_tts",
   "inputs": [
     "hello",

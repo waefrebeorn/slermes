@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ccm_handle_image_command",
-  "py_module": "hermes_cli/cli_commands_mixin.py",
+  "py_module": "hermes_cli/cli_commands_session_tools.py",
   "py_fn": "_handle_image_command",
   "inputs": [
     "hello",

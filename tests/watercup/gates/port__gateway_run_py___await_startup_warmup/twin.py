@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/run_startup.py"
     PY_FN = "_await_startup_warmup"
     C_FN = "_await_startup_warmup"
 

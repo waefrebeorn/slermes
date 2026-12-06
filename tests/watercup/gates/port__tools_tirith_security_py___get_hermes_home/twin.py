@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tirith_security.py"
+    PY_MODULE = "cron/scheduler.py"
     PY_FN = "_get_hermes_home"
     C_FN = "_get_hermes_home"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/models.py"
+    PY_MODULE = "hermes_cli/models_local.py"
     PY_FN = "ensure_lmstudio_model_loaded"
     C_FN = "models_ensure_lmstudio_model_loaded"
 

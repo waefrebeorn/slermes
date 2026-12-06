@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/voice_client_config.py"
+    PY_MODULE = "speech/voice/client_config.py"
     PY_FN = "resolve_client_voice_config"
     C_FN = "resolve_client_voice_config"
 

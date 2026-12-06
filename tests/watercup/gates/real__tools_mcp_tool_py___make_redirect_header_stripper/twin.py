@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_tool.py"
+    PY_MODULE = "tools/mcp/errors.py"
     PY_FN = "_make_redirect_header_stripper"
     C_FN = "mcp_make_redirect_header_stripper"
 

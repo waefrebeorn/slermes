@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "dashboard_local_update_managed_externally",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_server_files.py",
   "py_fn": "_dashboard_local_update_managed_externally",
   "inputs": [
     "hello",

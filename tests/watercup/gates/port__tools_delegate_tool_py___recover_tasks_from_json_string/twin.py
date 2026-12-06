@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/delegate_tool.py"
+    PY_MODULE = "tools/delegate_tool_tasks.py"
     PY_FN = "_recover_tasks_from_json_string"
     C_FN = "_recover_tasks_from_json_string"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_worktree_lock_is_live",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/worktree_ops.py",
   "py_fn": "_worktree_lock_is_live",
   "inputs": [
     "hello",

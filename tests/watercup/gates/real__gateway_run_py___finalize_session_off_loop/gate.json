@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_finalize_session_off_loop",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_shutdown_session_end.py",
   "py_fn": "_finalize_session_off_loop",
   "inputs": [
     "hello",

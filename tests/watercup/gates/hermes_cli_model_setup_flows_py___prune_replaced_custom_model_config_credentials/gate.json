@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "msf_u_prune_replaced_custom_model_config_credentials",
-  "py_module": "hermes_cli/model_setup_flows.py",
+  "py_module": "hermes_cli/model_setup_flows_common.py",
   "py_fn": "_prune_replaced_custom_model_config_credentials",
   "inputs": [
     "hello",

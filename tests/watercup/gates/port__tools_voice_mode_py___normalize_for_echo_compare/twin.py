@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/voice_mode.py"
+    PY_MODULE = "speech/voice_mode_transcript.py"
     PY_FN = "_normalize_for_echo_compare"
     C_FN = "vmd_normalize_for_echo_compare"
 

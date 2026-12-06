@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "plugins/platforms/slack/block_kit.py"
     PY_FN = "_split_text"
     C_FN = "wx_u_split_text"
 

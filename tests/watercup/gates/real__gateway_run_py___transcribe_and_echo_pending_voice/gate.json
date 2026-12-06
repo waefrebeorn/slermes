@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_transcribe_and_echo_pending_voice",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/run_inbound_transcription.py",
   "py_fn": "_transcribe_and_echo_pending_voice",
   "inputs": [
     "hello",

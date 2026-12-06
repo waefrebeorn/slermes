@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "activate_custom_endpoint",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/web_routers/config_env.py",
   "py_fn": "activate_custom_endpoint",
   "inputs": [
     "hello",

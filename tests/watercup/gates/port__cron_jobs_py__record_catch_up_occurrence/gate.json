@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "record_catch_up_occurrence",
-  "py_module": "cron/jobs.py",
+  "py_module": "cron/occurrences.py",
   "py_fn": "record_catch_up_occurrence",
   "inputs": [
     "hello",

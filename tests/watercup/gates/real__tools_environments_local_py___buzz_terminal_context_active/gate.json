@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_buzz_terminal_context_active",
-  "py_module": "tools/environments/local.py",
+  "py_module": "tools/environments/local_env_policy.py",
   "py_fn": "_buzz_terminal_context_active",
   "inputs": [
     "hello",

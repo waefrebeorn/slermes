@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "b3_emit_reasoning_preview",
-  "py_module": "cli.py",
+  "py_module": "hermes_cli/cli_stream_mixin.py",
   "py_fn": "_emit_reasoning_preview",
   "inputs": [
     "hello",

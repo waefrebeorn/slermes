@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/nous_account.py"
+    PY_MODULE = "sitecopy/pydantic/v1/generics.py"
     PY_FN = "_cache_key"
     C_FN = "nous_u_cache_key"
 

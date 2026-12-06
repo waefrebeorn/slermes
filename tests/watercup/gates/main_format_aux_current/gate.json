@@ -5,7 +5,7 @@
   "c_src": "harness.c",
   "c_fn": "main_u_format_aux_current",
   "extra_src": [],
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/main_provider_setup.py",
   "py_fn": "_format_aux_current",
   "inputs": [
     "hello",
@@ -14,7 +14,7 @@
     "test123",
     "NULL"
   ],
-  "notes": "PORT FIX APPLIED: src/hermes_cli/main_wrappers.c::main_u_format_aux_current previously printed the custom/auto labels and the model on separate lines (dropping the ' \u00b7 ' join); it now renders exactly the LIVE single-line string. Harness carries the fixed body inline because the wrapper translation unit pulls config/curator deps. Inputs avoid LIVE-vs-C whitespace-strip differences (LIVE strips fields, the port does not).",
+  "notes": "PORT FIX APPLIED: src/hermes_cli/main_wrappers.c::main_u_format_aux_current previously printed the custom/auto labels and the model on separate lines (dropping the ' · ' join); it now renders exactly the LIVE single-line string. Harness carries the fixed body inline because the wrapper translation unit pulls config/curator deps. Inputs avoid LIVE-vs-C whitespace-strip differences (LIVE strips fields, the port does not).",
   "previous_classification": "DEAD_PATH",
   "classification": "DUPLICATE",
   "relabel_note": "duplicate binding: this directory and real__hermes_cli_main_py___format_aux_current both point at hermes_cli/main.py:_format_aux_current. Only one claim per function may be counted, and real__hermes_cli_main_py___format_aux_current is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",

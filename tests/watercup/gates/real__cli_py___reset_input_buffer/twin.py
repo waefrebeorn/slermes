@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_modal_mixin.py"
     PY_FN = "_reset_input_buffer"
     C_FN = "cli__reset_input_buffer"
 

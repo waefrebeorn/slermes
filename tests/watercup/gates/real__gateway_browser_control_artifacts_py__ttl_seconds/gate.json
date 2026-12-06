@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ttl_seconds",
-  "py_module": "gateway/browser_control_artifacts.py",
+  "py_module": "tools/web_result_cache.py",
   "py_fn": "ttl_seconds",
   "inputs": [
     "hello",

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/browser_control_artifacts.py"
+    PY_MODULE = "tools/web_result_cache.py"
     PY_FN = "ttl_seconds"
     C_FN = "ttl_seconds"
 

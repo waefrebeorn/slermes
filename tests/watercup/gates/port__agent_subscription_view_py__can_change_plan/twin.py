@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/subscription_view.py"
+    PY_MODULE = "agent/billing_view.py"
     PY_FN = "can_change_plan"
     C_FN = "agent_subscription_view_can_change_plan"
 

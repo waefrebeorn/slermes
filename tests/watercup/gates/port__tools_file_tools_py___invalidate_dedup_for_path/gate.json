@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "file_tools_invalidate_dedup_for_path",
-  "py_module": "tools/file_tools.py",
+  "py_module": "tools/file_tools_read_tracking.py",
   "py_fn": "_invalidate_dedup_for_path",
   "inputs": [
     "hello",

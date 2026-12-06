@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "doctor_tool_availability_detail",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_tools.py",
   "py_fn": "_doctor_tool_availability_detail",
   "inputs": [
     "hello",

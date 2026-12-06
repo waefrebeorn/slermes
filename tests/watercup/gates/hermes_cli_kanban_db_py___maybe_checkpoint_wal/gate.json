@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "kdbport_u_maybe_checkpoint_wal",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_connect.py",
   "py_fn": "_maybe_checkpoint_wal",
   "inputs": [
     "hello",

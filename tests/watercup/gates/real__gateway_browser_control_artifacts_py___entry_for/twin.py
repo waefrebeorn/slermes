@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/browser_control_artifacts.py"
+    PY_MODULE = "agent/credential_auth_recovery.py"
     PY_FN = "_entry_for"
     C_FN = "_entry_for"
 
