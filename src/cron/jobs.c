@@ -1355,6 +1355,116 @@ double cronjobs_ticker_success_age(void) {
 /* ── Persistence ──────────────────────────────────────────────────── */
 
 /* PoP: cronjobs_load_jobs @ cron/jobs.py:load_jobs */
+json_t *cronjobs_parse_jobs_file_core(const char *contents, bool *used_fallback, const char **err_kind);
+
+/* PoP: cronjobs_load_jobs_core @ cron/jobs.py:load_jobs (shape repair)
+ * dict: jobs list as-is / id-keyed map flatten / invalid -> [];
+ * bare list as-is; other shapes -> NULL (corruption). Junk non-dict
+ * entries dropped; repeat.completed normalized to a non-negative int.
+ * *out_repair set when any repair applied. Returns a NEW array. */
+/* PoP: cronjobs_peek_jobs_unlocked_core @ cron/jobs.py:_peek_jobs_unlocked
+ * Repair-free shape read: dict -> jobs list or NULL; bare list -> copy;
+ * anything else -> NULL. */
+json_t *cronjobs_peek_jobs_unlocked_core(const json_t *data) {
+    if (!data) return NULL;
+    if (data->type == JSON_OBJECT) {
+        json_t *jv = json_object_get(data, "jobs");
+        if (!jv) return json_array();
+        if (jv->type != JSON_ARRAY) return NULL;
+        return json_copy(jv);
+    }
+    if (data->type == JSON_ARRAY) return json_copy(data);
+    return NULL;
+}
+
+json_t *cronjobs_load_jobs_core(const json_t *data, int *out_repair) {
+    if (out_repair) *out_repair = 0;
+    json_t *jobs = NULL;
+    int repair = 0;
+    if (data && data->type == JSON_OBJECT) {
+        json_t *jv = json_object_get(data, "jobs");
+        if (!jv) {
+            jobs = json_array();
+        } else if (jv->type == JSON_OBJECT) {
+            jobs = json_array();
+            repair = 1;
+            for (size_t i = 0; i < jv->c.count; i++) {
+                json_t *v = jv->c.items[i];
+                if (!v || v->type != JSON_OBJECT) continue;
+                json_t *copy = json_copy(v);
+                json_t *idv = json_object_get(copy, "id");
+                int id_truthy = idv && !(idv->type == JSON_NULL ||
+                    (idv->type == JSON_BOOL && !idv->bool_val) ||
+                    (idv->type == JSON_NUMBER && idv->num_val == 0) ||
+                    (idv->type == JSON_STRING && (!idv->str_val || !idv->str_val[0])) ||
+                    ((idv->type == JSON_ARRAY || idv->type == JSON_OBJECT) && idv->c.count == 0));
+                if (!id_truthy)
+                    json_object_set(copy, "id", json_string(jv->c.keys[i]));
+                json_append(jobs, copy);
+            }
+        } else if (jv->type == JSON_ARRAY) {
+            jobs = json_array();
+            for (size_t i = 0; i < jv->c.count; i++) {
+                json_t *it = jv->c.items[i];
+                if (!it || it->type != JSON_OBJECT) { repair = 1; continue; }
+                json_append(jobs, json_copy(it));
+            }
+        } else {
+            jobs = json_array();
+            repair = 1;
+        }
+    } else if (data && data->type == JSON_ARRAY) {
+        jobs = json_array();
+        repair = 1;
+        for (size_t i = 0; i < data->c.count; i++) {
+            json_t *it = data->c.items[i];
+            if (!it || it->type != JSON_OBJECT) { continue; }
+            json_append(jobs, json_copy(it));
+        }
+    } else {
+        return NULL;
+    }
+    if (jobs) {
+        for (size_t i = 0; i < jobs->c.count; i++) {
+            json_t *job = jobs->c.items[i];
+            json_t *rep = json_object_get(job, "repeat");
+            if (!rep || rep->type != JSON_OBJECT) continue;
+            json_t *comp = json_object_get(rep, "completed");
+            if (!comp) continue;
+            int needs = 0;
+            long long normalized = 0;
+            if (comp->type == JSON_NUMBER) {
+                double d = comp->num_val;
+                if (d != (double)(long long)d || d < 0) needs = 1;
+                normalized = (long long)d;
+                if (normalized < 0) normalized = 0;
+            } else if (comp->type == JSON_BOOL) {
+                needs = 1;
+                normalized = comp->bool_val ? 1 : 0;
+            } else if (comp->type == JSON_STRING && comp->str_val) {
+                /* int(value): stripped decimal only; anything else -> exception -> 0 */
+                const char *s = comp->str_val;
+                while (*s && isspace((unsigned char)*s)) s++;
+                char *e = NULL;
+                long long v = strtoll(s, &e, 10);
+                int okparse = (e && e != s);
+                if (okparse) { while (*e && isspace((unsigned char)*e)) e++; if (*e) okparse = 0; }
+                needs = 1;
+                normalized = okparse ? (v < 0 ? 0 : v) : 0;
+            } else {
+                needs = 1;
+                normalized = 0;
+            }
+            if (needs) {
+                json_object_set(rep, "completed", json_number((double)normalized));
+                repair = 1;
+            }
+        }
+    }
+    if (out_repair) *out_repair = repair;
+    return jobs;
+}
+
 json_t *cronjobs_load_jobs(char **err) {
     cronjobs_ensure_dirs();
     char *path = cronjobs_jobs_file();
@@ -1368,32 +1478,47 @@ json_t *cronjobs_load_jobs(char **err) {
     cronjobs_record_load_stamp(pre_read);
     free(pre_read);
 
-    char *perr = NULL;
-    json_t *data = json_parse_file(path, &perr);
-    free(perr);
+    bool fallback = false;
+    const char *kind = NULL;
+    char *contents = NULL;
+    {
+        FILE *f = fopen(path, "rb");
+        if (f) {
+            fseek(f, 0, SEEK_END);
+            long sz = ftell(f);
+            fseek(f, 0, SEEK_SET);
+            if (sz >= 0) {
+                contents = (char *)malloc((size_t)sz + 1);
+                size_t n = contents ? fread(contents, 1, (size_t)sz, f) : 0;
+                if (contents) contents[n] = '\0';
+            }
+            fclose(f);
+        }
+    }
     free(path);
-    if (!data) {
-        /* Unrepairable corruption. */
+    if (!contents) {
         set_err(err, "Cron database corrupted and unrepairable");
         return NULL;
     }
-
-    if (json_is_object(data)) {
-        json_t *jobs = json_object_get(data, "jobs");
-        json_t *result;
-        if (json_is_array(jobs)) result = json_copy(jobs);
-        else result = json_array();
-        json_free(data);
-        return result;
+    json_t *data = cronjobs_parse_jobs_file_core(contents, &fallback, &kind);
+    free(contents);
+    if (!data) {
+        set_err(err, "Cron database corrupted and unrepairable");
+        return NULL;
     }
-    if (json_is_array(data)) {
-        /* Bare list — auto-repair by rewrapping (write back {"jobs":[...]}). */
-        if (json_array_size(data) > 0) cronjobs_save_jobs(data);
-        return data; /* return the list itself */
-    }
+    int repair = 0;
+    json_t *jobs = cronjobs_load_jobs_core(data, &repair);
     json_free(data);
-    set_err(err, "Cron database corrupted: expected {'jobs': [...]}");
-    return NULL;
+    if (!jobs) {
+        set_err(err, "Cron database corrupted: expected {'jobs': [...]}");
+        return NULL;
+    }
+    if (repair) {
+        /* Persist the repair best-effort (LIVE re-reads under lock when
+         * unlocked; here a direct save suffices for shape parity). */
+        cronjobs_save_jobs(jobs);
+    }
+    return jobs;
 }
 
 /* PoP: cronjobs_save_jobs @ cron/jobs.py:_save_jobs_unlocked */

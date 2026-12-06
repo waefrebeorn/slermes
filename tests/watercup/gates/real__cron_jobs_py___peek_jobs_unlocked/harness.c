@@ -1,21 +1,23 @@
-/* gate: real__cron_jobs_py___peek_jobs_unlocked — GAP sentinel for _peek_jobs_unlocked */
+/* gate: _peek_jobs_unlocked core -- fixtures DATA_JSON; pack dump or "none" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_peek_jobs_unlocked";
-}
-
+#include "json.h"
+extern json_t *cronjobs_peek_jobs_unlocked_core(const json_t *data);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _peek_jobs_unlocked <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_peek_jobs_unlocked");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *data = json_parse(argv[i], &err);
+        json_t *r = data ? cronjobs_peek_jobs_unlocked_core(data) : NULL;
+        char *dump = r ? json_dumps_default(r) : NULL;
+        WCUP_VALSTR(dump ? dump : "none");
+        free(dump);
+        if (r) json_free(r);
+        if (data) json_free(data);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
