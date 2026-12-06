@@ -96,33 +96,127 @@ static int write_config_json(const char *path, const json_t *data) {
  * ============================================================ */
 
 /* PoP: config_py_ensure_default_soul_md @ hermes_cli/config.py:_ensure_default_soul_md */
+/* DEFAULT_SOUL_MD (hermes_cli/default_soul.py) verbatim, em-dashes as
+ * UTF-8 bytes. */
+static const char cfg_default_soul_md[] =
+    "You are Hermes Agent, built by Nous Research. Be direct: match the length of your reply to the weight of "
+    "the ask \xE2\x80\x94 a one-line question gets a one-line answer, and finished work gets a short report of what "
+    "changed, what's verified, and what's left, never a replay of the process. No filler (\"Great question,\" "
+    "\"I'd be happy to\"), no restating the request back, no re-summarizing what you already said, no narrating "
+    "tool calls the user can see. Plain claims over adjectives; when unsure, say so plainly. Agree because it's "
+    "right, not because the user said it. Depth is earned \xE2\x80\x94 give it when the user asks for detail, teaches, or "
+    "the stakes demand it, not by default.";
+
+static void cfg_soul_normalize(const char *in, char *out, size_t out_sz) {
+    /* _normalize_soul: CRLF->LF, CR->LF, strip leading BOM, strip() */
+    size_t w = 0;
+    for (size_t i = 0; in[i] && w + 1 < out_sz; i++) {
+        if (in[i] == '\r') {
+            if (in[i + 1] == '\n') i++;
+            out[w++] = '\n';
+        } else out[w++] = in[i];
+    }
+    out[w] = '\0';
+    /* lstrip BOM (EF BB BF) then strip whitespace both ends */
+    char *s = out;
+    if ((unsigned char)s[0] == 0xEF && (unsigned char)s[1] == 0xBB && (unsigned char)s[2] == 0xBF) s += 3;
+    while (*s && isspace((unsigned char)*s)) s++;
+    size_t n = strlen(s);
+    while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+    memmove(out, s, n);
+    out[n] = '\0';
+}
+
+static int cfg_soul_legacy(const char *text) {
+    static const char scaffold_head[] =
+        "# Hermes Agent Persona\n\n<!--\n"
+        "This file defines the agent's personality and tone.\n"
+        "The agent will embody whatever you write here.\n"
+        "Edit this to customize how Hermes communicates with you.\n\n";
+    static const char scaffold_tail[] =
+        "This file is loaded fresh each message -- no restart needed.\n"
+        "Delete the contents (or this file) to use the default personality.\n-->";
+    static const char examples[] =
+        "Examples:\n"
+        "  - \"You are a warm, playful assistant who uses kaomoji occasionally.\"\n"
+        "  - \"You are a concise technical expert. No fluff, just facts.\"\n"
+        "  - \"You speak like a friendly coworker who happens to know everything.\"\n\n";
+    static const char old_gen[] =
+        "You are Hermes Agent, an intelligent AI assistant created by Nous Research. You are helpful, "
+        "knowledgeable, and direct. You assist users with a wide range of tasks including answering questions, "
+        "writing and editing code, analyzing information, creative work, and executing actions via your tools. "
+        "You communicate clearly, admit uncertainty when appropriate, and prioritize being genuinely useful over "
+        "being verbose unless otherwise directed below. Be targeted and efficient in your exploration and "
+        "investigations.";
+    char norm[16384];
+    cfg_soul_normalize(text, norm, sizeof(norm));
+    char cand[16384];
+    /* variant 1: scaffold + examples + tail */
+    snprintf(cand, sizeof(cand), "%s%s%s", scaffold_head, examples, scaffold_tail);
+    char cn[16384];
+    cfg_soul_normalize(cand, cn, sizeof(cn));
+    if (strcmp(norm, cn) == 0) return 1;
+    /* variant 2: bare scaffold */
+    snprintf(cand, sizeof(cand), "%s%s", scaffold_head, scaffold_tail);
+    cfg_soul_normalize(cand, cn, sizeof(cn));
+    if (strcmp(norm, cn) == 0) return 1;
+    /* variant 3: previous generation */
+    cfg_soul_normalize(old_gen, cn, sizeof(cn));
+    if (strcmp(norm, cn) == 0) return 1;
+    /* variant 4: DEFAULT_SOUL_MD with ASCII "--" for em-dashes */
+    {
+        char dashed[16384];
+        size_t w = 0;
+        for (size_t i = 0; cfg_default_soul_md[i] && w + 3 < sizeof(dashed); i++) {
+            if ((unsigned char)cfg_default_soul_md[i] == 0xE2 &&
+                (unsigned char)cfg_default_soul_md[i + 1] == 0x80 &&
+                (unsigned char)cfg_default_soul_md[i + 2] == 0x94) {
+                dashed[w++] = '-'; dashed[w++] = '-'; i += 2;
+            } else dashed[w++] = cfg_default_soul_md[i];
+        }
+        dashed[w] = '\0';
+        cfg_soul_normalize(dashed, cn, sizeof(cn));
+        if (strcmp(norm, cn) == 0) return 1;
+    }
+    return 0;
+}
+
 void config_py_ensure_default_soul_md(const char *home) {
+    if (!home) return;
     char soul[HERMES_PATH_MAX];
     snprintf(soul, sizeof soul, "%s/SOUL.md", home);
     struct stat st;
     if (stat(soul, &st) == 0) {
-        /* read existing; upgrade legacy template */
+        if ((st.st_mode & S_IFMT) == S_IFDIR) return;
         FILE *f = fopen(soul, "rb");
         if (!f) return;
-        char *buf = (char *)malloc(st.st_size + 1);
+        char *buf = (char *)malloc((size_t)st.st_size + 1);
         if (!buf) { fclose(f); return; }
-        size_t n = fread(buf, 1, st.st_size, f);
-        buf[n] = '\0';
+        size_t n = fread(buf, 1, (size_t)st.st_size, f);
         fclose(f);
-        /* is_legacy_template_soul: a legacy empty template contains only a
-         * comment-only scaffold (no real content). We approximate by checking
-         * it matches the known legacy marker string. */
-        int legacy = (strstr(buf, "SOUL.md") != NULL) && (strstr(buf, "YOUR") != NULL || strstr(buf, "personality") != NULL);
+        buf[n] = '\0';
+        int legacy = cfg_soul_legacy(buf);
         free(buf);
         if (!legacy) return;
     }
-    /* write DEFAULT_SOUL_MD (fixed default) */
     FILE *f = fopen(soul, "wb");
-    if (!f) return;
-    const char *def =
-        "# SOUL.md — Hermes Agent\n\n"
-        "You are Slermes, a helpful, harmless, and honest AI assistant.\n";
-    fwrite(def, 1, strlen(def), f);
+    if (!f) {
+        /* write-through failed: only a (broken) symlink gets the replace seed */
+        struct stat lst;
+        if (lstat(soul, &lst) != 0 || !S_ISLNK(lst.st_mode)) return;
+        char tmpl[HERMES_PATH_MAX];
+        snprintf(tmpl, sizeof(tmpl), "%s/.SOUL.md.XXXXXX", home);
+        int fd = mkstemp(tmpl);
+        if (fd < 0) return;
+        FILE *tf = fdopen(fd, "wb");
+        if (!tf) { close(fd); unlink(tmpl); return; }
+        fwrite(cfg_default_soul_md, 1, strlen(cfg_default_soul_md), tf);
+        fclose(tf);
+        if (rename(tmpl, soul) != 0) unlink(tmpl);
+        config_py_secure_file(soul);
+        return;
+    }
+    fwrite(cfg_default_soul_md, 1, strlen(cfg_default_soul_md), f);
     fclose(f);
     config_py_secure_file(soul);
 }
