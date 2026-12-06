@@ -3,18 +3,34 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "claim_job_for_fire",
+  "c_fn": "cronjobs_claim_job_for_fire_core",
   "py_module": "cron/jobs.py",
   "py_fn": "claim_job_for_fire",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30, \"display\": \"every 30m\"}, \"repeat\": {\"times\": null, \"completed\": 0}, \"enabled\": true, \"state\": \"scheduled\", \"created_at\": \"2026-01-01T05:30:00+05:30\", \"next_run_at\": \"2026-01-01T06:00:00+05:30\", \"last_run_at\": null, \"last_status\": null, \"last_error\": null, \"last_delivery_error\": null, \"last_delivery_unverified\": null, \"last_failure\": null, \"failure_streak\": 0, \"deliver\": \"local\", \"origin\": null, \"enabled_toolsets\": null, \"workdir\": null}], \"id\": \"j1\", \"_now\": 1767225600, \"_off\": 19800, \"_machine\": \"hostX\"}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30, \"display\": \"every 30m\"}, \"repeat\": {\"times\": null, \"completed\": 0}, \"enabled\": true, \"state\": \"scheduled\", \"created_at\": \"2026-01-01T05:30:00+05:30\", \"next_run_at\": \"2026-01-01T06:00:00+05:30\", \"last_run_at\": null, \"last_status\": null, \"last_error\": null, \"last_delivery_error\": null, \"last_delivery_unverified\": null, \"last_failure\": null, \"failure_streak\": 0, \"deliver\": \"local\", \"origin\": null, \"enabled_toolsets\": null, \"workdir\": null}], \"id\": \"j1\", \"return_job\": true, \"_now\": 1767225600, \"_off\": 19800, \"_machine\": \"hostX\"}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30, \"display\": \"every 30m\"}, \"repeat\": {\"times\": null, \"completed\": 0}, \"enabled\": false, \"state\": \"paused\", \"created_at\": \"2026-01-01T05:30:00+05:30\", \"next_run_at\": \"2026-01-01T06:00:00+05:30\", \"last_run_at\": null, \"last_status\": null, \"last_error\": null, \"last_delivery_error\": null, \"last_delivery_unverified\": null, \"last_failure\": null, \"failure_streak\": 0, \"deliver\": \"local\", \"origin\": null, \"enabled_toolsets\": null, \"workdir\": null, \"paused_at\": \"2026-01-01T05:00:00+05:30\"}], \"id\": \"j1\", \"_now\": 1767225600, \"_off\": 19800, \"_machine\": \"hostX\"}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30, \"display\": \"every 30m\"}, \"repeat\": {\"times\": null, \"completed\": 0}, \"enabled\": false, \"state\": \"paused\", \"created_at\": \"2026-01-01T05:30:00+05:30\", \"next_run_at\": \"2026-01-01T06:00:00+05:30\", \"last_run_at\": null, \"last_status\": null, \"last_error\": null, \"last_delivery_error\": null, \"last_delivery_unverified\": null, \"last_failure\": null, \"failure_streak\": 0, \"deliver\": \"local\", \"origin\": null, \"enabled_toolsets\": null, \"workdir\": null, \"paused_at\": \"2026-01-01T05:00:00+05:30\"}], \"id\": \"j1\", \"force\": true, \"_now\": 1767225600, \"_off\": 19800, \"_machine\": \"hostX\"}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30, \"display\": \"every 30m\"}, \"repeat\": {\"times\": null, \"completed\": 0}, \"enabled\": true, \"state\": \"scheduled\", \"created_at\": \"2026-01-01T05:30:00+05:30\", \"next_run_at\": \"2026-01-01T06:00:00+05:30\", \"last_run_at\": null, \"last_status\": null, \"last_error\": null, \"last_delivery_error\": null, \"last_delivery_unverified\": null, \"last_failure\": null, \"failure_streak\": 0, \"deliver\": \"local\", \"origin\": null, \"enabled_toolsets\": null, \"workdir\": null, \"fire_claim\": {\"at\": \"2026-01-01T05:29:30+05:30\", \"by\": \"other:1\"}}], \"id\": \"j1\", \"_now\": 1767225600, \"_off\": 19800, \"_machine\": \"hostX\"}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30, \"display\": \"every 30m\"}, \"repeat\": {\"times\": null, \"completed\": 0}, \"enabled\": true, \"state\": \"scheduled\", \"created_at\": \"2026-01-01T05:30:00+05:30\", \"next_run_at\": \"2026-01-01T06:00:00+05:30\", \"last_run_at\": null, \"last_status\": null, \"last_error\": null, \"last_delivery_error\": null, \"last_delivery_unverified\": null, \"last_failure\": null, \"failure_streak\": 0, \"deliver\": \"local\", \"origin\": null, \"enabled_toolsets\": null, \"workdir\": null, \"fire_claim\": {\"at\": \"2026-01-01T05:00:00+05:30\", \"by\": \"other:1\"}}], \"id\": \"j1\", \"_now\": 1767225600, \"_off\": 19800, \"_machine\": \"hostX\"}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30, \"display\": \"every 30m\"}, \"repeat\": {\"times\": null, \"completed\": 0}, \"enabled\": false, \"state\": \"completed\", \"created_at\": \"2026-01-01T05:30:00+05:30\", \"next_run_at\": null, \"last_run_at\": null, \"last_status\": null, \"last_error\": null, \"last_delivery_error\": null, \"last_delivery_unverified\": null, \"last_failure\": null, \"failure_streak\": 0, \"deliver\": \"local\", \"origin\": null, \"enabled_toolsets\": null, \"workdir\": null}], \"id\": \"j1\", \"_now\": 1767225600, \"_off\": 19800, \"_machine\": \"hostX\"}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30, \"display\": \"every 30m\"}, \"repeat\": {\"times\": null, \"completed\": 0}, \"enabled\": true, \"state\": \"scheduled\", \"created_at\": \"2026-01-01T05:30:00+05:30\", \"next_run_at\": \"2026-01-01T05:30:00+05:30\", \"last_run_at\": null, \"last_status\": null, \"last_error\": null, \"last_delivery_error\": null, \"last_delivery_unverified\": null, \"last_failure\": null, \"failure_streak\": 0, \"deliver\": \"local\", \"origin\": null, \"enabled_toolsets\": null, \"workdir\": null, \"manual_run_at\": \"2026-01-01T05:30:00+05:30\", \"manual_run_restore_at\": \"2026-01-01T09:00:00+05:30\"}], \"id\": \"j1\", \"_now\": 1767225600, \"_off\": 19800, \"_machine\": \"hostX\"}",
+    "{\"jobs\": [{\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"interval\", \"minutes\": 30, \"display\": \"every 30m\"}, \"repeat\": {\"times\": null, \"completed\": 0}, \"enabled\": true, \"state\": \"scheduled\", \"created_at\": \"2026-01-01T05:30:00+05:30\", \"next_run_at\": \"2026-01-01T06:00:00+05:30\", \"last_run_at\": null, \"last_status\": null, \"last_error\": null, \"last_delivery_error\": null, \"last_delivery_unverified\": null, \"last_failure\": null, \"failure_streak\": 0, \"deliver\": \"local\", \"origin\": null, \"enabled_toolsets\": null, \"workdir\": null}], \"id\": \"nope\", \"_now\": 1767225600, \"_off\": 19800, \"_machine\": \"hostX\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c",
+    "src/cron/cron_jobs_fields.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +42,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Completed/redelivered ledger checks seam-fed (empty ledger both sides)."
 }

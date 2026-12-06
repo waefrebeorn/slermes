@@ -1,15 +1,58 @@
-"""twin for cron/jobs.py:advance_next_run (thin: shared runtime, cross-OS)."""
+"""twin for cron/jobs.py:advance_next_run."""
+import json
+import tempfile
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
+def _sandbox(mod, jobs):
+    tmp = tempfile.mkdtemp(prefix="wc_final_")
+    cron_dir = Path(tmp) / "cron"
+    cron_dir.mkdir(parents=True, exist_ok=True)
+    jobs_file = cron_dir / "jobs.json"
+    jobs_file.write_text(json.dumps({"jobs": jobs}), encoding="utf-8")
+    return mod._CronStorePaths(cron_dir, jobs_file, cron_dir / "output"), jobs_file
+
+
+def _stored(jobs_file):
+    try:
+        data = json.loads(jobs_file.read_text(encoding="utf-8"))
+        return data.get("jobs", []) if isinstance(data, dict) else data
+    except OSError:
+        return "none"
 
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/jobs.py"
     PY_FN = "advance_next_run"
-    C_FN = "cronjobs_advance_next_run"
+    C_FN = "cronjobs_advance_next_runs_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        tz = timezone(timedelta(seconds=fx.get("_off", 0)))
+        fixed = datetime.fromtimestamp(fx.get("_now", 0), tz=timezone.utc).astimezone(tz)
+        store, jobs_file = _sandbox(mod, fx.get("jobs", []))
+        saved_store = mod._current_cron_store
+        saved_now = mod._hermes_now
+        try:
+            mod._current_cron_store = lambda: store
+            mod._hermes_now = lambda: fixed
+            ids = fx.get("ids", [])
+            if len(ids) == 1:
+                r = self._fn(ids[0])
+                n = 1 if r else 0
+            else:
+                n = mod.advance_next_runs(ids)
+            return str(n) + "|" + json.dumps(_stored(jobs_file))
+        finally:
+            mod._current_cron_store = saved_store
+            mod._hermes_now = saved_now
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()

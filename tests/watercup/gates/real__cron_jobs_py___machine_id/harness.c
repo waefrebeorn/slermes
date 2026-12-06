@@ -1,30 +1,36 @@
-/* gate: _machine_id -- pack identity with pid normalized to <PID> */
+/* gate: _machine_id core -- fixtures env values ("" = unset); pid normalized to P when from hostname form */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <windows.h>
 #include "watercup.h"
-char *machine_id(void);
+extern char *cronjobs_machine_id_core(const char *env_value, const char *hostname, long long pid);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
+    char host[512];
+    host[0] = '\0';
+    { DWORD hnsz = (DWORD)sizeof(host);
+      if (!GetComputerNameA(host, &hnsz) || !host[0]) {
+          const char *cn = getenv("COMPUTERNAME");
+          snprintf(host, sizeof(host), "%s", cn ? cn : "unknown");
+      } }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_machine_id");
-        if (strcmp(argv[i], "-") == 0) unsetenv("HERMES_MACHINE_ID");
-        else setenv("HERMES_MACHINE_ID", argv[i], 1);
-        char *r = machine_id();
-        char pack[512];
-        snprintf(pack, sizeof(pack), "%s", r ? r : "NULL");
-        /* normalize :<pid> suffix */
-        {
-            char *colon = strrchr(pack, ':');
-            if (colon && colon[1]) {
-                int alldig = 1;
-                for (char *q = colon + 1; *q; q++) if (*q < '0' || *q > '9') { alldig = 0; break; }
-                if (alldig) snprintf(colon + 1, sizeof(pack) - (size_t)(colon + 1 - pack), "<PID>");
-            }
+        const char *envv = argv[i];
+        { const char *q = envv; while (*q && isspace((unsigned char)*q)) q++; if (!*q) envv = NULL; }
+        char *r = cronjobs_machine_id_core(envv, host, (long long)getpid());
+        char pack[1024];
+        /* normalize trailing :pid when not the explicit env form */
+        char *colon = r ? strrchr(r, ':') : NULL;
+        if (r && !envv && colon && colon != r) {
+            snprintf(pack, sizeof(pack), "%.*s:P", (int)(colon - r), r);
+            for (char *q = pack; *q && *q != ':'; q++) *q = (char)tolower((unsigned char)*q);
+        } else {
+            snprintf(pack, sizeof(pack), "%s", r ? r : "null");
         }
-        /* also normalize own pid digits anywhere (hostname:pid form) */
         WCUP_VALSTR(pack);
+        fprintf(stderr, "PACK=%s\n", pack);
         free(r);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);

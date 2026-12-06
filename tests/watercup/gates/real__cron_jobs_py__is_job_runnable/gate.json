@@ -7,12 +7,12 @@
   "py_module": "cron/jobs.py",
   "py_fn": "is_job_runnable",
   "inputs": [
-    "{\"enabled\":true}",
-    "{\"enabled\":false}",
-    "{}",
-    "{\"enabled\":true,\"state\":\"paused\"}",
-    "{\"enabled\":1,\"paused_at\":\"t\"}",
-    "{\"enabled\":0}"
+    "{\"enabled\": true, \"state\": \"scheduled\"}",
+    "{\"enabled\": false, \"state\": \"scheduled\"}",
+    "{\"enabled\": true, \"state\": \"paused\", \"paused_at\": \"2026-01-01T05:30:00+05:30\"}",
+    "{\"state\": \"scheduled\"}",
+    "{\"enabled\": null, \"state\": \"scheduled\"}",
+    "{\"enabled\": true, \"state\": \"paused\", \"paused_at\": null, \"paused_reason\": \"why\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -20,7 +20,14 @@
     "src/cron/port_jobs_pure.c",
     "src/cron/cron_jobs_fields.c",
     "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config_py_pure.c"
+    "src/hermes_cli/config_py_pure.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +40,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE_DEFECT."
+  "note": "PORTED (measured). Enabled plus pause-marker gate."
 }

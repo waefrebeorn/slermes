@@ -1,65 +1,65 @@
-"""twin for cron/jobs.py:mark_job_run (thin: shared runtime, cross-OS)."""
+"""twin for cron/jobs.py:mark_job_run."""
+import json
+import tempfile
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
+
+def _sandbox(mod, jobs):
+    tmp = tempfile.mkdtemp(prefix="wc_final_")
+    cron_dir = Path(tmp) / "cron"
+    cron_dir.mkdir(parents=True, exist_ok=True)
+    jobs_file = cron_dir / "jobs.json"
+    jobs_file.write_text(json.dumps({"jobs": jobs}), encoding="utf-8")
+    return mod._CronStorePaths(cron_dir, jobs_file, cron_dir / "output"), jobs_file, cron_dir
 
 
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
+def _stored(jobs_file):
+    try:
+        data = json.loads(jobs_file.read_text(encoding="utf-8"))
+        return data.get("jobs", []) if isinstance(data, dict) else data
+    except OSError:
+        return "none"
 
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+import cron.scheduler_authority as _sa
 
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/jobs.py"
     PY_FN = "mark_job_run"
-    C_FN = "cronjobs_mark_job_run"
+    C_FN = "cronjobs_mark_job_run_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        tz = timezone(timedelta(seconds=fx.get("_off", 0)))
+        fixed = datetime.fromtimestamp(fx.get("_now", 0), tz=timezone.utc).astimezone(tz)
+        store, jobs_file, _cd = _sandbox(mod, fx.get("jobs", []))
+        saved_store = mod._current_cron_store
+        saved_now = mod._hermes_now
+        saved_replay = _sa.replayable_completions
+        try:
+            mod._current_cron_store = lambda: store
+            mod._hermes_now = lambda: fixed
+            _sa.replayable_completions = lambda _jid, _comps: list(fx.get("_replayable") or [])
+            try:
+                mod._jobs_lock_state.load_stamp = None
+            except Exception:
+                pass
+            r = self._fn(fx.get("id"), bool(fx.get("success")),
+                         error=fx.get("error"), delivery_error=fx.get("delivery_error"),
+                         status=fx.get("status"), expected_fire_owner=fx.get("expected_owner"),
+                         execution_id=fx.get("execution_id"), ladder_rung=bool(fx.get("ladder_rung")))
+            return ("1" if r else "0") + "|" + json.dumps(_stored(jobs_file))
+        finally:
+            mod._current_cron_store = saved_store
+            mod._hermes_now = saved_now
+            _sa.replayable_completions = saved_replay
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()

@@ -1,15 +1,48 @@
-"""twin for cron/jobs.py:clear_run_claim (thin: shared runtime, cross-OS)."""
+"""twin for cron/jobs.py:clear_run_claim."""
+import json
+import tempfile
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
+def _sandbox(mod, jobs):
+    tmp = tempfile.mkdtemp(prefix="wc_final_")
+    cron_dir = Path(tmp) / "cron"
+    cron_dir.mkdir(parents=True, exist_ok=True)
+    jobs_file = cron_dir / "jobs.json"
+    jobs_file.write_text(json.dumps({"jobs": jobs}), encoding="utf-8")
+    return mod._CronStorePaths(cron_dir, jobs_file, cron_dir / "output"), jobs_file
+
+
+def _stored(jobs_file):
+    try:
+        data = json.loads(jobs_file.read_text(encoding="utf-8"))
+        return data.get("jobs", []) if isinstance(data, dict) else data
+    except OSError:
+        return "none"
 
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/jobs.py"
     PY_FN = "clear_run_claim"
-    C_FN = "cronjobs_clear_run_claim"
+    C_FN = "cronjobs_clear_run_claim_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        store, jobs_file = _sandbox(mod, fx.get("jobs", []))
+        saved = mod._current_cron_store
+        try:
+            mod._current_cron_store = lambda: store
+            r = self._fn(fx.get("id"))
+            return ("1" if r else "0") + "|" + json.dumps(_stored(jobs_file))
+        finally:
+            mod._current_cron_store = saved
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()

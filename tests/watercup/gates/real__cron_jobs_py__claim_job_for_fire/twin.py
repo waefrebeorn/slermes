@@ -1,65 +1,78 @@
-"""twin for cron/jobs.py:claim_job_for_fire (thin: shared runtime, cross-OS)."""
+"""twin for cron/jobs.py:claim_job_for_fire."""
+import json
+import tempfile
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
+
+def _sandbox(mod, jobs):
+    tmp = tempfile.mkdtemp(prefix="wc_final_")
+    cron_dir = Path(tmp) / "cron"
+    cron_dir.mkdir(parents=True, exist_ok=True)
+    jobs_file = cron_dir / "jobs.json"
+    jobs_file.write_text(json.dumps({"jobs": jobs}), encoding="utf-8")
+    return mod._CronStorePaths(cron_dir, jobs_file, cron_dir / "output"), jobs_file, cron_dir
 
 
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
+def _stored(jobs_file):
+    try:
+        data = json.loads(jobs_file.read_text(encoding="utf-8"))
+        return data.get("jobs", []) if isinstance(data, dict) else data
+    except OSError:
+        return "none"
 
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/jobs.py"
     PY_FN = "claim_job_for_fire"
-    C_FN = "cronjobs_claim_job_for_fire"
+    C_FN = "cronjobs_claim_job_for_fire_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        store, jobs_file, _cd = _sandbox(mod, fx.get("jobs", []))
+
+        tz = timezone(timedelta(seconds=fx.get("_off", 0)))
+        fixed = datetime.fromtimestamp(fx.get("_now", 0), tz=timezone.utc).astimezone(tz)
+        saved_store = mod._current_cron_store
+        saved_now = mod._hermes_now
+        saved_machine = getattr(mod, "_machine_id", None)
+        saved_uuid4 = uuid.uuid4
+        try:
+            mod._current_cron_store = lambda: store
+            mod._hermes_now = lambda: fixed
+            mod._machine_id = lambda: fx.get("_machine", "hostX")
+            uuid.uuid4 = lambda: uuid.UUID(int=0x1234567890ABCDEF1234567890ABCDEF)
+            try:
+                mod._jobs_lock_state.load_stamp = None
+            except Exception:
+                pass
+            r = self._fn(fx.get("id"), claim_ttl_seconds=fx.get("ttl") or 300,
+                         force=bool(fx.get("force")), manual=bool(fx.get("manual")),
+                         return_job=bool(fx.get("return_job")), occurrence=fx.get("occurrence"))
+            if isinstance(r, dict):
+                code = 2
+                out = json.dumps(r)
+            elif r:
+                code = 1
+                out = "null"
+            else:
+                code = 0
+                out = "null"
+            return "%d|%s|%s" % (code, out, json.dumps(_stored(jobs_file)))
+
+        finally:
+            mod._current_cron_store = saved_store
+            mod._hermes_now = saved_now
+            if saved_machine is not None:
+                mod._machine_id = saved_machine
+            uuid.uuid4 = saved_uuid4
+
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()

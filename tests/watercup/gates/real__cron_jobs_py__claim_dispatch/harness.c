@@ -1,21 +1,28 @@
-/* gate: real__cron_jobs_py__claim_dispatch — GAP sentinel for claim_dispatch */
+/* gate: claim_dispatch core -- {"jobs":..,"id":..} pack result-action|jobs */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "claim_dispatch";
-}
-
+#include "json.h"
+extern int cronjobs_claim_dispatch_core(json_t *jobs, const char *job_id, int *action);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s claim_dispatch <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("claim_dispatch");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *jobs = fx ? json_obj_get(fx, "jobs") : NULL;
+        json_t *idv = fx ? json_obj_get(fx, "id") : NULL;
+        int action = -1;
+        int r = (jobs && idv && idv->type == JSON_STRING)
+            ? cronjobs_claim_dispatch_core(jobs, idv->str_val, &action) : 1;
+        char *jd = jobs ? json_dumps_default(jobs) : NULL;
+        char pack[65536];
+        snprintf(pack, sizeof(pack), "%d:%d|%s", r, action, jd ? jd : "null");
+        WCUP_VALSTR(pack);
+        free(jd);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
