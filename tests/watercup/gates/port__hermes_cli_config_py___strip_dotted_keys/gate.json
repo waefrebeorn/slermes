@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_strip_dotted_keys",
+  "c_fn": "config_py_strip_dotted_keys",
   "py_module": "hermes_cli/config.py",
   "py_fn": "_strip_dotted_keys",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"a\":{\"b\":1,\"c\":2},\"d\":3}|[\"a.b\",\"x.y\"]",
+    "{\"a\":{\"b\":1}}|[\"a.b.c\"]",
+    "{\"top\":1,\"keep\":2}|[\"top\"]",
+    "{\"a\":{\"b\":{\"c\":1,\"d\":2}}}|[\"a.b.c\",\"a.b.d\",\"a.zz\"]",
+    "{\"l\":[1,2]}|[\"l.0\"]",
+    "{\"a\":5}|[\"a.b\"]",
+    "{}|[\"a.b\"]",
+    "{\"a\":{\"b\":1}}|[]"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +31,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was generated GATE DEFECT harness. LIVE walk is cfg_get plain per-segment (no greedy) -- C port already matches; pack sorts stripped set on both sides (LIVE returns a set)."
 }
