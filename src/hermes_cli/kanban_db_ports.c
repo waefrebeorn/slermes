@@ -12,6 +12,7 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -23,7 +24,7 @@ static char *lowerdup(const char *s) {
 
 static char *git_run(const char *dir, const char *args) {
     char *cmd = NULL;
-    asprintf(&cmd, "git -C %s %s 2>/dev/null", dir, args);
+    { char *_q = hcsstuck_shlex_quote(dir); asprintf(&cmd, "git -C %s %s 2>/dev/null", _q ? _q : "", args); free(_q); }
     FILE *f = popen(cmd, "r");
     free(cmd);
     if (!f) return NULL;
@@ -65,8 +66,10 @@ bool kdb_git_branch_exists(const char *repo_root, const char *branch) {
     /* Python: git show-ref --verify. */
     if (!repo_root || !branch) return false;
     char *cmd = NULL;
-    asprintf(&cmd, "git -C %s show-ref --verify --quiet refs/heads/%s 2>/dev/null",
-             repo_root, branch);
+    { char *_qr = hcsstuck_shlex_quote(repo_root); char *_qb = hcsstuck_shlex_quote(branch);
+                 asprintf(&cmd, "git -C %s show-ref --verify --quiet refs/heads/%s 2>/dev/null",
+                          _qr ? _qr : "", _qb ? _qb : "");
+                 free(_qr); free(_qb); }
     int rc = system(cmd);
     free(cmd);
     return rc == 0;
@@ -135,7 +138,7 @@ int kdb_ensure_git_worktree(const char *repo_root, const char *target, const cha
     if (!repo_root || !target || !branch) return -1;
     if (access(target, F_OK) == 0) return 0;
     char *cmd = NULL;
-    asprintf(&cmd, "git -C %s worktree add -b %s %s 2>/dev/null", repo_root, branch, target);
+    { char *_qr = hcsstuck_shlex_quote(repo_root); char *_qb = hcsstuck_shlex_quote(branch); char *_qt = hcsstuck_shlex_quote(target); asprintf(&cmd, "git -C %s worktree add -b %s %s 2>/dev/null", _qr ? _qr : "", _qb ? _qb : "", _qt ? _qt : ""); free(_qr); free(_qb); free(_qt); }
     int rc = system(cmd);
     free(cmd);
     return rc == 0 ? 0 : -1;

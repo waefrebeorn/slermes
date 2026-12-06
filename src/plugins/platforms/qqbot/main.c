@@ -13,6 +13,7 @@
 #include <stdio.h>
 
 #include "cli.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* CLI-specific initialization */
 void cli_init(void) {
@@ -285,12 +286,12 @@ void _atomic_replace_dir(const char* src, const char* dst)
 
     /* Remove old tmp if it exists */
     char rm_cmd[4096];
-    snprintf(rm_cmd, sizeof(rm_cmd), "rm -rf '%s'", tmp);
+    { char *_q = hcsstuck_shlex_quote(tmp); snprintf(rm_cmd, sizeof(rm_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
     system(rm_cmd);
 
     /* Copy to tmp */
     char cp_cmd[8192];
-    snprintf(cp_cmd, sizeof(cp_cmd), "cp -a '%s' '%s'", src, tmp);
+    { char *_qs = hcsstuck_shlex_quote(src); char *_qt = hcsstuck_shlex_quote(tmp); snprintf(cp_cmd, sizeof(cp_cmd), "cp -a %s %s", _qs ? _qs : "", _qt ? _qt : ""); free(_qs); free(_qt); }
     int ret = system(cp_cmd);
     if (ret != 0) {
         return;
@@ -299,7 +300,7 @@ void _atomic_replace_dir(const char* src, const char* dst)
     /* Atomic rename */
     if (util_rename_replace(tmp, dst) != 0) {
         /* Fallback: rm dst, mv tmp dst */
-        snprintf(rm_cmd, sizeof(rm_cmd), "rm -rf '%s'", dst);
+        { char *_q = hcsstuck_shlex_quote(dst); snprintf(rm_cmd, sizeof(rm_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
         system(rm_cmd);
         if (util_rename_replace(tmp, dst) != 0) {
             return;

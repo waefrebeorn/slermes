@@ -35,6 +35,7 @@ extern void cli_save_worktree_merge_cache(json_t *verdicts);
 #include <time.h>
 #include <unistd.h>
 #include <libgen.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 const char *const WGC_PROTECTED_BRANCHES[] = {
     "main", "master", "develop", "dev", "trunk", NULL,
@@ -392,17 +393,19 @@ static char *wgc_archive_untracked(const char *tree, char **untracked,
         char *slash = strrchr(parent, '/');
         if (slash) *slash = '\0';
         char mkdir_cmd[9000];
-        snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p '%s'", parent);
+        { char *_q = hcsstuck_shlex_quote(parent); snprintf(mkdir_cmd, sizeof(mkdir_cmd), "mkdir -p %s", _q ? _q : ""); free(_q); }
         if (system(mkdir_cmd) != 0) continue;
         struct stat st;
         if (lstat(src, &st) != 0 || S_ISLNK(st.st_mode)) continue;
         char cp_cmd[9000];
-        if (S_ISDIR(st.st_mode))
-            snprintf(cp_cmd, sizeof(cp_cmd), "cp -a '%s/.' '%s/' 2>/dev/null",
-                     src, target);
-        else
-            snprintf(cp_cmd, sizeof(cp_cmd), "cp -p '%s' '%s' 2>/dev/null",
-                     src, target);
+        { char *_qs = hcsstuck_shlex_quote(src); char *_qt = hcsstuck_shlex_quote(target);
+          if (S_ISDIR(st.st_mode))
+              snprintf(cp_cmd, sizeof(cp_cmd), "cp -a %s/. %s/ 2>/dev/null",
+                       _qs ? _qs : "", _qt ? _qt : "");
+          else
+              snprintf(cp_cmd, sizeof(cp_cmd), "cp -p %s %s 2>/dev/null",
+                       _qs ? _qs : "", _qt ? _qt : "");
+          free(_qs); free(_qt); }
         if (system(cp_cmd) == 0) made = 1;
     }
     struct stat dst;

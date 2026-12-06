@@ -16,6 +16,7 @@
 #include <string.h>
 #include <time.h>
 #include <sys/stat.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ================================================================
  *  Checkpoint lifecycle
@@ -287,7 +288,7 @@ bool checkpoint_init_dir(void) {
     if (stat(base, &st) == 0) return S_ISDIR(st.st_mode);
     /* Create parent and directory */
     char cmd[HERMES_PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "mkdir -p '%s' 2>/dev/null", base);
+    { char *_q = hcsstuck_shlex_quote(base); snprintf(cmd, sizeof(cmd), "mkdir -p %s 2>/dev/null", _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 }
 
@@ -538,7 +539,7 @@ size_t checkpoint_clear_all(void) {
     size_t count = checkpoint_dir_file_count();
 
     char cmd[HERMES_PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "rm -rf '%s' 2>/dev/null", base);
+    { char *_q = hcsstuck_shlex_quote(base); snprintf(cmd, sizeof(cmd), "rm -rf %s 2>/dev/null", _q ? _q : ""); free(_q); }
     system(cmd);
 
     return count;

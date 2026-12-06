@@ -13,6 +13,7 @@
 #include <ctype.h>
 #include "json.h"
 #include "security_audit.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 static int in_severity_order(const char *s) {
     return (strcmp(s, "UNKNOWN") == 0 || strcmp(s, "LOW") == 0 ||
@@ -260,13 +261,17 @@ int hermes_cli_security_audit_u_http_post_json(const char *arg) {
     memcpy(url, arg, ulen); url[ulen] = '\0';
     char cmd[3200];
     if (tab && tab[1]) {
-        snprintf(cmd, sizeof(cmd),
-                 "curl -sS --max-time 20 -X POST -H 'Content-Type: application/json' -d '%s' '%s' 2>/dev/null",
-                 tab + 1, url);
+        { char *_qp = hcsstuck_shlex_quote(tab + 1); char *_qu = hcsstuck_shlex_quote(url);
+          snprintf(cmd, sizeof(cmd),
+                   "curl -sS --max-time 20 -X POST -H 'Content-Type: application/json' -d %s %s 2>/dev/null",
+                   _qp ? _qp : "", _qu ? _qu : "");
+          free(_qp); free(_qu); }
     } else {
-        snprintf(cmd, sizeof(cmd),
-                 "curl -sS --max-time 20 -X POST -H 'Content-Type: application/json' -d '{}' '%s' 2>/dev/null",
-                 url);
+        { char *_qu = hcsstuck_shlex_quote(url);
+          snprintf(cmd, sizeof(cmd),
+                   "curl -sS --max-time 20 -X POST -H 'Content-Type: application/json' -d '{}' %s 2>/dev/null",
+                   _qu ? _qu : "");
+          free(_qu); }
     }
     FILE *fp = popen(cmd, "r");
     if (!fp) { printf("\n"); return 1; }
@@ -284,7 +289,7 @@ int hermes_cli_security_audit_u_http_get_json(const char *arg) {
      * Arg = URL. The C port fetches via curl and passes the body through. */
     if (!arg || !*arg) { printf("{}\n"); return 0; }
     char cmd[1400];
-    snprintf(cmd, sizeof(cmd), "curl -sS --max-time 10 '%s' 2>/dev/null", arg);
+    { char *_q = hcsstuck_shlex_quote(arg); snprintf(cmd, sizeof(cmd), "curl -sS --max-time 10 %s 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) { printf("{}\n"); return 0; }
     char buf[8192];

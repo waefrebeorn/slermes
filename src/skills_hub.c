@@ -30,6 +30,7 @@
 #include <strings.h>
 #include <ctype.h>
 #include <stdbool.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Forward declaration: defined later in this TU (faithful port of
  * tools/skills_hub.py:_normalize_bundle_path). */
@@ -566,7 +567,7 @@ static bool ensure_dir(const char *dir) {
         return S_ISDIR(st.st_mode) ? true : false;
     }
     char cmd[HERMES_PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "mkdir -p '%s' 2>/dev/null", dir);
+    { char *_q = hcsstuck_shlex_quote(dir); snprintf(cmd, sizeof(cmd), "mkdir -p %s 2>/dev/null", _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 }
 
@@ -728,7 +729,7 @@ bool skills_hub_uninstall(const char *skill_name) {
         return false;
 
     char cmd[HERMES_PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "rm -rf '%s' 2>/dev/null", skill_dir);
+    { char *_q = hcsstuck_shlex_quote(skill_dir); snprintf(cmd, sizeof(cmd), "rm -rf %s 2>/dev/null", _q ? _q : ""); free(_q); }
     bool removed = (system(cmd) == 0);
 
     /* Remove from lock file if filesystem removal succeeded */
