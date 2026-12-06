@@ -16,21 +16,45 @@
 #include "hermes_json.h"
 #include "hermes_logger.h"
 
-/* ── Shell helper ────────────────────────────────────────────── */
-static char *run_cmd_capture(const char *cmd) {
-    FILE *fp = popen(cmd, "r");
-    if (!fp) return NULL;
-    char buf[8192] = {0};
-    size_t n = fread(buf, 1, sizeof(buf) - 1, fp);
-    pclose(fp);
-    if (n == 0) return NULL;
-    /* strip trailing newlines */
-    while (n > 0 && (buf[n-1] == '\n' || buf[n-1] == '\r')) buf[--n] = '\0';
-    return strdup(buf);
-}
+/* ── Named constants (single source; values mirror LIVE clipboard.py) ── */
+#define CLIP_T_PROBE_S        3    /* _probe timeout=3 (xclip/wl-paste/convert legs) */
+#define CLIP_T_PIPE_S         5    /* _pipe_to_file timeout=5 */
+#define CLIP_T_PS_PROBE_S     5    /* _get_ps_exe probe timeout=5 */
+#define CLIP_T_PS_CHECK_S     5    /* _windows_has_image timeout=5 */
+#define CLIP_T_WSL_CHECK_S    8    /* _wsl_has_image timeout=8 */
+#define CLIP_T_PS_EXTRACT_S   15   /* _windows_save/_wsl_save timeout=15 */
+#define CLIP_T_OSASCRIPT_S    3    /* _osascript/_macos_pngpaste timeout=3 */
+#define CLIP_PATH_BUF         1024 /* scratch path buffers (tmp/perf paths) */
+#define CLIP_VERSION_BUF      4096 /* /proc/version read buffer */
+#define CLIP_CAPTURE_INIT     1024 /* POSIX capture grow-from size */
+#define CLIP_READ_CHUNK       1024 /* POSIX capture read chunk */
+#define CLIP_DEFAULT_IMAGE_PATH "/tmp/clip.png"
+#define CLIP_EXE_XCLIP        "xclip"
+#define CLIP_EXE_WL_PASTE     "wl-paste"
+#define CLIP_EXE_POWERSHELL   "powershell"
+#define CLIP_EXE_PWSH         "pwsh"
+#define CLIP_EXE_POWERSHELL_EXE "powershell.exe"
+#define CLIP_PS_MNT_PATH      "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
 
-static int run_cmd_silent(const char *cmd) {
-    return system(cmd);
+static char *clip_run_capture(char *const argv[], int timeout_secs,
+                              size_t *out_len, int *out_rc);
+static int clip_run_to_file(char *const argv[], FILE *dest);
+static int clip_run_stdin(char *const argv[], const char *data, size_t len,
+                          int timeout_secs);
+static int ps_b64_decode_strict(const char *s, size_t len,
+                                unsigned char **out, size_t *outlen);
+
+/* Capture helper preserving the old run_cmd_capture contract: malloc'd
+ * stdout with trailing CR/LF stripped, or NULL on spawn failure, empty
+ * output, or nonzero exit when check_rc is set by caller via clip_run_capture. */
+static char *clip_capture_str(char *const argv[], int timeout_secs) {
+    size_t n = 0;
+    int rc = -1;
+    char *out = clip_run_capture(argv, timeout_secs, &n, &rc);
+    if (!out) return NULL;
+    while (n > 0 && (out[n - 1] == 10 || out[n - 1] == 13)) out[--n] = 0;
+    if (n == 0) { free(out); return NULL; }
+    return out;
 }
 
 /* ── macOS ───────────────────────────────────────────────────── */
@@ -39,29 +63,32 @@ static int run_cmd_silent(const char *cmd) {
 /* PoP: clipboard_macos_save @ hermes_cli/clipboard.py:_macos_save */
 int clipboard_macos_save(const char *text) {
     if (!text) return -1;
-    FILE *fp = popen("pbcopy", "w");
-    if (!fp) return -1;
-    fputs(text, fp);
-    return pclose(fp);
+    char *argv[] = {"pbcopy", NULL};
+    return clip_run_stdin(argv, text, strlen(text), CLIP_T_PIPE_S) == 0 ? 0 : -1;
 }
 /* PoP: clipboard_macos_has_image @ hermes_cli/clipboard.py:_macos_has_image */
 bool clipboard_macos_has_image(void) {
-    char *r = run_cmd_capture("osascript -e 'tell application \"System Events\" to get the clipboard' 2>/dev/null | grep -q 'TIFF\\|PNG\\|JPEG'");
-    return r != NULL;
+    char *argv[] = {"osascript", "-e", "tell application \"System Events\" to get the clipboard", NULL};
+    char *r = clip_capture_str(argv, CLIP_T_OSASCRIPT_S);
+    bool found = r && (strstr(r, "TIFF") || strstr(r, "PNG") || strstr(r, "JPEG"));
+    free(r);
+    return found;
 }
 /* PoP: clipboard_macos_pngpaste @ hermes_cli/clipboard.py:_macos_pngpaste */
 char *clipboard_macos_pngpaste(const char *out_path) {
-    char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "pngpaste %s 2>/dev/null", out_path ? out_path : "/tmp/clip.png");
-    run_cmd_silent(cmd);
-    return strdup(out_path ? out_path : "/tmp/clip.png");
+    const char *dest = out_path ? out_path : CLIP_DEFAULT_IMAGE_PATH;
+    char *argv[] = {"pngpaste", (char *)dest, NULL};
+    size_t n = 0;
+    int rc = -1;
+    char *out = clip_run_capture(argv, CLIP_T_OSASCRIPT_S, &n, &rc);
+    free(out);
+    return strdup(dest);
 }
 /* PoP: clipboard_macos_osascript @ hermes_cli/clipboard.py:_macos_osascript */
 char *clipboard_macos_osascript(const char *script) {
     if (!script) return NULL;
-    char cmd[4096];
-    snprintf(cmd, sizeof(cmd), "osascript -e '%s' 2>/dev/null", script);
-    return run_cmd_capture(cmd);
+    char *argv[] = {"osascript", "-e", (char *)script, NULL};
+    return clip_capture_str(argv, CLIP_T_OSASCRIPT_S);
 }
 #else
 /* PoP: clipboard_macos_save @ hermes_cli/clipboard.py:_macos_save */
@@ -94,17 +121,27 @@ char *clipboard_macos_osascript(const char *script) {
 /* PoP: clipboard_run_powershell @ hermes_cli/clipboard.py:_run_powershell */
 char *clipboard_run_powershell(const char *script) {
     if (!script) return NULL;
-    char cmd[8192];
-    snprintf(cmd, sizeof(cmd), "powershell.exe -NoProfile -Command \"%s\" 2>/dev/null", script);
-    return run_cmd_capture(cmd);
+    char *argv[] = {CLIP_EXE_POWERSHELL_EXE, "-NoProfile", "-NonInteractive", "-Command", (char *)script, NULL};
+    return clip_capture_str(argv, CLIP_T_PS_PROBE_S);
 }
 
 /* PoP: clipboard_write_base64_image @ hermes_cli/clipboard.py:_write_base64_image */
 bool clipboard_write_base64_image(const char *b64, const char *out_path) {
     if (!b64 || !out_path) return false;
-    char cmd[16384];
-    snprintf(cmd, sizeof(cmd), "echo '%s' | base64 -d > %s 2>/dev/null", b64, out_path);
-    return run_cmd_silent(cmd) == 0;
+    /* in-process strict decode (was: echo|base64 shell pipeline) */
+    size_t len = strlen(b64);
+    while (len > 0 && (b64[len - 1] == 32 || b64[len - 1] == 9 || b64[len - 1] == 10 || b64[len - 1] == 13)) len--;
+    size_t head = 0;
+    while (head < len && (b64[head] == 32 || b64[head] == 9 || b64[head] == 10 || b64[head] == 13)) head++;
+    unsigned char *dec = NULL;
+    size_t dlen = 0;
+    if (ps_b64_decode_strict(b64 + head, len - head, &dec, &dlen) != 0) return false;
+    FILE *f = fopen(out_path, "wb");
+    if (!f) { free(dec); return false; }
+    size_t wr = dlen ? fwrite(dec, 1, dlen, f) : 0;
+    int crc = fclose(f);
+    free(dec);
+    return crc == 0 && wr == dlen;
 }
 
 /* PoP: clipboard_powershell_has_image @ hermes_cli/clipboard.py:_powershell_has_image */
@@ -212,7 +249,7 @@ static bool ps_clipboard_extract(const char *exe, const char *dest) {
                         (char *)PS_EXTRACT_SCRIPTS[si], NULL};
         size_t n = 0;
         int rc = -1;
-        char *out = clip_run_capture(argv, 15, &n, &rc);
+        char *out = clip_run_capture(argv, CLIP_T_PS_EXTRACT_S, &n, &rc);
         if (!out) return false;
         if (rc == -2) {
             free(out);
@@ -261,16 +298,16 @@ void clipboard_reset_ps_exe_cache(void) { ps_exe_cache = -1; }
  * success, NULL otherwise (never an unconditional strdup). */
 char *clipboard_powershell_save_image(const char *out_path) {
     if (!out_path) return NULL;
-    return ps_clipboard_extract("powershell", out_path) ? strdup(out_path) : NULL;
+    return ps_clipboard_extract(CLIP_EXE_POWERSHELL, out_path) ? strdup(out_path) : NULL;
 }
 
 /* PoP: clipboard_find_powershell @ hermes_cli/clipboard.py:_find_powershell */
 const char *clipboard_find_powershell(void) {
-    const char *candidates[] = {"/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe", "powershell.exe"};
+    const char *candidates[] = {CLIP_PS_MNT_PATH, CLIP_EXE_POWERSHELL_EXE};
     for (int i = 0; i < 2; i++) {
         if (access(candidates[i], X_OK) == 0) return candidates[i];
     }
-    return "powershell.exe";
+    return CLIP_EXE_POWERSHELL_EXE;
 }
 
 /* PoP: clipboard_get_ps_exe @ hermes_cli/clipboard.py:_get_ps_exe
@@ -278,26 +315,26 @@ const char *clipboard_find_powershell(void) {
  * cached per process exactly like LIVE's module-level _ps_exe. */
 const char *clipboard_get_ps_exe(void) {
     if (ps_exe_cache < 0) {
-        static const char *names[] = {"powershell", "pwsh"};
+        static const char *names[] = {CLIP_EXE_POWERSHELL, CLIP_EXE_PWSH};
         ps_exe_cache = 0;
         size_t i;
         for (i = 0; i < 2; i++) {
             char *argv[] = {(char *)names[i], "-NoProfile", "-NonInteractive", "-Command", "echo ok", NULL};
             size_t n = 0;
             int rc = -1;
-            char *out = clip_run_capture(argv, 5, &n, &rc);
+            char *out = clip_run_capture(argv, CLIP_T_PS_PROBE_S, &n, &rc);
             bool ok = out && rc == 0 && strstr(out, "ok") != NULL;
             free(out);
             if (ok) { ps_exe_cache = (int)i + 1; break; }
         }
     }
-    return ps_exe_cache == 1 ? "powershell" : ps_exe_cache == 2 ? "pwsh" : NULL;
+    return ps_exe_cache == 1 ? CLIP_EXE_POWERSHELL : ps_exe_cache == 2 ? CLIP_EXE_PWSH : NULL;
 }
 
 /* PoP: clipboard_windows_has_image @ hermes_cli/clipboard.py:_windows_has_image */
 bool clipboard_windows_has_image(void) {
     const char *ps = clipboard_get_ps_exe();
-    return ps && ps_clipboard_check(ps, 5);
+    return ps && ps_clipboard_check(ps, CLIP_T_PS_CHECK_S);
 }
 
 /* PoP: clipboard_windows_save @ hermes_cli/clipboard.py:_windows_save */
@@ -325,7 +362,7 @@ static bool clip_is_wsl(void) {
         cached = 0;
         FILE *f = fopen("/proc/version", "r");
         if (f) {
-            char buf[4096];
+            char buf[CLIP_VERSION_BUF];
             size_t n = fread(buf, 1, sizeof(buf) - 1, f);
             fclose(f);
             buf[n] = 0;
@@ -353,12 +390,12 @@ bool clipboard_linux_save(const char *out_path) {
 }
 
 /* PoP: clipboard_wsl_has_image @ hermes_cli/clipboard.py:_wsl_has_image */
-bool clipboard_wsl_has_image(void) { return ps_clipboard_check("powershell.exe", 8); }
+bool clipboard_wsl_has_image(void) { return ps_clipboard_check(CLIP_EXE_POWERSHELL_EXE, CLIP_T_WSL_CHECK_S); }
 
 /* PoP: clipboard_wsl_save @ hermes_cli/clipboard.py:_wsl_save */
 bool clipboard_wsl_save(const char *out_path) {
     if (!out_path) return false;
-    return ps_clipboard_extract("powershell.exe", out_path);
+    return ps_clipboard_extract(CLIP_EXE_POWERSHELL_EXE, out_path);
 }
 
 static char *clip_run_capture(char *const argv[], int timeout_secs,
@@ -366,15 +403,15 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
 
 /* PoP: clipboard_wayland_has_image @ hermes_cli/clipboard.py:_wayland_has_image
  * LIVE: _probe(_WL_LIST_TYPES, 3, lambda r: r.returncode == 0 and any(
- * t.startswith("image/") for t in r.stdout.splitlines())). Any image/*
- * type counts -- not just image/png. The old PoP grepped for image/png
+ * t.startswith("image/") for t in r.stdout.splitlines())). Any image type
+ * counts -- not just image/png. The old PoP grepped for image/png
  * through `grep -q` (prints nothing, capture always NULL): constant
  * false, and wrong even if the grep had worked. */
 bool clipboard_wayland_has_image(void) {
-    char *list_argv[] = {"wl-paste", "--list-types", NULL};
+    char *list_argv[] = {CLIP_EXE_WL_PASTE, "--list-types", NULL};
     size_t n = 0;
     int rc = -1;
-    char *out = clip_run_capture(list_argv, 3, &n, &rc);
+    char *out = clip_run_capture(list_argv, CLIP_T_PROBE_S, &n, &rc);
     bool ok = false;
     if (out && rc == 0) {
         const char *cur = out;
@@ -405,7 +442,7 @@ static bool wl_path_nonempty(const char *path) {
 }
 
 static bool wl_convert_in_place(const char *path) {
-    char tmp[1024];
+    char tmp[CLIP_PATH_BUF];
     const char *slash = strrchr(path, '/');
     const char *bslash = strrchr(path, '\\');
     const char *seg = slash > bslash ? slash : bslash;
@@ -435,10 +472,10 @@ static bool wl_convert_in_place(const char *path) {
  * `--type image/png`, ignored every exit status, and returned the path. */
 bool clipboard_wayland_save(const char *out_path) {
     if (!out_path) return false;
-    static char *list_argv[] = {"wl-paste", "--list-types", NULL};
+    static char *list_argv[] = {CLIP_EXE_WL_PASTE, "--list-types", NULL};
     size_t n = 0;
     int rc = -1;
-    char *types_out = clip_run_capture(list_argv, 3, &n, &rc);
+    char *types_out = clip_run_capture(list_argv, CLIP_T_PROBE_S, &n, &rc);
     if (!types_out) return false;
     const char *mime = NULL;
     if (rc == 0) {
@@ -461,7 +498,7 @@ bool clipboard_wayland_save(const char *out_path) {
     if (!mime) return false;
     FILE *dest = fopen(out_path, "wb");
     if (!dest) return false;
-    char *paste_argv[] = {"wl-paste", "--type", (char *)mime, NULL};
+    char *paste_argv[] = {CLIP_EXE_WL_PASTE, "--type", (char *)mime, NULL};
     int src = clip_run_to_file(paste_argv, dest);
     fclose(dest);
     if (src != 0 || !wl_path_nonempty(out_path)) {
@@ -480,12 +517,12 @@ bool clipboard_wayland_save(const char *out_path) {
  * shell form omitted the png: coder-spec. */
 bool clipboard_convert_to_png(const char *in_path, const char *out_path) {
     if (!in_path || !out_path) return false;
-    char png_out[1024];
+    char png_out[CLIP_PATH_BUF];
     if (snprintf(png_out, sizeof(png_out), "png:%s", out_path) >= (int)sizeof(png_out)) return false;
     char *argv[] = {"convert", (char *)in_path, png_out, NULL};
     size_t n = 0;
     int rc = -1;
-    char *out = clip_run_capture(argv, 5, &n, &rc);
+    char *out = clip_run_capture(argv, CLIP_T_PIPE_S, &n, &rc);
     free(out);
     return rc == 0;
 }
@@ -514,10 +551,10 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
  * prints nothing, so the capture was always NULL and this always returned
  * false (and leaked). */
 bool clipboard_xclip_has_image(void) {
-    char *probe_argv[] = {"xclip", "-selection", "clipboard", "-t", "TARGETS", "-o", NULL};
+    char *probe_argv[] = {CLIP_EXE_XCLIP, "-selection", "clipboard", "-t", "TARGETS", "-o", NULL};
     size_t n = 0;
     int rc = -1;
-    char *out = clip_run_capture(probe_argv, 3, &n, &rc);
+    char *out = clip_run_capture(probe_argv, CLIP_T_PROBE_S, &n, &rc);
     bool ok = out && rc == 0 && strstr(out, "image/png") != NULL;
     free(out);
     return ok;
@@ -547,7 +584,7 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
                               size_t *out_len, int *out_rc) {
     *out_len = 0;
     *out_rc = -1;
-    int timeout_ms = (timeout_secs > 0 ? timeout_secs : 3) * 1000;
+    int timeout_ms = (timeout_secs > 0 ? timeout_secs : CLIP_T_PROBE_S) * 1000;
 #ifdef _WIN32
     FILE *tmp = tmpfile();
     if (!tmp) return NULL;
@@ -620,14 +657,14 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
     if (pid == (hermes_pid_t)-1) { close(fds[0]); return NULL; }
     int flags = fcntl(fds[0], F_GETFL, 0);
     if (flags >= 0) fcntl(fds[0], F_SETFL, flags | O_NONBLOCK);
-    size_t cap = 1024, len = 0;
+    size_t cap = CLIP_CAPTURE_INIT, len = 0;
     char *buf = malloc(cap);
     if (!buf) { close(fds[0]); hermes_kill(pid); hermes_wait(pid, -1, NULL); return NULL; }
-    time_t deadline = time(NULL) + (timeout_secs > 0 ? timeout_secs : 3);
+    time_t deadline = time(NULL) + (timeout_secs > 0 ? timeout_secs : CLIP_T_PROBE_S);
     int status = -1;
     int reaped = 0;
     while (1) {
-        char chunk[1024];
+        char chunk[CLIP_READ_CHUNK];
         ssize_t r = read(fds[0], chunk, sizeof(chunk));
         if (r > 0) {
             if (len + (size_t)r + 1 > cap) {
@@ -654,7 +691,7 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
         nanosleep(&ts, NULL);
     }
     for (;;) {
-        char chunk[1024];
+        char chunk[CLIP_READ_CHUNK];
         ssize_t r = read(fds[0], chunk, sizeof(chunk));
         if (r <= 0) break;
         if (len + (size_t)r + 1 > cap) {
@@ -702,7 +739,7 @@ static int clip_run_to_file(char *const argv[], FILE *dest) {
     fclose(nul);
     if (pid == (hermes_pid_t)-1) return -1;
     int status = -1;
-    int wr = hermes_wait(pid, 5000, &status);
+    int wr = hermes_wait(pid, CLIP_T_PIPE_S * 1000, &status);
     if (wr == HERMES_WAIT_TIMEOUT) {
         hermes_kill(pid);
         hermes_wait(pid, -1, &status);
@@ -730,7 +767,7 @@ static int clip_run_to_file(char *const argv[], FILE *dest) {
     if (devnull >= 0) close(devnull);
     if (pid == (hermes_pid_t)-1) return -1;
     int status = -1;
-    int wr = hermes_wait(pid, 5000, &status);
+    int wr = hermes_wait(pid, CLIP_T_PIPE_S * 1000, &status);
     if (wr == HERMES_WAIT_TIMEOUT) {
         hermes_kill(pid);
         hermes_wait(pid, -1, &status);
@@ -739,6 +776,67 @@ static int clip_run_to_file(char *const argv[], FILE *dest) {
     return wr == HERMES_WAIT_EXITED ? status : -1;
 #endif
 }
+
+
+#if defined(__APPLE__)
+#ifdef _WIN32
+#include <io.h>
+#include <fcntl.h>
+#endif
+
+/* Run argv with stdin fed from data[len] (LIVE subprocess.run(input=...)),
+ * stdout/stderr inherited. Returns exit code (-2 timeout), -1 spawn fail. */
+static int clip_run_stdin(char *const argv[], const char *data, size_t len,
+                          int timeout_secs) {
+    int timeout_ms = (timeout_secs > 0 ? timeout_secs : CLIP_T_PROBE_S) * 1000;
+#ifdef _WIN32
+    int fds[2];
+    if (_pipe(fds, CLIP_READ_CHUNK, O_BINARY) != 0) return -1;
+    int save_in = _dup(0);
+    if (save_in < 0) { _close(fds[0]); _close(fds[1]); return -1; }
+    _dup2(fds[0], 0);
+    hermes_pid_t pid = hermes_spawn(argv);
+    _dup2(save_in, 0);
+    _close(save_in);
+    _close(fds[0]);
+    if (pid == (hermes_pid_t)-1) { _close(fds[1]); return -1; }
+    size_t off = 0;
+    while (off < len) {
+        int w = _write(fds[1], data + off, (unsigned int)(len - off));
+        if (w <= 0) break;
+        off += (size_t)w;
+    }
+    _close(fds[1]);
+#else
+    int fds[2];
+    if (pipe(fds) != 0) return -1;
+    int save_in = dup(0);
+    if (save_in < 0) { close(fds[0]); close(fds[1]); return -1; }
+    dup2(fds[0], 0);
+    hermes_pid_t pid = hermes_spawn(argv);
+    dup2(save_in, 0);
+    close(save_in);
+    close(fds[0]);
+    if (pid == (hermes_pid_t)-1) { close(fds[1]); return -1; }
+    size_t off = 0;
+    while (off < len) {
+        ssize_t w = write(fds[1], data + off, len - off);
+        if (w <= 0) break;
+        off += (size_t)w;
+    }
+    close(fds[1]);
+#endif
+    int status = -1;
+    int wr = hermes_wait(pid, timeout_ms, &status);
+    if (wr == HERMES_WAIT_TIMEOUT) {
+        hermes_kill(pid);
+        hermes_wait(pid, -1, &status);
+        return -2;
+    }
+    return wr == HERMES_WAIT_EXITED ? status : -1;
+}
+
+#endif /* __APPLE__ (clip_run_stdin: only caller is the macOS pbcopy leg) */
 
 /* PoP: clipboard_xclip_save @ hermes_cli/clipboard.py:_xclip_save
  * Contract (LIVE): probe TARGETS first -- a missing xclip or no image/png
@@ -749,10 +847,10 @@ static int clip_run_to_file(char *const argv[], FILE *dest) {
  * and never probed at all. */
 bool clipboard_xclip_save(const char *out_path) {
     if (!out_path) return false;
-    char *probe_argv[] = {"xclip", "-selection", "clipboard", "-t", "TARGETS", "-o", NULL};
+    char *probe_argv[] = {CLIP_EXE_XCLIP, "-selection", "clipboard", "-t", "TARGETS", "-o", NULL};
     size_t n = 0;
     int rc = -1;
-    char *probe_out = clip_run_capture(probe_argv, 3, &n, &rc);
+    char *probe_out = clip_run_capture(probe_argv, CLIP_T_PROBE_S, &n, &rc);
     /* _xclip_save's probe ok() checks stdout only -- the exit code is
      * deliberately ignored here (unlike _xclip_has_image). */
     bool has_png = probe_out && strstr(probe_out, "image/png") != NULL;
@@ -760,7 +858,7 @@ bool clipboard_xclip_save(const char *out_path) {
     if (!has_png) return false;
     FILE *dest = fopen(out_path, "wb");
     if (!dest) return false;
-    char *save_argv[] = {"xclip", "-selection", "clipboard", "-t", "image/png", "-o", NULL};
+    char *save_argv[] = {CLIP_EXE_XCLIP, "-selection", "clipboard", "-t", "image/png", "-o", NULL};
     int src = clip_run_to_file(save_argv, dest);
     fclose(dest);
     if (src != 0) {
