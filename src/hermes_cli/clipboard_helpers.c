@@ -157,10 +157,32 @@ bool clipboard_wsl_has_image(void) { return clipboard_powershell_has_image(); }
 /* PoP: clipboard_wsl_save @ hermes_cli/clipboard.py:_wsl_save */
 char *clipboard_wsl_save(const char *out_path) { return clipboard_powershell_save_image(out_path); }
 
-/* PoP: clipboard_wayland_has_image @ hermes_cli/clipboard.py:_wayland_has_image */
+static char *clip_run_capture(char *const argv[], int timeout_secs,
+                              size_t *out_len, int *out_rc);
+
+/* PoP: clipboard_wayland_has_image @ hermes_cli/clipboard.py:_wayland_has_image
+ * LIVE: _probe(_WL_LIST_TYPES, 3, lambda r: r.returncode == 0 and any(
+ * t.startswith("image/") for t in r.stdout.splitlines())). Any image/*
+ * type counts -- not just image/png. The old PoP grepped for image/png
+ * through `grep -q` (prints nothing, capture always NULL): constant
+ * false, and wrong even if the grep had worked. */
 bool clipboard_wayland_has_image(void) {
-    char *r = run_cmd_capture("wl-paste --list-types 2>/dev/null | grep -q 'image/png'");
-    return r != NULL;
+    char *list_argv[] = {"wl-paste", "--list-types", NULL};
+    size_t n = 0;
+    int rc = -1;
+    char *out = clip_run_capture(list_argv, 3, &n, &rc);
+    bool ok = false;
+    if (out && rc == 0) {
+        const char *cur = out;
+        while (*cur) {
+            if (strncmp(cur, "image/", 6) == 0) { ok = true; break; }
+            const char *eol = strchr(cur, '\n');
+            if (!eol) break;
+            cur = eol + 1;
+        }
+    }
+    free(out);
+    return ok;
 }
 
 static char *clip_run_capture(char *const argv[], int timeout_secs,
