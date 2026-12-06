@@ -23,6 +23,18 @@
 #include <sys/stat.h>
 #include <math.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* Forward declarations for billing functions from port_agent_billing_view.c */
 extern billing_state_t build_billing_state(void);
 extern void billing_format_money(double amount, char *out, size_t out_sz);
@@ -536,7 +548,7 @@ void persist_active_session_before_close(void *ctx)
     if (!ctx) return;
     hermes_log(LOG_INFO, "port", "persist_active_session_before_close: flushing");
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     char path[4096];
     snprintf(path, sizeof(path), "%s/sessions/flush.json", home);
 

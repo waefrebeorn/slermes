@@ -58,6 +58,18 @@
 #include <time.h>
 #include <stdarg.h>
 #include <fcntl.h>
+
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
 #include <sys/file.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -137,7 +149,7 @@ const char *desktop_config_dir(void) {
     if (home) {
         snprintf(buf, sizeof(buf), "%s/.hermes", home);
     } else {
-        snprintf(buf, sizeof(buf), "/tmp/.hermes");
+        snprintf(buf, sizeof(buf), "%s", home_fallback_dir(".hermes"));
     }
 #endif
     dir_create(buf);

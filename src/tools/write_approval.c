@@ -18,6 +18,18 @@
 #include <errno.h>
 #include <time.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* Port of Python: _pending_dir */
 char *pending_dir(const char *subsystem)
 {
@@ -26,7 +38,7 @@ char *pending_dir(const char *subsystem)
         return strdup("/tmp/.hermes/approvals");
     }
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     char *path = malloc(4096);
     if (!path) return NULL;
     snprintf(path, 4096, "%s/approvals/%s", home, subsystem);

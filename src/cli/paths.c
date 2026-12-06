@@ -92,6 +92,27 @@ void hermes_user_home(char *buf, size_t sz) {
  *  Public API
  * ================================================================ */
 
+/* Mirror of Python tempfile.gettempdir(): TMPDIR, then TMP, then TEMP,
+ * then the platform default (GetTempPathA on Windows, /tmp elsewhere). */
+void hermes_temp_dir(char *buf, size_t sz) {
+    if (!buf || sz == 0) return;
+    buf[0] = '\0';
+#ifdef _WIN32
+    if (GetTempPathA((DWORD)sz, buf) > 0) {
+        size_t n = strlen(buf);
+        while (n > 1 && (buf[n - 1] == '\\' || buf[n - 1] == '/')) buf[--n] = '\0';
+        return;
+    }
+#endif
+    const char *names[] = {"TMPDIR", "TMP", "TEMP"};
+    size_t i;
+    for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        const char *v = getenv(names[i]);
+        if (v && v[0]) { snprintf(buf, sz, "%s", v); return; }
+    }
+    snprintf(buf, sz, "%s", "/tmp");
+}
+
 void hermes_get_home(char *buf, size_t sz) {
     resolve_slermes_home(buf, sz);
 }

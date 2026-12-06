@@ -24,6 +24,18 @@
 #include <time.h>
 #include "port_utils_ports.h"
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* Opaque struct definition - private to this translation unit */
 struct port_skills_sync_state {
     char *bundled_dir;
@@ -109,7 +121,7 @@ json_t *diff_bundled_skill(const char *name)
         return NULL;
     }
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     char path[4096];
     snprintf(path, sizeof(path), "%s/skills/%s/SKILL.md", home, name);
     char *content = read_for_diff(path);
@@ -133,7 +145,7 @@ json_t *diff_bundled_skill(const char *name)
 json_t *list_user_modified_bundled_skills(void)
 {
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     char skills_dir[4096];
     snprintf(skills_dir, sizeof(skills_dir), "%s/skills", home);
 
@@ -235,7 +247,7 @@ json_t *build_external_skill_index(void)
 
     /* Build index by scanning external skill directories */
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
 
     const char *external_dirs[] = {
         "skills/external",
@@ -279,7 +291,7 @@ json_t *build_external_skill_index(void)
 json_t *read_manifest(void)
 {
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
 
     char manifest_path[4096];
     snprintf(manifest_path, sizeof(manifest_path), "%s/skills/.manifest", home);
@@ -318,7 +330,7 @@ void write_manifest(json_t *manifest)
     if (!manifest) return;
 
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
 
     char manifest_path[4096];
     char tmp_path[4096];
@@ -376,7 +388,7 @@ json_t *read_suppressed_names(void)
     if (!arr) return NULL;
 
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     char path[4096];
     snprintf(path, sizeof(path), "%s/skills/.curator_suppressed", home);
 
@@ -684,7 +696,7 @@ char *move_to_restore_backup(const char *path, const char *backup_root)
     if (!path || !backup_root) return NULL;
 
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     const char *skills_dir = home;
     char skills_dir_path[4096];
     snprintf(skills_dir_path, sizeof(skills_dir_path), "%s/skills", skills_dir);
@@ -806,7 +818,7 @@ json_t *restore_official_optional_skill(const char *name, bool restore)
 
     char backup_root[4096];
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     snprintf(backup_root, sizeof(backup_root), "%s/skills/.restore-backups/official-optional-%s", home, timestamp);
 
     for (size_t i = 0; i < json_len(targets); i++) {
@@ -880,7 +892,7 @@ json_t *backfill_optional_provenance(bool quiet)
     if (!optional_dir || !optional_dir[0]) { free(optional_dir); return backfilled; }
 
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
 
     char lock_path[4096];
     snprintf(lock_path, sizeof(lock_path), "%s/skills/.hub/lock.json", home);
@@ -1007,7 +1019,7 @@ json_t *sync_skills(bool quiet)
     if (!result) return NULL;
 
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
 
     char no_bundled_path[4096];
     snprintf(no_bundled_path, sizeof(no_bundled_path), "%s/.no-bundled-skills", home);
@@ -1254,7 +1266,7 @@ void rmtree_writable(const char *path)
     if (!path) return;
 
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
 
     char skills_root[4096];
     snprintf(skills_root, sizeof(skills_root), "%s/skills", home);
@@ -1453,7 +1465,7 @@ json_t *set_bundled_skills_opt_out(bool enabled)
     if (!result) return NULL;
 
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
 
     char marker[4096];
     snprintf(marker, sizeof(marker), "%s/.no-bundled-skills", home);
@@ -1498,7 +1510,7 @@ json_t *set_bundled_skills_opt_out(bool enabled)
 bool is_bundled_skills_opt_out(void)
 {
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
 
     char marker[4096];
     snprintf(marker, sizeof(marker), "%s/.no-bundled-skills", home);

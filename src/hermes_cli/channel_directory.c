@@ -21,6 +21,18 @@
 #include <string.h>
 #include <ctype.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* ---- shared read helpers -------------------------------------------------*/
 
 /* Read raw text file into a malloc'd buffer (caller frees). NULL on missing. */
@@ -46,7 +58,7 @@ static char *read_file_text(const char *path)
  json_t *load_channel_aliases(void)
 {
     const char *home = credfiles_get_hermes_home();
-    if (!home || !home[0]) home = "/tmp/.hermes";
+    if (!home || !home[0]) home = home_fallback_dir(".hermes");
     char path[1024];
     snprintf(path, sizeof(path), "%s/channel_aliases.json", home);
     char *txt = read_file_text(path);
@@ -337,7 +349,7 @@ json_t *build_from_sessions(const char *platform_name)
     json_t *arr = json_array();
     if (!platform_name) return arr;
     const char *home = credfiles_get_hermes_home();
-    if (!home || !home[0]) home = "/tmp/.hermes";
+    if (!home || !home[0]) home = home_fallback_dir(".hermes");
     char path[1024];
     snprintf(path, sizeof(path), "%s/sessions/sessions.json", home);
     char *txt = read_file_text(path);
@@ -542,7 +554,7 @@ char *cli_gateway_channel_directory_build_channel_directory(
 json_t *load_directory(void)
 {
     const char *home = credfiles_get_hermes_home();
-    if (!home || !home[0]) home = "/tmp/.hermes";
+    if (!home || !home[0]) home = home_fallback_dir(".hermes");
     char path[1024];
     snprintf(path, sizeof(path), "%s/channel_directory.json", home);
     char *txt = read_file_text(path);

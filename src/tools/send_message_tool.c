@@ -18,6 +18,18 @@
 #include <math.h>
 #include <ctype.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* Forward declarations for platform senders (defined later in this file,
  * but dispatched from send_via_adapter/send_to_platform above). */
 json_t *send_message_send_telegram(const char *token, const char *chat_id,
@@ -405,7 +417,7 @@ json_t *send_message_handle_send(json_t *args)
 
     /* Load gateway config */
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     char config_path[512];
     snprintf(config_path, sizeof(config_path), "%s/config.yaml", home);
 

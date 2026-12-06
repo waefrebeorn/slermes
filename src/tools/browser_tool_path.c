@@ -22,6 +22,18 @@
 #include <fcntl.h>
 #include <sys/wait.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 struct browser_tool_path {
     int unused;
 };
@@ -63,7 +75,7 @@ char *browser_browser_candidate_path_dirs(void)
 {
     /* Return ordered browser CLI PATH candidates */
     const char *hermes_home = getenv("HERMES_HOME");
-    if (!hermes_home) hermes_home = "/tmp/.hermes";
+    if (!hermes_home) hermes_home = home_fallback_dir(".hermes");
 
     char *result = malloc(8192);
     if (!result) return NULL;

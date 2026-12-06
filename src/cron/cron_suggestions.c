@@ -49,6 +49,18 @@
 #include <strings.h>
 #include "port_utils_ports.h"
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* ---- constants (mirror cron/suggestions.py) ---- */
 #define CRON_SUGG_MAX_PENDING 5
 #define CRON_SUGG_STATUS_PENDING "pending"
@@ -66,14 +78,14 @@ static pthread_mutex_t g_sugg_lock = PTHREAD_MUTEX_INITIALIZER;
 static void sugg_dir(char *buf, size_t sz)
 {
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     snprintf(buf, sz, "%s/cron", home);
 }
 
 static void sugg_path(char *buf, size_t sz)
 {
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     snprintf(buf, sz, "%s/cron/suggestions.json", home);
 }
 
@@ -154,7 +166,7 @@ bool cron_sugg_save_raw(json_t *suggestions_list)
     sugg_path(path, sizeof(path));
     char tmp[4200];
     snprintf(tmp, sizeof(tmp), "%s/cron/.sugg_XXXXXX",
-             getenv("HERMES_HOME") ? getenv("HERMES_HOME") : "/tmp/.hermes");
+             getenv("HERMES_HOME") ? getenv("HERMES_HOME") : home_fallback_dir(".hermes"));
     int fd = mkstemp(tmp);
     if (fd < 0) return false;
 

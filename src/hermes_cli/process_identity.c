@@ -25,6 +25,18 @@
 #include <limits.h>
 #include "port_utils_ports.h"
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 const char *const PROCESS_IDENTITY_REAPABLE_PURPOSES[] = {
     "serve", "dashboard", "gateway", NULL,
 };
@@ -195,7 +207,7 @@ static void pi_default_hermes_root(char *buf, size_t sz)
     if (home)
         snprintf(buf, sz, "%s/.slermes", home);
     else
-        snprintf(buf, sz, "/tmp/.slermes");
+        snprintf(buf, sz, "%s", home_fallback_dir(".slermes"));
 }
 
 /* PoP: _ledger_path @hermes_cli/process_identity.py:_ledger_path */

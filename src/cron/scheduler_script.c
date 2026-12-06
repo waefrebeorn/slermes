@@ -35,6 +35,18 @@
 #include "cron_jobs.h"                 /* cronjobs_heartbeat_run_claim */
 #include "port_config_py_helpers.h"    /* config_py_load_config_impl */
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 extern char **environ;
 extern char *hermes_redact(const char *input);   /* agent/redact.c */
 
@@ -358,7 +370,7 @@ bool scheduler_run_job_script(const char *script_path, const char *workdir,
 
     /* scripts_dir = HERMES_HOME/scripts (created, resolved) */
     const char *home = slermes_home();
-    if (!home) home = "/tmp/.slermes";
+    if (!home) home = home_fallback_dir(".slermes");
     char scripts_dir[PATH_MAX];
     snprintf(scripts_dir, sizeof(scripts_dir), "%s/scripts", home);
     script_mkdir_p(scripts_dir);

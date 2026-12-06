@@ -17,13 +17,25 @@
 #include <errno.h>
 #include <strings.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* PoP: get_hermes_home @ cron/scheduler.py:_get_hermes_home */
 /* PoP: get_hermes_home @ cron/scheduler.py:_get_hermes_home */
 /* PoP: get_hermes_home @ hermes_cli/sessions_cmd.py:get_hermes_home */
 const char *get_hermes_home(void) {
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     return home;
 }
 

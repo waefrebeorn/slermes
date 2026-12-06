@@ -18,6 +18,18 @@ static int jstr_eq(const json_t *node, const char *s);
 #include "scheduler.h"
 #include "port_utils_ports.h"
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* Forward declarations from scheduler.c */
 bool cron_add_job(const char *name, const char *schedule, const char *command);
 void cron_remove_job(const char *name);
@@ -219,7 +231,7 @@ static void str_tolower_inplace(char *s) {
 /* Join home + relpath into a malloc'd absolute path. */
 static char *home_join(const char *relpath) {
     const char *home = slermes_home();
-    if (!home) home = "/tmp/.slermes";
+    if (!home) home = home_fallback_dir(".slermes");
     size_t n = strlen(home) + 1 + strlen(relpath) + 1;
     char *p = malloc(n);
     if (!p) return NULL;
@@ -2833,7 +2845,7 @@ json_t *cronjobs_parse_jobs_file(const char *path, bool *used_strict_fallback,
 char *jobs_lock(void)
 {
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     char *lock_path = malloc(4096);
     if (!lock_path) return NULL;
     snprintf(lock_path, 4096, "%s/cron/jobs.lock", home);

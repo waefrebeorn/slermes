@@ -27,6 +27,18 @@
 
 #include <sqlite3.h>     /* lib/libdb/sqlite3.h */
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* mirror of port_cron_jobs.c xstrdup (not shared across TUs; local copy). */
 static char *np_xstrdup(const char *s) {
     if (!s) return NULL;
@@ -45,7 +57,7 @@ static char *np_xstrdup(const char *s) {
 /* ── Paths ─────────────────────────────────────────────────────────── */
 static char *notepad_path(void) {
     const char *home = slermes_home();
-    if (!home) home = "/tmp/.slermes";
+    if (!home) home = home_fallback_dir(".slermes");
     char *p = malloc(strlen(home) + 32);
     if (p) snprintf(p, strlen(home) + 32, "%s/cron/" NOTEPAD_FILENAME, home);
     return p;

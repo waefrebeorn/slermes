@@ -19,6 +19,18 @@
 #include <openssl/md5.h>
 #include "hermes_core_types.h"
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* Shared recursive-dir walker (mirrors Python sorted(directory.rglob('*')):
  * visits every entry; calls `on_file`(full_path, rel_path) for regular
  * files. `rel` is the path relative to `root` ("" at root). */
@@ -169,7 +181,7 @@ char *skills_sync_fs_compute_relative_dest(const char *skill_dir,
 
     const char *rel = skill_dir + bundled_len + 1;
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
 
     size_t needed = strlen(home) + 8 + strlen(rel) + 1;
     char *dest = malloc(needed);

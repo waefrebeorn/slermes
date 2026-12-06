@@ -28,6 +28,18 @@
 #include <time.h>
 #include <unistd.h>
 
+/* Home fallback when no home env is configured: <user home>/<dotdir>,
+ * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
+ * returned pointer is to a static buffer: use it immediately. */
+static const char *home_fallback_dir(const char *dotdir) {
+    static char buf[1024];
+    extern void hermes_user_home(char *, size_t);
+    char uh[1024];
+    hermes_user_home(uh, sizeof(uh));
+    snprintf(buf, sizeof(buf), "%s/%s", uh, dotdir);
+    return buf;
+}
+
 /* Simple crontab parser: supports slash-N syntax like every 5 min */
 #define CRON_ERROR_LEN 256
 static cron_job_t *g_jobs = NULL;
@@ -518,7 +530,7 @@ void notify_provider_jobs_changed(void)
 {
     hermes_log(LOG_INFO, "port", "notify_provider_jobs_changed: notifying providers");
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = "/tmp/.hermes";
+    if (!home) home = home_fallback_dir(".hermes");
     char path[4096];
     snprintf(path, sizeof(path), "%s/cron/jobs_changed.notify", home);
     FILE *f = fopen(path, "w");
