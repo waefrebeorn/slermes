@@ -41,6 +41,10 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
 static int clip_run_to_file(char *const argv[], FILE *dest);
 static int clip_run_stdin(char *const argv[], const char *data, size_t len,
                           int timeout_secs);
+bool clipboard_is_png_file(const char *path);
+bool clipboard_convert_to_png(const char *path);
+bool clipboard_windows_save(const char *out_path);
+bool clipboard_linux_save(const char *out_path);
 static int ps_b64_decode_strict(const char *s, size_t len,
                                 unsigned char **out, size_t *outlen);
 
@@ -58,21 +62,16 @@ static char *clip_capture_str(char *const argv[], int timeout_secs) {
 }
 
 /* ── macOS ───────────────────────────────────────────────────── */
-#if defined(__APPLE__)
-/* PoP: clipboard_macos_save @ hermes_cli/clipboard.py:_macos_save */
+/* ── macOS ─────────────────────────────────────────────────────
+ * Unconditional argv implementations (no shell, no platform gate):
+ * off-macOS the tools simply do not exist and spawns fail cleanly,
+ * which is exactly how LIVE behaves -- _macos_* are only reached via
+ * the darwin branch of save_clipboard_image/has_clipboard_image. */
 /* PoP: clipboard_macos_save @ hermes_cli/clipboard.py:_macos_save */
 int clipboard_macos_save(const char *text) {
     if (!text) return -1;
     char *argv[] = {"pbcopy", NULL};
     return clip_run_stdin(argv, text, strlen(text), CLIP_T_PIPE_S) == 0 ? 0 : -1;
-}
-/* PoP: clipboard_macos_has_image @ hermes_cli/clipboard.py:_macos_has_image */
-bool clipboard_macos_has_image(void) {
-    char *argv[] = {"osascript", "-e", "tell application \"System Events\" to get the clipboard", NULL};
-    char *r = clip_capture_str(argv, CLIP_T_OSASCRIPT_S);
-    bool found = r && (strstr(r, "TIFF") || strstr(r, "PNG") || strstr(r, "JPEG"));
-    free(r);
-    return found;
 }
 /* PoP: clipboard_macos_pngpaste @ hermes_cli/clipboard.py:_macos_pngpaste */
 char *clipboard_macos_pngpaste(const char *out_path) {
@@ -82,6 +81,9 @@ char *clipboard_macos_pngpaste(const char *out_path) {
     int rc = -1;
     char *out = clip_run_capture(argv, CLIP_T_OSASCRIPT_S, &n, &rc);
     free(out);
+    /* LIVE: rc==0 and dest non-empty; NULL otherwise (was unconditional). */
+    struct stat st;
+    if (rc != 0 || stat(dest, &st) != 0 || st.st_size == 0) return NULL;
     return strdup(dest);
 }
 /* PoP: clipboard_macos_osascript @ hermes_cli/clipboard.py:_macos_osascript */
@@ -90,32 +92,150 @@ char *clipboard_macos_osascript(const char *script) {
     char *argv[] = {"osascript", "-e", (char *)script, NULL};
     return clip_capture_str(argv, CLIP_T_OSASCRIPT_S);
 }
-#else
-/* PoP: clipboard_macos_save @ hermes_cli/clipboard.py:_macos_save */
-int clipboard_macos_save(const char *text) {
-    /* macOS-only (pbcopy/pngpaste); on other platforms report unavailable. */
-    (void)text;
-    printf("macos clipboard unavailable\n");
-    return -1;
+/* ── macOS image save legs (LIVE _macos_osascript/_macos_save_file_image) ──
+ * Written cross-platform (argv tools only, no shell): they run under
+ * fake osascript/pngpaste in gates and under the real tools on macOS.
+ * The clipboard-info probe decides bitmap vs Finder file-url. */
+static const char *const CLIP_PNGF_MARK = "\xC2\xAB" "class PNGf" "\xC2\xBB";
+static const char *const CLIP_TIFF_MARK = "\xC2\xAB" "class TIFF" "\xC2\xBB";
+static const char *const CLIP_FURL_MARK = "\xC2\xAB" "class furl" "\xC2\xBB";
+
+static bool macos_has_bitmap(const char *info) {
+    return info && (strstr(info, CLIP_PNGF_MARK) || strstr(info, CLIP_TIFF_MARK));
 }
-/* PoP: clipboard_macos_has_image @ hermes_cli/clipboard.py:_macos_has_image */
-bool clipboard_macos_has_image(void) {
-    printf("macos clipboard unavailable\n");
+
+static bool macos_is_image_ext(const char *path) {
+    static const char *const exts[] = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tiff", ".tif"};
+    const char *dot = strrchr(path, '.');
+    const char *slash = strrchr(path, '/');
+    const char *bslash = strrchr(path, '\\');
+    if (!dot || (slash && dot < slash) || (bslash && dot < bslash)) return false;
+    size_t i;
+    for (i = 0; i < sizeof(exts) / sizeof(exts[0]); i++) {
+        const char *e = exts[i];
+        size_t j = 0;
+        int eq = 1;
+        while (e[j]) {
+            char c = dot[j];
+            if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
+            if (c != e[j]) { eq = 0; break; }
+            j++;
+        }
+        if (eq && dot[j] == '\0') return true;
+    }
     return false;
 }
-/* PoP: clipboard_macos_pngpaste @ hermes_cli/clipboard.py:_macos_pngpaste */
-char *clipboard_macos_pngpaste(const char *out_path) {
-    (void)out_path;
-    printf("macos clipboard unavailable\n");
-    return NULL;
+
+/* LIVE _macos_clipboard_file_image: malloc'd path or NULL. */
+static char *macos_clipboard_file_image(void) {
+    char *expr = "POSIX path of (the clipboard as " "\xC2\xAB" "class furl" "\xC2\xBB" ")";
+    char *argv[] = {"osascript", "-e", expr, NULL};
+    char *raw = clip_capture_str(argv, CLIP_T_OSASCRIPT_S);
+    if (!raw) return NULL;
+    /* Path() of the stripped stdout; suffix + isfile gate it. */
+    char *path = raw;
+    struct stat st;
+    if (!macos_is_image_ext(path) || stat(path, &st) != 0) {
+        free(raw);
+        return NULL;
+    }
+    return path;
 }
-/* PoP: clipboard_macos_osascript @ hermes_cli/clipboard.py:_macos_osascript */
-char *clipboard_macos_osascript(const char *script) {
-    (void)script;
-    printf("macos clipboard unavailable\n");
-    return NULL;
+
+static bool macos_save_file_image(const char *dest) {
+    char *src = macos_clipboard_file_image();
+    if (!src) return false;
+    FILE *in = fopen(src, "rb");
+    FILE *out = in ? fopen(dest, "wb") : NULL;
+    free(src);
+    if (!in || !out) {
+        if (in) fclose(in);
+        remove(dest);
+        return false;
+    }
+    char buf[8192];
+    size_t rd;
+    int bad = 0;
+    while ((rd = fread(buf, 1, sizeof(buf), in)) > 0) {
+        if (fwrite(buf, 1, rd, out) != rd) { bad = 1; break; }
+    }
+    fclose(in);
+    if (fclose(out) != 0) bad = 1;
+    if (!bad && (clipboard_is_png_file(dest) ||
+                 (clipboard_convert_to_png(dest) && clipboard_is_png_file(dest)))) {
+        return true;
+    }
+    remove(dest);
+    return false;
 }
+
+/* LIVE _macos_osascript(dest) save leg. */
+static bool macos_osascript_save(const char *dest) {
+    char *info_argv[] = {"osascript", "-e", "clipboard info", NULL};
+    char *info = clip_capture_str(info_argv, CLIP_T_OSASCRIPT_S);
+    if (!macos_has_bitmap(info)) {
+        bool has_furl = info && strstr(info, CLIP_FURL_MARK) != NULL;
+        free(info);
+        return has_furl && macos_save_file_image(dest);
+    }
+    free(info);
+    char script[2048];
+    snprintf(script, sizeof(script),
+        "try\n"
+        "  set imgData to the clipboard as " "\xC2\xAB" "class PNGf" "\xC2\xBB" "\n"
+        "  set f to open for access POSIX file \"%s\" with write permission\n"
+        "  write imgData to f\n"
+        "  close access f\n"
+        "on error\n"
+        "  return \"fail\"\n"
+        "end try\n", dest);
+    char *argv[] = {"osascript", "-e", script, NULL};
+    size_t n = 0;
+    int rc = -1;
+    char *out = clip_run_capture(argv, CLIP_T_PIPE_S, &n, &rc);
+    bool ok = out && rc == 0 && strstr(out, "fail") == NULL;
+    free(out);
+    struct stat st;
+    return ok && stat(dest, &st) == 0 && st.st_size > 0;
+}
+
+/* PoP: clipboard_save_clipboard_image @ hermes_cli/clipboard.py:save_clipboard_image
+ * Platform dispatcher (LIVE): darwin pngpaste||osascript, win32 windows,
+ * else linux backends. CLIP_WC_PLATFORM override is the gate hook
+ * mirroring the twin's sys.platform patch. */
+bool clipboard_save_clipboard_image(const char *dest) {
+    if (!dest) return false;
+    const char *platform = getenv("CLIP_WC_PLATFORM");
+    if (!platform || !*platform) {
+#if defined(__APPLE__)
+        platform = "darwin";
+#elif defined(_WIN32)
+        platform = "win32";
+#else
+        platform = "linux";
 #endif
+    }
+    if (strcmp(platform, "darwin") == 0) {
+        return clipboard_macos_pngpaste(dest) != NULL || macos_osascript_save(dest);
+    }
+    if (strcmp(platform, "win32") == 0) {
+        return clipboard_windows_save(dest);
+    }
+    return clipboard_linux_save(dest);
+}
+
+/* PoP: clipboard_macos_has_image @ hermes_cli/clipboard.py:_macos_has_image */
+bool clipboard_macos_has_image(void) {
+    char *info_argv[] = {"osascript", "-e", "clipboard info", NULL};
+    char *info = clip_capture_str(info_argv, CLIP_T_OSASCRIPT_S);
+    if (macos_has_bitmap(info)) { free(info); return true; }
+    bool has_furl = info && strstr(info, CLIP_FURL_MARK) != NULL;
+    free(info);
+    if (!has_furl) return false;
+    char *f = macos_clipboard_file_image();
+    free(f);
+    return f != NULL;
+}
 
 /* ── Windows / PowerShell ──────────────────────────────────────── */
 /* PoP: clipboard_run_powershell @ hermes_cli/clipboard.py:_run_powershell */
@@ -785,7 +905,6 @@ static int clip_run_to_file(char *const argv[], FILE *dest) {
 }
 
 
-#if defined(__APPLE__)
 #ifdef _WIN32
 #include <io.h>
 #include <fcntl.h>
@@ -843,7 +962,6 @@ static int clip_run_stdin(char *const argv[], const char *data, size_t len,
     return wr == HERMES_WAIT_EXITED ? status : -1;
 }
 
-#endif /* __APPLE__ (clip_run_stdin: only caller is the macOS pbcopy leg) */
 
 /* PoP: clipboard_xclip_save @ hermes_cli/clipboard.py:_xclip_save
  * Contract (LIVE): probe TARGETS first -- a missing xclip or no image/png

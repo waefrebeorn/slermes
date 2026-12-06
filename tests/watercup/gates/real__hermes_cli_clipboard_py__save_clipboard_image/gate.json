@@ -3,18 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "save_clipboard_image",
+  "c_fn": "clipboard_save_clipboard_image",
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "save_clipboard_image",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "win32-strat1",
+    "win32-allfail",
+    "linux-xclip",
+    "linux-allfail",
+    "darwin-pngpaste",
+    "darwin-osascript",
+    "darwin-osascript-fail",
+    "darwin-furl"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_posix_compat.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +30,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was a GAP sentinel (constant) with no dispatcher port; clipboard_save_clipboard_image now exists in clipboard_helpers.c dispatching darwin pngpaste||osascript (bitmap + Finder file-url legs), win32 windows_save, else linux backends. macos_pngpaste semantics fixed to rc0+nonempty (was unconditional strdup). Platform selection via CLIP_WC_PLATFORM gate hook mirrors twin sys.platform patch."
 }
