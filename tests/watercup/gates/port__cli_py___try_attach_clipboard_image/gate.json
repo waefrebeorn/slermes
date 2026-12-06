@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "REAL_GAP",
   "relabel_note": "phantom py_fn: cli.py does not expose _try_attach_clipboard_image (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "note": "NOT dead: CLITerminalMixin._try_attach_clipboard_image exists LIVE (cli_terminal_mixin.py:584); the DEAD_PATH label came from a module-level hasattr check that misses methods. C side: declared in cli_gaps2_2026_08_26.h as try_attach_clipboard_image(hcli_t*) but NO definition exists in src/ (nm: no T symbol); cli_tui_mixin_flow.c reaches it only via ctm_seam string dispatch. Real gap -- belongs to the gap tier, not dead-path. Measurement for the method gate is ready to build once the port lands (receiver + _ps_exe-style resets + save_clipboard_image shim fixtures)."
 }
