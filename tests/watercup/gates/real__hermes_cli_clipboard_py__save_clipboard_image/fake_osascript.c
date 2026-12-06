@@ -24,7 +24,19 @@ static void log_argv(int argc, char **argv) {
     if (!f) return;
     int i;
     fprintf(f, "osascript|");
-    for (i = 1; i < argc; i++) fprintf(f, "%s%s", i > 1 ? " " : "", argv[i]);
+    /* Normalize non-ASCII: the C side passes UTF-8 script bytes (C2 AB)
+     * while Python wide argv arrives CP1252-converted (single AB byte).
+     * Collapse either form of the guillemets to one '?' so the log does
+     * not depend on argv transport encoding. */
+    for (i = 1; i < argc; i++) {
+        const unsigned char *s = (const unsigned char *)argv[i];
+        if (i > 1) fputc(' ', f);
+        for (; *s; s++) {
+            if (*s == 0xC2 && (s[1] == 0xAB || s[1] == 0xBB)) { fputc('?', f); s++; }
+            else if (*s >= 0x80) fputc('?', f);
+            else fputc((int)*s, f);
+        }
+    }
     fputc(10, f);
     fclose(f);
 }
@@ -38,10 +50,10 @@ int main(int argc, char **argv) {
     if (!mode) mode = "png";
     const char *script = argc > 0 ? argv[argc - 1] : "";
     if (strcmp(script, "clipboard info") == 0) {
-        if (strcmp(mode, "tiff") == 0) fputs("\xC2\xABclass TIFF\xC2\xBB\n", stdout);
-        else if (strcmp(mode, "furl") == 0) fputs("\xC2\xABclass furl\xC2\xBB\n", stdout);
-        else if (strcmp(mode, "none") == 0) fputs("\xC2\xABclass utxt\xC2\xBB\n", stdout);
-        else fputs("\xC2\xABclass PNGf\xC2\xBB\n", stdout);
+        if (strcmp(mode, "tiff") == 0) fputs("\xC2\xAB" "class TIFF" "\xC2\xBB\n", stdout);
+        else if (strcmp(mode, "furl") == 0) fputs("\xC2\xAB" "class furl" "\xC2\xBB\n", stdout);
+        else if (strcmp(mode, "none") == 0) fputs("\xC2\xAB" "class utxt" "\xC2\xBB\n", stdout);
+        else fputs("\xC2\xAB" "class PNGf" "\xC2\xBB\n", stdout);
         return 0;
     }
     if (strstr(script, "POSIX path of") != NULL) {

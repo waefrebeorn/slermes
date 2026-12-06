@@ -128,7 +128,10 @@ class _Twin(TwinBase):
                     os.environ.pop(k, None)
                 else:
                     os.environ[k] = v
-        log_desc = ";".join(log.read_text(encoding="utf-8", errors="replace").splitlines()) if log.exists() else ""
+        _lines = log.read_text(encoding="utf-8", errors="replace").splitlines() if log.exists() else []
+        while _lines and _lines[-1] == "":
+            _lines.pop()
+        log_desc = ";".join(_lines)
         return "r%d|d%s|b%s|%s" % (1 if result else 0, dest_desc, bmp_desc, log_desc)
 
     def norm(self, c, result):
