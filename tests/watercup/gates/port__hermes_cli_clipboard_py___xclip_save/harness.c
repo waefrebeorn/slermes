@@ -21,6 +21,10 @@
 #endif
 #include "watercup.h"
 
+#define GATE_WINLIBS_GCC "C:/winlibs/mingw64/bin/gcc.exe"
+#define GATE_PATH_BUF 4096
+#define GATE_LOG_BUF 8192
+
 extern bool clipboard_xclip_save(const char *out_path);
 
 static void set_env(const char *k, const char *v) {
@@ -33,7 +37,7 @@ static void set_env(const char *k, const char *v) {
 
 static void prepend_path(const char *dir) {
     const char *old = getenv("PATH");
-    char buf[8192];
+    char buf[GATE_LOG_BUF];
     if (!dir || !*dir) return;
     if (old && *old) {
 #ifdef _WIN32
@@ -59,8 +63,8 @@ static int file_exists(const char *p) {
 
 static void ensure_shim(const char *exe_dir, const char *exe_name,
                         const char *gate_rel, const char *src_name) {
-    char exe[4096];
-    char src[4096];
+    char exe[GATE_PATH_BUF];
+    char src[GATE_PATH_BUF];
     snprintf(exe, sizeof(exe), "%s/%s", exe_dir, exe_name);
     snprintf(src, sizeof(src), "%s/%s/%s", exe_dir, gate_rel, src_name);
     struct stat est, sst;
@@ -72,10 +76,16 @@ static void ensure_shim(const char *exe_dir, const char *exe_name,
 #ifdef _WIN32
     /* No system(): cmd /c quote-stripping mangles quoted compiler paths.
      * Spawn the compiler by argv instead -- no shell parsing at all. */
-    const char *own_argv0 = "C:/winlibs/mingw64/bin/gcc.exe";
-    if (file_exists(own_argv0)) {
-        const char *args[] = {own_argv0, "-O2", "-o", exe, src, NULL};
-        if (_spawnv(_P_WAIT, own_argv0, args) == 0 && file_exists(exe)) return;
+    const char *env_cc = getenv("WATERCUP_CC");
+    if (env_cc && *env_cc) {
+        const char *args[] = {env_cc, "-O2", "-o", exe, src, NULL};
+        int r = (strchr(env_cc, '/') || strchr(env_cc, '\\'))
+            ? _spawnv(_P_WAIT, env_cc, args) : _spawnvp(_P_WAIT, env_cc, args);
+        if (r == 0 && file_exists(exe)) return;
+    }
+    if (file_exists(GATE_WINLIBS_GCC)) {
+        const char *args[] = {GATE_WINLIBS_GCC, "-O2", "-o", exe, src, NULL};
+        if (_spawnv(_P_WAIT, GATE_WINLIBS_GCC, args) == 0 && file_exists(exe)) return;
     }
     {
         const char *search[] = {"gcc", "cc"};
@@ -89,7 +99,7 @@ static void ensure_shim(const char *exe_dir, const char *exe_name,
     const char *ccs[] = {"gcc", "cc"};
     size_t i;
     for (i = 0; i < sizeof(ccs) / sizeof(ccs[0]); i++) {
-        char cmd[8192];
+        char cmd[GATE_LOG_BUF];
         snprintf(cmd, sizeof(cmd), "'%s' -O2 -o '%s' '%s'", ccs[i], exe, src);
         if (system(cmd) == 0 && file_exists(exe)) return;
     }
@@ -134,7 +144,7 @@ static void read_log_desc(char *out, size_t outsz) {
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s clipboard_xclip_save <mode>...\n", argv[0]); return 2; }
     const char *shim_dir = getenv("WC_SHIM_DIR");
-    char dirbuf[4096];
+    char dirbuf[GATE_PATH_BUF];
     dirbuf[0] = 0;
     if (!shim_dir || !*shim_dir) {
         /* The runner invokes us as build/<gate>.exe with cwd=sandbox, so a

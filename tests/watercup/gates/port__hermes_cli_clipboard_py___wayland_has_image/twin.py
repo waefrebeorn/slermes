@@ -14,8 +14,9 @@ from watercup_twin_runtime import TwinBase
 
 _GATE = Path(__file__).resolve().parent
 _BUILD = _GATE.parents[1] / "build"
+_WINLIBS_GCC = "C:/winlibs/mingw64/bin/gcc.exe"
 _EXE = "wl-paste.exe" if os.name == "nt" else "wl-paste"
-_SANDBOX = _BUILD / "_cwd" / "port__hermes_cli_clipboard_py___wayland_has_image_twin"
+_SANDBOX = _BUILD / "_cwd" / (_GATE.name + "_twin")
 
 
 def _ensure_shim():
@@ -28,9 +29,9 @@ def _ensure_shim():
     if src is None:
         raise RuntimeError("fake_wl_paste.c not found for shim build")
     _BUILD.mkdir(parents=True, exist_ok=True)
-    cc = "C:/winlibs/mingw64/bin/gcc.exe" if os.path.exists("C:/winlibs/mingw64/bin/gcc.exe") else None
-    if not cc:
-        cc = shutil.which("gcc") or shutil.which("cc")
+    cc = os.environ.get("WATERCUP_CC") or shutil.which("gcc") or shutil.which("cc")
+    if not cc and os.path.exists(_WINLIBS_GCC):
+        cc = _WINLIBS_GCC
     if not cc:
         raise RuntimeError("no C compiler to build the wl-paste shim")
     subprocess.run([cc, "-O2", "-o", str(exe), str(src)],

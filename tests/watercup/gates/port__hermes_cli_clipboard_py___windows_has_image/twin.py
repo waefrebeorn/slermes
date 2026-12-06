@@ -16,16 +16,17 @@ from watercup_twin_runtime import TwinBase
 
 _GATE = Path(__file__).resolve().parent
 _BUILD = _GATE.parents[1] / "build"
+_WINLIBS_GCC = "C:/winlibs/mingw64/bin/gcc.exe"
 _NAMES = ("powershell.exe", "pwsh.exe") if os.name == "nt" else ("powershell", "pwsh")
-_SANDBOX = _BUILD / "_cwd" / "port__hermes_cli_clipboard_py___windows_has_image_twin"
+_SANDBOX = _BUILD / "_cwd" / (_GATE.name + "_twin")
 
 
 def _ensure_shims():
     _BUILD.mkdir(parents=True, exist_ok=True)
     src = _GATE.parent / "port__hermes_cli_clipboard_py___windows_save" / "fake_powershell.c"
-    cc = "C:/winlibs/mingw64/bin/gcc.exe" if os.path.exists("C:/winlibs/mingw64/bin/gcc.exe") else None
-    if not cc:
-        cc = shutil.which("gcc") or shutil.which("cc")
+    cc = os.environ.get("WATERCUP_CC") or shutil.which("gcc") or shutil.which("cc")
+    if not cc and os.path.exists(_WINLIBS_GCC):
+        cc = _WINLIBS_GCC
     for name in _NAMES:
         exe = _BUILD / name
         if exe.exists() and src.exists() and exe.stat().st_mtime >= src.stat().st_mtime:

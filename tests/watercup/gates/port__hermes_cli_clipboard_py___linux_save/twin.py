@@ -16,7 +16,8 @@ from watercup_twin_runtime import TwinBase
 
 _GATE = Path(__file__).resolve().parent
 _BUILD = _GATE.parents[1] / "build"
-_SANDBOX = _BUILD / "_cwd" / "port__hermes_cli_clipboard_py___linux_save_twin"
+_WINLIBS_GCC = "C:/winlibs/mingw64/bin/gcc.exe"
+_SANDBOX = _BUILD / "_cwd" / (_GATE.name + "_twin")
 _TOOLS = (("powershell.exe" if os.name == "nt" else "powershell", "port__hermes_cli_clipboard_py___windows_save", "fake_powershell.c"),
           ("wl-paste.exe" if os.name == "nt" else "wl-paste", "port__hermes_cli_clipboard_py___wayland_save", "fake_wl_paste.c"),
           ("xclip.exe" if os.name == "nt" else "xclip", "port__hermes_cli_clipboard_py___xclip_save", "fake_xclip.c"))
@@ -35,9 +36,9 @@ _MODES = {
 
 def _ensure_shims():
     _BUILD.mkdir(parents=True, exist_ok=True)
-    cc = "C:/winlibs/mingw64/bin/gcc.exe" if os.path.exists("C:/winlibs/mingw64/bin/gcc.exe") else None
-    if not cc:
-        cc = shutil.which("gcc") or shutil.which("cc")
+    cc = os.environ.get("WATERCUP_CC") or shutil.which("gcc") or shutil.which("cc")
+    if not cc and os.path.exists(_WINLIBS_GCC):
+        cc = _WINLIBS_GCC
     for exe_name, gate_dir, src_name in _TOOLS:
         exe = _BUILD / exe_name
         src = _GATE.parent / gate_dir / src_name
