@@ -1,15 +1,46 @@
-"""twin for cron/jobs.py:referenced_skill_names (thin: shared runtime, cross-OS)."""
+"""twin for cron/jobs.py:referenced_skill_names."""
+import json
+import tempfile
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
+def _sandbox(mod, jobs):
+    tmp = tempfile.mkdtemp(prefix="wc_store_")
+    cron_dir = Path(tmp) / "cron"
+    cron_dir.mkdir(parents=True, exist_ok=True)
+    jobs_file = cron_dir / "jobs.json"
+    jobs_file.write_text(json.dumps({"jobs": jobs}), encoding="utf-8")
+    return mod._CronStorePaths(cron_dir, jobs_file, cron_dir / "output"), jobs_file
+
+
+def _stored(jobs_file):
+    try:
+        data = json.loads(jobs_file.read_text(encoding="utf-8"))
+        return data.get("jobs", []) if isinstance(data, dict) else data
+    except OSError:
+        return "none"
 
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/jobs.py"
     PY_FN = "referenced_skill_names"
-    C_FN = "referenced_skill_names"
+    C_FN = "cronjobs_referenced_skill_names_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        saved = mod._current_cron_store
+        store, _jf = _sandbox(mod, fx.get("jobs", []))
+        try:
+            mod._current_cron_store = lambda: store
+            return json.dumps(sorted(self._fn()))
+        finally:
+            mod._current_cron_store = saved
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()

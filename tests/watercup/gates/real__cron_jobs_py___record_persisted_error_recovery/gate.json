@@ -3,12 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cronjobs_record_persisted_core",
+  "c_fn": "cronjobs_record_persisted_error_recovery_core",
   "py_module": "cron/jobs.py",
   "py_fn": "_record_persisted_error_recovery",
   "inputs": [
-    "{\"id\":\"j1\",\"name\":\"Job One\"}|2026-01-01T00:00:00+00:00|2026-01-02T03:04:05+00:00|[]|0",
-    "{\"id\":\"j2\"}|prev|2026-01-02T03:04:05+00:00|[{\"x\":1}]|41"
+    "{\"state\": {\"count\": 0, \"recent\": []}, \"job\": {\"id\": \"j1\", \"name\": \"jobone\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"cron\", \"expr\": \"0 9 * * *\", \"display\": \"daily 9am\"}, \"enabled\": true, \"state\": \"scheduled\"}, \"prev\": \"2026-01-01T09:00:00+05:30\", \"_now\": 1767225600, \"_off\": 19800}",
+    "{\"state\": {\"count\": 41, \"recent\": [{\"i\": 0}, {\"i\": 1}, {\"i\": 2}, {\"i\": 3}, {\"i\": 4}, {\"i\": 5}, {\"i\": 6}, {\"i\": 7}, {\"i\": 8}, {\"i\": 9}, {\"i\": 10}, {\"i\": 11}, {\"i\": 12}, {\"i\": 13}, {\"i\": 14}, {\"i\": 15}, {\"i\": 16}, {\"i\": 17}, {\"i\": 18}, {\"i\": 19}]}, \"job\": {\"id\": \"j1\", \"name\": \"\", \"prompt\": \"p\", \"skills\": [], \"skill\": null, \"schedule\": {\"kind\": \"cron\", \"expr\": \"0 9 * * *\", \"display\": \"daily 9am\"}, \"enabled\": true, \"state\": \"scheduled\"}, \"prev\": \"2026-01-02T09:00:00+05:30\", \"_now\": 1767225600, \"_off\": 19800}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -20,7 +20,10 @@
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
     "src/agent/secret_scope.c",
-    "lib/libcron/cron.c"
+    "lib/libcron/cron.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c"
   ],
   "cflags": [
     "-I",
@@ -33,5 +36,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was GATE_DEFECT. Entry shape (job_id/name-or-id/prev/rearmed) + counter/recent/file side effects; name fallback fixed for missing name."
+  "note": "PORTED (measured core). Counter + bounded recent + JSONL."
 }

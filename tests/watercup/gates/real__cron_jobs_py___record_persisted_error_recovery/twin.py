@@ -1,54 +1,51 @@
-"""twin for cron/jobs.py:_record_persisted_error_recovery (core form)."""
+"""twin for cron/jobs.py:_record_persisted_error_recovery."""
 import json
-import os
+import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from watercup_twin_runtime import TwinBase
+
+def _file_dump(path):
+    try:
+        return Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return "none"
 
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/jobs.py"
     PY_FN = "_record_persisted_error_recovery"
-    C_FN = "cronjobs_record_persisted_core"
-    _SANDBOX = Path(__file__).resolve().parents[2] / "build" / "_cwd" / (Path(__file__).resolve().parent.name + "_twin")
+    C_FN = "cronjobs_record_persisted_error_recovery_core"
 
     def call(self, inp, inputs, idx=0):
-        job_s, prev, nowiso, recent_s, counter_s = inp.split("|", 4)
-        self._SANDBOX.mkdir(parents=True, exist_ok=True)
-        prev_cwd = os.getcwd()
-        os.chdir(self._SANDBOX)
+        fx = json.loads(inp)
+        mod = self._mod
+        tz = timezone(timedelta(seconds=fx.get("_off", 0)))
+        fixed = datetime.fromtimestamp(fx.get("_now", 0), tz=timezone.utc).astimezone(tz)
+        tmp = tempfile.mkdtemp(prefix="wc_telem_")
+        cron_dir = Path(tmp) / "cron"
+        cron_dir.mkdir(parents=True, exist_ok=True)
+        store = mod._CronStorePaths(cron_dir, cron_dir / "jobs.json", cron_dir / "output")
+        saved_store = mod._current_cron_store
+        saved_now = mod._hermes_now
+        saved_count = mod._persisted_error_recoveries
+        saved_recent = mod._persisted_error_recoveries_recent
+        state = fx.get("state", {})
+        recent = list(state.get("recent", []))
         try:
-            job = json.loads(job_s)
-            recent = json.loads(recent_s)
-            tel = Path("tel")
-            tel.mkdir(exist_ok=True)
-            out = tel / "persisted_error_recoveries.jsonl"
-            try:
-                out.unlink()
-            except OSError:
-                pass
-            saved_store = self._mod._current_cron_store
-            saved_now = self._mod._hermes_now
-            saved_counter = self._mod._persisted_error_recoveries
-            saved_recent = self._mod._persisted_error_recoveries_recent
-            self._mod._current_cron_store = lambda: type("S", (), {"cron_dir": Path("tel")})()
-            from datetime import datetime
-            self._mod._hermes_now = lambda: datetime.fromisoformat(nowiso)
-            self._mod._persisted_error_recoveries = int(counter_s)
-            self._mod._persisted_error_recoveries_recent = recent
-            try:
-                self._fn(job, prev)
-                entry = recent[-1] if recent else None
-                counter = self._mod._persisted_error_recoveries
-            finally:
-                self._mod._current_cron_store = saved_store
-                self._mod._hermes_now = saved_now
-                self._mod._persisted_error_recoveries = saved_counter
-                self._mod._persisted_error_recoveries_recent = saved_recent
-            content = out.read_text(encoding="utf-8") if out.exists() else ""
-            return "%d|%s|%s|%s" % (counter, json.dumps(recent), json.dumps(entry), content.replace("\n", "|"))
+            mod._current_cron_store = lambda: store
+            mod._hermes_now = lambda: fixed
+            mod._persisted_error_recoveries = int(state.get("count", 0))
+            mod._persisted_error_recoveries_recent = recent
+            self._fn(fx.get("job"), fx.get("prev"))
+            out_state = {"count": mod._persisted_error_recoveries, "recent": list(mod._persisted_error_recoveries_recent)}
+            return json.dumps(out_state) + "|" + _file_dump(cron_dir / "persisted_error_recoveries.jsonl")
         finally:
-            os.chdir(prev_cwd)
+            mod._current_cron_store = saved_store
+            mod._hermes_now = saved_now
+            mod._persisted_error_recoveries = saved_count
+            mod._persisted_error_recoveries_recent = saved_recent
 
     def norm(self, c, result):
         c.valstr(result)

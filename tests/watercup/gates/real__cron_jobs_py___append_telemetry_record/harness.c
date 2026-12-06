@@ -1,60 +1,40 @@
-/* gate: _append_telemetry_record core -- pack "<recent dump>|<file content>" */
+/* gate: _append_telemetry_record core -- {"filename":..,"entry":..,"recent":[...]} pack recent|file */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <direct.h>
 #include "watercup.h"
 #include "json.h"
-extern void cronjobs_append_telemetry_core(const char *dir, const char *filename,
-                                           const json_t *entry, json_t *recent);
-static void unescape_nl(char *s) {
-    char *r = s, *w = s;
-    while (*r) {
-        if (r[0] == '\\' && r[1] == 'n') { *w++ = '\n'; r += 2; }
-        else *w++ = *r++;
-    }
-    *w = '\0';
-}
+extern void cronjobs_append_telemetry_record_core(json_t *recent, const json_t *entry,
+                                                  const char *cron_dir, const char *filename);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    mkdir("tel", 0755);
+    mkdir("cron", 0755);
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_append_telemetry_record");
-        const char *fix = argv[i];
-        const char *b1 = strchr(fix, '|');
-        const char *b2 = b1 ? strchr(b1 + 1, '|') : NULL;
-        char pack[16384];
-        if (!b1 || !b2) { snprintf(pack, sizeof(pack), "badfixture"); }
-        else {
-            char *err = NULL;
-            char *es = strndup(fix, (size_t)(b1 - fix));
-            char *rs = strndup(b1 + 1, (size_t)(b2 - (b1 + 1)));
-            char *pre = strdup(b2 + 1);
-            unescape_nl(pre);
-            json_t *entry = json_parse(es, &err);
-            json_t *recent = json_parse(rs, &err);
-            remove("tel/out.jsonl");
-            if (pre[0]) { FILE *f = fopen("tel/out.jsonl", "wb"); if (f) { for (char *q = pre; *q; q++) { if (*q == '\n') fputc('\r', f); fputc(*q, f); } fclose(f); } }
-            cronjobs_append_telemetry_core("tel", "out.jsonl", entry, recent);
-            char *rdump = recent ? json_dumps_default(recent) : NULL;
-            char fbuf[8192];
-            fbuf[0] = '\0';
-            FILE *f = fopen("tel/out.jsonl", "rb");
-            if (f) { size_t n = fread(fbuf, 1, sizeof(fbuf) - 1, f); fbuf[n] = '\0'; fclose(f); }
-            char *w = fbuf;
-            for (char *p = fbuf; *p; p++) {
-                if (p[0] == '\r' && p[1] == '\n') { *w++ = '|'; p++; }
-                else if (*p == '\n') *w++ = '|';
-                else *w++ = *p;
-            }
-            *w = '\0';
-            snprintf(pack, sizeof(pack), "%s|%s", rdump ? rdump : "null", fbuf);
-            free(rdump); free(es); free(rs); free(pre);
-            if (entry) json_free(entry);
-            if (recent) json_free(recent);
-            free(err);
+        remove("cron/telemetry_test.jsonl");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *recent = fx ? json_obj_get(fx, "recent") : NULL;
+        json_t *entry = fx ? json_obj_get(fx, "entry") : NULL;
+        json_t *fnv = fx ? json_obj_get(fx, "filename") : NULL;
+        cronjobs_append_telemetry_record_core(recent, entry, "cron",
+                                              fnv && fnv->type == JSON_STRING ? fnv->str_val : "telemetry_test.jsonl");
+        char *rd = recent ? json_dumps_default(recent) : NULL;
+        char fbuf[65536];
+        snprintf(fbuf, sizeof(fbuf), "none");
+        FILE *f = fopen("cron/telemetry_test.jsonl", "r");
+        if (f) {
+            size_t got = fread(fbuf, 1, sizeof(fbuf) - 1, f);
+            fbuf[got] = '\0';
+            fclose(f);
         }
+        char pack[131072];
+        snprintf(pack, sizeof(pack), "%s|%s", rd ? rd : "null", fbuf);
         WCUP_VALSTR(pack);
+        free(rd);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

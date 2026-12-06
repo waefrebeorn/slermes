@@ -5734,6 +5734,282 @@ int cronjobs_classify_stale_cron_next_run_core(const json_t *schedule,
     return 2;
 }
 
+/* PoPs: referenced_skill_names/rewrite_skill_refs/_set_alert_flag/
+ * _append_telemetry_record/_record_persisted_error_recovery/
+ * _record_timezone_migration_catchup cores @ cron/jobs.py
+ * referenced: sorted unique canonical names over records.
+ * telemetry state: {"count": n, "recent": [...]}; appends JSONL too. */
+json_t *cronjobs_referenced_skill_names_core(json_t *jobs) {
+    json_t *out = json_array();
+    if (!jobs || jobs->type != JSON_ARRAY) return out;
+    for (size_t i = 0; i < jobs->c.count; i++) {
+        json_t *job = jobs->c.items[i];
+        if (!job || job->type != JSON_OBJECT) continue;
+        json_t *sv = json_object_get(job, "skill");
+        const char *skill_c = (sv && sv->type == JSON_STRING) ? sv->str_val : NULL;
+        json_t *names = cronjobs_normalize_skill_list(skill_c, json_object_get(job, "skills"));
+        if (!names) continue;
+        for (size_t k = 0; k < names->c.count; k++) {
+            const char *nm = json_string_value(names->c.items[k]);
+            char *canon = cronjobs_canonical_skill_ref(nm ? nm : "");
+            if (canon && *canon) {
+                int seen = 0;
+                for (size_t q = 0; q < out->c.count; q++) {
+                    const char *e = json_string_value(out->c.items[q]);
+                    if (e && strcmp(e, canon) == 0) { seen = 1; break; }
+                }
+                if (!seen) json_append(out, json_string(canon));
+            }
+            free(canon);
+        }
+        json_free(names);
+    }
+    /* LIVE returns a set; gates pack sorted. Sort ascending bytewise. */
+    for (size_t i = 0; i < out->c.count; i++) {
+        for (size_t k = i + 1; k < out->c.count; k++) {
+            const char *a = json_string_value(out->c.items[i]);
+            const char *b = json_string_value(out->c.items[k]);
+            if (a && b && strcmp(a, b) > 0) {
+                json_t *tmp = out->c.items[i];
+                out->c.items[i] = out->c.items[k];
+                out->c.items[k] = tmp;
+            }
+        }
+    }
+    return out;
+}
+
+json_t *cronjobs_rewrite_skill_refs_core(json_t *jobs, const json_t *consolidated,
+                                         const json_t *pruned) {
+    json_t *result = json_object();
+    json_t *rewrites = json_array();
+    json_set(result, "rewrites", rewrites);
+    int has_cons = consolidated && consolidated->type == JSON_OBJECT && consolidated->c.count > 0;
+    /* pruned_set = pruned - consolidated keys */
+    json_t *pruned_list = json_array();
+    if (pruned && pruned->type == JSON_ARRAY) {
+        for (size_t i = 0; i < pruned->c.count; i++) {
+            json_t *it = pruned->c.items[i];
+            const char *nm = (it && it->type == JSON_STRING) ? it->str_val : NULL;
+            if (!nm) continue;
+            if (consolidated && consolidated->type == JSON_OBJECT && json_object_get(consolidated, nm))
+                continue;
+            json_append(pruned_list, json_copy(it));
+        }
+    }
+    if (!has_cons && pruned_list->c.count == 0) {
+        json_set(result, "jobs_updated", json_number(0));
+        json_set(result, "jobs_scanned", json_number(0));
+        json_free(pruned_list);
+        return result;
+    }
+    long scanned = 0;
+    if (jobs && jobs->type == JSON_ARRAY) {
+        scanned = (long)jobs->c.count;
+        for (size_t i = 0; i < jobs->c.count; i++) {
+            json_t *job = jobs->c.items[i];
+            if (!job || job->type != JSON_OBJECT) continue;
+            json_t *sv = json_object_get(job, "skill");
+            const char *skill_c = (sv && sv->type == JSON_STRING) ? sv->str_val : NULL;
+            json_t *before = cronjobs_normalize_skill_list(skill_c, json_object_get(job, "skills"));
+            if (!before || before->c.count == 0) {
+                if (before) json_free(before);
+                continue;
+            }
+            json_t *mapped = json_object();
+            json_t *dropped = json_array();
+            json_t *new_skills = json_array();
+            for (size_t k = 0; k < before->c.count; k++) {
+                const char *nm = json_string_value(before->c.items[k]);
+                if (!nm) continue;
+                json_t *target = (consolidated && consolidated->type == JSON_OBJECT)
+                    ? json_object_get(consolidated, nm) : NULL;
+                if (target) {
+                    const char *tg = (target->type == JSON_STRING) ? target->str_val : NULL;
+                    json_object_set(mapped, nm, tg ? json_string(tg) : json_copy(target));
+                    if (tg && *tg) {
+                        int seen = 0;
+                        for (size_t q = 0; q < new_skills->c.count; q++) {
+                            const char *e = json_string_value(new_skills->c.items[q]);
+                            if (e && strcmp(e, tg) == 0) { seen = 1; break; }
+                        }
+                        if (!seen) json_append(new_skills, json_string(tg));
+                    }
+                } else {
+                    int is_pruned = 0;
+                    for (size_t q = 0; q < pruned_list->c.count; q++) {
+                        const char *e = json_string_value(pruned_list->c.items[q]);
+                        if (e && strcmp(e, nm) == 0) { is_pruned = 1; break; }
+                    }
+                    if (is_pruned) {
+                        json_append(dropped, json_string(nm));
+                    } else {
+                        int seen = 0;
+                        for (size_t q = 0; q < new_skills->c.count; q++) {
+                            const char *e = json_string_value(new_skills->c.items[q]);
+                            if (e && strcmp(e, nm) == 0) { seen = 1; break; }
+                        }
+                        if (!seen) json_append(new_skills, json_string(nm));
+                    }
+                }
+            }
+            if (mapped->c.count == 0 && dropped->c.count == 0) {
+                json_free(mapped);
+                json_free(dropped);
+                json_free(new_skills);
+                json_free(before);
+                continue;
+            }
+            json_object_set(job, "skills", json_copy(new_skills));
+            if (new_skills->c.count > 0)
+                json_object_set(job, "skill", json_copy(new_skills->c.items[0]));
+            else
+                json_object_set(job, "skill", json_null());
+            json_t *entry = json_object();
+            json_t *idv = json_object_get(job, "id");
+            json_object_set(entry, "job_id", idv ? json_copy(idv) : json_null());
+            json_t *namev = json_object_get(job, "name");
+            if (!cfg_py_truthy_any(namev)) namev = idv;
+            json_object_set(entry, "job_name", namev ? json_copy(namev) : json_null());
+            json_object_set(entry, "before", json_copy(before));
+            json_object_set(entry, "after", json_copy(new_skills));
+            json_object_set(entry, "mapped", mapped);
+            json_object_set(entry, "dropped", dropped);
+            json_append(rewrites, entry);
+            json_free(before);
+            json_free(new_skills);
+        }
+    }
+    json_free(pruned_list);
+    json_set(result, "jobs_updated", json_number((double)rewrites->c.count));
+    json_set(result, "jobs_scanned", json_number((double)scanned));
+    return result;
+}
+
+int cronjobs_set_alert_flag_core(json_t *jobs, const char *job_id, const char *field,
+                                 int value, int *found) {
+    if (found) *found = 0;
+    if (!jobs || jobs->type != JSON_ARRAY || !job_id || !field) return 0;
+    for (size_t i = 0; i < jobs->c.count; i++) {
+        json_t *job = jobs->c.items[i];
+        if (!job || job->type != JSON_OBJECT) continue;
+        json_t *idv = json_object_get(job, "id");
+        if (idv && idv->type == JSON_STRING && idv->str_val && strcmp(idv->str_val, job_id) == 0) {
+            if (found) *found = 1;
+            json_t *fv = json_object_get(job, field);
+            int prior = cfg_py_truthy_any(fv);
+            if (value) json_object_set(job, field, json_bool(1));
+            else json_obj_del(job, field);
+            return prior;
+        }
+    }
+    return 0;
+}
+
+void cronjobs_append_telemetry_record_core(json_t *recent, const json_t *entry,
+                                           const char *cron_dir, const char *filename) {
+    if (!recent || recent->type != JSON_ARRAY || !entry) return;
+    json_append(recent, json_copy(entry));
+    while (recent->c.count > 20) {
+        json_free(recent->c.items[0]);
+        memmove(&recent->c.items[0], &recent->c.items[1],
+                (recent->c.count - 1) * sizeof(recent->c.items[0]));
+        recent->c.count--;
+    }
+    if (!cron_dir || !filename) return;
+    mkdir_p(cron_dir, 0700);
+    char path[4096];
+    snprintf(path, sizeof(path), "%s/%s", cron_dir, filename);
+    char *line = json_dumps_default(entry);
+    if (!line) return;
+    FILE *f = fopen(path, "a");
+    if (f) {
+        fputs(line, f);
+        fputc('\n', f);
+        fclose(f);
+    }
+    free(line);
+}
+
+static void cfg_telemetry_entry_id_name(const json_t *job, json_t *entry) {
+    json_t *idv = json_object_get(job, "id");
+    json_object_set(entry, "job_id", idv ? json_copy(idv) : json_null());
+    json_t *namev = json_object_get(job, "name");
+    if (!cfg_py_truthy_any(namev)) namev = idv;
+    json_object_set(entry, "name", namev ? json_copy(namev) : json_null());
+}
+
+void cronjobs_record_persisted_error_recovery_core(json_t *state, const json_t *job,
+                                                   const char *previous_next_run,
+                                                   long long now_epoch, long long hermes_off,
+                                                   const char *cron_dir) {
+    if (!state || state->type != JSON_OBJECT || !job) return;
+    json_t *entry = json_object();
+    cfg_telemetry_entry_id_name(job, entry);
+    json_object_set(entry, "previous_next_run_at",
+                    previous_next_run ? json_string(previous_next_run) : json_null());
+    char nowbuf[64];
+    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    json_object_set(entry, "rearmed_at", json_string(nowbuf));
+    json_t *cnt = json_object_get(state, "count");
+    long long c = (cnt && cnt->type == JSON_NUMBER) ? (long long)cnt->num_val : 0;
+    json_object_set(state, "count", json_number((double)(c + 1)));
+    json_t *recent = json_object_get(state, "recent");
+    cronjobs_append_telemetry_record_core(recent, entry, cron_dir, "persisted_error_recoveries.jsonl");
+    json_free(entry);
+}
+
+json_t *cronjobs_persisted_error_recovery_stats_core(const json_t *state) {
+    json_t *out = json_object();
+    long long c = 0;
+    json_t *recent = NULL;
+    if (state && state->type == JSON_OBJECT) {
+        json_t *cnt = json_object_get(state, "count");
+        if (cnt && cnt->type == JSON_NUMBER) c = (long long)cnt->num_val;
+        recent = json_object_get(state, "recent");
+    }
+    json_object_set(out, "persisted_error_recoveries", json_number((double)c));
+    json_object_set(out, "recent", recent ? json_copy(recent) : json_array());
+    return out;
+}
+
+void cronjobs_record_timezone_migration_catchup_core(json_t *state, const json_t *job,
+                                                     const char *raw_iso, const char *norm_iso,
+                                                     long long now_epoch, long long hermes_off,
+                                                     const char *cron_dir) {
+    if (!state || state->type != JSON_OBJECT || !job) return;
+    json_t *entry = json_object();
+    cfg_telemetry_entry_id_name(job, entry);
+    json_t *sched = json_object_get(job, "schedule");
+    json_t *expr = (sched && sched->type == JSON_OBJECT) ? json_object_get(sched, "expr") : NULL;
+    json_object_set(entry, "expr", expr ? json_copy(expr) : json_null());
+    json_object_set(entry, "stored_next_run_at", raw_iso ? json_string(raw_iso) : json_null());
+    json_object_set(entry, "normalized_next_run_at", norm_iso ? json_string(norm_iso) : json_null());
+    char nowbuf[64];
+    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    json_object_set(entry, "fired_at", json_string(nowbuf));
+    json_t *cnt = json_object_get(state, "count");
+    long long c = (cnt && cnt->type == JSON_NUMBER) ? (long long)cnt->num_val : 0;
+    json_object_set(state, "count", json_number((double)(c + 1)));
+    json_t *recent = json_object_get(state, "recent");
+    cronjobs_append_telemetry_record_core(recent, entry, cron_dir, "timezone_migration_catchups.jsonl");
+    json_free(entry);
+}
+
+json_t *cronjobs_timezone_migration_catchup_stats_core(const json_t *state) {
+    json_t *out = json_object();
+    long long c = 0;
+    json_t *recent = NULL;
+    if (state && state->type == JSON_OBJECT) {
+        json_t *cnt = json_object_get(state, "count");
+        if (cnt && cnt->type == JSON_NUMBER) c = (long long)cnt->num_val;
+        recent = json_object_get(state, "recent");
+    }
+    json_object_set(out, "timezone_migration_catchups", json_number((double)c));
+    json_object_set(out, "recent", recent ? json_copy(recent) : json_array());
+    return out;
+}
+
 bool cronjobs_claim_is_live(const json_t *claim, time_t now, double ttl_seconds)
 {
     if (!claim || !json_is_object(claim)) return false;
