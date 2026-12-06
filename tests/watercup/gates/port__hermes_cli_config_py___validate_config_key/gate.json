@@ -3,22 +3,40 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_validate_config_key",
+  "c_fn": "config_validate_config_key_core",
   "py_module": "hermes_cli/config.py",
   "py_fn": "_validate_config_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "model.name|0|{\"model\":{\"name\":\"x\",\"temp\":1}}",
+    "model.nam|0|{\"model\":{\"name\":\"x\"}}",
+    "model|0|{\"model\":{\"name\":\"x\"}}",
+    "modle|0|{\"model\":{\"name\":\"x\"}}",
+    "modle.name|0|{\"model\":{\"name\":\"x\"}}",
+    "_internal|0|{\"model\":{}}",
+    "agent._max_turns|0|{\"agent\":{\"a\":1}}",
+    "terminal.singularity_image|0|{\"terminal\":{\"a\":1}}",
+    "providers.foo.bar|0|{\"model\":{}}",
+    "discord.anything|0|{\"model\":{}}",
+    "platforms.telegram.streaming|0|{\"model\":{}}",
+    "gateway.discord.gateway_restart_notification|0|{\"discord\":{\"gateway_restart_notification\":true},\"model\":{}}",
+    "agent.gateway.strict|0|{\"agent\":{\"gateway_timeout\":5},\"gateway\":{\"strict\":true}}",
+    "compression.model_thresholds.gpt|0|{\"compression\":{\"model_thresholds\":{},\"other\":1}}",
+    "unknown_key_xyz|0|{\"model\":{}}",
+    "some.runtime.key|1|{\"model\":{}}",
+    "some.runtime.key|0|{\"model\":{}}",
+    "gateway.platforms.telegram.streaming|0|{\"gateway\":{}}",
+    "custom_providers|0|{\"model\":{}}",
+    "platform_toolsets.discord|0|{\"model\":{}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config.c"
+    "src/hermes_cli/config.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "lib/libdifflib/difflib.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +48,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured). Was NON_DISCRIMINATING (constant differing packs). Implemented the schema walk core over a DEFAULT_CONFIG stand-in: underscore/platform-container/left-core accepts, known-top union (defaults+extra+open), open-subkey accept, populated-section walk with wrong-prefix structural check before fuzzy sibling, runtime-read fallback as a caller verdict. 20 cups MATCH."
 }

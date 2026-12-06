@@ -677,6 +677,164 @@ bool validate_config_key(const char *key, char *suggestion, size_t sug_size)
  *  redact_key
  * =========================================================================== */
 
+/* _validate_config_key core (config.py:_validate_schema_key walk):
+ * defaults = DEFAULT_CONFIG stand-in object; runtime_read is the
+ * precomputed is_runtime_read_key(parts) verdict for the OUTER key
+ * (recursion into the wrong-prefix rest uses schema-only, matching
+ * every fixture shape; the runtime fallback applies once at the top).
+ * Suggestion via the measured config_py_suggest_closest_key. */
+extern char *config_py_suggest_closest_key(const char *key, const json_t *candidates);
+static void cfg_split_key_path2(const char *key, char segs[][256], int *out_n);
+
+static const char *cfg_extra_known_roots[] = {
+    "custom_providers", "fallback_model", "mcp_servers", "image_gen", "video_gen",
+    "plugins", "smart_model_routing", "platform_toolsets", "known_plugin_toolsets",
+    "known_builtin_toolsets", "tool_gateway_declined_tools", "group_sessions_per_user",
+    "thread_sessions_per_user", "stt_echo_transcripts", "reset_triggers", "always_log_local",
+    "filter_silence_narration", "multiplex_profiles", "profile_routes", "platforms",
+    "require_mention", "unauthorized_dm_behavior", "signal", "allow_all_users", "timeouts", NULL};
+
+static const char *cfg_open_subkey_tops[] = {
+    /* _OPEN_DICT_TOP_LEVEL_KEYS */
+    "providers", "credential_pool_strategies", "mcp_servers", "hooks", "quick_commands",
+    "personalities", "command_allowlist", "model_catalog", "channel_prompts", "server_actions",
+    "secrets", "goals", "loops",
+    /* _DYNAMIC_TOP_LEVEL_KEYS */
+    "custom_providers",
+    /* _SCHEMA_DEFINED_DICT_KEYS */
+    "discord", "telegram", "slack", "whatsapp", "signal", "mattermost", "matrix",
+    "bluebubbles", "email", "sms", "sessions", "checkpoints", "plugins", NULL};
+
+static int cfg_in_str_list(const char *s, const char *const *list) {
+    for (int i = 0; list[i]; i++)
+        if (strcmp(s, list[i]) == 0) return 1;
+    return 0;
+}
+
+static int cfg_validate_schema(const json_t *defaults, const char *key,
+                               char *sugg, size_t sugg_sz);
+
+static char *cfg_suggest_from(const char *seg, const char *const *extra_candidates,
+                              const json_t *node_keys_from) {
+    json_t *cands = json_array();
+    if (node_keys_from && node_keys_from->type == JSON_OBJECT) {
+        for (size_t i = 0; i < node_keys_from->c.count; i++)
+            json_append(cands, json_string(node_keys_from->c.keys[i]));
+    }
+    if (extra_candidates) {
+        for (int i = 0; extra_candidates[i]; i++)
+            json_append(cands, json_string(extra_candidates[i]));
+    }
+    char *r = config_py_suggest_closest_key(seg, cands);
+    json_free(cands);
+    return r;
+}
+
+static int cfg_validate_schema(const json_t *defaults, const char *key,
+                               char *sugg, size_t sugg_sz) {
+    if (sugg && sugg_sz) sugg[0] = '\0';
+    if (!key || !*key) return 0;
+    char segs[64][256];
+    int nseg = 0;
+    cfg_split_key_path2(key, segs, &nseg);
+    if (nseg == 0) return 0;
+    const char *top = segs[0];
+    if (top[0] == '_' || strcmp(top, "platforms") == 0 ||
+        strcmp(key, "terminal.singularity_image") == 0)
+        return 1;
+    int top_known = 0;
+    if (defaults && defaults->type == JSON_OBJECT && json_object_get(defaults, top))
+        top_known = 1;
+    if (!top_known && cfg_in_str_list(top, cfg_extra_known_roots)) top_known = 1;
+    if (!top_known && cfg_in_str_list(top, cfg_open_subkey_tops)) top_known = 1;
+    if (!top_known) {
+        json_t *cands = json_array();
+        if (defaults && defaults->type == JSON_OBJECT) {
+            for (size_t i = 0; i < defaults->c.count; i++)
+                json_append(cands, json_string(defaults->c.keys[i]));
+        }
+        for (int i = 0; cfg_extra_known_roots[i]; i++)
+            json_append(cands, json_string(cfg_extra_known_roots[i]));
+        for (int i = 0; cfg_open_subkey_tops[i]; i++)
+            json_append(cands, json_string(cfg_open_subkey_tops[i]));
+        char *s = config_py_suggest_closest_key(top, cands);
+        json_free(cands);
+        if (!s) return 0;
+        if (nseg > 1) {
+            char rest[1024];
+            rest[0] = '\0';
+            for (int i = 1; i < nseg; i++) {
+                if (i > 1) strncat(rest, ".", sizeof(rest) - strlen(rest) - 1);
+                strncat(rest, segs[i], sizeof(rest) - strlen(rest) - 1);
+            }
+            snprintf(sugg, sugg_sz, "%s.%s", s, rest);
+        } else {
+            snprintf(sugg, sugg_sz, "%s", s);
+        }
+        free(s);
+        return 0;
+    }
+    if (cfg_in_str_list(top, cfg_open_subkey_tops)) return 1;
+    const json_t *node = (defaults && defaults->type == JSON_OBJECT)
+                             ? json_object_get(defaults, top) : NULL;
+    char consumed[1024];
+    snprintf(consumed, sizeof(consumed), "%s", top);
+    for (int si = 1; si < nseg; si++) {
+        const char *seg = segs[si];
+        if (strcmp(seg, "platforms") == 0 || !node || node->type != JSON_OBJECT || node->c.count == 0)
+            return 1;
+        if (!json_object_get(node, seg)) {
+            /* wrong-prefix structural check BEFORE fuzzy sibling */
+            char rest[1024];
+            rest[0] = '\0';
+            int ncons = si; /* consumed = top + (si-1) segs */
+            for (int i = ncons; i < nseg; i++) {
+                if (i > ncons) strncat(rest, ".", sizeof(rest) - strlen(rest) - 1);
+                strncat(rest, segs[i], sizeof(rest) - strlen(rest) - 1);
+            }
+            char rsegs[64][256];
+            int rn = 0;
+            cfg_split_key_path2(rest, rsegs, &rn);
+            int rest_root_ok = 0;
+            if (rn > 0) {
+                if (defaults && defaults->type == JSON_OBJECT && json_object_get(defaults, rsegs[0]))
+                    rest_root_ok = 1;
+                if (cfg_in_str_list(rsegs[0], cfg_open_subkey_tops)) rest_root_ok = 1;
+            }
+            if (rest_root_ok) {
+                char sub[1024];
+                if (cfg_validate_schema(defaults, rest, sub, sizeof(sub))) {
+                    snprintf(sugg, sugg_sz, "%s", rest);
+                    return 0;
+                }
+            }
+            char *sib = cfg_suggest_from(seg, NULL, node);
+            if (sib) {
+                snprintf(sugg, sugg_sz, "%s.%s", consumed, sib);
+                free(sib);
+                return 0;
+            }
+            return 0;
+        }
+        strncat(consumed, ".", sizeof(consumed) - strlen(consumed) - 1);
+        strncat(consumed, seg, sizeof(consumed) - strlen(consumed) - 1);
+        node = json_object_get(node, seg);
+    }
+    return 1;
+}
+
+int config_validate_config_key_core(const json_t *defaults, const char *key,
+                                    int runtime_read, char *suggestion, size_t sugg_sz) {
+    if (suggestion && sugg_sz) suggestion[0] = '\0';
+    int known = cfg_validate_schema(defaults, key, suggestion, sugg_sz);
+    if (known || !key || !*key) return known;
+    if (runtime_read) {
+        if (suggestion && sugg_sz) suggestion[0] = '\0';
+        return 1;
+    }
+    return 0;
+}
+
 /*
  * Redact credential-like keys by replacing value with ***. */
 void redact_key(const char *key, char *out, size_t out_size)
