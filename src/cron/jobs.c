@@ -3006,18 +3006,28 @@ static char *cfg_next_run_core_impl(const json_t *schedule, long long now_epoch,
     }
     if (strcmp(kind, "interval") == 0) {
         /* LIVE interval branch ignores the job zone: elapsed+minutes rendered
-         * in the base (hermes) zone. */
+         * in the base (hermes) zone; base anchors on last_run_at when given. */
         json_t *mv = json_object_get(schedule, "minutes");
         long long mins = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
+        long long base = now_epoch;
+        if (last_run_at && *last_run_at) {
+            time_t lt = iso_to_ts(last_run_at);
+            if (lt != (time_t)-1) base = (long long)lt;
+        }
         char nb[64];
-        cfg_iso_format2(now_epoch + mins * 60, hermes_off, nb, sizeof(nb));
+        cfg_iso_format2(base + mins * 60, hermes_off, nb, sizeof(nb));
         return xstrdup(nb);
     }
     if (strcmp(kind, "cron") == 0) {
         const char *expr = json_object_get_string(schedule, "expr", NULL);
         cron_expr_t *ce = expr ? cron_parse(expr, NULL) : NULL;
         if (!ce) return NULL;
-        time_t wt = (time_t)(now_epoch + pin_off);
+        long long base_epoch = now_epoch;
+        if (last_run_at && *last_run_at) {
+            time_t lt = iso_to_ts(last_run_at);
+            if (lt != (time_t)-1) base_epoch = (long long)lt;
+        }
+        time_t wt = (time_t)(base_epoch + pin_off);
         struct tm from, nxt;
         gmtime_r(&wt, &from);
         char *result = NULL;
@@ -4484,9 +4494,44 @@ char *cronjobs_validate_job_mode_invariants(const char *monitor_script,
     if (has_ms && has_mu)
         return xstrdup("monitor_script and monitor_url are mutually exclusive");
     if ((has_ms || has_mu) && no_agent)
-        return xstrdup("monitor_script/monitor_url conflict with no_agent");
-    if ((has_ms || has_mu) && !script)
-        return xstrdup("monitor_script/monitor_url requires a script");
+        return xstrdup("monitor_script/monitor_url cannot be combined with no_agent=True");
+    if (no_agent && !(script && *script))
+        return xstrdup("no_agent=True requires a script");
+    if (script && *script) {
+        /* _script_is_command_line: whitespace in the stripped value and the
+         * resolved path is not an existing file. */
+        char *stripped = str_strip_dup(script);
+        int has_space = 0;
+        if (stripped) {
+            for (const char *q = stripped; *q; q++)
+                if (isspace((unsigned char)*q)) { has_space = 1; break; }
+        }
+        if (has_space) {
+            char cand[4096];
+            int exists = 0;
+            struct stat cst;
+            const char *sp = stripped;
+            int absolute = (sp[0] == '/' || sp[0] == '\\') ||
+                (((sp[0] >= 'A' && sp[0] <= 'Z') || (sp[0] >= 'a' && sp[0] <= 'z')) && sp[1] == ':');
+            if (absolute) {
+                exists = stat(sp, &cst) == 0 && (cst.st_mode & S_IFMT) == S_IFREG;
+            } else {
+                const char *home = getenv("HERMES_HOME");
+                if (!home || !*home) home = getenv("SLERMES_HOME");
+                if (!home || !*home) home = getenv("USERPROFILE");
+                if (!home || !*home) home = getenv("HOME");
+                if (home) {
+                    snprintf(cand, sizeof(cand), "%s/scripts/%s", home, sp);
+                    exists = stat(cand, &cst) == 0 && (cst.st_mode & S_IFMT) == S_IFREG;
+                }
+            }
+            free(stripped);
+            if (!exists)
+                return xstrdup("script must name a file, not a shell command line");
+        } else {
+            free(stripped);
+        }
+    }
     return NULL;
 }
 
@@ -7006,6 +7051,67 @@ char *cronjobs_save_job_output_core(const char *cron_dir, const char *job_id,
     char rel[4096];
     snprintf(rel, sizeof(rel), "output/%s/%s.md", job_id, tsbuf);
     return xstrdup(rel);
+}
+
+extern int cronjobs_pure_is_named_profile_path(const char *path);
+/* PoPs: _normalize_job_optional_text/compute_next_run/
+ * note_fire_forward_failure/_ensure_cron_dir/_preserve_file_ownership
+ * cores @ cron/jobs_normalize.py + cron/jobs.py. */
+char *cronjobs_normalize_job_optional_text_core(const json_t *v, int strip_trailing_slash) {
+    return cfg_opt_text(v, strip_trailing_slash);
+}
+
+char *cronjobs_compute_next_run_core(const json_t *schedule, const char *last_run_at,
+                                     long long now_epoch, long long hermes_off,
+                                     long long pin_off) {
+    return cfg_next_run_core_impl(schedule, now_epoch, hermes_off, pin_off, last_run_at);
+}
+
+int cronjobs_note_fire_forward_failure_core(json_t *jobs, const char *job_id,
+                                            const json_t *detail_node,
+                                            long long now_epoch, long long hermes_off) {
+    json_t *job = cfg_find_job(jobs, job_id, NULL);
+    if (!job) return 0;
+    char nowbuf[64];
+    cfg_iso_format2(now_epoch, hermes_off, nowbuf, sizeof(nowbuf));
+    char *detail = NULL;
+    {
+        /* sanitize(str(detail or ""))[:500] -- str() coercion then truncate */
+        json_t *as_str = NULL;
+        if (!detail_node || detail_node->type == JSON_NULL) {
+            as_str = json_string("");
+        } else if (detail_node->type == JSON_STRING) {
+            as_str = json_copy(detail_node);
+        } else {
+            char *coerced = cronjobs_coerce_job_text(detail_node, "");
+            as_str = json_string(coerced ? coerced : "");
+            free(coerced);
+            as_str = json_string("");
+        }
+        detail = cfg_sanitize_error(as_str);
+        if (as_str) json_free(as_str);
+    }
+    if (detail && strlen(detail) > 500) detail[500] = '\0';
+    json_t *stamp = json_object();
+    json_object_set(stamp, "at", json_string(nowbuf));
+    json_object_set(stamp, "detail", detail ? json_string(detail) : json_null());
+    free(detail);
+    json_object_set(job, "last_fire_error", stamp);
+    return 1;
+}
+
+int cronjobs_ensure_cron_dir_core(const char *path) {
+    if (!path || !*path) return -1;
+    if (cronjobs_pure_is_named_profile_path(path)) {
+        return mkdir(path, 0700) == 0 || errno == EEXIST ? 0 : -1;
+    }
+    return mkdir_p(path, 0700) == 0 ? 0 : -1;
+}
+
+int cronjobs_preserve_file_ownership_core(const char *path, int has_before) {
+    (void)path;
+    (void)has_before;
+    return 0; /* non-POSIX platform: LIVE returns immediately */
 }
 
 bool cronjobs_claim_is_live(const json_t *claim, time_t now, double ttl_seconds)

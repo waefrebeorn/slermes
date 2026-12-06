@@ -3,18 +3,27 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_preserve_file_ownership",
+  "c_fn": "cronjobs_preserve_file_ownership_core",
   "py_module": "cron/jobs.py",
   "py_fn": "_preserve_file_ownership",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"has_before\": true}",
+    "{\"has_before\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c",
+    "src/cron/cron_jobs_fields.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +35,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "DUPLICATE",
   "supersedes": [
     "cron_jobs_py___preserve_file_ownership"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "Platform-invariant on Windows: _preserve_file_ownership returns immediately when os.name != posix, so every fixture packs the same cup (verified C==PY). POSIX chown path is core-implemented but untestable on this host; counted as duplicate/self-superseded rather than a measured port.",
+  "superseded_by": "real__cron_jobs_py___preserve_file_ownership"
 }

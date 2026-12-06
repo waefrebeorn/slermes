@@ -3,18 +3,33 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_validate_job_mode_invariants",
+  "c_fn": "cronjobs_validate_job_mode_invariants",
   "py_module": "cron/jobs_invariants.py",
   "py_fn": "_validate_job_mode_invariants",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"ms\": \"a.sh\", \"mu\": \"http://x\", \"na\": false, \"script\": null}",
+    "{\"ms\": \"a.sh\", \"mu\": null, \"na\": true, \"script\": \"a.sh\"}",
+    "{\"ms\": null, \"mu\": null, \"na\": true, \"script\": null}",
+    "{\"ms\": null, \"mu\": null, \"na\": true, \"script\": \"run.sh\"}",
+    "{\"ms\": null, \"mu\": null, \"na\": false, \"script\": \"echo hi\"}",
+    "{\"ms\": null, \"mu\": null, \"na\": false, \"script\": \"my script.sh\"}",
+    "{\"ms\": \"a.sh\", \"mu\": null, \"na\": false, \"script\": null}",
+    "{\"ms\": null, \"mu\": null, \"na\": false, \"script\": null}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/cron/jobs.c",
+    "src/cron/port_jobs_pure.c",
+    "src/cron/cron_jobs_fields.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +41,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "py_module re-pointed to cron/jobs_invariants.py: the gate named a module that does not def _validate_job_mode_invariants (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured; port rewritten to LIVE logic incl. command-line check)."
 }
