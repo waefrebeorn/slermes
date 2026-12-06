@@ -3,18 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "atomic_config_write",
+  "c_fn": "config_py_atomic_config_write",
   "py_module": "hermes_cli/config.py",
   "py_fn": "atomic_config_write",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"a\":{\"x\":1,\"y\":2},\"b\":3}|{\"a\":{\"x\":9}}",
+    "{\"a\":1}|{\"a\":2,\"b\":3}",
+    "{\"a\":{\"x\":1}}|{\"a\":7}",
+    "-|{\"a\":1}",
+    "{}|{\"a\":1}",
+    "{\"a\":{\"b\":{\"c\":1,\"d\":2}}}|{\"a\":{\"b\":{\"c\":9}}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/config_py_io.c",
+    "src/hermes_cli/config_ports.c",
+    "src/hermes_cli/config_py_pure.c",
+    "src/hermes_cli/config_pure.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +33,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured decision+semantic-write). Was PORT_BLIND. Omission guard added (recursive _omitted_config_paths core); pack compares token + re-read dump (LIVE writes YAML, port JSON -- byte format intentionally not cupped). _refuse_failed_read/redacted-credential guards outside fixture shapes (noted)."
 }

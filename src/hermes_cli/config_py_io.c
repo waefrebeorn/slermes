@@ -262,8 +262,21 @@ int config_py_require_readable_config_before_write(const char *config_path) {
 }
 
 /* PoP: config_py_atomic_config_write @ hermes_cli/config.py:atomic_config_write */
+extern char *cfg_omitted_config_paths(const json_t *existing, const json_t *proposed);
+json_t *read_user_config_raw(const char *cfg_path);
+
 int config_py_atomic_config_write(const char *config_path, const json_t *data) {
-    if (config_py_require_readable_config_before_write(config_path) != 0) return -1;
+    /* require rc: 0 empty-ok, 1 dict-ok, negative = refuse */
+    if (config_py_require_readable_config_before_write(config_path) < 0) return -1;
+    /* allow_omissions=False: refuse when the write drops existing paths */
+    json_t *existing = read_user_config_raw(config_path);
+    if (existing && data) {
+        char *omitted = cfg_omitted_config_paths(existing, data);
+        int refused = omitted && strcmp(omitted, "[]") != 0;
+        free(omitted);
+        if (refused) { json_free(existing); return -2; }
+    }
+    if (existing) json_free(existing);
     return write_config_json(config_path, data);
 }
 

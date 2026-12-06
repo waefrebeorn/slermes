@@ -1,21 +1,31 @@
-/* gate: real__hermes_cli_config_py__read_user_config_raw — GAP sentinel for read_user_config_raw */
+/* gate: real__hermes_cli_config_py__read_user_config_raw
+ * Sandbox cfg.yaml fixtures (content or "MISSING"). Pack dump. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "read_user_config_raw";
+#include "json.h"
+extern json_t *read_user_config_raw(const char *cfg_path);
+static void wf(const char *content) {
+    FILE *f = fopen("cfg.yaml", "wb");
+    if (!f) return;
+    for (const char *p = content; *p; p++) {
+        if (p[0] == '\\' && p[1] == 'n') { fputc('\n', f); p++; }
+        else fputc(*p, f);
+    }
+    fclose(f);
 }
-
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s read_user_config_raw <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("read_user_config_raw");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        remove("cfg.yaml");
+        if (strcmp(argv[i], "MISSING") != 0) wf(argv[i]);
+        json_t *res = read_user_config_raw("cfg.yaml");
+        char *dump = res ? json_dumps_default(res) : NULL;
+        WCUP_VALSTR(dump ? dump : "NULL");
+        free(dump);
+        if (res) json_free(res);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

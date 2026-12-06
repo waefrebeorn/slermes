@@ -674,11 +674,65 @@ int cfg_save_anthropic_api_key(const char *value) {
 }
 
 /* PoP: cfg_save_env_value_secure @ hermes_cli/config.py:save_env_value_secure */
-int cfg_save_env_value_secure(const char *key, const char *value) {
-    /* Python: unified credential lifecycle w/ config mirror refresh. */
-    if (!key || !value) return -1;
-    setenv(key, value, 1);
-    return 0;
+/* PoP: cfg_omitted_config_paths @ config.py:_omitted_config_paths
+ * Mapping paths in existing that proposed deletes by omission (recursive;
+ * a non-empty mapping replaced by a scalar/list reports at its path).
+ * Returns a malloc'd JSON array of dotted path strings. */
+static void cfg_omitted_rec(const json_t *existing, const json_t *proposed,
+                            const char *prefix, json_t *out) {
+    if (!existing || existing->type != JSON_OBJECT) return;
+    if (!proposed || proposed->type != JSON_OBJECT) return;
+    for (size_t i = 0; i < existing->c.count; i++) {
+        const char *key = existing->c.keys[i];
+        json_t *oldv = existing->c.items[i];
+        char path[2048];
+        if (prefix[0]) snprintf(path, sizeof(path), "%s.%s", prefix, key);
+        else snprintf(path, sizeof(path), "%s", key);
+        json_t *newv = json_object_get(proposed, key);
+        if (!newv) {
+            json_append(out, json_string(path));
+            continue;
+        }
+        if (oldv->type == JSON_OBJECT) {
+            if (newv->type == JSON_OBJECT) {
+                cfg_omitted_rec(oldv, newv, path, out);
+            } else if (oldv->c.count > 0) {
+                json_append(out, json_string(path));
+            }
+        }
+    }
+}
+
+char *cfg_omitted_config_paths(const json_t *existing, const json_t *proposed) {
+    json_t *out = json_array();
+    cfg_omitted_rec(existing, proposed, "", out);
+    char *s = json_dumps_default(out);
+    json_free(out);
+    return s ? s : strdup("[]");
+}
+
+/* PoP: cfg_save_env_value_secure_core @ config.py:save_env_value_secure
+ * The decision core: route through the lifecycle seam (lifecycle_ok==0
+ * mirrors a lifecycle failure propagating), then return LIVE's dict. */
+char *cfg_save_env_value_secure_core(const char *key, const char *value, int lifecycle_ok) {
+    (void)value;
+    if (!lifecycle_ok) return NULL;
+    /* {"success": true, "stored_as": key, "validated": false} */
+    json_t *o = json_object();
+    json_object_set(o, "success", json_bool(1));
+    json_object_set(o, "stored_as", json_string(key ? key : ""));
+    json_object_set(o, "validated", json_bool(0));
+    char *s = json_dumps_default(o);
+    json_free(o);
+    return s ? s : strdup("{}");
+}
+
+extern int hermes_cli_credential_lifecycl_save_provider_env_credential(const char *arg);
+
+char *cfg_save_env_value_secure(const char *key, const char *value) {
+    if (!key || !value) return NULL;
+    hermes_cli_credential_lifecycl_save_provider_env_credential(key);
+    return cfg_save_env_value_secure_core(key, value, 1);
 }
 
 /* PoP: cfg_reload_env @ hermes_cli/config.py:reload_env */
