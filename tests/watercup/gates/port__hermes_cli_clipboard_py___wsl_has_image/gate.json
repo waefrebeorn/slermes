@@ -7,18 +7,18 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "_wsl_has_image",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "has1",
+    "has2",
+    "has3",
+    "hasnone"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/clipboard_helpers.c"
+    "src/hermes_cli/clipboard_helpers.c",
+    "src/hermes_posix_compat.c"
   ],
   "cflags": [
     "-I",
@@ -30,10 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "NON_DISCRIMINATING",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "note": "NON-DISCRIMINATING as built, and the reason is the CONTRACT, not the fixture count. Each of these returns bool after shelling out to an external program (_windows_save -> powershell.exe via _ps_clipboard, _wsl_save -> wsl.exe, _wayland_save -> wl-paste, _xclip_save -> xclip), and on this host the answer is a constant False for every input -- so five fixtures produce one cup and the gate proves nothing. A boolean is the wrong observable: the reference's real output is the ARGV and PAYLOAD handed to the tool. Fix = SHIM PATH: a fake xclip/wl-paste/wsl/powershell first on PATH that records argv and stdin to a file, cupping 'tool_argv + payload bytes + return'. That is how subprocess-driving code is normally tested (fake executable on PATH, not a real clipboard)."
+  "note": "PORTED via PATH shim (was NON_DISCRIMINATING zero-params). Check legs of _ps_clipboard: rc==0 and 'True' in stdout, strategies in order, scripts byte-identical to LIVE. has1/has2/has3 pin which strategy first answers True; hasnone pins False. C defect fixed: old PoP called an invented Get-Clipboard script via clipboard_powershell_has_image and took any nonempty output as found."
 }

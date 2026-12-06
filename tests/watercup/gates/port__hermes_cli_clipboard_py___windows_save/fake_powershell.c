@@ -69,6 +69,29 @@ int main(int argc, char **argv) {
         fputs("ok\n", stdout);
         return 0;
     }
+    if (contains(script, "ContainsImage()")) {
+        fputs(strcmp(mode, "has1") == 0 ? "True\n" : "False\n", stdout);
+        return 0;
+    }
+    if (contains(script, "ReadAllBytes")) {
+        if (strcmp(mode, "strat3") == 0) {
+            fputs("iVBORw0KGgpBTFQh\n", stdout);
+            return 0;
+        }
+        if (strcmp(mode, "badb64") == 0) {
+            fputs("iVBORw0KGgpXQ1VQ\n", stdout);
+            return 0;
+        }
+        return 1;
+    }
+    if (contains(script, "FileDropList")) {
+        fputs(strcmp(mode, "has3") == 0 ? "True\n" : "False\n", stdout);
+        return 0;
+    }
+    if (contains(script, "Get-Clipboard -Format Image") && !contains(script, "PresentationCore")) {
+        fputs(strcmp(mode, "has2") == 0 ? "True\n" : "False\n", stdout);
+        return 0;
+    }
     if (contains(script, "GetImage()")) {
         if (strcmp(mode, "strat1") == 0 || strcmp(mode, "pwsh") == 0) {
             fputs("iVBORw0KGgpXQ1VQ\n", stdout);
@@ -87,17 +110,6 @@ int main(int argc, char **argv) {
         }
         if (strcmp(mode, "badb64") == 0) {
             fputs("%%%not-base64%%%\n", stdout);
-            return 0;
-        }
-        return 1;
-    }
-    if (contains(script, "ReadAllBytes")) {
-        if (strcmp(mode, "strat3") == 0) {
-            fputs("iVBORw0KGgpBTFQh\n", stdout);
-            return 0;
-        }
-        if (strcmp(mode, "badb64") == 0) {
-            fputs("iVBORw0KGgpXQ1VQ\n", stdout);
             return 0;
         }
         return 1;
