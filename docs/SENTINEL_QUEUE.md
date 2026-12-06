@@ -1224,3 +1224,19 @@ lines away. Verify by reading the module before removing any gate.
 
 Class methods (182) cannot be gated as free functions at all; they need an instance fixture, which is a contract decision
 per class.
+
+## Verification of the 58 "absent" names (single regex pass, 15,132 files, 9 s)
+
+Doing it as one compiled alternation over the tree takes 9 seconds; doing it as 58 sequential greps times out at 300.
+Result:
+
+* **48 names appear NOWHERE in any `.py` in the reference** -- not as a def, not as an assignment, not as a string, not
+  even in `tests/`. Their gates were aimed at functions that do not exist, so the gates were deleted (49 gate dirs; one
+  name had two gates).
+* **10 names exist but are not functions** -- model-config keys such as `n_embd`, `n_layer`, `expert_count`,
+  `full_attention_interval`. A gate cannot differential-test a dict key; those need a different oracle (config parsing),
+  not a twin calling a function.
+
+Note on tooling: `search_files` reports `def provider_name` as matching `def provider_name_key_env` -- no word boundary --
+so a prefix hit is NOT evidence that the symbol exists. Every "the target is gone" conclusion must come from a
+boundary-anchored scan.
