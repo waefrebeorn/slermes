@@ -2274,6 +2274,65 @@ int config_command_dispatch(const char *subcmd, int handler_present,
     return 1;
 }
 
+static int cfg_is_overrideable_key(const char *s);
+/* PoP: config_py_env_var_policy_name @ hermes_cli/config.py:_env_var_policy_name
+ * Windows env names compare case-insensitively (upper); POSIX identity.
+ * is_windows: <0 = platform default (_WIN32), 0 = posix, >0 = windows. */
+char *config_py_env_var_policy_name(const char *key, int is_windows) {
+    if (!key) return strdup("");
+    int win = is_windows >= 0 ? is_windows :
+#ifdef _WIN32
+        1;
+#else
+        0;
+#endif
+    if (!win) return strdup(key);
+    char *r = strdup(key);
+    for (char *q = r; *q; q++) *q = (char)toupper((unsigned char)*q);
+    return r;
+}
+
+/* PoP: config_redirect_platform_display_key @ config.py:_redirect_platform_display_key
+ * (message text via UTF-8 bytes for the em-dash; display-config import
+ * failure falls back to no-redirect in LIVE -- here the key set is built in.) */
+void config_redirect_platform_display_key(const char *key, char *out_key, size_t ksz,
+                                          char *out_note, size_t nsz) {
+    if (out_key && ksz) out_key[0] = '\0';
+    if (out_note && nsz) out_note[0] = '\0';
+    if (!key) return;
+    char segs[64][256];
+    int nseg = 0;
+    cfg_split_key_path2(key, segs, &nseg);
+    char joined[1024];
+    joined[0] = '\0';
+    int start = 0;
+    if (nseg >= 3 && strcmp(segs[0], "gateway") == 0 && strcmp(segs[1], "platforms") == 0) {
+        start = 1;
+        for (int i = start; i < nseg; i++) {
+            if (i > start) strncat(joined, ".", sizeof(joined) - strlen(joined) - 1);
+            strncat(joined, segs[i], sizeof(joined) - strlen(joined) - 1);
+        }
+        snprintf(out_note, nsz,
+                 "  (note: the top-level platforms.%s block outranks gateway.platforms \xE2\x80\x94 saved as %s)",
+                 segs[start + 1], joined);
+    } else {
+        snprintf(joined, sizeof(joined), "%s", key);
+    }
+    int m = nseg - start;
+    if (m != 3 || strcmp(segs[start], "platforms") != 0) {
+        snprintf(out_key, ksz, "%s", joined);
+        return;
+    }
+    if (!cfg_is_overrideable_key(segs[start + 2])) {
+        snprintf(out_key, ksz, "%s", joined);
+        return;
+    }
+    char canonical[1024];
+    snprintf(canonical, sizeof(canonical), "display.platforms.%s.%s", segs[start + 1], segs[start + 2]);
+    snprintf(out_key, ksz, "%s", canonical);
+    snprintf(out_note, nsz, "  (note: per-platform display setting \xE2\x80\x94 saved as %s)", canonical);
+}
+
 /* PoP: config_command @ hermes_cli/config.py:config_command */
 int config_command(int argc, char **argv) {
     static const char *known[] = {"show", "edit", "get", "set", "unset", "path",

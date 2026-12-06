@@ -1,21 +1,22 @@
-/* gate: real__hermes_cli_config_py___env_var_policy_name — GAP sentinel for _env_var_policy_name */
+/* gate: real__hermes_cli_config_py___env_var_policy_name
+ * Fixtures "KEY|win|posix|default". Pack the policy name. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_env_var_policy_name";
-}
-
+extern char *config_py_env_var_policy_name(const char *key, int is_windows);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _env_var_policy_name <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_env_var_policy_name");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *fix = argv[i];
+        const char *bar = strchr(fix, '|');
+        char *key = bar ? strndup(fix, (size_t)(bar - fix)) : strdup(fix);
+        const char *mode = bar ? bar + 1 : "default";
+        int win = strcmp(mode, "win") == 0 ? 1 : (strcmp(mode, "posix") == 0 ? 0 : -1);
+        char *res = config_py_env_var_policy_name(key, win);
+        WCUP_VALSTR(res ? res : "");
+        free(res); free(key);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
