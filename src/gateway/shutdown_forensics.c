@@ -23,6 +23,7 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <errno.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ================================================================
  *  Internal: signal name lookup
@@ -285,7 +286,7 @@ int forensics_spawn_diagnostic(const char *log_path,
         if (stat(dir, &st) != 0) {
             /* mkdir -p */
             char tmp[1024];
-            snprintf(tmp, sizeof(tmp), "mkdir -p '%s' 2>/dev/null", dir);
+            { char *_q = hcsstuck_shlex_quote(dir); snprintf(tmp, sizeof(tmp), "mkdir -p %s 2>/dev/null", _q ? _q : ""); free(_q); }
             system(tmp);
         }
     }

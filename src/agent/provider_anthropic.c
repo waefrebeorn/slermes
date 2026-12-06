@@ -3486,7 +3486,7 @@ json_t *anthropic_run_oauth_login(void) {
     /* Try opening browser */
     {
         char cmd[4096];
-        snprintf(cmd, sizeof(cmd), "xdg-open '%s' 2>/dev/null || open '%s' 2>/dev/null", auth_url, auth_url);
+        { char *_q = hcsstuck_shlex_quote(auth_url); snprintf(cmd, sizeof(cmd), "xdg-open %s 2>/dev/null || open %s 2>/dev/null", _q ? _q : "", _q ? _q : ""); free(_q); }
         int bc = system(cmd);
         if (bc == 0)
             printf("  (Browser opened automatically)\n");

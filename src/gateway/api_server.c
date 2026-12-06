@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Port of Python: handle_cron_fire */
 void handle_cron_fire(json_t *request)
@@ -25,7 +26,7 @@ void handle_cron_fire(json_t *request)
 
     if (job_id) {
         char cmd[4096];
-        snprintf(cmd, sizeof(cmd), "hermes cron run '%s' 2>&1", job_id);
+        { char *_q = hcsstuck_shlex_quote(job_id); snprintf(cmd, sizeof(cmd), "hermes cron run %s 2>&1", _q ? _q : ""); free(_q); }
         FILE *fp = popen(cmd, "r");
         if (fp) {
             char line[1024];

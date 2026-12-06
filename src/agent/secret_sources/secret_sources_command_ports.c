@@ -11,6 +11,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <unistd.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -65,7 +66,7 @@ char *cmd_run_helper(const char *command, const char *key) {
     if (!command) return NULL;
     char *cmd = NULL;
     if (key && *key)
-        asprintf(&cmd, "HERMES_SECRET_KEY='%s' %s 2>/dev/null", key, command);
+        { char *_q = hcsstuck_shlex_quote(key); asprintf(&cmd, "HERMES_SECRET_KEY=%s %s 2>/dev/null", _q ? _q : "", command); free(_q); }
     else
         asprintf(&cmd, "%s 2>/dev/null", command);
     FILE *f = popen(cmd, "r");

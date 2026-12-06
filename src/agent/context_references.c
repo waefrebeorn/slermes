@@ -17,6 +17,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <errno.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ================================================================
  *  Constants
@@ -998,7 +999,7 @@ char **rg_files(const char *path, const char *cwd, int *count, int limit) {
     if (!path || !cwd || !count) return NULL;
     *count = 0;
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd), "rg --files '%s' 2>/dev/null", path);
+    { char *_q = hcsstuck_shlex_quote(path); snprintf(cmd, sizeof(cmd), "rg --files %s 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     

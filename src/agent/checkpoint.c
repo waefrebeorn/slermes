@@ -414,7 +414,7 @@ size_t checkpoint_persist_list(char (*ids)[64], size_t max_count) {
 
     const char *base = checkpoint_base_dir();
     char cmd[HERMES_PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "ls -1 '%s'/*.json 2>/dev/null | head -%zu", base, max_count);
+    { char *_q = hcsstuck_shlex_quote(base); snprintf(cmd, sizeof(cmd), "ls -1 %s/*.json 2>/dev/null | head -%zu", _q ? _q : "", max_count); free(_q); }
 
     FILE *f = popen(cmd, "r");
     if (!f) return 0;
@@ -500,7 +500,7 @@ size_t checkpoint_dir_file_count(void) {
     if (!base) return 0;
 
     char cmd[HERMES_PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "find '%s' -type f 2>/dev/null | wc -l", base);
+    { char *_q = hcsstuck_shlex_quote(base); snprintf(cmd, sizeof(cmd), "find %s -type f 2>/dev/null | wc -l", _q ? _q : ""); free(_q); }
     FILE *f = popen(cmd, "r");
     if (!f) return 0;
     char result[64] = "";
@@ -518,7 +518,7 @@ size_t checkpoint_dir_size_bytes(void) {
     if (!base) return 0;
 
     char cmd[HERMES_PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "du -sb '%s' 2>/dev/null | cut -f1", base);
+    { char *_q = hcsstuck_shlex_quote(base); snprintf(cmd, sizeof(cmd), "du -sb %s 2>/dev/null | cut -f1", _q ? _q : ""); free(_q); }
     FILE *f = popen(cmd, "r");
     if (!f) return 0;
     char result[64] = "";
@@ -578,8 +578,8 @@ size_t checkpoint_clear_legacy(void) {
     if (!base) return 0;
 
     char cmd[HERMES_PATH_MAX + 64];
-    snprintf(cmd, sizeof(cmd), "find '%s' -maxdepth 1 -type d -name 'legacy-*' "
-             "2>/dev/null | wc -l", base);
+    { char *_q = hcsstuck_shlex_quote(base); snprintf(cmd, sizeof(cmd), "find %s -maxdepth 1 -type d -name 'legacy-*' "
+             "2>/dev/null | wc -l", _q ? _q : ""); free(_q); }
     FILE *f = popen(cmd, "r");
     if (!f) return 0;
     char result[64] = "";

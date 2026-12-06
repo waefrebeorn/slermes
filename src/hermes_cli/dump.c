@@ -13,6 +13,7 @@
 #include <time.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Port of Python: get_git_commit_date */
 char *get_git_commit_date(json_t *project_root)
@@ -25,7 +26,7 @@ char *get_git_commit_date(json_t *project_root)
     if (!root) return strdup("unknown");
 
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd), "git -C '%s' log -1 --format=%%ci 2>/dev/null", root);
+    { char *_q = hcsstuck_shlex_quote(root); snprintf(cmd, sizeof(cmd), "git -C %s log -1 --format=%%ci 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) {
         hermes_log(LOG_WARNING, "port", "get_git_commit_date: git command failed");
@@ -92,7 +93,7 @@ int hermes_cli_dump_u_count_skills(const char *arg) {
     memcpy(dir, arg, dlen); dir[dlen] = '\0';
     if (dlen == 0) { printf("0\n"); return 0; }
     char cmd[1300];
-    snprintf(cmd, sizeof(cmd), "find '%s' -name SKILL.md 2>/dev/null | wc -l", dir);
+    { char *_q = hcsstuck_shlex_quote(dir); snprintf(cmd, sizeof(cmd), "find %s -name SKILL.md 2>/dev/null | wc -l", _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) { printf("0\n"); return 0; }
     char buf[64];

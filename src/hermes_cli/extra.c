@@ -22,6 +22,7 @@
 #include <ctype.h>
 #include <sys/stat.h>
 #include <math.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Home fallback when no home env is configured: <user home>/<dotdir>,
  * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
@@ -61,7 +62,7 @@ char *resolve_worktree_base(void *ctx, void *repo_root)
     const char *root = (const char *)repo_root;
     hermes_log(LOG_DEBUG, "port", "resolve_worktree_base: root=%s", root);
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd), "git -C '%s' rev-parse HEAD 2>/dev/null", root);
+    { char *_q = hcsstuck_shlex_quote(root); snprintf(cmd, sizeof(cmd), "git -C %s rev-parse HEAD 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return NULL;
     char ref[256];

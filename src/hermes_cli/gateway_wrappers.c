@@ -15,6 +15,7 @@
 #include <pwd.h>
 #include <sys/stat.h>
 #include "hermes_json.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Scratch dir mirroring tempfile.gettempdir(). Static buffer: use immediately. */
 static const char *hermes_temp_dir_cached(void) {
@@ -1668,8 +1669,12 @@ int cgw_u_append_launchd_reload_log(const char *arg) {
     if (!plen) { printf("\n"); return 0; }
     /* mkdir -p dirname */
     char cmd[1400];
-    snprintf(cmd, sizeof(cmd), "mkdir -p '%s' 2>/dev/null; echo '[%s] %s' >> '%s'",
-             path, "launchd", tab ? tab + 1 : "", path);
+    { char *_qp = hcsstuck_shlex_quote(path);
+      char _line[2048]; snprintf(_line, sizeof(_line), "[launchd] %s", tab ? tab + 1 : "");
+      char *_ql = hcsstuck_shlex_quote(_line);
+      snprintf(cmd, sizeof(cmd), "mkdir -p %s 2>/dev/null; echo %s >> %s",
+               _qp ? _qp : "", _ql ? _ql : "", _qp ? _qp : "");
+      free(_qp); free(_ql); }
     system(cmd);
     printf("reload log appended\n");
     return 0;
@@ -1680,7 +1685,7 @@ int cgw_u_launchctl_label_registered(const char *arg) {
     /* Python (label): launchctl list <label> exit code 0 == registered. */
     if (!arg || !*arg) return 0;
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "launchctl list %s >/dev/null 2>&1", arg);
+    { char *_q = hcsstuck_shlex_quote(arg); snprintf(cmd, sizeof(cmd), "launchctl list %s >/dev/null 2>&1", _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 }
 
