@@ -1,21 +1,17 @@
-/* gate: real__cron_jobs_py___classify_dispatch_lateness — GAP sentinel for _classify_dispatch_lateness */
+/* gate: _classify_dispatch_lateness -- fixtures "LATE|GRACE" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_classify_dispatch_lateness";
-}
-
+extern const char *cronjobs_pure_classify_dispatch_lateness(double lateness_seconds, double grace_seconds);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _classify_dispatch_lateness <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_classify_dispatch_lateness");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *bar = strchr(argv[i], '|');
+        double late = bar ? strtod(argv[i], NULL) : 0;
+        double grace = bar ? strtod(bar + 1, NULL) : 0;
+        WCUP_VALSTR(cronjobs_pure_classify_dispatch_lateness(late, grace));
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

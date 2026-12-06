@@ -288,14 +288,29 @@ long advance_next_runs(json_t *job_ids) {
 #define COMPLETED_ONESHOT_RETENTION_DAYS 7
 
 /* PoP: completed_oneshot_retention_days @ cron/jobs.py:_completed_oneshot_retention_days */
-double completed_oneshot_retention_days(void) {
-    json_t *cfg = config_py_load_config_impl(0);
+double completed_oneshot_retention_days_core(const json_t *cfg) {
     if (!cfg || cfg->type != JSON_OBJECT) return (double)COMPLETED_ONESHOT_RETENTION_DAYS;
     json_t *cron_cfg = json_object_get(cfg, "cron");
-    if (!cron_cfg || cron_cfg->type != JSON_OBJECT) { json_free(cfg); return (double)COMPLETED_ONESHOT_RETENTION_DAYS; }
+    if (!cron_cfg || cron_cfg->type != JSON_OBJECT) return (double)COMPLETED_ONESHOT_RETENTION_DAYS;
     json_t *v = json_object_get(cron_cfg, "completed_retention_days");
-    double days = (v && v->type == JSON_NUMBER) ? v->num_val : (double)COMPLETED_ONESHOT_RETENTION_DAYS;
-    json_free(cfg);
+    double days = (double)COMPLETED_ONESHOT_RETENTION_DAYS;
+    if (v && v->type == JSON_NUMBER) days = v->num_val;
+    else if (v && v->type == JSON_STRING && v->str_val) {
+        /* _cron_config_number casts with float(): numeric strings parse */
+        char *e = NULL;
+        double d = strtod(v->str_val, &e);
+        if (e && e != v->str_val) {
+            while (*e && isspace((unsigned char)*e)) e++;
+            if (!*e) days = d;
+        }
+    }
+    return days;
+}
+
+double completed_oneshot_retention_days(void) {
+    json_t *cfg = config_py_load_config_impl(0);
+    double days = completed_oneshot_retention_days_core(cfg);
+    if (cfg) json_free(cfg);
     return days;
 }
 

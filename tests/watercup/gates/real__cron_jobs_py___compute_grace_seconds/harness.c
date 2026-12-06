@@ -1,21 +1,31 @@
-/* gate: real__cron_jobs_py___compute_grace_seconds — GAP sentinel for _compute_grace_seconds */
+/* gate: _compute_grace_seconds -- fixtures "SCHED_JSON|GRACE_JSON" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_compute_grace_seconds";
-}
-
+#include "json.h"
+extern int cronjobs_compute_grace_seconds_core(const json_t *schedule, const json_t *grace_minutes);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _compute_grace_seconds <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_compute_grace_seconds");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        const char *fix = argv[i];
+        const char *bar = strchr(fix, '|');
+        char *err = NULL;
+        json_t *sched = NULL, *grace = NULL;
+        if (bar) {
+            char *ss = strndup(fix, (size_t)(bar - fix));
+            sched = json_parse(ss, &err);
+            grace = json_parse(bar + 1, &err);
+            free(ss);
+        }
+        int r = cronjobs_compute_grace_seconds_core(sched, grace);
+        char pack[64];
+        snprintf(pack, sizeof(pack), "%d", r);
+        WCUP_VALSTR(pack);
+        if (sched) json_free(sched);
+        if (grace) json_free(grace);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

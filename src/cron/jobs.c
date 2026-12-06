@@ -916,6 +916,98 @@ done:
     return NULL;
 }
 
+bool cronjobs_schedule_cadence_seconds(const json_t *schedule, double *out_seconds);
+
+/* grace_seconds_override (cron/jobs_time.py): tolerant; bad -> None */
+static int cfg_grace_override_minutes(const json_t *value, long *out_minutes) {
+    /* returns 1 when an override applies */
+    if (!value || value->type == JSON_NULL) return 0;
+    if (value->type == JSON_BOOL) return 0; /* ValueError -> ignored */
+    long minutes;
+    if (value->type == JSON_STRING) {
+        const char *s = value->str_val ? value->str_val : "";
+        while (*s && isspace((unsigned char)*s)) s++;
+        size_t n = strlen(s);
+        while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+        if (n == 0) return 0;
+        size_t i = (s[0] == '+' || s[0] == '-') ? 1 : 0;
+        if (i >= n) return 0;
+        for (size_t k = i; k < n; k++)
+            if (!isdigit((unsigned char)s[k])) return 0;
+        char buf[64];
+        if (n >= sizeof(buf)) return 0;
+        memcpy(buf, s, n);
+        buf[n] = '\0';
+        minutes = strtol(buf, NULL, 10);
+    } else if (value->type == JSON_NUMBER) {
+        double d = value->num_val;
+        minutes = (long)d;
+        if ((double)minutes != d) return 0;
+    } else {
+        return 0;
+    }
+    if (minutes < 0 || minutes > 24 * 60) return 0;
+    *out_minutes = minutes;
+    return 1;
+}
+
+/* PoP: cronjobs_compute_grace_seconds_core @ cron/jobs.py:_compute_grace_seconds */
+int cronjobs_compute_grace_seconds_core(const json_t *schedule, const json_t *grace_minutes) {
+    const int MIN_GRACE = 120, MAX_GRACE = 7200;
+    long override_min = 0;
+    if (cfg_grace_override_minutes(grace_minutes, &override_min)) {
+        long v = override_min * 60;
+        return (int)(v < MIN_GRACE ? MIN_GRACE : v);
+    }
+    double period = 0;
+    if (!cronjobs_schedule_cadence_seconds(schedule, &period) || !(period > 0)) {
+        /* cadence None/0: LIVE `if not period_seconds` -> MIN (period<0 truthy in py! handled below) */
+        if (!(period < 0)) return MIN_GRACE;
+    }
+    long g = (long)((long)period / 2);
+    if (g < MIN_GRACE) g = MIN_GRACE;
+    if (g > MAX_GRACE) g = MAX_GRACE;
+    return (int)g;
+}
+
+/* PoP: cronjobs_timezone_offset_mismatch_core @ cron/jobs.py:_timezone_offset_mismatch
+ * stored/current as (epoch, offset_seconds or absent). Naive (either side
+ * absent offset) -> False; else offsets differ. */
+int cronjobs_timezone_offset_mismatch_core(long long stored_off, int stored_aware,
+                                           long long current_off, int current_aware) {
+    if (!stored_aware || !current_aware) return 0;
+    return stored_off != current_off ? 1 : 0;
+}
+
+/* PoP: cronjobs_stored_wall_clock_is_future_core @ cron/jobs.py:_stored_wall_clock_is_future
+ * wall = epoch + offset (naive offset treated as 0 in wall fields). */
+int cronjobs_stored_wall_clock_is_future_core(long long stored_epoch, long long stored_off, int stored_aware,
+                                              long long current_epoch, long long current_off, int current_aware) {
+    long long sw = stored_epoch + (stored_aware ? stored_off : 0);
+    long long cw = current_epoch + (current_aware ? current_off : 0);
+    return sw > cw ? 1 : 0;
+}
+
+/* PoP: cronjobs_ensure_aware_core @ cron/jobs.py:_ensure_aware
+ * epoch_out: the instant preserved (aware input) or naive wall read as
+ * system-local then converted (naive input). wall_out = epoch + target_off. */
+void cronjobs_ensure_aware_core(long long wall_or_epoch, int aware, long long from_off,
+                                long long target_off,
+                                long long *epoch_out, long long *wall_out) {
+    long long epoch;
+    if (aware) {
+        epoch = wall_or_epoch;
+    } else {
+        struct tm tmv;
+        time_t wt = (time_t)wall_or_epoch;
+        gmtime_r(&wt, &tmv);   /* wall-clock fields, then read as local */
+        epoch = mktime(&tmv);
+    }
+    *epoch_out = epoch;
+    *wall_out = epoch + target_off;
+    (void)from_off;
+}
+
 /* PoP: cronjobs_compute_grace_seconds @ cron/jobs.py:_compute_grace_seconds */
 int cronjobs_compute_grace_seconds(const json_t *schedule) {
     const int MIN_GRACE = 120, MAX_GRACE = 7200;
@@ -1030,20 +1122,34 @@ void cronjobs_record_ticker_heartbeat(bool success) {
 
 /* PoP: epoch_file_age @ cron/jobs.py:_epoch_file_age */
 static double epoch_file_age(const char *path) {
-    FILE *f = fopen(path, "r");
+    FILE *f = fopen(path, "rb");
     if (!f) return -1.0;
-    char buf[64];
-    if (!fgets(buf, sizeof(buf), f)) { fclose(f); return -1.0; }
+    fseek(f, 0, SEEK_END);
+    long sz = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    if (sz < 0) { fclose(f); return -1.0; }
+    char *contents = (char *)malloc((size_t)sz + 1);
+    if (!contents) { fclose(f); return -1.0; }
+    size_t n = fread(contents, 1, (size_t)sz, f);
     fclose(f);
-    char *stripped = str_strip_dup(buf);
-    if (!stripped || !*stripped) { free(stripped); return -1.0; }
+    contents[n] = '\0';
+    /* _read_marker_fields: utf-8-sig split() -> first field float() */
+    char *p = contents;
+    if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) p += 3;
+    while (*p && isspace((unsigned char)*p)) p++;
+    if (!*p) { free(contents); return -1.0; }
     char *endp = NULL;
-    double stamp = strtod(stripped, &endp);
-    bool ok = (endp && endp != stripped);
-    free(stripped);
+    double stamp = strtod(p, &endp);
+    int ok = (endp && endp != p && (*endp == '\0' || isspace((unsigned char)*endp)));
+    free(contents);
     if (!ok) return -1.0;
     double age = (double)time(NULL) - stamp;
     return age < 0.0 ? 0.0 : age;
+}
+
+/* gate-directed wrapper: -1.0 sentinel = LIVE None */
+double cronjobs_epoch_file_age_at(const char *path) {
+    return epoch_file_age(path);
 }
 
 /* PoP: cronjobs_ticker_heartbeat_age @ cron/jobs.py:get_ticker_heartbeat_age */
@@ -3161,7 +3267,9 @@ double cronjobs_oneshot_run_claim_ttl_seconds(void) {
     if (raw && *raw) {
         char *end = NULL;
         double v = strtod(raw, &end);
-        if (end && end != raw) timeout = v;   /* Python float() failure keeps default */
+        int ok = (end && end != raw);
+        if (ok) { while (*end && isspace((unsigned char)*end)) end++; if (*end != '\0') ok = 0; }
+        if (ok) timeout = v;   /* Python float() failure keeps default */
         else timeout = DEFAULT_CRON_INACTIVITY_TIMEOUT;
     }
     if (!(timeout > 0.0)) {
@@ -3685,8 +3793,15 @@ bool cronjobs_schedule_cadence_seconds(const json_t *schedule, double *out_secon
     const char *kind = json_object_get_string(schedule, "kind", "");
     if (strcmp(kind, "interval") == 0) {
         json_t *mv = json_object_get(schedule, "minutes");
-        if (!mv || !json_is_number(mv)) return false;
-        double minutes = json_number_value(mv);
+        if (!mv) return false;
+        double minutes;
+        if (json_is_number(mv)) minutes = json_number_value(mv);
+        else if (json_is_bool(mv)) minutes = json_is_true(mv) ? 1.0 : 0.0;
+        else if (json_is_string(mv) && mv->str_val) {
+            char *e = NULL;
+            minutes = strtod(mv->str_val, &e);
+            if (e == mv->str_val || (e && *e != '\0')) return false;
+        } else return false;
         if (minutes == 0.0) return false;   /* Python: `if minutes else None` */
         *out_seconds = minutes * 60.0;
         return true;
