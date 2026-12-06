@@ -7,11 +7,9 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "_xclip_has_image",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "png",
+    "png_rc1",
+    "notarget"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,10 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "NON_DISCRIMINATING",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "note": "NON-DISCRIMINATING as built, and the reason is the CONTRACT, not the fixture count. Each of these returns bool after shelling out to an external program (_windows_save -> powershell.exe via _ps_clipboard, _wsl_save -> wsl.exe, _wayland_save -> wl-paste, _xclip_save -> xclip), and on this host the answer is a constant False for every input -- so five fixtures produce one cup and the gate proves nothing. A boolean is the wrong observable: the reference's real output is the ARGV and PAYLOAD handed to the tool. Fix = SHIM PATH: a fake xclip/wl-paste/wsl/powershell first on PATH that records argv and stdin to a file, cupping 'tool_argv + payload bytes + return'. That is how subprocess-driving code is normally tested (fake executable on PATH, not a real clipboard)."
+  "note": "PORTED via PATH shim (was NON_DISCRIMINATING zero-params). Shares fake_xclip.c/build/xclip.exe with the xclip_save gate; cup = return + shim argv log. png_rc1 pins this fn requiring returncode==0 (its probe checks rc AND stdout, unlike _xclip_save). C defect fixed: old PoP piped through `grep -q` whose capture is always NULL, so it returned false unconditionally (and leaked); now clip_run_capture + rc==0 + strstr."
 }

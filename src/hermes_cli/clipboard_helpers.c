@@ -190,10 +190,22 @@ bool clipboard_is_png_file(const char *path) {
     return header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47;
 }
 
-/* PoP: clipboard_xclip_has_image @ hermes_cli/clipboard.py:_xclip_has_image */
+static char *clip_run_capture(char *const argv[], int timeout_secs,
+                              size_t *out_len, int *out_rc);
+
+/* PoP: clipboard_xclip_has_image @ hermes_cli/clipboard.py:_xclip_has_image
+ * LIVE: _probe(TARGETS, 3, lambda r: r.returncode == 0 and "image/png" in
+ * r.stdout) -- BOTH conditions. The old PoP piped through `grep -q`, which
+ * prints nothing, so the capture was always NULL and this always returned
+ * false (and leaked). */
 bool clipboard_xclip_has_image(void) {
-    char *r = run_cmd_capture("xclip -selection clipboard -t TARGETS -o 2>/dev/null | grep -q 'image/png'");
-    return r != NULL;
+    char *probe_argv[] = {"xclip", "-selection", "clipboard", "-t", "TARGETS", "-o", NULL};
+    size_t n = 0;
+    int rc = -1;
+    char *out = clip_run_capture(probe_argv, 3, &n, &rc);
+    bool ok = out && rc == 0 && strstr(out, "image/png") != NULL;
+    free(out);
+    return ok;
 }
 
 /* ── argv exec helpers (no shell) ────────────────────────────────
