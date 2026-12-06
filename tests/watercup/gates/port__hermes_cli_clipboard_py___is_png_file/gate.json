@@ -7,18 +7,21 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "_is_png_file",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_dxv34fif.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_96oayfxc.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_u87q4lmv.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_bqlg1__l.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_ip8xrygd.txt"
+    "89504e470d0a1a0a",
+    "89504e470d0a1a0a49484452",
+    "89504e47deadbeef",
+    "89504e",
+    "",
+    "68656c6c6f20776f726c6421",
+    "missing"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\clipboard_helpers.c"
+    "src\\hermes_cli\\clipboard_helpers.c",
+    "src/hermes_posix_compat.c"
   ],
   "cflags": [
     "-I",
@@ -30,11 +33,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_clipboard_py___is_png_file"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
-  "note": "CORRECTION: the previous bulk annotation on this gate was WRONG. A glob matched 27 clipboard gates and stamped the 'subprocess / shim PATH' note on all of them, including functions that never spawn a process. This function is not subprocess-driven, so that note does not apply to it and its real blocker still has to be measured. The classification was also set in bulk without a run; treat it as UNSET until a fixture is written against this function's own contract."
+  "note": "PORTED (measured). Fixtures materialize real files (hex-encoded content in gate.json): exact 8-byte signature, signature+tail, 4-byte magic prefix only, truncated, empty, text, missing. C defect fixed: compared only the first 4 signature bytes; LIVE compares all 8 (_PNG_SIGNATURE)."
 }

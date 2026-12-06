@@ -499,7 +499,10 @@ bool clipboard_is_png_file(const char *path) {
     size_t rd = fread(header, 1, 8, f);
     fclose(f);
     if (rd < 8) return false;
-    return header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47;
+    /* LIVE compares all 8 signature bytes (_PNG_SIGNATURE); checking only
+     * the first 4 accepted any file starting with the PNG magic prefix. */
+    static const unsigned char sig[8] = {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+    return memcmp(header, sig, sizeof(sig)) == 0;
 }
 
 static char *clip_run_capture(char *const argv[], int timeout_secs,
