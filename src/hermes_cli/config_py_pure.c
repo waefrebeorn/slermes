@@ -8,6 +8,7 @@
  */
 
 #include "port_config_py_helpers.h"
+#include "difflib.h"
 #include "hermes_core_types.h"
 
 #include <ctype.h>
@@ -63,6 +64,35 @@ void config_format_config_get_value(const char *value, int as_json, char *out, s
 /* PoP: config_suggest_closest_key @ hermes_cli/config.py:_suggest_closest_key */
 bool config_suggest_closest_key(const char *key, char *suggestion, size_t sug_size) {
     return validate_config_key(key, suggestion, sug_size);
+}
+
+/* PoP: config_py_suggest_closest_key @ hermes_cli/config.py:_suggest_closest_key
+ * LIVE: next(iter(difflib.get_close_matches(key, sorted(candidates), n=1,
+ * cutoff=0.6)), None). The older config_suggest_closest_key stub above
+ * delegates to validate_config_key and has no callers -- do not use it.
+ * Returns a malloc'd suggestion or NULL. */
+char *config_py_suggest_closest_key(const char *key, const json_t *candidates) {
+    if (!key || !candidates || candidates->type != JSON_ARRAY) return NULL;
+    size_t n = candidates->c.count;
+    const char **names = (const char **)calloc(n ? n : 1, sizeof(char *));
+    if (!names) return NULL;
+    size_t m = 0;
+    for (size_t i = 0; i < n; i++) {
+        json_t *it = candidates->c.items[i];
+        if (it && it->type == JSON_STRING && it->str_val) names[m++] = it->str_val;
+    }
+    /* LIVE sorts candidates before matching (tie-break by sorted order) */
+    for (size_t i = 1; i < m; i++) {
+        const char *v = names[i];
+        size_t j = i;
+        while (j > 0 && strcmp(names[j - 1], v) > 0) { names[j] = names[j - 1]; j--; }
+        names[j] = v;
+    }
+    const char *out[1] = { NULL };
+    int cnt = difflib_get_close_matches(key, names, (int)m, 1, 0.6, out, 1);
+    char *res = (cnt > 0 && out[0]) ? strdup(out[0]) : NULL;
+    free(names);
+    return res;
 }
 
 /* PoP: config_py_deep_merge @ hermes_cli/config.py:_deep_merge */
