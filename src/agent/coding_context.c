@@ -38,6 +38,7 @@
  */
 
 #include "hermes_core_types.h"
+#include "noc_w5_hermesconst_b6148b.h"
 #include "hermes_yaml.h"
 #include "hermes_json.h"
 #include <string.h>
@@ -1790,7 +1791,7 @@ bool detect_project_facts(const char *root, json_t *out_facts) {
                 char *found = strstr(buf, pattern);
                 if (found && (found == buf || found[-1] == '\n')) {
                     char cmd[256] = {0};
-                    snprintf(cmd, sizeof(cmd), "make %s", verify_targets[i]);
+                    { char *_q = hcsstuck_shlex_quote(verify_targets[i]); snprintf(cmd, sizeof(cmd), "make %s", _q ? _q : ""); free(_q); }
                     json_array_append(verify_commands, json_string(cmd));
                 }
             }

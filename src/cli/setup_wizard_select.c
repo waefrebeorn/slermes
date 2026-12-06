@@ -14,14 +14,15 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <time.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 
 /* ── HTTP helpers ──────────────────────────────────────────────── */
 static bool test_api_connectivity(const char *base_url, int timeout_sec) {
     char cmd[512];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s --max-time %d -o /dev/null -w '%%{http_code}' '%s' 2>/dev/null",
-             timeout_sec, base_url);
+    { char *_q = hcsstuck_shlex_quote(base_url); snprintf(cmd, sizeof(cmd),
+             "curl -s --max-time %d -o /dev/null -w '%%{http_code}' %s 2>/dev/null",
+             timeout_sec, _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (fp) {
         char buf[16] = {0};
@@ -32,8 +33,8 @@ static bool test_api_connectivity(const char *base_url, int timeout_sec) {
         }
         pclose(fp);
     }
-    snprintf(cmd, sizeof(cmd),
-             "wget -q --timeout=%d -O /dev/null '%s' 2>/dev/null", timeout_sec, base_url);
+    { char *_q = hcsstuck_shlex_quote(base_url); snprintf(cmd, sizeof(cmd),
+             "wget -q --timeout=%d -O /dev/null %s 2>/dev/null", timeout_sec, _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 }
 

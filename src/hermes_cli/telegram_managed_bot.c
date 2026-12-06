@@ -9,6 +9,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 
 /* === dissolved from ports_wrappers.c === */
@@ -167,8 +168,11 @@ int hermes_cli_telegram_managed_bo_poll_pairing_once(const char *arg) {
     const char *api = getenv("TELEGRAM_ONBOARDING_URL");
     if (!api || !*api) api = "https://onboarding.hermes.nousresearch.com";
     char cmd[1600];
-    snprintf(cmd, sizeof(cmd),
-             "curl -sS --max-time 10 '%s/api/pairing/%s' 2>/dev/null", api, arg);
+    { char _u[2048]; snprintf(_u, sizeof(_u), "%s/api/pairing/%s", api, arg);
+      char *_q = hcsstuck_shlex_quote(_u);
+      snprintf(cmd, sizeof(cmd),
+               "curl -sS --max-time 10 %s 2>/dev/null", _q ? _q : "");
+      free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) { printf("\n"); return 0; }
     char buf[4096];
@@ -211,8 +215,11 @@ int hermes_cli_telegram_managed_bo_poll_for_token(const char *arg) {
     const char *api = getenv("TELEGRAM_ONBOARDING_URL");
     if (!api || !*api) api = "https://onboarding.hermes.nousresearch.com";
     char cmd[1600];
-    snprintf(cmd, sizeof(cmd),
-             "curl -sS --max-time 10 '%s/api/pairing/%s' 2>/dev/null", api, arg);
+    { char _u[2048]; snprintf(_u, sizeof(_u), "%s/api/pairing/%s", api, arg);
+      char *_q = hcsstuck_shlex_quote(_u);
+      snprintf(cmd, sizeof(cmd),
+               "curl -sS --max-time 10 %s 2>/dev/null", _q ? _q : "");
+      free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) { printf("\n"); return 0; }
     char buf[4096];
