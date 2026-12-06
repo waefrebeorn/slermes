@@ -38,6 +38,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include "noc_w5_hermesconst_b6148b.h"
 #include <time.h>
 #include <unistd.h>
 #include <limits.h>
@@ -732,7 +733,7 @@ int kdb_cleanup_workspace(sqlite3 *conn, const char *task_id)
     if (kb_is_managed_scratch(pbuf)) {
         /* rmtree best-effort */
         char rm[PATH_MAX + 32];
-        snprintf(rm, sizeof(rm), "rm -rf '%s' 2>/dev/null", pbuf);
+        { char *_q = hcsstuck_shlex_quote(pbuf); snprintf(rm, sizeof(rm), "rm -rf %s 2>/dev/null", _q ? _q : ""); free(_q); }
         system(rm);
     }
     kdb_cleanup_worker_tmux(conn, task_id);
@@ -783,7 +784,7 @@ int kdb_try_cleanup_parent_workspaces(sqlite3 *conn, const char *task_id)
         }
         if (kb_is_managed_scratch(ppb)) {
             char rm[PATH_MAX + 32];
-            snprintf(rm, sizeof(rm), "rm -rf '%s' 2>/dev/null", ppb);
+            { char *_q = hcsstuck_shlex_quote(ppb); snprintf(rm, sizeof(rm), "rm -rf %s 2>/dev/null", _q ? _q : ""); free(_q); }
             system(rm);
         }
     }

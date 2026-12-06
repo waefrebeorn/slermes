@@ -28,6 +28,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <time.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ---- shared CLI pet/input state --------------------------------------- */
 
@@ -76,7 +77,7 @@ int cli__worktree_is_dirty(const char *worktree_path, int timeout) {
     (void)timeout;
     if (!worktree_path) return 1;
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd), "git -C '%s' status --porcelain 2>/dev/null", worktree_path);
+    { char *_q = hcsstuck_shlex_quote(worktree_path); snprintf(cmd, sizeof(cmd), "git -C %s status --porcelain 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *f = popen(cmd, "r");
     if (!f) return 1;
     char buf[1024];
@@ -94,7 +95,7 @@ char *cli__worktree_lock_is_live(const char *repo_root, const char *worktree_pat
     (void)timeout;
     if (!repo_root || !worktree_path) return strdup("live");
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd), "git -C '%s' worktree list --porcelain 2>/dev/null", repo_root);
+    { char *_q = hcsstuck_shlex_quote(repo_root); snprintf(cmd, sizeof(cmd), "git -C %s worktree list --porcelain 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *f = popen(cmd, "r");
     if (!f) return strdup("live");
     char resolved[4096];

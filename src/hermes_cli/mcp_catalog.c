@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 
 /* === dissolved from ports_wrappers.c === */
@@ -119,7 +120,7 @@ int hermes_cli_mcp_catalog_u_install_root(const char *arg) {
                       getenv("HOME") ? getenv("HOME") : ".");
     }
     char cmd[1300];
-    snprintf(cmd, sizeof(cmd), "mkdir -p '%s'", path);
+    { char *_q = hcsstuck_shlex_quote(path); snprintf(cmd, sizeof(cmd), "mkdir -p %s", _q ? _q : ""); free(_q); }
     system(cmd);
     printf("%s\n", path);
     return 0;
