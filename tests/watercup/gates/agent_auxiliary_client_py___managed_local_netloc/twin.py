@@ -18,6 +18,12 @@ class _Twin(TwinBase):
         c.valstr("1" if result else "0")
 
 
+    def call(self, inp, inputs, idx=0):
+        # LIVE takes no arguments; the generated fixture string made it raise TypeError and
+        # the gate read that as a defect in the function.
+        return self._fn()
+
+
 _t = _Twin()
 trace = _t.trace
 run = _t.run
