@@ -1,21 +1,27 @@
-/* gate: real__agent_auxiliary_client_py___normalize_resolved_model — GAP sentinel for _normalize_resolved_model */
+/* gate: _normalize_resolved_model */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_normalize_resolved_model";
-}
-
+#include "json.h"
+extern char *auxc_normalize_resolved_model_core(const char *model, const char *normalized, int seam_ok);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _normalize_resolved_model <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_normalize_resolved_model");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *nv = fx ? json_obj_get(fx, "normalized") : NULL;
+        int seam_ok = !(nv && nv->type == JSON_BOOL && !nv->bool_val);
+        const char *norm_s = (nv && nv->type == JSON_STRING) ? nv->str_val : NULL;
+        char *rr = auxc_normalize_resolved_model_core((json_obj_get(fx, "m") && json_obj_get(fx, "m")->type == JSON_STRING ? json_obj_get(fx, "m")->str_val : NULL), norm_s, seam_ok);
+        char pack[512];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "none");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

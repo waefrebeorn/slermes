@@ -1,21 +1,24 @@
-/* gate: real__agent_auxiliary_client_py___runtime_main_value — GAP sentinel for _runtime_main_value */
+/* gate: _runtime_main_value */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_runtime_main_value";
-}
-
+#include "json.h"
+extern char *auxc_runtime_main_value_core(const json_t *runtime, const char *field);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _runtime_main_value <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_runtime_main_value");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char *rr = auxc_runtime_main_value_core(fx, (json_obj_get(fx, "field") && json_obj_get(fx, "field")->type == JSON_STRING ? json_obj_get(fx, "field")->str_val : NULL));
+        char pack[512];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

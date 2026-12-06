@@ -3,18 +3,32 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_normalize_aux_provider",
+  "c_fn": "*auxc_normalize_aux_provider_core",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_normalize_aux_provider",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"p\": \"OpenAI\", \"main\": null, \"aliases\": null}",
+    "{\"p\": \"codex\", \"main\": null, \"aliases\": null}",
+    "{\"p\": \"custom:myhost\", \"main\": null, \"aliases\": null}",
+    "{\"p\": \"custom:\", \"main\": null, \"aliases\": null}",
+    "{\"p\": \"main\", \"main\": \"nous\", \"aliases\": null}",
+    "{\"p\": \"main\", \"main\": \"auto\", \"aliases\": null}",
+    "{\"p\": \"ollama\", \"main\": null, \"aliases\": null}",
+    "{\"p\": null, \"main\": null, \"aliases\": null}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/auxiliary_client.c",
+    "src/agent/auxiliary_client_runtime.c",
+    "src/agent/auxiliary_client_flow.c",
+    "src/agent/auxiliary_client_flow2.c",
+    "src/agent/auxiliary_client_flow3.c",
+    "src/agent/auxiliary_client_flow4.c",
+    "src/agent/aux_accounting.c",
+    "src/agent/auxiliary_async_rebuild.c",
+    "src/agent/auxiliary_call_outcome.c",
+    "src/agent/auxiliary_client_helpers.c",
+    "src/agent/auxiliary_client_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +40,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Plugin alias table seam-fed via aliases param (empty in fixtures)."
 }

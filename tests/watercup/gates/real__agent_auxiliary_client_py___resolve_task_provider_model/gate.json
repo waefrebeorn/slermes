@@ -3,18 +3,30 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_task_provider_model",
+  "c_fn": "auxc_resolve_task_provider_model_core",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_resolve_task_provider_model",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"task\": \"vision\", \"provider\": null, \"model\": null, \"base_url\": null, \"api_key\": null, \"task_cfg\": {\"provider\": \"openai\", \"model\": \"gpt-4o\"}, \"scoped_key\": null, \"moa_provider\": null, \"moa_model\": null, \"openai_base_env\": null, \"prov_builtin\": true, \"prov_named\": false, \"cfg_builtin\": true, \"cfg_named\": false}",
+    "{\"task\": \"vision\", \"provider\": \"openai\", \"model\": null, \"base_url\": \"https://api.openai.com/v1\", \"api_key\": \"k\", \"task_cfg\": {}, \"scoped_key\": null, \"moa_provider\": null, \"moa_model\": null, \"openai_base_env\": null, \"prov_builtin\": true, \"prov_named\": false, \"cfg_builtin\": false, \"cfg_named\": false}",
+    "{\"task\": \"vision\", \"provider\": null, \"model\": null, \"base_url\": null, \"api_key\": null, \"task_cfg\": {\"provider\": \"openai\"}, \"scoped_key\": null, \"moa_provider\": null, \"moa_model\": null, \"openai_base_env\": \"https://proxy.example/v1\", \"prov_builtin\": true, \"prov_named\": false, \"cfg_builtin\": true, \"cfg_named\": false}",
+    "{\"task\": null, \"provider\": null, \"model\": \"auto\", \"base_url\": null, \"api_key\": null, \"task_cfg\": {}, \"scoped_key\": null, \"moa_provider\": null, \"moa_model\": null, \"openai_base_env\": null, \"prov_builtin\": false, \"prov_named\": false, \"cfg_builtin\": false, \"cfg_named\": false}",
+    "{\"task\": \"compression\", \"provider\": null, \"model\": null, \"base_url\": null, \"api_key\": null, \"task_cfg\": {\"base_url\": \"http://localhost:11434\", \"api_key\": \"local-key\"}, \"scoped_key\": null, \"moa_provider\": null, \"moa_model\": null, \"openai_base_env\": null, \"prov_builtin\": false, \"prov_named\": false, \"cfg_builtin\": false, \"cfg_named\": false}",
+    "{\"task\": \"vision\", \"provider\": \"moa\", \"model\": \"preset1\", \"base_url\": null, \"api_key\": null, \"task_cfg\": {}, \"scoped_key\": null, \"moa_provider\": \"anthropic\", \"moa_model\": \"agg-model\", \"openai_base_env\": null, \"prov_builtin\": true, \"prov_named\": false, \"cfg_builtin\": false, \"cfg_named\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/auxiliary_client.c",
+    "src/agent/auxiliary_client_runtime.c",
+    "src/agent/auxiliary_client_flow.c",
+    "src/agent/auxiliary_client_flow2.c",
+    "src/agent/auxiliary_client_flow3.c",
+    "src/agent/auxiliary_client_flow4.c",
+    "src/agent/aux_accounting.c",
+    "src/agent/auxiliary_async_rebuild.c",
+    "src/agent/auxiliary_call_outcome.c",
+    "src/agent/auxiliary_client_helpers.c",
+    "src/agent/auxiliary_client_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +38,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). MoA unwrap + direct-alias + scoped-key seams fed; preserve-provider registry lookups approximated by builtin/named flags (fixtures chosen so LIVE registries agree)."
 }

@@ -4033,3 +4033,565 @@ long auxc_task_minimum_context_length_core(const char *task) {
 }
 
 
+/* PoPs (batch2b cores): _canonical_api_mode/_normalize_aux_provider/
+ * _normalize_resolved_model/_normalize_main_runtime/_read_main_field/
+ * _read_main_model_for_aux/_fallback_chain_entry/
+ * _endpoint_speaks_anthropic_messages/_complete_fallback_destination/
+ * _fallback_destination_from_entry/_fallback_destination/
+ * _fallback_entry_api_key/_runtime_main_value/_resolve_task_provider_model
+ * @ agent/auxiliary_client.py (+hermes_cli/config_providers.py aliases).
+ * JSON-node seams mirror the LIVE config/runtime readers. */
+char *auxc_canonical_api_mode_core(const char *api_mode) {
+    char *cleaned = auxc_strip_dup(api_mode ? api_mode : "");
+    if (!cleaned) return auxc_xstrdup("");
+    char *lower = lowerdup(cleaned);
+    free(cleaned);
+    if (!lower) return auxc_xstrdup("");
+    static const struct { const char *from, *to; } aliases[] = {
+        {"openai", "chat_completions"}, {"openai_chat", "chat_completions"},
+        {"openai-chat", "chat_completions"}, {"chat-completions", "chat_completions"},
+        {"chatcompletions", "chat_completions"}, {"responses", "codex_responses"},
+        {"openai_responses", "codex_responses"}, {"openai-responses", "codex_responses"},
+        {"anthropic", "anthropic_messages"}, {"anthropic-messages", "anthropic_messages"},
+        {"messages", "anthropic_messages"}, {"bedrock", "bedrock_converse"},
+        {"bedrock-converse", "bedrock_converse"}, {NULL, NULL}};
+    for (int i = 0; aliases[i].from; i++) {
+        if (strcmp(lower, aliases[i].from) == 0) {
+            char *r = auxc_xstrdup(aliases[i].to);
+            free(lower);
+            return r;
+        }
+    }
+    return lower;
+}
+
+static char *auxc_alias_lookup(const char *normalized, const json_t *alias_extra) {
+    static const struct { const char *from, *to; } local_aliases[] = {
+        {"ollama", "custom"}, {"vllm", "custom"}, {"llamacpp", "custom"},
+        {"llama.cpp", "custom"}, {"llama-cpp", "custom"}, {NULL, NULL}};
+    if (alias_extra && alias_extra->type == JSON_OBJECT) {
+        json_t *v = json_object_get(alias_extra, normalized);
+        if (v && v->type == JSON_STRING) return auxc_xstrdup(v->str_val);
+    }
+    for (int i = 0; local_aliases[i].from; i++)
+        if (strcmp(normalized, local_aliases[i].from) == 0)
+            return auxc_xstrdup(local_aliases[i].to);
+    return auxc_xstrdup(normalized);
+}
+
+char *auxc_normalize_aux_provider_core(const char *provider, const char *main_provider_seam,
+                                       const json_t *alias_extra) {
+    char *raw = auxc_strip_dup(provider ? provider : "auto");
+    if (!raw) raw = auxc_xstrdup("auto");
+    char *normalized = lowerdup(raw[0] ? raw : "auto");
+    free(raw);
+    if (!normalized) return auxc_xstrdup("auto");
+    if (strncmp(normalized, "custom:", 7) == 0) {
+        char *suffix = auxc_strip_dup(normalized + 7);
+        free(normalized);
+        if (!suffix || !*suffix) {
+            free(suffix);
+            normalized = auxc_xstrdup("custom");
+        } else {
+            normalized = suffix;
+        }
+    }
+    if (strcmp(normalized, "codex") == 0) {
+        free(normalized);
+        normalized = auxc_xstrdup("openai-codex");
+    } else if (strcmp(normalized, "main") == 0) {
+        char *mp = main_provider_seam ? auxc_strip_dup(main_provider_seam) : auxc_xstrdup("");
+        if (mp) {
+            for (char *q = mp; *q; q++) *q = (char)tolower((unsigned char)*q);
+        }
+        if (!mp || !*mp || strcmp(mp, "auto") == 0 || strcmp(mp, "main") == 0) {
+            free(mp);
+            free(normalized);
+            normalized = auxc_xstrdup("custom");
+        } else {
+            free(normalized);
+            normalized = mp;
+        }
+    }
+    char *r = auxc_alias_lookup(normalized, alias_extra);
+    free(normalized);
+    return r;
+}
+
+char *auxc_normalize_resolved_model_core(const char *model, const char *normalized, int seam_ok) {
+    if (!model || !*model) return model ? auxc_xstrdup(model) : NULL;
+    if (!seam_ok) return auxc_xstrdup(model);
+    return normalized ? auxc_xstrdup(normalized) : auxc_xstrdup(model);
+}
+
+char *auxc_normalize_main_runtime_core(const json_t *runtime) {
+    json_t *out = json_object();
+    if (!runtime || runtime->type != JSON_OBJECT) {
+        char *d = json_dumps_default(out);
+        json_free(out);
+        return d;
+    }
+    static const char *fields[] = {"provider", "model", "base_url", "api_key",
+                                   "api_mode", "auth_mode", "requested_provider",
+                                   "session_id", "cache_scope", NULL};
+    for (int i = 0; fields[i]; i++) {
+        json_t *v = json_object_get(runtime, fields[i]);
+        if (v && v->type == JSON_STRING && v->str_val) {
+            char *s = auxc_strip_dup(v->str_val);
+            if (s && *s) json_object_set(out, fields[i], json_string(s));
+            free(s);
+        }
+    }
+    const char *idents[] = {"provider", "requested_provider"};
+    for (int i = 0; i < 2; i++) {
+        json_t *v = json_object_get(out, idents[i]);
+        if (v && v->type == JSON_STRING && v->str_val) {
+            char *lower = lowerdup(v->str_val);
+            json_object_set(out, idents[i], json_string(lower ? lower : v->str_val));
+            free(lower);
+        }
+    }
+    char *d = json_dumps_default(out);
+    json_free(out);
+    return d;
+}
+
+char *auxc_read_main_field_core(const json_t *runtime, const json_t *cfg,
+                                const char *field, int lower) {
+    if (runtime && runtime->type == JSON_OBJECT && field) {
+        json_t *ov = json_object_get(runtime, field);
+        if (ov && ov->type == JSON_STRING && ov->str_val) {
+            char *s = auxc_strip_dup(ov->str_val);
+            if (s && *s) {
+                if (lower) {
+                    for (char *q = s; *q; q++) *q = (char)tolower((unsigned char)*q);
+                }
+                return s;
+            }
+            free(s);
+        }
+    }
+    if (cfg && cfg->type == JSON_OBJECT && field) {
+        json_t *mc = json_object_get(cfg, "model");
+        if (mc && mc->type == JSON_STRING && strcmp(field, "model") == 0 && mc->str_val) {
+            char *s = auxc_strip_dup(mc->str_val);
+            if (s && *s) return s;
+            free(s);
+            return auxc_xstrdup("");
+        }
+        if (mc && mc->type == JSON_OBJECT) {
+            json_t *v = json_object_get(mc, strcmp(field, "model") == 0 ? "default" : field);
+            if (v && v->type == JSON_STRING && v->str_val) {
+                char *s = auxc_strip_dup(v->str_val);
+                if (s && *s) {
+                    if (lower) {
+                        for (char *q = s; *q; q++) *q = (char)tolower((unsigned char)*q);
+                    }
+                    return s;
+                }
+                free(s);
+            }
+        }
+    }
+    return auxc_xstrdup("");
+}
+
+char *auxc_read_main_model_for_aux_core(const char *model, const char *provider,
+                                        const char *agg_model) {
+    if (provider) {
+        char *p = auxc_strip_dup(provider);
+        int is_moa = 0;
+        if (p) {
+            for (char *q = p; *q; q++) *q = (char)tolower((unsigned char)*q);
+            is_moa = strcmp(p, "moa") == 0;
+            free(p);
+        }
+        if (is_moa) return auxc_xstrdup(agg_model ? agg_model : "");
+    }
+    return auxc_xstrdup(model ? model : "");
+}
+
+json_t *auxc_fallback_chain_entry_core(const json_t *task_cfg, const char *fb_label) {
+    if (!task_cfg || task_cfg->type != JSON_OBJECT || !fb_label || !*fb_label) return NULL;
+    if (strncmp(fb_label, "fallback_chain[", 15) != 0) return NULL;
+    const char *p = fb_label + 15;
+    if (!isdigit((unsigned char)*p)) return NULL;
+    long idx = strtol(p, NULL, 10);
+    json_t *chain = json_object_get(task_cfg, "fallback_chain");
+    if (!chain || chain->type != JSON_ARRAY || idx < 0 || (size_t)idx >= chain->c.count)
+        return NULL;
+    json_t *entry = chain->c.items[idx];
+    if (!entry || entry->type != JSON_OBJECT) return NULL;
+    return json_copy(entry);
+}
+
+int auxc_endpoint_speaks_anthropic_messages_core(const char *base_url) {
+    if (!base_url) return 0;
+    char *norm = auxc_strip_dup(base_url);
+    if (!norm) return 0;
+    for (char *q = norm; *q; q++) *q = (char)tolower((unsigned char)*q);
+    size_t L = strlen(norm);
+    while (L > 0 && norm[L - 1] == '/') norm[--L] = '\0';
+    if (L == 0) { free(norm); return 0; }
+    const char *path = strchr(norm, '/');
+    /* urlparse path starts at first '/' after scheme://authority; approximate:
+     * find "://" then first '/' after it */
+    const char *scheme_sep = strstr(norm, "://");
+    const char *path_start = NULL;
+    if (scheme_sep) path_start = strchr(scheme_sep + 3, '/');
+    else path_start = strchr(norm, '/');
+    int hit = 0;
+    if (path_start) {
+        size_t pl = strlen(path_start);
+        if ((pl >= 10 && strcmp(path_start + pl - 10, "/anthropic") == 0) ||
+            (pl >= 13 && strcmp(path_start + pl - 13, "/anthropic/v1") == 0))
+            hit = 1;
+    }
+    if (!hit) {
+        char host[512];
+        auxc_url_hostname(norm, host, sizeof(host));
+        if (strcmp(host, "api.anthropic.com") == 0) hit = 1;
+        else if (strcmp(host, "api.kimi.com") == 0 && strstr(norm, "/coding") != NULL) hit = 1;
+    }
+    free(norm);
+    return hit;
+}
+
+static void auxc_complete_destination(const char *provider, const char *base_url,
+                                      const char *api_mode, const char *model,
+                                      const char *runtime_mode_seam,
+                                      char *out, size_t out_sz) {
+    const char *am = api_mode;
+    char *owned_am = NULL;
+    if (!am || !*am) {
+        if (auxc_endpoint_speaks_anthropic_messages_core(base_url)) {
+            am = "anthropic_messages";
+        } else if (runtime_mode_seam && *runtime_mode_seam) {
+            am = runtime_mode_seam;
+        }
+    }
+    (void)owned_am;
+    snprintf(out, out_sz, "%s|%s|%s|%s",
+             provider ? provider : "",
+             base_url ? base_url : "",
+             am ? am : "",
+             model ? model : "");
+}
+
+void auxc_complete_fallback_destination_core(const char *provider, const char *base_url,
+                                             const char *api_mode, const char *model,
+                                             const char *runtime_mode_seam,
+                                             char *out, size_t out_sz) {
+    auxc_complete_destination(provider, base_url, api_mode, model, runtime_mode_seam, out, out_sz);
+}
+
+void auxc_fallback_destination_from_entry_core(const json_t *entry, const char *client_base,
+                                               const char *fb_model,
+                                               const char *runtime_mode_seam,
+                                               char *out, size_t out_sz) {
+    char *provider = auxc_xstrdup("");
+    char *base_url = auxc_xstrdup("");
+    char *api_mode = NULL;
+    char *model = NULL;
+    if (entry && entry->type == JSON_OBJECT) {
+        json_t *pv = json_object_get(entry, "provider");
+        if (pv && pv->type == JSON_STRING && pv->str_val) {
+            free(provider);
+            provider = auxc_strip_dup(pv->str_val);
+        }
+        json_t *bv = json_object_get(entry, "base_url");
+        const char *braw = (bv && bv->type == JSON_STRING && bv->str_val && *bv->str_val)
+            ? bv->str_val : (client_base ? client_base : "");
+        free(base_url);
+        base_url = auxc_strip_dup(braw);
+        json_t *av = json_object_get(entry, "api_mode");
+        if (!av || av->type != JSON_STRING || !av->str_val || !*av->str_val)
+            av = json_object_get(entry, "transport");
+        if (av && av->type == JSON_STRING && av->str_val) {
+            api_mode = auxc_strip_dup(av->str_val);
+            if (api_mode && !*api_mode) { free(api_mode); api_mode = NULL; }
+        }
+        json_t *mv = json_object_get(entry, "model");
+        const char *mraw = (fb_model && *fb_model) ? fb_model
+            : (mv && mv->type == JSON_STRING ? mv->str_val : NULL);
+        if (mraw && *mraw) model = auxc_strip_dup(mraw);
+        if (model && !*model) { free(model); model = NULL; }
+    } else {
+        free(base_url);
+        base_url = auxc_strip_dup(client_base ? client_base : "");
+        if (fb_model && *fb_model) model = auxc_xstrdup(fb_model);
+    }
+    auxc_complete_destination(provider, base_url, api_mode, model, runtime_mode_seam, out, out_sz);
+    free(provider);
+    free(base_url);
+    free(api_mode);
+    free(model);
+}
+
+char *auxc_fallback_provider_from_label_core(const char *label) {
+    const char *s = label ? label : "";
+    /* match ^(?:fallback_chain\[\d+\]|fallback_providers\[\d+\]|main-agent)\(([^)]+)\)$ */
+    const char *open = NULL;
+    if (strncmp(s, "fallback_chain[", 15) == 0) {
+        const char *p = s + 15;
+        if (!isdigit((unsigned char)*p)) goto plain;
+        while (isdigit((unsigned char)*p)) p++;
+        if (*p != ']') goto plain;
+        p++;
+        if (*p != '(') goto plain;
+        open = p;
+    } else if (strncmp(s, "fallback_providers[", 19) == 0) {
+        const char *p = s + 19;
+        if (!isdigit((unsigned char)*p)) goto plain;
+        while (isdigit((unsigned char)*p)) p++;
+        if (*p != ']') goto plain;
+        p++;
+        if (*p != '(') goto plain;
+        open = p;
+    } else if (strncmp(s, "main-agent(", 11) == 0) {
+        open = s + 10;
+    } else {
+        goto plain;
+    }
+    {
+        const char *closeb = strchr(open, ')');
+        if (!closeb || closeb[1] != '\0') goto plain;
+        char tmp[512];
+        size_t n = (size_t)(closeb - open - 1);
+        if (n >= sizeof(tmp)) n = sizeof(tmp) - 1;
+        memcpy(tmp, open + 1, n);
+        tmp[n] = '\0';
+        return auxc_strip_dup(tmp);
+    }
+plain:
+    return auxc_strip_dup(s);
+}
+
+char *auxc_fallback_entry_api_key_core(const json_t *entry, const char *secret_value) {
+    if (!entry || entry->type != JSON_OBJECT) return NULL;
+    json_t *ik = json_object_get(entry, "api_key");
+    if (ik && ik->type == JSON_STRING && ik->str_val) {
+        char *s = auxc_strip_dup(ik->str_val);
+        if (s && *s) return s;
+        free(s);
+    }
+    const char *env_name = NULL;
+    json_t *ke = json_object_get(entry, "key_env");
+    if (ke && ke->type == JSON_STRING && ke->str_val && *ke->str_val) env_name = ke->str_val;
+    if (!env_name) {
+        json_t *ke2 = json_object_get(entry, "api_key_env");
+        if (ke2 && ke2->type == JSON_STRING && ke2->str_val) env_name = ke2->str_val;
+    }
+    if (env_name) {
+        char *name = auxc_strip_dup(env_name);
+        if (name && *name && secret_value) {
+            char *s = auxc_strip_dup(secret_value);
+            free(name);
+            if (s && *s) return s;
+            free(s);
+            return NULL;
+        }
+        free(name);
+    }
+    return NULL;
+}
+
+char *auxc_runtime_main_value_core(const json_t *runtime, const char *field) {
+    json_t *empty = json_string("");
+    char *d = NULL;
+    if (!runtime || runtime->type != JSON_OBJECT || !field) {
+        d = json_dumps_default(empty);
+        json_free(empty);
+        return d;
+    }
+    json_t *v = json_object_get(runtime, field);
+    int falsy = !v || v->type == JSON_NULL ||
+        (v->type == JSON_BOOL && !v->bool_val) ||
+        (v->type == JSON_NUMBER && v->num_val == 0) ||
+        (v->type == JSON_STRING && (!v->str_val || !*v->str_val)) ||
+        ((v->type == JSON_ARRAY || v->type == JSON_OBJECT) && v->c.count == 0);
+    d = json_dumps_default(falsy ? (json_t *)empty : v);
+    json_free(empty);
+    return d;
+}
+
+static int auxc_preserve_provider_with_base_url(const char *prov,
+                                                int builtin_present,
+                                                int named_present) {
+    char *normalized = prov ? auxc_strip_dup(prov) : auxc_xstrdup("");
+    if (!normalized) return 0;
+    for (char *q = normalized; *q; q++) *q = (char)tolower((unsigned char)*q);
+    int r = 0;
+    if (normalized[0] && strcmp(normalized, "auto") != 0 &&
+        strcmp(normalized, "custom") != 0 && strncmp(normalized, "custom:", 7) != 0) {
+        static const char *local_aliases[] = {"ollama", "vllm", "llamacpp", "llama.cpp", "llama-cpp", NULL};
+        int is_local = 0;
+        for (int i = 0; local_aliases[i]; i++)
+            if (strcmp(normalized, local_aliases[i]) == 0) is_local = 1;
+        r = is_local || builtin_present || named_present;
+    }
+    free(normalized);
+    return r;
+}
+
+/* _resolve_task_provider_model core: seam params carry scoped-key value,
+ * moa unwrap results, direct-alias named-custom presence, preserve checks. */
+void auxc_resolve_task_provider_model_core(
+    const json_t *task_cfg,
+    const char *provider_in, const char *model_in, const char *base_url_in,
+    const char *api_key_in, const char *scoped_key_value,
+    const char *moa_provider_seam, const char *moa_model_seam,
+    const char *openai_base_env,
+    int provider_builtin_present, int provider_named_present,
+    int cfg_builtin_present, int cfg_named_present,
+    char *out, size_t out_sz) {
+    char *cfg_provider = NULL, *cfg_model = NULL, *cfg_base_url = NULL, *cfg_api_key = NULL;
+    char *resolved_api_mode = NULL;
+    if (task_cfg && task_cfg->type == JSON_OBJECT) {
+        json_t *v;
+        v = json_object_get(task_cfg, "provider");
+        if (v && v->type == JSON_STRING && v->str_val) { char *s = auxc_strip_dup(v->str_val); if (s && *s) cfg_provider = s; else free(s); }
+        v = json_object_get(task_cfg, "model");
+        if (v && v->type == JSON_STRING && v->str_val) { char *s = auxc_strip_dup(v->str_val); if (s && *s) cfg_model = s; else free(s); }
+        v = json_object_get(task_cfg, "base_url");
+        if (v && v->type == JSON_STRING && v->str_val) { char *s = auxc_strip_dup(v->str_val); if (s && *s) cfg_base_url = s; else free(s); }
+        v = json_object_get(task_cfg, "api_key");
+        if (v && v->type == JSON_STRING && v->str_val) { char *s = auxc_strip_dup(v->str_val); if (s && *s) cfg_api_key = s; else free(s); }
+        if (!cfg_api_key) {
+            const char *kenv = NULL;
+            json_t *kv = json_object_get(task_cfg, "key_env");
+            if (kv && kv->type == JSON_STRING && kv->str_val && *kv->str_val) kenv = kv->str_val;
+            if (!kenv) {
+                kv = json_object_get(task_cfg, "api_key_env");
+                if (kv && kv->type == JSON_STRING && kv->str_val) kenv = kv->str_val;
+            }
+            if (kenv) {
+                char *ks = auxc_strip_dup(kenv);
+                if (ks && *ks && scoped_key_value && *scoped_key_value)
+                    cfg_api_key = auxc_xstrdup(scoped_key_value);
+                free(ks);
+            }
+        }
+        json_t *am = json_object_get(task_cfg, "api_mode");
+        const char *amraw = (am && am->type == JSON_STRING && am->str_val) ? am->str_val : "";
+        char *canon = auxc_canonical_api_mode_core(amraw);
+        /* LIVE: _canonical_api_mode(str(...)).lower() or None */
+        for (char *q = canon; q && *q; q++) *q = (char)tolower((unsigned char)*q);
+        if (canon && *canon) resolved_api_mode = canon;
+        else { free(canon); }
+    }
+    char *provider = provider_in ? auxc_xstrdup(provider_in) : NULL;
+    char *model = model_in ? auxc_xstrdup(model_in) : NULL;
+    char *base_url = base_url_in ? auxc_xstrdup(base_url_in) : NULL;
+    char *api_key = api_key_in ? auxc_xstrdup(api_key_in) : NULL;
+    if (model && strcmp(model, "auto") == 0) { free(model); model = NULL; }
+    if (cfg_model && strcmp(cfg_model, "auto") == 0) { free(cfg_model); cfg_model = NULL; }
+    const char *resolved_model = model ? model : cfg_model;
+    /* moa unwrap (explicit provider first, then cfg) */
+    if (provider) {
+        char *lp = lowerdup(provider);
+        int is_moa = lp && strcmp(lp, "moa") == 0;
+        free(lp);
+        if (is_moa && moa_provider_seam && moa_model_seam) {
+            free(provider); provider = auxc_xstrdup(moa_provider_seam);
+            free(model); model = auxc_xstrdup(moa_model_seam);
+            resolved_model = model;
+            char *lp2 = lowerdup(provider);
+            if (lp2 && strcmp(lp2, "moa") != 0) {
+                free(base_url); base_url = NULL;
+                free(api_key); api_key = NULL;
+            }
+            free(lp2);
+        }
+    }
+    if (cfg_provider) {
+        char *lp = lowerdup(cfg_provider);
+        int is_moa = lp && strcmp(lp, "moa") == 0;
+        free(lp);
+        if (is_moa && moa_provider_seam && moa_model_seam) {
+            free(cfg_provider); cfg_provider = auxc_xstrdup(moa_provider_seam);
+            free(cfg_model); cfg_model = auxc_xstrdup(moa_model_seam);
+            char *lp2 = lowerdup(cfg_provider);
+            if (lp2 && strcmp(lp2, "moa") != 0) {
+                resolved_model = cfg_model;
+                free(cfg_base_url); cfg_base_url = NULL;
+                free(cfg_api_key); cfg_api_key = NULL;
+            }
+            free(lp2);
+        }
+    }
+    /* expand_direct_api_alias: only "openai" maps, unless named-custom present */
+    {
+        struct { char **prov; char **base; int named; } pairs[2] = {
+            {&provider, &base_url, provider_named_present},
+            {&cfg_provider, &cfg_base_url, cfg_named_present}};
+        const char *env_base = openai_base_env ? openai_base_env : "";
+        for (int i = 0; i < 2; i++) {
+            char **pp = pairs[i].prov;
+            if (!*pp) continue;
+            char *lp = lowerdup(*pp);
+            int is_openai = lp && strcmp(lp, "openai") == 0;
+            free(lp);
+            if (!is_openai || pairs[i].named) continue;
+            free(*pp);
+            *pp = auxc_xstrdup("custom");
+            if (!*pairs[i].base || !**pairs[i].base) {
+                free(*pairs[i].base);
+                const char *cand = (env_base && *env_base) ? env_base : "https://api.openai.com/v1";
+                *pairs[i].base = auxc_xstrdup(cand);
+            }
+        }
+    }
+    if (provider && strcmp(provider, "auto") != 0 && !base_url && cfg_base_url &&
+        (!cfg_provider || strcmp(cfg_provider, provider) == 0)) {
+        base_url = auxc_xstrdup(cfg_base_url);
+        if (!api_key && cfg_api_key) api_key = auxc_xstrdup(cfg_api_key);
+    }
+    const char *r_provider = "auto";
+    const char *r_model = resolved_model;
+    const char *r_base = NULL;
+    const char *r_key = NULL;
+    if (base_url && *base_url) {
+        r_provider = auxc_preserve_provider_with_base_url(provider,
+                             provider_builtin_present, provider_named_present)
+            ? provider : "custom";
+        r_base = base_url;
+        r_key = api_key;
+    } else if (provider) {
+        r_provider = provider;
+        r_base = base_url;
+        r_key = api_key;
+    } else if (cfg_base_url && cfg_api_key) {
+        char *lp = cfg_provider ? lowerdup(cfg_provider) : auxc_xstrdup("");
+        int is_local = lp && (strcmp(lp, "ollama") == 0 || strcmp(lp, "vllm") == 0 ||
+                              strcmp(lp, "llamacpp") == 0 || strcmp(lp, "llama.cpp") == 0 ||
+                              strcmp(lp, "llama-cpp") == 0);
+        free(lp);
+        r_provider = is_local ? cfg_provider : "custom";
+        r_base = cfg_base_url;
+        r_key = cfg_api_key;
+    } else if (cfg_base_url && cfg_provider && strcmp(cfg_provider, "auto") != 0) {
+        r_provider = cfg_provider;
+        r_base = cfg_base_url;
+        r_key = NULL;
+    } else if (cfg_provider && strcmp(cfg_provider, "auto") != 0) {
+        r_provider = cfg_provider;
+        r_base = cfg_base_url;
+        r_key = cfg_api_key;
+    } else {
+        r_provider = "auto";
+        r_base = NULL;
+        r_key = NULL;
+    }
+    snprintf(out, out_sz, "%s|%s|%s|%s|%s",
+             r_provider ? r_provider : "",
+             r_model ? r_model : "",
+             r_base ? r_base : "",
+             r_key ? r_key : "",
+             resolved_api_mode ? resolved_api_mode : "");
+    free(cfg_provider); free(cfg_model); free(cfg_base_url); free(cfg_api_key);
+    free(resolved_api_mode);
+    free(provider); free(model); free(base_url); free(api_key);
+}
+
+
