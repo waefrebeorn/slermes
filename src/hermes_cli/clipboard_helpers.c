@@ -15,6 +15,7 @@
 
 #include "hermes_json.h"
 #include "hermes_logger.h"
+#include "cli_hermes_cli.h"
 
 /* ── Named constants (single source; values mirror LIVE clipboard.py) ── */
 #define CLIP_T_PROBE_S        3    /* _probe timeout=3 (xclip/wl-paste/convert legs) */
@@ -1024,4 +1025,41 @@ bool clipboard_has_clipboard_image(void) {
     const char *wd = getenv("WAYLAND_DISPLAY");
     if (wd && *wd && clipboard_wayland_has_image()) return true;
     return clipboard_xclip_has_image();
+}
+
+/* PoP: try_attach_clipboard_image @ cli.py:HermesCLI.try_attach_clipboard_image
+ * (declared in cli_gaps2_2026_08_26.h; no body existed -- seam callers in
+ * cli_tui_mixin_flow.c dispatch to this by name "self._try_attach_clipboard_image"
+ * is the mixin spelling). LIVE: counter+=1, save to
+ * <home>/images/clip_<ts>_<counter>.png, append on success else counter-=1. */
+bool try_attach_clipboard_image(hcli_t *self) {
+    if (!self) return false;
+    self->image_counter += 1;
+    char ts[32];
+    time_t now = time(NULL);
+    struct tm tmv;
+#ifdef _WIN32
+    localtime_s(&tmv, &now);
+#else
+    localtime_r(&now, &tmv);
+#endif
+    strftime(ts, sizeof(ts), "%Y%m%d_%H%M%S", &tmv);
+    extern void hermes_get_home(char *, size_t);
+    char home[1024];
+    hermes_get_home(home, sizeof(home));
+    char img_path[1024];
+    snprintf(img_path, sizeof(img_path), "%s/images/clip_%s_%d.png", home, ts, self->image_counter);
+    /* LIVE: <home> joins with the platform separator; keep '%' joins
+     * above POSIX-style (Windows APIs accept it) to match the twin. */
+    if (clipboard_save_clipboard_image(img_path)) {
+        char *copy = strdup(img_path);
+        if (!copy) { self->image_counter -= 1; return false; }
+        char **grown = realloc(self->attached_images, (self->attached_images_len + 1) * sizeof(char *));
+        if (!grown) { free(copy); self->image_counter -= 1; return false; }
+        self->attached_images = grown;
+        self->attached_images[self->attached_images_len++] = copy;
+        return true;
+    }
+    self->image_counter -= 1;
+    return false;
 }
