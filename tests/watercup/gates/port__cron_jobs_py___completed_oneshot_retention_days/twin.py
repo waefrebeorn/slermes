@@ -1,4 +1,7 @@
+"""twin for cron/jobs.py:_completed_oneshot_retention_days."""
 import json
+
+import hermes_cli.config as _cfg
 from watercup_twin_runtime import TwinBase
 
 
@@ -8,13 +11,13 @@ class _Twin(TwinBase):
     C_FN = "completed_oneshot_retention_days_core"
 
     def call(self, inp, inputs, idx=0):
-        saved = self._mod.load_config
-        cfg = json.loads(inp)
-        self._mod.load_config = lambda: cfg
+        fixture_cfg = json.loads(inp)
+        saved = _cfg.load_config
         try:
-            return repr(float(self._fn()))
+            _cfg.load_config = lambda: fixture_cfg
+            return "%g" % self._fn()
         finally:
-            self._mod.load_config = saved
+            _cfg.load_config = saved
 
     def norm(self, c, result):
         c.valstr(result)

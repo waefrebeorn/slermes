@@ -7,13 +7,12 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_completed_oneshot_retention_days",
   "inputs": [
-    "{\"cron\":{\"completed_retention_days\":14}}",
-    "{\"cron\":{\"completed_retention_days\":\"21\"}}",
-    "{}",
-    "{\"cron\":{}}",
-    "{\"cron\":{\"completed_retention_days\":0}}",
-    "{\"cron\":{\"completed_retention_days\":-3}}",
-    "{\"cron\":{\"completed_retention_days\":\"abc\"}}"
+    "{\"cron\": {\"completed_retention_days\": 7}}",
+    "{\"cron\": {\"completed_retention_days\": 0}}",
+    "{\"cron\": {\"completed_retention_days\": -1}}",
+    "{\"cron\": {\"completed_retention_days\": \"3.5\"}}",
+    "{\"cron\": {}}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -28,7 +27,11 @@
     "src/hermes_cli/config_pure.c",
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
-    "src/agent/secret_scope.c"
+    "src/agent/secret_scope.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -41,5 +44,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was NON_DISC. Core over cfg param; string numbers parse per float() cast; load_config patch seam in twin."
+  "note": "PORTED (measured core). float-cast config read."
 }

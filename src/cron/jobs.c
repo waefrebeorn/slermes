@@ -5381,6 +5381,15 @@ bool cronjobs_job_is_stale_error_recurring(json_t *job,
     if (strcmp(json_object_get_string(job, "last_status", ""), "error") != 0)
         return false;
 
+    /* quota_hold.hold_active(job, now): parked past a provider window. */
+    {
+        const char *qh = json_object_get_string(job, "quota_hold_until", NULL);
+        if (qh && *qh) {
+            time_t u = iso_to_ts(qh);
+            if (u != (time_t)-1 && (long long)u > (long long)now) return false;
+        }
+    }
+
     /* _job_running_in_this_process(str(job.get("id") or "")): a live run must
      * never be re-armed underneath itself (#62002-style). */
     {
@@ -5395,6 +5404,12 @@ bool cronjobs_job_is_stale_error_recurring(json_t *job,
             free(running);
         }
         if (live) return false;
+    }
+
+    /* Fresh fire_claim: running in another process sharing this store. */
+    {
+        json_t *fc = json_object_get(job, "fire_claim");
+        if (fc && cronjobs_claim_is_live(fc, now, 300.0)) return false;
     }
 
     const char *last_run = json_object_get_string(job, "last_run_at", NULL);
@@ -5680,6 +5695,45 @@ char *cronjobs_normalize_reasoning_effort(const char *value, char **err)
 /* PoP: cronjobs_claim_is_live @ cron/jobs.py:_claim_is_live */
 /* Public form taking the claim object itself: {"by": ..., "at": iso}.
  * Liveness is bounded on BOTH sides (#60703): future-dated claims are dead. */
+/* PoP: cronjobs_classify_dispatch_lateness_core @ cron/jobs.py:_classify_dispatch_lateness */
+const char *cronjobs_classify_dispatch_lateness_core(double lateness_seconds, long long grace_seconds) {
+    if (lateness_seconds > (double)grace_seconds) return "catch_up";
+    if (lateness_seconds > 300.0) return "late";
+    return "on_time";
+}
+
+/* Wall-clock fields of an ISO instant as a pseudo-epoch (epoch + offset). */
+static long long cfg_iso_wall_epoch(const char *iso) {
+    time_t ts = iso_to_ts(iso);
+    if (ts == (time_t)-1) return -1;
+    long long off = 0;
+    const char *s = iso;
+    const char *tp = strchr(s, 'T');
+    const char *scan = tp ? tp : s + 10;
+    for (const char *q = scan; *q; q++) {
+        if (*q == 'Z' || *q == 'z') { off = 0; break; }
+        if (*q == '+' || *q == '-') {
+            int sign = (*q == '-') ? -1 : 1;
+            int hh = 0, mm = 0;
+            if (sscanf(q + 1, "%d:%d", &hh, &mm) >= 1) off = sign * (hh * 3600 + mm * 60);
+            break;
+        }
+    }
+    return (long long)ts + off;
+}
+
+/* PoP: cronjobs_classify_stale_cron_next_run_core @ cron/jobs.py:_classify_stale_cron_next_run
+ * Returns 0 match / 1 timezone_migration / 2 expr_edit. */
+int cronjobs_classify_stale_cron_next_run_core(const json_t *schedule,
+                                               const char *raw_next_iso,
+                                               const char *next_iso) {
+    if (cronjobs_cron_next_run_matches_expr(schedule, next_iso)) return 0;
+    long long rw = cfg_iso_wall_epoch(raw_next_iso);
+    long long nw = cfg_iso_wall_epoch(next_iso);
+    if (rw != nw && cronjobs_cron_next_run_matches_expr(schedule, raw_next_iso)) return 1;
+    return 2;
+}
+
 bool cronjobs_claim_is_live(const json_t *claim, time_t now, double ttl_seconds)
 {
     if (!claim || !json_is_object(claim)) return false;

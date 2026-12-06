@@ -7,10 +7,11 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_timezone_offset_mismatch",
   "inputs": [
-    "1767225600|3600|1767225600|3600",
-    "1767225600|3600|1767225600|7200",
-    "1767225600|-|1767225600|7200",
-    "1767225600|3600|1767225600|-"
+    "{\"so\": 3600, \"sa\": true, \"co\": 3600, \"ca\": true}",
+    "{\"so\": 3600, \"sa\": true, \"co\": 7200, \"ca\": true}",
+    "{\"so\": 3600, \"sa\": false, \"co\": 7200, \"ca\": true}",
+    "{\"so\": 3600, \"sa\": true, \"co\": 7200, \"ca\": false}",
+    "{\"so\": -18000, \"sa\": true, \"co\": 0, \"ca\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -21,7 +22,11 @@
     "src/hermes_cli/config_pure.c",
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
-    "src/agent/secret_scope.c"
+    "src/agent/secret_scope.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -34,5 +39,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was GATE_DEFECT. Naive on either side -> False; else offset comparison."
+  "note": "PORTED (measured core). Naive either side -> False; else offset compare."
 }

@@ -1,17 +1,17 @@
-/* gate: _classify_dispatch_lateness -- fixtures "LATE|GRACE" */
+/* gate: _classify_dispatch_lateness core -- "LAT|GRACE" */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-extern const char *cronjobs_pure_classify_dispatch_lateness(double lateness_seconds, double grace_seconds);
+extern const char *cronjobs_classify_dispatch_lateness_core(double lateness_seconds, long long grace_seconds);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_classify_dispatch_lateness");
         const char *bar = strchr(argv[i], '|');
-        double late = bar ? strtod(argv[i], NULL) : 0;
-        double grace = bar ? strtod(bar + 1, NULL) : 0;
-        WCUP_VALSTR(cronjobs_pure_classify_dispatch_lateness(late, grace));
+        double lat = bar ? atof(argv[i]) : 0.0;
+        long long grace = bar ? atoll(bar + 1) : 0;
+        WCUP_VALSTR(cronjobs_classify_dispatch_lateness_core(lat, grace));
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

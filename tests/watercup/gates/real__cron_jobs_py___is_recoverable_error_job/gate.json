@@ -7,11 +7,11 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_is_recoverable_error_job",
   "inputs": [
-    "{\"state\":\"error\",\"schedule\":{\"kind\":\"cron\"}}",
-    "{\"state\":\"error\",\"schedule\":{\"kind\":\"interval\"}}",
-    "{\"state\":\"error\",\"schedule\":{\"kind\":\"once\"}}",
-    "{\"state\":\"completed\",\"schedule\":{\"kind\":\"cron\"}}",
-    "{\"state\":\"error\"}"
+    "{\"job\": {\"state\": \"error\", \"schedule\": {\"kind\": \"cron\"}}}",
+    "{\"job\": {\"state\": \"error\", \"schedule\": {\"kind\": \"interval\"}}}",
+    "{\"job\": {\"state\": \"error\", \"schedule\": {\"kind\": \"once\"}}}",
+    "{\"job\": {\"state\": \"scheduled\", \"schedule\": {\"kind\": \"cron\"}}}",
+    "{\"job\": {\"state\": \"error\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -19,7 +19,14 @@
     "src/cron/port_jobs_pure.c",
     "src/cron/cron_jobs_fields.c",
     "src/hermes_cli/config_pure.c",
-    "src/hermes_cli/config_py_pure.c"
+    "src/hermes_cli/config_py_pure.c",
+    "src/cron/jobs_helpers.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "src/hermes_cli/config.c",
+    "src/agent/secret_scope.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -32,5 +39,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE_DEFECT. Truthy non-dict schedule fixture dropped: LIVE raises AttributeError (out-of-contract per C port comment); not cupped."
+  "note": "PORTED (measured)."
 }

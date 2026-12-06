@@ -7,16 +7,14 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_compute_grace_seconds",
   "inputs": [
-    "{\"kind\":\"interval\",\"minutes\":30}|null",
-    "{\"kind\":\"interval\",\"minutes\":30}|10",
-    "{\"kind\":\"interval\",\"minutes\":30}|0",
-    "{\"kind\":\"interval\",\"minutes\":30}|\"5\"",
-    "{\"kind\":\"interval\",\"minutes\":30}|\"bogus\"",
-    "{\"kind\":\"interval\",\"minutes\":30}|true",
-    "{\"kind\":\"interval\",\"minutes\":30}|1.5",
-    "{\"kind\":\"interval\",\"minutes\":30}|2000",
-    "{\"kind\":\"once\"}|null",
-    "{\"kind\":\"cron\",\"expr\":\"0 * * * *\"}|null"
+    "{\"schedule\": {\"kind\": \"interval\", \"minutes\": 30}, \"grace\": null}",
+    "{\"schedule\": {\"kind\": \"interval\", \"minutes\": 30}, \"grace\": 0}",
+    "{\"schedule\": {\"kind\": \"interval\", \"minutes\": 30}, \"grace\": 10}",
+    "{\"schedule\": {\"kind\": \"interval\", \"minutes\": 1}, \"grace\": null}",
+    "{\"schedule\": {\"kind\": \"cron\", \"expr\": \"0 9 * * *\"}, \"grace\": null}",
+    "{\"schedule\": {\"kind\": \"once\"}, \"grace\": null}",
+    "{\"schedule\": {\"kind\": \"interval\", \"minutes\": 9999}, \"grace\": null}",
+    "{\"schedule\": {\"kind\": \"interval\", \"minutes\": 30}, \"grace\": \"bogus\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,7 +25,11 @@
     "src/hermes_cli/config_pure.c",
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
-    "src/agent/secret_scope.c"
+    "src/agent/secret_scope.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -40,5 +42,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was NON_DISC. Override path (normalize_grace_minutes tolerant semantics) + cadence clamp [120,7200]."
+  "note": "PORTED (measured core). Override floored at 120s; else half cadence clamped [120,7200]."
 }

@@ -7,10 +7,10 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_ensure_aware",
   "inputs": [
-    "1767225600|3600|7200",
-    "1767225600|-3600|0",
-    "1767225600|-|7200",
-    "1767225600|-|-18000"
+    "{\"epoch\": 1767225600, \"aware\": true, \"from\": 19800, \"target\": 0}",
+    "{\"epoch\": 1767225600, \"aware\": true, \"from\": 0, \"target\": 19800}",
+    "{\"epoch\": 1767225600, \"aware\": false, \"from\": 0, \"target\": 19800}",
+    "{\"epoch\": 1767225600, \"aware\": false, \"from\": 3600, \"target\": 3600}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -21,7 +21,11 @@
     "src/hermes_cli/config_pure.c",
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
-    "src/agent/secret_scope.c"
+    "src/agent/secret_scope.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -34,5 +38,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was GATE_DEFECT. Instant preserved; naive read as system-local both sides (same OS tzdata)."
+  "note": "PORTED (measured core). Naive read as system-local then converted."
 }

@@ -7,12 +7,12 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_cron_next_run_matches_expr",
   "inputs": [
-    "{\"kind\":\"cron\",\"expr\":\"0 4 * * *\"}|2026-01-01T04:00:00+00:00",
-    "{\"kind\":\"cron\",\"expr\":\"0 4 * * *\"}|2026-01-01T06:00:00+02:00",
-    "{\"kind\":\"cron\",\"expr\":\"0 4 * * *\"}|2026-01-01T04:00:30+00:00",
-    "{\"kind\":\"cron\",\"expr\":\"0 4 * * *\"}|2026-01-01T05:00:00+00:00",
-    "{\"kind\":\"interval\",\"minutes\":30}|2026-01-01T04:00:00+00:00",
-    "{\"kind\":\"cron\"}|2026-01-01T04:00:00+00:00"
+    "{\"schedule\": {\"kind\": \"cron\", \"expr\": \"0 9 * * *\"}, \"at\": \"2026-01-05T09:00:00+05:30\"}",
+    "{\"schedule\": {\"kind\": \"cron\", \"expr\": \"0 9 * * *\"}, \"at\": \"2026-01-05T10:00:00+05:30\"}",
+    "{\"schedule\": {\"kind\": \"interval\", \"minutes\": 30}, \"at\": \"2026-01-05T10:00:00+05:30\"}",
+    "{\"schedule\": {\"kind\": \"cron\", \"expr\": \"bogus\"}, \"at\": \"2026-01-05T10:00:00+05:30\"}",
+    "{\"schedule\": {\"kind\": \"cron\"}, \"at\": \"2026-01-05T10:00:00+05:30\"}",
+    "{\"schedule\": {\"kind\": \"cron\", \"expr\": \"*/15 * * * *\"}, \"at\": \"2026-01-05T10:15:30+05:30\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -24,7 +24,10 @@
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
     "src/agent/secret_scope.c",
-    "lib/libcron/cron.c"
+    "lib/libcron/cron.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c"
   ],
   "cflags": [
     "-I",
@@ -37,5 +40,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was GATE_DEFECT. Fields now evaluated at the instant's own offset; 5-field exprs require sec==0 (croniter prev-occurrence semantics)."
+  "note": "PORTED (measured). Uncheckable inputs report match."
 }

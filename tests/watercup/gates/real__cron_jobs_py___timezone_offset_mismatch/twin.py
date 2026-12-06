@@ -1,17 +1,8 @@
-"""twin for cron/jobs.py:_timezone_offset_mismatch (core form).
-
-Fixtures "EPOCH1|OFF1|EPOCH2|OFF2" ("-" offset = naive).
-"""
+"""twin for cron/jobs.py:_timezone_offset_mismatch."""
+import json
 from datetime import datetime, timedelta, timezone
 
 from watercup_twin_runtime import TwinBase
-
-
-def _mk(epoch_s, off_s):
-    epoch = int(epoch_s)
-    if off_s == "-":
-        return datetime.fromtimestamp(0, tz=timezone.utc).replace(tzinfo=None) + timedelta(seconds=epoch)
-    return datetime.fromtimestamp(epoch, tz=timezone.utc).astimezone(timezone(timedelta(seconds=int(off_s))))
 
 
 class _Twin(TwinBase):
@@ -20,9 +11,10 @@ class _Twin(TwinBase):
     C_FN = "cronjobs_timezone_offset_mismatch_core"
 
     def call(self, inp, inputs, idx=0):
-        e1, o1, e2, o2 = inp.split("|")
-        result = self._fn(_mk(e1, o1), _mk(e2, o2))
-        return "1" if result else "0"
+        fx = json.loads(inp)
+        def mk(off, aware):
+            return datetime.fromtimestamp(0, tz=timezone(timedelta(seconds=off))) if aware else datetime(1970, 1, 1)
+        return "1" if self._fn(mk(fx["so"], fx["sa"]), mk(fx["co"], fx["ca"])) else "0"
 
     def norm(self, c, result):
         c.valstr(result)

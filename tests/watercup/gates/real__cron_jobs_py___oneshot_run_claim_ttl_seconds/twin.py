@@ -1,4 +1,6 @@
-import os
+"""twin for cron/jobs.py:_oneshot_run_claim_ttl_seconds."""
+import json
+
 from watercup_twin_runtime import TwinBase
 
 
@@ -8,11 +10,13 @@ class _Twin(TwinBase):
     C_FN = "cronjobs_oneshot_run_claim_ttl_seconds"
 
     def call(self, inp, inputs, idx=0):
-        if inp == "-":
-            os.environ.pop("HERMES_CRON_TIMEOUT", None)
-        else:
-            os.environ["HERMES_CRON_TIMEOUT"] = inp
-        return repr(float(self._fn()))
+        mod = self._mod
+        saved = mod.cron_env_setting
+        try:
+            mod.cron_env_setting = lambda k: inp
+            return "%g" % self._fn()
+        finally:
+            mod.cron_env_setting = saved
 
     def norm(self, c, result):
         c.valstr(result)

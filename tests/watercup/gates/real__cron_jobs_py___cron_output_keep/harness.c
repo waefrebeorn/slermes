@@ -12,7 +12,7 @@ int main(int argc, char **argv) {
         char *err = NULL;
         json_t *cfg = json_parse(argv[i], &err);
         int r = cron_output_keep_core(cfg);
-        char pack[32];
+        char pack[64];
         snprintf(pack, sizeof(pack), "%d", r);
         WCUP_VALSTR(pack);
         if (cfg) json_free(cfg);

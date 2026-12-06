@@ -1,5 +1,4 @@
-/* gate: _completed_oneshot_retention_days
- * Core over a cfg JSON param: fixtures are CFG_JSON or "null". */
+/* gate: _completed_oneshot_retention_days core -- fixtures CFG_JSON */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,8 +12,8 @@ int main(int argc, char **argv) {
         char *err = NULL;
         json_t *cfg = json_parse(argv[i], &err);
         double r = completed_oneshot_retention_days_core(cfg);
-        char pack[64];
-        snprintf(pack, sizeof(pack), "%.17g", r);
+        char pack[128];
+        snprintf(pack, sizeof(pack), "%g", r);
         WCUP_VALSTR(pack);
         if (cfg) json_free(cfg);
         free(err);

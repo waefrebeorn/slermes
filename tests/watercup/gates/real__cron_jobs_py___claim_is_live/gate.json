@@ -7,12 +7,12 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_claim_is_live",
   "inputs": [
-    "{\"by\":\"h:1\",\"at\":\"2026-01-01T00:00:00+00:00\"}|1767225600|300",
-    "{\"by\":\"h:1\",\"at\":\"2026-01-01T00:00:00+00:00\"}|1767225900|300",
-    "{\"by\":\"h:1\",\"at\":\"2026-01-01T00:10:00+00:00\"}|1767225600|300",
-    "{\"at\":\"2026-01-01T00:00:00+00:00\"}|1767225600|300",
-    "{\"by\":\"h:1\"}|1767225600|300",
-    "\"notadict\"|1767225600|300"
+    "{\"claim\": {\"at\": \"2026-01-01T05:29:00+05:30\"}, \"now\": 1767225600, \"ttl\": 300}",
+    "{\"claim\": {\"at\": \"2026-01-01T04:00:00+05:30\"}, \"now\": 1767225600, \"ttl\": 300}",
+    "{\"claim\": {\"at\": \"2026-01-01T06:00:00+05:30\"}, \"now\": 1767225600, \"ttl\": 300}",
+    "{\"claim\": {\"at\": \"bogus\"}, \"now\": 1767225600, \"ttl\": 300}",
+    "{\"claim\": {}, \"now\": 1767225600, \"ttl\": 300}",
+    "{\"claim\": {\"at\": \"2026-01-01T05:30:00+05:30\"}, \"now\": 1767225600, \"ttl\": 300}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -24,7 +24,10 @@
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
     "src/agent/secret_scope.c",
-    "lib/libcron/cron.c"
+    "lib/libcron/cron.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c"
   ],
   "cflags": [
     "-I",
@@ -37,5 +40,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured). Was NON_DISC. Owner-death check added (same-host pid probe, adopted_by override, fail-safe)."
+  "note": "PORTED (measured). Age-window liveness; owner-death probed only for pid-shaped claims (absent here)."
 }

@@ -1,30 +1,32 @@
-/* gate: _stored_wall_clock_is_future core -- fixtures "E1|O1|E2|O2" ("-" = naive) */
+/* gate: _stored_wall_clock_is_future core */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-extern int cronjobs_stored_wall_clock_is_future_core(long long stored_epoch, long long stored_off, int stored_aware, long long current_epoch, long long current_off, int current_aware);
+#include "json.h"
+extern int cronjobs_stored_wall_clock_is_future_core(long long stored_epoch, long long stored_off, int stored_aware,
+                                                     long long current_epoch, long long current_off, int current_aware);
+static long long jnum(json_t *o, const char *k) {
+    json_t *v = o ? json_obj_get(o, k) : NULL;
+    return (v && v->type == JSON_NUMBER) ? (long long)v->num_val : 0;
+}
+static int jbool(json_t *o, const char *k) {
+    json_t *v = o ? json_obj_get(o, k) : NULL;
+    return (v && v->type == JSON_BOOL && v->bool_val) ? 1 : 0;
+}
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_stored_wall_clock_is_future");
-        const char *fix = argv[i];
-        char *parts[4];
-        char *copy = strdup(fix);
-        int n = 0;
-        char *save = NULL;
-        for (char *tok = strtok_r(copy, "|", &save); tok && n < 4; tok = strtok_r(NULL, "|", &save))
-            parts[n++] = tok;
-        long long e1 = n > 0 ? strtoll(parts[0], NULL, 10) : 0;
-        int a1 = n > 1 && strcmp(parts[1], "-") != 0;
-        long long o1 = a1 ? strtoll(parts[1], NULL, 10) : 0;
-        long long e2 = n > 2 ? strtoll(parts[2], NULL, 10) : 0;
-        int a2 = n > 3 && strcmp(parts[3], "-") != 0;
-        long long o2 = a2 ? strtoll(parts[3], NULL, 10) : 0;
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        int r = cronjobs_stored_wall_clock_is_future_core(jnum(fx, "se"), jnum(fx, "so"), jbool(fx, "sa"),
+                                                          jnum(fx, "ce"), jnum(fx, "co"), jbool(fx, "ca"));
         char pack[16];
-        snprintf(pack, sizeof(pack), "%d", cronjobs_stored_wall_clock_is_future_core(e1, o1, a1, e2, o2, a2));
+        snprintf(pack, sizeof(pack), "%d", r);
         WCUP_VALSTR(pack);
-        free(copy);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

@@ -7,10 +7,10 @@
   "py_module": "cron/jobs.py",
   "py_fn": "_stored_wall_clock_is_future",
   "inputs": [
-    "1767225600|36000|1767225600|7200",
-    "1767225600|7200|1767225600|36000",
-    "1767225600|-|1767225600|7200",
-    "1767225600|3600|1767225600|3600"
+    "{\"se\": 1767229200, \"so\": 36000, \"sa\": true, \"ce\": 1767225600, \"co\": 7200, \"ca\": true}",
+    "{\"se\": 1767225600, \"so\": 36000, \"sa\": true, \"ce\": 1767225600, \"co\": 7200, \"ca\": true}",
+    "{\"se\": 1767225600, \"so\": 0, \"sa\": false, \"ce\": 1767225600, \"co\": 7200, \"ca\": true}",
+    "{\"se\": 1767225600, \"so\": 7200, \"sa\": true, \"ce\": 1767232800, \"co\": 7200, \"ca\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -21,7 +21,11 @@
     "src/hermes_cli/config_pure.c",
     "src/hermes_cli/config_py_pure.c",
     "src/hermes_cli/config.c",
-    "src/agent/secret_scope.c"
+    "src/agent/secret_scope.c",
+    "src/cron/port_cron_jobs.c",
+    "src/cron/jobs_gaps.c",
+    "src/cron/cron_jobs_sched.c",
+    "lib/libcron/cron.c"
   ],
   "cflags": [
     "-I",
@@ -34,5 +38,5 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core). Was GATE_DEFECT. Naive wall-clock comparison (epoch+offset)."
+  "note": "PORTED (measured core). Naive wall-clock comparison."
 }
