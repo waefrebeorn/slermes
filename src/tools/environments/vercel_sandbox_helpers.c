@@ -20,6 +20,7 @@
 #include <pthread.h>
 #include <sys/stat.h>
 #include "hermes_json.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -288,12 +289,16 @@ typedef struct vercel_sandbox_client {
     int (*download_file)(void *ctx, const char *remote_path, const char *dest_path);
 } vercel_sandbox_client_t;
 
-/* quoted rm command builder (Python's quoted_rm_command). */
+/* quoted rm command builder (Python's quoted_rm_command): "rm -f " +
+ * shlex-joined paths. Was "rm -rf" with raw unquoted paths appended. */
 static char *quoted_rm_command(const char *const *paths, int n) {
     char *out = malloc(4096);
-    int pos = snprintf(out, 4096, "rm -rf");
+    if (!out) return NULL;
+    int pos = snprintf(out, 4096, "rm -f");
     for (int i = 0; i < n && pos < 3900; i++) {
-        pos += snprintf(out + pos, 4096 - pos, " %s", paths[i] ? paths[i] : "");
+        char *q = hcsstuck_shlex_quote(paths[i] ? paths[i] : "");
+        pos += snprintf(out + pos, 4096 - pos, " %s", q ? q : "");
+        free(q);
     }
     return out;
 }

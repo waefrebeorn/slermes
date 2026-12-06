@@ -11,6 +11,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include "port_hermes_cli_agent_import.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -2009,7 +2010,7 @@ void ai_import_skills(AgentImporter *imp, const char *source_root,
             mkdir(parent, 0755);
             if (path_exists(destination)) {
                 char rmcmd[8504];
-                snprintf(rmcmd, sizeof rmcmd, "rm -rf '%s'", destination);
+                { char *_q = hcsstuck_shlex_quote(destination); snprintf(rmcmd, sizeof rmcmd, "rm -rf %s", _q ? _q : ""); free(_q); }
                 system(rmcmd);   /* shutil.rmtree equivalent */
             }
             snprintf(g_copy_src_base, sizeof g_copy_src_base, "%s/%s",
