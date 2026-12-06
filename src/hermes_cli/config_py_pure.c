@@ -525,7 +525,9 @@ json_t *config_py_merge_partial_save(const json_t *raw, const json_t *override) 
         } else {
             json_t *rv = json_object_get(result, key);
             if (cfg_is_object(rv) && cfg_is_object(value)) {
-                json_t *merged = config_py_merge_partial_save(value, rv);
+                /* LIVE: _deep_merge(value, result[key]) -- recursing into
+                 * merge_partial_save instead would flip key order at depth>=2. */
+                json_t *merged = config_py_deep_merge(value, rv);
                 json_object_set(result, key, merged);
             }
         }
