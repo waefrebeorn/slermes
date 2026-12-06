@@ -7,11 +7,13 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "_windows_save",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_gju9zdqh.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_jq8j06vp.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_qv1jqzev.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_nfi6vorv.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_jbi96tvf.txt"
+    "strat1",
+    "strat2",
+    "strat3",
+    "allfail",
+    "badb64",
+    "pwsh",
+    "noecho"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,8 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "NON_DISCRIMINATING",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
-  "note": "NON-DISCRIMINATING as built, and the reason is the CONTRACT, not the fixture count. Each of these returns bool after shelling out to an external program (_windows_save -> powershell.exe via _ps_clipboard, _wsl_save -> wsl.exe, _wayland_save -> wl-paste, _xclip_save -> xclip), and on this host the answer is a constant False for every input -- so five fixtures produce one cup and the gate proves nothing. A boolean is the wrong observable: the reference's real output is the ARGV and PAYLOAD handed to the tool. Fix = SHIM PATH: a fake xclip/wl-paste/wsl/powershell first on PATH that records argv and stdin to a file, cupping 'tool_argv + payload bytes + return'. That is how subprocess-driving code is normally tested (fake executable on PATH, not a real clipboard). SHIM CONSTRAINT (researched, saves a dead end): the fake tool must be a REAL .exe. Windows CreateProcess cannot execute a .bat/.cmd without shell=True, so shutil.which('xclip') finding an xclip.bat is not enough -- subprocess.run(['xclip', ...]) raises OSError 193. Build xclip.exe once into tests/watercup/build/ (never commit a binary) and put that dir first on PATH. Fixture control: WC_XCLIP_MODE in {png, empty, fail} changes what the shim emits, so the cup varies with the fixture instead of being constant. Reference for _xclip_save: _probe(_XCLIP_TARGETS, 3, lambda r: 'image/png' in r.stdout) then _pipe_to_file(['xclip','-selection','clipboard','-t','image/png','-o'], dest)."
+  "note": "PORTED via PATH shims (was NON_DISCRIMINATING). Fake powershell.exe+pwsh.exe (fake_powershell.c, self-built into tests/watercup/build/ by the harness); cup = return + dest bytes + shim argv log, and the log carries the full -Command script, so script byte-parity is tested. strat1/2/3 pin the three LIVE extract strategies in order; badb64 pins strict-decode unlink-and-continue; pwsh pins exe-probe fallback; noecho pins no-PowerShell False. C defects fixed: invented Get-Clipboard .Save() script with interpolated path, unconditional strdup(path) return, no exe probe/cache, no strategy chain, no strict base64. clipboard_reset_ps_exe_cache() is the gate hook mirroring twins resetting LIVE's _ps_exe module cache."
 }

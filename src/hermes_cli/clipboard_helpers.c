@@ -115,12 +115,128 @@ bool clipboard_powershell_has_image(void) {
     return found;
 }
 
-/* PoP: clipboard_powershell_save_image @ hermes_cli/clipboard.py:_powershell_save_image */
+static char *clip_run_capture(char *const argv[], int timeout_secs,
+                              size_t *out_len, int *out_rc);
+
+/* ── PowerShell clipboard extraction (LIVE _ps_clipboard, dest leg) ──
+ * The three extract scripts are byte-identical to LIVE
+ * _PS_IMAGE_STRATEGIES, in order. Each prints base64 PNG on stdout;
+ * LIVE strict-decodes (validate=True), writes dest, and requires a
+ * non-empty file. A missing executable ends the whole chain; every
+ * other failure unlinks any partial dest and tries the next strategy. */
+static const char *const PS_EXTRACT_SCRIPTS[] = {
+/* strategy 1 */
+    "Add-Type -AssemblyName System.Windows.Forms;Add-Type -AssemblyName System.Drawing;$img = [System.Windows.Forms.Clipboard]::GetImage();if ($null -eq $img) { exit 1 }$ms = New-Object System.IO.MemoryStream;$img.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png);[System.Convert]::ToBase64String($ms.ToArray())",
+    /* strategy 2 */
+    "try { Add-Type -AssemblyName System.Drawing;Add-Type -AssemblyName PresentationCore;Add-Type -AssemblyName WindowsBase;$img = Get-Clipboard -Format Image -ErrorAction Stop;if ($null -eq $img) { exit 1 }$ms = New-Object System.IO.MemoryStream;if ($img -is [System.Drawing.Image]) {$img.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)} elseif ($img -is [System.Windows.Media.Imaging.BitmapSource]) {$enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder;$enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($img));$enc.Save($ms)} else { exit 2 }[System.Convert]::ToBase64String($ms.ToArray())} catch { exit 1 }",
+    /* strategy 3 */
+    "try { $files = Get-Clipboard -Format FileDropList -ErrorAction Stop;$exts = @('.bmp','.gif','.jpeg','.jpg','.png','.tif','.tiff','.webp');$hit = $files | Where-Object { $exts -contains ([System.IO.Path]::GetExtension($_).ToLowerInvariant()) } | Select-Object -First 1;if ($null -eq $hit) { exit 1 }[System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($hit))} catch { exit 1 }",};
+
+static int ps_b64_val(int c) {
+    if (c >= 'A' && c <= 'Z') return c - 'A';
+    if (c >= 'a' && c <= 'z') return c - 'a' + 26;
+    if (c >= '0' && c <= '9') return c - '0' + 52;
+    if (c == '+') return 62;
+    if (c == '/') return 63;
+    return -1;
+}
+
+/* Strict decode mirroring base64.b64decode(s, validate=True): length a
+ * multiple of 4, '=' padding only as the final one or two chars. */
+static int ps_b64_decode_strict(const char *s, size_t len,
+                                unsigned char **out, size_t *outlen) {
+    if (len == 0 || len % 4 != 0) return -1;
+    size_t pad = 0;
+    if (s[len - 1] == '=') pad++;
+    if (len > 1 && s[len - 2] == '=') pad++;
+    size_t i;
+    for (i = 0; i + pad < len; i++) {
+        if (ps_b64_val((unsigned char)s[i]) < 0) return -1;
+    }
+    size_t olen = (len / 4) * 3 - pad;
+    unsigned char *buf = malloc(olen ? olen : 1);
+    if (!buf) return -1;
+    size_t o = 0;
+    for (i = 0; i < len; i += 4) {
+        int a = ps_b64_val((unsigned char)s[i]);
+        int b = ps_b64_val((unsigned char)s[i + 1]);
+        int c = s[i + 2] == '=' ? 0 : ps_b64_val((unsigned char)s[i + 2]);
+        int d = s[i + 3] == '=' ? 0 : ps_b64_val((unsigned char)s[i + 3]);
+        if (a < 0 || b < 0 || c < 0 || d < 0) { free(buf); return -1; }
+        if (o < olen) buf[o++] = (unsigned char)((a << 2) | (b >> 4));
+        if (o < olen) buf[o++] = (unsigned char)(((b & 15) << 4) | (c >> 2));
+        if (o < olen) buf[o++] = (unsigned char)(((c & 3) << 6) | d);
+    }
+    *out = buf;
+    *outlen = olen;
+    return 0;
+}
+
+static bool ps_dest_nonempty(const char *path) {
+    struct stat st;
+    return path && stat(path, &st) == 0 && st.st_size > 0;
+}
+
+/* Returns false immediately only when the executable cannot be spawned
+ * (LIVE FileNotFoundError ends the chain); timeouts and decode/write
+ * failures unlink dest and fall through to the next strategy. */
+static bool ps_clipboard_extract(const char *exe, const char *dest) {
+    size_t si;
+    for (si = 0; si < sizeof(PS_EXTRACT_SCRIPTS) / sizeof(PS_EXTRACT_SCRIPTS[0]); si++) {
+        char *argv[] = {(char *)exe, "-NoProfile", "-NonInteractive", "-Command",
+                        (char *)PS_EXTRACT_SCRIPTS[si], NULL};
+        size_t n = 0;
+        int rc = -1;
+        char *out = clip_run_capture(argv, 15, &n, &rc);
+        if (!out) return false;
+        if (rc == -2) {
+            free(out);
+            remove(dest);
+            continue;
+        }
+        bool done = false;
+        if (rc == 0) {
+            size_t b = 0, e = n;
+            while (b < e && (out[b] == ' ' || out[b] == '\t' || out[b] == '\n' || out[b] == '\r')) b++;
+            while (e > b && (out[e - 1] == ' ' || out[e - 1] == '\t' || out[e - 1] == '\n' || out[e - 1] == '\r')) e--;
+            if (b < e) {
+                unsigned char *dec = NULL;
+                size_t dlen = 0;
+                if (ps_b64_decode_strict(out + b, e - b, &dec, &dlen) != 0) {
+                    remove(dest);
+                } else {
+                    FILE *f = fopen(dest, "wb");
+                    if (!f) {
+                        free(dec);
+                        remove(dest);
+                    } else {
+                        if (dlen > 0) { size_t wr = fwrite(dec, 1, dlen, f); (void)wr; }
+                        fclose(f);
+                        free(dec);
+                        if (ps_dest_nonempty(dest)) done = true;
+                    }
+                }
+            }
+        }
+        free(out);
+        if (done) return true;
+    }
+    return false;
+}
+
+static int ps_exe_cache = -1; /* -1 unknown, 0 none, 1 powershell, 2 pwsh */
+
+/* Test/gate hook mirroring a twin resetting LIVE's module-level _ps_exe
+ * cache between fixtures. */
+void clipboard_reset_ps_exe_cache(void) { ps_exe_cache = -1; }
+
+/* PoP: clipboard_powershell_save_image @ hermes_cli/clipboard.py:_powershell_save_image
+ * Kept for link compatibility with older gates; the real contract lives
+ * in clipboard_windows_save/_wsl_save (bool). Returns the path on
+ * success, NULL otherwise (never an unconditional strdup). */
 char *clipboard_powershell_save_image(const char *out_path) {
-    char script[1024];
-    snprintf(script, sizeof(script), "Get-Clipboard -Format Image | ForEach-Object { $_.Save('%s', 'PNG') }", out_path ? out_path : "/tmp/clip.png");
-    clipboard_run_powershell(script);
-    return strdup(out_path ? out_path : "/tmp/clip.png");
+    if (!out_path) return NULL;
+    return ps_clipboard_extract("powershell", out_path) ? strdup(out_path) : NULL;
 }
 
 /* PoP: clipboard_find_powershell @ hermes_cli/clipboard.py:_find_powershell */
@@ -132,14 +248,37 @@ const char *clipboard_find_powershell(void) {
     return "powershell.exe";
 }
 
-/* PoP: clipboard_get_ps_exe @ hermes_cli/clipboard.py:_get_ps_exe */
-const char *clipboard_get_ps_exe(void) { return clipboard_find_powershell(); }
+/* PoP: clipboard_get_ps_exe @ hermes_cli/clipboard.py:_get_ps_exe
+ * First of powershell/pwsh whose `echo ok` probe exits 0 printing ok;
+ * cached per process exactly like LIVE's module-level _ps_exe. */
+const char *clipboard_get_ps_exe(void) {
+    if (ps_exe_cache < 0) {
+        static const char *names[] = {"powershell", "pwsh"};
+        ps_exe_cache = 0;
+        size_t i;
+        for (i = 0; i < 2; i++) {
+            char *argv[] = {(char *)names[i], "-NoProfile", "-NonInteractive", "-Command", "echo ok", NULL};
+            size_t n = 0;
+            int rc = -1;
+            char *out = clip_run_capture(argv, 5, &n, &rc);
+            bool ok = out && rc == 0 && strstr(out, "ok") != NULL;
+            free(out);
+            if (ok) { ps_exe_cache = (int)i + 1; break; }
+        }
+    }
+    return ps_exe_cache == 1 ? "powershell" : ps_exe_cache == 2 ? "pwsh" : NULL;
+}
 
 /* PoP: clipboard_windows_has_image @ hermes_cli/clipboard.py:_windows_has_image */
 bool clipboard_windows_has_image(void) { return clipboard_powershell_has_image(); }
 
 /* PoP: clipboard_windows_save @ hermes_cli/clipboard.py:_windows_save */
-char *clipboard_windows_save(const char *out_path) { return clipboard_powershell_save_image(out_path); }
+bool clipboard_windows_save(const char *out_path) {
+    if (!out_path) return false;
+    const char *ps = clipboard_get_ps_exe();
+    if (!ps) return false;
+    return ps_clipboard_extract(ps, out_path);
+}
 
 /* ── Linux ───────────────────────────────────────────────────── */
 /* PoP: clipboard_linux_save @ hermes_cli/clipboard.py:_linux_save */
@@ -155,7 +294,10 @@ int clipboard_linux_save(const char *text) {
 bool clipboard_wsl_has_image(void) { return clipboard_powershell_has_image(); }
 
 /* PoP: clipboard_wsl_save @ hermes_cli/clipboard.py:_wsl_save */
-char *clipboard_wsl_save(const char *out_path) { return clipboard_powershell_save_image(out_path); }
+bool clipboard_wsl_save(const char *out_path) {
+    if (!out_path) return false;
+    return ps_clipboard_extract("powershell.exe", out_path);
+}
 
 static char *clip_run_capture(char *const argv[], int timeout_secs,
                               size_t *out_len, int *out_rc);
@@ -365,12 +507,83 @@ static int clip_resolve_win32(const char *argv0, char *out, size_t outsz) {
     return 0;
 }
 
+/* Quote one argument for a CreateProcess command line (list2cmdline
+ * rules). MinGW's _spawnv/_spawnvp do NOT quote arguments containing
+ * spaces, so "echo ok" arrived at the child as two arguments -- every
+ * PowerShell script (which always contains spaces) was unrecognizable.
+ * Spawn via CreateProcess with a hand-quoted command line instead. */
+static char *clip_quote_arg(const char *arg) {
+    size_t len = strlen(arg);
+    const char *p;
+    int need = (len == 0);
+    for (p = arg; *p; p++) {
+        if (*p == ' ' || *p == '\t' || *p == '"') { need = 1; break; }
+    }
+    if (!need) return strdup(arg);
+    char *buf = malloc(len * 2 + 3);
+    if (!buf) return NULL;
+    size_t o = 0;
+    buf[o++] = '"';
+    for (p = arg; ; p++) {
+        size_t bs = 0;
+       size_t i;
+        while (*p == '\\') { bs++; p++; }
+        if (*p == '\0') {
+            for (i = 0; i < bs * 2; i++) buf[o++] = '\\';
+            break;
+        }
+        if (*p == '"') {
+            for (i = 0; i < bs * 2 + 1; i++) buf[o++] = '\\';
+            buf[o++] = '"';
+        } else {
+            for (i = 0; i < bs; i++) buf[o++] = '\\';
+            buf[o++] = *p;
+        }
+    }
+    buf[o++] = '"';
+    buf[o] = '\0';
+    return buf;
+}
+
 static int clip_spawn_wait(char *const argv[]) {
     char resolved[4096];
-    if (clip_resolve_win32(argv[0], resolved, sizeof(resolved))) {
-        return _spawnv(_P_WAIT, resolved, (const char *const *)argv);
+    const char *app = NULL;
+    if (clip_resolve_win32(argv[0], resolved, sizeof(resolved))) app = resolved;
+    size_t cap = 64, len = 0;
+    int argc2;
+    for (argc2 = 0; argv[argc2]; argc2++) cap += strlen(argv[argc2]) * 2 + 4;
+    char *cmdline = malloc(cap);
+    if (!cmdline) return -1;
+    int i;
+    for (i = 0; argv[i]; i++) {
+        char *q = clip_quote_arg(argv[i]);
+        if (!q) { free(cmdline); return -1; }
+        size_t qlen = strlen(q);
+        if (i > 0) cmdline[len++] = ' ';
+        memcpy(cmdline + len, q, qlen);
+        len += qlen;
+        free(q);
     }
-    return _spawnvp(_P_WAIT, argv[0], (const char *const *)argv);
+    cmdline[len] = '\0';
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    memset(&si, 0, sizeof(si));
+    si.cb = sizeof(si);
+    /* Stdio handles are inherited: callers dup2-redirected fds 0/1 (and
+     * 2) already, exactly like LIVE's subprocess redirection. */
+    si.dwFlags = STARTF_USESTDHANDLES;
+    si.hStdInput = (HANDLE)_get_osfhandle(0);
+    si.hStdOutput = (HANDLE)_get_osfhandle(1);
+    si.hStdError = (HANDLE)_get_osfhandle(2);
+    BOOL ok = CreateProcessA(app, cmdline, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi);
+    free(cmdline);
+    if (!ok) return -1;
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    DWORD code = 0;
+    GetExitCodeProcess(pi.hProcess, &code);
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return (int)code;
 }
 #endif
 
