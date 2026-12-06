@@ -7,11 +7,19 @@
   "py_module": "agent/empty_response_guard.py",
   "py_fn": "resolve_guard_settings",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"hello\"",
+    "{}",
+    "{\"enabled\": false}",
+    "{\"enabled\": \"false\"}",
+    "{\"enabled\": \"FALSE\"}",
+    "{\"enabled\": \"no\"}",
+    "{\"enabled\": \"yes\"}",
+    "{\"enabled\": 1}",
+    "{\"cost_threshold_usd\": 2.5}",
+    "{\"cost_threshold_usd\": \"0.75\"}",
+    "{\"cost_threshold_usd\": 0}",
+    "{\"cost_threshold_usd\": true}",
+    "{\"cost_threshold_usd\": \"abc\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +34,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED 13/13 AFTER FIXING TWO REAL C DEFECTS the gate caught on its first run: (1) the string form of `enabled` was compared byte-for-byte, so \"FALSE\" (and any quoted-with-padding value) silently meant ENABLED, while LIVE does .strip().lower(); (2) `cost_threshold_usd: \"0.75\"` fell back to the default because only JSON_NUMBER was accepted, while LIVE parses Decimal(str(raw)). Also corrected a third divergence found while fixing: a NUMERIC `enabled` was read as truthiness, but Python's `elif not isinstance(enabled, bool)` sends it to the schema default. Cup carries both fields, so a right `enabled` cannot mask a wrong threshold."
 }

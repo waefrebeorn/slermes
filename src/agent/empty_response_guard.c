@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include <math.h>
 
 #include "usage_pricing.h"
@@ -48,26 +49,42 @@ bool resolve_guard_settings(const json_t *section, bool *out_enabled, double *ou
 
     if (section && section->type == JSON_OBJECT) {
         /* enabled */
-        const json_t *e = json_obj_get(section, "enabled");  /* may be bool/string/number */
-        if (e) {
-            if (e->type == JSON_BOOL) {
-                enabled = e->bool_val;
-            } else if (e->type == JSON_STRING) {
-                /* YAML quoting can turn true/false into strings. */
-                const char *s = e->str_val;
-                enabled = !(s && (strcmp(s, "0") == 0 || strcmp(s, "false") == 0 ||
-                                  strcmp(s, "no") == 0 || strcmp(s, "off") == 0));
-            } else if (e->type == JSON_NUMBER) {
-                enabled = e->num_val != 0.0;
-            }
-            /* any other type -> schema default */
+        const json_t *e = json_obj_get(section, "enabled");
+        if (e && e->type == JSON_BOOL) {
+            enabled = e->bool_val;
+        } else if (e && e->type == JSON_STRING) {
+            /* YAML quoting turns true/false into strings, and quoting can leave padding: LIVE does
+             * `enabled.strip().lower() not in ("0","false","no","off")`, so " FALSE " is a disable.
+             * Comparing the raw bytes made case and whitespace silently flip the answer. */
+            const char *s = e->str_val ? e->str_val : "";
+            while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
+            size_t sl = strlen(s);
+            while (sl && (s[sl - 1] == ' ' || s[sl - 1] == '\t' || s[sl - 1] == '\n' || s[sl - 1] == '\r')) sl--;
+            char low[32];
+            size_t n = sl < sizeof low - 1 ? sl : sizeof low - 1;
+            for (size_t k = 0; k < n; k++) low[k] = (char)tolower((unsigned char)s[k]);
+            low[n] = '\0';
+            enabled = !(strcmp(low, "0") == 0 || strcmp(low, "false") == 0 ||
+                        strcmp(low, "no") == 0 || strcmp(low, "off") == 0);
         }
-        /* cost_threshold_usd */
+        /* Numeric enabled is NOT a bool in Python (`elif not isinstance(enabled, bool)`), so it takes the
+         * schema default rather than being read as truthiness. */
+
+        /* cost_threshold_usd: LIVE builds Decimal(str(raw)), so a STRING like "0.75" is valid; bools are
+         * excluded explicitly (isinstance(threshold_raw, bool)), and anything <= 0 or unparseable falls
+         * back to the default. */
         const json_t *t = json_obj_get(section, "cost_threshold_usd");
-        if (t && t->type == JSON_NUMBER && t->num_val > 0.0) {
-            threshold = t->num_val;
+        if (t && t->type != JSON_BOOL) {
+            double cand = 0.0;
+            int ok = 0;
+            if (t->type == JSON_NUMBER) { cand = t->num_val; ok = 1; }
+            else if (t->type == JSON_STRING && t->str_val) {
+                char *endp = NULL;
+                cand = strtod(t->str_val, &endp);
+                ok = (endp && endp != t->str_val && *endp == '\0');
+            }
+            if (ok && cand > 0.0) threshold = cand;
         }
-        /* malformed (string etc.) falls back to default */
     }
     if (out_enabled) *out_enabled = enabled;
     if (out_threshold) *out_threshold = threshold;
