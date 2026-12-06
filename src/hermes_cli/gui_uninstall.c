@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 
 /* === dissolved from ports_wrappers.c === */
@@ -178,7 +179,7 @@ int hermes_cli_gui_uninstall_u_remove_path(const char *arg) {
     if (lstat(arg, &st) != 0) { printf("0\n"); return 0; }
     if (S_ISDIR(st.st_mode)) {
         char cmd[1200];
-        snprintf(cmd, sizeof(cmd), "rm -rf -- '%s' 2>/dev/null", arg);
+        { char *_q = hcsstuck_shlex_quote(arg); snprintf(cmd, sizeof(cmd), "rm -rf -- %s 2>/dev/null", _q ? _q : ""); free(_q); }
         int rc = system(cmd);
         printf("%d\n", rc == 0 ? 1 : 0);
         return 0;

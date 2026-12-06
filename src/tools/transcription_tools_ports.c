@@ -17,6 +17,7 @@
 #include "hermes_logger.h"
 #include "transcribe_helpers.h"
 #include "transcription_tools_pure.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -442,7 +443,7 @@ char *trt_convert_caf_to_wav(const char *file_path) {
     }
     /* Try ffmpeg. */
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "ffmpeg -y -i '%s' '%s' 2>/dev/null", file_path, wav_path);
+    { char *_qi = hcsstuck_shlex_quote(file_path); char *_qo = hcsstuck_shlex_quote(wav_path); snprintf(cmd, sizeof(cmd), "ffmpeg -y -i %s %s 2>/dev/null", _qi ? _qi : "", _qo ? _qo : ""); free(_qi); free(_qo); }
     if (system(cmd) == 0 && access(wav_path, R_OK) == 0)
         return wav_path;
     /* Try afconvert (macOS only). */
@@ -674,7 +675,7 @@ char *trt_trim_silence_for_cloud_stt(const char *file_path,
     if (!keep_result) {
         /* Python: shutil.rmtree(work_dir, ignore_errors=True) on failure. */
         char rm[1100];
-        snprintf(rm, sizeof(rm), "rm -rf '%s' 2>/dev/null", work_dir);
+        { char *_q = hcsstuck_shlex_quote(work_dir); snprintf(rm, sizeof(rm), "rm -rf %s 2>/dev/null", _q ? _q : ""); free(_q); }
         system(rm);
     }
     return result;

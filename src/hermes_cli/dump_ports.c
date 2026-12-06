@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdbool.h>
 #include <ctype.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -23,7 +24,7 @@ char *dmp_get_git_commit_date(const char *repo_dir) {
     /* Python: HEAD authored date — REAL git log. */
     if (!repo_dir) return strdup("");
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd), "git -C %s log -1 --format=%%ad --date=short 2>/dev/null", repo_dir);
+    { char *_q = hcsstuck_shlex_quote(repo_dir); snprintf(cmd, sizeof(cmd), "git -C %s log -1 --format=%%ad --date=short 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *f = popen(cmd, "r");
     if (!f) return strdup("");
     char date[64] = "";

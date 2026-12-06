@@ -904,7 +904,7 @@ char *clear_all(const char *checkpoint_base) {
     _store_path(NULL, store, sizeof(store));
     (void)checkpoint_base;
     char cmd[MAX_PATH * 2];
-    snprintf(cmd, sizeof(cmd), "rm -rf '%s'", store);
+    { char *_q = hcsstuck_shlex_quote(store); snprintf(cmd, sizeof(cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
     int rc = system(cmd);
     size_t cap = 64; char *r = malloc(cap);
     snprintf(r, cap, "{\"cleared\":%d,\"errors\":%d}", rc == 0 ? 1 : 0, rc == 0 ? 0 : 1);

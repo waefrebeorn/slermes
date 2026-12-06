@@ -326,7 +326,7 @@ char *crf_rg_files(const char *path, const char *cwd, long limit) {
     /* Python: ripgrep file listing. */
     if (!path) return NULL;
     char *cmd = NULL;
-    asprintf(&cmd, "rg --files %s 2>/dev/null | head -%ld", path, limit > 0 ? limit : 100);
+    { char *_q = hcsstuck_shlex_quote(path); asprintf(&cmd, "rg --files %s 2>/dev/null | head -%ld", _q ? _q : "", limit > 0 ? limit : 100); free(_q); }
     FILE *f = popen(cmd, "r");
     free(cmd);
     if (!f) return NULL;

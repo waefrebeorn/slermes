@@ -27,6 +27,7 @@ char *cron_cmd_handler(const char *args_json, const char *task_id);
 #include "registry.h"
 #include "hermes_display.h"
 #include "hermes_plugin.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Forward declarations for helpers defined later in this file but called by
  * earlier handlers (the split preserved their original intra-file ordering). */
@@ -1767,7 +1768,7 @@ void cmd_update(const char *args, agent_state_t *state) {
     char old_commit[128] = "(unknown)";
     {
         char cmd[512];
-        snprintf(cmd, sizeof(cmd), "git -C '%s' rev-parse --short=8 HEAD 2>/dev/null", repo_root);
+        { char *_q = hcsstuck_shlex_quote(repo_root); snprintf(cmd, sizeof(cmd), "git -C %s rev-parse --short=8 HEAD 2>/dev/null", _q ? _q : ""); free(_q); }
         FILE *fp = popen(cmd, "r");
         if (fp) {
             if (!fgets(old_commit, sizeof(old_commit), fp)) old_commit[0] = '\0';
@@ -1800,7 +1801,7 @@ void cmd_update(const char *args, agent_state_t *state) {
     char new_commit[128] = "(unknown)";
     {
         char cmd[512];
-        snprintf(cmd, sizeof(cmd), "git -C '%s' rev-parse --short=8 HEAD 2>/dev/null", repo_root);
+        { char *_q = hcsstuck_shlex_quote(repo_root); snprintf(cmd, sizeof(cmd), "git -C %s rev-parse --short=8 HEAD 2>/dev/null", _q ? _q : ""); free(_q); }
         FILE *fp = popen(cmd, "r");
         if (fp) {
             if (!fgets(new_commit, sizeof(new_commit), fp)) new_commit[0] = '\0';

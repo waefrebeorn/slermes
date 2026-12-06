@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ================================================================
  *  FAL.ai Video API Constants
@@ -447,7 +448,7 @@ static char *video_gen_make_cache_path(const char *hermes_home,
 
     /* mkdir -p */
     char mkcmd[4160];
-    snprintf(mkcmd, sizeof(mkcmd), "mkdir -p '%s'", dir);
+    { char *_q = hcsstuck_shlex_quote(dir); snprintf(mkcmd, sizeof(mkcmd), "mkdir -p %s", _q ? _q : ""); free(_q); }
     (void)system(mkcmd);
 
     /* Generate timestamp */
@@ -488,7 +489,7 @@ char *video_gen_cache_dir(void)
     if (n < 0 || (size_t)n >= 4096) { free(dir); return NULL; }
     /* mkdir -p */
     char mkcmd[4160];
-    snprintf(mkcmd, sizeof(mkcmd), "mkdir -p '%s'", dir);
+    { char *_q = hcsstuck_shlex_quote(dir); snprintf(mkcmd, sizeof(mkcmd), "mkdir -p %s", _q ? _q : ""); free(_q); }
     (void)system(mkcmd);
     return dir;
 }

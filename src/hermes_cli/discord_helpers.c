@@ -13,6 +13,7 @@
 
 #include "hermes_json.h"
 #include "hermes_logger.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* PoP: discord_get_bot_token @ tools/discord_tool.py:_get_bot_token */
 char *discord_get_bot_token(void) {
@@ -106,7 +107,7 @@ bool discord_save_caps_to_disk(const char *guild_id, json_t *caps) {
 void discord_reset_capability_cache(void) {
     const char *dir = discord_cache_dir();
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "rm -f %s/caps_*.json 2>/dev/null", dir);
+    { char *_q = hcsstuck_shlex_quote(dir); snprintf(cmd, sizeof(cmd), "rm -f %s/caps_*.json 2>/dev/null", _q ? _q : ""); free(_q); }
     system(cmd);
 }
 

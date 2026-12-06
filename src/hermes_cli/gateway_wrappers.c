@@ -1636,12 +1636,12 @@ int cgw_u_launchctl_bootstrap(const char *arg) {
     if (sscanf(arg, "%255[^\t]\t%511[^\t]\t%255[^\t]\t%31s", domain, plist, label, to) < 3)
         return -1;
     char cmd[1400];
-    snprintf(cmd, sizeof(cmd), "launchctl bootstrap %s %s >/dev/null 2>&1", domain, plist);
+    { char *_qd = hcsstuck_shlex_quote(domain); char *_qp = hcsstuck_shlex_quote(plist); snprintf(cmd, sizeof(cmd), "launchctl bootstrap %s %s >/dev/null 2>&1", _qd ? _qd : "", _qp ? _qp : ""); free(_qd); free(_qp); }
     int rc = system(cmd);
     if (rc != 5) return rc; /* 0 ok; non-5 failure propagates */
-    snprintf(cmd, sizeof(cmd), "launchctl bootout %s/%s >/dev/null 2>&1", domain, label);
+    { char *_qd = hcsstuck_shlex_quote(domain); char *_ql = hcsstuck_shlex_quote(label); snprintf(cmd, sizeof(cmd), "launchctl bootout %s/%s >/dev/null 2>&1", _qd ? _qd : "", _ql ? _ql : ""); free(_qd); free(_ql); }
     system(cmd);
-    snprintf(cmd, sizeof(cmd), "launchctl bootstrap %s %s >/dev/null 2>&1", domain, plist);
+    { char *_qd = hcsstuck_shlex_quote(domain); char *_qp = hcsstuck_shlex_quote(plist); snprintf(cmd, sizeof(cmd), "launchctl bootstrap %s %s >/dev/null 2>&1", _qd ? _qd : "", _qp ? _qp : ""); free(_qd); free(_qp); }
     return system(cmd);
 }
 

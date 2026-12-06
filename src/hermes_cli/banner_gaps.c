@@ -31,6 +31,7 @@
 #include <errno.h>
 #include "hermes_logger.h"
 #include "slermes_home.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* GitHub's raw API: */
 #define GITHUB_API "https://api.github.com/repos/waefrebeorn/hermes-agent/releases/latest"
@@ -238,8 +239,7 @@ char *banner_get_git_banner_state(void) {
 int banner_check_via_rev(const char *local_rev) {
     if (!local_rev || !local_rev[0]) return -2;
     char cmd[512];
-    snprintf(cmd, sizeof(cmd), "git ls-remote %s refs/heads/main 2>/dev/null",
-             UPSTREAM_REPO_URL);
+    { char *_q = hcsstuck_shlex_quote(UPSTREAM_REPO_URL); snprintf(cmd, sizeof(cmd), "git ls-remote %s refs/heads/main 2>/dev/null", _q ? _q : ""); free(_q); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return -2;
     char sha[4096] = {0};

@@ -21,6 +21,7 @@
 #include <errno.h>
 #include <ctype.h>
 #include "port_utils_ports.h"
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ================================================================
  *  Internal constants
@@ -700,7 +701,7 @@ bool skill_sync_from_hub(const char *hub_url, const char *branch, char *log_out,
                 /* New skill — copy entire directory */
                 if (log) fprintf(log, "  Installing: %s\n", entry->d_name);
                 char cmd[8192];
-                snprintf(cmd, sizeof(cmd), "cp -r '%s' '%s/'", src_path, sd);
+                { char *_qs = hcsstuck_shlex_quote(src_path); char *_qd = hcsstuck_shlex_quote(sd); snprintf(cmd, sizeof(cmd), "cp -r %s %s/", _qs ? _qs : "", _qd ? _qd : ""); free(_qs); free(_qd); }
                 int sys_rc = system(cmd);
                 (void)sys_rc; /* ignore cp exit status in background copy */
                 /* Set provenance to hub */
