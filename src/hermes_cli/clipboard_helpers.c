@@ -132,6 +132,31 @@ static const char *const PS_EXTRACT_SCRIPTS[] = {
     /* strategy 3 */
     "try { $files = Get-Clipboard -Format FileDropList -ErrorAction Stop;$exts = @('.bmp','.gif','.jpeg','.jpg','.png','.tif','.tiff','.webp');$hit = $files | Where-Object { $exts -contains ([System.IO.Path]::GetExtension($_).ToLowerInvariant()) } | Select-Object -First 1;if ($null -eq $hit) { exit 1 }[System.Convert]::ToBase64String([System.IO.File]::ReadAllBytes($hit))} catch { exit 1 }",};
 
+/* Check legs (dest==None): rc==0 and "True" in stdout, in order. */
+static const char *const PS_CHECK_SCRIPTS[] = {
+/* check 1 */
+    "Add-Type -AssemblyName System.Windows.Forms;[System.Windows.Forms.Clipboard]::ContainsImage()",
+    /* check 2 */
+    "try { $img = Get-Clipboard -Format Image -ErrorAction Stop;if ($null -ne $img) { 'True' } else { 'False' }} catch { 'False' }",
+    /* check 3 */
+    "try { $files = Get-Clipboard -Format FileDropList -ErrorAction Stop;$exts = @('.bmp','.gif','.jpeg','.jpg','.png','.tif','.tiff','.webp');$hit = $files | Where-Object { $exts -contains ([System.IO.Path]::GetExtension($_).ToLowerInvariant()) } | Select-Object -First 1;if ($null -ne $hit) { 'True' } else { 'False' }} catch { 'False' }",};
+
+static bool ps_clipboard_check(const char *exe, int timeout_secs) {
+    size_t si;
+    for (si = 0; si < sizeof(PS_CHECK_SCRIPTS) / sizeof(PS_CHECK_SCRIPTS[0]); si++) {
+        char *argv[] = {(char *)exe, "-NoProfile", "-NonInteractive", "-Command",
+                        (char *)PS_CHECK_SCRIPTS[si], NULL};
+        size_t n = 0;
+        int rc = -1;
+        char *out = clip_run_capture(argv, timeout_secs, &n, &rc);
+        if (!out) return false;
+        bool hit = rc == 0 && strstr(out, "True") != NULL;
+        free(out);
+        if (hit) return true;
+    }
+    return false;
+}
+
 static int ps_b64_val(int c) {
     if (c >= 'A' && c <= 'Z') return c - 'A';
     if (c >= 'a' && c <= 'z') return c - 'a' + 26;
@@ -270,7 +295,10 @@ const char *clipboard_get_ps_exe(void) {
 }
 
 /* PoP: clipboard_windows_has_image @ hermes_cli/clipboard.py:_windows_has_image */
-bool clipboard_windows_has_image(void) { return clipboard_powershell_has_image(); }
+bool clipboard_windows_has_image(void) {
+    const char *ps = clipboard_get_ps_exe();
+    return ps && ps_clipboard_check(ps, 5);
+}
 
 /* PoP: clipboard_windows_save @ hermes_cli/clipboard.py:_windows_save */
 bool clipboard_windows_save(const char *out_path) {
@@ -291,7 +319,7 @@ int clipboard_linux_save(const char *text) {
 }
 
 /* PoP: clipboard_wsl_has_image @ hermes_cli/clipboard.py:_wsl_has_image */
-bool clipboard_wsl_has_image(void) { return clipboard_powershell_has_image(); }
+bool clipboard_wsl_has_image(void) { return ps_clipboard_check("powershell.exe", 8); }
 
 /* PoP: clipboard_wsl_save @ hermes_cli/clipboard.py:_wsl_save */
 bool clipboard_wsl_save(const char *out_path) {
@@ -459,141 +487,30 @@ bool clipboard_xclip_has_image(void) {
 }
 
 /* ── argv exec helpers (no shell) ────────────────────────────────
- * _xclip_save drives an external program by argv. A shell string would
- * break on destination paths containing spaces and cannot distinguish
- * "tool missing" from "tool failed". POSIX: fork/execvp with a deadline
- * (the Python timeout=). Windows: _spawnvp (PATH search) with the child's
- * stdio redirected via dup2; _P_WAIT cannot be killed on a deadline, so
- * the timeout is unenforced there. */
-#ifdef _WIN32
-#include <process.h>
-#include <io.h>
+ * _xclip_save/_wayland_save/_ps_clipboard drive external programs by
+ * argv. Spawning goes through the tree's platform seam
+ * (hermes_spawn/hermes_wait in hermes_posix_compat.c -- CreateProcess
+ * with proper quoting on Windows, fork+execvp elsewhere) so this file
+ * does not grow a second spawn implementation. What stays local is the
+ * stdio redirection LIVE's subprocess calls imply: stdin from the null
+ * device, stdout captured (probe) or streamed into dest (save), with
+ * LIVE's timeouts (3s probe / 5s pipe) enforced via hermes_wait. */
+#include "hermes_posix_compat.h"
+
+#ifndef _WIN32
 #include <fcntl.h>
-#include <windows.h>
-#else
-#include <sys/wait.h>
-#include <signal.h>
 #include <time.h>
-#include <fcntl.h>
 #endif
 
-
-#ifdef _WIN32
-/* Resolve argv0 the way CreateProcess does for LIVE's subprocess.run:
- * current directory, System32, Windows directory, then PATH. System32
- * precedes PATH, which is why "convert" on Windows executes NTFS
- * convert.exe and never ImageMagick's -- a real behaviour difference
- * between _spawnvp's PATH-first search and LIVE that the port must not
- * paper over. CreateProcess step 1 (the calling process's directory) is
- * skipped: CPython's is the interpreter dir, the port binary's is its
- * install dir, and in a water-cup harness it is the build dir holding
- * the fake tools, which would let exe location decide outcomes. */
-static int clip_resolve_win32(const char *argv0, char *out, size_t outsz) {
-    char dir[4096];
-    char cand[4096];
-    int i;
-    for (i = 0; i < 3; i++) {
-        DWORD got;
-        if (i == 0) got = GetCurrentDirectoryA(sizeof(dir), dir);
-        else if (i == 1) got = GetSystemDirectoryA(dir, sizeof(dir));
-        else got = GetWindowsDirectoryA(dir, sizeof(dir));
-        if (got == 0 || got >= sizeof(dir)) continue;
-        if (snprintf(cand, sizeof(cand), "%s\\%s.exe", dir, argv0) >= (int)sizeof(cand)) continue;
-        if (access(cand, 0) == 0) {
-            snprintf(out, outsz, "%s", cand);
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* Quote one argument for a CreateProcess command line (list2cmdline
- * rules). MinGW's _spawnv/_spawnvp do NOT quote arguments containing
- * spaces, so "echo ok" arrived at the child as two arguments -- every
- * PowerShell script (which always contains spaces) was unrecognizable.
- * Spawn via CreateProcess with a hand-quoted command line instead. */
-static char *clip_quote_arg(const char *arg) {
-    size_t len = strlen(arg);
-    const char *p;
-    int need = (len == 0);
-    for (p = arg; *p; p++) {
-        if (*p == ' ' || *p == '\t' || *p == '"') { need = 1; break; }
-    }
-    if (!need) return strdup(arg);
-    char *buf = malloc(len * 2 + 3);
-    if (!buf) return NULL;
-    size_t o = 0;
-    buf[o++] = '"';
-    for (p = arg; ; p++) {
-        size_t bs = 0;
-       size_t i;
-        while (*p == '\\') { bs++; p++; }
-        if (*p == '\0') {
-            for (i = 0; i < bs * 2; i++) buf[o++] = '\\';
-            break;
-        }
-        if (*p == '"') {
-            for (i = 0; i < bs * 2 + 1; i++) buf[o++] = '\\';
-            buf[o++] = '"';
-        } else {
-            for (i = 0; i < bs; i++) buf[o++] = '\\';
-            buf[o++] = *p;
-        }
-    }
-    buf[o++] = '"';
-    buf[o] = '\0';
-    return buf;
-}
-
-static int clip_spawn_wait(char *const argv[]) {
-    char resolved[4096];
-    const char *app = NULL;
-    if (clip_resolve_win32(argv[0], resolved, sizeof(resolved))) app = resolved;
-    size_t cap = 64, len = 0;
-    int argc2;
-    for (argc2 = 0; argv[argc2]; argc2++) cap += strlen(argv[argc2]) * 2 + 4;
-    char *cmdline = malloc(cap);
-    if (!cmdline) return -1;
-    int i;
-    for (i = 0; argv[i]; i++) {
-        char *q = clip_quote_arg(argv[i]);
-        if (!q) { free(cmdline); return -1; }
-        size_t qlen = strlen(q);
-        if (i > 0) cmdline[len++] = ' ';
-        memcpy(cmdline + len, q, qlen);
-        len += qlen;
-        free(q);
-    }
-    cmdline[len] = '\0';
-    STARTUPINFOA si;
-    PROCESS_INFORMATION pi;
-    memset(&si, 0, sizeof(si));
-    si.cb = sizeof(si);
-    /* Stdio handles are inherited: callers dup2-redirected fds 0/1 (and
-     * 2) already, exactly like LIVE's subprocess redirection. */
-    si.dwFlags = STARTF_USESTDHANDLES;
-    si.hStdInput = (HANDLE)_get_osfhandle(0);
-    si.hStdOutput = (HANDLE)_get_osfhandle(1);
-    si.hStdError = (HANDLE)_get_osfhandle(2);
-    BOOL ok = CreateProcessA(app, cmdline, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi);
-    free(cmdline);
-    if (!ok) return -1;
-    WaitForSingleObject(pi.hProcess, INFINITE);
-    DWORD code = 0;
-    GetExitCodeProcess(pi.hProcess, &code);
-    CloseHandle(pi.hThread);
-    CloseHandle(pi.hProcess);
-    return (int)code;
-}
-#endif
-
-/* Run argv, capturing stdout fully (probe). Returns a malloc'd
- * NUL-terminated buffer (*out_len = byte count) and *out_rc = exit code,
- * or NULL when the program could not be spawned at all. */
+/* Run argv with stdin from the null device and stdout captured fully.
+ * Returns a malloc'd NUL-terminated buffer (*out_len = byte count) and
+ * *out_rc = exit code (-2 on timeout), or NULL when the program could
+ * not be spawned at all (LIVE FileNotFoundError). */
 static char *clip_run_capture(char *const argv[], int timeout_secs,
                               size_t *out_len, int *out_rc) {
     *out_len = 0;
     *out_rc = -1;
+    int timeout_ms = (timeout_secs > 0 ? timeout_secs : 3) * 1000;
 #ifdef _WIN32
     FILE *tmp = tmpfile();
     if (!tmp) return NULL;
@@ -610,15 +527,26 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
     }
     _dup2(_fileno(tmp), 1);
     _dup2(_fileno(nul), 0);
-    int rc = clip_spawn_wait(argv);
+    hermes_pid_t pid = hermes_spawn(argv);
     fflush(stdout);
     _dup2(save_out, 1);
     _dup2(save_in, 0);
     _close(save_out);
     _close(save_in);
     fclose(nul);
-    if (rc < 0) { fclose(tmp); return NULL; }
-    *out_rc = rc;
+    if (pid == (hermes_pid_t)-1) { fclose(tmp); return NULL; }
+    int status = -1;
+    int wr = hermes_wait(pid, timeout_ms, &status);
+    if (wr == HERMES_WAIT_TIMEOUT) {
+        hermes_kill(pid);
+        hermes_wait(pid, -1, &status);
+        *out_rc = -2;
+    } else if (wr != HERMES_WAIT_EXITED) {
+        fclose(tmp);
+        return NULL;
+    } else {
+        *out_rc = status;
+    }
     long sz = ftell(tmp);
     if (sz < 0) sz = 0;
     fseek(tmp, 0, SEEK_SET);
@@ -632,25 +560,34 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
 #else
     int fds[2];
     if (pipe(fds) != 0) return NULL;
-    pid_t pid = fork();
-    if (pid < 0) { close(fds[0]); close(fds[1]); return NULL; }
-    if (pid == 0) {
-        int devnull = open("/dev/null", O_RDONLY);
-        if (devnull >= 0) { dup2(devnull, 0); close(devnull); }
-        dup2(fds[1], 1);
+    int devnull = open("/dev/null", O_RDONLY);
+    int save_in = dup(0);
+    int save_out = dup(1);
+    if (save_in < 0 || save_out < 0) {
+        if (save_in >= 0) close(save_in);
+        if (save_out >= 0) close(save_out);
+        if (devnull >= 0) close(devnull);
         close(fds[0]);
         close(fds[1]);
-        execvp(argv[0], argv);
-        _exit(127);
+        return NULL;
     }
+    if (devnull >= 0) dup2(devnull, 0);
+    dup2(fds[1], 1);
+    hermes_pid_t pid = hermes_spawn(argv);
+    dup2(save_in, 0);
+    dup2(save_out, 1);
+    close(save_in);
+    close(save_out);
+    if (devnull >= 0) close(devnull);
     close(fds[1]);
+    if (pid == (hermes_pid_t)-1) { close(fds[0]); return NULL; }
     int flags = fcntl(fds[0], F_GETFL, 0);
     if (flags >= 0) fcntl(fds[0], F_SETFL, flags | O_NONBLOCK);
     size_t cap = 1024, len = 0;
     char *buf = malloc(cap);
-    if (!buf) { close(fds[0]); kill(pid, SIGKILL); waitpid(pid, NULL, 0); return NULL; }
+    if (!buf) { close(fds[0]); hermes_kill(pid); hermes_wait(pid, -1, NULL); return NULL; }
     time_t deadline = time(NULL) + (timeout_secs > 0 ? timeout_secs : 3);
-    int status = 0;
+    int status = -1;
     int reaped = 0;
     while (1) {
         char chunk[1024];
@@ -666,12 +603,19 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
             len += (size_t)r;
             continue;
         }
-        if (waitpid(pid, &status, WNOHANG) == pid) { reaped = 1; break; }
-        if (time(NULL) >= deadline) { kill(pid, SIGKILL); waitpid(pid, &status, 0); reaped = 1; *out_rc = -2; break; }
+        int st = -1;
+        if (hermes_wait(pid, 0, &st) == HERMES_WAIT_EXITED) { status = st; reaped = 1; break; }
+        if (time(NULL) >= deadline) {
+            hermes_kill(pid);
+            hermes_wait(pid, -1, &st);
+            status = st;
+            reaped = 1;
+            *out_rc = -2;
+            break;
+        }
         struct timespec ts = {0, 10000000};
         nanosleep(&ts, NULL);
     }
-    /* drain anything left after reap */
     for (;;) {
         char chunk[1024];
         ssize_t r = read(fds[0], chunk, sizeof(chunk));
@@ -686,17 +630,19 @@ static char *clip_run_capture(char *const argv[], int timeout_secs,
         len += (size_t)r;
     }
     close(fds[0]);
-    if (!reaped) waitpid(pid, &status, 0);
-    if (*out_rc != -2) *out_rc = WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+    if (!reaped) hermes_wait(pid, -1, &status);
+    if (*out_rc != -2) *out_rc = status;
     buf[len] = 0;
     *out_len = len;
     return buf;
 #endif
 }
 
-/* Run argv with stdout redirected to the already-open dest file.
- * Returns the exit code, or -1 if the program could not be spawned. */
+/* Run argv with stdin from the null device and stdout redirected to the
+ * already-open dest file, LIVE _pipe_to_file style (timeout=5).
+ * Returns the exit code (-2 on timeout), or -1 if spawn failed. */
 static int clip_run_to_file(char *const argv[], FILE *dest) {
+    fflush(dest);
 #ifdef _WIN32
     fflush(stdout);
     int save_out = _dup(1);
@@ -708,40 +654,52 @@ static int clip_run_to_file(char *const argv[], FILE *dest) {
         if (nul) fclose(nul);
         return -1;
     }
-    fflush(dest);
     _dup2(_fileno(dest), 1);
     _dup2(_fileno(nul), 0);
-    int rc = clip_spawn_wait(argv);
+    hermes_pid_t pid = hermes_spawn(argv);
     fflush(stdout);
     _dup2(save_out, 1);
     _dup2(save_in, 0);
     _close(save_out);
     _close(save_in);
     fclose(nul);
-    return rc;
+    if (pid == (hermes_pid_t)-1) return -1;
+    int status = -1;
+    int wr = hermes_wait(pid, 5000, &status);
+    if (wr == HERMES_WAIT_TIMEOUT) {
+        hermes_kill(pid);
+        hermes_wait(pid, -1, &status);
+        return -2;
+    }
+    return wr == HERMES_WAIT_EXITED ? status : -1;
 #else
-    fflush(dest);
-    pid_t pid = fork();
-    if (pid < 0) return -1;
-    if (pid == 0) {
-        int devnull = open("/dev/null", O_RDONLY);
-        if (devnull >= 0) { dup2(devnull, 0); close(devnull); }
-        dup2(fileno(dest), 1);
-        execvp(argv[0], argv);
-        _exit(127);
+    fflush(stdout);
+    int devnull = open("/dev/null", O_RDONLY);
+    int save_in = dup(0);
+    int save_out = dup(1);
+    if (save_in < 0 || save_out < 0) {
+        if (save_in >= 0) close(save_in);
+        if (save_out >= 0) close(save_out);
+        if (devnull >= 0) close(devnull);
+        return -1;
     }
-    int status = 0;
-    time_t deadline = time(NULL) + 5; /* _pipe_to_file timeout=5 */
-    while (waitpid(pid, &status, WNOHANG) == 0) {
-        if (time(NULL) >= deadline) {
-            kill(pid, SIGKILL);
-            waitpid(pid, &status, 0);
-            return -2;
-        }
-        struct timespec ts = {0, 10000000};
-        nanosleep(&ts, NULL);
+    if (devnull >= 0) dup2(devnull, 0);
+    dup2(fileno(dest), 1);
+    hermes_pid_t pid = hermes_spawn(argv);
+    dup2(save_in, 0);
+    dup2(save_out, 1);
+    close(save_in);
+    close(save_out);
+    if (devnull >= 0) close(devnull);
+    if (pid == (hermes_pid_t)-1) return -1;
+    int status = -1;
+    int wr = hermes_wait(pid, 5000, &status);
+    if (wr == HERMES_WAIT_TIMEOUT) {
+        hermes_kill(pid);
+        hermes_wait(pid, -1, &status);
+        return -2;
     }
-    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+    return wr == HERMES_WAIT_EXITED ? status : -1;
 #endif
 }
 

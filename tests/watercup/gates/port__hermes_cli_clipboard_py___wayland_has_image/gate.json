@@ -17,7 +17,8 @@
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/clipboard_helpers.c"
+    "src/hermes_cli/clipboard_helpers.c",
+    "src/hermes_posix_compat.c"
   ],
   "cflags": [
     "-I",
