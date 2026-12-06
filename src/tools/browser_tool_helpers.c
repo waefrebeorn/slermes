@@ -26,6 +26,7 @@
 #include <sys/types.h>
 #include <dirent.h>
 #include <time.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* ---- engine cache ----------------------------------------------------- */
 
@@ -433,7 +434,7 @@ char *browser__maybe_start_recording(const char *task_id) {
 /* PoP: browser__maybe_stop_recording @ tools/browser_tool.py:_maybe_stop_recording */
 void browser__maybe_stop_recording(const char *recording_id) {
     if (!recording_id) return;
-    char cmd[1200]; snprintf(cmd, sizeof(cmd), "pkill -f '%s' >/dev/null 2>&1", recording_id);
+    char cmd[1200]; { char *_q = hcsstuck_shlex_quote(recording_id); snprintf(cmd, sizeof(cmd), "pkill -f %s >/dev/null 2>&1", _q ? _q : ""); free(_q); }
     system(cmd);
 }
 

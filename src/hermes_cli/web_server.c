@@ -10,6 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <time.h>
+#include "noc_w5_hermesconst_b6148b.h"
 
 /* Port of Python: cron_fire_webhook */
 bool cron_fire_webhook(const char* webhook_url, json_t* payload)
@@ -25,10 +26,12 @@ bool cron_fire_webhook(const char* webhook_url, json_t* payload)
 
     /* Use curl to send the webhook */
     char cmd[8192];
-    snprintf(cmd, sizeof(cmd),
-             "curl -s -X POST -H 'Content-Type: application/json' "
-             "-d '%s' '%s' 2>/dev/null",
-             payload_str, webhook_url);
+    { char *_qp = hcsstuck_shlex_quote(payload_str); char *_qu = hcsstuck_shlex_quote(webhook_url);
+      snprintf(cmd, sizeof(cmd),
+               "curl -s -X POST -H 'Content-Type: application/json' "
+               "-d %s %s 2>/dev/null",
+               _qp ? _qp : "", _qu ? _qu : "");
+      free(_qp); free(_qu); }
 
     free(payload_str);
 
