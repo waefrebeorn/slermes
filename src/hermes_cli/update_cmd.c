@@ -22,6 +22,7 @@
 #define _GNU_SOURCE
 #include "port_hermes_cli_update_cmd.h"
 #include "slermes_home.h"
+#include "noc_w5_hermesconst_b6148b.h"
 #include "web_git.h"
 #include "libjson/json.h"
 #include "hermes_glob.h"
@@ -2990,7 +2991,7 @@ char *uc_run_pre_update_backup(const char *mode, const char *project_root)
     if (stat(snap_dir, &st) != 0) {
         /* Try to create it */
         char cmd[4096];
-        snprintf(cmd, sizeof(cmd), "mkdir -p \"%s\"", snap_dir);
+        { char *_q = hcsstuck_shlex_quote(snap_dir); snprintf(cmd, sizeof(cmd), "mkdir -p %s", _q ? _q : ""); free(_q); }
         int rc = system(cmd);
         if (rc != 0) return NULL;
     }
@@ -3016,13 +3017,13 @@ char *uc_run_pre_update_backup(const char *mode, const char *project_root)
         if (slash) {
             *slash = '\0';
             char cmd2[4096];
-            snprintf(cmd2, sizeof(cmd2), "mkdir -p \"%s\"", dst);
+            { char *_q = hcsstuck_shlex_quote(dst); snprintf(cmd2, sizeof(cmd2), "mkdir -p %s", _q ? _q : ""); free(_q); }
             system(cmd2);
             *slash = '/';
         }
         /* Copy the file */
         char cmd3[4096];
-        snprintf(cmd3, sizeof(cmd3), "cp \"%s\" \"%s\" 2>/dev/null", src, dst);
+        { char *_qs = hcsstuck_shlex_quote(src); char *_qd = hcsstuck_shlex_quote(dst); snprintf(cmd3, sizeof(cmd3), "cp %s %s 2>/dev/null", _qs ? _qs : "", _qd ? _qd : ""); free(_qs); free(_qd); }
         system(cmd3);
     }
 
@@ -3291,8 +3292,7 @@ int uc_install_psutil_android_compat(const char *install_cmd_prefix[])
 
     /* Extract the archive */
     char extract_cmd[4096];
-    snprintf(extract_cmd, sizeof(extract_cmd), "tar xzf \"%s\" -C \"%s\"",
-             archive_path, tmp_dir);
+    { char *_qa = hcsstuck_shlex_quote(archive_path); char *_qt = hcsstuck_shlex_quote(tmp_dir); snprintf(extract_cmd, sizeof(extract_cmd), "tar xzf %s -C %s", _qa ? _qa : "", _qt ? _qt : ""); free(_qa); free(_qt); }
     rc = system(extract_cmd);
     if (rc != 0) {
         unlink(archive_path);
@@ -3371,7 +3371,7 @@ int uc_install_psutil_android_compat(const char *install_cmd_prefix[])
 
     /* Clean up */
     char clean_cmd[4096];
-    snprintf(clean_cmd, sizeof(clean_cmd), "rm -rf \"%s\"", tmp_dir);
+    { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(clean_cmd, sizeof(clean_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
     system(clean_cmd);
 
     return (rc == 0) ? 0 : -1;
@@ -3541,14 +3541,14 @@ int uc_update_via_zip(const char *branch, const char *project_root)
 
     /* Download the ZIP using curl */
     char dl_cmd[8192];
-    snprintf(dl_cmd, sizeof(dl_cmd), "curl -fsSL \"%s\" -o \"%s\"", zip_url, zip_path);
+    { char *_qu = hcsstuck_shlex_quote(zip_url); char *_qp = hcsstuck_shlex_quote(zip_path); snprintf(dl_cmd, sizeof(dl_cmd), "curl -fsSL %s -o %s", _qu ? _qu : "", _qp ? _qp : ""); free(_qu); free(_qp); }
     int rc = system(dl_cmd);
     if (rc != 0) {
         printf("✗ ZIP update failed: download error\n");
         printf("  Your existing install was left in place.\n");
         printf("  Re-run `hermes update` to retry; if the agent won't start,\n");
         printf("  reinstall from https://hermes-agent.nousresearch.com\n");
-        snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf \"%s\"", tmp_dir);
+        { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
         system(dl_cmd);
         return 1;
     }
@@ -3564,7 +3564,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
     if (rc != 0) {
         printf("✗ ZIP update failed: extraction error\n");
         printf("  Your existing install was left in place.\n");
-        snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf \"%s\"", tmp_dir);
+        { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
         system(dl_cmd);
         return 1;
     }
@@ -3591,7 +3591,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
             closedir(d);
             if (!found) {
                 printf("✗ ZIP update failed: could not find extracted directory\n");
-                snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf \"%s\"", tmp_dir);
+                { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
                 system(dl_cmd);
                 return 1;
             }
@@ -3634,7 +3634,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
             printf("  (need ~%lu MB, have %lu MB)\n",
                    required / (1024 * 1024), free / (1024 * 1024));
             printf("  Your existing install was left in place.\n");
-            snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf \"%s\"", tmp_dir);
+            { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
             system(dl_cmd);
             return 1;
         }
@@ -3646,7 +3646,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
     if (!staged || !dsts) {
         free(staged);
         free(dsts);
-        snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf \"%s\"", tmp_dir);
+        { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
         system(dl_cmd);
         return -1;
     }
@@ -3699,7 +3699,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
         for (size_t i = 0; i < n_staged; i++) { free(staged[i]); free(dsts[i]); }
         free(staged);
         free(dsts);
-        snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf \"%s\"", tmp_dir);
+        { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
         system(dl_cmd);
         return 1;
     }
@@ -3725,7 +3725,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
     if (commit_rc != 0) {
         printf("✗ ZIP update failed: could not commit staged replacements\n");
         printf("  Your existing install was left in place.\n");
-        snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf \"%s\"", tmp_dir);
+        { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
         system(dl_cmd);
         return 1;
     }
@@ -3737,7 +3737,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
     /* uc_record_bytecode_fingerprint is Python-only; skip */
 
     /* Clean up temp dir */
-    snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf \"%s\"", tmp_dir);
+    { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
     system(dl_cmd);
 
     return 0;
@@ -4066,7 +4066,7 @@ int uc_validate_critical_files_syntax(const char *root,
     }
 
     char clean_cmd[4096];
-    snprintf(clean_cmd, sizeof(clean_cmd), "rm -rf \"%s\"", tmp_dir);
+    { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(clean_cmd, sizeof(clean_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
     system(clean_cmd);
     return result;
 }
