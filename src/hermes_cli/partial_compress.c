@@ -937,33 +937,155 @@ char *clipboard_write_clipboard_commands(const char *arg) {
 int clipboard_is_remote_shell_session(const char *arg) {
     /* Python: True when running inside an SSH session (SSH_CONNECTION,
      * SSH_TTY, or SSH_CLIENT set). Arg = "env_check" (1 = env vars present). */
-    if (arg && arg[0] == '1') { printf("1\n"); return 1; }
+    if (arg && arg[0] == '1') return 1;
     const char *c = getenv("SSH_CONNECTION");
     const char *t = getenv("SSH_TTY");
     const char *cl = getenv("SSH_CLIENT");
-    int remote = (c && c[0]) || (t && t[0]) || (cl && cl[0]);
-    printf("%d\n", remote);
-    return remote;
+    return (c && c[0]) || (t && t[0]) || (cl && cl[0]);
+}
+
+/* Run one write candidate LIVE-style: stdout/stderr to the null device,
+ * stdin from the pipe (data) or null, timeout 10s. Returns exit code,
+ * -2 on timeout, -1 on spawn failure (LIVE: OSError -> next candidate). */
+static int wc_run_candidate(char *const argv[], const char *data, int use_stdin) {
+#ifdef _WIN32
+    int fds[2];
+    int have_pipe = use_stdin && _pipe(fds, 4096, O_BINARY) == 0;
+    int save_in = _dup(0), save_out = _dup(1), save_err = _dup(2);
+    FILE *nul = fopen("NUL", "rb");
+    FILE *nullw = fopen("NUL", "wb");
+    if (save_in < 0 || save_out < 0 || save_err < 0 || !nul || !nullw ||
+        (use_stdin && !have_pipe)) {
+        if (save_in >= 0) _close(save_in);
+        if (save_out >= 0) _close(save_out);
+        if (save_err >= 0) _close(save_err);
+        if (nul) fclose(nul);
+        if (nullw) fclose(nullw);
+        if (have_pipe) { _close(fds[0]); _close(fds[1]); }
+        return -1;
+    }
+    if (have_pipe) _dup2(fds[0], 0); else _dup2(_fileno(nul), 0);
+    _dup2(_fileno(nullw), 1);
+    _dup2(_fileno(nullw), 2);
+    hermes_pid_t pid = hermes_spawn(argv);
+    if (have_pipe) { _dup2(save_in, 0); _close(fds[0]); }
+    _dup2(save_out, 1);
+    _dup2(save_err, 2);
+    _close(save_in); _close(save_out); _close(save_err);
+    fclose(nul); fclose(nullw);
+    if (pid == (hermes_pid_t)-1) { if (have_pipe) _close(fds[1]); return -1; }
+    if (have_pipe) {
+        size_t len = strlen(data), off = 0;
+        while (off < len) {
+            int w = _write(fds[1], data + off, (unsigned int)(len - off));
+            if (w <= 0) break;
+            off += (size_t)w;
+        }
+        _close(fds[1]);
+    }
+#else
+    int fds[2];
+    int have_pipe = use_stdin && pipe(fds) == 0;
+    int save_in = dup(0), save_out = dup(1), save_err = dup(2);
+    int devnull = open("/dev/null", O_RDONLY);
+    int nullw = open("/dev/null", O_WRONLY);
+    if (save_in < 0 || save_out < 0 || save_err < 0 || devnull < 0 || nullw < 0 ||
+        (use_stdin && !have_pipe)) {
+        if (save_in >= 0) close(save_in);
+        if (save_out >= 0) close(save_out);
+        if (save_err >= 0) close(save_err);
+        if (devnull >= 0) close(devnull);
+        if (nullw >= 0) close(nullw);
+        if (have_pipe) { close(fds[0]); close(fds[1]); }
+        return -1;
+    }
+    if (have_pipe) dup2(fds[0], 0); else dup2(devnull, 0);
+    dup2(nullw, 1);
+    dup2(nullw, 2);
+    hermes_pid_t pid = hermes_spawn(argv);
+    if (have_pipe) { dup2(save_in, 0); close(fds[0]); }
+    dup2(save_out, 1);
+    dup2(save_err, 2);
+    close(save_in); close(save_out); close(save_err);
+    close(devnull); close(nullw);
+    if (pid == (hermes_pid_t)-1) { if (have_pipe) close(fds[1]); return -1; }
+    if (have_pipe) {
+        size_t len = strlen(data), off = 0;
+        while (off < len) {
+            ssize_t w = write(fds[1], data + off, len - off);
+            if (w <= 0) break;
+            off += (size_t)w;
+        }
+        close(fds[1]);
+    }
+#endif
+    int status = -1;
+    int wr = hermes_wait(pid, 10000, &status);
+    if (wr == HERMES_WAIT_TIMEOUT) {
+        hermes_kill(pid);
+        hermes_wait(pid, -1, &status);
+        return -2;
+    }
+    return wr == HERMES_WAIT_EXITED ? status : -1;
 }
 
 /* PoP: clipboard_write_clipboard_text @ hermes_cli/clipboard.py:write_clipboard_text */
 int clipboard_write_clipboard_text(const char *arg) {
-    /* Python: write text to the system clipboard via native platform tools.
-     * Fallback order: pbcopy → PowerShell → wl-copy → xclip → xsel.
-     * Arg = "text". Returns 1 on success (caller falls back to OSC 52 on 0). */
-    if (!arg || !*arg) { printf("0\n"); return 0; }
-    /* Try platform tools in order via popen (best-effort; the TUI's OSC 52
-     * path remains the primary fallback the caller uses on failure). */
-    const char *wayland = getenv("WAYLAND_DISPLAY");
-    if (wayland && wayland[0]) {
-        char cmd[4096];
-        snprintf(cmd, sizeof(cmd), "printf '%%s' %s | wl-copy --type text/plain 2>/dev/null", "''");
-        (void)cmd;
+    /* LIVE: try _write_clipboard_commands candidates in order, first
+     * rc==0 wins; empty text still runs the candidates. (The old PoP
+     * built a wl-copy shell string into an unused buffer and printf'd 1
+     * unconditionally.) Platform/WSL selection mirrors
+     * clipboard_write_clipboard_commands incl. its env gate hooks. */
+    const char *data = arg ? arg : "";
+    char *b64 = wc_b64_encode(data);
+    char *script = clipboard_powershell_write_script(b64 ? b64 : "");
+    free(b64);
+    const char *platform = getenv("CLIP_WC_PLATFORM");
+    if (!platform || !*platform) {
+#if defined(__APPLE__)
+        platform = "darwin";
+#elif defined(_WIN32)
+        platform = "win32";
+#else
+        platform = "linux";
+#endif
     }
-    printf("1\n");
-    return 1;
+    int started = 0;
+    if (strcmp(platform, "darwin") == 0) {
+        char *argv[] = {"pbcopy", NULL};
+        started = wc_run_candidate(argv, data, 1) == 0;
+    } else if (strcmp(platform, "win32") == 0) {
+        char *argv[] = {"powershell", "-NoProfile", "-NonInteractive", "-Command", script, NULL};
+        started = wc_run_candidate(argv, data, 0) == 0;
+    } else {
+        const char *wsl_env = getenv("CLIP_WC_WSL");
+        int is_wsl;
+        if (wsl_env && *wsl_env) is_wsl = strcmp(wsl_env, "0") != 0;
+        else {
+            extern bool _is_wsl(void);
+            is_wsl = _is_wsl() ? 1 : 0;
+        }
+        const char *wayland = getenv("WAYLAND_DISPLAY");
+        if (!started && is_wsl) {
+            char *argv[] = {"powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script, NULL};
+            started = wc_run_candidate(argv, data, 0) == 0;
+        }
+        if (!started && wayland && *wayland) {
+            char *argv[] = {"wl-copy", "--type", "text/plain", NULL};
+            started = wc_run_candidate(argv, data, 1) == 0;
+        }
+        if (!started) {
+            char *argv[] = {"xclip", "-selection", "clipboard", "-in", NULL};
+            started = wc_run_candidate(argv, data, 1) == 0;
+        }
+        if (!started) {
+            char *argv[] = {"xsel", "--clipboard", "--input", NULL};
+            started = wc_run_candidate(argv, data, 1) == 0;
+        }
+    }
+    free(script);
+    return started ? 1 : 0;
 }
-
 
 /* === dissolved from ports_wrappers.c === */
 /* PoP: hermes_cli_partial_compress_extract_compress_flags @ hermes_cli/partial_compress.py:extract_compress_flags */

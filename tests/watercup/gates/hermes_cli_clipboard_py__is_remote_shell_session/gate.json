@@ -7,14 +7,16 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "is_remote_shell_session",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "none",
+    "conn",
+    "tty",
+    "client",
+    "empty-conn",
+    "all"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_posix_compat.c"
   ],
   "cflags": [
     "-I",
@@ -27,9 +29,9 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "classification": "PORTED",
   "supersedes": [
     "port__hermes_cli_clipboard_py__is_remote_shell_session"
-  ]
+  ],
+  "note": "PORTED (measured). Was STUB_GATE (harness never called the port; C fn printf'd its answer). C port now returns silently like LIVE; gate sets real env per fixture (C reads getenv) and twin passes the equivalent dict. Empty-string env counts as unset both sides."
 }
