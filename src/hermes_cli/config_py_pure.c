@@ -914,17 +914,47 @@ bool config_py_is_container(void) {
 /* ============================================================
  * _secure_dir / _secure_file (best-effort chmod)
  * ============================================================  */
-/* PoP: config_py_secure_dir @ hermes_cli/config.py:_secure_dir */
+/* PoP: config_py_secure_dir @ hermes_cli/config.py:_secure_dir
+ * Delegates to hermes_constants.apply_secure_dir_policy: managed -> no-op;
+ * container/chmod-skipped without an explicit mode -> chown only;
+ * else chmod(mode from HERMES_HOME_MODE octal, default 0700, invalid ->
+ * 0700) best-effort, then chown to HERMES_UID/GID. The earlier pure-helper
+ * version omitted the managed/container branches -- fixed. */
+extern const char *config_get_managed_system(void);
+
+static int cfg_env_nonempty(const char *name) {
+    const char *v = getenv(name);
+    return v && *v;
+}
+
 void config_py_secure_dir(const char *path) {
-    /* managed mode + container checks omitted for the pure helper; the io
-     * variant (_ensure_hermes_home_managed) handles managed semantics. Here we
-     * apply the owner-only 0700 chmod, honoring HERMES_HOME_MODE. */
     if (!path) return;
-    const char *mode_str = getenv("HERMES_HOME_MODE");
+    if (config_get_managed_system()) return;
+    char explicit_mode[128];
+    explicit_mode[0] = '\0';
+    const char *em = getenv("HERMES_HOME_MODE");
+    if (em) {
+        /* python: os.environ.get(...).strip() */
+        const char *s = em;
+        while (*s && isspace((unsigned char)*s)) s++;
+        size_t n = strlen(s);
+        while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+        if (n >= sizeof(explicit_mode)) n = sizeof(explicit_mode) - 1;
+        memcpy(explicit_mode, s, n);
+        explicit_mode[n] = '\0';
+    }
+    int container_skip = cfg_env_nonempty("HERMES_CONTAINER") ||
+                           cfg_env_nonempty("HERMES_SKIP_CHMOD") ||
+                           config_py_is_container();
+    if (container_skip && !explicit_mode[0]) {
+        config_py_chown_to_hermes_uid(path);
+        return;
+    }
     int mode = 0700;
-    if (mode_str && *mode_str) {
-        char *e; long m = strtol(mode_str, &e, 8);
-        if (*e == '\0' && m >= 0 && m <= 0777) mode = (int)m;
+    if (explicit_mode[0]) {
+        char *e = NULL;
+        long m = strtol(explicit_mode, &e, 8);
+        if (e && *e == '\0' && e != explicit_mode) mode = (int)m;
     }
     chmod(path, mode);
     long uid = -1, gid = -1;
