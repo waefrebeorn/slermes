@@ -7,18 +7,19 @@
   "py_module": "hermes_cli/clipboard.py",
   "py_fn": "_macos_osascript",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_vw0_lcet.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_j1cfcgbl.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_102d2mri.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_wdeiifoa.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_nrb7ctmg.txt"
+    "png|clipboard info",
+    "none|clipboard info",
+    "furl|POSIX path of (the clipboard as \u00abclass furl\u00bb)",
+    "png|return 42"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\clipboard_helpers.c"
+    "src\\hermes_cli\\clipboard_helpers.c",
+    "src/hermes_cli/clipboard_helpers.c",
+    "src/hermes_posix_compat.c"
   ],
   "cflags": [
     "-I",
@@ -33,8 +34,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "NON_DISCRIMINATING",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
-  "note": "NON-DISCRIMINATING as built, and the reason is the CONTRACT, not the fixture count. Each of these returns bool after shelling out to an external program (_windows_save -> powershell.exe via _ps_clipboard, _wsl_save -> wsl.exe, _wayland_save -> wl-paste, _xclip_save -> xclip), and on this host the answer is a constant False for every input -- so five fixtures produce one cup and the gate proves nothing. A boolean is the wrong observable: the reference's real output is the ARGV and PAYLOAD handed to the tool. Fix = SHIM PATH: a fake xclip/wl-paste/wsl/powershell first on PATH that records argv and stdin to a file, cupping 'tool_argv + payload bytes + return'. That is how subprocess-driving code is normally tested (fake executable on PATH, not a real clipboard)."
+  "note": "PORTED (measured). clipboard_macos_osascript aligned to LIVE _osascript: stdout verbatim on rc0, empty string on any failure (was: stripped capture or NULL)."
 }

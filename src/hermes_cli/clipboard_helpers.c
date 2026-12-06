@@ -88,9 +88,14 @@ char *clipboard_macos_pngpaste(const char *out_path) {
 }
 /* PoP: clipboard_macos_osascript @ hermes_cli/clipboard.py:_macos_osascript */
 char *clipboard_macos_osascript(const char *script) {
-    if (!script) return NULL;
+    /* LIVE _osascript: stdout verbatim on rc==0, "" on any failure. */
+    if (!script) return strdup("");
     char *argv[] = {"osascript", "-e", (char *)script, NULL};
-    return clip_capture_str(argv, CLIP_T_OSASCRIPT_S);
+    size_t n = 0;
+    int rc = -1;
+    char *out = clip_run_capture(argv, CLIP_T_OSASCRIPT_S, &n, &rc);
+    if (!out || rc != 0) { free(out); return strdup(""); }
+    return out;
 }
 /* ── macOS image save legs (LIVE _macos_osascript/_macos_save_file_image) ──
  * Written cross-platform (argv tools only, no shell): they run under
