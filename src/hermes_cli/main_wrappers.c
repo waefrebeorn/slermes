@@ -17,6 +17,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include "hermes_json.h"
+#include "noc_w5_hermesconst_b6148b.h"
 #include "port_config_py_helpers.h"
 #include "hermes_curator.h"
 #include "port_utils_ports.h"
@@ -661,7 +662,9 @@ int main_u_sync_bundled_skills_quietly(const char *arg) {
         asprintf(&dst, "%s/skills", h);
         if (access(src, F_OK) == 0 && access(dst, F_OK) == 0) {
             char cmd[4096];
-            snprintf(cmd, sizeof(cmd), "cp -rn %s/* %s/ 2>/dev/null", src, dst);
+            { char *_qs = hcsstuck_shlex_quote(src); char *_qd = hcsstuck_shlex_quote(dst);
+              snprintf(cmd, sizeof(cmd), "cp -rn %s/* %s/ 2>/dev/null", _qs ? _qs : "", _qd ? _qd : "");
+              free(_qs); free(_qd); }
             system(cmd);
         }
         free(src);
@@ -1987,8 +1990,7 @@ int main_u_has_upstream_remote(const char *arg) {
     /* Python: git remote get-url upstream exit 0 == remote exists.
      * Arg = cwd (default "."). */
     char cmd[1024];
-    snprintf(cmd, sizeof(cmd), "git -C %s remote get-url upstream >/dev/null 2>&1",
-             (arg && *arg) ? arg : ".");
+    { char *_q = hcsstuck_shlex_quote((arg && *arg) ? arg : "."); snprintf(cmd, sizeof(cmd), "git -C %s remote get-url upstream >/dev/null 2>&1", _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 }
 
@@ -1996,9 +1998,9 @@ int main_u_has_upstream_remote(const char *arg) {
 int main_u_add_upstream_remote(const char *arg) {
     /* Python: git remote add upstream <OFFICIAL_REPO_URL>; True on exit 0. */
     char cmd[4096];
-    snprintf(cmd, sizeof(cmd),
+    { char *_q = hcsstuck_shlex_quote((arg && *arg) ? arg : "."); snprintf(cmd, sizeof(cmd),
              "git -C %s remote add upstream https://github.com/NousResearch/hermes-agent.git >/dev/null 2>&1",
-             (arg && *arg) ? arg : ".");
+             _q ? _q : ""); free(_q); }
     return system(cmd) == 0;
 }
 
@@ -2011,8 +2013,14 @@ int main_u_count_commits_between(const char *arg) {
     cwd[0] = '\0';
     if (sscanf(arg, "%255[^\t]\t%255[^\t]\t%1023s", base, head, cwd) < 2) return -1;
     char cmd[1600];
-    snprintf(cmd, sizeof(cmd), "git -C %s rev-list --count %s..%s 2>/dev/null",
-             cwd[0] ? cwd : ".", base, head);
+    { char *_qc = hcsstuck_shlex_quote(cwd[0] ? cwd : ".");
+      char *_qb = hcsstuck_shlex_quote(base);
+      char *_qh = hcsstuck_shlex_quote(head);
+      /* quoted rev segments concatenate with the literal .. into the
+       * single range word LIVE passes as one argv element */
+      snprintf(cmd, sizeof(cmd), "git -C %s rev-list --count %s..%s 2>/dev/null",
+               _qc ? _qc : "", _qb ? _qb : "", _qh ? _qh : "");
+      free(_qc); free(_qb); free(_qh); }
     FILE *fp = popen(cmd, "r");
     if (!fp) return -1;
     char buf[64];
