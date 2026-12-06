@@ -20,11 +20,12 @@ import sys
 import types
 from collections import deque
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = QUARRY / "plugins" / "platforms" / "telegram" / "telegram_typing_gate.py"
 GATE = "w21_telegramty_a78c8c"
 

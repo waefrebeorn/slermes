@@ -7,10 +7,11 @@ because importing hermes_cli.banner pulls in rich / config / version_info.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\banner.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\banner.py")
 WANTED = ["_plural", "_format_context_length", "_display_toolset_name"]
 
 

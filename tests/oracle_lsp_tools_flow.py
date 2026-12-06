@@ -54,7 +54,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
 _REPO = Path(__file__).resolve().parent.parent
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC_LINT = os.path.join(QUARRY, "tools", "file_operations_lint.py")
 SRC_DEF = os.path.join(QUARRY, "agent", "lsp", "deferred.py")
 SRC_SYNC = os.path.join(QUARRY, "agent", "lsp", "sync_diagnostics.py")

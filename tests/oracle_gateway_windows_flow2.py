@@ -41,7 +41,7 @@ os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "gw2_home"))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "hermes_cli", "gateway_windows.py")
 
 # C harness func -> live python name.

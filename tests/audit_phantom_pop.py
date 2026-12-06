@@ -22,7 +22,7 @@ import re
 import sys
 from pathlib import Path
 
-REF = Path("C:/Users/eman5/hermes-agent")
+REF = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = Path("src")
 
 POP = re.compile(r"PoP:\s*([A-Za-z0-9_]+)\s*@\s*([A-Za-z0-9_./]+\.py)\s*:\s*([A-Za-z0-9_]+)")

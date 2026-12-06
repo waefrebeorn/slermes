@@ -14,7 +14,7 @@ from pathlib import PurePosixPath
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-REPO = "C:/Users/eman5/slermes"
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 GATE = "w28_manager_87eef2_p1"
 

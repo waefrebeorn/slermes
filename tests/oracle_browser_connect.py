@@ -11,7 +11,7 @@ import sys
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\browser_connect.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\browser_connect.py")
 WANTED = ["_classify_default", "_first_present"]
 
 

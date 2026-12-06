@@ -19,11 +19,12 @@ import json
 import sqlite3
 import sys
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = QUARRY / "hermes_cli" / "kanban_db_default_assignee.py"
 GATE = "w21_kanbandbde_905b79"
 _ANN = __future__.annotations.compiler_flag

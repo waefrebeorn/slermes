@@ -24,7 +24,7 @@ for _s in (sys.stdout, sys.stdin):
     except Exception:
         pass
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 import __future__
 ANN = __future__.annotations.compiler_flag
 

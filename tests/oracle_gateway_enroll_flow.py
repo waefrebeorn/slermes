@@ -56,7 +56,7 @@ os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "ge2_home"))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC_ENROLL = os.path.join(QUARRY, "hermes_cli", "gateway_enroll.py")
 SRC_MULTIPLEX = os.path.join(QUARRY, "hermes_cli", "gateway_multiplex_mode.py")
 

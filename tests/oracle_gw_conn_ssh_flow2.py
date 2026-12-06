@@ -22,7 +22,7 @@ os.environ.setdefault("HOME", str(_REPO.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "gwcss2_home"))
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "hermes_cli", "gateway_connections_ssh_remote.py")
 
 FUNCS = [

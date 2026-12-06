@@ -10,7 +10,7 @@ import os
 import subprocess
 import sys
 
-REPO = r"C:\Users\eman5\slermes"
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = r"C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe"
 
 LIST = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, ".testbin", "drift_areas.txt")

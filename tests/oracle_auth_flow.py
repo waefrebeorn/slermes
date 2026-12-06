@@ -60,7 +60,7 @@ os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "auth_flow_home"))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "hermes_cli", "auth.py")
 SRC_CONST = os.path.join(QUARRY, "hermes_cli", "auth_constants.py")
 

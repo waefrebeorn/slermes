@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -16,11 +17,11 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 # whichever interpreter runs the oracle (MSYS2 python reports os.sep == '/').
 WIN_SEP = "\\"
 
-HERMES_ROOT = r"C:\Users\eman5\hermes-agent"
+HERMES_ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if HERMES_ROOT not in sys.path:
     sys.path.insert(0, HERMES_ROOT)
 
-STATUS = r"C:\Users\eman5\hermes-agent\gateway\status.py"
+STATUS = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway\status.py")
 WANTED = ["_scope_hash", "_start_times_agree", "start_time_fingerprints_match",
           "scoped_lock_owner_label", "_canonical_hermes_home", "_same_hermes_home",
           "retained_gateway_state", "_profile_label_for_home"]

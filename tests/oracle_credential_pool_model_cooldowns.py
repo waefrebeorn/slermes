@@ -32,12 +32,13 @@ import json
 import sys
 import types
 from pathlib import Path
+import os
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 MOD = QUARRY / "agent" / "credential_pool_model_cooldowns.py"
 TS = QUARRY / "agent" / "credential_pool_timestamps.py"
 RU = QUARRY / "agent" / "retry_utils.py"

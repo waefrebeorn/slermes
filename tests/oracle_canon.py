@@ -4,10 +4,10 @@ The live module is imported via importlib with a pre-registered persistence.core
 package so its relative ``from .errors import AuthorityRefusal`` resolves.
 """
 import importlib.util, json, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = r"C:\Users\eman5\hermes-agent"
-
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 def pre():
     e = types.ModuleType("persistence.core.errors")
     class AuthorityRefusal(Exception): pass

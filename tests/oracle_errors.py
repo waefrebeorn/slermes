@@ -9,9 +9,9 @@ import ast
 import json
 import sys
 from pathlib import Path
+import os
 
-REF = Path("C:/Users/eman5/hermes-agent/agent/errors.py")
-
+REF = Path(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent/errors.py"))
 # The harness's own tag mapping, mirrored here so the comparison is about the classes, not the encoding.
 BASE_TAGS = {"Exception": 0, "RuntimeError": 1, "ValueError": 2}
 

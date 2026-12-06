@@ -7,11 +7,12 @@ import ast
 import collections
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\web_routers\local_models.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\web_routers\local_models.py")
 WANTED = ["_human_gb", "_k_label", "_rate_and_eta"]
 
 

@@ -7,11 +7,12 @@ prompt_toolkit's ANSI_SEQUENCES and is not imported here.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\pt_input_extras.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\pt_input_extras.py")
 WANTED = ["_lock_variants", "_lock_twins"]
 OFFSETS = (0, 64, 128, 192)
 

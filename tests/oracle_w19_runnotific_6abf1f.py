@@ -4,7 +4,7 @@ import ast, contextlib, asyncio, logging, dataclasses, datetime as _dt, json, sy
 from pathlib import Path
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 if str(Q) not in sys.path:
     sys.path.insert(0, str(Q))
 GATE = "w19_runnotific_6abf1f"
@@ -25,6 +25,7 @@ sys.modules["gateway.run"] = _gw_run
 # gateway.session only re-exports this from persistence.core.keys; installing the module keeps
 # the marker helper's lazy import off the heavy gateway package graph.
 from persistence.core.keys import profile_from_session_key_namespace as _pfskn
+import os
 _gs = types.ModuleType("gateway.session")
 _gs.profile_from_session_key_namespace = _pfskn
 sys.modules["gateway.session"] = _gs

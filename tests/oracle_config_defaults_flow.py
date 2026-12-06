@@ -60,7 +60,7 @@ os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "cd2_home"))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 ENV_SRC = os.path.join(QUARRY, "hermes_cli", "config_defaults_env.py")
 AUX_SRC = os.path.join(QUARRY, "hermes_cli", "config_defaults_auxiliary.py")
 ENV_TEXT = open(ENV_SRC, encoding="utf-8").read()

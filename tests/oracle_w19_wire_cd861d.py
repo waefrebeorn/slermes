@@ -2,11 +2,12 @@
 """Differential oracle for tools/connectors/gateway/wire.py (gate w19_wire_cd861d)."""
 import ast, json, sys, __future__
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 GATE = "w19_wire_cd861d"
-SRC = Path("C:/Users/eman5/hermes-agent/tools/connectors/gateway/wire.py")
+SRC = Path(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/connectors/gateway/wire.py"))
 _ANN = __future__.annotations.compiler_flag
 
 

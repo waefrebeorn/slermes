@@ -5,10 +5,10 @@ pre-registered stub.  The authority object graph is built from pre-resolved
 fixture scalars (retiring, draining, live presence, exec_state, prompt kinds).
 """
 import importlib.util, json, sys, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = r"C:\Users\eman5\hermes-agent"
-
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 def pre():
     m = types.ModuleType("gateway.session_contract")
     class SessionRef:

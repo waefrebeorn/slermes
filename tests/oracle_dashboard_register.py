@@ -9,11 +9,12 @@ import json
 import sys
 import types
 from urllib.parse import urlparse
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\dashboard_register.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\dashboard_register.py")
 WANTED = ["_resolve_portal_base_url", "_public_url_from_redirect"]
 DEFAULT_PORTAL = "https://portal.nousresearch.com"
 

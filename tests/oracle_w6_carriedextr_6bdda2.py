@@ -3,7 +3,7 @@
 import importlib.util, json, sys, os, types
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, QUARRY)
 
 def load(name, rel):
@@ -18,6 +18,7 @@ def load(name, rel):
 
 live = load("pm.carried_extras", ["pm", "carried_extras.py"])
 import pm.extras as pex
+import os
 
 class _Pkg:
     def project_root(self): return "/p"

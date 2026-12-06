@@ -9,10 +9,9 @@ import json
 import sys
 import types
 from pathlib import Path
+import os
 
-REF = r"C:\Users\eman5\hermes-agent\hermes_cli\gateway_launcher_viability.py"
-
-
+REF = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\gateway_launcher_viability.py")
 def _mod(name):
     m = types.ModuleType(name)
     sys.modules[name] = m

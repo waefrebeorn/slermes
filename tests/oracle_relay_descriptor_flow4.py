@@ -41,7 +41,7 @@ _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("HOME", os.path.dirname(_REPO))
 os.environ.setdefault("USERPROFILE", os.path.dirname(_REPO))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "gateway", "relay", "descriptor.py")
 FIXTURE = os.path.join(_REPO, "tests", "fixtures", "relay_descriptor_flow4.jsonl")
 

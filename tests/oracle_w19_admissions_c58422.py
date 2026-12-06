@@ -11,11 +11,12 @@ import sys
 from collections.abc import Mapping
 from enum import StrEnum
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = Q / "persistence" / "authority" / "admissions.py"
 VOCAB = Q / "persistence" / "authority" / "vocabulary.py"
 GATE = "w19_admissions_c58422"

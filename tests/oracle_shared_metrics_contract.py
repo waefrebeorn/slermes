@@ -10,11 +10,12 @@ import ast
 import json
 import math
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\observability\shared_metrics_contract.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\observability\shared_metrics_contract.py")
 WANTED = ["long_size_bucket", "update_duration_bucket", "version_age_bucket",
           "desktop_active_minutes_bucket", "duration_bucket", "count_bucket",
           "tool_latency_bucket", "tool_retry_bucket", "size_bucket",

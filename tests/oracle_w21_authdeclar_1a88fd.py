@@ -23,7 +23,7 @@ from pathlib import Path
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = QUARRY / "hermes_cli" / "auth_declared_providers.py"
 GATE = "w21_authdeclar_1a88fd"
 
@@ -37,6 +37,7 @@ import hermes_cli.config as hcfg
 import hermes_cli.runtime_provider as rp
 import hermes_cli.runtime_provider_custom as rpc
 import hermes_constants
+import os
 
 _spec = importlib.util.spec_from_file_location("auth_declared_providers_live", SRC)
 live = importlib.util.module_from_spec(_spec)

@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Oracle for gateway/run_voice.py (w6_runvoice_5cc499)."""
 import importlib.util, json, sys, os, types
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, QUARRY)
 
 def load(name, rel):

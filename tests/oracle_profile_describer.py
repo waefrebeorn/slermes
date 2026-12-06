@@ -9,13 +9,12 @@ module's aux-client LLM call is not imported).
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\profile_describer.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\profile_describer.py")
 def extract():
     src = open(SRC, encoding="utf-8").read()
     tree = ast.parse(src)

@@ -9,11 +9,12 @@ import json
 import sys
 import time
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = Q / "gateway" / "platforms" / "api_server_response_store.py"
 GATE = "w19_apiserverr_fa3ce5"
 METHODS = {"_identity_bound", "put", "delete", "request_key_matches"}

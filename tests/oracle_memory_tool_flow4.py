@@ -39,7 +39,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 _REPO = Path(__file__).resolve().parent.parent
 os.environ.setdefault("HOME", str(_REPO.parent.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent.parent))

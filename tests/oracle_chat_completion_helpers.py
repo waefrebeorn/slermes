@@ -9,11 +9,12 @@ import contextlib
 import json
 import re
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\agent\chat_completion_helpers.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent\chat_completion_helpers.py")
 WANTED = ["_status_code_from_value", "_status_code_from_payload",
           "_json_object_from_text", "_payload_has_error_shape",
           "_parse_provider_sse_events"]

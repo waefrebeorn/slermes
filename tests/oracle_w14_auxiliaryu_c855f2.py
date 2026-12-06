@@ -20,7 +20,7 @@ _HERE = Path(__file__).resolve()
 _REPO = _HERE.parent.parent
 QUARRY = _REPO.parent / "hermes-agent"
 if not (QUARRY / "agent" / "auxiliary_unavailable.py").is_file():
-    QUARRY = Path("C:/Users/eman5/hermes-agent")
+    QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.path.insert(0, str(QUARRY))
 
 

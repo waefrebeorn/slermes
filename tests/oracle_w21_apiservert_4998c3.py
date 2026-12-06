@@ -22,7 +22,7 @@ from pathlib import Path
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = QUARRY / "gateway" / "platforms" / "api_server_turn_boundary.py"
 TURN_CTX = QUARRY / "agent" / "turn_context.py"
 GATE = "w21_apiservert_4998c3"
@@ -32,6 +32,7 @@ if str(QUARRY) not in sys.path:
     sys.path.insert(0, str(QUARRY))
 
 from session_rules.turns import user_originated_turn_view  # live projection
+import os
 
 
 def _lift(path, name):

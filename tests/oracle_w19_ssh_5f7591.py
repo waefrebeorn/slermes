@@ -8,6 +8,7 @@ ClassDef against stub globals: Path is PurePosixPath for the socket-name helpers
 """
 import ast, hashlib, json, pathlib, stat, sys, types, __future__
 from pathlib import Path
+import os
 
 for _s in (sys.stdin, sys.stdout):
     try:
@@ -15,7 +16,7 @@ for _s in (sys.stdin, sys.stdout):
     except Exception:
         pass
 GATE = "w19_ssh_5f7591"
-SRC = Path("C:/Users/eman5/hermes-agent/tools/environments/ssh.py")
+SRC = Path(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools/environments/ssh.py"))
 _ANN = __future__.annotations.compiler_flag
 WANT_FN = {"_sync_error", "_is_private_runtime_dir", "_ensure_ssh_available"}
 

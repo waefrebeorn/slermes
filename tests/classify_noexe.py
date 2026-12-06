@@ -8,7 +8,7 @@ import json
 import os
 import sys
 
-REPO = r"C:\Users\eman5\slermes"
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tests"))
 os.chdir(REPO)
 import bake_all_oracles as bake  # noqa: E402

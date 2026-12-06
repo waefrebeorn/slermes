@@ -19,8 +19,7 @@ _WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64")
 
 REPO = Path(__file__).resolve().parents[2]
 EXE = REPO / ".testbin" / "tool_summary_diff.exe"
-QUARRY = Path("C:/Users/eman5/hermes-agent")
-
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 # Every tool the C summarizer knows about, plus the fallback paths.
 CASES = [
     ("terminal", '{"command": "echo hi"}', '{"exit_code": 0, "output": "hi\\n"}'),

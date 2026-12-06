@@ -6,11 +6,12 @@ are ast-extracted with the externals they close over passed as parameters.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SERVER = r"C:\Users\eman5\hermes-agent\tui_gateway\server.py"
+SERVER = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tui_gateway\server.py")
 WANTED = ["_load_busy_input_mode", "_canonical_profile_request",
           "_current_profile_name", "_event_frame"]
 

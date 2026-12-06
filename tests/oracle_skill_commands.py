@@ -7,12 +7,13 @@ import ast
 import json
 import sys
 import re
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\agent\skill_commands.py"
-UTILS = r"C:\Users\eman5\hermes-agent\agent\skill_utils.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent\skill_commands.py")
+UTILS = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent\skill_utils.py")
 WANTED = ["slugify_skill_name", "command_snapshot", "diff_command_snapshots",
           "resolve_slash_key", "_setup_note", "format_missing_skills"]
 

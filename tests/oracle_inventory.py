@@ -12,8 +12,7 @@ import sys
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\inventory.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\inventory.py")
 WANTED_FUNCS = ["_slug", "_without_slug", "_row", "_iso_from_epoch"]
 
 

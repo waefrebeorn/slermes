@@ -46,7 +46,7 @@ os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "sr2_home"))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "persistence", "sqlite", "admin", "_recovery.py")
 SRC_TEXT = open(SRC, encoding="utf-8").read()
 ANN_FLAG = __import__("__future__").annotations.compiler_flag

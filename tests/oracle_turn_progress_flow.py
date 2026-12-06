@@ -62,7 +62,7 @@ from types import SimpleNamespace
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "gateway", "run_turn_progress.py")
 
 WANTED_MOD = {"_append_progress_repeat_count", "_note_flood", "_in_flood_window",

@@ -12,11 +12,11 @@ import sqlite3
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-HERMES_ROOT = r"C:\Users\eman5\hermes-agent"
+HERMES_ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if HERMES_ROOT not in sys.path:
     sys.path.insert(0, HERMES_ROOT)
 
-REPAIR = r"C:\Users\eman5\hermes-agent\persistence/sqlite/_state/repair.py"
+REPAIR = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "persistence/sqlite/_state/repair.py")
 WANTED = ["_mask_volatile_header", "_repair_backup_headroom_bytes",
           "_repair_failure_consumes_attempt", "_sidecars"]
 

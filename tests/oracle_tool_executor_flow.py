@@ -59,7 +59,7 @@ try:
 except (AttributeError, ValueError, OSError):
     pass   # non-reconfigurable streams (embedded interpreters) keep their defaults
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "agent", "tool_executor.py")
 MARKER_SRC = os.path.join(QUARRY, "agent", "compression_marker.py")
 CATALOG_SRC = os.path.join(QUARRY, "tools", "tool_search_catalog.py")

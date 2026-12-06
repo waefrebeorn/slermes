@@ -14,11 +14,11 @@ sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
 WIN_SEP = "\\"
 
-HERMES_ROOT = r"C:\Users\eman5\hermes-agent"
+HERMES_ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if HERMES_ROOT not in sys.path:
     sys.path.insert(0, HERMES_ROOT)
 
-WT = r"C:\Users\eman5\hermes-agent\hermes_cli\worktree_ops.py"
+WT = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\worktree_ops.py")
 WANTED = ["_normalize_git_bash_path", "_path_is_within_root",
           "_worktreeinclude_entries"]
 

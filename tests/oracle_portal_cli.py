@@ -8,13 +8,12 @@ escape sequences.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\portal_cli.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\portal_cli.py")
 def extract():
     src = open(SRC, encoding="utf-8").read()
     ns = {"color": lambda text, _color=None: text,

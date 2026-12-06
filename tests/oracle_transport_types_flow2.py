@@ -50,7 +50,7 @@ _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("HOME", os.path.dirname(_REPO))
 os.environ.setdefault("USERPROFILE", os.path.dirname(_REPO))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "agent", "transports", "types.py")
 SRC_TEXT = open(SRC, encoding="utf-8").read()
 ANN_FLAG = __import__("__future__").annotations.compiler_flag

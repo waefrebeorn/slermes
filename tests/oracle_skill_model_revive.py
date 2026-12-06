@@ -20,9 +20,10 @@ Projections (fixed C signatures narrower than Python):
 import sys, os, json, ast, types, math, re, shutil
 from pathlib import Path
 from datetime import datetime, timezone, UTC
+import os
 
 _REPO = Path(__file__).resolve().parent.parent
-_QUARRY = Path("C:/Users/eman5/hermes-agent")
+_QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 os.environ.setdefault("HOME", str(_REPO.parent.parent))
 os.environ.setdefault("USERPROFILE", str(_REPO.parent.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent.parent / "AppData" / "Local"))

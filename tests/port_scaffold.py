@@ -35,8 +35,9 @@ import argparse
 import re
 import sys
 from pathlib import Path
+import os
 
-HERMES = Path("C:/Users/eman5/hermes-agent")
+HERMES = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SLERMES = Path("C:/Users/eman5/slermes")
 
 

@@ -9,12 +9,12 @@ part the C port implements.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\slack_cli.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\slack_cli.py")
 # mirrors tests/t_port_slack_cli.c's SLASHES
 SLASHES = [
     ("hermes", "Control the Hermes agent", ""),

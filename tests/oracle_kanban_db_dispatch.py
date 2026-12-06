@@ -7,11 +7,12 @@ import ast
 import json
 import re
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\kanban_db_dispatch.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\kanban_db_dispatch.py")
 WANTED = ["_wait_status_from_returncode", "_exit_code_kind",
           "_error_fingerprint", "_worker_survived_termination"]
 

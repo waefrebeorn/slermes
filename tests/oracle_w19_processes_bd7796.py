@@ -10,11 +10,12 @@ import json
 import sys
 import types
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = Q / "hermes_cli" / "local_runtime" / "processes.py"
 GATE = "w19_processes_bd7796"
 WANTED = {"server_child_env"}

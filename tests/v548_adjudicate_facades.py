@@ -16,8 +16,9 @@ machine-checkable 'verdict' field: HONEST_KEEP | FACADE_FRAUD | NEEDS_MANUAL.
 """
 import ast, json, re
 from pathlib import Path
+import os
 
-HERMES = Path("C:/Users/eman5/hermes-agent")
+HERMES = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 rows = json.load(open(HERMES / "slermes/tests/.v548_facade_full.json"))
 
 SDK_MODULES = (

@@ -14,9 +14,9 @@ import ast
 import json
 import sys
 from pathlib import Path
+import os
 
-REF = Path("C:/Users/eman5/hermes-agent/hermes_cli/config.py")
-
+REF = Path(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/config.py"))
 WANTED = ("_split_key_path", "_greedy_literal_match", "_phantom_sibling", "_MISSING",
           "_locate_nested", "_get_nested", "_set_nested", "_unset_nested")
 

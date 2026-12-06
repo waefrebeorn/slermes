@@ -16,9 +16,8 @@ import os
 import re
 import sys
 
-REPO = r"C:\Users\eman5\slermes"
-QUARRY = r"C:\Users\eman5\hermes-agent"
-
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 POP = re.compile(r"PoP:\s*\(?([A-Za-z_][A-Za-z0-9_]*)\)?\s*@\s*([A-Za-z0-9_./]+\.py):\(?([A-Za-z_][A-Za-z0-9_]*)\)?")
 
 annot = {}

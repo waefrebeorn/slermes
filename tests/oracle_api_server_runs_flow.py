@@ -29,7 +29,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "gateway", "platforms", "api_server_runs.py")
 SRC_GRANTS = os.path.join(QUARRY, "gateway", "platforms", "api_server_room_grants.py")
 

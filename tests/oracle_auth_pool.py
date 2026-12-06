@@ -17,8 +17,7 @@ import json
 import os
 import sys
 
-REF = r"C:\Users\eman5\hermes-agent\hermes_cli\auth.py"
-
+REF = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\auth.py")
 WANTED = ("_credential_token_pair", "_entry_ids", "_token_pairs_by_id",
           "_suppressed_source_list", "_merge_pool_row_generation")
 

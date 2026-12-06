@@ -9,13 +9,13 @@ imported here; the static half is the part the C port implements).
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\relaunch.py"
-PARSER_SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\_parser.py"
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\relaunch.py")
+PARSER_SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\_parser.py")
 PRE = [("--profile", True), ("-p", True)]
 
 

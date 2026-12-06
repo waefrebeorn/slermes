@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Oracle for hermes_cli/webapp.py (w6_webapp_879137)."""
 import importlib.util, json, sys, os, pathlib, tempfile
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, QUARRY)
 
 def load(name, rel):

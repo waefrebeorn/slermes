@@ -7,13 +7,14 @@ because importing hermes_cli.nous_account pulls in urllib/dataclasses machinery.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 # the harness emits UTF-8 (the notice carries an em dash); without this the
 # pipe decodes it as cp1252 and every comparison fails on mojibake
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\nous_account.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\nous_account.py")
 WANTED = ["_normalize_tier", "_is_anonymous_tier", "nous_policy_notice"]
 
 

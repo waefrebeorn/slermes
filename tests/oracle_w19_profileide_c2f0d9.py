@@ -4,7 +4,7 @@ import ast, dataclasses, json, sys, types, __future__
 from pathlib import Path
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 if str(Q) not in sys.path:
     sys.path.insert(0, str(Q))
 GATE = "w19_profileide_c2f0d9"
@@ -12,6 +12,7 @@ SRC = Q / "persistence" / "housekeeping" / "profile_identity.py"
 _ANN = __future__.annotations.compiler_flag
 
 from persistence.core.errors import Conflict  # the contract base ProfileIdentityCollision extends
+import os
 
 
 def extract():

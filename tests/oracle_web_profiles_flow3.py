@@ -56,7 +56,7 @@ _REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("HOME", os.path.dirname(_REPO))
 os.environ.setdefault("USERPROFILE", os.path.dirname(_REPO))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "hermes_cli", "web_routers", "profiles.py")
 
 # harness func -> live python name

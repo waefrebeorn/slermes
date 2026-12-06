@@ -8,6 +8,7 @@ store/session-DB/gateway-config seams. Every printed line is recorded and compar
 """
 import ast, contextlib, json, sys, types, __future__
 from pathlib import Path
+import os
 
 for _s in (sys.stdin, sys.stdout):
     try:
@@ -15,7 +16,7 @@ for _s in (sys.stdin, sys.stdout):
     except Exception:
         pass
 GATE = "w19_clicommand_b3f78e"
-SRC = Path("C:/Users/eman5/hermes-agent/hermes_cli/cli_commands_handoff.py")
+SRC = Path(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/cli_commands_handoff.py"))
 _ANN = __future__.annotations.compiler_flag
 LINES = []
 

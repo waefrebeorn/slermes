@@ -4,9 +4,10 @@ Reconstructs the fixture's partial files in a temp dir, runs the LIVE
 collect_partials() against them, and reports the surviving partial stems.
 """
 import importlib.util, json, sys, os, pathlib, tempfile, time, shutil
+import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 sys.path.insert(0, QUARRY)
 
 def load(name, rel):

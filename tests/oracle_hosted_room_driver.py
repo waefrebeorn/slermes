@@ -11,15 +11,16 @@ import json
 import math
 import sqlite3
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-HERMES_ROOT = r"C:\Users\eman5\hermes-agent"
+HERMES_ROOT = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 if HERMES_ROOT not in sys.path:
     sys.path.insert(0, HERMES_ROOT)
 
-DRIVER = r"C:\Users\eman5\hermes-agent\gateway\hosted_room_driver.py"
+DRIVER = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway\hosted_room_driver.py")
 WANTED = ["_task_update", "_generation_update", "_finite", "_timestamp",
           "_lease_window"]
 
@@ -59,7 +60,7 @@ def extract():
     # 2026-11-18 pluggable-DB migration: the SQL builders (_task_update,
     # _generation_update) moved to persistence/sqlite/gateway/. Seed whatever
     # WANTED names the gateway module no longer defines from the new home.
-    PDRIVER = r"C:\Users\eman5\hermes-agent\persistence\sqlite\gateway\hosted_room_driver.py"
+    PDRIVER = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "persistence\sqlite\gateway\hosted_room_driver.py")
     psrc = open(PDRIVER, encoding="utf-8").read()
     ptree = ast.parse(psrc)
     for node in ptree.body:

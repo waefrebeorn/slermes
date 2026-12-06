@@ -82,7 +82,7 @@ from contextlib import contextmanager
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "persistence", "sqlite", "conversation", "messages.py")
 CONTRACT = os.path.join(QUARRY, "persistence", "conversation", "messages.py")
 ERRORS = os.path.join(QUARRY, "persistence", "core", "errors.py")

@@ -7,11 +7,12 @@ because importing hermes_cli.dingtalk_auth pulls in requests.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\dingtalk_auth.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\dingtalk_auth.py")
 POLL_STATUSES = {"WAITING", "SUCCESS", "FAIL", "EXPIRED"}
 FIELDS = ("client_id", "client_secret", "fail_reason")
 

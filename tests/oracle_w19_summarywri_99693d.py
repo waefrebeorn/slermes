@@ -10,11 +10,12 @@ import json
 import sys
 import types
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = Q / "plugins" / "platforms" / "teams" / "summary_writer.py"
 GATE = "w19_summarywri_99693d"
 

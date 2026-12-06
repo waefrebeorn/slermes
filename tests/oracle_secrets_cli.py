@@ -12,10 +12,8 @@ import sys
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\secrets_cli.py"
-COMMON = r"C:\Users\eman5\hermes-agent\hermes_cli\_secrets_common.py"
-
-
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\secrets_cli.py")
+COMMON = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\_secrets_common.py")
 def extract():
     ns = {}
     # section_cfg lives in _secrets_common

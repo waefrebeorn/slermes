@@ -19,11 +19,12 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = QUARRY / "hermes_cli" / "subcommands" / "verify.py"
 GATE = "w21_verify_824376"
 

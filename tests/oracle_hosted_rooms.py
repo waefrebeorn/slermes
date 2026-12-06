@@ -10,15 +10,14 @@ import re
 import sqlite3
 import sys
 from types import SimpleNamespace
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-ROOMS = r"C:\Users\eman5\hermes-agent\gateway\hosted_rooms.py"
-COMMON = r"C:\Users\eman5\hermes-agent\gateway\hosted_rooms_common.py"
-PEERS = r"C:\Users\eman5\hermes-agent\persistence\sqlite\gateway\hosted_room_peers.py"
-
-
+ROOMS = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway\hosted_rooms.py")
+COMMON = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "gateway\hosted_rooms_common.py")
+PEERS = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "persistence\sqlite\gateway\hosted_room_peers.py")
 class HostedRoomError(Exception):
     pass
 

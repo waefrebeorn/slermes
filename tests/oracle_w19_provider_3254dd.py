@@ -16,7 +16,7 @@ import os
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-REPO = "C:/Users/eman5/slermes"
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 Q = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = Q + "/plugins/web/xai/provider.py"
 GATE = "w19_provider_3254dd"

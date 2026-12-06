@@ -21,8 +21,9 @@ any code change. Does NOT modify any .c file.
 import ast, json, re
 from pathlib import Path
 from collections import Counter
+import os
 
-HERMES = Path("C:/Users/eman5/hermes-agent")
+HERMES = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 d = json.load(open(HERMES / "slermes/tests/.v548_adjudicated.json"))
 
 SDK_MODULES = (

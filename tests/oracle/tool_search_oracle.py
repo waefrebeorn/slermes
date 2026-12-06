@@ -17,8 +17,7 @@ _WINLIBS_ROOT = os.path.dirname(os.environ.get("WINLIBS", r"C:\winlibs\mingw64")
 
 REPO = Path(__file__).resolve().parents[2]
 EXE = REPO / ".testbin" / "tool_search_diff.exe"
-QUARRY = Path("C:/Users/eman5/hermes-agent")
-
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SCHEMAS = [
     ("vault_get_secret", "Read a stored API key or password from the encrypted vault by name.", ["name", "reveal"]),
     ("vault_list_items", "List the items in the encrypted vault without revealing their secrets.", ["category"]),

@@ -4,7 +4,7 @@ import ast, json, sqlite3, sys, types, __future__
 from pathlib import Path
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 if str(Q) not in sys.path:
     sys.path.insert(0, str(Q))
 GATE = "w19_errors_45219f"
@@ -12,6 +12,7 @@ SRC = Q / "persistence" / "sqlite" / "_state" / "errors.py"
 _ANN = __future__.annotations.compiler_flag
 
 import storage_errors as STORAGE  # real seam: the shared phrase/result-code classifier
+import os
 
 CLASS_NAMES = {
     "turn_lease": "SessionTurnLeaseLostError",

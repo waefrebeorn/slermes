@@ -8,11 +8,12 @@ import ast
 import json
 import re
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\telegram_managed_bot.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\telegram_managed_bot.py")
 TOKEN_RE = re.compile(r"^\d+:[A-Za-z0-9_-]{30,}$")
 DEFAULT_API_URL = "https://setup.hermes-agent.nousresearch.com"
 ENV_NAME = "TELEGRAM_ONBOARDING_URL"

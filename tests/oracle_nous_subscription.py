@@ -8,12 +8,13 @@ gateway. `is_truthy_value` is ast-extracted from utils for the same reason.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\nous_subscription.py"
-UTILS = r"C:\Users\eman5\hermes-agent\utils.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\nous_subscription.py")
+UTILS = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "utils.py")
 WANTED = ["_norm", "_section", "_ensure_section", "_provider_is_nous",
          "_audio_provider", "_uses_gateway"]
 

@@ -15,11 +15,10 @@ import json
 import re
 import sys
 from pathlib import Path
+import os
 
-REF = Path("C:/Users/eman5/hermes-agent/hermes_cli/auth_qwen.py")
-CONST = Path("C:/Users/eman5/hermes-agent/hermes_cli/auth_constants.py")
-
-
+REF = Path(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth_qwen.py"))
+CONST = Path(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli/auth_constants.py"))
 def constants():
     src = CONST.read_text(encoding="utf-8")
     base = re.search(r'^DEFAULT_QWEN_BASE_URL\s*=\s*"([^"]*)"', src, re.M)

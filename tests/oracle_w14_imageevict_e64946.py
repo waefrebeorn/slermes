@@ -11,6 +11,7 @@ import json
 import sys
 import types
 from pathlib import Path
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -19,7 +20,7 @@ _HERE = Path(__file__).resolve()
 _REPO = _HERE.parent.parent
 QUARRY = _REPO.parent / "hermes-agent"
 if not (QUARRY / "agent" / "image_eviction_policy.py").is_file():
-    QUARRY = Path("C:/Users/eman5/hermes-agent")
+    QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 sys.path.insert(0, str(QUARRY))
 for _pkg in ("agent", "hermes_cli"):
     if _pkg not in sys.modules:

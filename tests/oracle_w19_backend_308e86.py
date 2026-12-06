@@ -11,11 +11,12 @@ import sqlite3
 import sys
 import types
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = Q / "persistence" / "sqlite" / "_backend.py"
 ERRORS = Q / "persistence" / "sqlite" / "_state" / "errors.py"
 GATE = "w19_backend_308e86"

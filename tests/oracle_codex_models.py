@@ -8,11 +8,12 @@ import ast
 import json
 import re
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\codex_models.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\codex_models.py")
 WANTED = ["_dedupe", "_add_forward_compat_models"]
 
 

@@ -53,7 +53,7 @@ os.environ.setdefault("USERPROFILE", str(_REPO.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "turn_exit_flow_home"))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC_CSQ = os.path.join(QUARRY, "hermes_cli", "cli_single_query.py")
 SRC_GCV = os.path.join(QUARRY, "hermes_cli", "gateway_chat_view.py")
 SRC_QSQ = os.path.join(QUARRY, "hermes_cli", "quiet_single_query.py")

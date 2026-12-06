@@ -49,8 +49,7 @@ os.environ.setdefault("USERPROFILE", str(_REPO.parent.parent))
 os.environ.setdefault("LOCALAPPDATA", str(_REPO.parent.parent / "AppData" / "Local"))
 os.environ.setdefault("HERMES_HOME", str(_REPO / ".testbin" / "dbg_home"))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
-
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 CUR = {"func": None, "in": {}, "trace": []}
 SEQPOS = {}
 

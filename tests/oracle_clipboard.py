@@ -7,11 +7,12 @@ the module's subprocess/platform half is not imported.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\clipboard.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\clipboard.py")
 WANTED = ["is_remote_shell_session", "_macos_has_bitmap"]
 
 

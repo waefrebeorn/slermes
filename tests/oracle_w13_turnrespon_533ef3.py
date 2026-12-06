@@ -9,6 +9,7 @@ import builtins
 import json
 import sys
 from pathlib import Path
+import os
 
 try:
     sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -16,7 +17,7 @@ try:
 except (ValueError, OSError):
     pass
 
-Q = Path("C:/Users/eman5/hermes-agent")
+Q = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 G = "w13_turnrespon_533ef3"
 SRC = Q / "agent" / "turn_response_intake.py"
 

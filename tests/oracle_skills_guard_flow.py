@@ -45,7 +45,7 @@ os.environ.setdefault("USERPROFILE", os.path.dirname(_REPO))
 os.environ.setdefault("LOCALAPPDATA", os.path.join(os.path.dirname(_REPO), "AppData", "Local"))
 os.environ.setdefault("HERMES_HOME", os.path.join(_REPO, ".testbin", "sg_home"))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "tools", "skills_guard.py")
 if QUARRY not in sys.path:
     sys.path.insert(0, QUARRY)

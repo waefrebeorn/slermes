@@ -25,7 +25,7 @@ from pathlib import Path
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 SRC = QUARRY / "agent" / "turn_recovery_autorecover.py"
 GATE = "w21_turnrecove_8c1d4a"
 _ANN = __future__.annotations.compiler_flag
@@ -38,6 +38,7 @@ _pkg.__path__ = [str(QUARRY / "agent")]
 sys.modules["agent"] = _pkg
 
 import agent.agent_runtime_helpers as runtime_helpers
+import os
 import agent.error_classifier as error_classifier
 import agent.retry_utils as retry_utils
 

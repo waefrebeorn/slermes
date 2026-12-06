@@ -33,8 +33,7 @@ import re
 import sys
 
 REPO = Path("C:/Users/eman5/slermes")
-QUARRY = Path("C:/Users/eman5/hermes-agent")
-
+QUARRY = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 # Where the Python sources actually live, in search order. The repo carries its
 # own Python tree (agent/, gateway/, hermes_cli/), and the quarry is the upstream
 # reference -- a module may legitimately live in either, so both must be checked

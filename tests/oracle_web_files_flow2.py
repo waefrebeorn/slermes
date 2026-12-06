@@ -60,7 +60,7 @@ os.environ.setdefault("USERPROFILE", os.path.dirname(_REPO))
 os.environ.setdefault("LOCALAPPDATA", os.path.join(os.path.dirname(_REPO), "AppData", "Local"))
 os.environ.setdefault("HERMES_HOME", os.path.join(_REPO, ".testbin", "dbg_home"))
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 SRC = os.path.join(QUARRY, "hermes_cli", "web_routers", "files.py")
 SRC_TEXT = open(SRC, encoding="utf-8", newline="").read()
 ANN_FLAG = __import__("__future__").annotations.compiler_flag

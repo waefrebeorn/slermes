@@ -6,11 +6,12 @@ ast-extracted together with the module constants they read.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\agent\prompt_builder.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "agent\prompt_builder.py")
 WANTED = ["_strip_yaml_frontmatter", "format_steer_marker",
           "_format_backend_probe", "_plugin_backend_is_remote"]
 

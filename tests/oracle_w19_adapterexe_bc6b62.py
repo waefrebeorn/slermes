@@ -8,11 +8,12 @@ __init__ / _check_auth / retire / _resolve against recorded fakes.
 """
 import ast, asyncio, json, sys, types, __future__
 from pathlib import Path
+import os
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 GATE = "w19_adapterexe_bc6b62"
-SRC = Path("C:/Users/eman5/hermes-agent/plugins/platforms/discord/adapter_exec_approval_view.py")
+SRC = Path(os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "plugins/platforms/discord/adapter_exec_approval_view.py"))
 _ANN = __future__.annotations.compiler_flag
 
 

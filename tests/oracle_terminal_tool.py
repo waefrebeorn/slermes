@@ -6,11 +6,12 @@ are ast-extracted.
 import ast
 import json
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\tools\terminal_tool.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "tools\terminal_tool.py")
 WANTED = ["_docker_volume_uses_host_path", "_docker_has_host_access",
           "_is_isolation_override_key", "_qualify_task_key",
           "_resolve_container_alias"]

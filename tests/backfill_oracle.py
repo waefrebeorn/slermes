@@ -26,10 +26,10 @@ import ast
 import re
 import sys
 from pathlib import Path
+import os
 
 SLERMES = Path("C:/Users/eman5/slermes")
-HERMES = Path("C:/Users/eman5/hermes-agent")
-
+HERMES = Path(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"))
 PORT_C = SLERMES / "src" / "cli"
 TESTS = SLERMES / "tests"
 POP_RE = re.compile(r"/\*\s*PoP:\s*[\w]+\s*@\s*([\w/.]+\.py):([\w.]+)\s*\*/")

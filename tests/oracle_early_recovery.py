@@ -7,11 +7,12 @@ import ast
 import json
 import re
 import sys
+import os
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 
-SRC = r"C:\Users\eman5\hermes-agent\hermes_cli\_early_recovery.py"
+SRC = os.path.join(os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent"), "hermes_cli\_early_recovery.py")
 WANTED = ["is_object_id", "_git_dir", "recovery_closure_dir", "interrupted_pull_marker"]
 
 

@@ -64,8 +64,7 @@ try:
 except (AttributeError, ValueError, OSError):
     pass
 
-QUARRY = r"C:\Users\eman5\hermes-agent"
-
+QUARRY = os.environ.get("SLERMES_QUARRY", "C:/Users/eman5/hermes-agent")
 # stub-hunt: quarry FIRST on sys.path, or an installed hermes wins the import
 import sys as _shsys
 _shsys.path.insert(0, QUARRY)
