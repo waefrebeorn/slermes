@@ -16,6 +16,8 @@ against the product.
 """
 from __future__ import annotations
 
+import os
+
 import json
 import re
 import subprocess
@@ -24,7 +26,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 GATES = REPO / "tests" / "watercup" / "gates"
-NM = Path(r"C:\winlibs\mingw64\bin\nm.exe")
+NM = Path(os.environ.get("WINLIBS", r"C:\winlibs\mingw64")) / "bin" / "nm.exe"
 EXE = REPO / "slermes.exe"
 
 

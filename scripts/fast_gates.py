@@ -40,6 +40,13 @@ SITECOPY = "C:/Users/eman5/hermes-agent/sitecopy"
 JOBS = min(12, os.cpu_count() or 4)
 
 GCC = os.environ.get("CC") or "C:/winlibs/mingw64/bin/gcc.exe"
+
+
+def _winlibs_root():
+    w = os.environ.get("WINLIBS", r"C:\winlibs\mingw64").rstrip("\\/")
+    if w.startswith("/c/"):
+        w = "C:/" + w[3:]
+    return os.path.dirname(w)
 # MSYS2's own gcc is SAC-blocked on this host; winlibs is the toolchain (see
 # build/winlibs-env.sh). Pin it instead of trusting PATH order.
 DEFS = ["-std=gnu11", "-D_GNU_SOURCE", "-include", "hermes_win32.h"]
@@ -90,8 +97,9 @@ def include_args():
         p = os.path.join("src", name)
         if os.path.isdir(os.path.join(REPO, p)):
             incs += ["-I", p]
-    if os.path.isdir("C:/winlibs/extra-inc"):
-        incs += ["-I", "C:/winlibs/extra-inc"]
+    _extra_inc = os.path.join(_winlibs_root(), "extra-inc")
+    if os.path.isdir(_extra_inc):
+        incs += ["-I", _extra_inc]
     return incs
 
 
@@ -144,7 +152,7 @@ def link(gate, objs, incs, opt="-O2", suffix=""):
     if not os.path.isfile(src):
         return gate, None, "no harness %s" % src
     cmd = ([GCC, opt] + DEFS + incs + [src] + objs + ["-o", out,
-           "-L", "C:/winlibs/extra-libs", "-lstdc++", "-lm"] + WIN_LIBS + TAIL_LIBS)
+           "-L", os.path.join(_winlibs_root(), "extra-libs"), "-lstdc++", "-lm"] + WIN_LIBS + TAIL_LIBS)
     res = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, errors="replace")
     if res.returncode != 0:
         err = [l for l in res.stderr.splitlines() if "error:" in l][:3]

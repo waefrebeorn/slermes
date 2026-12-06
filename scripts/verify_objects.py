@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-NM = Path(r"C:\winlibs\mingw64\bin\nm.exe")
+NM = Path(os.environ.get("WINLIBS", r"C:\winlibs\mingw64")) / "bin" / "nm.exe"
 
 DEF_RE = re.compile(
     r"^(?!\s)(?:[A-Za-z_][\w \t\*]*?[\s\*])(\w+)\s*\(([^;{]*)\)\s*\{", re.M)

@@ -26,9 +26,11 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_SH = "/" + REPO[0].lower() + REPO[2:].replace("\\", "/")
 DEPS = os.path.join(REPO, "tests", "run_all_oracles.sh")
 OBJS = os.path.join(REPO, "build", "objects.mk")
-PY = "C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe"
+_QUARRY = os.environ.get("HERMES_QUARRY") or os.path.join(os.path.dirname(REPO), "hermes-agent")
+PY = os.path.join(_QUARRY, ".venv", "Scripts", "python.exe")
 
 FILES = ("include/noc_%s.h", "src/%s.c", "tests/t_port_%s.c",
          "tests/oracle_%s.py", "tests/fixtures/%s.jsonl")
@@ -122,7 +124,7 @@ def bash(cmd, timeout=None):
 def build(plan):
     ready = [r for r in inventory(plan) if not r["missing"]]
     objs = " ".join("src/%s.o" % r["module"] for r in ready)
-    cmd = ("cd /c/Users/eman5/slermes && source build/winlibs-env.sh && "
+    cmd = (f"cd {REPO_SH} && source build/winlibs-env.sh && "
            "make -j%s %s 2>&1 | grep -aE 'error:|warning: .*uninitialized' || true" % (JOBS, objs))
     res = bash(cmd)
     print(res.stdout[-4000:] or "build: clean")
@@ -159,7 +161,7 @@ def prebuild(ready):
     with open(specs, "w", encoding="utf-8", newline="\n") as fh:
         for gate, objs in deps_for([r["gate"] for r in ready]):
             fh.write("%s\t%s\t%s\t\n" % (gate, gate, objs))
-    res = bash("cd /c/Users/eman5/slermes && source build/winlibs-env.sh && "
+    res = bash(f"cd {REPO_SH} && source build/winlibs-env.sh && "
                "bash tests/build_all_harnesses.sh .testbin/wave_specs.tsv 2>&1 | tail -5")
     print("prebuild: %s" % (res.stdout.strip().splitlines()[-1] if res.stdout.strip() else "clean"))
     return res.returncode
@@ -170,8 +172,8 @@ def gates(plan):
     round on this box (10 gates: 15.6 s vs 38-42 s, identical case counts)."""
     ready = [r for r in inventory(plan) if not r["missing"] and r["built"]]
     names = " ".join(r["gate"] for r in ready)
-    cmd = ("cd /c/Users/eman5/slermes && source build/winlibs-env.sh && "
-           "PYTHON_BIN=C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe "
+    cmd = (f"cd {REPO_SH} && source build/winlibs-env.sh && "
+           f"PYTHON_BIN={PY} "
            "python scripts/fast_gates.py --jobs %s %s" % (JOBS, names))
     res = bash(cmd)
     out = res.stdout + res.stderr

@@ -18,9 +18,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASH = r'C:\msys64\usr\bin\bash.exe'
-ENV = ('export PATH=/c/winlibs/mingw64/bin:$PATH; '
-       'source /c/Users/eman5/slermes/build/winlibs-env.sh; '
-       'cd /c/Users/eman5/slermes; ')
+_WINLIBS_SH = os.environ.get("WINLIBS", "/c/winlibs/mingw64").rstrip("/")
+_ROOT_SH = "/" + str(ROOT)[0].lower() + str(ROOT)[2:].replace("\\", "/")
+ENV = (f'export PATH={_WINLIBS_SH}/bin:$PATH; '
+       f'source {_ROOT_SH}/build/winlibs-env.sh; '
+       f'cd {_ROOT_SH}; ')
 
 REPLACE = {
     'lib/libhash/hash.o': '.testbin/hash_O0.o',
@@ -98,7 +100,11 @@ def main() -> int:
 
     print('== smoke test (DLL path included) ==')
     env = os.environ.copy()
-    env['PATH'] = r'C:\msys64\mingw64\bin;C:\winlibs\mingw64\bin;' + env.get('PATH', '')
+    _msys_bin = str(Path(BASH).resolve().parents[2] / "mingw64" / "bin")
+    _winlibs_w = os.environ.get("WINLIBS", r"C:\winlibs\mingw64")
+    if _winlibs_w.startswith("/c/"):
+        _winlibs_w = "C:" + _winlibs_w[2:]
+    env['PATH'] = _msys_bin + ";" + os.path.join(_winlibs_w, "bin") + ";" + env.get('PATH', '')
     run = subprocess.run([str(exe), '--version'], cwd=ROOT, env=env,
                          capture_output=True, text=True, timeout=60)
     print((run.stdout + run.stderr).strip()[:400])
