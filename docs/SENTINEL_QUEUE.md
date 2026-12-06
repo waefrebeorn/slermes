@@ -1173,3 +1173,32 @@ symbol's name actually corresponds to the Python function. Each entry needs a pe
 | `real__tools_terminal_tool_py___create_environment` | `tools/terminal_tool_backends.py:_create_environment` | `cleanup_inactive_envs` |
 | `real__tools_tool_backend_helpers_py__read_selection` | `tools/tool_backend_helpers.py:read_selection` | `tools_tool_backend_helpers__str_or_none` |
 | `real__tools_tts_text_normalize_py__strip_markdown_for_tts` | `tools/tts_text_normalize.py:strip_markdown_for_tts` | `tts_strip_markdown` |
+
+## Triage by return kind (measured)
+
+Bucket of the 1,049 name-consistent sentinels by the LIVE function's return annotation and parameter count:
+
+| bucket | count |
+|---|---|
+| signature unavailable (module or def not parseable at the pinned path) | 341 |
+| object/other return, 1 param | 173 |
+| **str return, 1 param** | 109 |
+| object/other return, 0 params | 73 |
+| object/other return, 2 params | 64 |
+| **bool return, 1 param** | 59 |
+| str return, 2 params | 47 |
+| object/other return, 3+ params | 41 |
+| str return, 0 params | 34 |
+| str return, 3+ params | 29 |
+
+Only the two bold buckets (168 gates) can become a scalar cup without inventing a projection. Everything under
+"object/other" needs a decision about WHICH fields are the contract -- a `CredentialPool`, a dict of results, a Path-like
+object each need their own projection, and that decision is the port, not the plumbing.
+
+Two traps found while triaging:
+
+* An annotation of `str` does not mean a string fixture fits. `is_claude_code_token_valid(creds: dict[str, Any])` sits in
+  a bool/1-param bucket, and feeding it a raw string raises. Bucket by ANNOTATION, then confirm by reading the body.
+* Not every claimed PoP is findable. `is_claude_code_token_valid` has a C symbol
+  (`antr_is_claude_code_token_valid`) but no `PoP:` comment anywhere in `src/`; the provenance index had matched a mention,
+  not a marker. Treat this list as candidates to verify, never as proven ports.
