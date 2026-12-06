@@ -429,7 +429,7 @@ bool clipboard_wayland_has_image(void) {
 static char *clip_run_capture(char *const argv[], int timeout_secs,
                               size_t *out_len, int *out_rc);
 static int clip_run_to_file(char *const argv[], FILE *dest);
-bool clipboard_convert_to_png(const char *in_path, const char *out_path);
+bool clipboard_convert_to_png(const char *path);
 bool clipboard_is_png_file(const char *path);
 
 /* _convert_to_png in-place leg (ImageMagick only; LIVE tries Pillow first,
@@ -441,7 +441,15 @@ static bool wl_path_nonempty(const char *path) {
     return path && stat(path, &st) == 0 && st.st_size > 0;
 }
 
-static bool wl_convert_in_place(const char *path) {
+/* PoP: clipboard_convert_to_png @ hermes_cli/clipboard.py:_convert_to_png
+ * In-place semantics like LIVE: rename path -> path.bmp, run
+ * ["convert", tmp, "png:"+path], on failure rename back, and finally
+ * return _nonempty(path) -- so a failed conversion of a non-empty file
+ * still reports True (the caller's _is_png_file check decides). LIVE
+ * tries Pillow first; on the payloads this port is exercised with
+ * Pillow raises and both sides take this ImageMagick leg. */
+bool clipboard_convert_to_png(const char *path) {
+    if (!path) return false;
     char tmp[CLIP_PATH_BUF];
     const char *slash = strrchr(path, '/');
     const char *bslash = strrchr(path, '\\');
@@ -454,13 +462,26 @@ static bool wl_convert_in_place(const char *path) {
     memcpy(tmp, path, base);
     memcpy(tmp + base, ".bmp", 5);
     if (rename(path, tmp) != 0) return wl_path_nonempty(path);
-    bool converted = clipboard_convert_to_png(tmp, path);
-    if (converted && wl_path_nonempty(path)) {
+    char png_out[CLIP_PATH_BUF];
+    if (snprintf(png_out, sizeof(png_out), "png:%s", path) >= (int)sizeof(png_out)) {
+        rename(tmp, path);
+        return wl_path_nonempty(path);
+    }
+    char *argv[] = {"convert", tmp, png_out, NULL};
+    size_t n = 0;
+    int rc = -1;
+    char *out = clip_run_capture(argv, CLIP_T_PIPE_S, &n, &rc);
+    free(out);
+    if (rc == 0 && wl_path_nonempty(path)) {
         remove(tmp);
         return true;
     }
     rename(tmp, path);
     return wl_path_nonempty(path);
+}
+
+static bool wl_convert_in_place(const char *path) {
+    return clipboard_convert_to_png(path);
 }
 
 /* PoP: clipboard_wayland_save @ hermes_cli/clipboard.py:_wayland_save
@@ -512,20 +533,6 @@ bool clipboard_wayland_save(const char *out_path) {
 }
 
 
-/* PoP: clipboard_convert_to_png @ hermes_cli/clipboard.py:_convert_to_png
- * The ImageMagick leg argv is ["convert", in, "png:"+out] -- the old PoP
- * shell form omitted the png: coder-spec. */
-bool clipboard_convert_to_png(const char *in_path, const char *out_path) {
-    if (!in_path || !out_path) return false;
-    char png_out[CLIP_PATH_BUF];
-    if (snprintf(png_out, sizeof(png_out), "png:%s", out_path) >= (int)sizeof(png_out)) return false;
-    char *argv[] = {"convert", (char *)in_path, png_out, NULL};
-    size_t n = 0;
-    int rc = -1;
-    char *out = clip_run_capture(argv, CLIP_T_PIPE_S, &n, &rc);
-    free(out);
-    return rc == 0;
-}
 
 /* PoP: clipboard_is_png_file @ hermes_cli/clipboard.py:_is_png_file */
 bool clipboard_is_png_file(const char *path) {
