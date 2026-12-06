@@ -26,10 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash.",
-  "note": "RED, measured, and the reason is now specific. C side prints 'st=4;created=1;editor=notepad;<HOME>/config.yaml'. The LIVE side never reaches its print path on this host: it EXITS before it, so the twin returns the exit branch and the cups cannot agree. LIVE guards with is_managed() (get_managed_system() is not None) and supports_file_tooling() before any print, so the fixture has to model those two predicates on BOTH sides rather than assume the local-file path. Note that this same C function was rewritten this pass because the old body was wrong in five ways: it invented $HERMES_HOME/.hermes/config.json (home is $HERMES_HOME and the file is config.yaml), ignored VISUAL, never searched PATH, printed nothing, never seeded a missing config, and ran system(\"%s %s\") on unquoted text. It also reported the RESOLVED path of the editor where LIVE reports the bare command name."
+  "note": "PORTED (measured, decision-only). Was UNMEASURED MISMATCH [0] home: harness home persisted across runs so the seed file already existed (created=0) while the twin mkdtemp always created=1 -- port was correct, harness leaked state. Harness now removes the seed before the call; MATCH verified twice consecutively."
 }

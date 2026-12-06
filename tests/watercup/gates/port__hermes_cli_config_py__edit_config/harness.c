@@ -39,6 +39,10 @@ int main(int argc, char **argv) {
     char ed[4096], path[4096];
     int created = 0;
     WCUP_BEGIN("edit_config");
+    /* fresh-home semantics: a previous gate run seeded <home>/config.yaml
+     * (created=0 thereafter); the twin uses mkdtemp per call, so remove
+     * any leftover seed to make "created" deterministic. */
+    { char cfgp[4096]; snprintf(cfgp, sizeof cfgp, "%s/config.yaml", home); remove(cfgp); }
     setenv("HERMES_HOME", home, 1);
     int st = config_edit_plan(ed, sizeof ed, path, sizeof path, &created);
     char pe[4096], pp[4096];
