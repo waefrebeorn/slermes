@@ -7,18 +7,20 @@
   "py_module": "tools/approval_quoted_newlines.py",
   "py_fn": "_mask_quoted_newlines",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "git commit -m \"line1\nline2\"",
+    "echo 'a\nsudo reboot'",
+    "echo a\nsudo reboot",
+    "echo \"unclosed",
+    "echo \"$(printf 'a\\nb')\"",
+    "ls -la"
   ],
   "notes": "Quote-aware newline masking for shell commands. C port (src/tools/approval_helpers2.c::apr2_mask_quoted_newlines) traced + LIVE Python twin (tools/approval.py::_mask_quoted_newlines); twin also asserts its traced output equals the LIVE fn result on every input. 12 inputs covering: no-newline fast path, single/double-quoted newlines, double-quote backslash escape, unquoted backslash-newline continuation, unclosed quote, trailing newline, mixed quoting.",
   "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
+  "classification": "PORTED",
   "relabel_note": "phantom py_fn: tools/approval.py does not expose _mask_quoted_newlines (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__tools_approval_py___mask_quoted_newlines"
-  ]
+  ],
+  "note": "PORTED 6/6 with REAL multi-line commands: quoted newlines masked to spaces, unquoted newlines preserved, unclosed quote absorbing, and command substitution inside double quotes rescanned with a fresh quote state. Previously every fixture was hello/world/'' -- no newline anywhere, so the function's whole subject matter was untested."
 }

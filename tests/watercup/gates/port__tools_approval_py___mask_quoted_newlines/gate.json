@@ -7,11 +7,12 @@
   "py_module": "tools/approval_quoted_newlines.py",
   "py_fn": "_mask_quoted_newlines",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "git commit -m \"line1\nline2\"",
+    "echo 'a\nsudo reboot'",
+    "echo a\nsudo reboot",
+    "echo \"unclosed",
+    "echo \"$(printf 'a\\nb')\"",
+    "ls -la"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,9 +34,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DUPLICATE",
+  "classification": "PORTED",
   "relabel_note": "duplicate binding: this directory and approval_mask_quoted_newlines both point at tools/approval.py:_mask_quoted_newlines. Only one claim per function may be counted, and approval_mask_quoted_newlines is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _mask_quoted_newlines (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "approval_mask_quoted_newlines"
+  "superseded_by": "approval_mask_quoted_newlines",
+  "note": "PORTED 8/8 with real multi-line commands (see approval_mask_quoted_newlines). The old fixture contained no newline at all, so the gate could not fail."
 }

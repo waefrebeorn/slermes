@@ -7,11 +7,14 @@
   "py_module": "tools/approval_floors.py",
   "py_fn": "_has_allowlist_shell_operator",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "cargo bench -- '^a(b|c)$'",
+    "ls; rm -rf /",
+    "echo \"$(id)\"",
+    "echo '$HOME'",
+    "cargo bench -- '^a(b|c)$' && echo done",
+    "grep -e 'a\\nb' file",
+    "test -v 'x[$(id)]'",
+    "git status"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,8 +30,9 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
+  "classification": "REAL_GAP",
   "relabel_note": "duplicate binding: this directory and approval_has_allowlist_shell_operator both point at tools/approval.py:_has_allowlist_shell_operator. Only one claim per function may be counted, and approval_has_allowlist_shell_operator is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "phantom py_fn: tools/approval.py does not expose _has_allowlist_shell_operator (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "approval_has_allowlist_shell_operator"
+  "superseded_by": "approval_has_allowlist_shell_operator",
+  "note": "REAL GAP, measured: same quote-aware divergence; the C port implements the unquoted-path subset only."
 }
