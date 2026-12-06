@@ -719,28 +719,214 @@ void redact_key(const char *key, char *out, size_t out_size)
 
 /* === Install detection === */
 
-/* PoP: config_get_managed_system @ hermes_constants.py:get_managed_system */
+/* PoP: config_get_managed_system @ hermes_constants.py:get_managed_system
+ * Marker = HERMES_MANAGED env (stripped, lowercased) else the .managed
+ * marker file in home (stripped+lowercased; unreadable counts as "").
+ * Ignored {brew,homebrew} and false {false,0,no,off} -> NULL; "" or
+ * true-values {true,1,yes} -> "nixos" (legacy); else the marker itself.
+ * Returns a pointer to a static buffer (or a literal). */
+static char cfg_managed_buf[256];
+
+static void cfg_strip_lower(char *s) {
+    size_t n = strlen(s);
+    size_t a = 0;
+    while (a < n && isspace((unsigned char)s[a])) a++;
+    while (n > a && isspace((unsigned char)s[n - 1])) n--;
+    memmove(s, s + a, n - a);
+    s[n - a] = '\0';
+    for (size_t i = 0; s[i]; i++) s[i] = (char)tolower((unsigned char)s[i]);
+}
+
+static int cfg_read_small_file(const char *path, char *out, size_t out_sz) {
+    /* returns 1 read ok, 0 missing, -1 exists-unreadable */
+    FILE *f = fopen(path, "rb");
+    if (!f) {
+        struct stat st;
+        return stat(path, &st) == 0 ? -1 : 0;
+    }
+    size_t n = fread(out, 1, out_sz - 1, f);
+    fclose(f);
+    out[n] = '\0';
+    /* utf-8-sig: drop a BOM */
+    if ((unsigned char)out[0] == 0xEF && (unsigned char)out[1] == 0xBB && (unsigned char)out[2] == 0xBF)
+        memmove(out, out + 3, strlen(out + 3) + 1);
+    return 1;
+}
+
+static void cfg_home_dir(char *out, size_t out_sz) {
+    const char *h = getenv("HERMES_HOME");
+    char buf[4096];
+    buf[0] = '\0';
+    if (h) snprintf(buf, sizeof(buf), "%s", h);
+    cfg_strip_lower(buf);
+    /* strip only trimmed spaces here (lowercasing a path would corrupt it);
+     * cfg_strip_lower lowercases -- rebuild without lower: */
+    {
+        char raw[4096];
+        raw[0] = '\0';
+        if (h) snprintf(raw, sizeof(raw), "%s", h);
+        size_t n = strlen(raw), a = 0;
+        while (a < n && isspace((unsigned char)raw[a])) a++;
+        while (n > a && isspace((unsigned char)raw[n - 1])) n--;
+        raw[n] = '\0';
+        if (a) memmove(raw, raw + a, n - a + 1);
+        if (raw[0]) { snprintf(out, out_sz, "%s", raw); return; }
+    }
+#ifdef _WIN32
+    const char *la = getenv("LOCALAPPDATA");
+    if (la && *la) { snprintf(out, out_sz, "%s/hermes", la); return; }
+#endif
+    snprintf(out, out_sz, ".");
+}
+
 const char *config_get_managed_system(void) {
-    const char *raw = getenv("HERMES_MANAGED");
-    if (!raw || !raw[0]) return NULL;
-    /* Normalize to lowercase */
-    if (strcasecmp(raw, "nixos") == 0 || strcasecmp(raw, "nix") == 0) return "NixOS";
-    if (strcasecmp(raw, "docker") == 0) return "Docker";
-    if (strcasecmp(raw, "true") == 0 || strcasecmp(raw, "1") == 0) return "NixOS";
-    /* Ignored values */
-    if (strcasecmp(raw, "false") == 0 || strcasecmp(raw, "0") == 0) return NULL;
+    char marker[256];
+    marker[0] = '\0';
+    int have_marker = 0;
+    const char *env = getenv("HERMES_MANAGED");
+    if (env) {
+        snprintf(marker, sizeof(marker), "%s", env);
+        cfg_strip_lower(marker);
+        if (marker[0]) have_marker = 1;
+    }
+    if (!have_marker) {
+        char home[4096];
+        cfg_home_dir(home, sizeof(home));
+        char path[4096];
+        snprintf(path, sizeof(path), "%s/.managed", home);
+        char content[256];
+        content[0] = '\0';
+        int rc = cfg_read_small_file(path, content, sizeof(content));
+        if (rc == 1) {
+            snprintf(marker, sizeof(marker), "%s", content);
+            cfg_strip_lower(marker);
+            have_marker = 1;
+        } else if (rc == -1) {
+            marker[0] = '\0';
+            have_marker = 1; /* unreadable marker counts as managed ("") */
+        }
+    }
+    if (!have_marker) return NULL;
+    if (strcmp(marker, "brew") == 0 || strcmp(marker, "homebrew") == 0) return NULL;
+    if (strcmp(marker, "false") == 0 || strcmp(marker, "0") == 0 ||
+        strcmp(marker, "no") == 0 || strcmp(marker, "off") == 0) return NULL;
+    if (marker[0] == '\0' || strcmp(marker, "true") == 0 ||
+        strcmp(marker, "1") == 0 || strcmp(marker, "yes") == 0) return "nixos";
+    snprintf(cfg_managed_buf, sizeof(cfg_managed_buf), "%s", marker);
+    return cfg_managed_buf;
+}
+
+/* PoP: config_detect_install_method @ hermes_cli/config.py:detect_install_method
+ * Stamp at the code root (authoritative) -> home stamp (docker ignored
+ * unless really in a container) -> managed marker -> /nix/store ->
+ * .git (dir or gitdir: file) -> "unknown". Returns a static buffer. */
+extern int config_py_is_container(void);
+
+static char cfg_method_buf[256];
+
+static const char *cfg_install_method_stamp(const char *path) {
+    static char buf[256];
+    char content[256];
+    content[0] = '\0';
+    if (cfg_read_small_file(path, content, sizeof(content)) != 1) return NULL;
+    snprintf(buf, sizeof(buf), "%s", content);
+    cfg_strip_lower(buf);
+    static const char *supported[] = {"apt", "docker", "nix", "nixos", "home-manager", "git", "unknown"};
+    for (size_t i = 0; i < sizeof(supported) / sizeof(supported[0]); i++)
+        if (strcmp(buf, supported[i]) == 0) return buf;
     return NULL;
 }
 
-/* PoP: config_is_managed @ hermes_cli/config.py:is_managed */
+const char *config_detect_install_method(const char *root) {
+    char path[4096];
+    const char *m;
+    snprintf(path, sizeof(path), "%s/.install_method", root ? root : ".");
+    m = cfg_install_method_stamp(path);
+    if (m) { snprintf(cfg_method_buf, sizeof(cfg_method_buf), "%s", m); return cfg_method_buf; }
+
+    char home[4096];
+    cfg_home_dir(home, sizeof(home));
+    snprintf(path, sizeof(path), "%s/.install_method", home);
+    m = cfg_install_method_stamp(path);
+    if (m && !(strcmp(m, "docker") == 0 && !config_py_is_container())) {
+        snprintf(cfg_method_buf, sizeof(cfg_method_buf), "%s", m);
+        return cfg_method_buf;
+    }
+
+    const char *managed = config_get_managed_system();
+    if (managed) {
+        snprintf(cfg_method_buf, sizeof(cfg_method_buf), "%s", managed);
+        for (char *q = cfg_method_buf; *q; q++) if (*q == ' ') *q = '-';
+        return cfg_method_buf;
+    }
+
+    {
+        char resolved[4096];
+        resolved[0] = '\0';
+#ifdef _WIN32
+        if (root && _fullpath(resolved, root, sizeof(resolved))) { /* ok */ }
+        else if (root) snprintf(resolved, sizeof(resolved), "%s", root);
+#else
+        if (root && realpath(root, resolved)) { /* ok */ }
+        else if (root) snprintf(resolved, sizeof(resolved), "%s", root);
+#endif
+        for (char *q = resolved; *q; q++) if (*q == '\\') *q = '/';
+        if (strcmp(resolved, "/nix/store") != 0 && strstr(resolved, "/nix/store/") != NULL)
+            return "nix";
+    }
+
+    snprintf(path, sizeof(path), "%s/.git", root ? root : ".");
+    {
+        struct stat st;
+        if (stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0) return "git";
+        char content[512];
+        content[0] = '\0';
+        if (cfg_read_small_file(path, content, sizeof(content)) == 1) {
+            size_t a = 0;
+            while (isspace((unsigned char)content[a])) a++;
+            if (strncmp(content + a, "gitdir:", 7) == 0) return "git";
+        }
+    }
+    return "unknown";
+}
+
+static int cfg_is_nix_method(const char *method) {
+    return method && (strcmp(method, "nix") == 0 || strcmp(method, "nixos") == 0 ||
+                      strcmp(method, "home-manager") == 0);
+}
+
+#define CFG_NIX_UPDATE_MSG "Update Hermes through the Nix source that installed it (e.g. nix profile upgrade, or update your flake input and rebuild with nixos-rebuild or home-manager switch)"
+
+/* PoP: config_recommended_update_command_at @ config.py:recommended_update_command
+ * Managed Nix systems win; otherwise the per-method command for the
+ * detected install method (root = the code tree root). */
+void config_recommended_update_command_at(const char *root, char *out, size_t out_sz) {
+    const char *managed = config_get_managed_system();
+    if (managed && cfg_is_nix_method(managed)) {
+        /* get_managed_update_command: _NIX_UPDATE_MSG iff managed system
+         * is in {"nixos", "home-manager"} (is_nix also admits "nix"). */
+        if (strcmp(managed, "nixos") == 0 || strcmp(managed, "home-manager") == 0) {
+            snprintf(out, out_sz, "%s", CFG_NIX_UPDATE_MSG);
+            return;
+        }
+    }
+    const char *method = config_detect_install_method(root ? root : ".");
+    if (cfg_is_nix_method(method)) {
+        snprintf(out, out_sz, "%s", CFG_NIX_UPDATE_MSG);
+    } else if (strcmp(method, "docker") == 0) {
+        snprintf(out, out_sz, "docker pull nousresearch/hermes-agent:latest");
+    } else if (strcmp(method, "apt") == 0) {
+        snprintf(out, out_sz, "pkg upgrade hermes-agent");
+    } else {
+        snprintf(out, out_sz, "hermes update");
+    }
+}
+
+/* PoP: config_is_managed @ hermes_cli/config.py:is_managed
+ * LIVE: get_managed_system() is not None (env or marker file, with the
+ * ignored/false sets already applied inside get_managed_system). */
 int config_is_managed(void) {
-    if (config_get_managed_system()) return 1;
-    /* Check .managed marker file in HERMES_HOME */
-    const char *home = getenv("HERMES_HOME");
-    if (!home) return 0;
-    char path[1024];
-    snprintf(path, sizeof(path), "%s/.managed", home);
-    return (access(path, F_OK) == 0) ? 1 : 0;
+    return config_get_managed_system() != NULL ? 1 : 0;
 }
 
 /* PoP: config_stamp_install_method @ hermes_cli/config.py:stamp_install_method */
@@ -759,14 +945,10 @@ int config_stamp_install_method(const char *method) {
 
 /* PoP: config_recommended_update_command @ hermes_cli/config.py:recommended_update_command */
 void config_recommended_update_command(char *out, size_t out_sz) {
-    const char *managed = config_get_managed_system();
-    if (managed && strcmp(managed, "NixOS") == 0) {
-        snprintf(out, out_sz, "nix-channel --update && nix-env -iA nixpkgs.hermes-agent");
-    } else if (managed && strcmp(managed, "Docker") == 0) {
-        snprintf(out, out_sz, "docker pull nousresearch/hermes-agent:latest");
-    } else {
-        snprintf(out, out_sz, "hermes update");
-    }
+    /* LIVE anchors at get_project_root() (the running code tree); the C
+     * binary anchors at the install tree root "." (cwd-relative stamps
+     * resolve there). Code-tree callers should use the _at form. */
+    config_recommended_update_command_at(".", out, out_sz);
 }
 
 /* PoP: config_get_container_exec_info @ hermes_cli/config.py:get_container_exec_info */
