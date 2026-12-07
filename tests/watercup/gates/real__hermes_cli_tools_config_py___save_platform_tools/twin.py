@@ -1,61 +1,54 @@
-"""twin for hermes_cli/tools_config.py:_save_platform_tools (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/tools_config.py:_save_platform_tools."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/tools_config.py"
     PY_FN = "_save_platform_tools"
-    C_FN = "platform_tools_save"
+    C_FN = "_save_platform_tools"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        config = {}
+        mod = self._mod
+        saved = {}
+        if hasattr(mod, "_toolset_allowed_for_platform"):
+            saved["_toolset_allowed_for_platform"] = getattr(mod, "_toolset_allowed_for_platform")
+        if hasattr(mod, "_get_plugin_toolset_keys"):
+            saved["_get_plugin_toolset_keys"] = getattr(mod, "_get_plugin_toolset_keys")
+        if hasattr(mod, "_configurable_keys"):
+            saved["_configurable_keys"] = getattr(mod, "_configurable_keys")
+        if hasattr(mod, "_platform_default_keys"):
+            saved["_platform_default_keys"] = getattr(mod, "_platform_default_keys")
+        if hasattr(mod, "_coerce_platform_toolsets_value"):
+            saved["_coerce_platform_toolsets_value"] = getattr(mod, "_coerce_platform_toolsets_value")
+        try:
+            if "_toolset_allowed_for_platform" in saved:
+                mod._toolset_allowed_for_platform = lambda ts, platform: True
+            if "_get_plugin_toolset_keys" in saved:
+                mod._get_plugin_toolset_keys = lambda: set()
+            if "_configurable_keys" in saved:
+                mod._configurable_keys = lambda: set()
+            if "_platform_default_keys" in saved:
+                mod._platform_default_keys = lambda: set()
+            if "_coerce_platform_toolsets_value" in saved:
+                mod._coerce_platform_toolsets_value = lambda value, platform: None
+            r = self._fn(config, fx.get("platform") or "cli", set())
+            return "has:%s" % ("cli" in (config.get("platform_toolsets") or {}))
+        finally:
+            for _n, _v in saved.items():
+                setattr(mod, _n, _v)
+
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
