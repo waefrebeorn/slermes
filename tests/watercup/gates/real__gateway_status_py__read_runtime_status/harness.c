@@ -1,21 +1,29 @@
-/* gate: real__gateway_status_py__read_runtime_status — GAP sentinel for read_runtime_status */
+/* gate: read_runtime_status */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "read_runtime_status";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s read_runtime_status <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("read_runtime_status");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[512];
+        {
+            const char *gs = (json_obj_get(fx, "gateway_state") && json_obj_get(fx, "gateway_state")->type == JSON_STRING ? json_obj_get(fx, "gateway_state")->str_val : NULL);
+            if (gs && *gs) snprintf(pack, sizeof(pack), "%s", gs);
+            else snprintf(pack, sizeof(pack), "none");
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

@@ -1,65 +1,51 @@
-"""twin for gateway/status.py:get_running_pid (thin: shared runtime, cross-OS)."""
+"""twin for gateway/status.py:get_running_pid."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/status.py"
     PY_FN = "get_running_pid"
-    C_FN = "gwstatus_get_running_pid"
+    C_FN = "get_running_pid"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        stub = types.ModuleType("gateway.status_scoped_locks")
+        stub.scoped_lock_pid_is_ours = lambda record: True
+        saved_mod = sys.modules.get("gateway.status_scoped_locks")
+        saved = {k: getattr(mod, k, None) for k in ("is_gateway_runtime_lock_active", "_read_pid_record", "_read_gateway_lock_record", "_live_pid_from_record", "_pid_record_belongs_to_current_profile", "recorded_gateway_home_conflicts", "_record_matches_live_gateway_pid", "_get_pid_path", "_get_gateway_lock_path", "_cleanup_invalid_pid_path")}
+        try:
+            sys.modules["gateway.status_scoped_locks"] = stub
+            mod.is_gateway_runtime_lock_active = lambda p: bool(fx.get("lock_active"))
+            mod._get_pid_path = lambda: Path("/x/gateway.pid")
+            mod._get_gateway_lock_path = lambda p=None: Path("/x/gateway.lock")
+            mod._read_pid_record = lambda p=None: {"pid": fx.get("matched_pid")} if fx.get("matched_pid") else None
+            mod._read_gateway_lock_record = lambda p=None: None
+            mod._live_pid_from_record = lambda rec: fx.get("matched_pid") if rec else None
+            mod._pid_record_belongs_to_current_profile = lambda rec: True
+            mod.recorded_gateway_home_conflicts = lambda rec, expected_home=None: False
+            mod._record_matches_live_gateway_pid = lambda rec, pid, expected_home=None: True
+            mod._cleanup_invalid_pid_path = lambda *a, **kw: None
+            r = self._fn()
+            return str(r) if r else "none"
+        finally:
+            if saved_mod is None:
+                sys.modules.pop("gateway.status_scoped_locks", None)
+            else:
+                sys.modules["gateway.status_scoped_locks"] = saved_mod
+            for k, v in saved.items():
+                if v is not None:
+                    setattr(mod, k, v)
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
