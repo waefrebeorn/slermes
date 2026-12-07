@@ -1,15 +1,38 @@
-"""twin for hermes_cli/plugins.py:_env_enabled (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/plugins.py:_env_enabled."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/plugins.py"
     PY_FN = "_env_enabled"
-    C_FN = "plug_env_enabled"
+    C_FN = "_env_enabled"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        import os as _os
+        name = fx.get("name") or "HERMES_TEST_FLAG"
+        saved = _os.environ.get(name)
+        try:
+            if fx.get("value") is None:
+                _os.environ.pop(name, None)
+            else:
+                _os.environ[name] = fx.get("value")
+            return str(self._fn(name))
+        finally:
+            if saved is None:
+                _os.environ.pop(name, None)
+            else:
+                _os.environ[name] = saved
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()

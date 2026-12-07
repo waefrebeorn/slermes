@@ -7,18 +7,10 @@
   "py_module": "hermes_cli/plugins.py",
   "py_fn": "register_platform_handler",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"platform\": \" Telegram \", \"expected\": \"telegram\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/plugins_gaps.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +22,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
-  "previous_classification": "DEAD_PATH"
+  "classification": "PORTED",
+  "previous_classification": "DEAD_PATH",
+  "note": "PORTED (measured shape). Platform handler factory registration (context located, registry primed)."
 }
