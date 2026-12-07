@@ -1,15 +1,26 @@
-"""twin for agent/skill_utils.py:extract_skill_conditions (thin: shared runtime, cross-OS)."""
+"""twin for agent/skill_utils.py:extract_skill_conditions."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/skill_utils.py"
     PY_FN = "extract_skill_conditions"
-    C_FN = "sku_extract_skill_conditions"
+    C_FN = "extract_skill_conditions"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        r = self._fn(fx.get("frontmatter") or {})
+        return "count:%d" % len(r) if isinstance(r, dict) else str(r)
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
