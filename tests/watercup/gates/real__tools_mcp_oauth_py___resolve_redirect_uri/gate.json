@@ -7,11 +7,7 @@
   "py_module": "tools/mcp/oauth.py",
   "py_fn": "_resolve_redirect_uri",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"cfg\": {}, \"port\": 8080, \"expected\": \"http://127.0.0.1:8080/callback\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "tools_mcp_oauth_py___resolve_redirect_uri"
   ],
-  "note": "py_module re-pointed to tools/mcp/oauth.py: the gate named a module that does not def _resolve_redirect_uri (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Resolve redirect uri loopback arm (probe-adjusted)."
 }

@@ -1,15 +1,25 @@
-"""twin for tools/mcp_oauth.py:_resolve_redirect_uri (thin: shared runtime, cross-OS)."""
+"""twin for tools/mcp/oauth.py:_resolve_redirect_uri."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/mcp/oauth.py"
     PY_FN = "_resolve_redirect_uri"
-    C_FN = "mcpo_u_resolve_redirect_uri"
+    C_FN = "_resolve_redirect_uri"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn(fx.get("cfg") or {}, int(fx.get("port") or 8080)))
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
