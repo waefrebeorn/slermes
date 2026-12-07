@@ -1,15 +1,31 @@
-"""twin for tools/kanban_tools.py:_maybe_auto_subscribe (thin: shared runtime, cross-OS)."""
+"""twin for tools/kanban_tools.py:_maybe_auto_subscribe."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/kanban_tools.py"
     PY_FN = "_maybe_auto_subscribe"
-    C_FN = "kbt_maybe_auto_subscribe"
+    C_FN = "_maybe_auto_subscribe"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(None, fx.get("task_id") or "t1")
+            return str(r)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()
