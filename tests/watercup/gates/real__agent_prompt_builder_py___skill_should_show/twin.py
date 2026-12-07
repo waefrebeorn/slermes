@@ -1,15 +1,25 @@
-"""twin for agent/prompt_builder.py:_skill_should_show (thin: shared runtime, cross-OS)."""
+"""twin for agent/prompt_builder.py:_skill_should_show."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/prompt_builder.py"
     PY_FN = "_skill_should_show"
-    C_FN = "skill_should_show"
+    C_FN = "_skill_should_show"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn({}, None, None))
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()
