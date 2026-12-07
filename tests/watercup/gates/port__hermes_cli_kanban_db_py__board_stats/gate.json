@@ -3,15 +3,11 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdb_board_stats",
+  "c_fn": "board_stats",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "board_stats",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"done=1,todo=1\", \"tasks\": [{\"id\": \"a\", \"status\": \"todo\", \"title\": \"x\", \"workspace_kind\": \"scratch\"}, {\"id\": \"b\", \"status\": \"done\", \"title\": \"y\", \"workspace_kind\": \"scratch\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Board per-status counts over LIVE schema."
 }

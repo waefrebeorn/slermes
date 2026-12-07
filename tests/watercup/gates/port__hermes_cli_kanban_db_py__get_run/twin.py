@@ -1,65 +1,41 @@
-"""twin for hermes_cli/kanban_db.py:get_run (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/kanban_db.py:get_run."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/kanban_db.py"
     PY_FN = "get_run"
-    C_FN = "kdb_get_run"
+    C_FN = "get_run"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        import sqlite3 as _sq, tempfile as _tf
+        from hermes_cli.kanban_db_connect import connect as _kconnect
+        _tdb = Path(_tf.mkdtemp()) / "board.db"
+        conn = _kconnect(_tdb)
+        conn.row_factory = _sq.Row
+        for row in (fx.get("tasks") or []):
+            cols = ["id", "title", "assignee", "status", "created_by", "created_at", "workspace_kind", "current_run_id", "claim_lock"]
+            vals = tuple((row.get(c) if row.get(c) is not None else (1000 if c == "created_at" else ("scratch" if c == "workspace_kind" else ("task" if c == "title" else None)))) for c in cols)
+            conn.execute("INSERT INTO tasks (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), vals)
+        for row in (fx.get("links") or []):
+            conn.execute("INSERT INTO task_links (parent_id, child_id) VALUES (?, ?)", (row.get("parent_id"), row.get("child_id")))
+        for row in (fx.get("runs") or []):
+            cols = ["id", "task_id", "profile", "status", "started_at", "ended_at"]
+            conn.execute("INSERT INTO task_runs (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), tuple(row.get(c) for c in cols))
+        conn.commit()
+        r = self._fn(conn, int(fx.get("run_id") or 5))
+        return "None" if r is None else "%s|%s" % (r.id, r.status)
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
