@@ -1,21 +1,23 @@
-/* gate: real__gateway_run_py___uses_telegram_observed_group_context — GAP sentinel for _uses_telegram_observed_group_context */
+/* gate: _uses_telegram_observed_group_context */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_uses_telegram_observed_group_context";
-}
-
+#include "json.h"
+extern int gw_observed_core(const char *prompt);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _uses_telegram_observed_group_context <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_uses_telegram_observed_group_context");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        int r = gw_observed_core((json_obj_get(fx, "prompt") && json_obj_get(fx, "prompt")->type == JSON_STRING ? json_obj_get(fx, "prompt")->str_val : NULL));
+        char pack[16];
+        snprintf(pack, sizeof(pack), "%d", r ? 1 : 0);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

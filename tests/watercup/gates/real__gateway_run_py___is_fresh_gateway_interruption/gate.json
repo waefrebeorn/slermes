@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_fresh_gateway_interruption",
+  "c_fn": "gw_fresh_core",
   "py_module": "gateway/run.py",
   "py_fn": "_is_fresh_gateway_interruption",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"ts\": 900.0, \"now\": 1000.0, \"window\": 3600.0}",
+    "{\"ts\": 900.0, \"now\": 5000.0, \"window\": 3600.0}",
+    "{\"ts\": null, \"now\": 1000.0, \"window\": 3600.0}",
+    "{\"ts\": 900.0, \"now\": 99999.0, \"window\": 0.0}",
+    "{\"ts\": 900.0, \"now\": 1000.0, \"window\": null}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c",
+    "src/gateway/port_gateway_run.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +29,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core)."
 }

@@ -16,7 +16,9 @@
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/port_gateway_run.c"
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",

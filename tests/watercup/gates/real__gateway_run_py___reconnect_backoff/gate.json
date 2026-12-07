@@ -3,18 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_reconnect_backoff",
+  "c_fn": "gw_reconnect_backoff_core",
   "py_module": "gateway/run.py",
   "py_fn": "_reconnect_backoff",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"attempt\": 1}",
+    "{\"attempt\": 2}",
+    "{\"attempt\": 3}",
+    "{\"attempt\": 5}",
+    "{\"attempt\": 10}",
+    "{\"attempt\": 0}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c",
+    "src/gateway/port_gateway_run.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_run_py___reconnect_backoff"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured core)."
 }

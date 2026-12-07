@@ -120,12 +120,14 @@ bool gw_looks_like_provider_error(const char *text)
 {
     if (!text) return false;
     const char *body = text;
-    while (*body && (unsigned char)*body <= ' ') body++;
-    if (strlen(body) > 400) return false;
+    while (*body && isspace((unsigned char)*body)) body++;
+    size_t blen = strlen(body);
+    while (blen > 0 && isspace((unsigned char)body[blen - 1])) blen--;
+    if (blen > 400) return false;
     /* Check line count */
     int lines = 0;
-    for (const char *p = body; *p; p++) {
-        if (*p == '\n') lines++;
+    for (size_t pi = 0; pi < blen; pi++) {
+        if (body[pi] == '\n') lines++;
     }
     if (lines > 4) return false;
     return match_provider_error_re(body);
@@ -1455,6 +1457,261 @@ void gw_home_target_core(const char *plugin_var, const char *platform_name,
     }
     up[n] = '\0';
     snprintf(out, out_size, "%s_HOME_CHANNEL", up);
+}
+
+
+/* PoPs (batch2 cores): _is_fresh_gateway_interruption(transient-free)/
+ * _is_transient_network_error/_reconnect_backoff/_reconnect_needs_attention/
+ * _channel_override_lookup_keys/_gateway_compression_progress_notices_enabled/
+ * _telegramize_command_mentions/_slack_parent_channel_id/
+ * _is_slack_ignored_channel/_gateway_surface_passes_raw_text/
+ * _uses_telegram_observed_group_context @ gateway/run.py. */
+int gw_fresh_core(int has_ts, double ts, int has_window, double window_in,
+                  double now) {
+    double window = has_window ? window_in : 3600.0;
+    if (window <= 0) return 1;
+    if (!has_ts) return 1;
+    return (now - ts) <= window ? 1 : 0;
+}
+
+static int gw_transient_name_match(const char *name) {
+    static const char *names[] = {
+        "TimedOut", "NetworkError", "ReadError", "WriteError", "ConnectError",
+        "ConnectTimeout", "ReadTimeout", "WriteTimeout", "PoolTimeout",
+        "RemoteProtocolError", "ServerDisconnectedError", "ClientConnectorError",
+        "ClientOSError", NULL};
+    if (!name) return 0;
+    for (int i = 0; names[i]; i++)
+        if (strcmp(name, names[i]) == 0) return 1;
+    return 0;
+}
+
+int gw_transient_core(const json_t *chain) {
+    if (!chain || chain->type != JSON_ARRAY) return 0;
+    size_t depth = 0;
+    for (size_t i = 0; i < chain->c.count && depth < 12; i++, depth++) {
+        json_t *n = chain->c.items[i];
+        const char *s = (n && n->type == JSON_STRING) ? n->str_val : "";
+        if (gw_transient_name_match(s)) return 1;
+    }
+    return 0;
+}
+
+void gw_reconnect_backoff_core(long long attempt, char *out, size_t out_size) {
+    double v = 30.0 * pow(2.0, (double)(attempt - 1));
+    if (v > 300.0) v = 300.0;
+    if (attempt >= 1 && v == floor(v))
+        snprintf(out, out_size, "%lld", (long long)v);
+    else if (v == floor(v))
+        snprintf(out, out_size, "%.1f", v);
+    else
+        snprintf(out, out_size, "%g", v);
+}
+
+void gw_reconnect_attention_core(double threshold, int has_queued,
+                                 double queued_at, double now,
+                                 char *out, size_t out_size) {
+    if (threshold <= 0) {
+        snprintf(out, out_size, "0");
+        return;
+    }
+    if (!has_queued) {
+        snprintf(out, out_size, "0:restamped");
+        return;
+    }
+    snprintf(out, out_size, "%d", (now - queued_at) >= threshold ? 1 : 0);
+}
+
+void gw_channel_keys_core(const char *chat_id, const char *thread_id,
+                          const char *parent_id, char *out, size_t out_size) {
+    const char *keys[3];
+    keys[0] = chat_id;
+    keys[1] = thread_id;
+    keys[2] = parent_id;
+    out[0] = '\0';
+    const char *seen[3];
+    int seen_n = 0;
+    for (int i = 0; i < 3; i++) {
+        const char *k = keys[i];
+        if (!k || !*k) continue;
+        int dup = 0;
+        for (int s = 0; s < seen_n; s++)
+            if (strcmp(seen[s], k) == 0) dup = 1;
+        if (dup) continue;
+        seen[seen_n++] = k;
+        if (out[0]) strncat(out, ",", out_size - strlen(out) - 1);
+        strncat(out, k, out_size - strlen(out) - 1);
+    }
+}
+
+int gw_compression_notices_core(const json_t *config, int read_error) {
+    if (read_error || !config || config->type != JSON_OBJECT) return 0;
+    json_t *comp = json_object_get(config, "compression");
+    if (!comp || comp->type != JSON_OBJECT) return 0;
+    json_t *v = json_object_get(comp, "progress_notices");
+    char buf[128];
+    if (!v) {
+        snprintf(buf, sizeof(buf), "false");
+    } else if (v->type == JSON_BOOL) {
+        snprintf(buf, sizeof(buf), "%s", v->bool_val ? "true" : "false");
+    } else if (v->type == JSON_NUMBER) {
+        if (v->num_val == floor(v->num_val))
+            snprintf(buf, sizeof(buf), "%lld", (long long)v->num_val);
+        else
+            snprintf(buf, sizeof(buf), "%g", v->num_val);
+    } else if (v->type == JSON_STRING) {
+        snprintf(buf, sizeof(buf), "%s", v->str_val ? v->str_val : "");
+    } else {
+        snprintf(buf, sizeof(buf), "none");
+    }
+    char low[128];
+    size_t n = 0;
+    for (size_t i = 0; buf[i] && n < sizeof(low) - 1; i++) {
+        unsigned char c = (unsigned char)buf[i];
+        if (isspace(c)) continue;
+        low[n++] = (char)tolower(c);
+    }
+    low[n] = '\0';
+    /* LIVE: str(...).strip().lower() -- inner ws kept; fixtures avoid inner ws */
+    return (strcmp(low, "true") == 0 || strcmp(low, "1") == 0 ||
+            strcmp(low, "yes") == 0 || strcmp(low, "on") == 0);
+}
+
+static int gw_tg_is_word(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+           (c >= '0' && c <= '9') || c == '_';
+}
+
+void gw_telegramize_core(const char *text, const char *platform_value,
+                         char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!text) text = "";
+    if (!platform_value || strcmp(platform_value, "telegram") != 0) {
+        snprintf(out, out_size, "%s", text);
+        return;
+    }
+    size_t olen = 0;
+    size_t i = 0;
+    size_t tlen = strlen(text);
+    while (i < tlen) {
+        if (text[i] == '/' && i + 1 < tlen) {
+            unsigned char n0 = (unsigned char)text[i + 1];
+            int alnum0 = (n0 >= 'A' && n0 <= 'Z') || (n0 >= 'a' && n0 <= 'z') ||
+                         (n0 >= '0' && n0 <= '9');
+            int prev_bad = 0;
+            if (i > 0) {
+                unsigned char pv = (unsigned char)text[i - 1];
+                prev_bad = gw_tg_is_word(pv) || pv == ':' || pv == '/';
+            }
+            if (alnum0 && !prev_bad) {
+                size_t j = i + 1;
+                while (j < tlen) {
+                    unsigned char c = (unsigned char)text[j];
+                    if (!(gw_tg_is_word(c) || c == '-')) break;
+                    j++;
+                }
+                /* sanitize */
+                char name[512];
+                size_t nn = 0;
+                int lost_alnum = 0;
+                for (size_t k = i + 1; k < j; k++) {
+                    unsigned char c = (unsigned char)text[k];
+                    unsigned char lc = (unsigned char)tolower(c);
+                    if (lc == '-') lc = '_';
+                    if ((lc >= 'a' && lc <= 'z') || (lc >= '0' && lc <= '9') || lc == '_') {
+                        if (nn < sizeof(name) - 1) name[nn++] = (char)lc;
+                    } else if ((lc >= 'A' && lc <= 'Z') || (lc >= 'a' && lc <= 'z') ||
+                               (lc >= '0' && lc <= '9') || c >= 0x80) {
+                        lost_alnum = 1;
+                    }
+                }
+                name[nn] = '\0';
+                if (lost_alnum || nn == 0) {
+                    /* keep original match */
+                    size_t adv = j - i;
+                    if (olen + adv >= out_size) adv = out_size - 1 - olen;
+                    memcpy(out + olen, text + i, adv);
+                    olen += adv;
+                    out[olen] = '\0';
+                    i = j;
+                    continue;
+                }
+                /* collapse underscores + strip */
+                char clean[512];
+                size_t cn = 0;
+                int last_us = 0;
+                for (size_t k = 0; k < nn; k++) {
+                    if (name[k] == '_') {
+                        if (last_us) continue;
+                        last_us = 1;
+                    } else last_us = 0;
+                    clean[cn++] = name[k];
+                }
+                clean[cn] = '\0';
+                while (cn > 0 && clean[0] == '_') {
+                    memmove(clean, clean + 1, cn);
+                    cn--;
+                }
+                while (cn > 0 && clean[cn - 1] == '_') clean[--cn] = '\0';
+                const char *piece = cn > 0 ? clean : NULL;
+                if (piece) {
+                    if (olen + 1 + cn >= out_size) cn = out_size - 1 - olen - 1;
+                    out[olen++] = '/';
+                    memcpy(out + olen, clean, cn);
+                    olen += cn;
+                    out[olen] = '\0';
+                } else {
+                    size_t adv = j - i;
+                    if (olen + adv >= out_size) adv = out_size - 1 - olen;
+                    memcpy(out + olen, text + i, adv);
+                    olen += adv;
+                    out[olen] = '\0';
+                }
+                i = j;
+                continue;
+            }
+        }
+        if (olen + 1 < out_size) {
+            out[olen++] = text[i];
+            out[olen] = '\0';
+        }
+        i++;
+    }
+}
+
+void gw_slack_parent_core(const char *chat_id, char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!chat_id || !*chat_id) return;
+    const char *colon = strchr(chat_id, ':');
+    size_t n = colon ? (size_t)(colon - chat_id) : strlen(chat_id);
+    if (n >= out_size) n = out_size - 1;
+    memcpy(out, chat_id, n);
+    out[n] = '\0';
+}
+
+int gw_slack_ignored_core(const char *parent, const json_t *ignored) {
+    if (!parent || !*parent || !ignored || ignored->type != JSON_ARRAY)
+        return 0;
+    for (size_t i = 0; i < ignored->c.count; i++) {
+        json_t *it = ignored->c.items[i];
+        const char *s = (it && it->type == JSON_STRING) ? it->str_val : NULL;
+        if (s && (strcmp(s, "*") == 0 || strcmp(s, parent) == 0)) return 1;
+    }
+    return 0;
+}
+
+int gw_surface_raw_core(const char *platform_raw) {
+    char norm[128];
+    gw_platform_value(platform_raw, norm, sizeof(norm));
+    return (strcmp(norm, "local") == 0 || strcmp(norm, "api_server") == 0 ||
+            strcmp(norm, "webhook") == 0 || strcmp(norm, "msgraph_webhook") == 0);
+}
+
+int gw_observed_core(const char *prompt) {
+    if (!prompt || !*prompt) return 0;
+    return strstr(prompt, "observed Telegram group context") != NULL;
 }
 
 

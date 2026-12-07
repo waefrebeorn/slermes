@@ -3,18 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_looks_like_gateway_provider_error",
+  "c_fn": "gw_looks_like_provider_error",
   "py_module": "gateway/run.py",
   "py_fn": "_looks_like_gateway_provider_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\": \"API call failed: boom\"}",
+    "{\"text\": \"HTTP 500: internal error\"}",
+    "{\"text\": \"\\u26a0\\ufe0f provider authentication failed\"}",
+    "{\"text\": \"Connection refused by peer\"}",
+    "{\"text\": \"All connection attempts failed\"}",
+    "{\"text\": \"The meeting discussed HTTP 200 status codes at length.\"}",
+    "{\"text\": \"line1\\\\nline2\\\\nline3\\\\nline4\\\\nline5\\\\nline6 HTTP 500\"}",
+    "{\"text\": \"\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c",
+    "src/gateway/port_gateway_run.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +32,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_run_py___looks_like_gateway_provider_error"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured). Marker-regex family (provider + first-8 connection markers)."
 }

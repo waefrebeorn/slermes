@@ -1,21 +1,23 @@
-/* gate: real__gateway_run_py___gateway_compression_progress_notices_enabled — GAP sentinel for _gateway_compression_progress_notices_enabled */
+/* gate: _gateway_compression_progress_notices_enabled */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_gateway_compression_progress_notices_enabled";
-}
-
+#include "json.h"
+extern int gw_compression_notices_core(const json_t *config, int read_error);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _gateway_compression_progress_notices_enabled <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_gateway_compression_progress_notices_enabled");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        int r = gw_compression_notices_core(json_obj_get(fx, "cfg"), json_obj_get(fx, "raises") && json_obj_get(fx, "raises")->type == JSON_BOOL && json_obj_get(fx, "raises")->bool_val ? 1 : 0);
+        char pack[16];
+        snprintf(pack, sizeof(pack), "%d", r ? 1 : 0);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
