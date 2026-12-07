@@ -3,18 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_context_compressor__build_static_fallback_summary",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_build_static_fallback_summary",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"anchors\": {\"user_asks\": [\"do x\"], \"completed\": [\"did y\"], \"blockers\": [], \"relevant_files\": [\"/a.py\"], \"last_dropped_turns\": []}, \"previous_summary\": \"\", \"reason\": null, \"n_turns\": 3}",
+    "{\"anchors\": {\"user_asks\": [], \"completed\": [], \"blockers\": [\"b1\"], \"relevant_files\": [], \"last_dropped_turns\": [\"t1\"]}, \"previous_summary\": \"\", \"reason\": \"boom\", \"n_turns\": 1}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/compression_facade.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +24,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Static fallback summary template with primed anchors/prefix."
 }

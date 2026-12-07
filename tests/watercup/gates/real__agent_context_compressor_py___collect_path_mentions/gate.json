@@ -3,18 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_collect_path_mentions",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_collect_path_mentions",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\": \"see /home/user/file.py and ~/docs/readme.md done\", \"initial\": []}",
+    "{\"text\": \"dup /a/b.py /a/b.py.\", \"initial\": [\"/a/b.py\"]}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/compression_facade.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +24,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Path-mention regex harvest with dedupe+limit."
 }

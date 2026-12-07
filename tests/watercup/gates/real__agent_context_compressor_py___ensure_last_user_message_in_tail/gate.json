@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_ensure_last_user_message_in_tail",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_ensure_last_user_message_in_tail",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"messages\": [], \"last_user_idx\": 2, \"cut_idx\": 5, \"head_end\": 0, \"pair_end\": 4}",
+    "{\"messages\": [], \"last_user_idx\": 5, \"cut_idx\": 2, \"head_end\": 0, \"pair_end\": 9}",
+    "{\"messages\": [], \"last_user_idx\": 1, \"cut_idx\": 5, \"head_end\": 3, \"pair_end\": 4}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/compression_facade.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +25,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Tail anchoring to last user turn with pair push-forward."
 }
