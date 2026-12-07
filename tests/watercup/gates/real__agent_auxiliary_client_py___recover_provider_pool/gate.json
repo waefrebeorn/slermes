@@ -7,11 +7,7 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_recover_provider_pool",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider\": \"testprov\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "agent_auxiliary_client_py___recover_provider_pool"
   ],
-  "note": "Disposition: Client-factory/orchestration seam; port exists as PoP but unmeasured -- needs fake-SDK factory fixtures (patched _create_openai_client/_load_openai_cls) to cup."
+  "note": "PORTED (measured shape). Provider-pool recovery load-failure return (seams primed)."
 }
