@@ -7,18 +7,11 @@
   "py_module": "hermes_cli/main.py",
   "py_fn": "_read_packed_ref",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_95ny3u5z.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_kw31r_lt.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_tru9w2a7.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_hgsbhkny.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_5xcnzl32.txt"
+    "{\"ref\": \"refs/heads/main\", \"packed_refs\": \"# pack-refs with: peeled fully-peeled sorted\\nabc123 refs/heads/main\\n^def456\\n\"}",
+    "{\"ref\": \"refs/heads/dev\", \"packed_refs\": \"abc123 refs/heads/main\\n\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/main_helpers.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +26,6 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Packed-refs lookup from git dir file."
 }

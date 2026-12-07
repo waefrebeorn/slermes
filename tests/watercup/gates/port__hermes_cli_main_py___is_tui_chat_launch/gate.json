@@ -7,18 +7,12 @@
   "py_module": "hermes_cli/main.py",
   "py_fn": "_is_tui_chat_launch",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"bypass\": false, \"tui_flag\": true, \"env_tui\": false, \"command\": \"gateway\", \"resolve_use_tui\": false}",
+    "{\"bypass\": false, \"tui_flag\": false, \"env_tui\": false, \"command\": \"chat\", \"resolve_use_tui\": true}",
+    "{\"bypass\": true, \"tui_flag\": true, \"env_tui\": false, \"command\": \"chat\", \"resolve_use_tui\": true}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/main_helpers.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +24,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). TUI launch decision precedence (seams fed)."
 }

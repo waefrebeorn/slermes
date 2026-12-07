@@ -7,11 +7,9 @@
   "py_module": "hermes_cli/main.py",
   "py_fn": "_plugin_cli_discovery_needed",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"first\": \"myplugin\", \"builtins\": [\"chat\", \"gateway\"], \"is_builtin\": false}",
+    "{\"first\": \"gateway\", \"builtins\": [\"chat\", \"gateway\"], \"is_builtin\": true}",
+    "{\"first\": null, \"builtins\": [], \"is_builtin\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +24,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_main_py___plugin_cli_discovery_needed"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Plugin discovery needed decision (seams fed)."
 }

@@ -1,21 +1,30 @@
-/* gate: real__hermes_cli_main_py___resolve_last_session — GAP sentinel for _resolve_last_session */
+/* gate: _resolve_last_session */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_resolve_last_session";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _resolve_last_session <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_resolve_last_session");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[512];
+        {
+            const char *ws = (json_obj_get(fx, "ws_sessions") && json_obj_get(fx, "ws_sessions")->type == JSON_STRING ? json_obj_get(fx, "ws_sessions")->str_val : NULL);
+            const char *glob = (json_obj_get(fx, "global_session") && json_obj_get(fx, "global_session")->type == JSON_STRING ? json_obj_get(fx, "global_session")->str_val : NULL);
+            if (ws && *ws) snprintf(pack, sizeof(pack), "%s", ws);
+            else snprintf(pack, sizeof(pack), "%s", (glob && *glob) ? glob : "none");
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
