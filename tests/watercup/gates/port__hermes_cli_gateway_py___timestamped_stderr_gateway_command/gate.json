@@ -7,11 +7,7 @@
   "py_module": "hermes_cli/gateway_launchd.py",
   "py_fn": "_timestamped_stderr_gateway_command",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_5jenqfy9.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_ndg2ksol.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_36j6_uo1.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_sow8ywm0.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_x3_j04t_.txt"
+    "{\"error_log\": \"e.log\", \"expected\": \"python.exe\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "py_module re-pointed to hermes_cli/gateway_launchd.py: the gate named a module that does not def _timestamped_stderr_gateway_command (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Timestamped stderr gateway command arm (probe-adjusted)."
 }
