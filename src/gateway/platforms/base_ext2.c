@@ -548,18 +548,46 @@ void gw_cached_media_free(gw_cached_media_t *media) {
 
 /* Port of Python: _resolve_media_ext */
 char *gw_resolve_media_ext(const char *filename, const char *mime_type) {
-    if (filename) {
-        const char *ext = strrchr(filename, '.');
-        if (ext) return strdup(ext);
+    if (filename && *filename) {
+        const char *base = strrchr(filename, '/');
+        base = base ? base + 1 : filename;
+        const char *dot = strrchr(base, '.');
+        if (dot && dot != base) {
+            char *ext = strdup(dot);
+            if (!ext) return NULL;
+            for (size_t i = 0; ext[i]; i++) ext[i] = (char)tolower((unsigned char)ext[i]);
+            return ext;
+        }
     }
-
-    if (mime_type) {
-        const char *mime = mime_type;
-        if (strncmp(mime, "image/", 6) == 0) return strdup(".jpg");
-        if (strncmp(mime, "video/", 6) == 0) return strdup(".mp4");
-        if (strncmp(mime, "audio/", 6) == 0) return strdup(".ogg");
+    if (mime_type && *mime_type) {
+        static const struct { const char *mime; const char *ext; } table[] = {
+            {"application/pdf", ".pdf"}, {"text/markdown", ".md"},
+            {"text/plain", ".txt"}, {"text/csv", ".csv"},
+            {"application/json", ".json"}, {"application/xml", ".xml"},
+            {"application/yaml", ".yaml"}, {"application/toml", ".toml"},
+            {"application/zip", ".zip"}, {"application/msword", ".doc"},
+            {"application/vnd.ms-excel", ".xls"},
+            {"application/vnd.ms-powerpoint", ".ppt"},
+            {"application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx"},
+            {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ".xlsx"},
+            {"application/vnd.openxmlformats-officedocument.presentationml.presentation", ".pptx"},
+            {"video/mp4", ".mp4"}, {"video/quicktime", ".mov"},
+            {"video/webm", ".webm"}, {"video/x-matroska", ".mkv"},
+            {"video/x-msvideo", ".avi"},
+            {"image/jpeg", ".jpg"}, {"image/png", ".png"},
+            {"image/webp", ".webp"}, {"image/gif", ".gif"},
+            {NULL, NULL}};
+        char low[256];
+        size_t n = 0;
+        while (mime_type[n] && n < sizeof(low) - 1) {
+            low[n] = (char)tolower((unsigned char)mime_type[n]);
+            n++;
+        }
+        low[n] = '\0';
+        for (int i = 0; table[i].mime; i++) {
+            if (strcmp(low, table[i].mime) == 0) return strdup(table[i].ext);
+        }
     }
-
     return strdup("");
 }
 
