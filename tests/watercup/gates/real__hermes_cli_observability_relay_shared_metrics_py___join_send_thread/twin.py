@@ -1,15 +1,40 @@
-"""twin for hermes_cli/observability/relay_shared_metrics.py:_join_send_thread (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/observability/relay_shared_metrics.py:_join_send_thread."""
+import contextlib
+import contextvars
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/observability/relay_shared_metrics.py"
     PY_FN = "_join_send_thread"
     C_FN = "_join_send_thread"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = vars(self._mod).get("_Runtime")
+        if owner_cls is None:
+            for _v in vars(self._mod).values():
+                if isinstance(_v, type) and "_join_send_thread" in vars(_v):
+                    owner_cls = _v
+                    break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        obj._send_lock = threading.RLock()
+        obj._send_thread = None
+        r = obj._join_send_thread()
+        return "returned" if r is None else "value"
+
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
