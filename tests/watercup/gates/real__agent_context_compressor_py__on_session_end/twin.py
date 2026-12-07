@@ -1,15 +1,47 @@
-"""twin for agent/context_compressor.py:on_session_end (thin: shared runtime, cross-OS)."""
+"""twin for agent/context_compressor.py:on_session_end."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "on_session_end"
-    C_FN = "cc_micro_compact_on_session_end"
+    C_FN = "on_session_end"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        obj = object.__new__(mod.ContextCompressor)
+        obj._fallback_compression_streak = 2
+        obj._ineffective_compression_count = 1
+        obj._consecutive_overload_aborts = 3
+        obj._fallback_probe_at = 9.5
+        obj._session_id = "old"
+        obj._session_db = None
+        obj._persistence = None
+        obj._summary_failure_cooldown_until = 0.0
+        obj._last_summary_error = None
+        obj._previous_summary = "prev"
+        obj._consecutive_timeout_failures = 0
+        obj._consecutive_truncation_failures = 0
+        obj._cooldown_persist_failed = False
+        obj._last_compress_aborted = True
+        obj._structural_no_op_backoff_until = 0.0
+        obj._micro_compact_passes = 5
+        obj._micro_compact_tokens_saved_total = 7
+        obj._micro_compact_turns_since_pass = 3
+        obj.quiet_mode = True
+        obj.on_session_end("s1", [])
+        return "cleared" if not obj._previous_summary else "kept"
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
