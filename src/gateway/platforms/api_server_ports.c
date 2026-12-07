@@ -1387,3 +1387,32 @@ void gw_apis_sse_core(const char *json_str, const char *event,
     }
     snprintf(out, out_size, "%sdata: %s\n\n", prefix, json_str ? json_str : "null");
 }
+
+/* PoP (batch4 core): full SHA-256 hex for _make_request_fingerprint. */
+void gw_apis_sha256_full(const unsigned char *data, size_t len,
+                         char *out, size_t out_size) {
+    gw_apis_sha256_ctx c;
+    unsigned int h0[8] = {0x6a09e667u, 0xbb67ae85u, 0x3c6ef372u, 0xa54ff53au,
+                          0x510e527fu, 0x9b05688cu, 0x1f83d9abu, 0x5be0cd19u};
+    memcpy(c.h, h0, sizeof(c.h));
+    c.len = len;
+    c.buflen = 0;
+    size_t off = 0;
+    while (len - off >= 64) {
+        gw_apis_sha256_block(&c, data + off);
+        off += 64;
+    }
+    unsigned char tail[128];
+    size_t rem = len - off;
+    memcpy(tail, data + off, rem);
+    tail[rem++] = 0x80;
+    size_t total = rem <= 56 ? 64 : 128;
+    memset(tail + rem, 0, total - rem);
+    unsigned long long bits = (unsigned long long)c.len * 8;
+    for (int i = 0; i < 8; i++) tail[total - 1 - i] = (unsigned char)(bits >> (i * 8));
+    gw_apis_sha256_block(&c, tail);
+    if (total == 128) gw_apis_sha256_block(&c, tail + 64);
+    snprintf(out, out_size,
+             "%08x%08x%08x%08x%08x%08x%08x%08x",
+             c.h[0], c.h[1], c.h[2], c.h[3], c.h[4], c.h[5], c.h[6], c.h[7]);
+}
