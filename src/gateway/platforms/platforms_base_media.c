@@ -24,6 +24,9 @@
 
 #include "hermes_file_safety.h"
 #include "hermes_util_str.h"
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* Declared in src/gateway/platforms/base.h / defined in base_ext2.c. */
 char *validate_media_delivery_path(const char *path);
@@ -761,7 +764,7 @@ char *base_platform_build_auto_tts_output_path(const char *platform_name)
         snprintf(hex + 2 * i, 3, "%02x", rnd[i]);
 
     const char *tmpdir = getenv("TMPDIR");
-    if (!tmpdir || !*tmpdir) tmpdir = "/tmp";
+    if (!tmpdir || !*tmpdir) tmpdir = slermes_tmp_fallback();
     char dir[1024];
     snprintf(dir, sizeof(dir), "%s/hermes_voice", tmpdir);
     mkdir(dir, 0755);

@@ -16,6 +16,9 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sqlite3.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /*
  * Mirrors the plugin-name shape `hermes plugins install` accepts; rejects
@@ -47,7 +50,7 @@ int pstore_data_dir(const char *name, char *out, size_t out_sz) {
     }
     const char *home = getenv("HERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
-    if (!home || !*home) home = "/tmp";
+    if (!home || !*home) home = slermes_home_fallback();
     snprintf(out, out_sz, "%s/plugin-data/%s", home, name);
     /* mkdir -p the chain */
     char tmp[1024];

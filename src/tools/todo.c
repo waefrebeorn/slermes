@@ -18,6 +18,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *VALID_STATUSES[] = {"pending", "in_progress", "completed", "cancelled"};
 static const int NUM_STATUSES = 4;
@@ -46,7 +49,7 @@ static char *get_todo_path(void) {
     static char path[4096];
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     snprintf(path, sizeof(path), "%s/.hermes/todo.json", home);
     return path;
 }

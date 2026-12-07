@@ -21,6 +21,9 @@
 #include <unistd.h>
 #include <dirent.h>
 #include <ctype.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *SCHEMA = "{"
     "\"type\":\"object\","
@@ -43,7 +46,7 @@ static char *get_sessions_dir(void) {
     static char buf[4096];
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     snprintf(buf, sizeof(buf), "%s/.hermes/sessions", home);
 
     struct stat st;

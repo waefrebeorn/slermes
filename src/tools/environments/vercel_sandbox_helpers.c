@@ -21,6 +21,8 @@
 #include <sys/stat.h>
 #include "hermes_json.h"
 #include "noc_w5_hermesconst_b6148b.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -45,7 +47,7 @@ static const char *hermes_temp_dir_cached(void) {
 char *ve_snapshot_store_path(void) {
     const char *home = getenv("HERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
-    if (!home || !home[0]) home = "/tmp";
+    if (!home || !home[0]) home = slermes_home_fallback();
     char *out = NULL;
     asprintf(&out, "%s/%s", home, VERCEL_SNAPSHOT_STORE_NAME);
     return out;

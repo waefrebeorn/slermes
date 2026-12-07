@@ -4,6 +4,8 @@
  */
 
 #include "cli_cmd_system.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "commands_shared.h"
 #include "hermes_core_types.h"
 #include "approval.h"
@@ -984,7 +986,7 @@ void cmd_handoff(const char *args, agent_state_t *state) {
 
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     char handoff_dir[8192];
     snprintf(handoff_dir, sizeof(handoff_dir), "%s/.hermes/handoffs", home);
 
@@ -1857,7 +1859,7 @@ void cmd_whoami(const char *args, agent_state_t *state) {
 void handoff_read_dir(list_t *entries) {
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     char handoff_dir[8192];
     snprintf(handoff_dir, sizeof(handoff_dir), "%s/.hermes/handoffs", home);
 

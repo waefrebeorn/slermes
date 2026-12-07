@@ -10,6 +10,8 @@
 /* PoP: cron scheduler (port of cron/scheduler) */
 
 #include "hermes_agent.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_core_types.h"
 #include "hermes_cron.h"
 #include "hermes_skills.h"
@@ -220,7 +222,7 @@ int cron_run_agent_job(cron_job_t *job) {
         memset(&cfg, 0, sizeof(cfg));
         const char *home = slermes_home();
         if (!home) home = getenv("HOME");
-        if (!home) home = "/tmp";
+        if (!home) home = slermes_home_fallback();
         char cfg_dir[4096];
         snprintf(cfg_dir, sizeof(cfg_dir), "%s/.slermes", home);
         if (hermes_config_load(&cfg, cfg_dir)) {

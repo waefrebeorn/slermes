@@ -18,6 +18,9 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include <pthread.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* ================================================================
  *  Plugin metadata
@@ -960,7 +963,7 @@ int plugin_init(void) {
     /* Determine store path from config or environment */
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
 
     snprintf(g_store_path, sizeof(g_store_path), "%s/.hermes/kanban", home);
 

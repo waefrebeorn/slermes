@@ -15,6 +15,9 @@
 #include <time.h>
 #include <sys/stat.h>
 #include <ctype.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* Exponential backoff delay for Telegram retry (Port of Python _telegram_retry_delay).
  * Returns delay in nanoseconds for given attempt (0.5s, 1s, 2s). */
@@ -544,7 +547,7 @@ char *send_message_handler(const char *args_json, const char *task_id) {
             /* local: save to file */
             const char *home = getenv("HERMES_HOME");
             if (!home) home = getenv("HOME");
-            if (!home) home = "/tmp";
+            if (!home) home = slermes_home_fallback();
 
             char dir[4096], path[4096];
             snprintf(dir, sizeof(dir), "%s/.hermes/output", home);

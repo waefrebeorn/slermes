@@ -30,6 +30,9 @@
 #include <unistd.h>
 
 #include "libbase64/base64.h"
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* ───────────────────────── ws_path_status_str ────────────────────────── */
 const char *ws_path_status_str(ws_path_status_t s) {
@@ -272,7 +275,7 @@ ws_path_status_t ws_canonical_path(const char *raw, bool require_exists,
     char buf[4096];
     if (raw[0] == '~' && (raw[1] == '/' || raw[1] == '\0')) {
         const char *home = getenv("HOME");
-        if (!home || !*home) home = "/tmp";
+        if (!home || !*home) home = slermes_home_fallback();
         if (raw[1] == '\0') {
             snprintf(buf, sizeof buf, "%s", home);
         } else {
@@ -703,7 +706,7 @@ char *ws_fs_path(const char *raw_path) {
     char buf[4096];
     if (p[0] == '~' && (p[1] == '/' || p[1] == '\0')) {
         const char *home = getenv("HOME");
-        if (!home || !*home) home = "/tmp";
+        if (!home || !*home) home = slermes_home_fallback();
         if (p[1] == '\0') {
             snprintf(buf, sizeof buf, "%s", home);
         } else {
@@ -766,7 +769,7 @@ char **ws_media_serve_roots(void) {
     if (!home || !*home) {
         const char *h = getenv("HOME");
         if (h && *h) home = h;
-        else home = "/tmp";
+        else home = slermes_home_fallback();
     }
     char **roots = calloc(4, sizeof(char*));
     if (!roots) return NULL;
@@ -795,7 +798,7 @@ int ws_ensure_managed_root(const char *path) {
     char expanded[4096];
     if (path[0] == '~' && (path[1] == '/' || path[1] == '\0')) {
         const char *home = getenv("HOME");
-        if (!home || !*home) home = "/tmp";
+        if (!home || !*home) home = slermes_home_fallback();
         if (path[1] == '\0') {
             snprintf(expanded, sizeof expanded, "%s", home);
         } else {

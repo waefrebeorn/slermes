@@ -25,6 +25,9 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <time.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* ---- adapter state ---------------------------------------------------- */
 
@@ -195,7 +198,7 @@ int gw_base__ssrf_redirect_guard(const char *url) {
  * HTTP GET is the boundary. Returns NULL on failure. */
 char *gw_base__cache_image_from_url(const char *url) {
     if (!url || !gw_base__ssrf_redirect_guard(url)) return NULL;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = "/tmp";
+    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char dir[1024]; snprintf(dir, sizeof(dir), "%s/media_cache", h);
     mkdir(dir, 0700);
     char path[2048]; snprintf(path, sizeof(path), "%s/%lu.img", dir, (unsigned long)time(NULL));
@@ -214,7 +217,7 @@ char *gw_base__cache_image_from_url(const char *url) {
 /* PoP: gw_base__cache_audio_from_url @ gateway/platforms/base.py:cache_audio_from_url */
 char *gw_base__cache_audio_from_url(const char *url) {
     if (!url || !gw_base__ssrf_redirect_guard(url)) return NULL;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = "/tmp";
+    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char dir[1024]; snprintf(dir, sizeof(dir), "%s/media_cache", h);
     mkdir(dir, 0700);
     char path[2048]; snprintf(path, sizeof(path), "%s/%lu.audio", dir, (unsigned long)time(NULL));
@@ -415,7 +418,7 @@ void gw_base__mark_disconnected(void) {
 void gw_base__write_runtime_status_safe(const char *context) {
     /* status file write is best-effort; log first failure per context. */
     if (!context) return;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = "/tmp";
+    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char path[2048]; snprintf(path, sizeof(path), "%s/runtime_status/%s.json", h, context);
     FILE *f = fopen(path, "w");
     if (f) { fprintf(f, "{\"state\":\"%s\"}", context); fclose(f); }

@@ -12,6 +12,9 @@
 #include <time.h>
 #include <limits.h>
 #include "hermes_json.h"
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* PoP: vev_u_retention_cutoff @ agent/verification_evidence.py:_retention_cutoff */
 int vev_u_retention_cutoff(const char *arg) {
@@ -356,7 +359,7 @@ int vev_u_ad_hoc_script_args(const char *arg) {
     if (is_adhoc) {
         /* _is_under_temp_dir(command) && ! _is_under_root(command, root) */
         char *tmp = getenv("TMPDIR");
-        if (!tmp) tmp = "/tmp";
+        if (!tmp) tmp = slermes_tmp_fallback();
         bool under_tmp = (strncmp(command, tmp, strlen(tmp)) == 0);
         /* simplified under_root check */
         char rp[PATH_MAX] = {0}, xp[PATH_MAX] = {0};

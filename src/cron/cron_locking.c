@@ -19,6 +19,9 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <errno.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* ================================================================
  *  Lock File State
@@ -42,7 +45,7 @@ static const char *get_lock_dir(void) {
 
     const char *home = getenv("SLERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
 
     snprintf(g_lock_dir, sizeof(g_lock_dir), "%s/%s", home, LOCK_DIR);
     mkdir(g_lock_dir, 0755);

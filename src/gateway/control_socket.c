@@ -10,6 +10,8 @@
 #define _DEFAULT_SOURCE
 
 #include "control_socket.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 #include "gateway_status.h"
 #include "hermes_crypto.h"
 #include <stdio.h>
@@ -116,7 +118,7 @@ char *control_socket_fallback_socket_path(const char *home)
     char *h = control_socket_home_hash(home);
     if (!h) return NULL;
     const char *tmp = getenv("TMPDIR");
-    if (!tmp || !tmp[0]) tmp = "/tmp";
+    if (!tmp || !tmp[0]) tmp = slermes_tmp_fallback();
     char *cand = cs_fmt("%s/hermes-gw-%s.sock", tmp, h);
     if (cand && strlen(cand) <= (size_t)CONTROL_SOCKET_MAX_UNIX_PATH) {
         free(h);

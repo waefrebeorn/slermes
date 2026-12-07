@@ -70,6 +70,8 @@ char *cron_sqlite_get_command(struct cron_sqlite_store_t *store, const char *nam
 
 /* F28: Validate cron schedule expression using libcron */
 #include "../lib/libcron/cron.h"  /* for cron_parse */
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *cron_validate_schedule(const char *schedule) {
     if (!schedule || !schedule[0])
@@ -382,7 +384,7 @@ char *cronjob_handler(const char *args_json, const char *task_id) {
                 /* Log run to history file */
                 {
                     const char *home = getenv("HOME");
-                    if (!home) home = "/tmp";
+                    if (!home) home = slermes_home_fallback();
                     char log_file[1100];
                     snprintf(log_file, sizeof(log_file), "%s/.hermes/cron_runs/%s.json", home, name);
                     { char _d[1024]; hermes_scratch_join(_d, sizeof(_d), "cron_runs"); mkdir(_d, 0755); } /* fail silently if exists */
@@ -411,7 +413,7 @@ char *cronjob_handler(const char *args_json, const char *task_id) {
         } else {
             int max_entries = (int)json_object_get_number(args, "limit", 10);
             const char *home = getenv("HOME");
-            if (!home) home = "/tmp";
+            if (!home) home = slermes_home_fallback();
             char log_file[1100];
             snprintf(log_file, sizeof(log_file), "%s/.hermes/cron_runs/%s.json", home, name);
             FILE *lf = fopen(log_file, "r");

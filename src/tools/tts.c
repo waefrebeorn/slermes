@@ -17,6 +17,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <time.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *SCHEMA = "{"
     "\"type\":\"object\","
@@ -40,7 +43,7 @@ static const char *SCHEMA = "{"
 /* PoP: tts_default_path @ tools/tts_tool.py:_get_default_output_dir */
 static const char *tts_default_path(char *buf, size_t buf_size) {
     const char *home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     char dir[4096];
     snprintf(dir, sizeof(dir), "%s/.hermes/audio_cache", home);
     mkdir(dir, 0755);

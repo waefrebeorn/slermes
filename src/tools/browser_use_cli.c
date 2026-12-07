@@ -21,6 +21,9 @@
 #include <time.h>
 #include <unistd.h>
 #include <ctype.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* Backend disabled sentinel */
 #define BACKEND_DISABLED "__disabled__"
@@ -39,7 +42,7 @@ char *bu_blocked_url_in_code(const char *code) {
 /* PoP: bu_base_subprocess_env @ tools/browser_use_cli.py:_base_subprocess_env */
 void bu_base_subprocess_env(char *out, size_t out_sz) {
     const char *home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     snprintf(out, out_sz, "HOME=%s", home);
 }
 

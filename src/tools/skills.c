@@ -5,6 +5,8 @@
  */
 
 #include "hermes_core_types.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_agent.h"
 #include "hermes_skills.h"
 #include "hermes_json.h"
@@ -2613,7 +2615,7 @@ bool skill_install_from_hub(const char *slug, char *error_out, size_t err_sz) {
 
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
 
     char skills_dir[HERMES_PATH_MAX];
     snprintf(skills_dir, sizeof(skills_dir), "%s/.hermes/skills/%s", home, name);

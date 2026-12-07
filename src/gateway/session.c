@@ -1,4 +1,6 @@
 #include "hermes_logger.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_gateway_core.h"
 #include "hermes_core_types.h"
 #include <ctype.h>
@@ -349,7 +351,7 @@ int session_discard_active_turn_markers(void) {
 static void spool_dir(char *out, size_t sz) {
     const char *home = getenv("HERMES_HOME");
     if (!home || !home[0]) home = getenv("HOME");
-    if (!home || !home[0]) home = "/tmp";
+    if (!home || !home[0]) home = slermes_home_fallback();
     snprintf(out, sz, "%s/pending_messages", home);
 }
 

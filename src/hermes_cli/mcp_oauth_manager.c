@@ -27,6 +27,9 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <limits.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 #define MCP_OAUTH_MAX_SERVERS 32
 #define MCP_OAUTH_MAX_PENDING 64
@@ -43,7 +46,7 @@ static void mcp_om_token_path(const char *server_name, char *out, size_t out_siz
 {
     const char *home = getenv("HERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
-    if (!home || !*home) home = "/tmp";
+    if (!home || !*home) home = slermes_home_fallback();
 
     /* safe_filename: lowercase + strip unsafe chars (mirrors the lib). */
     char safe[256];

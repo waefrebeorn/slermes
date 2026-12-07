@@ -11,6 +11,9 @@
 #include <string.h>
 #include <ctype.h>
 #include <pthread.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* Port of Python: generate_title */
 char *generate_title(llm_config_t *cfg, const char *first_message) {
@@ -97,7 +100,7 @@ static void *auto_title_thread_fn(void *arg) {
      * $SLERMES_HOME/sessions, never in the Python project's home. */
     const char *home = slermes_home();
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     char db_dir[4096];
     snprintf(db_dir, sizeof(db_dir), "%s/.slermes/sessions", home);
     db_t *db = db_open(db_dir, NULL);

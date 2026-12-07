@@ -11,6 +11,8 @@
 #define _XOPEN_SOURCE 700  /* strptime() — glibc X/Open extension */
 
 #include "hermes_memory.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 #include "hermes_agent.h"
@@ -586,7 +588,7 @@ session_entry_t *agent_session_list(size_t *count, const char *tag_filter, int l
     /* Get sessions directory */
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
 
     char db_dir[4096];
     snprintf(db_dir, sizeof(db_dir), "%s/.hermes/sessions", home);

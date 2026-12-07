@@ -15,6 +15,9 @@
 
 #include "hermes_json.h"
 #include "hermes_logger.h"
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* PoP: whatsapp_common_sanitize_outbound_text @ plugins/platforms/qqbot/adapter.py:_sanitize_outbound_text */
 char *whatsapp_common_sanitize_outbound_text(const char *text) {
@@ -245,7 +248,7 @@ bool whatsapp_common_should_process_message(json_t *msg, bool is_dm, bool requir
 /* PoP: whatsapp_common_resolve_bridge_dir @ plugins/platforms/qqbot/adapter.py:resolve_whatsapp_bridge_dir */
 char *whatsapp_common_resolve_bridge_dir(void) {
     const char *home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     char path[1024];
     snprintf(path, sizeof(path), "%s/.hermes/whatsapp-bridge", home);
     struct stat st;

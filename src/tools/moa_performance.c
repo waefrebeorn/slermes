@@ -12,6 +12,8 @@
  */
 
 #include "hermes_core_types.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_json.h"
 #include "hermes_logger.h"
 #include "hermes_http.h"
@@ -209,7 +211,7 @@ static pthread_once_t g_project_manager_once = PTHREAD_ONCE_INIT;
 
 static void moa_project_manager_init_once(void) {
     const char *home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     
     g_project_manager = calloc(1, sizeof(moa_project_manager_t));
     snprintf(g_project_manager->db_path, sizeof(g_project_manager->db_path), 
@@ -425,7 +427,7 @@ static pthread_once_t g_response_cache_once = PTHREAD_ONCE_INIT;
 
 static void moa_response_cache_init_once(void) {
     const char *home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     
     g_response_cache = calloc(1, sizeof(moa_response_cache_t));
     snprintf(g_response_cache->db_path, sizeof(g_response_cache->db_path), 
@@ -596,7 +598,7 @@ static pthread_once_t g_research_cache_once = PTHREAD_ONCE_INIT;
 
 static void moa_research_cache_init_once(void) {
     const char *home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     
     g_research_cache = calloc(1, sizeof(moa_research_cache_t));
     snprintf(g_research_cache->db_path, sizeof(g_research_cache->db_path), 

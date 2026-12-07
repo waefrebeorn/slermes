@@ -19,6 +19,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 static const char *SCHEMA = "{"
     "\"type\":\"object\","
@@ -46,7 +49,7 @@ static const char *SCHEMA = "{"
 static db_t *open_session_db(void) {
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     char db_dir[4096];
     snprintf(db_dir, sizeof(db_dir), "%s/.hermes/sessions", home);
     return db_open(db_dir, NULL);

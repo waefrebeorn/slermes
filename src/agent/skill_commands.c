@@ -13,6 +13,8 @@
  */
 
 #include "hermes_skill_commands.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_system_prompt.h"
 #include "skill_utils.h"
 #include "yaml.h"
@@ -183,7 +185,7 @@ static int extract_skill_config_vars_from_file(const char *md_path, skill_cmd_en
 static void skill_config_inject(void) {
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
 
     char config_path[4096];
     snprintf(config_path, sizeof(config_path), "%s/.hermes/config.yaml", home);
@@ -215,7 +217,7 @@ static void skill_config_inject(void) {
                         /* Simple ~ expansion */
                         if (val[0] == '~' && (val[1] == '/' || val[1] == '\0')) {
                             const char *homedir = getenv("HOME");
-                            if (!homedir) homedir = "/tmp";
+                            if (!homedir) homedir = slermes_home_fallback();
                             snprintf(expanded, sizeof(expanded), "%s%s", homedir, val + 1);
                         } else {
                             strncpy(expanded, val, sizeof(expanded) - 1);
@@ -323,7 +325,7 @@ static const char *get_skills_dir(void) {
 
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
 
     snprintf(buf, sizeof(buf), "%s/.hermes/skills", home);
     struct stat st;
@@ -347,7 +349,7 @@ static const char *get_config_path(void) {
 
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
 
     snprintf(buf, sizeof(buf), "%s/.hermes/config.yaml", home);
     struct stat st;
@@ -479,7 +481,7 @@ static int scan_skills_dir(void) {
     const char *config_path = get_config_path();
     const char *hermes_home = getenv("HERMES_HOME");
     if (!hermes_home) hermes_home = getenv("HOME");
-    if (!hermes_home) hermes_home = "/tmp";
+    if (!hermes_home) hermes_home = slermes_home_fallback();
 
     size_t ndirs = 0;
     char **all_dirs = skill_get_all_dirs(

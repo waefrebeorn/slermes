@@ -12,6 +12,8 @@
  */
 
 #include "hermes_logger.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 #include "browser_redact.h"
@@ -340,7 +342,7 @@ char **browser__chromium_search_roots(void) {
     int n = 0;
     const char *pw = getenv("PLAYWRIGHT_BROWSERS_PATH");
     if (pw && *pw && strcmp(pw, "0") != 0) list[n++] = strdup(pw);
-    const char *home = getenv("HOME"); if (!home) home = "/tmp";
+    const char *home = getenv("HOME"); if (!home) home = slermes_home_fallback();
     char buf[1024];
     snprintf(buf, sizeof(buf), "%s/.cache/ms-playwright", home);
     list[n++] = strdup(buf);
@@ -470,7 +472,7 @@ void browser__cleanup_old_recordings(const char *dir, long max_age_seconds) {
 /* Drop a <session>.pid file recording the owning pid for reaping. */
 void browser__write_owner_pid(const char *session_key, pid_t pid) {
     if (!session_key) return;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = "/tmp";
+    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char path[2048]; snprintf(path, sizeof(path), "%s/browser_sessions/%s.pid", h, session_key);
     FILE *f = fopen(path, "w");
     if (f) { fprintf(f, "%d", (int)pid); fclose(f); }
@@ -480,7 +482,7 @@ void browser__write_owner_pid(const char *session_key, pid_t pid) {
 /* Return 1 if the pid in <session>.pid is dead (reapable), 0 otherwise. */
 int browser__verify_reapable_browser_daemon(const char *session_key) {
     if (!session_key) return 0;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = "/tmp";
+    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char path[2048]; snprintf(path, sizeof(path), "%s/browser_sessions/%s.pid", h, session_key);
     FILE *f = fopen(path, "r"); if (!f) return 0;
     int pid = 0; fscanf(f, "%d", &pid); fclose(f);
@@ -490,7 +492,7 @@ int browser__verify_reapable_browser_daemon(const char *session_key) {
 
 /* PoP: browser__reap_orphaned_browser_sessions @ tools/browser_tool.py:_reap_orphaned_browser_sessions */
 int browser__reap_orphaned_browser_sessions(void) {
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = "/tmp";
+    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char dir[2048]; snprintf(dir, sizeof(dir), "%s/browser_sessions", h);
     DIR *d = opendir(dir); if (!d) return 0;
     int reaped = 0;
@@ -512,14 +514,14 @@ int browser__reap_orphaned_browser_sessions(void) {
 /* PoP: browser__cleanup_single_browser_session @ tools/browser_tool.py:_cleanup_single_browser_session */
 void browser__cleanup_single_browser_session(const char *session_key) {
     if (!session_key) return;
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = "/tmp";
+    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char pid[2048]; snprintf(pid, sizeof(pid), "%s/browser_sessions/%s.pid", h, session_key);
     unlink(pid);
 }
 
 /* PoP: browser__emergency_cleanup_all_sessions @ tools/browser_tool.py:_emergency_cleanup_all_sessions */
 void browser__emergency_cleanup_all_sessions(void) {
-    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = "/tmp";
+    char home[1024]; const char *h = getenv("HERMES_HOME"); if (!h) h = getenv("HOME"); if (!h) h = slermes_home_fallback();
     char dir[2048]; snprintf(dir, sizeof(dir), "%s/browser_sessions", h);
     DIR *d = opendir(dir); if (!d) return;
     struct dirent *e;

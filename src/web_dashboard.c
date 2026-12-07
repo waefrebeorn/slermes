@@ -35,6 +35,9 @@
 #include <errno.h>
 #include <time.h>
 #include <openssl/sha.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 #define DASH_PORT   9119
 #define DASH_BACKLOG 16
@@ -726,7 +729,7 @@ static void handle_cron_jobs(int fd) {
 static void handle_logs(int fd) {
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
 
     char log_path[1024];
     snprintf(log_path, sizeof(log_path), "%s/.hermes/logs/agent.log", home);

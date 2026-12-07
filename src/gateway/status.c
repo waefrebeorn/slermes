@@ -12,6 +12,8 @@
  */
 
 #include "gateway_status.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_gateway_core.h"
 #include "slermes_home.h"
 #include "banner_pure.h"
@@ -112,7 +114,7 @@ static char *get_lock_dir(char *buf, size_t n) {
         snprintf(buf, n, "%s/hermes/%s", xdg, LOCKS_DIRNAME);
     } else {
         const char *home = getenv("HOME");
-        if (!home || !home[0]) home = "/tmp";
+        if (!home || !home[0]) home = slermes_home_fallback();
         snprintf(buf, n, "%s/.local/state/hermes/%s", home, LOCKS_DIRNAME);
     }
     return buf;

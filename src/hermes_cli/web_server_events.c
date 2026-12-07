@@ -17,6 +17,9 @@
 
 /* Reuse: channel-id validation lives in port_web_server.c. */
 #include "hermes_web_server_pure.h"
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ── _ws_close_reason ───────────────────────────────────────────────────── */
 /* PoP: ws_events_close_reason @ hermes_cli/web_server_chat.py:_ws_close_reason */
@@ -359,7 +362,7 @@ char *ws_session_file_for_channel(ws_session_files_t *sf, const char *channel) {
 
     /* tempfile.mkstemp(prefix="hermes-pty-active-", suffix=".json") */
     const char *tmpdir = getenv("TMPDIR");
-    if (!tmpdir || !*tmpdir) tmpdir = "/tmp";
+    if (!tmpdir || !*tmpdir) tmpdir = slermes_tmp_fallback();
     char tmpl[512];
     snprintf(tmpl, sizeof(tmpl), "%s/hermes-pty-active-XXXXXX.json", tmpdir);
     int fd = mkstemps(tmpl, 5);  /* 5 = strlen(".json") */

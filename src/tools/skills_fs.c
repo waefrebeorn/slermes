@@ -20,6 +20,9 @@
 #include <time.h>
 #include <errno.h>
 #include <ctype.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* Port of Python: _skills_dir */
 
@@ -28,7 +31,7 @@
  * ================================================================ */ void skills_dir(char *buf, size_t sz) {
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     snprintf(buf, sz, "%s/.hermes/skills", home);
     struct stat st;
     if (stat(buf, &st) == 0 && S_ISDIR(st.st_mode))

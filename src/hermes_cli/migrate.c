@@ -9,6 +9,9 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include <sys/types.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* Resolve the active HERMES_HOME (mirrors hermes_cli.config.get_hermes_home):
  * $HERMES_HOME if set, else ~/.hermes. Returns malloc'd string. */
@@ -16,7 +19,7 @@ static char *migrate_hermes_home(void) {
     const char *env = getenv("HERMES_HOME");
     if (env && env[0]) return strdup(env);
     const char *home = getenv("HOME");
-    if (!home || !home[0]) home = "/tmp";
+    if (!home || !home[0]) home = slermes_home_fallback();
     char *out = malloc(strlen(home) + 16);
     snprintf(out, strlen(home) + 16, "%s/.hermes", home);
     return out;

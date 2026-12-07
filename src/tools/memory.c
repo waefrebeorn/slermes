@@ -26,6 +26,9 @@
 #include <time.h>
 #include "sqlite3.h"
 #include "memory_store.h"  /* faithful tools/memory_tool.py port (singleton store) */
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* ================================================================
  *  Forward declarations of built-in backend vtables
@@ -424,7 +427,7 @@ bool memory_storage_plugin_init(memory_storage_t *st, void *plugin_reg, const ch
             /* Try loading from source tree if not found in registry */
             char plugin_path[512];
             const char *home = getenv("HOME");
-            if (!home) home = "/tmp";
+            if (!home) home = slermes_home_fallback();
             snprintf(plugin_path, sizeof(plugin_path),
                      "%s/hermes-agent-dev/C/src/plugins/plugin_honcho.so", home);
             plug = plugin_load(plugin_path);
@@ -469,7 +472,7 @@ bool memory_storage_plugin_init(memory_storage_t *st, void *plugin_reg, const ch
 static void get_default_memory_path(char *buf, size_t sz) {
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     snprintf(buf, sz, "%s/.hermes/memory.json", home);
 }
 
@@ -952,7 +955,7 @@ static memory_t *get_global_memory(void) {
         char path[512];
         const char *home = getenv("HERMES_HOME");
         if (!home) home = getenv("HOME");
-        if (!home) home = "/tmp";
+        if (!home) home = slermes_home_fallback();
 
         /* Try plugin-backed memory if registry available */
         if (g_plugin_registry) {

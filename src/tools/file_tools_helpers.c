@@ -28,6 +28,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "hermes_json.h"
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* errno mapping from _EXPECTED_WRITE_ERRNOS = {EACCES, EPERM, EROFS} */
 #define FT_EACCES 13
@@ -283,7 +286,7 @@ json_t *file_tools_get_hermes_config_resolved(void)
 {
     json_t *cfg = json_object();
     const char *home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     char path[1024];
     snprintf(path, sizeof(path), "%s/.hermes/config.yaml", home);
     json_set(cfg, "config_path", json_string(path));

@@ -12,6 +12,8 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <ctype.h>
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -747,7 +749,7 @@ char **bot_mode_dm_peers(const char *root, size_t *count)
 int bot_mode_dm_dm_dir(char *out, size_t n)
 {
     const char *tmp = getenv("TMPDIR");
-    if (!tmp || !*tmp) tmp = "/tmp";
+    if (!tmp || !*tmp) tmp = slermes_tmp_fallback();
     uid_t uid = getuid();
     char path[4096];
     snprintf(path, sizeof path, "%s/%s-%lu", tmp, _DM_DIR_NAME, (unsigned long)uid);
@@ -806,7 +808,7 @@ int cleanup_bot_dm_cache(double max_age_hours, double now)
     double cutoff = nowv - max_age_hours * 3600.0;
     int removed = 0;
     const char *tmp = getenv("TMPDIR");
-    if (!tmp || !*tmp) tmp = "/tmp";
+    if (!tmp || !*tmp) tmp = slermes_tmp_fallback();
     /* Include legacy temp-root locations so upgrades clean older files. */
     glob_unlink(tmp, "hermes-dm-", ".txt", cutoff, &removed);
     glob_unlink(tmp, "hermes-relay-dm-", ".txt", cutoff, &removed);

@@ -381,6 +381,9 @@
 #include "skill_bundles.h"
 #include "hermes_auth.h"
 #include <ctype.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* Partial-compress keep-count clamp.
  * Port of Python hermes_cli/partial_compress.py:_coerce_keep.
@@ -938,7 +941,7 @@ void handoff_write_request(const char *handoff_id, const char *platform,
                            const char *session_id, const char *requester) {
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
     char handoff_dir[8192];
     snprintf(handoff_dir, sizeof(handoff_dir), "%s/.hermes/handoffs", home);
 

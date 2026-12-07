@@ -10,6 +10,9 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include "hermes_json.h"
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* PoP: appr_u_prepare_smart_approval_observer @ tools/approval.py:_prepare_smart_approval_observer */
 int appr_u_prepare_smart_approval_observer(const char *arg) {
@@ -338,7 +341,7 @@ int appr_u_is_verification_artifact_cleanup(const char *arg) {
     const char *base = strrchr(operand, '/');
     base = base ? base + 1 : operand;
     const char *tmp = getenv("TMPDIR");
-    if (!tmp || !*tmp) tmp = "/tmp";
+    if (!tmp || !*tmp) tmp = slermes_tmp_fallback();
     /* path must start with tmp dir */
     size_t tlen = strlen(tmp);
     if (strncmp(operand, tmp, tlen) != 0 || (operand[tlen] != '/' && operand[tlen] != '\0')) { free(cmd); printf("0\n"); return 0; }

@@ -8,6 +8,8 @@
  */
 
 #include "hermes_json.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,7 +20,7 @@
 static char *peers_registry_path(void) {
     const char *home = getenv("HERMES_HOME");
     if (!home || !*home) home = getenv("HOME");
-    if (!home || !*home) home = "/tmp";
+    if (!home || !*home) home = slermes_home_fallback();
     char *out = NULL;
     if (asprintf(&out, "%s/peers.json", home) < 0) out = NULL;
     return out;

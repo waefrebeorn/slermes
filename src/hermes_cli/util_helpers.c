@@ -26,6 +26,9 @@
 #include "projects_db.h"
 #include "hermes_gateway_webhook.h"
 #include <strings.h>  /* strcasecmp */
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* hermes_state gap functions (defined in hermes_state_gaps.c, no public header) */
 extern char *hermes_state_set_message_reaction(hermes_state_db_t *db,
@@ -362,7 +365,7 @@ bool hcli_wait_for_gateway_absent(double timeout_s, double interval_s)
     while (waited < timeout_s) {
         const char *root = slermes_home();
         if (!root || !root[0]) root = getenv("HOME");
-        if (!root || !root[0]) root = "/tmp";
+        if (!root || !root[0]) root = slermes_home_fallback();
         char path[1400];
         snprintf(path, sizeof(path), "%s/.slermes/gateway.pid", root);
         if (access(path, F_OK) != 0) return true;
@@ -626,7 +629,7 @@ int hcli_model_flow_api_key(const char *provider_id, const char *current_model)
     for (char *p = keyname; *p; p++) *p = (char)toupper((unsigned char)*p);
     const char *root = slermes_home();
     if (!root || !root[0]) root = getenv("HOME");
-    if (!root || !root[0]) root = "/tmp";
+    if (!root || !root[0]) root = slermes_home_fallback();
     char envpath[1400];
     snprintf(envpath, sizeof(envpath), "%s/.slermes/.env", root);
     FILE *fp = fopen(envpath, "a");
@@ -650,7 +653,7 @@ int hcli_opw_cmd_setup(void)
     /* SLERMES IDENTITY: config.yaml lives in the slermes root. */
     const char *root = slermes_home();
     if (!root || !root[0]) root = getenv("HOME");
-    if (!root || !root[0]) root = "/tmp";
+    if (!root || !root[0]) root = slermes_home_fallback();
     char cfgpath[1400];
     snprintf(cfgpath, sizeof(cfgpath), "%s/.slermes/config.yaml", root);
     FILE *fp = fopen(cfgpath, "a");
@@ -772,7 +775,7 @@ int hcli_show_status(bool deep)
      * SLERMES IDENTITY: all state lives in the slermes root. */
     const char *root = slermes_home();
     if (!root || !root[0]) root = getenv("HOME");
-    if (!root || !root[0]) root = "/tmp";
+    if (!root || !root[0]) root = slermes_home_fallback();
     char cfgpath[1400], gwpid[1400];
     snprintf(cfgpath, sizeof(cfgpath), "%s/.slermes/config.yaml", root);
     snprintf(gwpid, sizeof(gwpid), "%s/.slermes/gateway.pid", root);
@@ -1074,7 +1077,7 @@ char *react_open_session_db(void) {
      * Returns "state.db_path\tsuccess" or "" on failure. */
     const char *root = slermes_home();
     if (!root || !root[0]) root = getenv("HOME");
-    if (!root || !root[0]) root = "/tmp";
+    if (!root || !root[0]) root = slermes_home_fallback();
     char path[1400];
     snprintf(path, sizeof(path), "%s/.slermes/%s", root, SLERMES_FILE_STATE_DB);
     hermes_state_db_t *db = hermes_state_db_open(path);
@@ -1115,7 +1118,7 @@ char *react_to_message_tool(const char *args_json) {
 
     const char *root = slermes_home();
     if (!root || !root[0]) root = getenv("HOME");
-    if (!root || !root[0]) root = "/tmp";
+    if (!root || !root[0]) root = slermes_home_fallback();
     char path[1400];
     snprintf(path, sizeof(path), "%s/.slermes/%s", root, SLERMES_FILE_STATE_DB);
     hermes_state_db_t *db = hermes_state_db_open(path);

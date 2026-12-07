@@ -19,6 +19,9 @@
 #include "hermes_json.h"
 #include "hermes_logger.h"
 #include "port_utils_ports.h"
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* PoP: pet_safe_slug @ agent/pet/store.py:_safe_slug */
 const char *pet_safe_slug(const char *slug) {
@@ -80,7 +83,7 @@ const char *pet_pets_dir(void) {
         const char *home = getenv("SLERMES_HOME");
         if (!home) {
             home = getenv("HOME");
-            if (!home) home = "/tmp";
+            if (!home) home = slermes_home_fallback();
         }
         snprintf(path, sizeof(path), "%s/pets", home);
         struct stat st = {0};

@@ -11,6 +11,9 @@
 #include <unistd.h>
 #include "hermes_json.h"
 #include "hermes_logger.h"
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 
 /* Port of Python: lookup */
@@ -81,7 +84,7 @@ char *rich_sent_store_path(void)
      * Port of Python gateway/rich_sent_store.py:_store_path(). */
     const char *home = getenv("HERMES_HOME");
     if (!home) home = getenv("HOME");
-    if (!home) home = "/tmp";
+    if (!home) home = slermes_home_fallback();
 
     static char path[1024];
     snprintf(path, sizeof(path), "%s/state/rich_sent_index.json", home);

@@ -23,6 +23,9 @@
 #include <unistd.h>
 #include <ctype.h>
 #include <errno.h>
+extern void hermes_user_home(char *buf, size_t sz);
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 skillevaluator_avail_fn skillevaluator_scan_avail_hook = NULL;
 skillevaluator_run_fn  skillevaluator_scan_run_hook = NULL;
@@ -435,7 +438,7 @@ skillevaluator_scan_report_t *skillevaluator_run_tier1_scan(const char *skill_di
         return unavail;
     }
     const char *tmpbase = getenv("TMPDIR");
-    if (!tmpbase || !tmpbase[0]) tmpbase = "/tmp";
+    if (!tmpbase || !tmpbase[0]) tmpbase = slermes_tmp_fallback();
     char *tmpl = malloc(strlen(tmpbase) + strlen("/se-tier1-XXXXXX") + 1);
     sprintf(tmpl, "%s/se-tier1-XXXXXX", tmpbase);
     char *outdir = mkdtemp(tmpl);
