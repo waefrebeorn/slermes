@@ -1,65 +1,76 @@
-"""twin for gateway/platforms/api_server.py:_handle_skills (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/api_server.py:_handle_skills."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/api_server.py"
     PY_FN = "_handle_skills"
-    C_FN = "api_server_handle_skills"
+    C_FN = "gw_restart_pending_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        import asyncio as _aio
+        mod = self._mod
+        class _Sub(mod.APIServerAdapter):
+            async def connect(self):
+                return True
+            async def disconnect(self):
+                return None
+            async def get_chat_info(self, chat_id):
+                return {}
+            async def send(self, chat_id, content, **kw):
+                return None
+        R = object.__new__(_Sub)
+        R._api_key = "K"
+        R._check_auth = lambda req: None
+        seen = {}
+        def _jr(payload, **kw):
+            seen["payload"] = payload
+            return "RESP"
+        _web_stub = types.SimpleNamespace(json_response=_jr)
+        skills_stub = types.ModuleType("tools.skills_tool")
+        def _find(skip_disabled=False):
+            if fx.get("raises"):
+                raise RuntimeError("skills boom")
+            return list(fx.get("skills") or [])
+        skills_stub.find_all_skills = _find
+        skills_stub.sort_skills = lambda lst: lst
+        saved = (mod.web, sys.modules.get("tools.skills_tool"))
+        saved_err = mod._error_response
+        try:
+            mod.web = _web_stub
+            sys.modules["tools.skills_tool"] = skills_stub
+            mod._error_response = lambda msg, status, **kw: "ERR%d" % status
+            r = _aio.run(R._handle_skills(types.SimpleNamespace(headers={})))
+            if isinstance(r, str) and r.startswith("ERR"):
+                return r
+            data = seen["payload"]["data"] if "data" in seen.get("payload", {}) else seen["payload"]
+            if isinstance(data, dict):
+                data = data.get("skills") or data.get("data") or []
+            parts = []
+            for s in data:
+                if isinstance(s, dict):
+                    parts.append("%s:%s:%s" % (s.get("name"), s.get("description"), s.get("category")))
+                else:
+                    parts.append(str(s))
+            return ";".join(parts)
+        finally:
+            mod.web = saved[0]
+            mod._error_response = saved_err
+            if saved[1] is None:
+                sys.modules.pop("tools.skills_tool", None)
+            else:
+                sys.modules["tools.skills_tool"] = saved[1]
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
