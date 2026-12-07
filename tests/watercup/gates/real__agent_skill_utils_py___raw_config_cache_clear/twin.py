@@ -1,15 +1,26 @@
-"""twin for agent/skill_utils.py:_raw_config_cache_clear (thin: shared runtime, cross-OS)."""
+"""twin for agent/skill_utils.py:_raw_config_cache_clear."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/skill_utils.py"
     PY_FN = "_raw_config_cache_clear"
-    C_FN = "cli_agent_skill_utils__raw_config_cache_clear"
+    C_FN = "_raw_config_cache_clear"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        r = self._fn()
+        return "returned" if r is None else "value"
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
