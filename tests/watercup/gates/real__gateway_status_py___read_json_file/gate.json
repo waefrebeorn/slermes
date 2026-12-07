@@ -7,11 +7,9 @@
   "py_module": "gateway/status.py",
   "py_fn": "_read_json_file",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"file_exists\": true, \"valid_obj\": true, \"obj_pid\": 4242, \"bare_ok\": false}",
+    "{\"file_exists\": true, \"bare_pid\": true, \"bare_value\": 777, \"bare_ok\": true}",
+    "{\"file_exists\": false, \"bare_ok\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +24,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). JSON status file reading incl. bare-pid legacy."
 }
