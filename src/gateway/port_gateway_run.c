@@ -343,16 +343,16 @@ void gw_render_notice_line(const char *notice_text, char *out, size_t out_size)
 void gw_format_duration(double seconds, char *out, size_t out_size)
 {
     if (!out || out_size == 0) return;
-    int total = (int)round(seconds);
+    long long total = llrint(seconds);
     if (total < 0) total = 0;
-    int hours = total / 3600;
-    int rem = total % 3600;
-    int minutes = rem / 60;
-    int secs = rem % 60;
+    long long hours = total / 3600;
+    long long rem = total % 3600;
+    long long minutes = rem / 60;
+    long long secs = rem % 60;
     if (hours > 0)
-        snprintf(out, out_size, "%d:%02d:%02d", hours, minutes, secs);
+        snprintf(out, out_size, "%lld:%02lld:%02lld", hours, minutes, secs);
     else
-        snprintf(out, out_size, "%d:%02d", minutes, secs);
+        snprintf(out, out_size, "%lld:%02lld", minutes, secs);
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -548,10 +548,21 @@ double gw_float_env(const char *name, double default_val)
     const char *raw = getenv(name);
     if (!raw || raw[0] == '\0')
         return default_val;
+    /* Python float(): underscores between digits allowed (1_000.5) */
+    char cleaned[256];
+    size_t ci = 0;
+    for (size_t i = 0; raw[i] && ci < sizeof(cleaned) - 1; i++) {
+        if (raw[i] == '_' && i > 0 && raw[i + 1] &&
+            isdigit((unsigned char)raw[i - 1]) && isdigit((unsigned char)raw[i + 1]))
+            continue;
+        cleaned[ci++] = raw[i];
+    }
+    cleaned[ci] = '\0';
     char *end = NULL;
-    double val = strtod(raw, &end);
-    if (end == raw || (*end != '\0' && !(*end == ' ' || *end == '\t' || *end == '\n')))
-        return default_val;
+    double val = strtod(cleaned, &end);
+    if (end == cleaned) return default_val;
+    while (*end && isspace((unsigned char)*end)) end++;
+    if (*end != '\0') return default_val;
     return val;
 }
 
@@ -813,25 +824,9 @@ void gw_event_media_type_at(const char *event_json, int index,
         p = mime + 1; /* Skip past this one */
     }
 
-    /* Try simple getattr fallback: message_type */
-    const char *msg_type = strstr(event_json, "\"message_type\"");
-    if (msg_type) {
-        msg_type += strlen("\"message_type\"");
-        while (*msg_type && *msg_type != ':' && *msg_type != ',' && *msg_type != '}') msg_type++;
-        if (*msg_type == ':') {
-            msg_type++;
-            while (*msg_type && (unsigned char)*msg_type <= ' ') msg_type++;
-            if (*msg_type == '"') {
-                msg_type++;
-                size_t n = 0;
-                while (msg_type[n] && msg_type[n] != '"' && n < out_size - 1) {
-                    out[n] = msg_type[n];
-                    n++;
-                }
-                out[n] = '\0';
-            }
-        }
-    }
+    /* LIVE _event_media_type_at: "" when no per-attachment entry (never the
+     * message-level type). */
+    (void)event_json;
 }
 
 /* PoP: gw_event_media_is_image @ gateway/run.py:_event_media_is_image */
@@ -865,8 +860,7 @@ bool gw_event_media_is_audio(const char *event_json, int index)
     char mtype[64];
     gw_event_media_type_at(event_json, index, mtype, sizeof(mtype));
     if (mtype[0]) {
-        return (strncmp(mtype, "audio/", 6) == 0)
-            || (strncmp(mtype, "video/", 6) == 0);
+        return (strncmp(mtype, "audio/", 6) == 0);
     }
     if (!event_json) return false;
     const char *mt = strstr(event_json, "\"message_type\"");
@@ -877,7 +871,6 @@ bool gw_event_media_is_audio(const char *event_json, int index)
             while (*val && (unsigned char)*val <= ' ') val++;
             if (*val == '"') {
                 if (strncmp(val + 1, "VOICE", 5) == 0
-                    || strncmp(val + 1, "VIDEO", 5) == 0
                     || strncmp(val + 1, "AUDIO", 5) == 0) return true;
             }
         }
@@ -1064,6 +1057,7 @@ void gw_build_document_context_note(const char *display_name,
 static const char *CONTROL_INTERRUPT_MESSAGES[] = {
     "stop requested", "session reset requested",
     "execution timed out (inactivity)", "sse client disconnected",
+    "session ended while the turn was running",
     "gateway shutting down", "gateway restarting",
     NULL
 };
@@ -1194,7 +1188,7 @@ void gw_platform_config_key(const char *platform, char *out, size_t out_size)
     /* Map platform values to config keys */
     /* Most platforms use their value directly, but some need mapping */
     const char *key = norm;
-    if (strcmp(norm, "") == 0) key = "unknown";
+    if (strcmp(norm, "local") == 0) key = "cli";
     /* Direct mapping for all */
     size_t n = strlen(key);
     if (n >= out_size) n = out_size - 1;
@@ -1224,11 +1218,86 @@ void gw_gateway_config_home(char *out, size_t out_size)
     snprintf(out, out_size, "%s/.hermes/gateway", home);
 }
 
+/* PoP: gw_parse_session_key_full @ gateway/run.py:_parse_session_key */
+static int gw_profile_id_match(const char *s) {
+    if (!s || !((s[0] >= 'a' && s[0] <= 'z') || (s[0] >= '0' && s[0] <= '9')))
+        return 0;
+    return 1;
+}
+
+static void gw_copy_part(char *out, size_t out_size, const char *start, const char *end) {
+    if (!out || out_size == 0) return;
+    size_t n = (size_t)(end - start);
+    if (n >= out_size) n = out_size - 1;
+    memcpy(out, start, n);
+    out[n] = '\0';
+}
+
+int gw_parse_session_key_full(const char *session_key,
+                              char *platform_out, size_t platform_size,
+                              char *chat_type_out, size_t chat_type_size,
+                              char *chat_id_out, size_t chat_id_size,
+                              char *profile_out, size_t profile_size,
+                              char *thread_out, size_t thread_size)
+{
+    if (platform_out && platform_size) platform_out[0] = '\0';
+    if (chat_type_out && chat_type_size) chat_type_out[0] = '\0';
+    if (chat_id_out && chat_id_size) chat_id_out[0] = '\0';
+    if (profile_out && profile_size) profile_out[0] = '\0';
+    if (thread_out && thread_size) thread_out[0] = '\0';
+    if (!session_key) return 0;
+    const char *parts[16];
+    const char *ends[16];
+    int nparts = 0;
+    const char *start = session_key;
+    for (const char *p = session_key;; p++) {
+        if (*p == ':' || *p == '\0') {
+            if (nparts >= 16) break;
+            parts[nparts] = start;
+            ends[nparts] = p;
+            nparts++;
+            if (*p == '\0') break;
+            start = p + 1;
+        }
+    }
+    if (nparts < 5) return 0;
+    size_t n0 = (size_t)(ends[0] - parts[0]);
+    if (!(n0 == 5 && strncmp(parts[0], "agent", 5) == 0)) return 0;
+    size_t n1 = (size_t)(ends[1] - parts[1]);
+    char nsbuf[80];
+    if (n1 >= sizeof(nsbuf)) return 0;
+    memcpy(nsbuf, parts[1], n1);
+    nsbuf[n1] = '\0';
+    int ns_main = strcmp(nsbuf, "main") == 0;
+    int ns_ok = ns_main || strcmp(nsbuf, "main~") == 0 || gw_profile_id_match(nsbuf);
+    if (!ns_ok) return 0;
+    gw_copy_part(platform_out, platform_size, parts[2], ends[2]);
+    gw_copy_part(chat_type_out, chat_type_size, parts[3], ends[3]);
+    gw_copy_part(chat_id_out, chat_id_size, parts[4], ends[4]);
+    if (!ns_main) {
+        const char *prof = strcmp(nsbuf, "main~") == 0 ? "main" : nsbuf;
+        snprintf(profile_out, profile_size, "%s", prof);
+    }
+    if (nparts > 5) {
+        size_t nct = (size_t)(ends[3] - parts[3]);
+        if ((nct == 2 && strncmp(parts[3], "dm", 2) == 0) ||
+            (nct == 6 && strncmp(parts[3], "thread", 6) == 0)) {
+            gw_copy_part(thread_out, thread_size, parts[5], ends[5]);
+        }
+    }
+    return 1;
+}
+
 /* PoP: gw_parse_session_key @ gateway/run.py:_parse_session_key */
 void gw_parse_session_key(const char *session_key,
                            char *platform_out, size_t platform_size,
                            char *id_out, size_t id_size)
 {
+    char ct[64], prof[80], thr[256];
+    gw_parse_session_key_full(session_key, platform_out, platform_size,
+                              ct, sizeof(ct), id_out, id_size,
+                              prof, sizeof(prof), thr, sizeof(thr));
+    return;
     if (platform_out && platform_size > 0) platform_out[0] = '\0';
     if (id_out && id_size > 0) id_out[0] = '\0';
 
@@ -1259,3 +1328,133 @@ void gw_parse_session_key(const char *session_key,
     memcpy(id_out, id_part, ilen);
     id_out[ilen] = '\0';
 }
+
+/* PoPs (cores): gw_shorten_command_core/gw_coerce_timestamp_core/
+ * gw_home_target_core @ gateway/run.py. */
+void gw_shorten_command_core(const char *command, int limit, char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!command) command = "";
+    /* collapse whitespace runs to single spaces, strip ends (Python split/join) */
+    char buf[8192];
+    size_t n = 0;
+    int last_space = 1;
+    for (size_t i = 0; command[i] && n < sizeof(buf) - 1; i++) {
+        unsigned char ch = (unsigned char)command[i];
+        if (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r' || ch == '\v' || ch == '\f') {
+            if (!last_space) { buf[n++] = ' '; last_space = 1; }
+        } else {
+            buf[n++] = (char)ch;
+            last_space = 0;
+        }
+    }
+    while (n > 0 && buf[n - 1] == ' ') n--;
+    buf[n] = '\0';
+    /* codepoint length */
+    size_t cps = 0;
+    for (size_t i = 0; i < n; i++)
+        if (((unsigned char)buf[i] & 0xC0) != 0x80) cps++;
+    if (limit > 0 && cps > (size_t)limit) {
+        size_t want = (size_t)limit - 1;
+        size_t seen = 0, pos = 0;
+        while (pos < n && seen < want) {
+            if (((unsigned char)buf[pos] & 0xC0) != 0x80) seen++;
+            pos++;
+        }
+        if (pos >= out_size) pos = out_size - 1;
+        memcpy(out, buf, pos);
+        const char *ell = "\xe2\x80\xa6";
+        size_t el = 3;
+        if (pos + el >= out_size) el = out_size - 1 - pos;
+        memcpy(out + pos, ell, el);
+        out[pos + el] = '\0';
+        return;
+    }
+    snprintf(out, out_size, "%s", buf);
+}
+
+/* ISO8601 (offset-aware) -> epoch seconds. Returns 1 on success. */
+static int gw_iso8601_epoch(const char *s, double *out) {
+    int Y, Mo, D, h = 0, mi = 0;
+    double sec = 0;
+    if (sscanf(s, "%d-%d-%dT%d:%d:%lf", &Y, &Mo, &D, &h, &mi, &sec) < 3) {
+        if (sscanf(s, "%d-%d-%d %d:%d:%lf", &Y, &Mo, &D, &h, &mi, &sec) < 3)
+            return 0;
+    }
+    static const int mdays[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    int leap = (Y % 4 == 0 && (Y % 100 != 0 || Y % 400 == 0));
+    long days = 0;
+    for (int y = 1970; y < Y; y++) days += (y % 4 == 0 && (y % 100 != 0 || y % 400 == 0)) ? 366 : 365;
+    if (Y < 1970) return 0;
+    for (int m = 1; m < Mo; m++) days += mdays[m - 1] + (m == 2 && leap ? 1 : 0);
+    days += D - 1;
+    double epoch = (double)days * 86400.0 + h * 3600.0 + mi * 60.0 + sec;
+    const char *z = strstr(s, "Z");
+    const char *plus = NULL, *minus = NULL;
+    for (const char *p = s; *p; p++) {
+        if (*p == 'T' || *p == ' ') continue;
+        if (*p == '+') { plus = p; break; }
+        if (*p == '-' && p > s + 10) { minus = p; break; }
+    }
+    const char *off = plus ? plus : minus;
+    if (off) {
+        int oh = 0, om = 0;
+        sscanf(off + 1, "%d:%d", &oh, &om);
+        double sign = plus ? 1.0 : -1.0;
+        epoch -= sign * (oh * 3600.0 + om * 60.0);
+    } else if (!z) {
+        return 0; /* naive: local tz, not portable in gates */
+    }
+    *out = epoch;
+    return 1;
+}
+
+int gw_coerce_timestamp_core(int kind, double num, const char *str, double *out) {
+    /* kind: 0 none/other, 1 bool, 2 number, 3 string */
+    if (kind == 2) {
+        *out = num > 10000000000.0 ? num / 1000.0 : num;
+        return 1;
+    }
+    if (kind == 3) {
+        if (!str) return 0;
+        const char *p = str;
+        while (*p && isspace((unsigned char)*p)) p++;
+        if (!*p) return 0;
+        char *end = NULL;
+        double v = strtod(p, &end);
+        const char *q = end;
+        while (q && *q && isspace((unsigned char)*q)) q++;
+        if (end != p && q && *q == '\0') {
+            *out = v > 10000000000.0 ? v / 1000.0 : v;
+            return 1;
+        }
+        /* ISO with possible trailing content (fromisoformat strict-ish) */
+        char buf[128];
+        snprintf(buf, sizeof buf, "%s", p);
+        size_t L = strlen(buf);
+        while (L > 0 && isspace((unsigned char)buf[L - 1])) buf[--L] = '\0';
+        return gw_iso8601_epoch(buf, out);
+    }
+    return 0;
+}
+
+/* Home-target env var: plugin resolver value wins, else <PLATFORM>_HOME_CHANNEL. */
+void gw_home_target_core(const char *plugin_var, const char *platform_name,
+                         char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    if (plugin_var && *plugin_var) {
+        snprintf(out, out_size, "%s", plugin_var);
+        return;
+    }
+    char up[128];
+    size_t n = 0;
+    const char *pn = platform_name ? platform_name : "";
+    while (pn[n] && n < sizeof(up) - 1) {
+        up[n] = (char)toupper((unsigned char)pn[n]);
+        n++;
+    }
+    up[n] = '\0';
+    snprintf(out, out_size, "%s_HOME_CHANNEL", up);
+}
+
+

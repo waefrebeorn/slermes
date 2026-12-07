@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___shorten_command_for_display — GAP sentinel for _shorten_command_for_display */
+/* gate: _shorten_command_for_display */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_shorten_command_for_display";
-}
-
+#include "json.h"
+extern void gw_shorten_command_core(const char *command, int limit, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _shorten_command_for_display <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_shorten_command_for_display");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char sc[8192];
+        json_t *lv = fx ? json_obj_get(fx, "limit") : NULL;
+        gw_shorten_command_core((json_obj_get(fx, "command") && json_obj_get(fx, "command")->type == JSON_STRING ? json_obj_get(fx, "command")->str_val : NULL), lv && lv->type == JSON_NUMBER ? (int)lv->num_val : 80, sc, sizeof(sc));
+        char pack[8192];
+        snprintf(pack, sizeof(pack), "%s", sc);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

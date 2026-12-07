@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___parse_session_key — GAP sentinel for _parse_session_key */
+/* gate: _parse_session_key */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_parse_session_key";
-}
-
+#include "json.h"
+extern int gw_parse_session_key_full(const char *session_key, char *platform_out, size_t platform_size, char *chat_type_out, size_t chat_type_size, char *chat_id_out, size_t chat_id_size, char *profile_out, size_t profile_size, char *thread_out, size_t thread_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _parse_session_key <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_parse_session_key");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char plat[128], ct[64], cid[256], prof[80], thr[256];
+        int ok = gw_parse_session_key_full((json_obj_get(fx, "key") && json_obj_get(fx, "key")->type == JSON_STRING ? json_obj_get(fx, "key")->str_val : NULL), plat, sizeof(plat), ct, sizeof(ct), cid, sizeof(cid), prof, sizeof(prof), thr, sizeof(thr));
+        char pack[1024];
+        if (!ok) snprintf(pack, sizeof(pack), "none");
+        else snprintf(pack, sizeof(pack), "%s|%s|%s|%s|%s", plat, ct, cid, prof, thr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
