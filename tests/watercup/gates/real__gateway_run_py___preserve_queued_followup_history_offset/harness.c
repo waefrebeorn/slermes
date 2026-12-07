@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___preserve_queued_followup_history_offset — GAP sentinel for _preserve_queued_followup_history_offset */
+/* gate: _preserve_queued_followup_history_offset */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_preserve_queued_followup_history_offset";
-}
-
+#include "json.h"
+extern char *gw_preserve_offset_core(const json_t *current, const json_t *followup);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _preserve_queued_followup_history_offset <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_preserve_queued_followup_history_offset");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char *rr = gw_preserve_offset_core(json_obj_get(fx, "current"), json_obj_get(fx, "followup"));
+        char pack[4096];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

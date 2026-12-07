@@ -1,21 +1,35 @@
-/* gate: real__gateway_run_py___prepare_resume_pending_message — GAP sentinel for _prepare_resume_pending_message */
+/* gate: _prepare_resume_pending_message */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_prepare_resume_pending_message";
-}
-
+#include "json.h"
+extern void gw_prepare_resume_core(int message_nonempty_str, const char *message, const char *recovery, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _prepare_resume_pending_message <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_prepare_resume_pending_message");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pr[8192];
+        json_t *mv = fx ? json_obj_get(fx, "message") : NULL;
+        int nonempty = 0;
+        const char *ms = NULL;
+        if (mv && mv->type == JSON_STRING && mv->str_val) {
+            ms = mv->str_val;
+            for (const char *q = ms; *q; q++)
+                if (!isspace((unsigned char)*q)) nonempty = 1;
+        }
+        gw_prepare_resume_core(nonempty, ms,
+            json_obj_get(fx, "recovery") && json_obj_get(fx, "recovery")->type == JSON_STRING ? json_obj_get(fx, "recovery")->str_val : "",
+            pr, sizeof(pr));
+        char pack[8192];
+        snprintf(pack, sizeof(pack), "%s", pr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

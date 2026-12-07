@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___redact_approval_command — GAP sentinel for _redact_approval_command */
+/* gate: _redact_approval_command */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_redact_approval_command";
-}
-
+#include "json.h"
+extern void gw_redact_approval_command(const char *cmd, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _redact_approval_command <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_redact_approval_command");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char ra[8192];
+        gw_redact_approval_command((json_obj_get(fx, "cmd") && json_obj_get(fx, "cmd")->type == JSON_STRING ? json_obj_get(fx, "cmd")->str_val : NULL), ra, sizeof(ra));
+        char pack[8192];
+        snprintf(pack, sizeof(pack), "%s", ra);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

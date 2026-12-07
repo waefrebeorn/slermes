@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_looks_like_profile_conflict_from_cmdline",
+  "c_fn": "gw_profile_conflict_core",
   "py_module": "gateway/run.py",
   "py_fn": "_looks_like_profile_conflict_from_cmdline",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"profile\": \"tim\", \"profile_none\": false, \"command\": \"hermes --profile tim gateway run\", \"our_home\": \"home-tim\", \"tokens\": [\"hermes\", \"--profile\", \"tim\", \"gateway\", \"run\"]}",
+    "{\"profile\": \"tim\", \"profile_none\": false, \"command\": \"hermes --profile timothy gateway run\", \"our_home\": \"home-tim\", \"tokens\": [\"hermes\", \"--profile\", \"timothy\", \"gateway\", \"run\"]}",
+    "{\"profile\": null, \"profile_none\": true, \"command\": \"hermes -p foo gateway\", \"our_home\": \"home-x\", \"tokens\": [\"hermes\", \"-p\", \"foo\", \"gateway\"]}",
+    "{\"profile\": \"tim\", \"profile_none\": false, \"command\": \"hermes --hermes-home=/other/home gateway\", \"our_home\": \"home-tim\", \"tokens\": [\"hermes\", \"--hermes-home=/other/home\", \"gateway\"]}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_run_py___looks_like_profile_conflict_from_cmdline"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured core). Tokenizer: whitespace tokens fed (shlex quoting excluded)."
 }

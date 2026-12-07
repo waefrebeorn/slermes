@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_wrap_current_message_with_observed_context",
+  "c_fn": "*gw_wrap_observed_core",
   "py_module": "gateway/run.py",
   "py_fn": "_wrap_current_message_with_observed_context",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"message\": \"hello\", \"observed\": \"group chatter\"}",
+    "{\"message\": [{\"type\": \"text\", \"text\": \"hi\"}], \"observed\": \"ctx\"}",
+    "{\"message\": [{\"type\": \"image\", \"url\": \"u\"}], \"observed\": \"ctx\"}",
+    "{\"message\": \"hello\", \"observed\": null}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_run_wrap_current_message_with_observed_context"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured core)."
 }

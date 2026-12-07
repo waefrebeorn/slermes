@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___wrap_current_message_with_observed_context — GAP sentinel for _wrap_current_message_with_observed_context */
+/* gate: _wrap_current_message_with_observed_context */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_wrap_current_message_with_observed_context";
-}
-
+#include "json.h"
+extern char *gw_wrap_observed_core(const json_t *message, const char *observed);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _wrap_current_message_with_observed_context <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_wrap_current_message_with_observed_context");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char *rr = gw_wrap_observed_core(json_obj_get(fx, "message"), (json_obj_get(fx, "observed") && json_obj_get(fx, "observed")->type == JSON_STRING ? json_obj_get(fx, "observed")->str_val : NULL));
+        char pack[16384];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

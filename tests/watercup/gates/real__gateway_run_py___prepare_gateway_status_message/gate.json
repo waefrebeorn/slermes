@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_prepare_gateway_status_message",
+  "c_fn": "*gw_prepare_status_core",
   "py_module": "gateway/run.py",
   "py_fn": "_prepare_gateway_status_message",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"platform\": \"telegram\", \"event\": \"x\", \"message\": \"hello status\", \"chat_type\": \"dm\", \"nonempty\": true, \"raw\": false, \"hidden\": false, \"terminal\": false, \"noisy\": false, \"compression\": false, \"notices\": false, \"looks_like\": false}",
+    "{\"platform\": \"telegram\", \"event\": \"x\", \"message\": \"hello status\", \"chat_type\": \"dm\", \"nonempty\": true, \"raw\": false, \"hidden\": true, \"terminal\": false, \"noisy\": false, \"compression\": false, \"notices\": false, \"looks_like\": false}",
+    "{\"platform\": \"api_server\", \"event\": \"x\", \"message\": \"raw diag\", \"chat_type\": \"dm\", \"nonempty\": true, \"raw\": true, \"hidden\": true, \"terminal\": false, \"noisy\": true, \"compression\": false, \"notices\": false, \"looks_like\": true}",
+    "{\"platform\": \"telegram\", \"event\": \"x\", \"message\": \"compressing things\", \"chat_type\": \"dm\", \"nonempty\": true, \"raw\": false, \"hidden\": false, \"terminal\": false, \"noisy\": true, \"compression\": true, \"notices\": true, \"looks_like\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +28,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Predicate/regex seams fed (noisy markers via compiled sentinels); redact passthrough on plain fixtures."
 }

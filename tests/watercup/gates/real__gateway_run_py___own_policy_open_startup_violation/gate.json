@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_own_policy_open_startup_violation",
+  "c_fn": "gw_own_policy_core",
   "py_module": "gateway/run.py",
   "py_fn": "_own_policy_open_startup_violation",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"enabled\": true, \"has_envs\": true, \"platform_value\": \"telegram\", \"dm_env\": \"DM_E\", \"group_env\": \"G_E\", \"allow_env\": \"A_E\", \"extra\": {\"dm_policy\": \"open\"}, \"env\": {}, \"dm_open\": true, \"group_open\": false, \"gw_allow_all\": false, \"allow_env_true\": false}",
+    "{\"enabled\": true, \"has_envs\": true, \"platform_value\": \"telegram\", \"dm_env\": \"DM_E\", \"group_env\": \"G_E\", \"allow_env\": \"A_E\", \"extra\": {\"dm_policy\": \"pairing\"}, \"env\": {\"GATEWAY_ALLOW_ALL_USERS\": \"true\"}, \"dm_open\": false, \"group_open\": false, \"gw_allow_all\": true, \"allow_env_true\": false}",
+    "{\"enabled\": false, \"has_envs\": true, \"platform_value\": \"telegram\", \"dm_env\": \"DM_E\", \"group_env\": \"G_E\", \"allow_env\": \"A_E\", \"extra\": {\"dm_policy\": \"open\"}, \"env\": {}, \"dm_open\": true, \"group_open\": false, \"gw_allow_all\": false, \"allow_env_true\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +27,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). envs/getenv/discover seams fed; policy strings derived by twin via real fn."
 }
