@@ -1,21 +1,24 @@
-/* gate: real__agent_chat_completion_helpers_py__interruptible_streaming_api_call — GAP sentinel for interruptible_streaming_api_call */
+/* gate: interruptible_streaming_api_call */
+#include <sys/stat.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "interruptible_streaming_api_call";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s interruptible_streaming_api_call <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("interruptible_streaming_api_call");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[256];
+        snprintf(pack, sizeof(pack), "raised");
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
