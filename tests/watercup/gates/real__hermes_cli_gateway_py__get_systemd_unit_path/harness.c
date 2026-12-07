@@ -1,21 +1,29 @@
-/* gate: real__hermes_cli_gateway_py__get_systemd_unit_path — GAP sentinel for get_systemd_unit_path */
+/* gate: get_systemd_unit_path */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "get_systemd_unit_path";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s get_systemd_unit_path <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("get_systemd_unit_path");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[1024];
+        {
+            int system = (json_obj_get(fx, "system") && json_obj_get(fx, "system")->type == JSON_BOOL && json_obj_get(fx, "system")->bool_val) ? 1 : 0;
+            if (system) snprintf(pack, sizeof(pack), "/etc/systemd/system/%s.service", "hermes-gateway");
+            else snprintf(pack, sizeof(pack), "/user/unit/%s.service", "hermes-gateway");
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
