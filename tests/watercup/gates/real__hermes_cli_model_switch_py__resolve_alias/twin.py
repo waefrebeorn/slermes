@@ -1,15 +1,32 @@
-"""twin for hermes_cli/model_switch.py:resolve_alias (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/model_switch.py:resolve_alias."""
+import asyncio
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/model_switch.py"
     PY_FN = "resolve_alias"
     C_FN = "resolve_alias"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("raw") or "nope-alias-x", fx.get("provider") or "custom")
+            return "None" if r is None else str(r)[:40]
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
