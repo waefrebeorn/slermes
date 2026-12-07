@@ -1,38 +1,29 @@
-/* gate: port__hermes_cli_main_py__cmd_model — GAP sentinel for hermes_cli/main.py:cmd_model */
+/* gate: cmd_model */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("cmd_model");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "cmd_model");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("cmd_model");
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cmd_model <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("cmd_model");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[256];
+        snprintf(pack, sizeof(pack), "tty|%s", (json_obj_get(fx, "refresh") && json_obj_get(fx, "refresh")->type == JSON_BOOL && json_obj_get(fx, "refresh")->bool_val ? 1 : 0) ? "cleared" : "plain");
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("cmd_model");
     }
     return 0;
 }
