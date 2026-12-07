@@ -1,15 +1,31 @@
-"""twin for tools/voice_mode.py:transcribe_recording (thin: shared runtime, cross-OS)."""
+"""twin for speech/voice/mode.py:transcribe_recording."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import time
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "speech/voice/mode.py"
     PY_FN = "transcribe_recording"
     C_FN = "transcribe_recording"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("wav_path") or "nope-missing.wav")
+            return "None" if r is None else "value:%s" % type(r).__name__
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
