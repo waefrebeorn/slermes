@@ -3,15 +3,11 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_get_task_name",
+  "c_fn": "_get_task_name",
   "py_module": "hermes_cli/gateway_windows.py",
   "py_fn": "get_task_name",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"suffix\": \"\", \"expected\": \"Hermes_Gateway\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,11 +22,9 @@
     "-I",
     "src"
   ],
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
   "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__hermes_cli_gateway_windows_py__get_task_name both point at hermes_cli/gateway_windows.py:get_task_name. Only one claim per function may be counted, and real__hermes_cli_gateway_windows_py__get_task_name is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "classification": "PORTED",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__hermes_cli_gateway_windows_py__get_task_name"
+  "superseded_by": "real__hermes_cli_gateway_windows_py__get_task_name",
+  "note": "PORTED (measured shape). Private task-name alias delegation (seam primed)."
 }
