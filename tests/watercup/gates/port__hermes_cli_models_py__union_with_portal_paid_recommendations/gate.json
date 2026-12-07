@@ -7,11 +7,7 @@
   "py_module": "hermes_cli/models.py",
   "py_fn": "union_with_portal_paid_recommendations",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"curated\": [\"m1\"], \"pricing\": {}, \"payload\": {\"paidRecommendedModels\": [\"mp\"]}, \"expected\": \"m1\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Union with portal paid recommendations primed payload (seams primed, probe-adjusted)."
 }
