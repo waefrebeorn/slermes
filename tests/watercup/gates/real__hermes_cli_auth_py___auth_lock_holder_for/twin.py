@@ -1,15 +1,26 @@
-"""twin for hermes_cli/auth.py:_auth_lock_holder_for (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/auth.py:_auth_lock_holder_for."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/auth.py"
     PY_FN = "_auth_lock_holder_for"
-    C_FN = "auth_u_auth_lock_holder_for"
+    C_FN = "_auth_lock_holder_for"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        r = self._fn(Path(fx.get("path") or "/tmp/auth.json"))
+        return "local" if "local" in type(r).__name__ else "other"
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
