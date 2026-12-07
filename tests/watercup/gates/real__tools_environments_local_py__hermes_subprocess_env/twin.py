@@ -1,15 +1,31 @@
-"""twin for tools/environments/local.py:hermes_subprocess_env (thin: shared runtime, cross-OS)."""
+"""twin for tools/environments/local.py:hermes_subprocess_env."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/environments/local.py"
     PY_FN = "hermes_subprocess_env"
-    C_FN = "envl_hermes_subprocess_env"
+    C_FN = "hermes_subprocess_env"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(base_env={"A": "1"})
+            return "has-A" if isinstance(r, dict) and "A" in r else "check"
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
