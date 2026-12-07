@@ -1,15 +1,41 @@
-"""twin for tools/wake_word.py:close (thin: shared runtime, cross-OS)."""
+"""twin for speech/wake_word/listener.py:close."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
-
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/wake_word.py"
+    PY_MODULE = "speech/wake_word/listener.py"
     PY_FN = "close"
     C_FN = "close"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "close" in vars(_v):
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        try:
+            obj.stream = None
+        except Exception:
+            return "exc:setup"
+        try:
+            r = obj.close()
+            return "returned" if r is None else "value"
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
