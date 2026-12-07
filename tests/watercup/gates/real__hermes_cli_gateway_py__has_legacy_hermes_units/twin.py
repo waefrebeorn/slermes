@@ -1,15 +1,31 @@
-"""twin for hermes_cli/gateway.py:has_legacy_hermes_units (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/gateway.py:has_legacy_hermes_units."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/gateway.py"
     PY_FN = "has_legacy_hermes_units"
-    C_FN = "cgw_has_legacy_hermes_units"
+    C_FN = "has_legacy_hermes_units"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        saved = mod._find_legacy_hermes_units
+        try:
+            mod._find_legacy_hermes_units = lambda: [None] * int(fx.get("count") or 0)
+            return "1" if self._fn() else "0"
+        finally:
+            mod._find_legacy_hermes_units = saved
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
