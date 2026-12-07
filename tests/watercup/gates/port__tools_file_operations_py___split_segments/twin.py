@@ -1,15 +1,31 @@
-"""twin for tools/file_operations.py:_split_segments (thin: shared runtime, cross-OS)."""
+"""twin for tools/file_operations.py:_split_segments."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/file_operations.py"
     PY_FN = "_split_segments"
     C_FN = "_split_segments"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("output") or "aS\nbS\nc", fx.get("sentinel") or "S")
+            return "|".join(r)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
