@@ -1,15 +1,33 @@
-"""twin for cli.py:get_skill_commands (thin: shared runtime, cross-OS)."""
+"""twin for cli.py:get_skill_commands."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "cli.py"
     PY_FN = "get_skill_commands"
     C_FN = "get_skill_commands"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        sentinel = {"x": 1}
+        saved_sc = getattr(mod, "_skill_commands", None)
+        try:
+            mod._skill_commands = sentinel
+            r = self._fn()
+            return "same" if r is sentinel else "other"
+        finally:
+            mod._skill_commands = saved_sc
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
