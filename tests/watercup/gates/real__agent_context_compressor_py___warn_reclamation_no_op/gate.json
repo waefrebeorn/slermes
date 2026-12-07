@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_warn_reclamation_no_op",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_warn_reclamation_no_op",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"reason\": \"lockout\", \"current_tokens\": 100, \"over_threshold\": true, \"is_dup\": false, \"rearm\": 3, \"threshold_tokens\": 50}",
+    "{\"reason\": \"lockout\", \"current_tokens\": 100, \"over_threshold\": true, \"is_dup\": true, \"rearm\": 3, \"threshold_tokens\": 50}",
+    "{\"reason\": \"lockout\", \"current_tokens\": 10, \"over_threshold\": false, \"is_dup\": false, \"rearm\": 3, \"threshold_tokens\": 50}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/compression_facade.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +25,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Reclamation no-op warning dedup (over-threshold seam)."
 }
