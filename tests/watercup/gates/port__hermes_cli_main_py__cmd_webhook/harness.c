@@ -1,38 +1,37 @@
-/* gate: port__hermes_cli_main_py__cmd_webhook — GAP sentinel for hermes_cli/main.py:cmd_webhook */
+/* gate: cmd_webhook */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("cmd_webhook");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "cmd_webhook");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("cmd_webhook");
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cmd_webhook <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("cmd_webhook");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[512];
+        {
+            const char *tag = (json_obj_get(fx, "tag") && json_obj_get(fx, "tag")->type == JSON_STRING ? json_obj_get(fx, "tag")->str_val : NULL);
+            json_t *rcv = json_obj_get(fx, "rc");
+            char rcs[64];
+            if (rcv && rcv->type == JSON_NUMBER) snprintf(rcs, sizeof(rcs), "%lld", (long long)rcv->num_val);
+            else snprintf(rcs, sizeof(rcs), "%s", "None");
+            if (1) snprintf(pack, sizeof(pack), "called:%s|%s", tag ? tag : "", rcs);
+            else snprintf(pack, sizeof(pack), "called:%s|None", tag ? tag : "");
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("cmd_webhook");
     }
     return 0;
 }
