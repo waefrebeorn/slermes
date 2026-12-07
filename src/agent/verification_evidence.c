@@ -10,6 +10,8 @@
 #include <stdio.h>
 #include <time.h>
 #include <ctype.h>
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 const char *VERIFY_AD_HOC_PREFIXES[VERIFY_AD_HOC_PREFIX_COUNT] = {
     "hermes-verify-", "hermes-ad-hoc-"
@@ -369,8 +371,8 @@ bool verify_is_under_temp_dir(const char *token) {
     if (!token || !token[0] || token[0] == '-') return false;
     if (token[0] != '/') return false;  /* require absolute */
     /* compare against TMPDIR / /tmp / /var/tmp */
-    const char *tmps[] = {"/tmp", "/var/tmp", "/dev/shm"};
-    for (int i = 0; i < 3; i++) {
+    const char *tmps[] = {slermes_tmp_fallback(), "/tmp", "/var/tmp", "/dev/shm"};
+    for (int i = 0; i < 4; i++) {
         size_t tl = strlen(tmps[i]);
         if (strncmp(token, tmps[i], tl) == 0 &&
             (token[tl] == '\0' || token[tl] == '/'))

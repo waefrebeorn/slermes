@@ -11,6 +11,7 @@
  */
 #include <stdbool.h>
 #include <stddef.h>
+#include <string.h>
 #include <time.h>
 #include <dirent.h>       /* DIR / opendir / readdir
 #include "hermes_agent.h"      /* agent_state_t, session_meta_t             */
@@ -861,7 +862,19 @@ typedef struct {
  *  P199: GATEWAY — JSON-RPC backend via FIFO
  * ================================================================== */
 
-#define RPC_FIFO_PATH "/tmp/slermes-tui-rpc"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static inline const char *slermes_rpc_fifo_path(void) {
+    static char buf[1024];
+    hermes_temp_dir(buf, sizeof buf);
+    size_t n = strlen(buf);
+    const char *suffix = "/slermes-tui-rpc";
+    size_t sl = strlen(suffix);
+    if (n + sl + 1 > sizeof(buf)) sl = sizeof(buf) - n - 1;
+    memcpy(buf + n, suffix, sl);
+    buf[n + sl] = '\0';
+    return buf;
+}
+#define RPC_FIFO_PATH (slermes_rpc_fifo_path())
 #define RPC_BUF_SIZE 65536
 #define RPC_LINE_MAX 32768
 
