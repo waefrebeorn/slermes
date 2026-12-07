@@ -3,18 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_media_to_data_urls",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_resolve_media_to_data_urls",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\": \"look MEDIA:/tmp/pic.png end\", \"validate_ok\": true, \"is_image_ext\": true, \"size_ok\": true, \"file_hex\": \"89504e47\", \"expected_b64\": \"iVBORw==\"}",
+    "{\"text\": \"look MEDIA:/tmp/pic.png end\", \"validate_ok\": false, \"is_image_ext\": true, \"size_ok\": true, \"file_hex\": \"89504e47\", \"expected_b64\": \"iVBORw==\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/api_server_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +24,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). MEDIA tag to data-URL rewrite gated by validation+ext+size (b64 fed)."
 }

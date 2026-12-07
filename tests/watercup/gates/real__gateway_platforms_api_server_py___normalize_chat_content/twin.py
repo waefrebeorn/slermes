@@ -1,15 +1,25 @@
-"""twin for gateway/platforms/api_server.py:_normalize_chat_content (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/api_server.py:_normalize_chat_content."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/api_server.py"
     PY_FN = "_normalize_chat_content"
-    C_FN = "_normalize_chat_content"
+    C_FN = "*aps_normalize_chat_content"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn(fx.get("content")))
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()

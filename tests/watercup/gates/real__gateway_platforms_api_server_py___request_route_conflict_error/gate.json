@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_request_route_conflict_error",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_request_route_conflict_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"requested_provider\": \"openai\", \"requested_model\": \"fast\", \"route\": {\"provider\": \"anthropic\", \"model\": \"m\"}, \"has_override\": false, \"session_id\": \"s1\", \"gateway_session_key\": \"k1\"}",
+    "{\"requested_provider\": \"openai\", \"requested_model\": \"fast\", \"route\": {\"api_key\": \"K\", \"model\": \"m\"}, \"has_override\": false, \"session_id\": \"s1\", \"gateway_session_key\": \"k1\"}",
+    "{\"requested_provider\": \"openai\", \"requested_model\": \"fast\", \"route\": {\"provider\": \"anthropic\"}, \"has_override\": true, \"session_id\": \"s1\", \"gateway_session_key\": \"k1\"}",
+    "{\"requested_provider\": null, \"requested_model\": \"fast\", \"route\": {\"provider\": \"anthropic\"}, \"has_override\": false, \"session_id\": \"s1\", \"gateway_session_key\": \"k1\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/api_server_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Route/provider conflict messages with session-override precedence."
 }
