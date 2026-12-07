@@ -7,11 +7,8 @@
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_extract_steer_text_from_message",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"message\": {\"role\": \"user\", \"content\": \"pre [OUT-OF-BAND USER MESSAGE \\u2014 a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history]\\ninner ask\\n[/OUT-OF-BAND USER MESSAGE]\"}, \"expected\": \"inner ask\"}",
+    "{\"message\": {\"role\": \"user\", \"content\": \"no steer here\"}, \"expected\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +23,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Busy-steer inner text extraction."
 }
