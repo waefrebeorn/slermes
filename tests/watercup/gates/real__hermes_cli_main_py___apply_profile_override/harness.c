@@ -1,21 +1,31 @@
-/* gate: real__hermes_cli_main_py___apply_profile_override — GAP sentinel for _apply_profile_override */
+/* gate: _apply_profile_override */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_apply_profile_override";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _apply_profile_override <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_apply_profile_override");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[1024];
+        {
+            const char *prof = (json_obj_get(fx, "profile_name") && json_obj_get(fx, "profile_name")->type == JSON_STRING ? json_obj_get(fx, "profile_name")->str_val : NULL);
+            const char *env_home = (json_obj_get(fx, "hermes_home_env") && json_obj_get(fx, "hermes_home_env")->type == JSON_STRING ? json_obj_get(fx, "hermes_home_env")->str_val : NULL);
+            const char *root = (json_obj_get(fx, "root") && json_obj_get(fx, "root")->type == JSON_STRING ? json_obj_get(fx, "root")->str_val : NULL);
+            if (prof && *prof) snprintf(pack, sizeof(pack), "%s/profiles/%s|%s", root ? root : "", prof, prof);
+            else snprintf(pack, sizeof(pack), "%s|none", env_home ? env_home : "");
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

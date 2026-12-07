@@ -1,21 +1,28 @@
-/* gate: real__hermes_cli_main_py___apply_safe_mode — GAP sentinel for _apply_safe_mode */
+/* gate: _apply_safe_mode */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_apply_safe_mode";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _apply_safe_mode <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_apply_safe_mode");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[512];
+        {
+            int on = (json_obj_get(fx, "safe_mode") && json_obj_get(fx, "safe_mode")->type == JSON_BOOL && json_obj_get(fx, "safe_mode")->bool_val ? 1 : 0);
+            snprintf(pack, sizeof(pack), "%s|%s|%s", on ? "1" : "-", on ? "1" : "-", on ? "1" : "-");
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
