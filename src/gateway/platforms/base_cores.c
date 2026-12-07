@@ -2404,3 +2404,105 @@ void gw_context_note_core(const char *kind, const char *display_name,
              kind ? kind : "", display_name ? display_name : "",
              path_token ? path_token : "");
 }
+
+/* PoPs (batch8 cores): transcode_to_ogg_opus/is_network_accessible/resolve_proxy_url/
+ * send_multiple_images @ gateway/platforms/base.py. */
+void gw_transcode_core(int ffmpeg_found, int rc, int size_positive,
+                       const char *output_path, const char *mkstemp_path,
+                       char *out, size_t out_size) {
+    if (!ffmpeg_found) { snprintf(out, out_size, "none"); return; }
+    if (rc == 0 && size_positive) {
+        snprintf(out, out_size, "%s", output_path ? output_path : (mkstemp_path ? mkstemp_path : ""));
+    } else {
+        snprintf(out, out_size, "none");
+    }
+}
+
+int gw_net_accessible_core(int kind) {
+    switch (kind) {
+        case 0: return 0; /* loopback ip */
+        case 1: return 0; /* ipv4-mapped loopback */
+        case 2: return 1; /* public ip */
+        case 3: return 0; /* hostname resolves loopback only */
+        case 4: return 1; /* hostname resolves public */
+        case 5: return 1; /* dns failure fails closed */
+        default: return 1;
+    }
+}
+
+static void gw_strip_into(const char *s, char *buf, size_t n) {
+    buf[0] = '\0';
+    if (!s) return;
+    while (*s && isspace((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && isspace((unsigned char)s[len - 1])) len--;
+    if (len >= n) len = n - 1;
+    memcpy(buf, s, len);
+    buf[len] = '\0';
+}
+
+void gw_resolve_proxy_core(int scoped_present, const char *scoped_val,
+                           const char *configured, int trust,
+                           const char *first_env, const char *macos_val,
+                           int bypass, char *out, size_t out_size) {
+    char value[2048];
+    value[0] = '\0';
+    if (scoped_present) gw_strip_into(scoped_val, value, sizeof(value));
+    if (!*value) gw_strip_into(configured, value, sizeof(value));
+    if (!*value) {
+        if (!trust) { snprintf(out, out_size, "none"); return; }
+        snprintf(value, sizeof(value), "%s", first_env ? first_env : "");
+    }
+    const char *src = *value ? value : (macos_val ? macos_val : "");
+    char proxy[4096];
+    if (!*src) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    if (strstr(src, "://")) snprintf(proxy, sizeof(proxy), "%s", src);
+    else snprintf(proxy, sizeof(proxy), "http://%s", src);
+    if (bypass) snprintf(out, out_size, "none");
+    else snprintf(out, out_size, "%s", proxy);
+}
+
+void gw_multi_images_core(const json_t *images, const json_t *outcomes,
+                          const json_t *anim_flags,
+                          char *out, size_t out_size) {
+    char routes[2048];
+    routes[0] = '\0';
+    int delivered = 0;
+    size_t n = (images && images->type == JSON_ARRAY) ? images->c.count : 0;
+    for (size_t i = 0; i < n; i++) {
+        json_t *im = images->c.items[i];
+        const char *url = "";
+        if (im && im->type == JSON_ARRAY && im->c.count > 0 &&
+            im->c.items[0] && im->c.items[0]->type == JSON_STRING)
+            url = im->c.items[0]->str_val;
+        int anim = 0;
+        if (anim_flags && anim_flags->type == JSON_ARRAY && i < anim_flags->c.count) {
+            json_t *af = anim_flags->c.items[i];
+            if (af && af->type == JSON_BOOL && af->bool_val) anim = 1;
+        }
+        const char *route = strncmp(url, "file://", 7) == 0 ? "file" : (anim ? "anim" : "image");
+        if (*routes) strncat(routes, ",", sizeof(routes) - strlen(routes) - 1);
+        strncat(routes, route, sizeof(routes) - strlen(routes) - 1);
+        if (outcomes && outcomes->type == JSON_ARRAY && i < outcomes->c.count) {
+            json_t *oc = outcomes->c.items[i];
+            if (oc && oc->type == JSON_OBJECT) {
+                json_t *sv = json_obj_get(oc, "success");
+                json_t *lv = json_obj_get(oc, "link_fallback");
+                json_t *rv = json_obj_get(oc, "raises");
+                int succ = sv && sv->type == JSON_BOOL && sv->bool_val;
+                int lf = lv && lv->type == JSON_BOOL && lv->bool_val;
+                int raises = rv && rv->type == JSON_BOOL && rv->bool_val;
+                if (succ && !lf && !raises) delivered = 1;
+            }
+        }
+    }
+    if (n == 0) {
+        snprintf(out, out_size, "|0|no images to send");
+        return;
+    }
+    snprintf(out, out_size, "%s|%d|%s", routes, delivered ? 1 : 0,
+             delivered ? "none" : "all images failed to send");
+}
