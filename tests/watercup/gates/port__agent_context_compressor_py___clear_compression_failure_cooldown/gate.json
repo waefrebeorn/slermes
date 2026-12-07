@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_context_compressor__clear_compression_failure_cooldown",
+  "c_fn": "_clear_compression_failure_cooldown",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_clear_compression_failure_cooldown",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"cancelled\": false}",
+    "{\"cancelled\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +23,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Cooldown clear with cancellation fence (durable seams primed)."
 }
