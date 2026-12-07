@@ -1,19 +1,28 @@
-"""twin for agent/lsp/client.py:_folder (thin: shared runtime, cross-OS)."""
+"""twin for agent/lsp/client.py:_folder."""
+import asyncio
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/lsp/client.py"
     PY_FN = "_folder"
     C_FN = "_folder"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        target = Path(tempfile.mkdtemp()) / "proj"
+        r = self._fn(str(target))
+        return str(r.get("name")) if isinstance(r, dict) else str(r)
+
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
