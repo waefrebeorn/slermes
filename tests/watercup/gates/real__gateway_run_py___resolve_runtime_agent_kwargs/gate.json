@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_runtime_agent_kwargs",
+  "c_fn": "*gw_runtime_kwargs_core",
   "py_module": "gateway/run.py",
   "py_fn": "_resolve_runtime_agent_kwargs",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"runtime\": {\"api_key\": \"k1\", \"base_url\": \"https://x\", \"provider\": \"openai\", \"requested_provider\": \"openai\", \"api_mode\": \"chat\", \"command\": null, \"args\": [], \"credential_pool\": \"POOL\", \"request_overrides\": null, \"capabilities\": {\"vision\": true, \"audio\": \"x\"}}, \"fallback\": null, \"model_cfg\": {\"default\": \"gpt-x\", \"provider\": \"openai\"}, \"raises\": false}",
+    "{\"runtime\": {\"api_key\": \"k2\", \"provider\": \"nous\", \"_primary_auth_failure\": \"authfail\"}, \"fallback\": {\"model\": \"fb-model\", \"provider\": \"nous\"}, \"model_cfg\": {\"default\": \"gpt-x\", \"provider\": \"openai\"}, \"notice\": \"NOTICE\", \"raises\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_run_py___resolve_runtime_agent_kwargs"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured core). Runtime-provider seams fed; kwargs assembly mirrored."
 }

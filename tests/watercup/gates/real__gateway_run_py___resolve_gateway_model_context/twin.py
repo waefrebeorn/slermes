@@ -1,102 +1,44 @@
-"""twin for gateway/run.py:_resolve_gateway_model_context (thin: shared runtime, cross-OS)."""
+"""twin for gateway/run.py:_resolve_gateway_model_context."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-_SPECS = [('buf', None, 'char')]
-_LENY = __import__('re').compile(
-    '(count|len|num|size|length|total|^n$)')
-
-
-def _outvals(result):
-    n = len(_SPECS)
-    if isinstance(result, tuple):
-        if len(result) == n:
-            return list(result)
-        if len(result) == n + 1:
-            return list(result[1:])
-        raise ValueError('arity:' + str(len(result)))
-    if n == 1:
-        kind, ct, name = _SPECS[0]
-        if kind == 'buf':
-            return [result]
-        if (isinstance(result, (str, bytes, list, dict, set,
-                tuple)) and _LENY.search(name or '')):
-            return [len(result)]
-        return [result]
-    raise ValueError('arity:non-tuple')
-
-
-def _enc_out(sp, v):
-    kind, ct, name = sp
-    if kind == 'buf':
-        if isinstance(v, bytes):
-            return v.decode('utf-8', 'replace')
-        return v if isinstance(v, str) else str(v)
-    if ct == 'bool':
-        return 'true' if v else 'false'
-    if ct in ('double', 'float'):
-        return '%.17g' % float(v)
-    return str(int(v))
-
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/run.py"
     PY_FN = "_resolve_gateway_model_context"
-    C_FN = "gw_resolve_gateway_model_context"
+    C_FN = "gw_model_context_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        import hermes_cli.config as _hcfg
+        import hermes_cli.route_identity as _ri
+        import agent.model_metadata as _mm
+        import agent.context_pin as _cp
+        saved = (mod._load_gateway_config, mod._resolve_gateway_model, mod._resolve_runtime_agent_kwargs, _hcfg.get_compatible_custom_providers, _ri.should_clear_context_pin, _hcfg.get_custom_provider_context_length, _mm.get_model_context_length, _cp.is_fallback_context_length)
+        try:
+            mod._load_gateway_config = lambda: fx.get("cfg") or {}
+            mod._resolve_gateway_model = lambda: fx.get("resolved") or ""
+            mod._resolve_runtime_agent_kwargs = lambda: fx.get("runtime") or {}
+            _hcfg.get_compatible_custom_providers = lambda data: fx.get("custom_providers")
+            _ri.should_clear_context_pin = lambda *a, **kw: bool(fx.get("pin_clear"))
+            _hcfg.get_custom_provider_context_length = lambda **kw: fx.get("custom_ctx")
+            _mm.get_model_context_length = lambda *a, **kw: fx.get("detected")
+            _cp.is_fallback_context_length = lambda *a, **kw: bool(fx.get("fell"))
+            r = self._fn(fx.get("resolved") or None, None)
+            return "%s|%s|%s|%s|%s" % (r.model, r.provider, r.base_url, r.context_length, r.context_source)
+        finally:
+            (mod._load_gateway_config, mod._resolve_gateway_model, mod._resolve_runtime_agent_kwargs, _hcfg.get_compatible_custom_providers, _ri.should_clear_context_pin, _hcfg.get_custom_provider_context_length, _mm.get_model_context_length, _cp.is_fallback_context_length) = saved
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        c.valstr(result)
 
 
 _t = _Twin()

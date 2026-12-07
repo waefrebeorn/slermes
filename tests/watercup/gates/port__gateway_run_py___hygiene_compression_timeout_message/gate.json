@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_hygiene_compression_timeout_message",
+  "c_fn": "gw_hygiene_timeout_core",
   "py_module": "gateway/run.py",
   "py_fn": "_hygiene_compression_timeout_message",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"total\": true}",
+    "{\"total\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -19,7 +16,10 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src/gateway/run_gaps.c",
-    "src/persistence/sqlite/_state/hermes_state_fd_budget.c"
+    "src/persistence/sqlite/_state/hermes_state_fd_budget.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -34,7 +34,6 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Catalog strings from en.yaml gateway.compress."
 }

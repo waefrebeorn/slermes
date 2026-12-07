@@ -1,21 +1,25 @@
-/* gate: {'name': 'port__gateway_run_py___hygiene_compression_timeout_message', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_hygiene_compression_timeout_message', 'py_module': 'gateway/run.py', 'py_fn': '_hygiene_compression_timeout_message', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/gateway/run_gaps.c', 'src/persistence/sqlite/_state/hermes_state_fd_budget.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src', '-DHERMES_VERSION="0.21.0"', '-DHERMES_RELEASE_DATE="2026-10-15"', '-DATADIR="/usr/share/hermes"'], 'classification': 'PORTED'} — GAP sentinel for _hygiene_compression_timeout_message */
+/* gate: _hygiene_compression_timeout_message */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_hygiene_compression_timeout_message";
-}
-
+#include "json.h"
+extern void gw_hygiene_timeout_core(int total_exhausted, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _hygiene_compression_timeout_message <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_hygiene_compression_timeout_message");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char ht[1024];
+        gw_hygiene_timeout_core((json_obj_get(fx, "total") && json_obj_get(fx, "total")->type == JSON_BOOL && json_obj_get(fx, "total")->bool_val ? 1 : 0), ht, sizeof(ht));
+        char pack[1024];
+        snprintf(pack, sizeof(pack), "%s", ht);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

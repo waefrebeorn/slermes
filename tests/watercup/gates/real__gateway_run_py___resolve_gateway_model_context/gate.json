@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_gateway_model_context",
+  "c_fn": "gw_model_context_core",
   "py_module": "gateway/run.py",
   "py_fn": "_resolve_gateway_model_context",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"resolved\": \"gpt-x\", \"cfg\": {\"model\": {\"default\": \"gpt-x\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com\", \"context_length\": 128000}}, \"runtime\": {\"provider\": \"openai\", \"base_url\": \"https://api.openai.com\", \"api_key\": \"k\"}, \"custom_providers\": null, \"pin_clear\": false, \"custom_ctx\": null, \"detected\": 128000, \"fell\": false, \"provider\": \"openai\", \"base_url\": \"https://api.openai.com\", \"has_pin\": true}",
+    "{\"resolved\": \"mystery\", \"cfg\": {\"model\": {\"default\": \"mystery\"}}, \"runtime\": {\"provider\": \"\", \"base_url\": \"\", \"api_key\": \"\"}, \"custom_providers\": null, \"pin_clear\": false, \"custom_ctx\": null, \"detected\": 256000, \"fell\": true, \"provider\": \"\", \"base_url\": \"\", \"has_pin\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Config/runtime/context seams fed; fixture has_pin mirrors pin-or-custom presence."
 }

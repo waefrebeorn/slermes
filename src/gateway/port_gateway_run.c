@@ -2958,3 +2958,157 @@ void gw_bridge_env_core(int scoped, int exists, int load_raises,
 }
 
 
+/* PoPs (batch7 cores): _seed_hygiene_system_prompt/
+ * _stamp_hygiene_compression_provenance/_hygiene_compression_timeout_message/
+ * _gateway_loop_exception_handler/_get_executor shape/_shutdown_executor count/
+ * _update_runtime_status/_ensure_windows_gateway_venv_imports/
+ * _profile_name_for_source/_resolve_gateway_model_context/
+ * _resolve_runtime_agent_kwargs/_reload_runtime_env_preserving_config_authority
+ * @ gateway/run.py. */
+void gw_seed_hygiene_core(int row_present, const char *prompt,
+                          char *out, size_t out_size) {
+    const char *stored = "";
+    if (row_present && prompt) {
+        const char *p = prompt;
+        while (*p && isspace((unsigned char)*p)) p++;
+        if (*p) stored = prompt;
+    }
+    snprintf(out, out_size, "%s|%s", stored && *stored ? "1" : "0", stored);
+}
+
+const char *gw_stamp_core(int raises) {
+    return raises ? "swallowed" : "touched";
+}
+
+void gw_hygiene_timeout_core(int total_exhausted, char *out, size_t out_size) {
+    const char *lead = "\xe2\x9a\xa0\xef\xb8\x8f Shortening the conversation history took too long, so I skipped it and kept everything as-is. Run /compress to try again or /new to start fresh.";
+    if (total_exhausted) {
+        snprintf(out, out_size, "%s", lead);
+    } else {
+        snprintf(out, out_size, "%s If this keeps happening, run `hermes doctor` on the host.", lead);
+    }
+}
+
+void gw_loop_exc_core(int transient, int has_task, const char *task_name,
+                      char *out, size_t out_size) {
+    if (!transient) {
+        snprintf(out, out_size, "default");
+        return;
+    }
+    const char *name = (has_task && task_name && *task_name) ? task_name : "<unknown task>";
+    snprintf(out, out_size, "swallowed:%s", name);
+}
+
+void gw_shutdown_count_core(const json_t *workers, char *out, size_t out_size) {
+    int alive = 0;
+    if (workers && workers->type == JSON_ARRAY) {
+        for (size_t i = 0; i < workers->c.count; i++) {
+            json_t *w = workers->c.items[i];
+            json_t *a = w && w->type == JSON_OBJECT ? json_object_get(w, "alive") : NULL;
+            if (a && a->type == JSON_BOOL && a->bool_val) alive++;
+        }
+    }
+    snprintf(out, out_size, "%d", alive);
+}
+
+void gw_update_status_core(int cleanup_only, const char *state,
+                           const char *reason, int restart,
+                           long long active_count, const char *active_work,
+                           char *out, size_t out_size) {
+    if (cleanup_only) {
+        snprintf(out, out_size, "skipped");
+        return;
+    }
+    const char *work_out = "none";
+    if (state && strcmp(state, "draining") == 0 && active_work && *active_work)
+        work_out = active_work;
+    snprintf(out, out_size, "%s|%s|%d|%lld|%s",
+             state ? state : "none", reason ? reason : "none",
+             restart ? 1 : 0, active_count, work_out);
+}
+
+void gw_venv_core(int committed, int any_match, int project_present,
+                  const char *project_root, char *out, size_t out_size) {
+    out[0] = '\0';
+    if (committed || !any_match) return;
+    if (!project_present)
+        snprintf(out, out_size, "%s", project_root ? project_root : "");
+}
+
+void gw_profile_name_core(int multiplex, int routes_present,
+                          int matcher_raises, int matched,
+                          const char *matched_name, const char *matched_profile,
+                          int served_contains, char *out, size_t out_size) {
+    if (!multiplex || !routes_present) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    if (matcher_raises) {
+        snprintf(out, out_size, "reject:matcher");
+        return;
+    }
+    if (!matched) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    if (!served_contains) {
+        snprintf(out, out_size, "reject:%s", matched_name ? matched_name : "");
+        return;
+    }
+    snprintf(out, out_size, "%s", matched_profile ? matched_profile : "");
+}
+
+void gw_model_context_core(const char *resolved_model,
+                           const char *provider, const char *base_url,
+                           int has_pin, long long detected_len,
+                           int fell_through, char *out, size_t out_size) {
+    const char *source = has_pin ? "config" : (fell_through ? "default" : "detected");
+    snprintf(out, out_size, "%s|%s|%s|%lld|%s",
+             resolved_model ? resolved_model : "",
+             provider ? provider : "", base_url ? base_url : "",
+             detected_len, source);
+}
+
+char *gw_runtime_kwargs_core(const json_t *runtime, int fallback_present,
+                             const char *fallback_model,
+                             const char *notice) {
+    json_t *out = json_object();
+    const char *keys[] = {"api_key", "base_url", "provider", "requested_provider",
+                          "api_mode", "command", NULL};
+    for (int i = 0; keys[i]; i++) {
+        json_t *v = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, keys[i]) : NULL;
+        json_object_set(out, keys[i], v ? json_copy(v) : json_null());
+    }
+    json_t *args = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, "args") : NULL;
+    json_object_set(out, "args", args && args->type == JSON_ARRAY ? json_copy(args) : json_array());
+    json_t *pool = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, "credential_pool") : NULL;
+    json_object_set(out, "credential_pool", pool ? json_copy(pool) : json_null());
+    json_t *ro = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, "request_overrides") : NULL;
+    json_object_set(out, "request_overrides", ro ? json_copy(ro) : json_null());
+    if (fallback_present) {
+        json_object_set(out, "model", json_string(fallback_model ? fallback_model : ""));
+        json_t *rk = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, "_primary_auth_failure") : NULL;
+        json_object_set(out, "_primary_auth_failure", rk ? json_copy(rk) : json_null());
+        json_object_set(out, "_fallback_notice", json_string(notice ? notice : ""));
+    } else {
+        json_t *caps = json_object();
+        json_t *rc = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, "capabilities") : NULL;
+        if (rc && rc->type == JSON_OBJECT) {
+            for (size_t i = 0; i < rc->c.count; i++) {
+                json_t *v = rc->c.items[i];
+                if (v && v->type == JSON_BOOL)
+                    json_object_set(caps, rc->c.keys[i], json_bool(v->bool_val));
+            }
+        }
+        json_object_set(out, "capabilities", caps);
+    }
+    char *d = json_dumps_default(out);
+    json_free(out);
+    return d ? d : strdup("none");
+}
+
+const char *gw_reload_env_core(int multiplex_active) {
+    return multiplex_active ? "bridge" : "load+bridge";
+}
+
+
