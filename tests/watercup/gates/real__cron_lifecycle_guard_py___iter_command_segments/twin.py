@@ -1,15 +1,26 @@
-"""twin for cron/lifecycle_guard.py:_iter_command_segments (thin: shared runtime, cross-OS)."""
+"""twin for cron/lifecycle_guard.py:_iter_command_segments."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/lifecycle_guard.py"
     PY_FN = "_iter_command_segments"
     C_FN = "_iter_command_segments"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        r = list(self._fn(fx.get("command") or "echo hi"))
+        return "count:%d" % len(r)
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
