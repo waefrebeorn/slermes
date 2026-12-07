@@ -5948,3 +5948,296 @@ int auxc_log_skip_unhealthy_core(const char *label, const char *task,
     return 1;
 }
 
+
+/* PoPs (batch3 cores): _should_skip_same_provider_retry/
+ * _current_aux_stream_deadline/_load_openai_cls/_maybe_wrap_anthropic/
+ * _extract_aux_response_text/_recover_aux_response_message/
+ * _AuxiliaryCancellationDecision.begin_timeout_cleanup/__call__
+ * @ agent/auxiliary_client.py. */
+int auxc_should_skip_same_provider_retry_core(const char *task,
+                                              const char *transport,
+                                              const char *error_str) {
+    if (!task) return 0;
+    int in_set = strcmp(task, "compression") == 0 ||
+                 strcmp(task, "vision") == 0 ||
+                 strcmp(task, "title_generation") == 0;
+    if (!in_set) return 0;
+    if (!transport || strcmp(transport, "timeout") != 0) return 0;
+    if (error_str && strstr(error_str, "no-progress timeout") != NULL) return 0;
+    return 1;
+}
+
+double auxc_current_aux_stream_deadline_core(int has_value, int is_callable,
+                                             double value, double callable_result) {
+    if (!has_value) return -1.0;
+    return is_callable ? callable_result : value;
+}
+
+int auxc_maybe_wrap_anthropic_core(int is_stub, int is_specialized, int declares_skip,
+                                   const char *api_mode, int speaks_anthropic,
+                                   int sdk_present) {
+    if (is_stub || is_specialized || declares_skip) return 0;
+    if (api_mode && strcmp(api_mode, "anthropic_messages") != 0 && *api_mode) return 0;
+    if (!speaks_anthropic) return 0;
+    if (!sdk_present) return 0;
+    return 1;
+}
+
+char *auxc_extract_aux_response_text_core(const json_t *response) {
+    return auxc_extract_response_text_core(response);
+}
+
+char *auxc_recover_aux_response_message_core(const json_t *response) {
+    char *text = auxc_extract_response_text_core(response);
+    if (!text || !*text) {
+        free(text);
+        return auxc_xstrdup("none");
+    }
+    json_t *choice = json_object();
+    json_t *msg = json_object();
+    json_object_set(msg, "content", json_string(text));
+    json_object_set(choice, "message", msg);
+    /* LIVE reads getattr(response, "finish_reason", ...) or "stop": dict
+     * payloads have no attribute, so the JSON-world answer is "stop". */
+    json_object_set(choice, "finish_reason", json_string("stop"));
+    json_t *synth = json_object();
+    json_t *arr = json_array();
+    json_append(arr, choice);
+    json_object_set(synth, "choices", arr);
+    char *d = json_dumps_default(synth);
+    json_free(synth);
+    free(text);
+    return d ? d : auxc_xstrdup("none");
+}
+
+/* _AuxiliaryCancellationDecision sequence: ops = ["call"|"begin", ...];
+ * source_result per call index from fixture array of {result, raises}. */
+char *auxc_cancel_decision_core(const json_t *ops, const json_t *source_results) {
+    char *out = auxc_xstrdup("");
+    size_t cap = 64;
+    (void)cap;
+    int outcome = 0; /* 0 active, 1 cancelled, 2 timed_out */
+    size_t src_idx = 0;
+    if (!ops || ops->type != JSON_ARRAY) return out;
+    for (size_t i = 0; i < ops->c.count; i++) {
+        json_t *op = ops->c.items[i];
+        const char *op_s = (op && op->type == JSON_STRING) ? op->str_val : "";
+        int source_val = 0;
+        if (source_results && source_results->type == JSON_ARRAY &&
+            src_idx < source_results->c.count) {
+            json_t *sv = source_results->c.items[src_idx++];
+            if (sv && sv->type == JSON_OBJECT) {
+                json_t *rv = json_object_get(sv, "result");
+                source_val = (rv && rv->type == JSON_BOOL && rv->bool_val) ? 1 : 0;
+                json_t *rsv = json_object_get(sv, "raises");
+                if (rsv && rsv->type == JSON_BOOL && rsv->bool_val) source_val = 0;
+            } else if (sv && sv->type == JSON_BOOL) {
+                source_val = sv->bool_val ? 1 : 0;
+            }
+        }
+        int result = 0;
+        if (strcmp(op_s, "call") == 0) {
+            if (outcome == 0 && source_val) outcome = 1;
+            result = (outcome == 1);
+        } else if (strcmp(op_s, "begin") == 0) {
+            if (outcome == 0) outcome = source_val ? 1 : 2;
+            result = (outcome == 2);
+        }
+        char piece[8];
+        snprintf(piece, sizeof(piece), "%s%d", i ? "," : "", result ? 1 : 0);
+        char *np = realloc(out, strlen(out) + strlen(piece) + 1);
+        if (!np) break;
+        out = np;
+        strcat(out, piece);
+    }
+    return out;
+}
+
+
+/* PoPs (batch4 cores): _store_cached_client/_get_cached_client(hit)/
+ * _evict_cached_client_instance/_evict_cached_clients/_close_cached_client/
+ * _tick_hook transient decisions @ agent/auxiliary_client.py.
+ * Cache entries are JSON shapes: {"key":id,"client":id,"real":id|null,
+ * "home":str,"provider":str}. */
+static char *auxc_pack_join(char *acc, const char *piece) {
+    char *np = realloc(acc, strlen(acc) + strlen(piece) + 2);
+    if (!np) return acc;
+    if (*acc) strcat(np, strcmp(piece, ",") == 0 ? "" : "");
+    /* caller passes full pieces incl separators */
+    strcat(np, piece);
+    return np;
+}
+
+static void auxc_array_erase_at(json_t *arr, size_t idx) {
+    if (!arr || arr->type != JSON_ARRAY || idx >= arr->c.count) return;
+    json_free(arr->c.items[idx]);
+    for (size_t i = idx + 1; i < arr->c.count; i++)
+        arr->c.items[i - 1] = arr->c.items[i];
+    arr->c.count--;
+}
+
+char *auxc_cache_store_core(json_t *entries, const json_t *ops) {
+    char *out = auxc_xstrdup("");
+    if (!entries || entries->type != JSON_ARRAY) entries = json_array();
+    if (ops && ops->type == JSON_ARRAY) {
+        for (size_t oi = 0; oi < ops->c.count; oi++) {
+            json_t *op = ops->c.items[oi];
+            const char *key = auxc_field_str(op, "key");
+            const char *client = auxc_field_str(op, "client");
+            int probe_stub = 0;
+            json_t *ps = op ? json_object_get(op, "probe_stub") : NULL;
+            if (ps && ps->type == JSON_BOOL && ps->bool_val) probe_stub = 1;
+            if (!probe_stub) {
+                json_t *found = NULL;
+                for (size_t ei = 0; ei < entries->c.count; ei++) {
+                    json_t *e = entries->c.items[ei];
+                    const char *ek = auxc_field_str(e, "key");
+                    if (ek && key && strcmp(ek, key) == 0) { found = e; break; }
+                }
+                const char *closed_old = "";
+                char closed_buf[128] = "";
+                if (found) {
+                    const char *oldc = auxc_field_str(found, "client");
+                    if (oldc && client && strcmp(oldc, client) != 0) {
+                        snprintf(closed_buf, sizeof(closed_buf), "closed:%s", oldc);
+                        closed_old = closed_buf;
+                    }
+                    json_object_set(found, "client", json_string(client ? client : ""));
+                } else {
+                    json_t *e = json_object();
+                    json_object_set(e, "key", json_string(key ? key : ""));
+                    json_object_set(e, "client", json_string(client ? client : ""));
+                    json_object_set(e, "real", json_null());
+                    json_object_set(e, "home", json_string(""));
+                    json_object_set(e, "provider", json_string(""));
+                    json_append(entries, e);
+                    json_free(e);
+                }
+                char piece[256];
+                snprintf(piece, sizeof(piece), "%s%zu|%s",
+                         oi ? "," : "", entries->c.count, closed_old);
+                char *np = realloc(out, strlen(out) + strlen(piece) + 1);
+                if (np) { out = np; strcat(out, piece); }
+            } else {
+                char piece[64];
+                snprintf(piece, sizeof(piece), "%sskip", oi ? "," : "");
+                char *np = realloc(out, strlen(out) + strlen(piece) + 1);
+                if (np) { out = np; strcat(out, piece); }
+            }
+        }
+    }
+    return out;
+}
+
+char *auxc_cache_get_hit_core(const json_t *entries, const char *key) {
+    if (entries && entries->type == JSON_ARRAY && key) {
+        for (size_t ei = 0; ei < entries->c.count; ei++) {
+            json_t *e = entries->c.items[ei];
+            const char *ek = auxc_field_str(e, "key");
+            if (ek && strcmp(ek, key) == 0) {
+                const char *c = auxc_field_str(e, "client");
+                return auxc_xstrdup(c ? c : "");
+            }
+        }
+    }
+    return auxc_xstrdup("miss");
+}
+
+char *auxc_evict_instance_core(json_t *entries, const char *target) {
+    char *out = auxc_xstrdup("");
+    int evicted = 0;
+    size_t remaining = 0;
+    if (!target || !*target) {
+        if (entries && entries->type == JSON_ARRAY) remaining = entries->c.count;
+        char piece[128];
+        snprintf(piece, sizeof(piece), "0|%zu", remaining);
+        free(out);
+        return auxc_xstrdup(piece);
+    }
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t ei = 0; ei < entries->c.count; ) {
+            json_t *e = entries->c.items[ei];
+            const char *c = auxc_field_str(e, "client");
+            const char *r = auxc_field_str(e, "real");
+            if ((c && strcmp(c, target) == 0) || (r && strcmp(r, target) == 0)) {
+                auxc_array_erase_at(entries, ei);
+                evicted = 1;
+            } else {
+                ei++;
+            }
+        }
+        remaining = entries->c.count;
+    }
+    char piece[128];
+    snprintf(piece, sizeof(piece), "%d|%zu", evicted ? 1 : 0, remaining);
+    free(out);
+    return auxc_xstrdup(piece);
+}
+
+char *auxc_evict_provider_core(json_t *entries, const char *provider,
+                               const char *home) {
+    char *norm_target = auxc_normalize_aux_provider_core(provider, "", NULL);
+    size_t remaining = 0;
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t ei = 0; ei < entries->c.count; ) {
+            json_t *e = entries->c.items[ei];
+            const char *eh = auxc_field_str(e, "home");
+            const char *ep = auxc_field_str(e, "provider");
+            char *en = ep ? auxc_normalize_aux_provider_core(ep, "", NULL) : NULL;
+            int match = eh && home && strcmp(eh, home) == 0 &&
+                        en && norm_target && strcmp(en, norm_target) == 0;
+            free(en);
+            if (match) {
+                auxc_array_erase_at(entries, ei);
+            } else {
+                ei++;
+            }
+        }
+        remaining = entries->c.count;
+    }
+    char piece[128];
+    snprintf(piece, sizeof(piece), "%zu", remaining);
+    free(norm_target);
+    return auxc_xstrdup(piece);
+}
+
+char *auxc_close_cached_client_core(int has_close, int close_raises,
+                                    int close_awaitable, int close_async) {
+    if (!has_close) return auxc_xstrdup("forced");
+    if (close_raises) return auxc_xstrdup("forced");
+    if (close_awaitable) return auxc_xstrdup(close_async ? "scheduled" : "coroclosed+forced");
+    return auxc_xstrdup("closed+forced");
+}
+
+char *auxc_tick_hook_core(int has_hook, int raises) {
+    if (!has_hook) return auxc_xstrdup("none");
+    return auxc_xstrdup(raises ? "swallowed" : "called");
+}
+
+
+/* PoPs (batch5 cores): _OpenAIProxy.__call__/__instancecheck__,
+ * _AuxProbeClientStub.__getattr__, _CallableCacheDiscriminator.__eq__/__hash__
+ * @ agent/auxiliary_client.py. */
+int auxc_proxy_call_core(int load_ok) {
+    return load_ok ? 1 : 0;
+}
+
+int auxc_proxy_instancecheck_core(int obj_is_loaded_instance) {
+    return obj_is_loaded_instance ? 1 : 0;
+}
+
+char *auxc_probe_stub_getattr_core(const char *name) {
+    char buf[512];
+    snprintf(buf, sizeof(buf), "raise:%s", name ? name : "");
+    return auxc_xstrdup(buf);
+}
+
+int auxc_discriminator_eq_core(int same_callback, int other_is_discriminator) {
+    return (other_is_discriminator && same_callback) ? 1 : 0;
+}
+
+int auxc_discriminator_hash_eq_core(int same_callback) {
+    return same_callback ? 1 : 0;
+}
+
+

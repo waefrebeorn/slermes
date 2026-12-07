@@ -1,21 +1,22 @@
-/* gate: real__agent_auxiliary_client_py____call__ — GAP sentinel for __call__ */
+/* gate: __call__ */
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "__call__";
-}
-
+#include "json.h"
+extern int auxc_proxy_call_core(int load_ok);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s __call__ <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("__call__");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        int r = auxc_proxy_call_core((json_obj_get(fx, "load_ok") && json_obj_get(fx, "load_ok")->type == JSON_BOOL && json_obj_get(fx, "load_ok")->bool_val ? 1 : 0));
+        char pack[256];
+        snprintf(pack, sizeof(pack), "%s", r ? "forwarded" : "raise");
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

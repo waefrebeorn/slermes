@@ -1,0 +1,6 @@
+linked objects       : 4993 (baseline 4084, orphan 909)
+duplicated symbols   : 10
+objects to localize  : 1
+symbols to localize  : 10
+objects localized    : 1
+objcopy failures     : 0

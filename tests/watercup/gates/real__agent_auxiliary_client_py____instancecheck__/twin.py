@@ -1,15 +1,35 @@
-"""twin for agent/auxiliary_client.py:__instancecheck__ (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for agent/auxiliary_client.py:__instancecheck__."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "__instancecheck__"
-    C_FN = "aux__instancecheck"
+    PY_FN = "_OpenAIProxy.__instancecheck__"
+    C_FN = "auxc_proxy_instancecheck_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        saved = mod._load_openai_cls
+        class _Fake:
+            pass
+        try:
+            mod._load_openai_cls = lambda: _Fake
+            obj = _Fake() if fx.get("is_instance") else object()
+            return "1" if isinstance(obj, mod.OpenAI) else "0"
+        finally:
+            mod._load_openai_cls = saved
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

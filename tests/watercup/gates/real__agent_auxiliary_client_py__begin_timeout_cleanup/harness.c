@@ -1,21 +1,25 @@
-/* gate: real__agent_auxiliary_client_py__begin_timeout_cleanup — GAP sentinel for begin_timeout_cleanup */
+/* gate: begin_timeout_cleanup core -- {"ops":[...],"source":[...]} pack outcomes */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "begin_timeout_cleanup";
-}
-
+#include "json.h"
+extern char *auxc_cancel_decision_core(const json_t *ops, const json_t *source_results);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s begin_timeout_cleanup <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("begin_timeout_cleanup");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *ops = fx ? json_obj_get(fx, "ops") : NULL;
+        json_t *src = fx ? json_obj_get(fx, "source") : NULL;
+        char *rr = auxc_cancel_decision_core(ops, src);
+        char pack[4096];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        WCUP_VALSTR(pack);
+        free(rr);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

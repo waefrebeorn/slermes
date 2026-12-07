@@ -1,21 +1,29 @@
-/* gate: {'name': 'port__agent_auxiliary_client_py___notify_aux_provider_response', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_notify_aux_provider_response', 'py_module': 'agent/auxiliary_client.py', 'py_fn': '_notify_aux_provider_response', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/agent/auxiliary_client_gaps.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src'], 'classification': 'PORTED'} — GAP sentinel for _notify_aux_provider_response */
+/* gate: _notify_aux_provider_response -- timing tick then progress tick */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_notify_aux_provider_response";
-}
-
+#include "json.h"
+extern char *auxc_tick_hook_core(int has_hook, int raises);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _notify_aux_provider_response <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_notify_aux_provider_response");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        int ti = (fx && json_obj_get(fx, "timing_install") && json_obj_get(fx, "timing_install")->type == JSON_BOOL && json_obj_get(fx, "timing_install")->bool_val) ? 1 : 0;
+        int tr = (fx && json_obj_get(fx, "timing_raises") && json_obj_get(fx, "timing_raises")->type == JSON_BOOL && json_obj_get(fx, "timing_raises")->bool_val) ? 1 : 0;
+        int pi = (fx && json_obj_get(fx, "progress_install") && json_obj_get(fx, "progress_install")->type == JSON_BOOL && json_obj_get(fx, "progress_install")->bool_val) ? 1 : 0;
+        int pr = (fx && json_obj_get(fx, "progress_raises") && json_obj_get(fx, "progress_raises")->type == JSON_BOOL && json_obj_get(fx, "progress_raises")->bool_val) ? 1 : 0;
+        char *r1 = auxc_tick_hook_core(ti, tr);
+        char *r2 = auxc_tick_hook_core(pi, pr);
+        char pack[256];
+        snprintf(pack, sizeof(pack), "%s,%s", r1 ? r1 : "null", r2 ? r2 : "null");
+        WCUP_VALSTR(pack);
+        free(r1); free(r2);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

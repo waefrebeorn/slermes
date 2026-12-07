@@ -1,21 +1,30 @@
-/* gate: {'name': 'port__agent_auxiliary_client_py___should_skip_same_provider_retry', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_should_skip_same_provider_retry', 'py_module': 'agent/auxiliary_client.py', 'py_fn': '_should_skip_same_provider_retry', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/agent/auxiliary_client_gaps.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src'], 'classification': 'PORTED'} — GAP sentinel for _should_skip_same_provider_retry */
+/* gate: _should_skip_same_provider_retry */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_should_skip_same_provider_retry";
-}
-
+#include "json.h"
+extern int auxc_should_skip_same_provider_retry_core(const char *task, const char *transport, const char *error_str);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _should_skip_same_provider_retry <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_should_skip_same_provider_retry");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *ev = fx ? json_obj_get(fx, "verdict") : NULL;
+        const char *transport = NULL;
+        if (ev && ev->type == JSON_OBJECT) {
+            json_t *ec = json_obj_get(ev, "error_context");
+            json_t *tv = ec ? json_obj_get(ec, "transport") : NULL;
+            if (tv && tv->type == JSON_STRING) transport = tv->str_val;
+        }
+        int r = auxc_should_skip_same_provider_retry_core((json_obj_get(fx, "task") && json_obj_get(fx, "task")->type == JSON_STRING ? json_obj_get(fx, "task")->str_val : NULL), transport, (json_obj_get(fx, "error") && json_obj_get(fx, "error")->type == JSON_STRING ? json_obj_get(fx, "error")->str_val : NULL));
+        char pack[16];
+        snprintf(pack, sizeof(pack), "%d", r ? 1 : 0);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

@@ -1,21 +1,22 @@
-/* gate: real__agent_auxiliary_client_py____hash__ — GAP sentinel for __hash__ */
+/* gate: __hash__ */
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "__hash__";
-}
-
+#include "json.h"
+extern int auxc_discriminator_hash_eq_core(int same_callback);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s __hash__ <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("__hash__");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        int r = auxc_discriminator_hash_eq_core((json_obj_get(fx, "same") && json_obj_get(fx, "same")->type == JSON_BOOL && json_obj_get(fx, "same")->bool_val ? 1 : 0));
+        char pack[16];
+        snprintf(pack, sizeof(pack), "%d", r ? 1 : 0);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

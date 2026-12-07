@@ -1,21 +1,24 @@
-/* gate: real__agent_auxiliary_client_py___extract_aux_response_text — GAP sentinel for _extract_aux_response_text */
+/* gate: _extract_aux_response_text */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_extract_aux_response_text";
-}
-
+#include "json.h"
+extern char *auxc_extract_aux_response_text_core(const json_t *response);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _extract_aux_response_text <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_extract_aux_response_text");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char *rr = auxc_extract_aux_response_text_core(json_obj_get(fx, "response"));
+        char pack[8192];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
