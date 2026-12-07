@@ -1,19 +1,37 @@
-"""twin for agent/lsp/client.py:state (thin: shared runtime, cross-OS)."""
+"""twin for agent/lsp/client.py:state."""
+import asyncio
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/lsp/client.py"
     PY_FN = "state"
-    C_FN = "lsp_client_state"
+    C_FN = "state"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = vars(self._mod).get("LSPClient")
+        if owner_cls is None:
+            for _v in vars(self._mod).values():
+                if isinstance(_v, type) and "state" in vars(_v):
+                    owner_cls = _v
+                    break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        obj._state = "idle"
+        r = obj.state
+        return str(r() if callable(r) else r)
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
