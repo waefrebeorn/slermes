@@ -7,11 +7,9 @@
   "py_module": "gateway/status.py",
   "py_fn": "_scoped_lock_owner_state",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"owner_pid\": 4242, \"owner_start\": 111, \"pid_exists\": false, \"live_known\": false, \"live_start\": null}",
+    "{\"owner_pid\": 4242, \"owner_start\": 111, \"pid_exists\": true, \"live_known\": true, \"live_start\": 111}",
+    "{\"owner_pid\": 4242, \"owner_start\": 111, \"pid_exists\": true, \"live_known\": false, \"live_start\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +24,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py___scoped_lock_owner_state"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Scoped lock owner identity states."
 }

@@ -1,65 +1,44 @@
-"""twin for gateway/status.py:_consume_pid_marker_for_self (thin: shared runtime, cross-OS)."""
+"""twin for gateway/status.py:_consume_pid_marker_for_self."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/status.py"
     PY_FN = "_consume_pid_marker_for_self"
-    C_FN = "consume_pid_marker_for_self"
+    C_FN = "_consume_pid_marker_for_self"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        import tempfile
+        td = Path(tempfile.mkdtemp())
+        marker = td / ".gateway-takeover.json"
+        marker.write_text("{}")
+        saved = (mod._read_live_pid_marker, mod._get_process_hermes_home, mod._same_hermes_home, mod._pid_marker_names_self, mod._unlink_quietly)
+        calls = []
+        parsed = None
+        if fx.get("parsed"):
+            parsed = ({"target_hermes_home": fx.get("record_home")}, int(fx.get("pid") or 4242), fx.get("start_time"))
+        try:
+            mod._read_live_pid_marker = lambda path, ttl_s: parsed
+            mod._get_process_hermes_home = lambda: Path(fx.get("current_home") or "/home/u/.hermes")
+            mod._same_hermes_home = lambda a, b: str(a) == str(b)
+            mod._pid_marker_names_self = lambda pid, st: bool(fx.get("matches"))
+            mod._unlink_quietly = lambda p: (calls.append("unlink"), p.unlink(missing_ok=True))
+            r = self._fn(marker, ttl_s=60, on_consume=lambda p, rec: calls.append("consume"))
+            return "%s|%s" % (r, ",".join(calls) or "none")
+        finally:
+            mod._read_live_pid_marker, mod._get_process_hermes_home, mod._same_hermes_home, mod._pid_marker_names_self, mod._unlink_quietly = saved
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()
