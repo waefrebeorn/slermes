@@ -7,11 +7,7 @@
   "py_module": "tools/registry.py",
   "py_fn": "_save_discovery_cache",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"data\": {\"a\": 1}, \"expected\": \"exists:True\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,5 +23,5 @@
     "src"
   ],
   "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PY TARGET GONE: tools/registry.py has no _save_discovery_cache in the live tree (wc_run verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted."
 }
