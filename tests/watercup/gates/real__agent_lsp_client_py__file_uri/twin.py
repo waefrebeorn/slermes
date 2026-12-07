@@ -1,15 +1,27 @@
-"""twin for agent/lsp/client.py:file_uri (thin: shared runtime, cross-OS)."""
+"""twin for agent/lsp/client.py:file_uri."""
+import asyncio
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/lsp/client.py"
     PY_FN = "file_uri"
     C_FN = "file_uri"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        r = self._fn(str(Path(tempfile.mkdtemp()) / "x.py"))
+        return str(r)[:7]
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
