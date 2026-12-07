@@ -1,15 +1,34 @@
-"""twin for tools/kanban_tools.py:_check_kanban_orchestrator_mode (thin: shared runtime, cross-OS)."""
+"""twin for tools/kanban_tools.py:_check_kanban_orchestrator_mode."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/kanban_tools.py"
     PY_FN = "_check_kanban_orchestrator_mode"
-    C_FN = "tools"
+    C_FN = "_check_kanban_orchestrator_mode"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        for _k in list(os.environ):
+            if _k.startswith("HERMES_KANBAN"):
+                os.environ.pop(_k, None)
+        try:
+            r = self._fn()
+            return str(r)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()

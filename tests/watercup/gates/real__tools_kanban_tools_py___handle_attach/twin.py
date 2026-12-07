@@ -1,15 +1,31 @@
-"""twin for tools/kanban_tools.py:_handle_attach (thin: shared runtime, cross-OS)."""
+"""twin for tools/kanban_tools.py:_handle_attach."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/kanban_tools.py"
     PY_FN = "_handle_attach"
-    C_FN = "tools_kanban_tools_u_handle_attach"
+    C_FN = "_handle_attach"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("args") or {})
+            return "value:%s" % str(r)[:40]
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
