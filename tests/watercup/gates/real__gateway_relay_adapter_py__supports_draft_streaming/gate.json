@@ -7,11 +7,8 @@
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "supports_draft_streaming",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"desc_supports_draft\": true, \"has_draft_op\": true, \"has_unfurl_hints\": false, \"chat_id\": \"c1\", \"chat_platform\": \"slack\", \"desc_platform\": \"slack\"}",
+    "{\"desc_supports_draft\": true, \"has_draft_op\": false, \"has_unfurl_hints\": false, \"chat_id\": \"c1\", \"chat_platform\": \"slack\", \"desc_platform\": \"slack\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +23,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Draft streaming descriptor+op+unfurl gate."
 }

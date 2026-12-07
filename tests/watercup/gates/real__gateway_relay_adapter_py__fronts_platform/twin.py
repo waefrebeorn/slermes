@@ -1,15 +1,30 @@
-"""twin for gateway/relay/adapter.py:fronts_platform (thin: shared runtime, cross-OS)."""
+"""twin for gateway/relay/adapter.py:fronts_platform."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/relay/adapter.py"
     PY_FN = "fronts_platform"
-    C_FN = "gateway_relay_adapter_fronts_platform"
+    C_FN = "fronts_platform"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        class _Sub(mod.RelayAdapter):
+            pass
+        R = object.__new__(_Sub)
+        R._transport = types.SimpleNamespace(_identities=[(n, "") for n in (fx.get("identities") or [])])
+        return "1" if R.fronts_platform(fx.get("platform")) else "0"
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
