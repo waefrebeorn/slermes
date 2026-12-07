@@ -1,21 +1,24 @@
-/* gate: real__gateway_run_py___dispose_unused_adapter — GAP sentinel for _dispose_unused_adapter */
+/* gate: _dispose_unused_adapter */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_dispose_unused_adapter";
-}
-
+#include "json.h"
+extern const char *gw_dispose_core(int adapter_none, int raises, int timed_out);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _dispose_unused_adapter <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_dispose_unused_adapter");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        const char *rr = gw_dispose_core((json_obj_get(fx, "none") && json_obj_get(fx, "none")->type == JSON_BOOL && json_obj_get(fx, "none")->bool_val ? 1 : 0), (json_obj_get(fx, "raises") && json_obj_get(fx, "raises")->type == JSON_BOOL && json_obj_get(fx, "raises")->bool_val ? 1 : 0), (json_obj_get(fx, "timed_out") && json_obj_get(fx, "timed_out")->type == JSON_BOOL && json_obj_get(fx, "timed_out")->bool_val ? 1 : 0));
+        char pack[64];
+        snprintf(pack, sizeof(pack), "%s", rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

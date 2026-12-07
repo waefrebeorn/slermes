@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "load_gateway_config_for_runner",
+  "c_fn": "gw_load_runner_core",
   "py_module": "gateway/run.py",
   "py_fn": "load_gateway_config_for_runner",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"probe_multiplex\": false, \"scope_raises\": false, \"probe_tag\": \"P1\", \"scoped_tag\": \"S1\"}",
+    "{\"probe_multiplex\": true, \"scope_raises\": false, \"probe_tag\": \"P1\", \"scoped_tag\": \"S1\"}",
+    "{\"probe_multiplex\": true, \"scope_raises\": true, \"probe_tag\": \"P1\", \"scoped_tag\": \"S1\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +27,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Probe/scope load seams fed."
 }

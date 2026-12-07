@@ -3508,3 +3508,147 @@ char *gw_thread_metadata_source_core(const json_t *target_meta,
 }
 
 
+/* PoPs (batch11 cores): _normalize_empty_agent_response/_reclaim_stale/
+ * _dispose_unused_adapter shape/_normalize_source_for_session_key/
+ * _load_gateway_config_for_runner @ gateway/run.py. Catalog strings en.yaml. */
+void gw_normalize_empty_core(const json_t *result, const char *response,
+                             int is_overflow, int response_looks_like,
+                             int hidden_incomplete, int err_looks_like,
+                             int site_code, char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (response && *response && !(is_overflow && response_looks_like)) {
+        snprintf(out, out_size, "%s", response);
+        return;
+    }
+    json_t *r = result && result->type == JSON_OBJECT ? result : NULL;
+    const char *error_str = r ? gw_field_str(r, "error") : NULL;
+    const char *failure_reason = r ? gw_field_str(r, "failure_reason") : "";
+    json_t *failed_v = r ? json_object_get(r, "failed") : NULL;
+    int failed = failed_v && failed_v->type == JSON_BOOL && failed_v->bool_val;
+    if (failed) {
+        const char *detail = error_str && *error_str ? error_str : "unknown error";
+        char low[1024];
+        size_t ln = strlen(detail);
+        if (ln >= sizeof(low)) ln = sizeof(low) - 1;
+        for (size_t i = 0; i < ln; i++) low[i] = (char)tolower((unsigned char)detail[i]);
+        low[ln] = '\0';
+        int persist = failure_reason &&
+                      (strncmp(failure_reason, "session_persistence_failed", 26) == 0 ||
+                       strstr(low, "session storage") != NULL);
+        if (persist) {
+            size_t fl = failure_reason ? strlen(failure_reason) : 0;
+            int disk = (fl >= 5 && strcmp(failure_reason + fl - 5, ":disk") == 0) ||
+                       strstr(low, "disk") != NULL;
+            snprintf(out, out_size, "%s", disk
+                ? "\xe2\x9a\xa0\xef\xb8\x8f Session storage was temporarily unavailable, so this turn was stopped to protect your conversation history. Please check available disk space, then send your message again."
+                : "\xe2\x9a\xa0\xef\xb8\x8f Session storage was temporarily unavailable, so this turn was stopped to protect your conversation history. Your message should already be saved \xe2\x80\x94 please send it again in a moment.");
+            return;
+        }
+        if (is_overflow) {
+            snprintf(out, out_size, "%s",
+                "\xe2\x9a\xa0\xef\xb8\x8f This conversation has grown too long for me to read all at once. Use /compress to shorten the history, or /new to start a fresh conversation.");
+            return;
+        }
+        snprintf(out, out_size, "%s",
+            "\xe2\x9a\xa0\xef\xb8\x8f Something went wrong and I couldn't finish this reply. Use /retry to try again, or /new to start a fresh conversation. Technical details are in the gateway log (`hermes logs`).");
+        return;
+    }
+    json_t *ac_v = r ? json_object_get(r, "api_calls") : NULL;
+    long long api_calls = 0;
+    if (ac_v && ac_v->type == JSON_NUMBER) api_calls = (long long)ac_v->num_val;
+    else if (ac_v && ac_v->type == JSON_BOOL) api_calls = ac_v->bool_val ? 1 : 0;
+    json_t *int_v = r ? json_object_get(r, "interrupted") : NULL;
+    int interrupted = int_v && int_v->type == JSON_BOOL && int_v->bool_val;
+    if (interrupted) {
+        if (api_calls == 0) {
+            snprintf(out, out_size, "%s",
+                "\xe2\x9a\xa0\xef\xb8\x8f Your message was interrupted before processing started (likely by a recent /stop). Please send it again.");
+        } else {
+            snprintf(out, out_size, "%s", response ? response : "");
+        }
+        return;
+    }
+    if (api_calls > 0) {
+        if (hidden_incomplete) {
+            out[0] = '\0';
+            return;
+        }
+        json_t *part_v = r ? json_object_get(r, "partial") : NULL;
+        int partial = part_v && part_v->type == JSON_BOOL && part_v->bool_val;
+        if (partial) {
+            const char *err = error_str && *error_str ? error_str : "processing incomplete";
+            const char *et = err;
+            while (*et && isspace((unsigned char)*et)) et++;
+            int err_nonblank = *et != '\0';
+            if (site_code && err_nonblank && !err_looks_like) {
+                if (strncmp(et, "\xe2\x9a\xa0\xef\xb8\x8f", 6) == 0)
+                    snprintf(out, out_size, "%s", err);
+                else
+                    snprintf(out, out_size, "\xe2\x9a\xa0\xef\xb8\x8f %s", err);
+                return;
+            }
+            char reason[512];
+            if (err_looks_like) {
+                reason[0] = '\0';
+            } else {
+                char trunc[256];
+                snprintf(trunc, sizeof(trunc), "%.200s", err);
+                snprintf(reason, sizeof(reason), ": %s", trunc);
+            }
+            snprintf(out, out_size,
+                     "\xe2\x9a\xa0\xef\xb8\x8f I had to stop before finishing%s. Use /retry to try again, or /compress if this conversation has grown very long.",
+                     reason);
+            return;
+        }
+        snprintf(out, out_size, "%s",
+            "\xe2\x9a\xa0\xef\xb8\x8f Processing completed but no response was generated. This may be a transient error \xe2\x80\x94 try sending your message again.");
+        return;
+    }
+    json_t *part_v2 = r ? json_object_get(r, "partial") : NULL;
+    int partial2 = part_v2 && part_v2->type == JSON_BOOL && part_v2->bool_val;
+    if (api_calls == 0 && !partial2) {
+        snprintf(out, out_size, "%s",
+            "\xe2\x9a\xa0\xef\xb8\x8f Your message wasn't processed (the previous turn was still being cleaned up). Please send it again.");
+        return;
+    }
+    snprintf(out, out_size, "%s", response ? response : "");
+}
+
+const char *gw_reclaim_core(int has_store, int raises, int has_ids) {
+    if (!has_store) return "none";
+    if (raises) return "swallowed";
+    return has_ids ? "reclaimed" : "clean";
+}
+
+const char *gw_dispose_core(int adapter_none, int raises, int timed_out) {
+    if (adapter_none) return "none";
+    if (raises) return "swallowed";
+    if (timed_out) return "detached";
+    return "disposed";
+}
+
+void gw_normalize_source_core(int resolver_raises, const char *recovered,
+                              const char *orig_thread, char *out, size_t out_size) {
+    if (resolver_raises || !recovered) {
+        snprintf(out, out_size, "%s", orig_thread ? orig_thread : "none");
+        return;
+    }
+    snprintf(out, out_size, "%s", recovered);
+}
+
+void gw_load_runner_core(int probe_multiplex, int scope_raises,
+                         const char *probe_tag, const char *scoped_tag,
+                         char *out, size_t out_size) {
+    if (!probe_multiplex) {
+        snprintf(out, out_size, "probe|%s", probe_tag ? probe_tag : "");
+        return;
+    }
+    if (scope_raises) {
+        snprintf(out, out_size, "probe|%s", probe_tag ? probe_tag : "");
+        return;
+    }
+    snprintf(out, out_size, "scoped|%s", scoped_tag ? scoped_tag : "");
+}
+
+
