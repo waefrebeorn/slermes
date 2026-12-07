@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_format_concise_process_notification",
+  "c_fn": "gw_concise_notify_core",
   "py_module": "gateway/run.py",
   "py_fn": "_format_concise_process_notification",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"session_id\": \"s1\", \"command\": \"ls -la\", \"exit_code\": 0, \"output\": \"\", \"duration\": 65}",
+    "{\"session_id\": \"s1\", \"command\": \"make test\", \"exit_code\": 2, \"output\": \"err1\\\\nerr2\", \"duration\": null}",
+    "{\"session_id\": \"s2\", \"command\": \"\", \"exit_code\": null, \"output\": \"\", \"duration\": 3725}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_run_format_concise_process_notification"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured core). Catalog strings from locales/en.yaml."
 }

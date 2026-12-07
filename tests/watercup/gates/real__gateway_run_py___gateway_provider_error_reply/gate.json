@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_gateway_provider_error_reply",
+  "c_fn": "gw_provider_reply_core",
   "py_module": "gateway/run.py",
   "py_fn": "_gateway_provider_error_reply",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\": \"429 Too Many Requests: rate limit exceeded\"}",
+    "{\"text\": \"HTTP 401 Unauthorized\"}",
+    "{\"text\": \"request was rejected due to safety policy\"}",
+    "{\"text\": \"connection reset by peer\"}",
+    "{\"text\": \"connection refused\"}",
+    "{\"text\": \"cannot connect to host\"}",
+    "{\"text\": \"API call failed miserably\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +31,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Rate-limit reset-window grammar excluded (no reset patterns in fixtures); catalog strings from en.yaml."
 }

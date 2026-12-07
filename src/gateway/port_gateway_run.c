@@ -1025,30 +1025,46 @@ void gw_build_media_placeholder(const char *event_json,
     out[n] = '\0';
 }
 
+/* PoP: gw_build_document_context_note_ex @ gateway/run.py:_build_document_context_note */
+void gw_build_document_context_note_ex(const char *display_name,
+                                       const char *agent_path,
+                                       const char *mtype,
+                                       int content_inlined,
+                                       char *out, size_t out_size)
+{
+    if (!out || out_size == 0) return;
+    if (!display_name) display_name = "";
+    if (!agent_path) agent_path = "";
+    if (!mtype) mtype = "";
+    if (strncmp(mtype, "text/", 5) == 0 && content_inlined) {
+        snprintf(out, out_size,
+            "[The user sent a text document: '%s'. Its content has been included below. "
+            "The file is also saved at: %s]",
+            display_name, agent_path);
+    } else if (strncmp(mtype, "text/", 5) == 0) {
+        snprintf(out, out_size,
+            "[The user sent a text document: '%s'. It is saved at: %s. "
+            "Its content is not inlined here. Read the cached file yourself before answering "
+            "when the user's request involves its contents.]",
+            display_name, agent_path);
+    } else {
+        snprintf(out, out_size,
+            "[The user sent a document: '%s'. It is saved at: %s. "
+            "Its text is not inlined here (it's a binary format such as PDF or DOCX). "
+            "To read it, extract the document's text yourself \xe2\x80\x94 for example with the "
+            "terminal tool or the ocr-and-documents skill \xe2\x80\x94 before answering, instead "
+            "of asking the user to paste the contents.]",
+            display_name, agent_path);
+    }
+}
+
 /* PoP: gw_build_document_context_note @ gateway/run.py:_build_document_context_note */
 void gw_build_document_context_note(const char *display_name,
                                      const char *agent_path,
                                      const char *mtype,
                                      char *out, size_t out_size)
 {
-    if (!out || out_size == 0) return;
-
-    if (!display_name) display_name = "";
-    if (!agent_path) agent_path = "";
-    if (!mtype) mtype = "";
-
-    if (strncmp(mtype, "text/", 5) == 0) {
-        snprintf(out, out_size,
-            "[The user sent a text document: '%s'. "
-            "Its content has been included below. "
-            "It is stored at '%s'.]",
-            display_name, agent_path);
-    } else {
-        snprintf(out, out_size,
-            "[The user sent a document: '%s'. "
-            "You can read it with read_file('%s').]",
-            display_name, agent_path);
-    }
+    gw_build_document_context_note_ex(display_name, agent_path, mtype, 1, out, out_size);
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -1712,6 +1728,483 @@ int gw_surface_raw_core(const char *platform_raw) {
 int gw_observed_core(const char *prompt) {
     if (!prompt || !*prompt) return 0;
     return strstr(prompt, "observed Telegram group context") != NULL;
+}
+
+
+/* PoPs (batch3 cores): _is_gateway_hidden_reasoning_incomplete_turn/
+ * _format_concise_process_notification/_format_gateway_process_notification/
+ * _gateway_provider_error_reply/_hygiene_cooldown_for_failure/
+ * _auto_continue_freshness_window/_gateway_config_home/_current_max_iterations
+ * (resolve_turn_limit)/render_notice_line/_approval_send_outcome
+ * @ gateway/run.py. Catalog strings from locales/en.yaml. */
+static int gw_json_truthy(const json_t *v) {
+    if (!v) return 0;
+    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_STRING) return v->str_val && *v->str_val;
+    if (v->type == JSON_ARRAY || v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *gw_strip_dup_range(const char *s, size_t n) {
+    while (n > 0 && isspace((unsigned char)*s)) { s++; n--; }
+    while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+    char *out = malloc(n + 1);
+    if (!out) return NULL;
+    memcpy(out, s, n);
+    out[n] = '\0';
+    return out;
+}
+
+int gw_hidden_incomplete_core(const json_t *result) {
+    if (!result || result->type != JSON_OBJECT) return 0;
+    if (gw_json_truthy(json_object_get(result, "failed"))) return 0;
+    if (gw_json_truthy(json_object_get(result, "interrupted"))) return 0;
+    if (!gw_json_truthy(json_object_get(result, "partial"))) return 0;
+    json_t *ev = json_object_get(result, "error");
+    const char *es = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+    char *error_text = gw_strip_dup_range(es, strlen(es));
+    if (!error_text) return 0;
+    char low[1024];
+    size_t ln = strlen(error_text);
+    if (ln >= sizeof(low)) ln = sizeof(low) - 1;
+    for (size_t i = 0; i < ln; i++) low[i] = (char)tolower((unsigned char)error_text[i]);
+    low[ln] = '\0';
+    int has_marker = strstr(low, "remained incomplete after") != NULL;
+    if (!has_marker) {
+        free(error_text);
+        return 0;
+    }
+    json_t *fv = json_object_get(result, "final_response");
+    const char *fs = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : "";
+    char *final_text = gw_strip_dup_range(fs, strlen(fs));
+    int r = (!final_text || !*final_text || strcmp(final_text, error_text) == 0) ? 1 : 0;
+    free(error_text);
+    free(final_text);
+    return r;
+}
+
+void gw_concise_notify_core(const char *command, int exit_is_none,
+                            long long exit_code, const char *exit_str,
+                            const char *output, int has_duration,
+                            double duration, char *out, size_t out_size) {
+    int ok = exit_is_none || exit_code == 0;
+    char short_cmd[8192];
+    gw_shorten_command_core(command ? command : "", 80, short_cmd, sizeof(short_cmd));
+    char buf[16384];
+    snprintf(buf, sizeof(buf), "%s", ok ? "\xe2\x9c\x85 Background task finished"
+                                       : "\xe2\x9d\x8c Background task failed");
+    if (*short_cmd) {
+        strncat(buf, " \xe2\x80\x94 `", sizeof(buf) - strlen(buf) - 1);
+        strncat(buf, short_cmd, sizeof(buf) - strlen(buf) - 1);
+        strncat(buf, "`", sizeof(buf) - strlen(buf) - 1);
+    }
+    char details[512];
+    details[0] = '\0';
+    if (has_duration && duration >= 0) {
+        long long secs = (long long)duration;
+        if (secs >= 3600)
+            snprintf(details, sizeof(details), "%lldh %lldm", secs / 3600, (secs % 3600) / 60);
+        else if (secs >= 60)
+            snprintf(details, sizeof(details), "%lldm %llds", secs / 60, secs % 60);
+        else
+            snprintf(details, sizeof(details), "%llds", secs);
+    }
+    if (!ok) {
+        if (*details) strncat(details, ", ", sizeof(details) - strlen(details) - 1);
+        char piece[128];
+        if (exit_str)
+            snprintf(piece, sizeof(piece), "exit %s", exit_str);
+        else
+            snprintf(piece, sizeof(piece), "exit %lld", exit_code);
+        strncat(details, piece, sizeof(details) - strlen(details) - 1);
+    }
+    if (*details) {
+        strncat(buf, " (", sizeof(buf) - strlen(buf) - 1);
+        strncat(buf, details, sizeof(buf) - strlen(buf) - 1);
+        strncat(buf, ")", sizeof(buf) - strlen(buf) - 1);
+    }
+    if (!ok && output && *output) {
+        /* last 5 non-empty stripped lines */
+        char *copy = strdup(output);
+        if (copy) {
+            char *lines[64];
+            int nlines = 0;
+            char *save = NULL;
+            /* strip whole output first (Python .strip()) */
+            char *s = copy;
+            while (*s && isspace((unsigned char)*s)) s++;
+            size_t L = strlen(s);
+            while (L > 0 && isspace((unsigned char)s[L - 1])) s[--L] = '\0';
+            for (char *tok = strtok_r(s, "\n", &save); tok && nlines < 64;
+                 tok = strtok_r(NULL, "\n", &save)) {
+                char *t2 = tok;
+                while (*t2 && isspace((unsigned char)*t2)) t2++;
+                size_t tl = strlen(t2);
+                while (tl > 0 && isspace((unsigned char)t2[tl - 1])) t2[--tl] = '\0';
+                if (*t2) lines[nlines++] = t2;
+            }
+            int from = nlines > 5 ? nlines - 5 : 0;
+            char tail[8192];
+            tail[0] = '\0';
+            for (int i = from; i < nlines; i++) {
+                if (i > from) strncat(tail, "\n", sizeof(tail) - strlen(tail) - 1);
+                strncat(tail, lines[i], sizeof(tail) - strlen(tail) - 1);
+            }
+            size_t tlen = strlen(tail);
+            const char *use_tail = tail;
+            char trimmed[8192];
+            if (tlen > 500) {
+                snprintf(trimmed, sizeof(trimmed), "%s", tail + (tlen - 500));
+                use_tail = trimmed;
+            }
+            if (*use_tail) {
+                strncat(buf, ". Last output:\n```\n", sizeof(buf) - strlen(buf) - 1);
+                strncat(buf, use_tail, sizeof(buf) - strlen(buf) - 1);
+                strncat(buf, "\n```", sizeof(buf) - strlen(buf) - 1);
+            }
+            free(copy);
+        }
+    }
+    if (!ok) {
+        strncat(buf, "\nAsk me to rerun it or show the full log.",
+                sizeof(buf) - strlen(buf) - 1);
+    }
+    snprintf(out, out_size, "%s", buf);
+}
+
+static const char *gw_field_str(const json_t *o, const char *key) {
+    json_t *v = (o && o->type == JSON_OBJECT) ? json_object_get(o, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
+}
+
+void gw_process_notify_core(const json_t *evt, char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!evt || evt->type != JSON_OBJECT) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    const char *type = gw_field_str(evt, "type");
+    if (!type || !*type) type = "completion";
+    const char *sid = gw_field_str(evt, "session_id");
+    if (!sid) sid = "unknown";
+    const char *cmd = gw_field_str(evt, "command");
+    if (!cmd) cmd = "unknown";
+    if (strcmp(type, "watch_disabled") == 0 || strcmp(type, "watch_overflow_tripped") == 0 ||
+        strcmp(type, "watch_overflow_released") == 0) {
+        const char *msg = gw_field_str(evt, "message");
+        snprintf(out, out_size, "[IMPORTANT: %s]", msg ? msg : "");
+        return;
+    }
+    if (strcmp(type, "watch_match") == 0) {
+        const char *pat = gw_field_str(evt, "pattern");
+        const char *o = gw_field_str(evt, "output");
+        json_t *sup = json_object_get(evt, "suppressed");
+        long long supv = (sup && sup->type == JSON_NUMBER) ? (long long)sup->num_val : 0;
+        char buf[16384];
+        snprintf(buf, sizeof(buf),
+                 "[IMPORTANT: Background process %s matched watch pattern \"%s\".\nCommand: %s\nMatched output:\n%s",
+                 sid, pat ? pat : "?", cmd, o ? o : "");
+        if (supv) {
+            char tail[128];
+            snprintf(tail, sizeof(tail), "\n(%lld earlier matches were suppressed by rate limit)", supv);
+            strncat(buf, tail, sizeof(buf) - strlen(buf) - 1);
+        }
+        strncat(buf, "]", sizeof(buf) - strlen(buf) - 1);
+        snprintf(out, out_size, "%s", buf);
+        return;
+    }
+    snprintf(out, out_size, "none");
+}
+
+/* --- provider-error reply (unanchored search over LIVE marker families) --- */
+static int gw2_is_ws(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
+
+static const char *gw2_word(const char *p, const char *word) {
+    size_t n = strlen(word);
+    for (size_t i = 0; i < n; i++)
+        if (!p[i] || tolower((unsigned char)p[i]) != word[i]) return NULL;
+    return p + n;
+}
+
+static const char *gw2_word_ws(const char *p, const char *word) {
+    const char *e = gw2_word(p, word);
+    if (!e || !gw2_is_ws(*e)) return NULL;
+    while (gw2_is_ws(*e)) e++;
+    return e;
+}
+
+/* search: does words[] (ws-separated) appear anywhere (case-insensitive)? */
+static int gw2_find_words(const char *text, const char *words) {
+    /* split words into tokens */
+    char toks[8][64];
+    int ntok = 0;
+    const char *p = words;
+    while (*p && ntok < 8) {
+        while (*p == ' ') p++;
+        size_t n = 0;
+        while (p[n] && p[n] != ' ' && n < 63) n++;
+        memcpy(toks[ntok], p, n);
+        toks[ntok][n] = '\0';
+        ntok++;
+        p += n;
+    }
+    for (const char *s = text; *s; s++) {
+        const char *q = s;
+        int ok = 1;
+        for (int i = 0; i < ntok; i++) {
+            if (i + 1 < ntok) {
+                q = gw2_word_ws(q, toks[i]);
+                if (!q) { ok = 0; break; }
+            } else {
+                q = gw2_word(q, toks[i]);
+                if (!q) { ok = 0; break; }
+            }
+        }
+        if (ok) return 1;
+    }
+    return 0;
+}
+
+static int gw2_find_digit_token(const char *text, const char *digits,
+                                int left_blocked_by_digit_colon_comma_dot) {
+    size_t dn = strlen(digits);
+    for (const char *s = text; *s; s++) {
+        if (strncmp(s, digits, dn) == 0) {
+            int left_ok = !(s > text &&
+                            ((s[-1] >= '0' && s[-1] <= '9') ||
+                             (left_blocked_by_digit_colon_comma_dot &&
+                              (s[-1] == ':' || s[-1] == ',' || s[-1] == '.'))));
+            int right_ok = !(s[dn] >= '0' && s[dn] <= '9');
+            if (left_ok && right_ok) return 1;
+        }
+    }
+    return 0;
+}
+
+static int gw2_cat_rate_limit(const char *t) {
+    if (gw2_find_words(t, "rate limit")) return 1;
+    if (gw2_find_words(t, "rate-limited")) return 1;
+    if (gw2_find_digit_token(t, "429", 0)) return 1;
+    if (gw2_find_words(t, "quota")) return 1;
+    if (gw2_find_words(t, "usage limit")) return 1;
+    return 0;
+}
+
+static int gw2_cat_auth(const char *t) {
+    if (gw2_find_words(t, "provider authentication failed")) return 1;
+    if (gw2_find_words(t, "incorrect api key")) return 1;
+    if (gw2_find_words(t, "invalid api key")) return 1;
+    if (gw2_find_digit_token(t, "401", 1)) return 1;
+    return 0;
+}
+
+static int gw2_cat_policy(const char *t) {
+    static const char *pats[] = {
+        "cybersecurity risk", "security policy", "safety policy",
+        "policy violation", "disallowed", "moderation", NULL};
+    for (int i = 0; pats[i]; i++)
+        if (gw2_find_words(t, pats[i])) return 1;
+    if (gw2_find_words(t, "violate") || gw2_find_words(t, "violates") ||
+        gw2_find_words(t, "violated") || gw2_find_words(t, "violation"))
+        return 1;
+    if (gw2_find_words(t, "blocked because") || gw2_find_words(t, "blocked by") ||
+        gw2_find_words(t, "blocked under"))
+        return 1;
+    if (gw2_find_words(t, "request blocked") || gw2_find_words(t, "request rejected") ||
+        gw2_find_words(t, "request was blocked") || gw2_find_words(t, "request was rejected"))
+        return 1;
+    return 0;
+}
+
+static int gw2_cat_interrupted(const char *t) {
+    static const char *pats[] = {
+        "connection reset", "connection aborted", "broken pipe",
+        "server disconnected", "peer closed connection", "connection was closed",
+        "network connection lost", "unexpected eof", "incomplete chunked read",
+        "response ended prematurely", "socket hang up", NULL};
+    for (int i = 0; pats[i]; i++)
+        if (gw2_find_words(t, pats[i])) return 1;
+    if (gw2_find_words(t, "errno 103")) return 1;
+    if (gw2_find_words(t, "remoteprotocolerror") || gw2_find_words(t, "readerror"))
+        return 1;
+    return 0;
+}
+
+static int gw2_cat_unreachable(const char *t) {
+    static const char *pats[] = {
+        "connection refused", "actively refused", "no route to host",
+        "network is unreachable", "cannot connect", "failed to establish",
+        "could not connect", NULL};
+    for (int i = 0; pats[i]; i++)
+        if (gw2_find_words(t, pats[i])) return 1;
+    if (gw2_find_words(t, "winerror 10061")) return 1;
+    if (gw2_find_words(t, "errno 111")) return 1;
+    if (gw2_find_words(t, "connect error") || gw2_find_words(t, "connect timeout"))
+        return 1;
+    return 0;
+}
+
+static int gw2_cat_connection(const char *t) {
+    static const char *pats[] = {
+        "connection refused", "connection reset", "connection aborted",
+        "actively refused", "no route to host", "network is unreachable",
+        "cannot connect", "failed to establish", "could not connect", NULL};
+    for (int i = 0; pats[i]; i++)
+        if (gw2_find_words(t, pats[i])) return 1;
+    if (gw2_find_words(t, "connection error") || gw2_find_words(t, "connection timeout") ||
+        gw2_find_words(t, "connect error") || gw2_find_words(t, "connect timeout"))
+        return 1;
+    if (gw2_find_words(t, "winerror 10061")) return 1;
+    if (gw2_find_words(t, "errno 111")) return 1;
+    /* (?:\w+\.)?(?:api\s*)?connection / connect forms: dotted prefix then words */
+    for (const char *s = t; *s; s++) {
+        if (gw2_find_words(s, "connection error") || gw2_find_words(s, "connection timeout") ||
+            gw2_find_words(s, "connect error") || gw2_find_words(s, "connect timeout"))
+            return 1;
+        break;
+    }
+    return 0;
+}
+
+void gw_provider_reply_core(const char *text, char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    const char *t = text ? text : "";
+    const char *reply;
+    if (gw2_cat_rate_limit(t))
+        reply = "\xe2\x8f\xb1\xef\xb8\x8f The AI model service is rate-limiting requests. Wait a moment, then use /retry.";
+    else if (gw2_cat_auth(t))
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f Sign-in to the AI model service failed. Use /login to sign in again, or ask whoever runs this bot to run `hermes doctor` on the host.";
+    else if (gw2_cat_policy(t))
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f The AI model service rejected this request. Try rephrasing your message, or use /model to switch models.";
+    else if (gw2_cat_interrupted(t))
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f The connection to the AI model service was interrupted mid-request \xe2\x80\x94 usually transient. Use /retry to try again; if it keeps happening, run `hermes doctor` on the host.";
+    else if (gw2_cat_unreachable(t))
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f The AI model service isn't reachable right now \xe2\x80\x94 the configured model endpoint is not running or is unreachable. Wait a moment and use /retry; if it persists, run `hermes doctor` on the host.";
+    else if (gw2_cat_connection(t))
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f Hermes could not reach the AI model service (no further detail from the SDK). Use /retry to try again; if it persists, run `hermes doctor` on the host.";
+    else
+        reply = "\xe2\x9a\xa0\xef\xb8\x8f The AI model service kept failing. Use /retry to try again, or /model to switch models. Details are in the gateway log (`hermes logs`).";
+    snprintf(out, out_size, "%s", reply);
+}
+
+void gw_hygiene_cooldown_core(int has_state, long long state_streak,
+                              int has_store, long long store_return,
+                              int store_raises, double base,
+                              char *out, size_t out_size) {
+    long long streak = 1;
+    if (has_store) {
+        if (!store_raises) {
+            streak = store_return < 1 ? 1 : store_return;
+        } else if (has_state) {
+            streak = state_streak + 1;
+        }
+    } else if (has_state) {
+        streak = state_streak + 1;
+    }
+    static const int mults[] = {1, 3, 9};
+    long long idx = streak < 3 ? streak : 3;
+    if (idx < 1) idx = 1;
+    double v = base * (double)mults[idx - 1];
+    if (v > 3600.0) v = 3600.0;
+    snprintf(out, out_size, "%g", v);
+}
+
+int gw_freshness_env_core(int has_raw, const char *raw, double *out) {
+    if (!has_raw || !raw || !*raw) {
+        *out = 3600.0;
+        return 1;
+    }
+    char *end = NULL;
+    double v = strtod(raw, &end);
+    const char *q = end;
+    while (q && isspace((unsigned char)*q)) q++;
+    if (end == raw || !q || *q != '\0') {
+        *out = 3600.0;
+        return 1;
+    }
+    *out = v;
+    return 1;
+}
+
+void gw_config_home_core(int has_override, const char *override_str,
+                         const char *home_str, char *out, size_t out_size) {
+    if (has_override && override_str && *override_str)
+        snprintf(out, out_size, "%s", override_str);
+    else
+        snprintf(out, out_size, "%s", home_str ? home_str : "");
+}
+
+long long gw_resolve_turn_limit_core(int kind, double num, const char *str) {
+    const long long UNLIMITED = 9223372036854775807LL;
+    if (kind == 0 || kind == 1) return UNLIMITED;
+    if (kind == 2) {
+        long long n = (long long)num;
+        return n <= 0 ? UNLIMITED : n;
+    }
+    if (kind == 3) {
+        const char *s = str ? str : "";
+        while (*s && isspace((unsigned char)*s)) s++;
+        char buf[256];
+        size_t n = 0;
+        while (s[n] && n < sizeof(buf) - 1) {
+            buf[n] = (char)tolower((unsigned char)s[n]);
+            n++;
+        }
+        buf[n] = '\0';
+        while (n > 0 && isspace((unsigned char)buf[n - 1])) buf[--n] = '\0';
+        if (!*buf) return UNLIMITED;
+        static const char *spell[] = {"none", "null", "unlimited", "infinite",
+                                      "infinity", "inf", "-1", "0", NULL};
+        for (int i = 0; spell[i]; i++)
+            if (strcmp(buf, spell[i]) == 0) return UNLIMITED;
+        if (!strcmp(buf, "\xe2\x88\x9e")) return UNLIMITED;
+        char *end = NULL;
+        long long v = strtoll(buf, &end, 10);
+        if (end != buf) {
+            const char *q = end;
+            while (*q && isspace((unsigned char)*q)) q++;
+            if (*q == '\0') return v <= 0 ? UNLIMITED : v;
+        }
+        double fv = strtod(buf, &end);
+        if (end != buf) {
+            const char *q = end;
+            while (*q && isspace((unsigned char)*q)) q++;
+            if (*q == '\0') {
+                long long iv = (long long)fv;
+                return iv <= 0 ? UNLIMITED : iv;
+            }
+        }
+        return UNLIMITED;
+    }
+    return UNLIMITED;
+}
+
+void gw_render_notice_core(const char *text, char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!text) return;
+    const char *s = text;
+    while (*s && isspace((unsigned char)*s)) s++;
+    size_t n = strlen(s);
+    while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+    if (n >= out_size) n = out_size - 1;
+    memcpy(out, s, n);
+    out[n] = '\0';
+}
+
+const char *gw_approval_outcome_core(int kind) {
+    /* kind: 0 none-future, 1 timeout, 2 exception, 3 success, 4 ambiguous-dict, 5 declined, 6 other-false */
+    switch (kind) {
+        case 0: return "failed";
+        case 1: return "ambiguous";
+        case 2: return "failed";
+        case 3: return "sent";
+        case 4: return "ambiguous";
+        case 5: return "declined";
+        default: return "failed";
+    }
 }
 
 
