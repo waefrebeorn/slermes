@@ -1,21 +1,27 @@
-/* gate: real__agent_auxiliary_client_py___record_route_info — GAP sentinel for _record_route_info */
+/* gate: _record_route_info */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_record_route_info";
-}
-
+#include "json.h"
+extern char *auxc_record_route_info_core(json_t *route_info, const char *provider, const char *model);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _record_route_info <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_record_route_info");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *ri = json_obj_get(fx, "route_info");
+        json_t *copy = ri ? json_copy(ri) : json_object();
+        char *rr = auxc_record_route_info_core(copy, (json_obj_get(fx, "provider") && json_obj_get(fx, "provider")->type == JSON_STRING ? json_obj_get(fx, "provider")->str_val : NULL), (json_obj_get(fx, "model") && json_obj_get(fx, "model")->type == JSON_STRING ? json_obj_get(fx, "model")->str_val : NULL));
+        char pack[4096];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        json_free(copy);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

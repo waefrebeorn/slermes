@@ -1,21 +1,27 @@
-/* gate: real__agent_auxiliary_client_py___get_aux_model_for_provider — GAP sentinel for _get_aux_model_for_provider */
+/* gate: _get_aux_model_for_provider */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_get_aux_model_for_provider";
-}
-
+#include "json.h"
+extern char *auxc_get_aux_model_for_provider_core(const char *provider_id, int prefer_fast, const char *fast_pick, const char *profile_resolve, const char *profile_default, const char *legacy_pick, int nous_blocked);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _get_aux_model_for_provider <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_get_aux_model_for_provider");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char *rr = auxc_get_aux_model_for_provider_core((json_obj_get(fx, "p") && json_obj_get(fx, "p")->type == JSON_STRING ? json_obj_get(fx, "p")->str_val : NULL),
+            json_obj_get(fx, "prefer_fast") && json_obj_get(fx, "prefer_fast")->type == JSON_BOOL && json_obj_get(fx, "prefer_fast")->bool_val ? 1 : 0,
+            (json_obj_get(fx, "fast") && json_obj_get(fx, "fast")->type == JSON_STRING ? json_obj_get(fx, "fast")->str_val : NULL), (json_obj_get(fx, "resolve") && json_obj_get(fx, "resolve")->type == JSON_STRING ? json_obj_get(fx, "resolve")->str_val : NULL), (json_obj_get(fx, "default") && json_obj_get(fx, "default")->type == JSON_STRING ? json_obj_get(fx, "default")->str_val : NULL), (json_obj_get(fx, "legacy") && json_obj_get(fx, "legacy")->type == JSON_STRING ? json_obj_get(fx, "legacy")->str_val : NULL),
+            json_obj_get(fx, "blocked") && json_obj_get(fx, "blocked")->type == JSON_BOOL && json_obj_get(fx, "blocked")->bool_val ? 1 : 0);
+        char pack[512];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

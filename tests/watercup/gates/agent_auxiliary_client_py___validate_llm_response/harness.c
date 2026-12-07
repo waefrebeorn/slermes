@@ -1,25 +1,28 @@
-/* gate: agent_auxiliary_client_py___validate_llm_response — traced copy of aux__validate_llm_response */
+/* gate: _validate_llm_response */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-extern int aux__validate_llm_response(const char *input);
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("aux__validate_llm_response");
-    int result = aux__validate_llm_response(input);
-    WCUP_VALINT(result);
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("aux__validate_llm_response");
-}
-
+#include "json.h"
+extern char *auxc_validate_llm_response_core(const json_t *response, const char *task);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s aux__validate_llm_response <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("_validate_llm_response");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char *rr = auxc_validate_llm_response_core(json_obj_get(fx, "response"), "vision");
+        char pack[8192];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("_validate_llm_response");
     }
     return 0;
 }

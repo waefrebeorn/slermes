@@ -5422,3 +5422,529 @@ char *auxc_build_call_kwargs_core(
 }
 
 
+/* PoPs (batch2c cores): _normalize_vision_provider/_fast_lane_config_fields/
+ * _extract_url_query_params/_get_aux_model_for_provider/
+ * _validate_llm_response/_convert_openai_images_to_anthropic/
+ * _translate_anthropic_response_format/_coerce_llm_message/
+ * _effective_provider_for_client/_record_route_info/
+ * _resolve_moa_aggregator/_log_skip_unhealthy @ agent/auxiliary_client.py. */
+char *auxc_normalize_vision_provider_core(const char *provider, const char *main_provider_seam,
+                                          const json_t *alias_extra) {
+    return auxc_normalize_aux_provider_core(provider, main_provider_seam, alias_extra);
+}
+
+char *auxc_fast_lane_config_fields_core(const json_t *config, char *prov, size_t psz,
+                                        char *model, size_t msz) {
+    int non_reasoning = 0;
+    auxc_fast_lane_fields(config, prov, psz, model, msz, &non_reasoning);
+    char *out = NULL;
+    if (asprintf(&out, "%s|%s|%d", prov, model, non_reasoning ? 1 : 0) < 0)
+        out = auxc_xstrdup("");
+    return out;
+}
+
+static void auxc_percent_decode(const char *in, char *out, size_t out_sz) {
+    size_t o = 0;
+    for (size_t i = 0; in[i] && o + 1 < out_sz; i++) {
+        if (in[i] == '%' && isxdigit((unsigned char)in[i + 1]) && isxdigit((unsigned char)in[i + 2])) {
+            char hex[3] = {in[i + 1], in[i + 2], '\0'};
+            out[o++] = (char)strtol(hex, NULL, 16);
+            i += 2;
+        } else if (in[i] == '+') {
+            out[o++] = ' ';
+        } else {
+            out[o++] = in[i];
+        }
+    }
+    out[o] = '\0';
+}
+
+char *auxc_extract_url_query_params_core(const char *url) {
+    const char *u = url ? url : "";
+    const char *qmark = strchr(u, '?');
+    if (!qmark || !qmark[1] || qmark[1] == '#') {
+        char *out = NULL;
+        if (asprintf(&out, "%s|none", u) < 0) out = auxc_xstrdup("");
+        return out;
+    }
+    const char *qend = strchr(qmark, '#');
+    size_t qlen = qend ? (size_t)(qend - qmark - 1) : strlen(qmark + 1);
+    char *clean = NULL;
+    if (asprintf(&clean, "%.*s%s", (int)(qmark - u), u, qend ? qend : "") < 0)
+        clean = auxc_xstrdup(u);
+    /* parse pairs in order, first value per key */
+    char *params = auxc_xstrdup("");
+    size_t plen = 0;
+    const char *p = qmark + 1;
+    const char *end = qmark + 1 + qlen;
+    char (*seen)[128] = NULL;
+    size_t seen_n = 0, seen_cap = 0;
+    while (p < end) {
+        const char *amp = memchr(p, '&', (size_t)(end - p));
+        const char *seg_end = amp ? amp : end;
+        const char *eq = memchr(p, '=', (size_t)(seg_end - p));
+        char kb[256], vb[1024];
+        if (eq) {
+            size_t kl = (size_t)(eq - p);
+            if (kl >= sizeof(kb)) kl = sizeof(kb) - 1;
+            memcpy(kb, p, kl);
+            kb[kl] = '\0';
+            size_t vl = (size_t)(seg_end - eq - 1);
+            if (vl >= sizeof(vb)) vl = sizeof(vb) - 1;
+            memcpy(vb, eq + 1, vl);
+            vb[vl] = '\0';
+        } else {
+            size_t kl = (size_t)(seg_end - p);
+            if (kl >= sizeof(kb)) kl = sizeof(kb) - 1;
+            memcpy(kb, p, kl);
+            kb[kl] = '\0';
+            vb[0] = '\0';
+        }
+        char dk[256], dv[1024];
+        auxc_percent_decode(kb, dk, sizeof(dk));
+        auxc_percent_decode(vb, dv, sizeof(dv));
+        int dup = 0;
+        if (!*dv) {
+            p = amp ? amp + 1 : end;
+            continue;
+        }
+        for (size_t s = 0; s < seen_n; s++)
+            if (strcmp(seen[s], dk) == 0) dup = 1;
+        if (!dup) {
+            if (seen_n >= seen_cap) {
+                seen_cap = seen_cap ? seen_cap * 2 : 8;
+                seen = realloc(seen, seen_cap * sizeof(*seen));
+            }
+            if (seen) snprintf(seen[seen_n++], sizeof(seen[0]), "%s", dk);
+            char piece[1400];
+            snprintf(piece, sizeof(piece), "%s%s=%s", plen ? "," : "", dk, dv);
+            char *np = realloc(params, plen + strlen(piece) + 1);
+            if (np) { params = np; strcpy(params + plen, piece); plen += strlen(piece); }
+        }
+        p = amp ? amp + 1 : end;
+    }
+    free(seen);
+    char *out = NULL;
+    if (asprintf(&out, "%s|%s", clean, params) < 0) out = auxc_xstrdup("");
+    free(clean);
+    free(params);
+    return out;
+}
+
+char *auxc_get_aux_model_for_provider_core(const char *provider_id, int prefer_fast,
+                                           const char *fast_pick,
+                                           const char *profile_resolve,
+                                           const char *profile_default,
+                                           const char *legacy_pick,
+                                           int nous_blocked) {
+    const char *picked = "";
+    if (prefer_fast) {
+        if (fast_pick && *fast_pick) picked = fast_pick;
+        else if (profile_resolve && *profile_resolve) picked = profile_resolve;
+    }
+    if (!*picked && profile_default && *profile_default) picked = profile_default;
+    if (!*picked && legacy_pick) picked = legacy_pick;
+    if (*picked && provider_id) {
+        char *lp = lowerdup(provider_id);
+        /* strip */
+        if (lp) {
+            char *s = auxc_strip_dup(lp);
+            free(lp);
+            lp = s;
+        }
+        int is_nous = lp && strcmp(lp, "nous") == 0;
+        free(lp);
+        if (is_nous && nous_blocked) return auxc_xstrdup("");
+    }
+    return auxc_xstrdup(picked);
+}
+
+static const char *auxc_field_str(const json_t *obj, const char *key) {
+    if (!obj || obj->type != JSON_OBJECT) return NULL;
+    json_t *v = json_object_get(obj, key);
+    return (v && v->type == JSON_STRING) ? v->str_val : NULL;
+}
+
+static char *auxc_extract_response_text_core(const json_t *response) {
+    const char *ot = auxc_field_str(response, "output_text");
+    if (ot) {
+        char *s = auxc_strip_dup(ot);
+        if (s && *s) return s;
+        free(s);
+    }
+    json_t *output = json_object_get(response, "output");
+    if (!output || output->type != JSON_ARRAY) return auxc_xstrdup("");
+    char *joined = auxc_xstrdup("");
+    size_t jlen = 0;
+    for (size_t i = 0; i < output->c.count; i++) {
+        json_t *item = output->c.items[i];
+        const char *itype = auxc_field_str(item, "type");
+        if (itype && strcmp(itype, "message") != 0) continue;
+        json_t *content = item ? json_object_get(item, "content") : NULL;
+        if (!content || content->type != JSON_ARRAY) continue;
+        for (size_t k = 0; k < content->c.count; k++) {
+            json_t *part = content->c.items[k];
+            const char *pt = auxc_field_str(part, "type");
+            if (pt && strcmp(pt, "output_text") != 0 && strcmp(pt, "text") != 0) continue;
+            const char *tx = auxc_field_str(part, "text");
+            if (!tx) continue;
+            char *ts = auxc_strip_dup(tx);
+            if (!ts || !*ts) { free(ts); continue; }
+            char *np = realloc(joined, jlen + strlen(ts) + 2);
+            if (!np) { free(ts); break; }
+            joined = np;
+            if (jlen) joined[jlen++] = '\n';
+            strcpy(joined + jlen, ts);
+            jlen += strlen(ts);
+            free(ts);
+        }
+    }
+    return joined;
+}
+
+/* Returns pack: "raise:none" | "raise:envelope" | "raise:invalid" | "ok|<dump>" */
+char *auxc_validate_llm_response_core(const json_t *response, const char *task) {
+    (void)task;
+    if (!response || response->type == JSON_NULL) return auxc_xstrdup("raise:none");
+    const json_t *resp = response;
+    json_t *owned_resp = NULL;
+    json_t *choices = json_object_get(resp, "choices");
+    int has_choices = choices && choices->type == JSON_ARRAY && choices->c.count > 0;
+    if (!has_choices) {
+        json_t *data = json_object_get(resp, "data");
+        if (data && data->type == JSON_OBJECT) {
+            json_t *succ = json_object_get(resp, "success");
+            if (succ && succ->type == JSON_BOOL && !succ->bool_val)
+                return auxc_xstrdup("raise:envelope");
+            json_t *dch = json_object_get(data, "choices");
+            if (dch && dch->type == JSON_ARRAY && dch->c.count > 0) {
+                /* LIVE synthesizes SimpleNamespace choices (message dicts
+                 * pass through; finish_reason defaults to "stop"). */
+                owned_resp = json_object();
+                json_t *new_choices = json_array();
+                for (size_t ci = 0; ci < dch->c.count; ci++) {
+                    json_t *ch = dch->c.items[ci];
+                    json_t *msg = (ch && ch->type == JSON_OBJECT) ? json_object_get(ch, "message") : NULL;
+                    if (!msg || msg->type != JSON_OBJECT) continue;
+                    json_t *nch = json_object();
+                    json_object_set(nch, "message", json_copy(msg));
+                    json_t *fr = json_object_get(ch, "finish_reason");
+                    json_object_set(nch, "finish_reason",
+                                    fr && fr->type == JSON_STRING && fr->str_val && *fr->str_val
+                                        ? json_copy(fr) : json_string("stop"));
+                    json_append(new_choices, nch);
+                }
+                if (new_choices->c.count > 0) {
+                    json_object_set(owned_resp, "choices", new_choices);
+                    resp = owned_resp;
+                    choices = json_object_get(resp, "choices");
+                    has_choices = choices && choices->type == JSON_ARRAY && choices->c.count > 0;
+                } else {
+                    json_free(new_choices);
+                    json_free(owned_resp);
+                    owned_resp = NULL;
+                }
+            }
+        }
+    }
+    int valid = 0;
+    if (has_choices) {
+        json_t *first = choices->c.items[0];
+        if (first && first->type == JSON_OBJECT && json_object_get(first, "message"))
+            valid = 1;
+    }
+    if (!valid) {
+        char *text = auxc_extract_response_text_core(resp);
+        if (!text || !*text) {
+            free(text);
+            if (owned_resp) json_free(owned_resp);
+            return auxc_xstrdup("raise:invalid");
+        }
+        json_t *synth = json_object();
+        json_t *choice = json_object();
+        json_t *msg = json_object();
+        json_object_set(msg, "content", json_string(text));
+        json_object_set(choice, "message", msg);
+        json_t *fr = json_object_get(resp, "finish_reason");
+        json_object_set(choice, "finish_reason",
+                        fr && fr->type == JSON_STRING ? json_copy(fr) : json_string("stop"));
+        json_t *arr = json_array();
+        json_append(arr, choice);
+        json_object_set(synth, "choices", arr);
+        char *d = json_dumps_default(synth);
+        json_free(synth);
+        free(text);
+        if (owned_resp) json_free(owned_resp);
+        char *out = NULL;
+        if (asprintf(&out, "ok|%s", d ? d : "{}") < 0) out = auxc_xstrdup("ok|{}");
+        free(d);
+        return out;
+    }
+    char *d = json_dumps_default(resp);
+    if (owned_resp) json_free(owned_resp);
+    char *out = NULL;
+    if (asprintf(&out, "ok|%s", d ? d : "{}") < 0) out = auxc_xstrdup("ok|{}");
+    free(d);
+    return out;
+}
+
+char *auxc_convert_openai_images_core(const json_t *messages) {
+    json_t *out = json_array();
+    if (!messages || messages->type != JSON_ARRAY) {
+        char *d = json_dumps_default(out);
+        json_free(out);
+        return d;
+    }
+    for (size_t i = 0; i < messages->c.count; i++) {
+        json_t *msg = messages->c.items[i];
+        json_t *content = (msg && msg->type == JSON_OBJECT) ? json_object_get(msg, "content") : NULL;
+        if (!content || content->type != JSON_ARRAY) {
+            json_append(out, json_copy(msg));
+            continue;
+        }
+        json_t *new_content = json_array();
+        int changed = 0;
+        for (size_t k = 0; k < content->c.count; k++) {
+            json_t *block = content->c.items[k];
+            const char *btype = auxc_field_str(block, "type");
+            const char *anth_type = NULL;
+            const char *media_type = NULL;
+            if (btype && strcmp(btype, "image_url") == 0) { anth_type = "image"; media_type = "image/png"; }
+            else if (btype && strcmp(btype, "video_url") == 0) { anth_type = "video"; media_type = "video/mp4"; }
+            if (!anth_type) {
+                json_append(new_content, json_copy(block));
+                continue;
+            }
+            json_t *inner = json_object_get(block, btype);
+            const char *url = auxc_field_str(inner, "url");
+            if (!url) url = "";
+            json_t *source = json_object();
+            if (strncmp(url, "data:", 5) == 0) {
+                const char *comma = strchr(url, ',');
+                const char *b64 = comma ? comma + 1 : "";
+                /* header = url up to comma; media from header between ':' and ';' */
+                char hdr[512];
+                size_t hl = comma ? (size_t)(comma - url) : strlen(url);
+                if (hl >= sizeof(hdr)) hl = sizeof(hdr) - 1;
+                memcpy(hdr, url, hl);
+                hdr[hl] = '\0';
+                const char *colon = strchr(hdr, ':');
+                const char *semi = strchr(hdr, ';');
+                char mt[128];
+                if (colon && semi && semi > colon + 1) {
+                    size_t ml = (size_t)(semi - colon - 1);
+                    if (ml >= sizeof(mt)) ml = sizeof(mt) - 1;
+                    memcpy(mt, colon + 1, ml);
+                    mt[ml] = '\0';
+                    media_type = mt;
+                }
+                json_object_set(source, "type", json_string("base64"));
+                json_object_set(source, "media_type", json_string(media_type));
+                json_object_set(source, "data", json_string(b64));
+            } else {
+                json_object_set(source, "type", json_string("url"));
+                json_object_set(source, "url", json_string(url));
+            }
+            json_t *nb = json_object();
+            json_object_set(nb, "type", json_string(anth_type));
+            json_object_set(nb, "source", source);
+            json_append(new_content, nb);
+            changed = 1;
+        }
+        if (changed) {
+            json_t *copy = json_copy(msg);
+            json_object_set(copy, "content", new_content);
+            json_append(out, copy);
+        } else {
+            json_free(new_content);
+            json_append(out, json_copy(msg));
+        }
+    }
+    char *d = json_dumps_default(out);
+    json_free(out);
+    return d;
+}
+
+char *auxc_translate_anthropic_response_format_core(json_t *kwargs, const json_t *response_format) {
+    if (response_format && response_format->type == JSON_OBJECT) {
+        const char *ft = auxc_field_str(response_format, "type");
+        json_t *schema = NULL;
+        json_t *owned_schema = NULL;
+        if (ft && strcmp(ft, "json_schema") == 0) {
+            json_t *js = json_object_get(response_format, "json_schema");
+            if (js && js->type == JSON_OBJECT && json_object_get(js, "schema")) {
+                schema = json_object_get(js, "schema");
+            }
+        } else if (ft && strcmp(ft, "json_object") == 0) {
+            owned_schema = json_object();
+            json_object_set(owned_schema, "type", json_string("object"));
+            schema = owned_schema;
+        }
+        if (schema) {
+            json_t *oc = json_object_get(kwargs, "output_config");
+            if (!oc || oc->type != JSON_OBJECT) {
+                oc = json_object();
+                json_object_set(kwargs, "output_config", oc);
+            }
+            json_t *fmt = json_object();
+            json_object_set(fmt, "type", json_string("json_schema"));
+            json_object_set(fmt, "schema", json_copy(schema));
+            json_object_set(oc, "format", fmt);
+        }
+        if (owned_schema) json_free(owned_schema);
+    }
+    return json_dumps_default(kwargs);
+}
+
+char *auxc_coerce_llm_message_core(const json_t *response) {
+    if (!response || response->type == JSON_NULL) return auxc_xstrdup("none");
+    if (response->type == JSON_STRING) return json_dumps_default(response);
+    if (response->type == JSON_OBJECT) {
+        json_t *choices = json_object_get(response, "choices");
+        if (!choices) return json_dumps_default(response);
+        if (choices->type != JSON_ARRAY || choices->c.count == 0) {
+            if (choices->type == JSON_ARRAY) return auxc_xstrdup("none");
+            return json_dumps_default(response);
+        }
+        json_t *first = choices->c.items[0];
+        json_t *msg = (first && first->type == JSON_OBJECT) ? json_object_get(first, "message") : NULL;
+        if (!msg || msg->type == JSON_NULL) return auxc_xstrdup("none");
+        return json_dumps_default(msg);
+    }
+    return json_dumps_default(response);
+}
+
+char *auxc_effective_provider_for_client_core(const json_t *client_attrs, const char *fallback) {
+    if (client_attrs && client_attrs->type == JSON_OBJECT) {
+        json_t *v = json_object_get(client_attrs, "_hermes_aux_effective_provider");
+        if (v && v->type == JSON_STRING && v->str_val && *v->str_val)
+            return auxc_xstrdup(v->str_val);
+    }
+    return auxc_xstrdup(fallback ? fallback : "");
+}
+
+char *auxc_record_route_info_core(json_t *route_info, const char *provider, const char *model) {
+    if (!route_info || route_info->type != JSON_OBJECT) return auxc_xstrdup("none");
+    json_object_set(route_info, "provider", json_string(provider ? provider : "auto"));
+    json_object_set(route_info, "model", json_string(model ? model : "default"));
+    return json_dumps_default(route_info);
+}
+
+char *auxc_resolve_moa_aggregator_core(const json_t *moa_cfg, const char *preset_name) {
+    /* normalize_moa_config subset: presets dict (stripped names) or legacy
+     * flat config as the default preset; default_preset fallback first key. */
+    const json_t *presets = NULL;
+    int legacy = 0;
+    if (moa_cfg && moa_cfg->type == JSON_OBJECT) {
+        json_t *praw = json_object_get(moa_cfg, "presets");
+        if (praw && praw->type == JSON_OBJECT && praw->c.count > 0) presets = praw;
+    }
+    if (!presets) {
+        legacy = 1;
+    }
+    const char *want = preset_name;
+    char *want_buf = NULL;
+    if (!want || !*want) {
+        if (!legacy && moa_cfg) {
+            json_t *dv = json_object_get(moa_cfg, "default_preset");
+            if (dv && dv->type == JSON_STRING && dv->str_val) {
+                char *s = auxc_strip_dup(dv->str_val);
+                if (s && *s && json_object_get(presets, s)) {
+                    want_buf = s;
+                } else {
+                    free(s);
+                }
+            }
+        }
+        if (!want_buf) {
+            if (!legacy && presets) {
+                want_buf = auxc_xstrdup(presets->c.count ? presets->c.keys[0] : "");
+            } else {
+                want_buf = auxc_xstrdup("default");
+            }
+        }
+        want = want_buf;
+    }
+    const json_t *preset = NULL;
+    if (legacy) {
+        if (strcmp(want, "default") == 0)
+            preset = moa_cfg;
+    } else {
+        for (size_t i = 0; i < presets->c.count; i++) {
+            char *clean = auxc_strip_dup(presets->c.keys[i] ? presets->c.keys[i] : "");
+            int hit = clean && strcmp(clean, want) == 0;
+            free(clean);
+            if (hit) { preset = presets->c.items[i]; break; }
+        }
+    }
+    free(want_buf);
+    if (!preset || preset->type != JSON_OBJECT) return auxc_xstrdup("none");
+    json_t *agg = json_object_get(preset, "aggregator");
+    char *ap = NULL, *am = NULL;
+    if (agg && agg->type == JSON_OBJECT) {
+        ap = auxc_stripped_str(json_object_get(agg, "provider"));
+        am = auxc_stripped_str(json_object_get(agg, "model"));
+        /* _clean_slot: invalid slot (missing either, or provider moa) drops
+         * to DEFAULT_MOA_AGGREGATOR */
+        int invalid = 0;
+        if (!ap || !*ap || !am || !*am) invalid = 1;
+        if (!invalid) {
+            char *low = lowerdup(ap);
+            if (low && strcmp(low, "moa") == 0) invalid = 1;
+            free(low);
+        }
+        if (invalid) {
+            free(ap); free(am);
+            ap = auxc_xstrdup("openrouter");
+            am = auxc_xstrdup("anthropic/claude-opus-4.8");
+        }
+    } else {
+        ap = auxc_xstrdup("openrouter");
+        am = auxc_xstrdup("anthropic/claude-opus-4.8");
+    }
+    char *out = NULL;
+    if (ap && *ap && am && *am) {
+        char *low = lowerdup(ap);
+        int is_moa = low && strcmp(low, "moa") == 0;
+        free(low);
+        if (!is_moa) {
+            if (asprintf(&out, "%s|%s", ap, am) < 0) out = NULL;
+        }
+    }
+    free(ap);
+    free(am);
+    return out ? out : auxc_xstrdup("none");
+}
+
+static struct { char *key; double logged_at; } auxc_logged_cache[128];
+static size_t auxc_logged_count = 0;
+
+int auxc_log_skip_unhealthy_core(const char *label, const char *task,
+                                 double now_epoch, double *out_logged_at) {
+    (void)task;
+    if (!label) return 0;
+    char *norm = auxc_normalize_chain_label(label);
+    if (!norm || !*norm) { free(norm); return 0; }
+    for (size_t i = 0; i < auxc_logged_count; i++) {
+        if (strcmp(auxc_logged_cache[i].key, norm) == 0) {
+            if (now_epoch - auxc_logged_cache[i].logged_at >= 60.0) {
+                auxc_logged_cache[i].logged_at = now_epoch;
+                if (out_logged_at) *out_logged_at = now_epoch;
+                free(norm);
+                return 1;
+            }
+            free(norm);
+            return 0;
+        }
+    }
+    if (auxc_logged_count < 128) {
+        auxc_logged_cache[auxc_logged_count].key = norm;
+        auxc_logged_cache[auxc_logged_count].logged_at = now_epoch;
+        auxc_logged_count++;
+    } else {
+        free(norm);
+    }
+    if (out_logged_at) *out_logged_at = now_epoch;
+    return 1;
+}
+
