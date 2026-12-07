@@ -1,15 +1,32 @@
-"""twin for tools/wake_word.py:resume (thin: shared runtime, cross-OS)."""
+"""twin for speech/wake_word/listener.py:resume."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
-
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/wake_word.py"
+    PY_MODULE = "speech/wake_word/listener.py"
     PY_FN = "resume"
-    C_FN = "ww_detector_resume"
+    C_FN = "resume"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        cls = vars(self._mod)["WakeWordDetector"]
+        import threading as _th
+        obj = object.__new__(cls)
+        obj._lock = _th.RLock()
+        obj._thread = types.SimpleNamespace(is_alive=lambda: True)
+        obj._stop = _th.Event()
+        r = obj.resume()
+        return "returned" if r is None else "value"
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
