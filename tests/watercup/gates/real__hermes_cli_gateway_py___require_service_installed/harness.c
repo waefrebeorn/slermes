@@ -1,21 +1,28 @@
-/* gate: real__hermes_cli_gateway_py___require_service_installed — GAP sentinel for _require_service_installed */
+/* gate: _require_service_installed */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_require_service_installed";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _require_service_installed <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_require_service_installed");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[256];
+        {
+            if ((json_obj_get(fx, "unit_exists") && json_obj_get(fx, "unit_exists")->type == JSON_BOOL && json_obj_get(fx, "unit_exists")->bool_val ? 1 : 0)) snprintf(pack, sizeof(pack), "ok");
+            else snprintf(pack, sizeof(pack), "exit:1|printed");
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

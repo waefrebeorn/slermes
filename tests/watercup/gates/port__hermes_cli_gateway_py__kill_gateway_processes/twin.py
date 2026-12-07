@@ -1,65 +1,48 @@
-"""twin for hermes_cli/gateway.py:kill_gateway_processes (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/gateway.py:kill_gateway_processes."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/gateway.py"
     PY_FN = "kill_gateway_processes"
     C_FN = "kill_gateway_processes"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        stub = types.ModuleType("gateway.status")
+        stub.get_process_start_time = lambda pid: 111.0
+        stub.partition_gateway_pids_by_scope = lambda pids: (list(pids), [])
+        saved_mod = sys.modules.get("gateway.status")
+        saved_find = mod.find_gateway_pids
+        saved_term = mod.terminate_pid
+        saved_cap = mod._capture_gateway_argv
+        calls = []
+        try:
+            sys.modules["gateway.status"] = stub
+            mod.find_gateway_pids = lambda exclude_pids=None, all_profiles=False: list(fx.get("pids") or [])
+            mod._capture_gateway_argv = lambda pid: ["gateway", "run"]
+            mod.terminate_pid = lambda pid, force=False, expected_start_time=None: calls.append("%s:%s" % (pid, "1" if force else "0"))
+            r = self._fn(force=bool(fx.get("force")))
+            return "%s|killed:%s" % (",".join(calls), r)
+        finally:
+            if saved_mod is None:
+                sys.modules.pop("gateway.status", None)
+            else:
+                sys.modules["gateway.status"] = saved_mod
+            mod.find_gateway_pids = saved_find
+            mod.terminate_pid = saved_term
+            mod._capture_gateway_argv = saved_cap
+
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
