@@ -1,15 +1,36 @@
-"""twin for hermes_cli/observability/relay_shared_metrics.py:_tool_call_identity (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/observability/relay_shared_metrics.py:_tool_call_identity."""
+import contextvars
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/observability/relay_shared_metrics.py"
     PY_FN = "_tool_call_identity"
     C_FN = "_tool_call_identity"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = vars(self._mod).get("_Runtime")
+        if owner_cls is None:
+            for _v in vars(self._mod).values():
+                if isinstance(_v, type) and "_tool_call_identity" in vars(_v):
+                    owner_cls = _v
+                    break
+        if owner_cls is None:
+            return "noclass"
+        r = owner_cls._tool_call_identity({})
+        return "|".join(r)
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()

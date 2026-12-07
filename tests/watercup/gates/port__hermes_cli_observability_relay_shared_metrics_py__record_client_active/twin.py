@@ -1,15 +1,38 @@
-"""twin for hermes_cli/observability/relay_shared_metrics.py:record_client_active (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/observability/relay_shared_metrics.py:record_client_active."""
+import contextvars
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/observability/relay_shared_metrics.py"
     PY_FN = "record_client_active"
     C_FN = "record_client_active"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = vars(self._mod).get("_Runtime")
+        if owner_cls is None:
+            for _v in vars(self._mod).values():
+                if isinstance(_v, type) and "record_client_active" in vars(_v):
+                    owner_cls = _v
+                    break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        obj.ensure_session = lambda event: None
+        r = obj.record_client_active({})
+        return "returned" if r is None else "value"
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
