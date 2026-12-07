@@ -16,6 +16,8 @@
 #ifdef STANDALONE_WEB_SERVER
 #include <pwd.h>
 #include <unistd.h>
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 static void hermes_get_home(char *buf, size_t sz) {
     const char *h = getenv("SLERMES_HOME");
     if (h && *h) {
@@ -23,7 +25,7 @@ static void hermes_get_home(char *buf, size_t sz) {
     } else {
         const char *home = getenv("HOME");
         if (!home) home = getpwuid(getuid())->pw_dir;
-        snprintf(buf, sz, "%s/.slermes", home ? home : "/tmp");
+        snprintf(buf, sz, "%s/.slermes", home ? home : slermes_home_fallback());
     }
 }
 #else
@@ -257,7 +259,7 @@ int skills_discover(skill_info_t *skills, int max_skills, const char *extra_path
     } else {
         const char *e = getenv("HOME");
         if (!e) e = getpwuid(getuid())->pw_dir;
-        snprintf(home, sizeof(home), "%s/.slermes", e ? e : "/tmp");
+        snprintf(home, sizeof(home), "%s/.slermes", e ? e : slermes_home_fallback());
     }
 #endif
     snprintf(base_dir, sizeof(base_dir), "%s/skills", home);

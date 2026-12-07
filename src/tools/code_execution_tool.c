@@ -13,6 +13,8 @@
 #include <unistd.h>
 #include <regex.h>
 #include "hermes_core_types.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* Built-in helpers available inside the sandbox without import. */
 static const char *BUILTIN_HELPERS[] = {"json_parse", "shell_quote", "retry", NULL};
@@ -37,7 +39,7 @@ char *cet_env_temp_dir(void) {
     /* Python: writable temp dir — REAL. */
     const char *t = getenv("TMPDIR");
     if (t && *t && access(t, W_OK) == 0) return strdup(t);
-    if (access("/tmp", W_OK) == 0) return strdup("/tmp");
+    if (access(slermes_tmp_fallback(), W_OK) == 0) return strdup(slermes_tmp_fallback());
     return strdup(".");
 }
 

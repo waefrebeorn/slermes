@@ -49,6 +49,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 #define _GNU_SOURCE
 
@@ -1125,7 +1127,7 @@ bool desktop_set_default_project_dir(const char *path) {
 bool desktop_get_default_project_dir(char *path, size_t size) {
     if (!path || size == 0) return false;
     if (g_default_project_dir[0] == '\0') {
-        strncpy(path, getenv("HOME") ? getenv("HOME") : "/tmp", size - 1);
+        strncpy(path, getenv("HOME") ? getenv("HOME") : slermes_home_fallback(), size - 1);
         path[size - 1] = '\0';
         return true;
     }

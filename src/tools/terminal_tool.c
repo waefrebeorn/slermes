@@ -9,6 +9,8 @@
 
 #include "hermes_core_types.h"
 #include "hermes_json.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 /* statvfs(3) is POSIX-only. Provide the same shape on Windows via GetDiskFreeSpaceEx so the
  * free-space check keeps working instead of being compiled out. */
 #ifdef _WIN32
@@ -636,7 +638,7 @@ bool terminal_has_isolation_overrides(const char *task_id) {
 void terminal_resolve_task_host_cwd(const char *task_id, char *out, size_t out_sz) {
     const char *cwd = getenv("PWD");
     if (!cwd) cwd = getenv("HOME");
-    snprintf(out, out_sz, "%s", cwd ? cwd : "/tmp");
+    snprintf(out, out_sz, "%s", cwd ? cwd : slermes_tmp_fallback());
     (void)task_id;
 }
 

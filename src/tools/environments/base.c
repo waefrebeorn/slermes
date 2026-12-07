@@ -46,6 +46,8 @@
 #include <ctype.h>
 #include "noc_w30_base_0c99d4_p1.h"
 #include "noc_w30_base_0c99d4_p2.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ------------------------------------------------------------------ */
 /* string builder                                                      */
@@ -747,7 +749,7 @@ json_t *w30_base_0c99d4_probe_nonlogin(const json_t *in) {
 }
 
 json_t *w30_base_0c99d4_init_paths(const json_t *in) {
-    const char *temp_dir = jstr_or(in, "temp_dir", "/tmp");
+    const char *temp_dir = jstr_or(in, "temp_dir", slermes_tmp_fallback());
     const char *raw_sid = jstr_or(in, "session_id", "");
     char sid[13];                      /* uuid.uuid4().hex[:12] is the seam answer */
     char *root;
@@ -884,7 +886,7 @@ json_t *w30_base_0c99d4_usable_cwd(const json_t *in) {
 
 json_t *w30_base_0c99d4_temp_dir(const json_t *in) {
     (void)in;
-    return json_string("/tmp");
+    return json_string(slermes_tmp_fallback());
 }
 
 json_t *w30_base_0c99d4_script_kwargs(const json_t *in) {
@@ -1006,7 +1008,7 @@ json_t *w30_base_0c99d4_stdin_heredoc(const json_t *in) {
 }
 
 json_t *w30_base_0c99d4_staged_stdin_path(const json_t *in) {
-    char *root = s_temp_root(jstr_or(in, "temp_dir", "/tmp"));
+    char *root = s_temp_root(jstr_or(in, "temp_dir", slermes_tmp_fallback()));
     sb b;
     char *o;
     sb_init(&b);

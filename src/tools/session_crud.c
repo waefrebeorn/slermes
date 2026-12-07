@@ -602,7 +602,7 @@ char *session_crud_handler(const char *args_json, const char *task_id) {
                 char lock_path[8192];
                 snprintf(lock_path, sizeof(lock_path),
                          "%s/.hermes/sessions/.compression_%s.json",
-                         getenv("HERMES_HOME") ? getenv("HERMES_HOME") : getenv("HOME") ? getenv("HOME") : "/tmp",
+                         getenv("HERMES_HOME") ? getenv("HERMES_HOME") : getenv("HOME") ? getenv("HOME") : slermes_home_fallback(),
                          session_id);
                 FILE *f = fopen(lock_path, "w");
                 if (f) {
@@ -630,7 +630,7 @@ char *session_crud_handler(const char *args_json, const char *task_id) {
             char lock_path[8192];
             snprintf(lock_path, sizeof(lock_path),
                      "%s/.hermes/sessions/.compression_%s.json",
-                     getenv("HERMES_HOME") ? getenv("HERMES_HOME") : getenv("HOME") ? getenv("HOME") : "/tmp",
+                     getenv("HERMES_HOME") ? getenv("HERMES_HOME") : getenv("HOME") ? getenv("HOME") : slermes_home_fallback(),
                      session_id);
             /* Read lock file, verify holder matches */
             FILE *f = fopen(lock_path, "r");
@@ -671,7 +671,7 @@ char *session_crud_handler(const char *args_json, const char *task_id) {
             char lock_path[8192];
             snprintf(lock_path, sizeof(lock_path),
                      "%s/.hermes/sessions/.compression_%s.json",
-                     getenv("HERMES_HOME") ? getenv("HERMES_HOME") : getenv("HOME") ? getenv("HOME") : "/tmp",
+                     getenv("HERMES_HOME") ? getenv("HERMES_HOME") : getenv("HOME") ? getenv("HOME") : slermes_home_fallback(),
                      session_id);
             FILE *f = fopen(lock_path, "r");
             if (!f) {

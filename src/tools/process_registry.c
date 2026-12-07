@@ -28,6 +28,8 @@
 #include <sys/stat.h>
 #include <sys/file.h>
 #include <dirent.h>
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 #define MAX_OUTPUT_CHARS 200000
 #define FINISHED_TTL_SECONDS 1800
@@ -681,7 +683,7 @@ static void terminate_host_pid(pid_t pid, long expected_start) {
 /* PoP: _env_temp_dir @ tools/process_registry.py:ProcessRegistry._env_temp_dir */
 static const char *_env_temp_dir(void *env_ref, char *buf, size_t buflen) {
     (void)env_ref;
-    snprintf(buf, buflen, "/tmp");
+    hermes_temp_dir(buf, buflen);
     return buf;
 }
 

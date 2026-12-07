@@ -6,11 +6,13 @@
 #include <stdint.h>
 #include "hermes_json.h"
 #include "hermes_logger.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ── tools/tts_tool.py: 12 missing functions ── */
 
 /* PoP: default_output_dir @ tools/tts_tool.py:_default_output_dir */
-char *default_output_dir(void) { return strdup("/tmp"); }
+char *default_output_dir(void) { return strdup(slermes_tmp_fallback()); }
 
 /* PoP: local_tts_warmers @ tools/tts_tool_lifecycle.py:_local_tts_warmers */
 char *local_tts_warmers(void) { return strdup("[]"); }

@@ -19,6 +19,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* ══════════════════════════════════════════════════════════════════════
  * Hit Testing
@@ -325,7 +327,7 @@ bool event_handle_key(app_state_t *app, int key, int mod) {
                     if (s) {
                         char out_path[1024];
                         snprintf(out_path, sizeof(out_path), "%s/export-%s.json",
-                                 getenv("HOME") ? getenv("HOME") : "/tmp", s->id);
+                                 getenv("HOME") ? getenv("HOME") : slermes_home_fallback(), s->id);
                         extern bool desktop_session_export(const char *id,
                                                           const char *path,
                                                           const char *format);

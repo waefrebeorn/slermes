@@ -24,6 +24,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <time.h>
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ================================================================
  *  Internal helpers
@@ -141,7 +143,7 @@ static char *tool_disk_clean_temp(const char *args_json) {
     }
 
     /* Clean common temp dirs */
-    const char *temp_dirs[] = {"/tmp", NULL};
+    const char *temp_dirs[] = {slermes_tmp_fallback(), NULL};
     char *home = getenv("HOME");
     char home_tmp[4096];
     if (home) {
@@ -181,7 +183,7 @@ static char *tool_disk_status(const char *args_json) {
 
     /* Report temp dir sizes */
     char tmp_size[32], cache_size[32] = "0 B";
-    unsigned long long tmp_total = dir_size("/tmp");
+    unsigned long long tmp_total = dir_size(slermes_tmp_fallback());
     format_size(tmp_total, tmp_size, sizeof(tmp_size));
 
     char *home = getenv("HOME");

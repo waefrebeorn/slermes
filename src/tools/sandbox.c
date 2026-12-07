@@ -15,6 +15,8 @@
 #include <libgen.h>
 #include <fnmatch.h>
 #include <ctype.h>
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* Scratch dir mirroring tempfile.gettempdir(). Static buffer: use immediately. */
 static const char *hermes_temp_dir_cached(void) {
@@ -79,7 +81,7 @@ void sandbox_init(void) {
     if (!tmp || !*tmp) tmp = getenv("TMP");
     if (tmp && *tmp) sandbox_add_allowed_dir(tmp);
 #else
-    sandbox_add_allowed_dir("/tmp");
+    sandbox_add_allowed_dir(slermes_tmp_fallback()());
 #endif
     /* The working tree the agent was started in is in scope too: a batch copy of a file that sits
      * beside the binary is not an escape attempt. */

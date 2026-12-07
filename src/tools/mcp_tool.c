@@ -29,6 +29,8 @@
 #include <ctype.h>
 #include <sys/stat.h>
 #include "port_utils_ports.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* ================================================================
  *  State
@@ -3512,7 +3514,7 @@ int mcp_ensure_sdk(char *out_msg, size_t out_sz) {
 /* PoP: mcp_workspace_folder @ tools/mcp_tool_config.py:_workspace_folder */
 void mcp_workspace_folder(char *out, size_t out_sz) {
     const char *home = getenv("HOME");
-    snprintf(out, out_sz, "%s/.slermes/mcp", home ? home : "/tmp");
+    snprintf(out, out_sz, "%s/.slermes/mcp", home ? home : slermes_home_fallback());
 }
 
 /* PoP: mcp_make_redirect_header_stripper @ tools/mcp_tool_errors.py:_make_redirect_header_stripper */

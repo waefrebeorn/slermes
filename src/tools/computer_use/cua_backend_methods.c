@@ -1,4 +1,6 @@
 #include "hermes_core_types.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 #define _GNU_SOURCE
 /*
  * port_cua_backend_methods.c — real, self-contained ports of the pure-logic
@@ -625,7 +627,7 @@ json_t *cua_standard_runtime_launch_args(const json_t *args,
         const char *tmpdir = getenv("TMPDIR");
         char buf[256];
         snprintf(buf, sizeof(buf), "%s/hermes-cua-standard-%08x%08x.sock",
-                 (tmpdir && *tmpdir) ? tmpdir : "/tmp",
+                 (tmpdir && *tmpdir) ? tmpdir : slermes_tmp_fallback(),
                  rnd, (unsigned int)(rnd * 2654435761u));
         private_socket = strdup(buf);
     }

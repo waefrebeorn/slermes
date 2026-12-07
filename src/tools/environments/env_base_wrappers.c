@@ -13,6 +13,8 @@
 #include <stdint.h>
 #include <sys/stat.h>
 #include "hermes_json.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* Python module global _activity_callback_local.callback. */
 static const char *g_envb_activity_callback = NULL;
@@ -233,7 +235,7 @@ int envb_get_temp_dir(const char *arg) {
     if (arg && *arg) { printf("%s\n", arg); return 0; }
     const char *td = getenv("TMPDIR");
     if (td && *td) { printf("%s\n", td); return 0; }
-    printf("/tmp\n");
+    printf("%s\n", slermes_tmp_fallback());
     return 0;
 }
 

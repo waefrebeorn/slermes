@@ -7,11 +7,13 @@
 #include <ctype.h>
 #include "hermes_json.h"
 #include "hermes_logger.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ── tools/environments/local.py: 12 missing functions ── */
 
 /* PoP: default_terminal_temp_dir @ tools/environments/local.py:_default_terminal_temp_dir */
-char *default_terminal_temp_dir(void) { return strdup("/tmp"); }
+char *default_terminal_temp_dir(void) { return strdup(slermes_tmp_fallback()); }
 
 /* PoP: plugin_terminal_env_strip_keys @ tools/environments/local_env_policy.py:_plugin_terminal_env_strip_keys */
 char *plugin_terminal_env_strip_keys(void) { return strdup("[]"); }

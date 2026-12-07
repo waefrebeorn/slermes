@@ -12,6 +12,8 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "hermes_json.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* PoP: envl_u_msys_to_windows_path @ tools/environments/local.py:_msys_to_windows_path */
 int envl_u_msys_to_windows_path(const char *arg) {
@@ -504,11 +506,11 @@ int envl_u_prepend_shell_init(const char *arg) {
 /* PoP: envl_get_temp_dir @ tools/environments/local.py:get_temp_dir */
 int envl_get_temp_dir(const char *arg) {
     /* Python: POSIX-safe temp. Arg = "state\tresult". */
-    if (!arg || !*arg) { printf("/tmp\n"); return 0; }
+    if (!arg || !*arg) { printf("%s\n", slermes_tmp_fallback()); return 0; }
     const char *tab = strchr(arg, '\t');
     int state = arg[0] == '1';
-    if (!state) { printf("/tmp\n"); return 0; }
-    printf("%s\n", tab ? tab + 1 : "/tmp");
+    if (!state) { printf("%s\n", slermes_tmp_fallback()); return 0; }
+    printf("%s\n", tab ? tab + 1 : slermes_tmp_fallback());
     return 0;
 }
 

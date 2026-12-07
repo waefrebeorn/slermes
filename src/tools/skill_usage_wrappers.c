@@ -13,6 +13,8 @@
 #include <time.h>
 #include "hermes_json.h"
 #include "skill_usage.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* PoP: su_latest_activity_at @ tools/skill_usage.py:latest_activity_at */
 double su_latest_activity_at(const void *record) {
@@ -99,7 +101,7 @@ const char *su_usage_file(const char *hermes_home, char *out, size_t sz) {
 }
 /* PoP: su_usage_file_lock @ tools/skill_usage.py:_usage_file_lock */
 const char *su_usage_file_lock(const char *hermes_home, char *out, size_t sz) {
-    snprintf(out, sz, "%s/.usage.json.lock", hermes_home ? hermes_home : "/tmp");
+    snprintf(out, sz, "%s/.usage.json.lock", hermes_home ? hermes_home : slermes_home_fallback());
     return out;
 }
 /* PoP: su_archive_dir @ tools/skill_usage.py:_archive_dir */

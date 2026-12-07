@@ -30,6 +30,8 @@
 #include <termios.h>
 #include <poll.h>
 #include <fcntl.h>
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 #ifndef _XOPEN_SOURCE
 #define _XOPEN_SOURCE 700
 #endif
@@ -1086,7 +1088,7 @@ static const char *check_workdir(const char *workdir) {
  * Port of Python terminal_tool.check_disk_usage_warning(). */
 static const char *check_disk_usage(const char *workdir) {
 #if defined(__linux__) || defined(__APPLE__)
-    const char *path = workdir && workdir[0] ? workdir : "/tmp";
+    const char *path = workdir && workdir[0] ? workdir : slermes_tmp_fallback();
     struct statfs sfs;
     if (statfs(path, &sfs) != 0) return NULL;
     unsigned long long free_bytes = (unsigned long long)sfs.f_bfree * (unsigned long long)sfs.f_bsize;

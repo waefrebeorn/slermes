@@ -15,6 +15,8 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <time.h>
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* GW13: Kanban notifier thread function
  * Polls kanban board JSON files for pending notification events and
@@ -46,7 +48,7 @@ void *thread_kanban_notifier(void *arg) {
         /* Scan board files on disk */
         char boards_dir[4096];
         snprintf(boards_dir, sizeof(boards_dir), "%s/.hermes/kanban/boards",
-                 getenv("HOME") ? getenv("HOME") : "/tmp");
+                 getenv("HOME") ? getenv("HOME") : slermes_home_fallback());
 
         DIR *dir = opendir(boards_dir);
         if (!dir) continue;
