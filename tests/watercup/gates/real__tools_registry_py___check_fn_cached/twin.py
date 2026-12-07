@@ -1,15 +1,31 @@
-"""twin for tools/registry.py:_check_fn_cached (thin: shared runtime, cross-OS)."""
+"""twin for tools/registry.py:_check_fn_cached."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/registry.py"
     PY_FN = "_check_fn_cached"
-    C_FN = "tools_registry_u_check_fn_cached"
+    C_FN = "_check_fn_cached"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        calls = []
+        def _fn():
+            calls.append(1)
+            return True
+        r1 = self._fn(_fn)
+        r2 = self._fn(_fn)
+        return "%s|%s|%d" % (r1, r2, len(calls))
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
