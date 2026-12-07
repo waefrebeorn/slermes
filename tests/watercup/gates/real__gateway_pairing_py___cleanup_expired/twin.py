@@ -1,65 +1,38 @@
-"""twin for gateway/pairing.py:_cleanup_expired (thin: shared runtime, cross-OS)."""
+"""twin for gateway/pairing.py:_cleanup_expired."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/pairing.py"
     PY_FN = "_cleanup_expired"
-    C_FN = "cleanup_expired"
+    C_FN = "_cleanup_expired"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "_cleanup_expired" in vars(_v):
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        obj._dir = Path(tempfile.mkdtemp())
+        obj._pending_path = lambda platform: obj._dir / "pending.json"
+        obj._load_json = lambda path: {}
+        obj._save_json = lambda path, data: None
+        r = obj._cleanup_expired(fx.get("platform") or "telegram")
+        return "returned" if r is None else "value"
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
