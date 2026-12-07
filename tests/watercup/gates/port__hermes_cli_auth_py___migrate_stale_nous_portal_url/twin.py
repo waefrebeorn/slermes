@@ -1,61 +1,40 @@
-"""twin for hermes_cli/auth.py:_migrate_stale_nous_portal_url (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/auth.py:_migrate_stale_nous_portal_url."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/auth.py"
     PY_FN = "_migrate_stale_nous_portal_url"
-    C_FN = "auth_migrate_stale_nous_portal_url"
+    C_FN = "_migrate_stale_nous_portal_url"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        import hermes_cli.auth_nous as _an
+        providers = {"nous": {"portal_base_url": fx.get("stored") or "https://old.example/x"}}
+        saved_hosts = getattr(_an, "_NOUS_STALE_PORTAL_HOSTS", None)
+        saved_def = getattr(_an, "DEFAULT_NOUS_PORTAL_URL", None)
+        try:
+            if saved_hosts is not None:
+                _an._NOUS_STALE_PORTAL_HOSTS = frozenset({"old.example"})
+            if saved_def is not None:
+                _an.DEFAULT_NOUS_PORTAL_URL = "https://new.example"
+            _an._migrate_stale_nous_portal_url(providers)
+            return str(providers["nous"]["portal_base_url"])
+        finally:
+            if saved_hosts is not None:
+                _an._NOUS_STALE_PORTAL_HOSTS = saved_hosts
+            if saved_def is not None:
+                _an.DEFAULT_NOUS_PORTAL_URL = saved_def
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()

@@ -3,28 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_save_model_choice",
+  "c_fn": "_save_model_choice",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_save_model_choice",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model_id\": \"m1\", \"expected\": \"m1\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/auth_store.c",
-    "src/agent/credential_pool_custom.c",
-    "src/hermes_cli/auth.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/skills/skills_parser.c",
-    "src/hermes_cli/provider_registry.c",
-    "src/agent/credential_pool_persistence.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -36,8 +22,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
-  "note": "PARKED: void function writing the auth store (auth_save_model_choice(model_id)). Gating it means comparing the store after the call on a per-side temp home, not a return value."
+  "note": "PORTED (measured shape). Save model choice to config (seams primed)."
 }

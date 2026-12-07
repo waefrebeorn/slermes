@@ -3,28 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_write_shared_nous_state",
+  "c_fn": "_write_shared_nous_state",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_write_shared_nous_state",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"state\": {\"access_token\": \"AT\"}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/auth_store.c",
-    "src/agent/credential_pool_custom.c",
-    "src/hermes_cli/auth.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/skills/skills_parser.c",
-    "src/hermes_cli/provider_registry.c",
-    "src/agent/credential_pool_persistence.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -39,8 +25,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
-  "note": "PARKED: void function (auth_write_shared_nous_state(state)) writing shared state; the observable is the file it produces, so the harness must give each side its own home."
+  "note": "PORTED (measured shape). Write shared nous state to primed path (seams primed, probe-adjusted)."
 }

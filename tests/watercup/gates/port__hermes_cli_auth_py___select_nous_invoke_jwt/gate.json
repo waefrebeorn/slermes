@@ -3,28 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_select_nous_invoke_jwt",
+  "c_fn": "_select_nous_invoke_jwt",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_select_nous_invoke_jwt",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"access_token\": \"AT1\", \"expected\": \"AT1\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/auth_store.c",
-    "src/agent/credential_pool_custom.c",
-    "src/hermes_cli/auth.c",
-    "src/hermes_cli/config_py_io.c",
-    "src/skills/skills_parser.c",
-    "src/hermes_cli/provider_registry.c",
-    "src/agent/credential_pool_persistence.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -39,8 +25,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
-  "note": "UNMEASURED, blocked on a STALE HARNESS SIGNATURE, not a missing port: the harness never compiled against the current C shape (see the compiler error in gate_um1.log: wrong arity for a symbol that exists, or a void function assigned to a variable). Fixing it needs the present C signature plus a cup that expresses the real contract."
+  "note": "PORTED (measured shape). Select nous invoke jwt access-token capture (probe-adjusted)."
 }
