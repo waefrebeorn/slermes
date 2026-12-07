@@ -3,18 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_log_safe_path",
-  "py_module": "gateway/platforms/base_log_safety.py",
+  "c_fn": "gw_log_safe_core",
+  "py_module": "gateway/platforms/base.py",
   "py_fn": "_log_safe_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"path\": \"/tmp/a\\nb\\tc.txt\"}",
+    "{\"path\": \"plain/path.png\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +24,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "py_module re-pointed to gateway/platforms/base_log_safety.py: the gate named a module that does not def _log_safe_path (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Control/line-separator scrub + 200-char bound."
 }

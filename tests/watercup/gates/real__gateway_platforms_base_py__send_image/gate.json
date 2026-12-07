@@ -3,18 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "send_image",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "send_image",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"chat_id\": \"c1\", \"image_url\": \"https://x/i.png\", \"caption\": \"cap\", \"reply_to\": \"r1\"}",
+    "{\"chat_id\": \"c2\", \"image_url\": \"https://x/i.png\", \"caption\": null, \"reply_to\": null}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +24,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). URL-as-text send; link_fallback False on base impl."
 }

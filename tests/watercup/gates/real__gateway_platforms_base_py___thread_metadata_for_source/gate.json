@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_thread_metadata_for_source",
+  "c_fn": "gw_thread_meta_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_thread_metadata_for_source",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"platform\": \"telegram\", \"thread_id\": \"42\", \"chat_type\": \"dm\", \"scope_id\": null, \"message_id\": \"m1\", \"reply_to_id\": null, \"profile\": \" work \"}",
+    "{\"platform\": \"slack\", \"thread_id\": \"t1\", \"chat_type\": \"channel\", \"scope_id\": \"T123\", \"message_id\": \"m2\", \"reply_to_id\": null, \"profile\": \"\"}",
+    "{\"platform\": \"discord\", \"thread_id\": null, \"chat_type\": \"dm\", \"scope_id\": null, \"message_id\": null, \"reply_to_id\": null, \"profile\": \"work\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +25,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Thread/slack/telegram-dm/profile metadata composition; empty metadata returns None before profile branch."
 }

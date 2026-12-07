@@ -2506,3 +2506,133 @@ void gw_multi_images_core(const json_t *images, const json_t *outcomes,
     snprintf(out, out_size, "%s|%d|%s", routes, delivered ? 1 : 0,
              delivered ? "none" : "all images failed to send");
 }
+
+/* PoPs (batch9 cores): _log_safe_path/_strip_media_directives/_thread_metadata_for_source
+ * @ gateway/platforms/base.py (+ base_log_safety, agent/redact const). */
+void gw_log_safe_core(const char *path, char *out, size_t out_size) {
+    const unsigned char *p = (const unsigned char *)(path ? path : "");
+    size_t n = 0;
+    size_t cps = 0;
+    while (*p && cps < 200) {
+        const unsigned char *seq = p;
+        size_t slen = 1;
+        unsigned long cp;
+        if (*p < 0x80) { cp = *p; }
+        else if ((*p & 0xE0) == 0xC0 && (p[1] & 0xC0) == 0x80) { cp = ((*p & 0x1F) << 6) | (p[1] & 0x3F); slen = 2; }
+        else if ((*p & 0xF0) == 0xE0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80) { cp = ((*p & 0x0F) << 12) | ((p[1] & 0x3F) << 6) | (p[2] & 0x3F); slen = 3; }
+        else if ((*p & 0xF8) == 0xF0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80 && (p[3] & 0xC0) == 0x80) { cp = ((*p & 0x07) << 18) | ((p[1] & 0x3F) << 12) | ((p[2] & 0x3F) << 6) | (p[3] & 0x3F); slen = 4; }
+        else { cp = *p; }
+        int unsafe = (cp <= 0x1F || cp == 0x7F || cp == 0x85 || cp == 0x2028 || cp == 0x2029);
+        if (unsafe) {
+            if (n + 1 < out_size) out[n++] = '?';
+        } else {
+            for (size_t i = 0; i < slen && n + 1 < out_size; i++) out[n++] = seq[i];
+        }
+        p += slen;
+        cps++;
+    }
+    out[n] = '\0';
+}
+
+void gw_strip_media_core(const char *text, int extensionless_valid,
+                         char *out, size_t out_size) {
+    if (!text || !*text) { snprintf(out, out_size, "%s", text ? text : ""); return; }
+    if (!strstr(text, "MEDIA:") && !strstr(text, "[[audio_as_voice]]") &&
+        !strstr(text, "[[as_document]]")) {
+        snprintf(out, out_size, "%s", text);
+        return;
+    }
+    char buf[8192];
+    snprintf(buf, sizeof(buf), "%s", text);
+    /* marker removal (str.replace semantics: all non-overlapping) */
+    {
+        const char *markers[2] = {"[[audio_as_voice]]", "[[as_document]]"};
+        for (int m = 0; m < 2; m++) {
+            size_t ml = strlen(markers[m]);
+            char *p;
+            while ((p = strstr(buf, markers[m])) != NULL)
+                memmove(p, p + ml, strlen(p + ml) + 1);
+        }
+    }
+    /* MEDIA: tag deletion (known-ext unconditional; extensionless gated by flag) */
+    static const char *known_exts[] = {".png", ".jpg", ".jpeg", ".gif", ".webp",
+                                       ".mp4", ".mov", ".webm", ".mkv", ".mp3",
+                                       ".wav", ".ogg", ".pdf", ".txt", ".md", ".zip"};
+    for (;;) {
+        char *p = strstr(buf, "MEDIA:");
+        if (!p) break;
+        char *tok = p + 6;
+        char *end = tok;
+        while (*end && !isspace((unsigned char)*end)) end++;
+        size_t tlen = end - tok;
+        int known = 0;
+        for (size_t e = 0; e < sizeof(known_exts) / sizeof(known_exts[0]); e++) {
+            size_t el = strlen(known_exts[e]);
+            if (tlen >= el) {
+                const char *tail = tok + tlen - el;
+                int eq = 1;
+                for (size_t i = 0; i < el; i++)
+                    if (tolower((unsigned char)tail[i]) != known_exts[e][i]) eq = 0;
+                if (eq) known = 1;
+            }
+        }
+        if (known || extensionless_valid) {
+            memmove(p, end, strlen(end) + 1);
+        } else {
+            break;
+        }
+    }
+    snprintf(out, out_size, "%s", buf);
+}
+
+void gw_thread_meta_core(const char *thread_id, const char *platform,
+                         const char *scope_id, const char *chat_type,
+                         const char *message_id, const char *reply_to_id,
+                         const char *profile, char *out, size_t out_size) {
+    int has_meta = thread_id && *thread_id;
+    char slack_id[256] = "";
+    if (platform && strcmp(platform, "slack") == 0 && scope_id && *scope_id)
+        snprintf(slack_id, sizeof(slack_id), "%s", scope_id);
+    if (!has_meta && !*slack_id) { snprintf(out, out_size, "none"); return; }
+    char items[2048];
+    items[0] = '\0';
+    if (has_meta) snprintf(items, sizeof(items), "thread_id=%s", thread_id);
+    if (*slack_id) {
+        if (*items) strncat(items, ",", sizeof(items) - strlen(items) - 1);
+        strncat(items, "slack_team_id=", sizeof(items) - strlen(items) - 1);
+        strncat(items, slack_id, sizeof(items) - strlen(items) - 1);
+    }
+    if (platform && strcmp(platform, "telegram") == 0 && chat_type &&
+        strcmp(chat_type, "dm") == 0) {
+        strncat(items, ",telegram_dm_topic_reply_fallback=True",
+                sizeof(items) - strlen(items) - 1);
+        if (!thread_id || !(strcmp(thread_id, "") == 0 || strcmp(thread_id, "1") == 0)) {
+            char piece[512];
+            snprintf(piece, sizeof(piece), ",direct_messages_topic_id=%s", thread_id ? thread_id : "");
+            strncat(items, piece, sizeof(items) - strlen(items) - 1);
+        }
+        const char *anchor = reply_to_id && *reply_to_id ? reply_to_id : message_id;
+        if (anchor) {
+            char piece[512];
+            snprintf(piece, sizeof(piece), ",telegram_reply_to_message_id=%s", anchor);
+            strncat(items, piece, sizeof(items) - strlen(items) - 1);
+        }
+    }
+    if (profile && *profile) {
+        /* LIVE: profile stripped before check */
+        const char *s = profile;
+        while (*s && isspace((unsigned char)*s)) s++;
+        size_t l = strlen(s);
+        while (l > 0 && isspace((unsigned char)s[l - 1])) l--;
+        if (l > 0) {
+            char prof[256];
+            if (l >= sizeof(prof)) l = sizeof(prof) - 1;
+            memcpy(prof, s, l);
+            prof[l] = '\0';
+            char piece[512];
+            snprintf(piece, sizeof(piece), ",hermes_profile=%s", prof);
+            strncat(items, piece, sizeof(items) - strlen(items) - 1);
+        }
+    }
+    snprintf(out, out_size, "%s", items);
+}
