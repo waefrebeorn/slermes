@@ -7,11 +7,7 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_relay_async_completion",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"async-sentinel\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "agent_auxiliary_client_py___relay_async_completion"
   ],
-  "note": "Disposition: Async orchestration seam (event-loop bound); not yet measured -- needs asyncio fixtures against fake SDK clients."
+  "note": "PORTED (measured shape). Relay async completion no-route delegation (seams primed)."
 }

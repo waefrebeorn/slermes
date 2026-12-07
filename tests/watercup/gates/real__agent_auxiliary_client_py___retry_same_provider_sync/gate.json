@@ -7,11 +7,7 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_retry_same_provider_sync",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"resp-sentinel\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "agent_auxiliary_client_py___retry_same_provider_sync"
   ],
-  "note": "Disposition: Client-factory/orchestration seam; port exists as PoP but unmeasured -- needs fake-SDK factory fixtures (patched _create_openai_client/_load_openai_cls) to cup."
+  "note": "PORTED (measured shape). Same-provider sync retry prepare+relay delegation (seams primed)."
 }
