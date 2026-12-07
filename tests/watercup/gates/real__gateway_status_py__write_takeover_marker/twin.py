@@ -1,61 +1,55 @@
-"""twin for gateway/status.py:write_takeover_marker (thin: shared runtime, cross-OS)."""
+"""twin for gateway/status.py:write_takeover_marker."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/status.py"
     PY_FN = "write_takeover_marker"
-    C_FN = "gwstatus_write_takeover_marker"
+    C_FN = "write_takeover_marker"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        import tempfile, os as _os, json as _json
+        td = Path(tempfile.mkdtemp())
+        marker = td / ".gateway-takeover.json"
+        saved_path = mod._get_takeover_marker_path
+        saved_home = mod._get_process_hermes_home
+        saved_start = mod._get_process_start_time
+        saved_utc = mod._utc_now_iso
+        saved_getpid = _os.getpid
+        try:
+            mod._get_takeover_marker_path = lambda home=None: marker
+            mod._get_process_hermes_home = lambda: Path(fx.get("process_home") or "/home/u/.hermes")
+            mod._get_process_start_time = lambda pid: fx.get("start_time")
+            mod._utc_now_iso = lambda: "2026-01-02T03:04:05+00:00"
+            _os.getpid = lambda: int(fx.get("stopper_pid") or 9999)
+            kw = {}
+            if fx.get("target_home"):
+                kw["target_home"] = Path(fx["target_home"])
+            if fx.get("has_start"):
+                kw["target_start_time"] = fx.get("target_start")
+            r = self._fn(int(fx.get("target_pid") or 4242), **kw)
+            rec = _json.loads(marker.read_text()) if marker.exists() else {}
+            def _norm(v):
+                return str(v).replace("\\", "/") if v else v
+            return "%s|%s|%s|%s|%s|%s" % (r, rec.get("target_pid"), rec.get("target_start_time"), _norm(rec.get("target_hermes_home")), rec.get("replacer_pid"), _norm(rec.get("replacer_hermes_home")))
+        finally:
+            mod._get_takeover_marker_path = saved_path
+            mod._get_process_hermes_home = saved_home
+            mod._get_process_start_time = saved_start
+            mod._utc_now_iso = saved_utc
+            _os.getpid = saved_getpid
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()
