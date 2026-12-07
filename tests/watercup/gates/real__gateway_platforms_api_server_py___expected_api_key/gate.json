@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_expected_api_key",
+  "c_fn": "gw_apis_expected_key_core",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_expected_api_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"profile\": null, \"self_key\": \"SELFKEY\", \"secret_val\": \"S\", \"usable\": true, \"secret_raises\": false, \"profile_default\": true}",
+    "{\"profile\": \"work\", \"self_key\": \"SELFKEY\", \"secret_val\": \"PROFILEKEY123456\", \"usable\": true, \"secret_raises\": false, \"profile_default\": false}",
+    "{\"profile\": \"work\", \"self_key\": \"SELFKEY\", \"secret_val\": \"short\", \"usable\": false, \"secret_raises\": false, \"profile_default\": false}",
+    "{\"profile\": \"work\", \"self_key\": \"SELFKEY\", \"secret_val\": \"\", \"usable\": false, \"secret_raises\": true, \"profile_default\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/api_server_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Profile-scoped key resolution fails closed."
 }

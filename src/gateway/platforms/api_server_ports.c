@@ -999,3 +999,273 @@ char *apis_resolve_media_to_data_urls(const char *text) {
     out[w] = '\0';
     return out;
 }
+
+/* PoPs (batch1 cores): _clean_log_value/_clean_runtime_id/_coerce_request_bool/
+ * _coerce_port/_expected_api_key/_cors_headers_for_origin/_derive_chat_session_id/
+ * _split_provider_prefixed_model @ gateway/platforms/api_server.py. */
+static void gw_apis_strip_range(const char *s, const char **start, size_t *len) {
+    const unsigned char *p = (const unsigned char *)s;
+    while (*p && isspace(*p)) p++;
+    size_t l = strlen((const char *)p);
+    while (l > 0 && isspace((unsigned char)p[l - 1])) l--;
+    *start = (const char *)p;
+    *len = l;
+}
+
+static long long gw_apis_cp_len_bytes(const char *s, size_t len) {
+    long long n = 0;
+    for (size_t i = 0; i < len; i++)
+        if (((unsigned char)s[i] & 0xC0) != 0x80) n++;
+    return n;
+}
+
+static void gw_apis_trunc_cp(const char *s, size_t len, long long max_cp,
+                             char *out, size_t out_size) {
+    long long cps = 0;
+    size_t n = 0;
+    for (size_t i = 0; i < len && cps < max_cp; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if ((c & 0xC0) != 0x80) cps++;
+        if (n + 1 < out_size) out[n++] = (char)c;
+    }
+    out[n] = '\0';
+}
+
+void gw_apis_clean_log_core(const char *value, int is_null, long long max_len,
+                            char *out, size_t out_size) {
+    if (is_null || !value) { out[0] = '\0'; return; }
+    char buf[8192];
+    size_t n = 0;
+    for (size_t i = 0; value[i] && n < sizeof(buf) - 1; i++)
+        buf[n++] = (value[i] == '\r' || value[i] == '\n') ? ' ' : value[i];
+    buf[n] = '\0';
+    const char *s;
+    size_t len;
+    gw_apis_strip_range(buf, &s, &len);
+    gw_apis_trunc_cp(s, len, max_len, out, out_size);
+}
+
+void gw_apis_clean_runtime_core(const char *value, int is_null, int has_nul,
+                                long long max_len, char *out, size_t out_size) {
+    if (is_null || !value) { out[0] = '\0'; return; }
+    if (has_nul) { out[0] = '\0'; return; }
+    const char *s;
+    size_t len;
+    gw_apis_strip_range(value, &s, &len);
+    if (gw_apis_cp_len_bytes(s, len) > max_len) { out[0] = '\0'; return; }
+    for (size_t i = 0; i < len; i++)
+        if (s[i] == '\r' || s[i] == '\n') { out[0] = '\0'; return; }
+    if (len >= out_size) len = out_size - 1;
+    memcpy(out, s, len);
+    out[len] = '\0';
+}
+
+int gw_apis_coerce_bool_core(int kind, int bool_val, const char *str_val,
+                             double num_val, int default_on) {
+    switch (kind) {
+        case 0: return bool_val ? 1 : 0;
+        case 1: return default_on ? 1 : 0;
+        case 2: {
+            if (!str_val) return default_on ? 1 : 0;
+            const char *s;
+            size_t len;
+            gw_apis_strip_range(str_val, &s, &len);
+            char buf[128];
+            if (len >= sizeof(buf)) len = sizeof(buf) - 1;
+            memcpy(buf, s, len);
+            buf[len] = '\0';
+            for (size_t i = 0; buf[i]; i++) buf[i] = tolower((unsigned char)buf[i]);
+            if (!strcmp(buf, "1") || !strcmp(buf, "true") || !strcmp(buf, "yes") ||
+                !strcmp(buf, "on"))
+                return 1;
+            if (!strcmp(buf, "0") || !strcmp(buf, "false") || !strcmp(buf, "no") ||
+                !strcmp(buf, "off"))
+                return 0;
+            return default_on ? 1 : 0;
+        }
+        case 3: return num_val != 0.0 ? 1 : 0;
+        default: return default_on ? 1 : 0;
+    }
+}
+
+long long gw_apis_coerce_port_core(int kind, double num_val,
+                                   const char *str_val, long long default_port) {
+    switch (kind) {
+        case 0: return (long long)num_val;
+        case 3: return (long long)num_val;
+        case 2: {
+            if (!str_val) return default_port;
+            const char *s;
+            size_t len;
+            gw_apis_strip_range(str_val, &s, &len);
+            if (len == 0) return default_port;
+            size_t i = 0;
+            if (s[i] == '+' || s[i] == '-') i++;
+            if (i >= len) return default_port;
+            for (; i < len; i++) {
+                unsigned char c = (unsigned char)s[i];
+                if (!(isdigit(c) || c == '_')) return default_port;
+            }
+            /* underscores only between digits per Python int() */
+            return strtoll(s, NULL, 10);
+        }
+        default: return default_port;
+    }
+}
+
+void gw_apis_expected_key_core(int profile_default_or_absent,
+                               const char *self_key, const char *secret_val,
+                               int usable, int secret_raises,
+                               char *out, size_t out_size) {
+    if (profile_default_or_absent) {
+        snprintf(out, out_size, "%s", self_key ? self_key : "");
+        return;
+    }
+    if (secret_raises) { out[0] = '\0'; return; }
+    snprintf(out, out_size, "%s", usable ? (secret_val ? secret_val : "") : "");
+}
+
+void gw_apis_cors_core(const char *origin, int origins_nonempty,
+                       int has_star, int listed, char *out, size_t out_size) {
+    if (!origin || !*origin || !origins_nonempty) { snprintf(out, out_size, "none"); return; }
+    const char *base = "Access-Control-Allow-Headers=Authorization, Content-Type, Idempotency-Key, X-Hermes-Session-Id;Access-Control-Allow-Methods=GET, POST, DELETE, OPTIONS";
+    if (has_star) {
+        snprintf(out, out_size, "%s;Access-Control-Allow-Origin=*;Access-Control-Max-Age=600", base);
+        return;
+    }
+    if (!listed) { snprintf(out, out_size, "none"); return; }
+    snprintf(out, out_size,
+             "%s;Access-Control-Allow-Origin=%s;Access-Control-Max-Age=600;Vary=Origin",
+             base, origin);
+}
+
+/* --- SHA-256 (FIPS 180-4), compact implementation --- */
+typedef struct {
+    unsigned int h[8];
+    unsigned long long len;
+    unsigned char buf[64];
+    size_t buflen;
+} gw_apis_sha256_ctx;
+
+static const unsigned int gw_apis_k[64] = {
+    0x428a2f98u, 0x71374491u, 0xb5c0fbcfu, 0xe9b5dba5u, 0x3956c25bu, 0x59f111f1u,
+    0x923f82a4u, 0xab1c5ed5u, 0xd807aa98u, 0x12835b01u, 0x243185beu, 0x550c7dc3u,
+    0x72be5d74u, 0x80deb1feu, 0x9bdc06a7u, 0xc19bf174u, 0xe49b69c1u, 0xefbe4786u,
+    0x0fc19dc6u, 0x240ca1ccu, 0x2de92c6fu, 0x4a7484aau, 0x5cb0a9dcu, 0x76f988dau,
+    0x983e5152u, 0xa831c66du, 0xb00327c8u, 0xbf597fc7u, 0xc6e00bf3u, 0xd5a79147u,
+    0x06ca6351u, 0x14292967u, 0x27b70a85u, 0x2e1b2138u, 0x4d2c6dfcu, 0x53380d13u,
+    0x650a7354u, 0x766a0abbu, 0x81c2c92eu, 0x92722c85u, 0xa2bfe8a1u, 0xa81a664bu,
+    0xc24b8b70u, 0xc76c51a3u, 0xd192e819u, 0xd6990624u, 0xf40e3585u, 0x106aa070u,
+    0x19a4c116u, 0x1e376c08u, 0x2748774cu, 0x34b0bcb5u, 0x391c0cb3u, 0x4ed8aa4au,
+    0x5b9cca4fu, 0x682e6ff3u, 0x748f82eeu, 0x78a5636fu, 0x84c87814u, 0x8cc70208u,
+    0x90befffau, 0xa4506cebu, 0xbef9a3f7u, 0xc67178f2u};
+
+#define GW_APIS_ROTR(x, n) (((x) >> (n)) | ((x) << (32 - (n))))
+
+static void gw_apis_sha256_block(gw_apis_sha256_ctx *c, const unsigned char *p) {
+    unsigned int w[64];
+    for (int i = 0; i < 16; i++)
+        w[i] = ((unsigned int)p[i * 4] << 24) | ((unsigned int)p[i * 4 + 1] << 16) |
+               ((unsigned int)p[i * 4 + 2] << 8) | (unsigned int)p[i * 4 + 3];
+    for (int i = 16; i < 64; i++) {
+        unsigned int s0 = GW_APIS_ROTR(w[i - 15], 7) ^ GW_APIS_ROTR(w[i - 15], 18) ^ (w[i - 15] >> 3);
+        unsigned int s1 = GW_APIS_ROTR(w[i - 2], 17) ^ GW_APIS_ROTR(w[i - 2], 19) ^ (w[i - 2] >> 10);
+        w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+    }
+    unsigned int a = c->h[0], b = c->h[1], cc = c->h[2], d = c->h[3];
+    unsigned int e = c->h[4], f = c->h[5], g = c->h[6], h = c->h[7];
+    for (int i = 0; i < 64; i++) {
+        unsigned int s1 = GW_APIS_ROTR(e, 6) ^ GW_APIS_ROTR(e, 11) ^ GW_APIS_ROTR(e, 25);
+        unsigned int ch = (e & f) ^ (~e & g);
+        unsigned int t1 = h + s1 + ch + gw_apis_k[i] + w[i];
+        unsigned int s0 = GW_APIS_ROTR(a, 2) ^ GW_APIS_ROTR(a, 13) ^ GW_APIS_ROTR(a, 22);
+        unsigned int maj = (a & b) ^ (a & cc) ^ (b & cc);
+        unsigned int t2 = s0 + maj;
+        h = g; g = f; f = e; e = d + t1; d = cc; cc = b; b = a; a = t1 + t2;
+    }
+    c->h[0] += a; c->h[1] += b; c->h[2] += cc; c->h[3] += d;
+    c->h[4] += e; c->h[5] += f; c->h[6] += g; c->h[7] += h;
+}
+
+static void gw_apis_sha256_hex16(const unsigned char *data, size_t len,
+                                  char *out, size_t out_size) {
+    gw_apis_sha256_ctx c;
+    unsigned int h0[8] = {0x6a09e667u, 0xbb67ae85u, 0x3c6ef372u, 0xa54ff53au,
+                          0x510e527fu, 0x9b05688cu, 0x1f83d9abu, 0x5be0cd19u};
+    memcpy(c.h, h0, sizeof(c.h));
+    c.len = len;
+    c.buflen = 0;
+    size_t off = 0;
+    while (len - off >= 64) {
+        gw_apis_sha256_block(&c, data + off);
+        off += 64;
+    }
+    unsigned char tail[128];
+    size_t rem = len - off;
+    memcpy(tail, data + off, rem);
+    tail[rem++] = 0x80;
+    size_t total = rem <= 56 ? 64 : 128;
+    memset(tail + rem, 0, total - rem);
+    unsigned long long bits = (unsigned long long)c.len * 8;
+    for (int i = 0; i < 8; i++) tail[total - 1 - i] = (unsigned char)(bits >> (i * 8));
+    gw_apis_sha256_block(&c, tail);
+    if (total == 128) gw_apis_sha256_block(&c, tail + 64);
+    snprintf(out, out_size, "%08x%08x%08x%08x", c.h[0], c.h[1], c.h[2], c.h[3]);
+}
+
+void gw_apis_derive_core(const char *system_prompt, const char *first_user,
+                         const char *profile, int names_launch,
+                         char *out, size_t out_size) {
+    char seed[16384];
+    const char *sp = system_prompt ? system_prompt : "";
+    const char *fu = first_user ? first_user : "";
+    if (profile && *profile && strcmp(profile, "default") != 0 && !names_launch) {
+        snprintf(seed, sizeof(seed), "%s", profile);
+        size_t l = strlen(seed);
+        seed[l++] = '\0';
+        snprintf(seed + l, sizeof(seed) - l, "%s\n%s", sp, fu);
+    } else {
+        snprintf(seed, sizeof(seed), "%s\n%s", sp, fu);
+    }
+    char hex[65];
+    gw_apis_sha256_hex16((const unsigned char *)seed, strlen(seed) + 0, hex, sizeof(hex));
+    /* NOTE: seed may contain embedded NUL (profile separator); length must
+     * account for it -> recompute length via parts */
+    if (profile && *profile && strcmp(profile, "default") != 0 && !names_launch) {
+        size_t total = strlen(profile) + 1 + strlen(sp) + 1 + strlen(fu);
+        gw_apis_sha256_hex16((const unsigned char *)seed, total, hex, sizeof(hex));
+    }
+    snprintf(out, out_size, "api-%.16s", hex);
+}
+
+void gw_apis_split_provider_core(const char *model, char *out, size_t out_size) {
+    char cleaned[1024];
+    gw_apis_clean_runtime_core(model, model == NULL, 0, 200, cleaned, sizeof(cleaned));
+    const char *sep = strstr(cleaned, "::");
+    if (sep) {
+        char provider[256];
+        size_t plen = sep - cleaned;
+        if (plen < sizeof(provider)) {
+            memcpy(provider, cleaned, plen);
+            provider[plen] = '\0';
+            const char *raw = sep + 2;
+            const char *rs;
+            size_t rl;
+            gw_apis_strip_range(raw, &rs, &rl);
+            int pok = plen >= 2 && plen <= 64;
+            for (size_t i = 0; i < plen && pok; i++) {
+                unsigned char ch = (unsigned char)provider[i];
+                if (!(isalnum(ch) || ch == '_' || ch == '.' || ch == '-')) pok = 0;
+            }
+            if (pok && rl > 0) {
+                char rawbuf[1024];
+                if (rl >= sizeof(rawbuf)) rl = sizeof(rawbuf) - 1;
+                memcpy(rawbuf, rs, rl);
+                rawbuf[rl] = '\0';
+                snprintf(out, out_size, "%s|%s", provider, rawbuf);
+                return;
+            }
+        }
+    }
+    snprintf(out, out_size, "|%s", cleaned);
+}

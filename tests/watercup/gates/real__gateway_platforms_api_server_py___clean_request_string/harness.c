@@ -1,21 +1,34 @@
-/* gate: real__gateway_platforms_api_server_py___clean_request_string — GAP sentinel for _clean_request_string */
+/* gate: _clean_request_string */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_clean_request_string";
-}
-
+#include "json.h"
+extern void gw_apis_clean_runtime_core(const char *value, int is_null, int has_nul, long long max_len, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _clean_request_string <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_clean_request_string");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[4096];
+        {
+            json_t *vv = json_obj_get(fx, "value");
+            if (!vv || vv->type != JSON_STRING) {
+                snprintf(pack, sizeof(pack), "none");
+            } else {
+                char cleaned[4096];
+                gw_apis_clean_runtime_core(vv->str_val, 0, 0, 1000000000LL, cleaned, sizeof(cleaned));
+                snprintf(pack, sizeof(pack), "%s", *cleaned ? cleaned : "none");
+            }
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
