@@ -1,21 +1,29 @@
-/* gate: real__agent_context_compressor_py___coerce_threshold_tokens_cap — GAP sentinel for _coerce_threshold_tokens_cap */
+/* gate: _coerce_threshold_tokens_cap */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_coerce_threshold_tokens_cap";
-}
-
+#include "json.h"
+extern long long gw_ctx_coerce_max_core(int kind, double num_val, const char *str_val);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _coerce_threshold_tokens_cap <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_coerce_threshold_tokens_cap");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[128];
+        {
+            long long v = gw_ctx_coerce_max_core((json_obj_get(fx, "value") ? (json_obj_get(fx, "value")->type == JSON_BOOL ? 2 : json_obj_get(fx, "value")->type == JSON_NULL ? 3 : json_obj_get(fx, "value")->type == JSON_STRING ? 1 : json_obj_get(fx, "value")->type == JSON_NUMBER ? 0 : 3) : 3), (json_obj_get(fx, "value") && json_obj_get(fx, "value")->type == JSON_BOOL ? (json_obj_get(fx, "value")->bool_val ? 1.0 : 0.0) : (json_obj_get(fx, "value") && json_obj_get(fx, "value")->type == JSON_NUMBER ? json_obj_get(fx, "value")->num_val : 0.0)), (json_obj_get(fx, "value") && json_obj_get(fx, "value")->type == JSON_STRING ? json_obj_get(fx, "value")->str_val : NULL));
+            if (v < 0) snprintf(pack, sizeof(pack), "none");
+            else snprintf(pack, sizeof(pack), "%lld", v);
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

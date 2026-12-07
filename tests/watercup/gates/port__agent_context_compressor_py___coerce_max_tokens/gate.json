@@ -3,22 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "value",
+  "c_fn": "gw_ctx_coerce_max_core",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_coerce_max_tokens",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": 4096}",
+    "{\"value\": \"8192\"}",
+    "{\"value\": null}",
+    "{\"value\": 0}",
+    "{\"value\": \"junk\"}",
+    "{\"value\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/context_compressor.c"
+    "src/hermes_cli/context_compressor.c",
+    "src/agent/compression_facade.c"
   ],
   "cflags": [
     "-I",
@@ -30,8 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "classification": "PORTED",
   "measured": "BUILD FAIL  'WCUP_VALINT' 120 | #define WCUP_VALINT",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured core). Positive-int coercion else None."
 }

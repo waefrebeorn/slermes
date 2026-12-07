@@ -1,21 +1,29 @@
-/* gate: {'name': 'port__agent_context_compressor_py___coerce_max_tokens', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': 'value', 'py_module': 'agent/context_compressor.py', 'py_fn': '_coerce_max_tokens', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/hermes_cli/context_compressor.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src'], 'classification': 'PORTED'} — GAP sentinel for _coerce_max_tokens */
+/* gate: _coerce_max_tokens */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_coerce_max_tokens";
-}
-
+#include "json.h"
+extern long long gw_ctx_coerce_max_core(int kind, double num_val, const char *str_val);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _coerce_max_tokens <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_coerce_max_tokens");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[128];
+        {
+            long long v = gw_ctx_coerce_max_core((json_obj_get(fx, "value") ? (json_obj_get(fx, "value")->type == JSON_BOOL ? 2 : json_obj_get(fx, "value")->type == JSON_NULL ? 3 : json_obj_get(fx, "value")->type == JSON_STRING ? 1 : json_obj_get(fx, "value")->type == JSON_NUMBER ? 0 : 3) : 3), (json_obj_get(fx, "value") && json_obj_get(fx, "value")->type == JSON_BOOL ? (json_obj_get(fx, "value")->bool_val ? 1.0 : 0.0) : (json_obj_get(fx, "value") && json_obj_get(fx, "value")->type == JSON_NUMBER ? json_obj_get(fx, "value")->num_val : 0.0)), (json_obj_get(fx, "value") && json_obj_get(fx, "value")->type == JSON_STRING ? json_obj_get(fx, "value")->str_val : NULL));
+            if (v < 0) snprintf(pack, sizeof(pack), "none");
+            else snprintf(pack, sizeof(pack), "%lld", v);
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
