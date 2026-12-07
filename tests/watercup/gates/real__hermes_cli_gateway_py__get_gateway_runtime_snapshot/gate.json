@@ -7,8 +7,9 @@
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "get_gateway_runtime_snapshot",
   "inputs": [
-    true,
-    false
+    "{\"is_termux\": true, \"npids\": 2}",
+    "{\"is_termux\": false, \"is_linux\": true, \"is_container\": true, \"npids\": 1}",
+    "{\"is_termux\": false, \"is_linux\": true, \"is_container\": false, \"supports_systemd\": true, \"selected_system\": false, \"installed\": true, \"running\": true, \"npids\": 3}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -23,9 +24,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py__get_gateway_runtime_snapshot"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Runtime snapshot manager branches (seams fed)."
 }

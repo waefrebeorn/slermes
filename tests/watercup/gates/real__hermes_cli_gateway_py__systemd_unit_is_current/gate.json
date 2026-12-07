@@ -7,8 +7,9 @@
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "systemd_unit_is_current",
   "inputs": [
-    true,
-    false
+    "{\"unit_exists\": true, \"installed_text\": \"UNIT\", \"expected_text\": \"UNIT\", \"same_text\": true, \"system\": false}",
+    "{\"unit_exists\": true, \"installed_text\": \"OLD\", \"expected_text\": \"UNIT\", \"same_text\": false, \"system\": false}",
+    "{\"unit_exists\": false, \"same_text\": false, \"system\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -23,9 +24,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py__systemd_unit_is_current"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Unit currency compare (sync/generate seams)."
 }
