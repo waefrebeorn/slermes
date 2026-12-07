@@ -1329,3 +1329,61 @@ void gw_apis_truncate_core(const char *ids_csv, const char *summary_mask_csv,
         strncat(out, ids[kept[i]], out_size - strlen(out) - 1);
     }
 }
+
+/* PoPs (batch3 cores): _parse_nonnegative_int/_parse_cors_origins/_sse_frame
+ * @ gateway/platforms/api_server.py. */
+long long gw_apis_parse_nonneg_core(int kind, double num_val,
+                                    const char *str_val, long long default_v,
+                                    long long maximum) {
+    long long parsed;
+    if (kind == 3) {
+        parsed = (long long)num_val;
+    } else if (kind == 2) {
+        long long v = gw_apis_coerce_port_core(2, 0.0, str_val, -999999999LL);
+        if (v == -999999999LL) return default_v;
+        parsed = v;
+    } else if (kind == 0) {
+        parsed = (long long)num_val;
+    } else {
+        return default_v;
+    }
+    if (parsed < 0) return default_v;
+    return parsed < maximum ? parsed : maximum;
+}
+
+void gw_apis_parse_cors_core(const char *csv, char *out, size_t out_size) {
+    out[0] = '\0';
+    if (!csv) return;
+    const char *p = csv;
+    while (*p) {
+        const char *comma = strchr(p, ',');
+        size_t len = comma ? (size_t)(comma - p) : strlen(p);
+        const char *s;
+        size_t sl;
+        char piece[1024];
+        if (len >= sizeof(piece)) len = sizeof(piece) - 1;
+        memcpy(piece, p, len);
+        piece[len] = '\0';
+        gw_apis_strip_range(piece, &s, &sl);
+        if (sl > 0) {
+            if (*out) strncat(out, "|", out_size - strlen(out) - 1);
+            size_t copy = sl < out_size - strlen(out) - 1 ? sl : out_size - strlen(out) - 1;
+            strncat(out, s, copy);
+        }
+        if (!comma) break;
+        p = comma + 1;
+    }
+}
+
+void gw_apis_sse_core(const char *json_str, const char *event,
+                      int has_id, long long id_val, char *out, size_t out_size) {
+    char prefix[512];
+    prefix[0] = '\0';
+    if (has_id) snprintf(prefix, sizeof(prefix), "id: %lld\n", id_val);
+    if (event && *event) {
+        char piece[256];
+        snprintf(piece, sizeof(piece), "event: %s\n", event);
+        strncat(prefix, piece, sizeof(prefix) - strlen(prefix) - 1);
+    }
+    snprintf(out, out_size, "%sdata: %s\n\n", prefix, json_str ? json_str : "null");
+}

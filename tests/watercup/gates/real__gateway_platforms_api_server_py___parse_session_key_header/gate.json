@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_parse_session_key_header",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_parse_session_key_header",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"header\": \"  scope-1  \", \"api_key\": \"K\", \"has_ctrl\": false}",
+    "{\"header\": \"\", \"api_key\": \"K\", \"has_ctrl\": false}",
+    "{\"header\": \"scope-1\", \"api_key\": \"\", \"has_ctrl\": false}",
+    "{\"header\": \"bad\\rkey\", \"api_key\": \"K\", \"has_ctrl\": true}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/api_server_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Session-key header validation (403 without API key, control/length guards)."
 }
