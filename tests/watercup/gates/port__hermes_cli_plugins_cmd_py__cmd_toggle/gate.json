@@ -34,5 +34,6 @@
   ],
   "classification": "UNMEASURED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
+  "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_toggle function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted."
 }
