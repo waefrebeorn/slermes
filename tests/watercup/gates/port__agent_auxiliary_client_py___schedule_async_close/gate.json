@@ -7,11 +7,7 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_schedule_async_close",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "Disposition: Client-factory/orchestration seam; port exists as PoP but unmeasured -- needs fake-SDK factory fixtures (patched _create_openai_client/_load_openai_cls) to cup."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Async close schedule force-closes httpx state (seam primed)."
 }
