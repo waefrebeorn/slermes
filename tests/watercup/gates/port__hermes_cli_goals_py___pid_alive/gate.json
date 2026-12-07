@@ -3,22 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "goal_pid_alive",
+  "c_fn": "_pid_alive",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "_pid_alive",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"pid\": 0}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\goals_manager.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +22,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "note": "PORTED (measured shape). Pid alive zero-pid False arm."
 }

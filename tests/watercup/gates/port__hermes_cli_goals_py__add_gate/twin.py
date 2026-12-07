@@ -1,15 +1,37 @@
-"""twin for hermes_cli/goals.py:add_gate (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/goals.py:add_gate."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/goals.py"
     PY_FN = "add_gate"
     C_FN = "add_gate"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "add_gate" in vars(_v):
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        state = types.SimpleNamespace(gates=[])
+        obj = object.__new__(owner_cls)
+        obj._require_goal = lambda: state
+        obj._save = lambda: None
+        r = obj.add_gate(fx.get("command") or "make test")
+        return "%s|%d" % (getattr(r, "command", "?"), len(state.gates))
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
