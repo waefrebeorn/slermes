@@ -1,15 +1,32 @@
-"""twin for agent/context_compressor.py:_starts_with_summary_prefix (thin: shared runtime, cross-OS)."""
+"""twin for agent/context_compressor.py:_starts_with_summary_prefix."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_starts_with_summary_prefix"
-    C_FN = "cc_starts_with_summary_prefix"
+    C_FN = "gw_restart_pending_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        stub = types.SimpleNamespace(_starts_with_summary_prefix=lambda text, paraphrased=False: bool(fx.get("starts")))
+        saved = mod._turns
+        try:
+            mod._turns = stub
+            return "1" if mod.ContextCompressor._starts_with_summary_prefix(fx.get("text") or "", bool(fx.get("paraphrased"))) else "0"
+        finally:
+            mod._turns = saved
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

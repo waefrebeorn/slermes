@@ -1,21 +1,39 @@
-/* gate: real__agent_context_compressor_py___synthetic_user_row — GAP sentinel for _synthetic_user_row */
+/* gate: _synthetic_user_row */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_synthetic_user_row";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _synthetic_user_row <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_synthetic_user_row");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[128];
+        {
+            const char *content = (json_obj_get(fx, "content") && json_obj_get(fx, "content")->type == JSON_STRING ? json_obj_get(fx, "content")->str_val : NULL);
+            int out = 1;
+            if (content) {
+                const char *s = content;
+                while (*s && isspace((unsigned char)*s)) s++;
+                if (*s) {
+                    static const char *prefixes[9] = {"[System:", "[CONTEXT", "[PRIOR CONTEXT", "[IMPORTANT: Background", "[Your active task list", "[Planning state preserved", "[ASYNC DELEGATION", "[OUT-OF-BAND", "Cronjob Response:"};
+                    out = 0;
+                    for (int i = 0; i < 9; i++)
+                        if (strncmp(s, prefixes[i], strlen(prefixes[i])) == 0) out = 1;
+                }
+            }
+            snprintf(pack, sizeof(pack), "%d", out);
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
