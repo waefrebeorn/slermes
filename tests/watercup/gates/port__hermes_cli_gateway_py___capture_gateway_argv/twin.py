@@ -1,65 +1,66 @@
-"""twin for hermes_cli/gateway.py:_capture_gateway_argv (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/gateway.py:_capture_gateway_argv."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/gateway.py"
     PY_FN = "_capture_gateway_argv"
     C_FN = "_capture_gateway_argv"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        status_stub = types.ModuleType("gateway.status")
+        status_stub.looks_like_gateway_command_line = lambda s: bool(fx.get("looks_like"))
+        saved_status = sys.modules.get("gateway.status")
+        psutil_stub = types.ModuleType("psutil")
+        class _NoSuch(Exception):
+            pass
+        class _Access(Exception):
+            pass
+        psutil_stub.NoSuchProcess = _NoSuch
+        psutil_stub.AccessDenied = _Access
+        class _Proc:
+            def __init__(self, pid):
+                self._pid = pid
+            def ppid(self):
+                m = fx.get("ppid_map") or {}
+                key = str(self._pid)
+                if key not in m:
+                    raise _NoSuch(self._pid)
+                return m[key]
+            def cmdline(self):
+                m = fx.get("cmdline_map") or {}
+                key = str(self._pid)
+                if key not in m:
+                    raise _NoSuch(self._pid)
+                return list(m[key] or [])
+        psutil_stub.Process = _Proc
+        saved_psutil = sys.modules.get("psutil")
+        try:
+            sys.modules["psutil"] = psutil_stub
+            sys.modules["gateway.status"] = status_stub
+            r = self._fn(int(fx.get("pid") or 0))
+            return ",".join(r) if r else "none"
+        finally:
+            if saved_status is None:
+                sys.modules.pop("gateway.status", None)
+            else:
+                sys.modules["gateway.status"] = saved_status
+            if saved_psutil is None:
+                sys.modules.pop("psutil", None)
+            else:
+                sys.modules["psutil"] = saved_psutil
+
+
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

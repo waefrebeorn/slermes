@@ -7,11 +7,8 @@
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_capture_gateway_argv",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"pid\": 700, \"cmdline_map\": {\"700\": [\"python\", \"-m\", \"hermes_cli.main\", \"gateway\", \"run\"]}, \"looks_like\": true}",
+    "{\"pid\": 701, \"cmdline_map\": {\"701\": [\"other\"]}, \"looks_like\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +23,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Gateway argv capture with command-line guard (psutil/status seams)."
 }

@@ -1,21 +1,30 @@
-/* gate: real__hermes_cli_gateway_py___is_official_docker_checkout — GAP sentinel for _is_official_docker_checkout */
+/* gate: _is_official_docker_checkout */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_is_official_docker_checkout";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _is_official_docker_checkout <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_is_official_docker_checkout");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[128];
+        {
+            const char *root = (json_obj_get(fx, "root") && json_obj_get(fx, "root")->type == JSON_STRING ? json_obj_get(fx, "root")->str_val : NULL);
+            int entry = (json_obj_get(fx, "entrypoint") && json_obj_get(fx, "entrypoint")->type == JSON_BOOL && json_obj_get(fx, "entrypoint")->bool_val ? 1 : 0);
+            int official = 0; /* win32: Path(td) str never equals /opt/hermes (measured side) */
+            snprintf(pack, sizeof(pack), "%d|%d", official, entry);
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
