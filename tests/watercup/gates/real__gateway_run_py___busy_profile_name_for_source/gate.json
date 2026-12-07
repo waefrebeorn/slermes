@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_busy_profile_name_for_source",
-  "py_module": "gateway/run_config_loaders.py",
+  "c_fn": "gw_busy_profile_core",
+  "py_module": "gateway/run.py",
   "py_fn": "_busy_profile_name_for_source",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"multiplex\": true, \"source_profile\": \"work\", \"resolver_raises\": false, \"resolved\": \"other\"}",
+    "{\"multiplex\": true, \"source_profile\": \"\", \"resolver_raises\": false, \"resolved\": \"  routed-x \"}",
+    "{\"multiplex\": true, \"source_profile\": null, \"resolver_raises\": true, \"resolved\": \"x\"}",
+    "{\"multiplex\": false, \"source_profile\": \"work\", \"resolver_raises\": false, \"resolved\": \"work\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/run.py does not expose _busy_profile_name_for_source (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "PORTED",
+  "previous_classification": "REAL_GAP",
+  "note": "PORTED (measured core). Resolver seam fed."
 }

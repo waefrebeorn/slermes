@@ -3309,3 +3309,66 @@ void gw_runtime_scope_core(int hydrate, int has_secrets, int has_terminal,
 }
 
 
+/* PoPs (batch9 cores): _await_thread_exit/_run_in_executor_with_context/
+ * _resolve_handoff_watch_scopes/_async_profile_runtime_scope/
+ * _busy_profile_name_for_source/hygiene_compaction_recovered/
+ * _cached_agent_for_hygiene @ gateway/run.py. */
+int gw_await_thread_core(int thread_none, int alive_after) {
+    if (thread_none) return 1;
+    return alive_after ? 0 : 1;
+}
+
+void gw_handoff_async_core(int config_none, int multiplex,
+                           int has_offload, char *out, size_t out_size) {
+    if (config_none || !multiplex) {
+        snprintf(out, out_size, "direct-root");
+        return;
+    }
+    snprintf(out, out_size, "%s", has_offload ? "offloaded" : "direct");
+}
+
+const char *gw_hygiene_recovered_core(int aborted, int rotated, int in_place,
+                                      int made_progress) {
+    if (aborted || !(rotated || in_place)) return "0";
+    return made_progress ? "1" : "0";
+}
+
+void gw_cached_agent_core(int has_cache, int lock_raises, int entry_kind,
+                          const char *entry_tag, char *out, size_t out_size) {
+    /* entry_kind: 0 none, 1 tuple-first, 2 plain */
+    if (!has_cache || lock_raises || entry_kind == 0) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    snprintf(out, out_size, "%s", entry_tag ? entry_tag : "none");
+}
+
+void gw_busy_profile_core(int multiplex, const char *source_profile,
+                          int resolver_raises, const char *resolved,
+                          char *out, size_t out_size) {
+    if (!multiplex) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    const char *name = source_profile && *source_profile ? source_profile : NULL;
+    if (!name) {
+        /* strip whitespace */
+        static char buf[256];
+        if (!resolver_raises && resolved) {
+            const char *s = resolved;
+            while (*s && isspace((unsigned char)*s)) s++;
+            size_t n = 0;
+            while (s[n] && n < sizeof(buf) - 1) { buf[n] = s[n]; n++; }
+            buf[n] = '\0';
+            while (n > 0 && isspace((unsigned char)buf[n - 1])) buf[--n] = '\0';
+            name = buf;
+        }
+    }
+    if (!name || !*name) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    snprintf(out, out_size, "%s", name);
+}
+
+

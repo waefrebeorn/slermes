@@ -1,21 +1,24 @@
-/* gate: real__gateway_run_py__hygiene_compaction_recovered — GAP sentinel for hygiene_compaction_recovered */
+/* gate: hygiene_compaction_recovered */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "hygiene_compaction_recovered";
-}
-
+#include "json.h"
+extern const char *gw_hygiene_recovered_core(int aborted, int rotated, int in_place, int made_progress);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s hygiene_compaction_recovered <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("hygiene_compaction_recovered");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        const char *rr = gw_hygiene_recovered_core((json_obj_get(fx, "aborted") && json_obj_get(fx, "aborted")->type == JSON_BOOL && json_obj_get(fx, "aborted")->bool_val ? 1 : 0), (json_obj_get(fx, "rotated") && json_obj_get(fx, "rotated")->type == JSON_BOOL && json_obj_get(fx, "rotated")->bool_val ? 1 : 0), (json_obj_get(fx, "in_place") && json_obj_get(fx, "in_place")->type == JSON_BOOL && json_obj_get(fx, "in_place")->bool_val ? 1 : 0), (json_obj_get(fx, "progress") && json_obj_get(fx, "progress")->type == JSON_BOOL && json_obj_get(fx, "progress")->bool_val ? 1 : 0));
+        char pack[16];
+        snprintf(pack, sizeof(pack), "%s", rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

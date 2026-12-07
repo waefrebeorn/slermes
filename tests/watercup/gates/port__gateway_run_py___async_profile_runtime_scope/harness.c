@@ -1,28 +1,28 @@
-/* gate: port__gateway_run_py___async_profile_runtime_scope
- *
- * WIRED TO THE PORT. This harness used to be a gap sentinel: it returned the literal
- * string "_async_profile_runtime_scope" without calling anything, so the gate reported PORT BLIND on
- * every input whatever the port did. The port exists (src/gateway/run_gaps.c, char *)
- * and is called below.
- */
+/* gate: _async_profile_runtime_scope */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-extern char * async_profile_runtime_scope(const char *profile_home);
-
+#include "json.h"
+extern void gw_runtime_scope_core(int hydrate, int has_secrets, int has_terminal, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _async_profile_runtime_scope <input>...\n", argv[0]); return 2; }
-    int n = argc - 2;
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        int idx = i - 2;
-        (void)idx;
-        (void)n;
         WCUP_BEGIN("_async_profile_runtime_scope");
-        char *r = async_profile_runtime_scope(argv[i]);
-        WCUP_VALSTR(r ? r : "");
-        free(r);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char rs[512];
+        gw_runtime_scope_core((json_obj_get(fx, "hydrate") && json_obj_get(fx, "hydrate")->type == JSON_BOOL && json_obj_get(fx, "hydrate")->bool_val ? 1 : 0),
+            json_obj_get(fx, "secrets") && json_obj_get(fx, "secrets")->type != JSON_NULL ? 1 : 0,
+            json_obj_get(fx, "terminal") && json_obj_get(fx, "terminal")->type != JSON_NULL ? 1 : 0,
+            rs, sizeof(rs));
+        char pack[512];
+        snprintf(pack, sizeof(pack), "%s", rs);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

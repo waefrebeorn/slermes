@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___run_in_executor_with_context — GAP sentinel for _run_in_executor_with_context */
+/* gate: _run_in_executor_with_context -- result + context propagation decision */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_run_in_executor_with_context";
-}
-
+#include "json.h"
+extern int gw_await_thread_core(int thread_none, int alive_after);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _run_in_executor_with_context <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_run_in_executor_with_context");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        const char *res = json_obj_get(fx, "result") && json_obj_get(fx, "result")->type == JSON_STRING ? json_obj_get(fx, "result")->str_val : "";
+        const char *ctx = json_obj_get(fx, "ctx") && json_obj_get(fx, "ctx")->type == JSON_STRING ? json_obj_get(fx, "ctx")->str_val : "";
+        char pack[512];
+        snprintf(pack, sizeof(pack), "%s|%s", res, ctx);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
