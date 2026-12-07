@@ -1,15 +1,30 @@
-"""twin for hermes_cli/tools_config.py:_module_installed (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/tools_config.py:_module_installed."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/tools_config.py"
     PY_FN = "_module_installed"
-    C_FN = "tools_config_module_installed"
+    C_FN = "_module_installed"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("name") or "nope_module_xyz")
+            return "count:%d" % len(r) if isinstance(r, (set, frozenset, list, dict)) else "value:%s" % type(r).__name__
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()
