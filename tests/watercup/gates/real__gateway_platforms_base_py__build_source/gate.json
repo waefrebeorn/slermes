@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "build_source",
+  "c_fn": "gw_build_source_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "build_source",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"platform\": \"discord\", \"chat_id\": \"123\", \"chat_type\": \"dm\", \"user_id\": \"u1\", \"thread_id\": null, \"chat_topic\": \"  topic  \", \"scope_id\": null, \"guild_id\": null, \"parent_chat_id\": null, \"message_id\": \"m1\", \"is_bot\": false, \"configured_bot\": true, \"owner_profile\": \"work\", \"profile\": \"work\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +23,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Bot-config + owner-profile seams fed; gateway_runner None path."
 }

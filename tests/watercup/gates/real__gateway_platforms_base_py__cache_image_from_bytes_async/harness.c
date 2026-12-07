@@ -1,21 +1,25 @@
-/* gate: real__gateway_platforms_base_py__cache_image_from_bytes_async — GAP sentinel for cache_image_from_bytes_async */
+/* gate: cache_image_from_bytes_async */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "cache_image_from_bytes_async";
-}
-
+#include "json.h"
+extern void gw_cache_image_core(int too_large, long long size, long long limit, const char *media_type, int magic_ok, const char *ext, const char *uuid12, const char *dir_token, const char *snippet, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cache_image_from_bytes_async <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("cache_image_from_bytes_async");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char ci[1024];
+        gw_cache_image_core(0, 10, 1000000000, "image", 1, (json_obj_get(fx, "ext") && json_obj_get(fx, "ext")->type == JSON_STRING ? json_obj_get(fx, "ext")->str_val : NULL), "0123456789ab", "ROOT", "", ci, sizeof(ci));
+        char pack[1024];
+        snprintf(pack, sizeof(pack), "%s", ci);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

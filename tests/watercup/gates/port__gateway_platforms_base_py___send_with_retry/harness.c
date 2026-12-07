@@ -1,38 +1,29 @@
-/* gate: port__gateway_platforms_base_py___send_with_retry — GAP sentinel for gateway/platforms/base.py:_send_with_retry */
+/* gate: _send_with_retry */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("_send_with_retry");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "_send_with_retry");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
-    char cup[32];
-    WCUP_FINALIZE(cup, sizeof cup);
-    printf("%s\n", cup);
-    WCUP_END("_send_with_retry");
-}
-
+#include "json.h"
+extern void gw_send_retry_core(const json_t *outcomes, long long max_retries, double base_delay, double jitter, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _send_with_retry <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
+        WCUP_BEGIN("_send_with_retry");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char sr[4096];
+        gw_send_retry_core(json_obj_get(fx, "outcomes"), (long long)((json_obj_get(fx, "max_retries") && json_obj_get(fx, "max_retries")->type == JSON_NUMBER ? json_obj_get(fx, "max_retries")->num_val : 0.0)), (json_obj_get(fx, "base_delay") && json_obj_get(fx, "base_delay")->type == JSON_NUMBER ? json_obj_get(fx, "base_delay")->num_val : 0.0), (json_obj_get(fx, "jitter") && json_obj_get(fx, "jitter")->type == JSON_NUMBER ? json_obj_get(fx, "jitter")->num_val : 0.0), sr, sizeof(sr));
+        char pack[4096];
+        snprintf(pack, sizeof(pack), "%s", sr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
+        char cup[32];
+        WCUP_FINALIZE(cup, sizeof cup);
+        printf("%s\n", cup);
+        WCUP_END("_send_with_retry");
     }
     return 0;
 }

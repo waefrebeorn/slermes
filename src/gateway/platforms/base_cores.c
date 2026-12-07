@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "json.h"
 
 /* _error_blob: lowercased "error_text str(exc) ClassName" join. */
@@ -1590,6 +1591,357 @@ const char *gw_acquire_core(int unusable, int acquired, int takeover_allowed,
     snprintf(buf, sizeof(buf), "fatal:%s_lock", scope ? scope : "");
     (void)conflict_own_home;
     return buf;
+}
+
+
+/* PoPs (batch5 cores): _looks_like_image/cache_*_from_bytes/cache_media_bytes/
+ * get_*_cache_dir/_send_with_retry/build_source @ gateway/platforms/base.py. */
+int gw_looks_image_core(int magic_kind, int ftyp_brand_ok) {
+    if (magic_kind >= 0 && magic_kind <= 4) return 1;
+    if (magic_kind == 5) return ftyp_brand_ok ? 1 : 0;
+    return 0;
+}
+
+void gw_cache_name_core(const char *dir_token, const char *prefix,
+                        const char *uuid12, const char *ext,
+                        char *out, size_t out_size) {
+    snprintf(out, out_size, "%s/%s_%s%s",
+             dir_token ? dir_token : "", prefix ? prefix : "",
+             uuid12 ? uuid12 : "", ext ? ext : "");
+}
+
+void gw_cache_image_core(int too_large, long long size, long long limit,
+                         const char *media_type, int magic_ok,
+                         const char *ext, const char *uuid12,
+                         const char *dir_token, const char *snippet,
+                         char *out, size_t out_size) {
+    if (too_large) {
+        snprintf(out, out_size,
+                 "raise:Inbound %s payload is too large (%lld bytes > %lld bytes)",
+                 media_type ? media_type : "image", size, limit);
+        return;
+    }
+    if (!magic_ok) {
+        snprintf(out, out_size,
+                 "raise:Refusing to cache non-image data as %s (starts with: '%s')",
+                 ext ? ext : ".jpg", snippet ? snippet : "");
+        return;
+    }
+    gw_cache_name_core(dir_token, "img", uuid12, ext, out, out_size);
+}
+
+static const char *gw_mime_table_ext(const char *mime, const char *const *pairs, int npairs) {
+    for (int i = 0; i < npairs; i++) {
+        /* pairs laid out [ext, mime, ext, mime, ...] */
+        if (strcmp(pairs[i * 2 + 1], mime) == 0) return pairs[i * 2];
+    }
+    return NULL;
+}
+
+void gw_cache_media_core(int magic_ok_image, const char *ext_in,
+                         const char *mime_in, const char *default_kind,
+                         const char *filename, const char *uuid12,
+                         const char *dir_image, const char *dir_video,
+                         const char *dir_audio, const char *dir_doc,
+                         char *out, size_t out_size) {
+    static const char *imgdoc[] = {".jpg", "image/jpeg", ".jpeg", "image/jpeg",
+                                   ".png", "image/png", ".webp", "image/webp",
+                                   ".gif", "image/gif"};
+    static const char *video[] = {".mp4", "video/mp4", ".mov", "video/quicktime",
+                                  ".webm", "video/webm", ".mkv", "video/x-matroska",
+                                  ".avi", "video/x-msvideo"};
+    static const char *audio[] = {".ogg", "audio/ogg", ".opus", "audio/opus",
+                                  ".mp3", "audio/mpeg", ".m2a", "audio/mpeg",
+                                  ".wav", "audio/wav", ".m4a", "audio/m4a",
+                                  ".flac", "audio/flac"};
+    static const char *docs[] = {".pdf", "application/pdf", ".md", "text/markdown",
+                                 ".txt", "text/plain", ".csv", "text/csv",
+                                 ".log", "text/plain", ".json", "application/json",
+                                 ".xml", "application/xml", ".yaml", "application/yaml",
+                                 ".yml", "application/yaml", ".toml", "application/toml",
+                                 ".ini", "text/plain", ".cfg", "text/plain",
+                                 ".zip", "application/zip", ".doc", "application/msword",
+                                 ".xls", "application/vnd.ms-excel",
+                                 ".ppt", "application/vnd.ms-powerpoint",
+                                 ".docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                 ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                 ".pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                                 ".ts", "text/plain", ".py", "text/plain", ".sh", "text/plain"};
+    const char *ext = ext_in ? ext_in : "";
+    const char *mime = mime_in ? mime_in : "";
+    char display[1024];
+    if (filename && *filename) {
+        size_t n = 0;
+        for (size_t i = 0; filename[i] && n < sizeof(display) - 1; i++) {
+            unsigned char c = (unsigned char)filename[i];
+            int ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                     (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_' || c == ' ';
+            display[n++] = ok ? (char)c : '_';
+        }
+        display[n] = '\0';
+    } else {
+        snprintf(display, sizeof(display), "%s", *ext ? ext + 1 : "file");
+    }
+    const char *kinds[3] = {"image", "video", "audio"};
+    const char *const *tables[3] = {imgdoc, video, audio};
+    const int npairs_[3] = {5, 5, 7};
+    const char *defaults[3] = {".jpg", ".mp4", ".ogg"};
+    const char *dirs[3] = {dir_image, dir_video, dir_audio};
+    const char *prefixes[3] = {"img", "video", "audio"};
+    for (int k = 0; k < 3; k++) {
+        char want[32];
+        snprintf(want, sizeof(want), "%s/", kinds[k]);
+        int mime_match = strncmp(mime, want, strlen(want)) == 0;
+        int ext_in = 0;
+        const char *table_ext_for_mime = NULL;
+        for (int i = 0; i < npairs_[k]; i++) {
+            if (strcmp(tables[k][i * 2], ext) == 0) ext_in = 1;
+            if (strcmp(tables[k][i * 2 + 1], mime) == 0 && !table_ext_for_mime)
+                table_ext_for_mime = tables[k][i * 2];
+        }
+        if (!mime_match && !ext_in &&
+            !(default_kind && strcmp(default_kind, kinds[k]) == 0))
+            continue;
+        const char *kind_ext = ext_in ? ext : defaults[k];
+        if (k == 0 && !magic_ok_image) {
+            snprintf(out, out_size, "none");
+            return;
+        }
+        const char *out_mime;
+        if ((k == 0 || k == 2) && mime_match) {
+            out_mime = mime;
+        } else {
+            out_mime = NULL;
+            for (int i = 0; i < npairs_[k]; i++)
+                if (strcmp(tables[k][i * 2], kind_ext) == 0) out_mime = tables[k][i * 2 + 1];
+            if (!out_mime) out_mime = table_ext_for_mime ? table_ext_for_mime : "";
+        }
+        char path[2048];
+        gw_cache_name_core(dirs[k], prefixes[k], uuid12, kind_ext, path, sizeof(path));
+        snprintf(out, out_size, "%s|%s|%s|%s", kinds[k], out_mime ? out_mime : "", display, path);
+        return;
+    }
+    /* document fallback */
+    char safe[1024];
+    {
+        const char *fn = filename && *filename ? filename : NULL;
+        char fallback[1024];
+        if (!fn) {
+            if (*ext) snprintf(fallback, sizeof(fallback), "document%s", ext);
+            else snprintf(fallback, sizeof(fallback), "document.bin");
+            fn = fallback;
+        }
+        /* doc name = doc_<uuid12>_<basename> */
+        const char *base = strrchr(fn, '/');
+        base = base ? base + 1 : fn;
+        while (*base && *base == ' ') base++;
+        char clean[512];
+        size_t n = 0;
+        for (size_t i = 0; base[i] && n < sizeof(clean) - 1; i++) {
+            unsigned char c = (unsigned char)base[i];
+            if (c == 0 || c < 0x20) continue;
+            clean[n++] = (char)c;
+        }
+        clean[n] = '\0';
+        /* strip trailing spaces (Python .strip() already applied via leading skip + rtrim) */
+        while (n > 0 && isspace((unsigned char)clean[n - 1])) clean[--n] = '\0';
+        if (!*clean || strcmp(clean, ".") == 0 || strcmp(clean, "..") == 0)
+            snprintf(clean, sizeof(clean), "document");
+        snprintf(safe, sizeof(safe), "doc_%s_%s", uuid12 ? uuid12 : "", clean);
+        (void)fallback;
+    }
+    const char *doc_mime = gw_mime_table_ext(mime, docs, 21);
+    /* LIVE: SUPPORTED_DOCUMENT_TYPES.get(ext) first */
+    const char *ext_mime = NULL;
+    for (int i = 0; i < 21; i++)
+        if (strcmp(docs[i * 2], ext) == 0) ext_mime = docs[i * 2 + 1];
+    const char *out_mime = ext_mime ? ext_mime : (doc_mime && *doc_mime ? doc_mime : (*mime ? mime : "application/octet-stream"));
+    const char *disp = display && *display ? display : safe;
+    /* LIVE display fallback: display or fallback_name (filename or document{ext}/document.bin) */
+    char path[2048];
+    snprintf(path, sizeof(path), "%s/%s", dir_doc ? dir_doc : "", safe);
+    snprintf(out, out_size, "document|%s|%s|%s", out_mime, disp, path);
+}
+
+void gw_get_dir_core(int const_patched, const char *const_path,
+                     const char *hermes_path, char *out, size_t out_size) {
+    snprintf(out, out_size, "%s", const_patched ? const_path : hermes_path);
+}
+
+void gw_send_retry_core(const json_t *outcomes, long long max_retries,
+                        double base_delay, double jitter,
+                        char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!outcomes || outcomes->type != JSON_ARRAY || outcomes->c.count == 0) {
+        snprintf(out, out_size, "none|attempts=0|delays=");
+        return;
+    }
+    char delays[512];
+    delays[0] = '\0';
+    int ndelays = 0;
+    /* outcome fields: success, retryable, retry_after(-1 none), error, is_final,
+     * rate_limited, retryable_err, is_partial, fallback_success */
+    json_t *o0 = outcomes->c.items[0];
+    json_t *s0 = json_obj_get(o0, "success");
+    if (s0 && s0->type == JSON_BOOL && s0->bool_val) {
+        snprintf(out, out_size, "success|attempts=0|delays=");
+        return;
+    }
+    json_t *f0 = json_obj_get(o0, "is_final");
+    if (f0 && f0->type == JSON_BOOL && f0->bool_val) {
+        snprintf(out, out_size, "final|attempts=0|delays=");
+        return;
+    }
+    json_t *e0 = json_obj_get(o0, "error");
+    const char *err0 = (e0 && e0->type == JSON_STRING) ? e0->str_val : "";
+    json_t *to0 = json_obj_get(o0, "is_timeout");
+    int is_network0 = 0;
+    {
+        json_t *v;
+        v = json_obj_get(o0, "retryable");
+        if (v && v->type == JSON_BOOL && v->bool_val) is_network0 = 1;
+        v = json_obj_get(o0, "rate_limited");
+        if (v && v->type == JSON_BOOL && v->bool_val) is_network0 = 1;
+        v = json_obj_get(o0, "retry_after");
+        if (v && v->type == JSON_NUMBER) is_network0 = 1;
+        v = json_obj_get(o0, "retryable_err");
+        if (v && v->type == JSON_BOOL && v->bool_val) is_network0 = 1;
+    }
+    if (!is_network0 && to0 && to0->type == JSON_BOOL && to0->bool_val) {
+        snprintf(out, out_size, "timeout|attempts=0|delays=");
+        return;
+    }
+    json_t *cur = o0;
+    if (is_network0) {
+        double server_after = -1;
+        json_t *ra0 = json_obj_get(o0, "retry_after");
+        if (ra0 && ra0->type == JSON_NUMBER) server_after = ra0->num_val;
+        long long attempt;
+        for (attempt = 1; attempt <= max_retries; attempt++) {
+            double backoff = server_after >= 0 ? server_after
+                                                : base_delay * pow(2.0, (double)(attempt - 1));
+            if (backoff > 60.0) {
+                snprintf(out, out_size, "capped|attempts=%lld|delays=%s",
+                         attempt - 1, delays);
+                return;
+            }
+            double delay = backoff + jitter;
+            char piece[64];
+            snprintf(piece, sizeof(piece), "%s%g", ndelays ? "," : "", delay);
+            strncat(delays, piece, sizeof(delays) - strlen(delays) - 1);
+            ndelays++;
+            server_after = -1;
+            size_t idx = (size_t)attempt;
+            if (idx >= outcomes->c.count) idx = outcomes->c.count - 1;
+            json_t *res = outcomes->c.items[idx];
+            json_t *sv = json_obj_get(res, "success");
+            json_t *pv = json_obj_get(res, "is_partial");
+            int partial = pv && pv->type == JSON_BOOL && pv->bool_val;
+            json_t *rv = json_obj_get(res, "can_resume");
+            int can_resume = rv && rv->type == JSON_BOOL && rv->bool_val;
+            if (partial && !can_resume) {
+                snprintf(out, out_size, "partial-stuck|attempts=%lld|delays=%s",
+                         attempt, delays);
+                return;
+            }
+            if (sv && sv->type == JSON_BOOL && sv->bool_val) {
+                snprintf(out, out_size, "success|attempts=%lld|delays=%s",
+                         attempt, delays);
+                return;
+            }
+            json_t *fv = json_obj_get(res, "is_final");
+            if (fv && fv->type == JSON_BOOL && fv->bool_val) {
+                snprintf(out, out_size, "final|attempts=%lld|delays=%s",
+                         attempt, delays);
+                return;
+            }
+            cur = res;
+            json_t *ra = json_obj_get(res, "retry_after");
+            if (ra && ra->type == JSON_NUMBER) server_after = ra->num_val;
+            int net = 0;
+            json_t *v;
+            v = json_obj_get(res, "retryable");
+            if (v && v->type == JSON_BOOL && v->bool_val) net = 1;
+            v = json_obj_get(res, "rate_limited");
+            if (v && v->type == JSON_BOOL && v->bool_val) net = 1;
+            if (server_after >= 0) net = 1;
+            v = json_obj_get(res, "retryable_err");
+            if (v && v->type == JSON_BOOL && v->bool_val) net = 1;
+            if (!net) {
+                /* break to plain fallback below */
+                attempt = max_retries + 1;
+                break;
+            }
+            if (attempt == max_retries) {
+                /* exhausted */
+                json_t *rl = json_obj_get(cur, "rate_limited");
+                int rl2 = rl && rl->type == JSON_BOOL && rl->bool_val;
+                if (rl2 || server_after >= 0) {
+                    snprintf(out, out_size, "exhausted-typed|attempts=%lld|delays=%s",
+                             attempt, delays);
+                } else {
+                    snprintf(out, out_size, "exhausted-notice|attempts=%lld|delays=%s",
+                             attempt, delays);
+                }
+                return;
+            }
+        }
+        if (attempt > max_retries) {
+            /* broke out on non-transient: plain fallback (partial check) */
+            json_t *pv = json_obj_get(cur, "is_partial");
+            if (pv && pv->type == JSON_BOOL && pv->bool_val) {
+                snprintf(out, out_size, "partial|delays=%s", delays);
+                return;
+            }
+            snprintf(out, out_size, "fallback|delays=%s", delays);
+            return;
+        }
+    }
+    /* non-network first failure: timeout already handled; partial -> partial, else fallback */
+    {
+        json_t *pv = json_obj_get(cur, "is_partial");
+        if (pv && pv->type == JSON_BOOL && pv->bool_val) {
+            snprintf(out, out_size, "partial|delays=%s", delays);
+            return;
+        }
+        snprintf(out, out_size, "fallback|delays=%s", delays);
+    }
+    (void)err0;
+}
+
+void gw_build_source_core(const char *platform, const char *chat_id,
+                          const char *chat_type, const char *user_id,
+                          const char *thread_id, const char *chat_topic,
+                          const char *scope_id, const char *guild_id,
+                          const char *parent_chat_id, const char *message_id,
+                          int is_bot, int configured_bot, const char *profile,
+                          char *out, size_t out_size) {
+    char topic_buf[1024];
+    const char *topic_out = "none";
+    if (chat_topic) {
+        const char *s = chat_topic;
+        while (*s && isspace((unsigned char)*s)) s++;
+        size_t tl = strlen(s);
+        while (tl > 0 && isspace((unsigned char)s[tl - 1])) tl--;
+        if (tl > 0) {
+            if (tl >= sizeof(topic_buf)) tl = sizeof(topic_buf) - 1;
+            memcpy(topic_buf, s, tl);
+            topic_buf[tl] = '\0';
+            topic_out = topic_buf;
+        }
+    }
+    snprintf(out, out_size,
+             "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s",
+             platform ? platform : "", chat_id ? chat_id : "",
+             chat_type ? chat_type : "", user_id && *user_id ? user_id : "none",
+             thread_id && *thread_id ? thread_id : "none",
+             topic_out,
+             scope_id && *scope_id ? scope_id : "none",
+             guild_id && *guild_id ? guild_id : "none",
+             parent_chat_id && *parent_chat_id ? parent_chat_id : "none",
+             message_id && *message_id ? message_id : "none",
+             (is_bot || configured_bot) ? 1 : 0, profile ? profile : "none");
 }
 
 
