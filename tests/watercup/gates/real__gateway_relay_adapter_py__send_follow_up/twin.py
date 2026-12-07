@@ -1,65 +1,44 @@
-"""twin for gateway/relay/adapter.py:send_follow_up (thin: shared runtime, cross-OS)."""
+"""twin for gateway/relay/adapter.py:send_follow_up."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/relay/adapter.py"
     PY_FN = "send_follow_up"
-    C_FN = "relay_adapter_send_follow_up"
+    C_FN = "send_follow_up"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        class _Sub(mod.RelayAdapter):
+            pass
+        import asyncio as _asyncio
+        R = object.__new__(_Sub)
+        seen = {}
+        async def _fake_fu(frame, platform=None):
+            seen.update(platform=platform)
+            return {"success": True, "message_id": "m7"}
+        if fx.get("has_transport"):
+            R._transport = types.SimpleNamespace(_identities=[("discord", "")], send_follow_up=_fake_fu)
+        else:
+            R._transport = None
+        saved_prof = mod._profile_from_session_key
+        try:
+            mod._profile_from_session_key = lambda sk: fx.get("profile")
+            r = _asyncio.run(R.send_follow_up(fx.get("session_key") or "s1", fx.get("kind") or "discord.interaction_token", "hi"))
+            return "%s|%s|%s" % (r.success, r.error or r.message_id or "", seen.get("platform") or "none")
+        finally:
+            mod._profile_from_session_key = saved_prof
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
