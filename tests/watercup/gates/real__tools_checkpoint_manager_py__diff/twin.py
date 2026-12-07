@@ -1,15 +1,29 @@
-"""twin for tools/checkpoint_manager.py:diff (thin: shared runtime, cross-OS)."""
+"""twin for agent/checkpoints/manager.py:diff."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
-
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/checkpoint_manager.py"
+    PY_MODULE = "agent/checkpoints/manager.py"
     PY_FN = "diff"
     C_FN = "diff"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn({})
+            return "count:%d" % len(r) if isinstance(r, (set, frozenset, list, dict)) else "value:%s" % type(r).__name__
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
