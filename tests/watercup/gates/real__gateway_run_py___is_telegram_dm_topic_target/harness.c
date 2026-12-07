@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___is_telegram_dm_topic_target — GAP sentinel for _is_telegram_dm_topic_target */
+/* gate: _is_telegram_dm_topic_target */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_is_telegram_dm_topic_target";
-}
-
+#include "json.h"
+extern int gw_dm_topic_core(int platform_telegram, int thread_none, int chat_type_dm, int adapter_info_kind);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _is_telegram_dm_topic_target <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_is_telegram_dm_topic_target");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        int r = gw_dm_topic_core((json_obj_get(fx, "is_telegram") && json_obj_get(fx, "is_telegram")->type == JSON_BOOL && json_obj_get(fx, "is_telegram")->bool_val ? 1 : 0), (json_obj_get(fx, "thread_none") && json_obj_get(fx, "thread_none")->type == JSON_BOOL && json_obj_get(fx, "thread_none")->bool_val ? 1 : 0), (json_obj_get(fx, "chat_dm") && json_obj_get(fx, "chat_dm")->type == JSON_BOOL && json_obj_get(fx, "chat_dm")->bool_val ? 1 : 0),
+            json_obj_get(fx, "adapter_kind") && json_obj_get(fx, "adapter_kind")->type == JSON_NUMBER ? (int)json_obj_get(fx, "adapter_kind")->num_val : 0);
+        char pack[16];
+        snprintf(pack, sizeof(pack), "%d", r ? 1 : 0);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

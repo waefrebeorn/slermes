@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___resolve_runtime_agent_kwargs_for_provider — GAP sentinel for _resolve_runtime_agent_kwargs_for_provider */
+/* gate: _resolve_runtime_agent_kwargs_for_provider */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_resolve_runtime_agent_kwargs_for_provider";
-}
-
+#include "json.h"
+extern char *gw_runtime_kwargs_provider_core(const json_t *runtime);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _resolve_runtime_agent_kwargs_for_provider <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_resolve_runtime_agent_kwargs_for_provider");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char *rr = gw_runtime_kwargs_provider_core(json_obj_get(fx, "runtime"));
+        char pack[8192];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

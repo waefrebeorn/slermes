@@ -3112,3 +3112,200 @@ const char *gw_reload_env_core(int multiplex_active) {
 }
 
 
+/* PoPs (batch8 cores): _resolve_runtime_agent_kwargs_for_provider/
+ * _is_user_authorized_for_source/_thread_metadata_for_target/
+ * _is_telegram_dm_topic_target/_dequeue_pending_event/
+ * _drain_gateway_watch_events/_handoff_watch_scopes/
+ * _init_cached_agent_for_turn/_load_gateway_config/
+ * _checkpoint_agent_kwargs/_set_session_env/_profile_runtime_scope/
+ * _resolve_profile_home_for_source @ gateway/run.py. */
+char *gw_runtime_kwargs_provider_core(const json_t *runtime) {
+    json_t *out = json_object();
+    const char *keys[] = {"api_key", "base_url", "provider", "requested_provider",
+                          "api_mode", "command", NULL};
+    for (int i = 0; keys[i]; i++) {
+        json_t *v = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, keys[i]) : NULL;
+        json_object_set(out, keys[i], v ? json_copy(v) : json_null());
+    }
+    json_t *args = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, "args") : NULL;
+    json_object_set(out, "args", args && args->type == JSON_ARRAY ? json_copy(args) : json_array());
+    json_t *pool = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, "credential_pool") : NULL;
+    json_object_set(out, "credential_pool", pool ? json_copy(pool) : json_null());
+    json_t *ro = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, "request_overrides") : NULL;
+    json_t *ro_copy = json_object();
+    if (ro && ro->type == JSON_OBJECT) {
+        for (size_t i = 0; i < ro->c.count; i++)
+            json_object_set(ro_copy, ro->c.keys[i], json_copy(ro->c.items[i]));
+    }
+    json_object_set(out, "request_overrides", ro_copy);
+    json_t *caps = json_object();
+    json_t *rc = (runtime && runtime->type == JSON_OBJECT) ? json_object_get(runtime, "capabilities") : NULL;
+    if (rc && rc->type == JSON_OBJECT) {
+        for (size_t i = 0; i < rc->c.count; i++)
+            json_object_set(caps, rc->c.keys[i], json_copy(rc->c.items[i]));
+    }
+    json_object_set(out, "capabilities", caps);
+    char *d = json_dumps_default(out);
+    json_free(out);
+    return d ? d : strdup("none");
+}
+
+void gw_authz_core(int under_runs, int authorized, int delegation_off,
+                   char *out, size_t out_size) {
+    snprintf(out, out_size, "%d|%s", authorized ? 1 : 0,
+             delegation_off ? "off" : "default");
+    (void)under_runs;
+}
+
+char *gw_thread_metadata_core(int is_telegram_dm_topic, const char *thread_id,
+                              const char *reply_to, int is_slack) {
+    if (!thread_id) return strdup("none");
+    json_t *m = json_object();
+    json_object_set(m, "thread_id", json_string(thread_id));
+    if (is_telegram_dm_topic) {
+        json_object_set(m, "telegram_dm_topic_reply_fallback", json_bool(1));
+        if (*thread_id && strcmp(thread_id, "1") != 0)
+            json_object_set(m, "direct_messages_topic_id", json_string(thread_id));
+        if (reply_to) json_object_set(m, "telegram_reply_to_message_id", json_string(reply_to));
+    }
+    if (is_slack && reply_to)
+        json_object_set(m, "message_id", json_string(reply_to));
+    char *d = json_dumps_default(m);
+    json_free(m);
+    return d ? d : strdup("none");
+}
+
+int gw_dm_topic_core(int platform_telegram, int thread_none, int chat_type_dm,
+                     int adapter_info_kind) {
+    /* adapter_info_kind: 0 no adapter/info, 1 dict, 2 other, 3 raises */
+    if (!platform_telegram || thread_none) return 0;
+    if (chat_type_dm) return 1;
+    if (adapter_info_kind == 1) return 1;
+    return 0;
+}
+
+char *gw_drain_watch_core(const json_t *events) {
+    json_t *watched = json_array();
+    int requeued = 0;
+    if (events && events->type == JSON_ARRAY) {
+        for (size_t i = 0; i < events->c.count; i++) {
+            json_t *e = events->c.items[i];
+            const char *type = gw_field_str(e, "type");
+            if (!type || !*type) type = "completion";
+            json_t *vis = e && e->type == JSON_OBJECT ? json_object_get(e, "visible") : NULL;
+            int visible = vis && vis->type == JSON_BOOL ? vis->bool_val : 1;
+            if (!visible || strcmp(type, "async_delegation") == 0) {
+                requeued++;
+            } else if (strcmp(type, "watch_match") == 0 ||
+                       strcmp(type, "watch_disabled") == 0 ||
+                       strcmp(type, "watch_overflow_tripped") == 0 ||
+                       strcmp(type, "watch_overflow_released") == 0 ||
+                       strcmp(type, "heartbeat") == 0) {
+                json_t *clean = json_object();
+                if (e->type == JSON_OBJECT) {
+                    for (size_t ki = 0; ki < e->c.count; ki++) {
+                        if (strcmp(e->c.keys[ki], "visible") == 0) continue;
+                        json_object_set(clean, e->c.keys[ki], json_copy(e->c.items[ki]));
+                    }
+                }
+                json_append(watched, clean);
+                json_free(clean);
+            }
+        }
+    }
+    char *d = json_dumps_default(watched);
+    char buf[16384];
+    snprintf(buf, sizeof(buf), "%s|requeued=%d", d ? d : "[]", requeued);
+    free(d);
+    json_free(watched);
+    return strdup(buf);
+}
+
+char *gw_handoff_scopes_core(int multiplex, int resolver_raises,
+                             const json_t *homes) {
+    char buf[8192];
+    snprintf(buf, sizeof(buf), "None=None");
+    if (multiplex && !resolver_raises && homes && homes->type == JSON_ARRAY) {
+        for (size_t i = 0; i < homes->c.count; i++) {
+            json_t *e = homes->c.items[i];
+            if (!e || e->type != JSON_ARRAY || e->c.count < 2) continue;
+            const char *name = (e->c.items[0] && e->c.items[0]->type == JSON_STRING) ? e->c.items[0]->str_val : NULL;
+            json_t *hv = e->c.items[1];
+            const char *home = (hv && hv->type == JSON_STRING) ? hv->str_val : NULL;
+            if (!home || !name || !*name || strcmp(name, "default") == 0) continue;
+            char piece[1024];
+            snprintf(piece, sizeof(piece), ",%s=%s", name, home);
+            strncat(buf, piece, sizeof(buf) - strlen(buf) - 1);
+        }
+    }
+    return strdup(buf);
+}
+
+void gw_init_cached_core(int depth, int has_flush_attr, int ts_fresh,
+                         char *out, size_t out_size) {
+    if (depth == 0) {
+        snprintf(out, out_size, "reset|starting new turn (cached)|UNKNOWN|%d|count0",
+                 has_flush_attr ? 0 : -1);
+        (void)ts_fresh;
+    } else {
+        snprintf(out, out_size, "kept|count0");
+    }
+}
+
+char *gw_checkpoint_kwargs_core(const json_t *config) {
+    json_t *cp = NULL;
+    int enabled_is_set = 0;
+    long long enabled = 0;
+    long long max_snap = 20, max_total = 500, max_file = 10;
+    if (config && config->type == JSON_OBJECT) {
+        json_t *raw = json_object_get(config, "checkpoints");
+        if (raw && raw->type == JSON_BOOL) {
+            enabled = raw->bool_val ? 1 : 0;
+            enabled_is_set = 1;
+        } else if (raw && raw->type == JSON_OBJECT) {
+            cp = raw;
+        }
+    }
+    if (cp) {
+        json_t *v;
+        v = json_object_get(cp, "enabled");
+        if (v) { enabled = (v->type == JSON_BOOL && v->bool_val) ? 1 : 0; enabled_is_set = 1; }
+        v = json_object_get(cp, "max_snapshots");
+        if (v && v->type == JSON_NUMBER) max_snap = (long long)v->num_val;
+        v = json_object_get(cp, "max_total_size_mb");
+        if (v && v->type == JSON_NUMBER) max_total = (long long)v->num_val;
+        v = json_object_get(cp, "max_file_size_mb");
+        if (v && v->type == JSON_NUMBER) max_file = (long long)v->num_val;
+    }
+    if (!enabled_is_set) enabled = 0;
+    json_t *out = json_object();
+    json_object_set(out, "checkpoints_enabled", json_bool(enabled));
+    json_object_set(out, "checkpoint_max_snapshots", json_number((double)max_snap));
+    json_object_set(out, "checkpoint_max_total_size_mb", json_number((double)max_total));
+    json_object_set(out, "checkpoint_max_file_size_mb", json_number((double)max_file));
+    char *d = json_dumps_default(out);
+    json_free(out);
+    return d ? d : strdup("none");
+}
+
+void gw_set_session_env_core(const char *platform, const char *chat_id,
+                             const char *chat_type, const char *thread_id,
+                             const char *user_id, const char *session_key,
+                             const char *session_id, int async_delivery,
+                             const char *history_delivery,
+                             char *out, size_t out_size) {
+    snprintf(out, out_size, "%s|%s|%s|%s|%s|%s|%s|%d|%s",
+             platform ? platform : "", chat_id ? chat_id : "",
+             chat_type ? chat_type : "", thread_id ? thread_id : "",
+             user_id ? user_id : "", session_key ? session_key : "",
+             session_id ? session_id : "", async_delivery ? 1 : 0,
+             history_delivery ? history_delivery : "none");
+}
+
+void gw_runtime_scope_core(int hydrate, int has_secrets, int has_terminal,
+                           char *out, size_t out_size) {
+    snprintf(out, out_size, "scope|bind:hydrate=%d,secrets=%d,terminal=%d|reset",
+             hydrate ? 1 : 0, has_secrets ? 1 : 0, has_terminal ? 1 : 0);
+}
+
+

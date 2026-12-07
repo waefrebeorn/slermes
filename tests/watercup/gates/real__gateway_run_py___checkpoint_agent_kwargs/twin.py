@@ -1,15 +1,26 @@
-"""twin for gateway/run.py:_checkpoint_agent_kwargs (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for gateway/run.py:_checkpoint_agent_kwargs."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/run.py"
     PY_FN = "_checkpoint_agent_kwargs"
-    C_FN = "_checkpoint_agent_kwargs"
+    C_FN = "*gw_checkpoint_kwargs_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return json.dumps(self._fn(fx.get("cfg")))
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()

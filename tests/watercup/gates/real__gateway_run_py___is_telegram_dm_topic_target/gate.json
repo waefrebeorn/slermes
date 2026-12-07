@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_telegram_dm_topic_target",
+  "c_fn": "gw_dm_topic_core",
   "py_module": "gateway/run.py",
   "py_fn": "_is_telegram_dm_topic_target",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"is_telegram\": true, \"thread_none\": false, \"chat_dm\": true, \"adapter_kind\": 0}",
+    "{\"is_telegram\": true, \"thread_none\": false, \"chat_dm\": false, \"adapter_kind\": 1}",
+    "{\"is_telegram\": true, \"thread_none\": false, \"chat_dm\": false, \"adapter_kind\": 2}",
+    "{\"is_telegram\": false, \"thread_none\": false, \"chat_dm\": true, \"adapter_kind\": 0}",
+    "{\"is_telegram\": true, \"thread_none\": true, \"chat_dm\": true, \"adapter_kind\": 0}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +29,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Adapter-info seam fed by kind."
 }

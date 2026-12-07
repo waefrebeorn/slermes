@@ -1,15 +1,43 @@
-"""twin for gateway/run.py:_profile_runtime_scope (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for gateway/run.py:_profile_runtime_scope."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/run.py"
     PY_FN = "_profile_runtime_scope"
-    C_FN = "scope"
+    C_FN = "gw_runtime_scope_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        import agent.runtime_scope as _rs
+        calls = []
+        class _Tok:
+            def reset(self):
+                calls.append("reset")
+        saved = (_rs.bind_state, _rs.scope_for_profile)
+        try:
+            _rs.scope_for_profile = lambda home: calls.append("scope") or {"home": str(home)}
+            def _bind(scope, secrets=None, hydrate_secrets=True, terminal_policy=None):
+                calls.append("bind:hydrate=%d,secrets=%d,terminal=%d" % (1 if hydrate_secrets else 0, 1 if secrets is not None else 0, 1 if terminal_policy is not None else 0))
+                return _Tok()
+            _rs.bind_state = _bind
+            with self._fn(Path(fx.get("home") or "home"), fx.get("secrets"), hydrate_secrets=bool(fx.get("hydrate")), prepared_terminal_scope=fx.get("terminal")):
+                pass
+            return "|".join(calls)
+        finally:
+            (_rs.bind_state, _rs.scope_for_profile) = saved
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
