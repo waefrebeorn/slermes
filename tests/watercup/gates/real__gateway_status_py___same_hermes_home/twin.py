@@ -1,15 +1,26 @@
-"""twin for gateway/status.py:_same_hermes_home (thin: shared runtime, cross-OS)."""
+"""twin for gateway/status.py:_same_hermes_home."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/status.py"
     PY_FN = "_same_hermes_home"
-    C_FN = "gstat_u_same_hermes_home"
+    C_FN = "_same_hermes_home"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        r = self._fn(fx.get("left") or "", fx.get("right") or "")
+        return "1" if r else "0"
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
