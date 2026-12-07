@@ -1,15 +1,26 @@
-"""twin for hermes_cli/plugins_cmd.py:_get_current_context_engine (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/plugins_cmd.py:_get_current_context_engine."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/plugins_cmd.py"
     PY_FN = "_get_current_context_engine"
-    C_FN = "pcmd_get_current_context_engine"
+    C_FN = "_get_current_context_engine"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn() or "")
 
     def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
