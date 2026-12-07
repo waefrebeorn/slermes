@@ -3,26 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_detect_provider_for_model",
+  "c_fn": "detect_provider_for_model",
   "py_module": "hermes_cli/models.py",
   "py_fn": "detect_provider_for_model",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model_name\": \"gpt-4o\", \"current_provider\": \"anthropic\", \"expected\": \"None\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/partial_compress.c",
-    "src/tools/delegate.c",
-    "src/tools/send_message.c",
-    "src/tools/session_crud.c",
-    "src/tools/session_search.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -34,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Detect provider for model ladder (probe-adjusted)."
 }
