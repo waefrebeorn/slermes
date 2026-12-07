@@ -7,11 +7,8 @@
   "py_module": "gateway/status.py",
   "py_fn": "record_start_and_check_storm",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"entries\": [990, 995, 999], \"now\": 1000, \"window_s\": 120.0, \"max_starts\": 2}",
+    "{\"entries\": [100], \"now\": 1000, \"window_s\": 120.0, \"max_starts\": 5}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_py__record_start_and_check_storm"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Start-storm ledger window counting (clock seam)."
 }
