@@ -3,15 +3,11 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kanban_task_graph_context",
+  "c_fn": "task_graph_context",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "task_graph_context",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"task_id\": \"t1\", \"expected\": \"P:p1|C:c1\", \"tasks\": [{\"id\": \"p1\", \"status\": \"done\", \"title\": \"Parent\", \"workspace_kind\": \"scratch\"}, {\"id\": \"t1\", \"status\": \"todo\", \"title\": \"Mid\", \"workspace_kind\": \"scratch\"}, {\"id\": \"c1\", \"status\": \"todo\", \"title\": \"Child\", \"workspace_kind\": \"scratch\"}], \"links\": [{\"parent_id\": \"p1\", \"child_id\": \"t1\"}, {\"parent_id\": \"t1\", \"child_id\": \"c1\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Direct graph context parents/children."
 }

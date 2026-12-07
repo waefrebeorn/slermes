@@ -1,15 +1,39 @@
-"""twin for hermes_cli/kanban_db.py:set_reasoning_effort (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/kanban_db.py:set_reasoning_effort."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/kanban_db.py"
     PY_FN = "set_reasoning_effort"
-    C_FN = "kdb_set_reasoning_effort"
+    C_FN = "set_reasoning_effort"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        import sqlite3 as _sq, tempfile as _tf
+        from hermes_cli.kanban_db_connect import connect as _kconnect
+        _tdb = Path(_tf.mkdtemp()) / "board.db"
+        conn = _kconnect(_tdb)
+        conn.row_factory = _sq.Row
+        for row in (fx.get("tasks") or []):
+            cols = ["id", "title", "assignee", "status", "created_by", "created_at", "started_at", "completed_at", "workspace_kind", "current_run_id", "claim_lock", "claim_expires"]
+            vals = tuple((row.get(c) if row.get(c) is not None else (1000 if c == "created_at" else ("scratch" if c == "workspace_kind" else ("task" if c == "title" else None)))) for c in cols)
+            conn.execute("INSERT INTO tasks (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), vals)
+        for row in (fx.get("links") or []):
+            conn.execute("INSERT INTO task_links (parent_id, child_id) VALUES (?, ?)", (row.get("parent_id"), row.get("child_id")))
+        conn.commit()
+        ok = self._fn(conn, fx.get("task_id") or "t1", fx.get("effort"))
+        row = conn.execute("SELECT reasoning_effort FROM tasks WHERE id = ?", (fx.get("task_id") or "t1",)).fetchone()
+        return "%s|%s" % (ok, row["reasoning_effort"])
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
