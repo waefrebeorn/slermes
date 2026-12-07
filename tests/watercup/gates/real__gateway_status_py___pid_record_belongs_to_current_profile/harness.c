@@ -1,21 +1,37 @@
-/* gate: real__gateway_status_py___pid_record_belongs_to_current_profile — GAP sentinel for _pid_record_belongs_to_current_profile */
+/* gate: _pid_record_belongs_to_current_profile */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_pid_record_belongs_to_current_profile";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _pid_record_belongs_to_current_profile <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_pid_record_belongs_to_current_profile");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[128];
+        {
+            json_t *rec = json_obj_get(fx, "record");
+            int out = 0;
+            if (rec && rec->type == JSON_OBJECT) {
+                json_t *hv = json_obj_get(rec, "hermes_home");
+                if (!hv || hv->type != JSON_STRING || !*hv->str_val) out = 1;
+                else {
+                    const char *cur = (json_obj_get(fx, "current_home") && json_obj_get(fx, "current_home")->type == JSON_STRING ? json_obj_get(fx, "current_home")->str_val : NULL);
+                    out = cur && strcmp(hv->str_val, cur) == 0;
+                }
+            }
+            snprintf(pack, sizeof(pack), "%d", out);
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

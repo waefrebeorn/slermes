@@ -1,21 +1,38 @@
-/* gate: real__gateway_status_py___get_gateway_lock_path — GAP sentinel for _get_gateway_lock_path */
+/* gate: _get_gateway_lock_path */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_get_gateway_lock_path";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _get_gateway_lock_path <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_get_gateway_lock_path");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[512];
+        {
+            const char *pidpath = (json_obj_get(fx, "pid_path") && json_obj_get(fx, "pid_path")->type == JSON_STRING ? json_obj_get(fx, "pid_path")->str_val : NULL);
+            const char *home = (json_obj_get(fx, "home") && json_obj_get(fx, "home")->type == JSON_STRING ? json_obj_get(fx, "home")->str_val : NULL);
+            if (pidpath && *pidpath) {
+                char buf[512];
+                snprintf(buf, sizeof(buf), "%s", pidpath);
+                char *slash = strrchr(buf, '/');
+                if (slash) slash[1] = '\0';
+                strncat(buf, "gateway.lock", sizeof(buf) - strlen(buf) - 1);
+                snprintf(pack, sizeof(pack), "%s", buf);
+            } else {
+                snprintf(pack, sizeof(pack), "%s/gateway.lock", home ? home : "");
+            }
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

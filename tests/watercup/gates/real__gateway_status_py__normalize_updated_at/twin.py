@@ -1,15 +1,37 @@
-"""twin for gateway/status.py:normalize_updated_at (thin: shared runtime, cross-OS)."""
+"""twin for gateway/status.py:normalize_updated_at."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/status.py"
     PY_FN = "normalize_updated_at"
-    C_FN = "gstat_normalize_updated_at"
+    C_FN = "normalize_updated_at"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        from datetime import datetime as _dt, timezone as _tz
+        saved_dt = mod.datetime
+        class _FakeDt(_dt):
+            @classmethod
+            def now(cls, tz=None):
+                return _dt(2026, 6, 1, tzinfo=_tz.utc)
+        try:
+            mod.datetime = _FakeDt
+            r = self._fn(fx.get("value"))
+            return r if r else "none"
+        finally:
+            mod.datetime = saved_dt
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
