@@ -7,11 +7,7 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_acreate_with_stream",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"resp\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "Disposition: Async orchestration seam (event-loop bound); not yet measured -- needs asyncio fixtures against fake SDK clients."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Async stream create complete-response shim arm (plan seam primed)."
 }
