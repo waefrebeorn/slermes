@@ -2012,3 +2012,395 @@ void gw_split_post_core(const json_t *entry, char *out, size_t out_size) {
     else snprintf(ebuf, sizeof(ebuf), "other");
     snprintf(out, out_size, "None|%s", ebuf);
 }
+
+/* PoPs (batch7 cores): _detect_macos_system_proxy/_path_under_denied_prefix/
+ * _mark_notify_metadata/_reply_anchor_for_event/safe_url_for_log/prepare_tts fallback/
+ * streaming_tts_turn_key/merge_pending/render_message_event/context_note
+ * @ gateway/platforms/base.py (+ base_log_safety/base_streaming_tts). */
+void gw_macos_proxy_core(const char *scutil_text, char *out, size_t out_size) {
+    char https_en[64] = "", https_host[256] = "", https_port[64] = "";
+    char http_en[64] = "", http_host[256] = "", http_port[64] = "";
+    const char *p = scutil_text ? scutil_text : "";
+    while (*p) {
+        const char *eol = strchr(p, '\n');
+        size_t len = eol ? (size_t)(eol - p) : strlen(p);
+        char line[1024];
+        if (len >= sizeof(line)) len = sizeof(line) - 1;
+        memcpy(line, p, len);
+        line[len] = '\0';
+        char *sep = strstr(line, " : ");
+        if (sep) {
+            *sep = '\0';
+            char *k = line;
+            while (*k == ' ' || *k == '\t') k++;
+            char *ke = k + strlen(k);
+            while (ke > k && (ke[-1] == ' ' || ke[-1] == '\t')) *--ke = '\0';
+            char *v = sep + 3;
+            while (*v == ' ' || *v == '\t') v++;
+            char *ve = v + strlen(v);
+            while (ve > v && (ve[-1] == ' ' || ve[-1] == '\t' || ve[-1] == '\r')) *--ve = '\0';
+            if (strcmp(k, "HTTPSEnable") == 0) snprintf(https_en, sizeof(https_en), "%s", v);
+            else if (strcmp(k, "HTTPSProxy") == 0) snprintf(https_host, sizeof(https_host), "%s", v);
+            else if (strcmp(k, "HTTPSPort") == 0) snprintf(https_port, sizeof(https_port), "%s", v);
+            else if (strcmp(k, "HTTPEnable") == 0) snprintf(http_en, sizeof(http_en), "%s", v);
+            else if (strcmp(k, "HTTPProxy") == 0) snprintf(http_host, sizeof(http_host), "%s", v);
+            else if (strcmp(k, "HTTPPort") == 0) snprintf(http_port, sizeof(http_port), "%s", v);
+        }
+        if (!eol) break;
+        p = eol + 1;
+    }
+    if (strcmp(https_en, "1") == 0 && *https_host && *https_port) {
+        snprintf(out, out_size, "http://%s:%s", https_host, https_port);
+    } else if (strcmp(http_en, "1") == 0 && *http_host && *http_port) {
+        snprintf(out, out_size, "http://%s:%s", http_host, http_port);
+    } else {
+        snprintf(out, out_size, "none");
+    }
+}
+
+int gw_path_under_denied_core(const char *path, const json_t *denied_arr,
+                              const char *home) {
+    if (!path || !denied_arr || denied_arr->type != JSON_ARRAY) return 0;
+    size_t plen = strlen(path);
+    for (size_t i = 0; i < denied_arr->c.count; i++) {
+        json_t *d = denied_arr->c.items[i];
+        if (!d || d->type != JSON_STRING) continue;
+        if (home && strcmp(d->str_val, home) == 0) continue;
+        const char *den = d->str_val;
+        size_t dlen = strlen(den);
+        if (plen >= dlen && strncmp(path, den, dlen) == 0 &&
+            (plen == dlen || (den[dlen - 1] == '/' ? 1 : path[dlen] == '/'))) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void gw_json_scalar_str(const json_t *v, char *buf, size_t n) {
+    if (!v || v->type == JSON_NULL) snprintf(buf, n, "None");
+    else if (v->type == JSON_STRING) snprintf(buf, n, "%s", v->str_val);
+    else if (v->type == JSON_NUMBER) {
+        if (v->num_val == (long long)v->num_val) snprintf(buf, n, "%lld", (long long)v->num_val);
+        else snprintf(buf, n, "%g", v->num_val);
+    } else if (v->type == JSON_BOOL) snprintf(buf, n, "%s", v->bool_val ? "True" : "False");
+    else snprintf(buf, n, "other");
+}
+
+void gw_mark_notify_core(const json_t *meta, char *out, size_t out_size) {
+    /* pack: sorted k=v joined ",", notify=True included in sort */
+    char keys[32][128];
+    int nk = 0;
+    int has_notify = 0;
+    if (meta && meta->type == JSON_OBJECT) {
+        for (size_t i = 0; i < meta->c.count && nk < 31; i++) {
+            snprintf(keys[nk], sizeof(keys[nk]), "%s", meta->c.keys[i]);
+            if (strcmp(keys[nk], "notify") == 0) has_notify = 1;
+            nk++;
+        }
+    }
+    if (!has_notify && nk < 32) snprintf(keys[nk++], sizeof(keys[nk]), "notify");
+    for (int i = 0; i < nk; i++)
+        for (int j = i + 1; j < nk; j++)
+            if (strcmp(keys[j], keys[i]) < 0) {
+                char tmp[128];
+                memcpy(tmp, keys[i], sizeof(tmp));
+                memcpy(keys[i], keys[j], sizeof(tmp));
+                memcpy(keys[j], tmp, sizeof(tmp));
+            }
+    out[0] = '\0';
+    for (int i = 0; i < nk; i++) {
+        char piece[1024];
+        if (strcmp(keys[i], "notify") == 0) {
+            snprintf(piece, sizeof(piece), "%snotify=True", i ? "," : "");
+        } else {
+            char vb[512];
+            gw_json_scalar_str(meta ? json_obj_get(meta, keys[i]) : NULL, vb, sizeof(vb));
+            snprintf(piece, sizeof(piece), "%s%s=%s", i ? "," : "", keys[i], vb);
+        }
+        strncat(out, piece, out_size - strlen(out) - 1);
+    }
+}
+
+
+static void gw_fit_core(const char *s, long long max_len, char *out, size_t out_size) {
+    size_t len = strlen(s);
+    if (max_len <= 0) { out[0] = '\0'; return; }
+    if ((long long)len <= max_len) { snprintf(out, out_size, "%s", s); return; }
+    if (max_len <= 3) {
+        size_t n = (size_t)max_len < out_size - 1 ? (size_t)max_len : out_size - 1;
+        memset(out, '.', n);
+        out[n] = '\0';
+        return;
+    }
+    size_t keep = (size_t)max_len - 3;
+    if (keep >= out_size - 3) keep = out_size - 4;
+    memcpy(out, s, keep);
+    memcpy(out + keep, "...", 4);
+}
+
+void gw_safe_url_core(const char *url, long long max_len, char *out, size_t out_size) {
+    const char *raw = url ? url : "";
+    if (max_len <= 0 || !*raw) { out[0] = '\0'; return; }
+    /* scheme detection: [A-Za-z][A-Za-z0-9+.-]* before ':' */
+    const char *colon = strchr(raw, ':');
+    char scheme[64] = "";
+    int has_scheme = 0;
+    if (colon && colon > raw && isalpha((unsigned char)raw[0])) {
+        int ok = 1;
+        for (const char *p = raw; p < colon; p++)
+            if (!(isalnum((unsigned char)*p) || *p == '+' || *p == '-' || *p == '.')) ok = 0;
+        if (ok && (size_t)(colon - raw) < sizeof(scheme)) {
+            memcpy(scheme, raw, colon - raw);
+            scheme[colon - raw] = '\0';
+            has_scheme = 1;
+        }
+    }
+    const char *after_colon = has_scheme ? colon + 1 : NULL;
+    int has_netloc = after_colon && after_colon[0] == '/' && after_colon[1] == '/';
+    if (has_scheme && (scheme[0] == 'f' || scheme[0] == 'F') &&
+        strcmp(scheme, "file") == 0 || (has_scheme && strcasecmp(scheme, "file") == 0)) {
+        /* handled below uniformly via authority path checks */
+    }
+    if (has_scheme && strcasecmp(scheme, "file") == 0 && !has_netloc &&
+        !strchr(raw, '@')) {
+        char buf[2048];
+        snprintf(buf, sizeof(buf), "%s", raw);
+        char *q = strchr(buf, '?');
+        if (q) *q = '\0';
+        char *h = strchr(buf, '#');
+        if (h) *h = '\0';
+        gw_fit_core(buf, max_len, out, out_size);
+        return;
+    }
+    if (!has_scheme || !has_netloc) {
+        char ph[64];
+        snprintf(ph, sizeof(ph), "%s", "<unparseable URL redacted>");
+        gw_fit_core(ph, max_len, out, out_size);
+        return;
+    }
+    const char *auth_start = after_colon + 2;
+    const char *auth_end = auth_start;
+    while (*auth_end && *auth_end != '/' && *auth_end != '?' && *auth_end != '#') auth_end++;
+    if (auth_end == auth_start) {
+        gw_fit_core("<unparseable URL redacted>", max_len, out, out_size);
+        return;
+    }
+    char authority[1024];
+    {
+        size_t alen = auth_end - auth_start;
+        if (alen >= sizeof(authority)) alen = sizeof(authority) - 1;
+        memcpy(authority, auth_start, alen);
+        authority[alen] = '\0';
+        char *at = strrchr(authority, '@');
+        if (at) {
+            size_t skip = at - authority + 1;
+            memmove(authority, at + 1, strlen(at + 1) + 1);
+            (void)skip;
+        }
+    }
+    if (!*authority) {
+        gw_fit_core("<unparseable URL redacted>", max_len, out, out_size);
+        return;
+    }
+    const char *path = *auth_end == '/' ? auth_end : "";
+    char pathbuf[1024];
+    snprintf(pathbuf, sizeof(pathbuf), "%s", path);
+    char *pq = strpbrk(pathbuf, "?#");
+    if (pq) *pq = '\0';
+    char tail[1200] = "";
+    if (!(pathbuf[0] == '\0' || strcmp(pathbuf, "/") == 0)) {
+        const char *base = strrchr(pathbuf, '/');
+        base = base ? base + 1 : pathbuf;
+        /* fullmatch [\w-]{1,40}\.[A-Za-z0-9]{1,5} */
+        const char *dot = strrchr(base, '.');
+        int name_ok = 0;
+        if (dot && dot > base && dot != base + strlen(base) - 1) {
+            size_t nlen = dot - base;
+            size_t elen = strlen(dot + 1);
+            if (nlen >= 1 && nlen <= 40 && elen >= 1 && elen <= 5) {
+                name_ok = 1;
+                for (size_t i = 0; i < nlen; i++) {
+                    unsigned char c = (unsigned char)base[i];
+                    if (!(isalnum(c) || c == '_' || c == '-')) name_ok = 0;
+                }
+                for (size_t i = 0; i < elen; i++)
+                    if (!isalnum((unsigned char)dot[1 + i])) name_ok = 0;
+                /* regex \w includes unicode letters; fixtures are ascii */
+            }
+        }
+        if (name_ok) snprintf(tail, sizeof(tail), "/.../%s", base);
+        else snprintf(tail, sizeof(tail), "/...");
+    }
+    char schemel[64];
+    size_t si = 0;
+    for (; scheme[si] && si < sizeof(schemel) - 1; si++)
+        schemel[si] = tolower((unsigned char)scheme[si]);
+    schemel[si] = '\0';
+    char full[2600];
+    snprintf(full, sizeof(full), "%s://%s%s", schemel, authority, tail);
+    gw_fit_core(full, max_len, out, out_size);
+}
+
+void gw_prepare_tts_fallback_core(const char *text, char *out, size_t out_size) {
+    char buf[8192];
+    snprintf(buf, sizeof(buf), "%s", text ? text : "");
+    /* remove <think[\s>].*?</think> non-greedy, repeatedly */
+    for (;;) {
+        char *s = strstr(buf, "<think");
+        if (!s) break;
+        char after = s[6];
+        if (!(after == '>' || isspace((unsigned char)after))) break;
+        char *e = strstr(s, "</think>");
+        if (!e) break;
+        memmove(s, e + 8, strlen(e + 8) + 1);
+    }
+    size_t n = 0;
+    for (size_t i = 0; buf[i] && n < out_size - 1; i++) {
+        char c = buf[i];
+        if (c == '*' || c == '_' || c == '`' || c == '#' || c == '[' || c == ']' ||
+            c == '(' || c == ')')
+            continue;
+        out[n++] = c;
+    }
+    out[n] = '\0';
+    /* strip both ends (Python str.strip()) */
+    char *start = out;
+    while (*start && isspace((unsigned char)*start)) start++;
+    if (start != out) memmove(out, start, strlen(start) + 1);
+    size_t l = strlen(out);
+    while (l > 0 && isspace((unsigned char)out[l - 1])) out[--l] = '\0';
+}
+
+void gw_turn_key_core(const char *session_key, int marker_present,
+                      const char *marker, const char *event_message_id,
+                      const char *event_update_id, char *out, size_t out_size) {
+    if (!session_key || !*session_key) { snprintf(out, out_size, "none"); return; }
+    const char *m = marker;
+    if (!marker_present) {
+        m = event_message_id && *event_message_id ? event_message_id : event_update_id;
+    }
+    if (!m || !*m) {
+        /* LIVE: turn_marker values "" are not None -> key "sk:" ; empty string is a marker */
+        if (marker_present && marker) snprintf(out, out_size, "%s:", session_key);
+        else snprintf(out, out_size, "none");
+        return;
+    }
+    snprintf(out, out_size, "%s:%s", session_key, m);
+}
+
+
+static const char *gw_fx_str(const json_t *o, const char *k) {
+    json_t *v = o ? json_obj_get(o, k) : NULL;
+    return (v && v->type == JSON_STRING) ? v->str_val : NULL;
+}
+
+static void gw_media_join(const json_t *ev, char *out, size_t n) {
+    out[0] = '\0';
+    json_t *m = ev ? json_obj_get(ev, "media") : NULL;
+    if (!m || m->type != JSON_ARRAY) return;
+    for (size_t i = 0; i < m->c.count; i++) {
+        json_t *it = m->c.items[i];
+        if (i) strncat(out, ",", n - strlen(out) - 1);
+        if (it && it->type == JSON_STRING) strncat(out, it->str_val, n - strlen(out) - 1);
+    }
+}
+
+void gw_merge_pending_core(const json_t *existing, const json_t *event,
+                           int merge_text, char *out, size_t out_size) {
+    const char *etext = gw_fx_str(event, "text");
+    const char *etype_raw = gw_fx_str(event, "type");
+    char etype_buf[64];
+    const char *etype = etype_raw;
+    if (etype_raw) {
+        size_t ti = 0;
+        for (; etype_raw[ti] && ti < sizeof(etype_buf) - 1; ti++)
+            etype_buf[ti] = tolower((unsigned char)etype_raw[ti]);
+        etype_buf[ti] = '\0';
+        etype = etype_buf;
+    }
+    char emedia[1024];
+    gw_media_join(event, emedia, sizeof(emedia));
+    if (!existing || existing->type == JSON_NULL) {
+        snprintf(out, out_size, "%s|%s|%s", etext ? etext : "",
+                 etype ? etype : "", emedia);
+        return;
+    }
+    const char *xtext = gw_fx_str(existing, "text");
+    const char *xtype_raw = gw_fx_str(existing, "type");
+    char xtype_buf[64];
+    const char *xtype = xtype_raw;
+    if (xtype_raw) {
+        size_t ti = 0;
+        for (; xtype_raw[ti] && ti < sizeof(xtype_buf) - 1; ti++)
+            xtype_buf[ti] = tolower((unsigned char)xtype_raw[ti]);
+        xtype_buf[ti] = '\0';
+        xtype = xtype_buf;
+    }
+    char xmedia[1024];
+    gw_media_join(existing, xmedia, sizeof(xmedia));
+    int xphoto = xtype && strcmp(xtype, "photo") == 0;
+    int ephoto = etype && strcmp(etype, "photo") == 0;
+    int both_photo = xphoto && ephoto;
+    int e_has_media = *emedia != '\0';
+    int x_has_media = *xmedia != '\0';
+    if (both_photo || x_has_media || e_has_media) {
+        char media[2048];
+        if (both_photo || e_has_media) {
+            if (*xmedia && *emedia) snprintf(media, sizeof(media), "%s,%s", xmedia, emedia);
+            else snprintf(media, sizeof(media), "%s%s", xmedia, emedia);
+        } else {
+            snprintf(media, sizeof(media), "%s", xmedia);
+        }
+        char text[8192];
+        if (etext && *etext) {
+            char *mc = gw_merge_caption_core(xtext, etext);
+            snprintf(text, sizeof(text), "%s", mc ? mc : "");
+            free(mc);
+        }
+        else snprintf(text, sizeof(text), "%s", xtext ? xtext : "");
+        const char *type;
+        if (xphoto || ephoto) type = "photo";
+        else if (xtype && strcmp(xtype, "text") == 0 && etype && strcmp(etype, "text") != 0)
+            type = etype;
+        else type = xtype ? xtype : "";
+        snprintf(out, out_size, "%s|%s|%s", text, type, media);
+        return;
+    }
+    int both_text = xtype && strcmp(xtype, "text") == 0 && etype &&
+                    strcmp(etype, "text") == 0;
+    if (merge_text && both_text) {
+        char text[8192];
+        if (etext && *etext) {
+            if (xtext && *xtext) snprintf(text, sizeof(text), "%s\n%s", xtext, etext);
+            else snprintf(text, sizeof(text), "%s", etext);
+        } else {
+            snprintf(text, sizeof(text), "%s", xtext ? xtext : "");
+        }
+        snprintf(out, out_size, "%s|%s|%s", text, xtype ? xtype : "", xmedia);
+        return;
+    }
+    snprintf(out, out_size, "%s|%s|%s", etext ? etext : "",
+             etype ? etype : "", emedia);
+}
+
+void gw_render_event_core(const char *kind, const char *text, int final_flag,
+                          char *out, size_t out_size) {
+    if (kind && strcmp(kind, "chunk") == 0) {
+        if (text && *text) snprintf(out, out_size, "delta:%s", text);
+        else snprintf(out, out_size, "none");
+    } else if (kind && strcmp(kind, "stop") == 0) {
+        snprintf(out, out_size, "%s", final_flag ? "none" : "segment-break");
+    } else if (kind && strcmp(kind, "commentary") == 0) {
+        if (text && *text) snprintf(out, out_size, "commentary:%s", text);
+        else snprintf(out, out_size, "none");
+    } else {
+        snprintf(out, out_size, "none");
+    }
+}
+
+void gw_context_note_core(const char *kind, const char *display_name,
+                          const char *path_token, char *out, size_t out_size) {
+    snprintf(out, out_size, "[%s '%s' saved at: %s]",
+             kind ? kind : "", display_name ? display_name : "",
+             path_token ? path_token : "");
+}

@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_looks_like_image",
-  "py_module": "gateway/platforms/base_image_sniff.py",
+  "c_fn": "gw_looks_image_core",
+  "py_module": "gateway/platforms/base.py",
   "py_fn": "_looks_like_image",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"data_hex\": \"89504e470d0a1a0a\", \"magic_kind\": 0, \"ftyp_ok\": false}",
+    "{\"data_hex\": \"474946383961\", \"magic_kind\": 2, \"ftyp_ok\": false}",
+    "{\"data_hex\": \"00000010667479706865696368656963\", \"magic_kind\": 5, \"ftyp_ok\": true}",
+    "{\"data_hex\": \"68656c6c6f\", \"magic_kind\": 6, \"ftyp_ok\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "base_looks_like_image"
   ],
-  "note": "py_module re-pointed to gateway/platforms/base_image_sniff.py: the gate named a module that does not def _looks_like_image (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured core). Magic-byte sniff kinds fed incl. ftyp brand gate."
 }

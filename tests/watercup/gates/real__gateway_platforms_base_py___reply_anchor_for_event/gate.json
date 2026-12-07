@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_reply_anchor_for_event",
+  "c_fn": "gw_reply_anchor_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_reply_anchor_for_event",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"override\": \"OV1\", \"internal\": false, \"platform\": \"discord\", \"thread_id\": \"t1\", \"chat_type\": \"dm\", \"message_id\": \"m1\", \"reply_to_id\": \"r1\", \"trait\": false, \"slack_no_thread\": false, \"platform_is_slack\": false}",
+    "{\"override\": null, \"internal\": true, \"platform\": \"telegram\", \"thread_id\": \"t1\", \"chat_type\": \"dm\", \"message_id\": \"m1\", \"reply_to_id\": \"r1\", \"trait\": false, \"slack_no_thread\": false, \"platform_is_slack\": false}",
+    "{\"override\": null, \"internal\": false, \"platform\": \"telegram\", \"thread_id\": \"t1\", \"chat_type\": \"group\", \"message_id\": \"m1\", \"reply_to_id\": \"r1\", \"trait\": false, \"slack_no_thread\": false, \"platform_is_slack\": false}",
+    "{\"override\": null, \"internal\": false, \"platform\": \"telegram\", \"thread_id\": \"t1\", \"chat_type\": \"dm\", \"message_id\": \"m1\", \"reply_to_id\": \"r1\", \"trait\": false, \"slack_no_thread\": false, \"platform_is_slack\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Override/internal branches + telegram DM-topic routing; trait branch unexercised (fixtures telegram-only).",
   "supersedes": [
     "real__gateway_run_py___reply_anchor_for_event"
   ]

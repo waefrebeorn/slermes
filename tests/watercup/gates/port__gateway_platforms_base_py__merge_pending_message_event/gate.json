@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__merge_pending_message_event",
+  "c_fn": "gw_merge_pending_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "merge_pending_message_event",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"existing\": null, \"event\": {\"text\": \"hi\", \"type\": \"TEXT\", \"media\": []}, \"merge_text\": false}",
+    "{\"existing\": {\"text\": \"cap1\", \"type\": \"PHOTO\", \"media\": [\"a.png\"]}, \"event\": {\"text\": \"cap2\", \"type\": \"PHOTO\", \"media\": [\"b.png\"]}, \"merge_text\": false}",
+    "{\"existing\": {\"text\": \"one\", \"type\": \"TEXT\", \"media\": []}, \"event\": {\"text\": \"two\", \"type\": \"TEXT\", \"media\": []}, \"merge_text\": true}",
+    "{\"existing\": {\"text\": \"one\", \"type\": \"TEXT\", \"media\": []}, \"event\": {\"text\": \"two\", \"type\": \"TEXT\", \"media\": []}, \"merge_text\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Absorb/caption/merge-text/replace branches over real MessageEvent."
 }

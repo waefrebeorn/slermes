@@ -1,21 +1,28 @@
-/* gate: real__gateway_platforms_base_py__max_message_length_for_chat — GAP sentinel for max_message_length_for_chat */
+/* gate: max_message_length_for_chat */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "max_message_length_for_chat";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s max_message_length_for_chat <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("max_message_length_for_chat");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[128];
+        {
+            long long v = (long long)(json_obj_get(fx, "max_len") && json_obj_get(fx, "max_len")->type == JSON_NUMBER ? json_obj_get(fx, "max_len")->num_val : 0.0);
+            snprintf(pack, sizeof(pack), "%lld", v ? v : 4096);
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

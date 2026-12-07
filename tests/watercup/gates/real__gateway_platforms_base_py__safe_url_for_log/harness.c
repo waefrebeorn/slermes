@@ -1,21 +1,27 @@
-/* gate: real__gateway_platforms_base_py__safe_url_for_log — GAP sentinel for safe_url_for_log */
+/* gate: safe_url_for_log */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "safe_url_for_log";
-}
-
+#include "json.h"
+extern void gw_safe_url_core(const char *url, long long max_len, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s safe_url_for_log <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("safe_url_for_log");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char su[2048];
+        gw_safe_url_core((json_obj_get(fx, "url") && json_obj_get(fx, "url")->type == JSON_STRING ? json_obj_get(fx, "url")->str_val : NULL), (long long)(json_obj_get(fx, "max_len") && json_obj_get(fx, "max_len")->type == JSON_NUMBER ? json_obj_get(fx, "max_len")->num_val : 0.0), su, sizeof(su));
+        char pack[2048];
+        snprintf(pack, sizeof(pack), "%s", su);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

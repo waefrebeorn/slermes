@@ -1,21 +1,27 @@
-/* gate: real__gateway_platforms_base_py__streaming_tts_turn_key — GAP sentinel for streaming_tts_turn_key */
+/* gate: streaming_tts_turn_key */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "streaming_tts_turn_key";
-}
-
+#include "json.h"
+extern void gw_turn_key_core(const char *session_key, int marker_present, const char *marker, const char *event_message_id, const char *event_update_id, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s streaming_tts_turn_key <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("streaming_tts_turn_key");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char tk[1024];
+        gw_turn_key_core((json_obj_get(fx, "session_key") && json_obj_get(fx, "session_key")->type == JSON_STRING ? json_obj_get(fx, "session_key")->str_val : NULL), (json_obj_get(fx, "marker_present") && json_obj_get(fx, "marker_present")->type == JSON_BOOL && json_obj_get(fx, "marker_present")->bool_val ? 1 : 0), (json_obj_get(fx, "marker") && json_obj_get(fx, "marker")->type == JSON_STRING ? json_obj_get(fx, "marker")->str_val : NULL), (json_obj_get(fx, "event_message_id") && json_obj_get(fx, "event_message_id")->type == JSON_STRING ? json_obj_get(fx, "event_message_id")->str_val : NULL), (json_obj_get(fx, "event_update_id") && json_obj_get(fx, "event_update_id")->type == JSON_STRING ? json_obj_get(fx, "event_update_id")->str_val : NULL), tk, sizeof(tk));
+        char pack[1024];
+        snprintf(pack, sizeof(pack), "%s", tk);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
