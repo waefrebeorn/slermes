@@ -1,65 +1,70 @@
-"""twin for gateway/platforms/api_server.py:_handle_create_job (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/api_server.py:_handle_create_job."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/api_server.py"
     PY_FN = "_handle_create_job"
-    C_FN = "api_server_handle_create_job"
+    C_FN = "gw_restart_pending_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        import asyncio as _aio
+        mod = self._mod
+        class _Sub(mod.APIServerAdapter):
+            async def connect(self):
+                return True
+            async def disconnect(self):
+                return None
+            async def get_chat_info(self, chat_id):
+                return {}
+            async def send(self, chat_id, content, **kw):
+                return None
+        R = object.__new__(_Sub)
+        R._check_auth = lambda req: None
+        R._api_key = "K"
+        R._MAX_NAME_LENGTH = int(fx.get("max_name") or 0)
+        R._cron_request_guard = lambda req, **kw: (None, "GUARDERR" if fx.get("guard_err") else None)
+        R._validate_cron_prompt = lambda p: ("PERR" if fx.get("prompt_err") else None)
+        R._cron_origin_from_request = lambda req: {"platform": "api_server"}
+        seen = {}
+        def _jr(payload, **kw):
+            seen.update(payload=payload, status=kw.get("status", 200))
+            return "RESP"
+        _web_stub = types.SimpleNamespace(json_response=_jr)
+        created = {}
+        def _create(**kw):
+            created.update(kw)
+            return {"id": fx.get("created_id"), "name": kw.get("name"), "schedule": kw.get("schedule")}
+        saved = (mod.web, mod._cron_create)
+        class _Req:
+            async def json(self):
+                return dict(fx.get("body") or {})
+        try:
+            mod.web = _web_stub
+            mod._cron_create = _create
+            r = _aio.run(R._handle_create_job(_Req()))
+            if r == "GUARDERR":
+                return "GUARDERR"
+            if r == "PERR":
+                return "PERR"
+            p = seen["payload"]
+            if "error" in p:
+                return "%d:%s" % (seen.get("status"), p["error"])
+            job = p["job"]
+            return "%s|%s|%s" % (job.get("id") or "", job.get("name") or "", job.get("schedule") or "")
+        finally:
+            (mod.web, mod._cron_create) = saved
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()

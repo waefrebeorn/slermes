@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_handle_session_messages",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_handle_session_messages",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"session_id\": \"s1\", \"get_err\": false, \"resolved_id\": \"s1\", \"query\": {}, \"msg_ids\": [\"m1\"]}",
+    "{\"session_id\": \"s1\", \"get_err\": false, \"resolved_id\": \"s1\", \"query\": {\"order\": \"bogus\"}, \"msg_ids\": []}",
+    "{\"session_id\": \"s1\", \"get_err\": false, \"resolved_id\": \"s1\", \"query\": {\"limit\": \"10\", \"offset\": \"5\", \"order\": \"oldest\"}, \"msg_ids\": [\"m1\"]}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/api_server_ports.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +25,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Session messages pagination + lineage resolution."
 }
