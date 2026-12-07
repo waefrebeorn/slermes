@@ -18,6 +18,8 @@
 #include <sys/wait.h>
 #include <sys/types.h>
 #include "libjson/json.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -357,7 +359,7 @@ char *ne_probe_version(const char *npm) {
     char *argv[] = { (char *)npm, "--version", NULL };
     char *out = strdup("");
     char *err = strdup("");
-    int rc = ne_run_command_env(argv, "/tmp", &out, &err, NULL);
+    int rc = ne_run_command_env(argv, slermes_tmp_fallback(), &out, &err, NULL);
     free(err);
     if (rc != 0) { free(out); return NULL; }
     /* strip trailing whitespace */

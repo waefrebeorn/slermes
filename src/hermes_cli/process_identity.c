@@ -24,6 +24,8 @@
 #include <time.h>
 #include <limits.h>
 #include "port_utils_ports.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* Home fallback when no home env is configured: <user home>/<dotdir>,
  * mirroring LIVE expanduser-based defaults (never a baked /tmp). The
@@ -79,7 +81,7 @@ char *process_identity_install_id(const char *project_root)
             snprintf(root, sizeof(root), "%s", env);
         else {
             const char *home = getenv("HOME");
-            snprintf(root, sizeof(root), "%s", home ? home : "/tmp");
+            snprintf(root, sizeof(root), "%s", home ? home : slermes_home_fallback());
         }
     }
     /* Path(project_root).resolve() then lowercase — OSError keeps raw. */

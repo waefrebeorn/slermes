@@ -27,6 +27,8 @@
 #include <pwd.h>
 
 #include "hermes_logger.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ── Internal helpers ────────────────────────────────────────────────────── */
 
@@ -306,7 +308,7 @@ char *file_home_dir(void) {
     struct passwd *pw = getpwuid(getuid());
     if (pw) return strdup(pw->pw_dir);
 
-    return strdup("/tmp");
+    return strdup(slermes_tmp_fallback());
 }
 
 char *file_cwd(void) {

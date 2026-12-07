@@ -24,6 +24,8 @@
 
 /* OpenSSL SHA-256 */
 #include <openssl/evp.h>
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* ------------------------------------------------------------------ */
 /* _system_prompt_hash                                                 */
@@ -119,7 +121,7 @@ char *hs_resolve_journal_mode(void)
         else {
             const char *sh = slermes_home();
             snprintf(home, sizeof home, "%s", (sh && *sh) ? sh :
-                     (getenv("HOME") ? getenv("HOME") : "/tmp"));
+                     (getenv("HOME") ? getenv("HOME") : slermes_home_fallback()));
         }
     }
     char cfg_path[HERMES_PATH_MAX + 32];

@@ -13,6 +13,8 @@
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 static char *lowerdup(const char *s) {
     if (!s) return NULL;
@@ -73,7 +75,7 @@ char *cac_resolve_home_dir(void) {
         while (*s == ' ' || *s == '\t') s++;
         if (*s) return strdup(s);
     }
-    return strdup("/tmp");
+    return strdup(slermes_tmp_fallback());
 }
 
 /* PoP: cac_build_subprocess_env @ agent/acp_client.py:_build_subprocess_env */

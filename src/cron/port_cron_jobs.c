@@ -1,4 +1,6 @@
 #include "hermes_core_types.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* json_string_value() returns NULL for a non-string element and strcmp(NULL, s) crashes. Python's `x in seq`
  * compares and yields False instead, so a mixed array must not take the process down. Same class as the four sites
@@ -207,7 +209,7 @@ bool cronjobs_save_jobs(const json_t *jobs) {
 
     char *dir = cronjobs_cron_dir();
     char tmp[PATH_MAX];
-    snprintf(tmp, sizeof(tmp), "%s/.jobs_XXXXXX", dir ? dir : "/tmp");
+    snprintf(tmp, sizeof(tmp), "%s/.jobs_XXXXXX", dir ? dir : slermes_tmp_fallback());
     free(dir);
     int fd = mkstemp(tmp);
     bool ok = false;

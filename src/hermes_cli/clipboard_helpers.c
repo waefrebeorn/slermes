@@ -16,6 +16,8 @@
 #include "hermes_json.h"
 #include "hermes_logger.h"
 #include "cli_hermes_cli.h"
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ── Named constants (single source; values mirror LIVE clipboard.py) ── */
 #define CLIP_T_PROBE_S        3    /* _probe timeout=3 (xclip/wl-paste/convert legs) */
@@ -29,7 +31,7 @@
 #define CLIP_VERSION_BUF      4096 /* /proc/version read buffer */
 #define CLIP_CAPTURE_INIT     1024 /* POSIX capture grow-from size */
 #define CLIP_READ_CHUNK       1024 /* POSIX capture read chunk */
-#define CLIP_DEFAULT_IMAGE_PATH "/tmp/clip.png"
+/* default image path derives from the temp dir at the use site (slermes_tmp_fallback) */
 #define CLIP_EXE_XCLIP        "xclip"
 #define CLIP_EXE_WL_PASTE     "wl-paste"
 #define CLIP_EXE_POWERSHELL   "powershell"
@@ -76,7 +78,8 @@ int clipboard_macos_save(const char *text) {
 }
 /* PoP: clipboard_macos_pngpaste @ hermes_cli/clipboard.py:_macos_pngpaste */
 char *clipboard_macos_pngpaste(const char *out_path) {
-    const char *dest = out_path ? out_path : CLIP_DEFAULT_IMAGE_PATH;
+    static char defbuf[1024];
+    const char *dest = out_path ? out_path : (snprintf(defbuf, sizeof(defbuf), "%s/clip.png", slermes_tmp_fallback()), defbuf);
     char *argv[] = {"pngpaste", (char *)dest, NULL};
     size_t n = 0;
     int rc = -1;

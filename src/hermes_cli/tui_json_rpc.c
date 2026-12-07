@@ -22,6 +22,8 @@
 #include "../../include/hermes_json.h"
 #include "../../include/pet.h"
 #include <sqlite3.h>
+extern void hermes_temp_dir(char *buf, size_t sz);
+static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 
 /* ── Database cache ── */
 static sqlite3 *tui_db = NULL;
@@ -314,7 +316,7 @@ static const char *rpc_session_history(const void *params, char *scratch, size_t
 }
 /* Port of Python: tui_gateway/server.py:session.cwd.set */
 static const char *rpc_session_cwd_set(const void *params, char *scratch, size_t sz) {
-    const char *cwd = tui_rpc_param_string(params, "cwd", "/tmp");
+    const char *cwd = tui_rpc_param_string(params, "cwd", slermes_tmp_fallback());
     snprintf(scratch, sz, "{\"cwd\":\"%s\",\"status\":\"set\"}", cwd);
     return scratch;
 }

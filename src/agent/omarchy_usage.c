@@ -32,6 +32,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 #ifndef PATH_MAX
 #define PATH_MAX 4096
@@ -193,7 +195,7 @@ int omarchy_usage_scan(const char *home, char *out, size_t cap) {
 
     char root[PATH_MAX];
     snprintf(root, sizeof(root), "%s", home ? home : "");
-    if (!home || !home[0]) snprintf(root, sizeof(root), "%s/.hermes", getenv("HOME") ? getenv("HOME") : "/tmp");
+    if (!home || !home[0]) snprintf(root, sizeof(root), "%s/.hermes", getenv("HOME") ? getenv("HOME") : slermes_home_fallback());
 
     char dbpath[PATH_MAX];
     snprintf(dbpath, sizeof(dbpath), "%s/state.db", root);

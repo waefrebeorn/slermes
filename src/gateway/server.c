@@ -42,6 +42,8 @@
 #include "hermes_redact.h"
 #include "hermes_tirith.h"
 #include "hermes_cron.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 
 /* ============================================================================
  *  Hook pipeline appliers (defined here; declared in gw_server_internals.h).
@@ -1318,7 +1320,7 @@ int hermes_gateway_main(int argc, char **argv) {
         const char *home = getenv("SLERMES_HOME");
         if (!home) home = getenv("HERMES_HOME");
         if (!home) home = getenv("HOME");
-        snprintf(db_path, sizeof(db_path), "%s/.slermes/sessions", home ? home : "/tmp");
+        snprintf(db_path, sizeof(db_path), "%s/.slermes/sessions", home ? home : slermes_home_fallback());
         snprintf(g_gw.session_db_path, sizeof(g_gw.session_db_path), "%s", db_path);
     }
 

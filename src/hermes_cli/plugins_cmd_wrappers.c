@@ -14,6 +14,8 @@
 #include <sys/stat.h>
 #include "hermes_json.h"
 #include "noc_w5_hermesconst_b6148b.h"
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 /* PoP: pcmd_resolve_git_executable @ hermes_cli/plugins_cmd.py:_resolve_git_executable */
 const char *pcmd_resolve_git_executable(void) {
     /* Python _resolve_git_executable: shutil.which("git") first, then
@@ -64,7 +66,7 @@ const char *pcmd_resolve_git_executable(void) {
 }
 /* PoP: pcmd_plugins_dir @ hermes_cli/plugins_cmd.py:_plugins_dir */
 const char *pcmd_plugins_dir(const char *hermes_home, char *out, size_t sz) {
-    snprintf(out, sz, "%s/plugins", hermes_home ? hermes_home : "/tmp");
+    snprintf(out, sz, "%s/plugins", hermes_home ? hermes_home : slermes_home_fallback());
     return out;
 }
 /* PoP: pcmd_sanitize_plugin_name @ hermes_cli/plugins_cmd.py:_sanitize_plugin_name */
@@ -536,7 +538,7 @@ int pcmd_dashboard_set_agent_plugin_enabled(const char *hermes_home, const char 
 }
 /* PoP: pcmd_user_installed_plugin_dir @ hermes_cli/plugins_cmd.py:_user_installed_plugin_dir */
 const char *pcmd_user_installed_plugin_dir(const char *hermes_home, const char *name, char *out, size_t sz) {
-    snprintf(out, sz, "%s/plugins/%s", hermes_home ? hermes_home : "/tmp", name ? name : "");
+    snprintf(out, sz, "%s/plugins/%s", hermes_home ? hermes_home : slermes_home_fallback(), name ? name : "");
     return out;
 }
 /* PoP: pcmd_dashboard_update_user_plugin @ hermes_cli/plugins_cmd_update.py:dashboard_update_user_plugin */

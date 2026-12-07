@@ -11,8 +11,6 @@
 #define _XOPEN_SOURCE 700  /* strptime() — glibc X/Open extension */
 
 #include "hermes_memory.h"
-extern void hermes_user_home(char *buf, size_t sz);
-static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 #include "hermes_agent.h"
@@ -45,6 +43,8 @@ static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_u
 #include <dirent.h>
 #include <unistd.h>
 #include <strings.h>
+extern void hermes_user_home(char *buf, size_t sz);
+static const char *slermes_home_fallback(void) { static char buf[1024]; hermes_user_home(buf, sizeof buf); return buf; }
 #ifndef _WIN32
 #include <pthread.h>
 #endif
@@ -362,7 +362,7 @@ bool agent_open_db(agent_state_t *state) {
     if (state->db) return true;
     char db_dir[HERMES_PATH_MAX + 64];
     snprintf(db_dir, sizeof(db_dir), "%s/sessions", state->hermes_home[0] ?
-             state->hermes_home : (getenv("HOME") ? getenv("HOME") : "/tmp"));
+             state->hermes_home : (getenv("HOME") ? getenv("HOME") : slermes_home_fallback()));
     /* Ensure directory exists */
     mkdir(db_dir, 0755);
     state->db = db_open(db_dir, NULL);
@@ -679,7 +679,7 @@ bool agent_crash_recover(agent_state_t *state) {
     char dir_path[HERMES_PATH_MAX + 64];
     snprintf(dir_path, sizeof(dir_path), "%s/sessions",
              state->hermes_home[0] ? state->hermes_home :
-             (getenv("HOME") ? getenv("HOME") : "/tmp"));
+             (getenv("HOME") ? getenv("HOME") : slermes_home_fallback()));
 
     /* The db_save function already uses atomic write (write to .tmp, rename to .json).
      * Check for orphaned .tmp files from interrupted writes. */
