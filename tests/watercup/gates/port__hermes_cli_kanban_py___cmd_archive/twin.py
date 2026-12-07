@@ -1,15 +1,26 @@
-"""twin for hermes_cli/kanban.py:_cmd_archive (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/kanban.py:_cmd_archive."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/kanban.py"
     PY_FN = "_cmd_archive"
     C_FN = "_cmd_archive"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        args = types.SimpleNamespace(task_ids=fx.get("task_ids") or [], purge_ids=fx.get("purge_ids") or [])
+        return str(self._fn(args))
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

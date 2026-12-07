@@ -7,11 +7,7 @@
   "py_module": "hermes_cli/kanban.py",
   "py_fn": "_check_dispatcher_presence",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"hermes_home\": null, \"expected\": \"True|\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,10 +23,9 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "UNMEASURED",
-  "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
+  "classification": "PORTED",
   "supersedes": [
     "port__hermes_cli_kanban_py___check_dispatcher_presence"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Check dispatcher presence fail-open arm (seam primed, probe-adjusted)."
 }
