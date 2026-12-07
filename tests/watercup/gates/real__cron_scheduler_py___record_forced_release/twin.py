@@ -1,65 +1,45 @@
-"""twin for cron/scheduler.py:_record_forced_release (thin: shared runtime, cross-OS)."""
+"""twin for cron/scheduler.py:_record_forced_release."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/scheduler.py"
     PY_FN = "_record_forced_release"
-    C_FN = "sched_record_forced_release"
+    C_FN = "_record_forced_release"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        import tempfile as _tf
+        td = Path(_tf.mkdtemp())
+        saved = {k: getattr(mod, k, None) for k in ("_get_hermes_home", "_ensure_cron_dir", "_hermes_now")}
+        saved_releases = list(getattr(mod, "_forced_releases", []) or [])
+        try:
+            if saved.get("_get_hermes_home") is not None:
+                mod._get_hermes_home = lambda: td
+            if saved.get("_ensure_cron_dir") is not None:
+                mod._ensure_cron_dir = lambda p: None
+            if saved.get("_hermes_now") is not None:
+                mod._hermes_now = lambda: datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc)
+            self._fn(fx.get("job_id") or "j1", fx.get("name") or "JobOne", float(fx.get("age") or 12.34), float(fx.get("allowance") or 5.0))
+            entries = list(getattr(mod, "_forced_releases", []) or [])
+            return "%d|%s" % (len(entries), entries[-1].get("job_id") if entries else "none")
+        finally:
+            if hasattr(mod, "_forced_releases"):
+                mod._forced_releases[:] = saved_releases
+            for _k, _v in saved.items():
+                if _v is not None:
+                    setattr(mod, _k, _v)
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
