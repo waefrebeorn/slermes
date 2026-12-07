@@ -7,11 +7,8 @@
   "py_module": "hermes_cli/main.py",
   "py_fn": "_parse_pe_machine",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"machine\": 34404, \"truncated\": false}",
+    "{\"machine\": 0, \"truncated\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -30,5 +27,5 @@
   "supersedes": [
     "hermes_cli_main_py___parse_pe_machine"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "UNMEASURED (documented): LIVE main imports retired hook from old_updater_main which always raises RetiredUpdaterHook; constant behavior cannot discriminate. Left unmeasured deliberately."
 }
