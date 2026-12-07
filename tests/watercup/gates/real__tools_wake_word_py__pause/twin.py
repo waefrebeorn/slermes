@@ -1,15 +1,38 @@
-"""twin for tools/wake_word.py:pause (thin: shared runtime, cross-OS)."""
+"""twin for speech/wake_word/listener.py:pause."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
-
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/wake_word.py"
+    PY_MODULE = "speech/wake_word/listener.py"
     PY_FN = "pause"
-    C_FN = "ww_detector_pause"
+    C_FN = "pause"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "pause" in vars(_v):
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        import threading as _th
+        obj = object.__new__(owner_cls)
+        obj._lock = _th.RLock()
+        obj._stop = _th.Event()
+        obj._thread = None
+        r = obj.pause()
+        return "returned" if r is None else "value"
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
