@@ -1,16 +1,36 @@
-"""twin for tools/skill_usage.py:_read_hub_installed_names (thin: shared runtime, cross-OS)."""
+"""twin for tools/skill_usage.py:_read_hub_installed_names."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-import json as _j
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/skill_usage.py"
     PY_FN = "_read_hub_installed_names"
-    C_FN = "su_read_hub_installed_names"
+    C_FN = "_read_hub_installed_names"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        import tempfile as _tf
+        td = Path(_tf.mkdtemp())
+        saved_sd = getattr(mod, "_skills_dir", None)
+        try:
+            if saved_sd is not None:
+                mod._skills_dir = lambda: td
+            r = self._fn()
+            return "count:%d" % len(r)
+        finally:
+            if saved_sd is not None:
+                mod._skills_dir = saved_sd
 
     def norm(self, c, result):
-        c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
+        c.valstr(result)
 
 
 _t = _Twin()
