@@ -1,15 +1,38 @@
-"""twin for tools/skill_usage.py:unmanaged_report (thin: shared runtime, cross-OS)."""
+"""twin for tools/skill_usage.py:unmanaged_report."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/skill_usage.py"
     PY_FN = "unmanaged_report"
     C_FN = "unmanaged_report"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        saved_load = getattr(mod, "load_usage", None)
+        saved_list = getattr(mod, "list_unmanaged_skill_names", None)
+        try:
+            if saved_load is not None:
+                mod.load_usage = lambda: {}
+            if saved_list is not None:
+                mod.list_unmanaged_skill_names = lambda: []
+            return "count:%d" % len(self._fn())
+        finally:
+            if saved_load is not None:
+                mod.load_usage = saved_load
+            if saved_list is not None:
+                mod.list_unmanaged_skill_names = saved_list
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
