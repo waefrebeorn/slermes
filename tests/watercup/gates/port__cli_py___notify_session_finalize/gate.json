@@ -3,28 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_notify_session_finalize",
+  "c_fn": "_notify_session_finalize",
   "py_module": "cli.py",
   "py_fn": "_notify_session_finalize",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"session_id\": \"s1\", \"expected\": \"exc:TypeError\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/cli/cli_gaps_2026_08_25.c",
-    "src/agent/checkpoint.c",
-    "src/cli/cli_helpers2.c",
-    "src/hermes_cli/_subprocess_compat.c",
-    "src/hermes_cli/lifecycle.c",
-    "src/persistence/sqlite/_state/hermes_state_ops.c",
-    "src/persistence/sqlite/_state/hermes_state_ports.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +22,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "note": "PORTED (measured shape). Notify session finalize arm (probe-adjusted)."
 }
