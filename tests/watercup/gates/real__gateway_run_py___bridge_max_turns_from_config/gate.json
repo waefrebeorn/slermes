@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_bridge_max_turns_from_config",
+  "c_fn": "gw_bridge_env_core",
   "py_module": "gateway/run.py",
   "py_fn": "_bridge_max_turns_from_config",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"scoped\": false, \"exists\": true, \"load_raises\": false, \"agent\": {\"max_turns\": 120}, \"sessions\": {\"search_slow_ms\": 250}}",
+    "{\"scoped\": false, \"exists\": true, \"load_raises\": false, \"agent\": {\"max_turns\": null}, \"sessions\": {}}",
+    "{\"scoped\": true, \"exists\": true, \"load_raises\": false, \"agent\": {\"max_turns\": 5}, \"sessions\": {}}",
+    "{\"scoped\": false, \"exists\": false, \"load_raises\": false, \"agent\": {\"max_turns\": 5}, \"sessions\": {}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +28,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Env-bridge effects; profile_scoped seam fed."
 }

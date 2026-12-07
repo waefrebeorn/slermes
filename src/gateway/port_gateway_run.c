@@ -564,13 +564,14 @@ bool gw_is_fresh_interruption(double timestamp, double now, double window_secs)
     return (current - timestamp) <= window;
 }
 
-/* PoP: gw_build_resume_recovery_note @ gateway/run.py:build_resume_recovery_note */
-void gw_build_resume_recovery_note(const char *reason, const char *message,
-                                    bool interactive,
-                                    char *out, size_t out_size)
+/* PoP: gw_build_resume_recovery_note_ex @ gateway/run.py:build_resume_recovery_note */
+void gw_build_resume_recovery_note_ex(const char *reason, const char *message,
+                                      bool interactive, const char *record,
+                                      char *out, size_t out_size)
 {
     if (!out || out_size == 0) return;
-
+    if (!message) message = "";
+    if (!record) record = "";
     const char *reason_phrase = "a gateway interruption";
     if (reason) {
         if (strcmp(reason, "restart_timeout") == 0)
@@ -578,52 +579,53 @@ void gw_build_resume_recovery_note(const char *reason, const char *message,
         else if (strcmp(reason, "shutdown_timeout") == 0)
             reason_phrase = "a gateway shutdown";
     }
-
     const char *resume_guidance;
-    const char *tail_guidance;
-    if (message && message[0]) {
+    if (message[0]) {
         resume_guidance =
-            "Address the user's NEW message below FIRST and focus "
-            "on what the user is asking now.";
-        tail_guidance =
-            "Do NOT re-execute old tool calls \xe2\x80\x94 skip any "
-            "unfinished work from the conversation history.";
+            "The user's NEW message below comes first. If it asks to continue, or steers or corrects the "
+            "interrupted task, carry on with that task from the preserved conversation history. If it cancels "
+            "the task or asks about something else, follow the new message instead and do not resume the "
+            "old task unasked.";
     } else if (interactive) {
         resume_guidance =
-            "Report to the user that the session was restored "
-            "successfully and ask what they would like to do next.";
-        tail_guidance =
-            "Do NOT re-execute old tool calls \xe2\x80\x94 skip any "
-            "unfinished work from the conversation history.";
+            "Review the conversation history and CONTINUE the interrupted task, answering the latest unanswered "
+            "user request to completion. You may briefly mention that the session was restored, but do not stop "
+            "at a restore-only acknowledgement or ask a generic question about what to do next.";
     } else {
         resume_guidance =
-            "No user is present on this non-interactive platform, "
-            "so do NOT emit a 'session restored' acknowledgement "
-            "or ask questions. Review the conversation history and "
-            "CONTINUE the interrupted task to completion.";
-        tail_guidance =
-            "Do NOT re-run tool calls whose results already "
-            "appear in the history \xe2\x80\x94 resume from the first step "
-            "that has no recorded result.";
+            "No user is present on this non-interactive platform, so do NOT emit a 'session restored' "
+            "acknowledgement or ask questions. Review the conversation history and CONTINUE the interrupted "
+            "task to completion.";
     }
+    const char *unverifiable = interactive
+        ? "stop and ask the user one specific question about that step."
+        : "do not retry it; report that step as unverified.";
+    char tail_guidance[1024];
+    snprintf(tail_guidance, sizeof(tail_guidance),
+             "Do NOT re-run tool calls whose results already appear in the history \xe2\x80\x94 resume from the first step that "
+             "has no recorded result. A tool call with no recorded result has an UNKNOWN effect: inspect current state "
+             "before retrying it. If the effect cannot be verified and retrying could duplicate an external or "
+             "irreversible action, %s",
+             unverifiable);
+    char buf[8192];
+    snprintf(buf, sizeof(buf),
+             "[System note: The previous turn was interrupted by %s; the gateway is now back online. "
+             "Any restart/shutdown command in the history has already run \xe2\x80\x94 do NOT re-execute or verify it. "
+             "%s %s%s]",
+             reason_phrase, resume_guidance, tail_guidance, record);
+    if (message[0]) {
+        strncat(buf, "\n\n", sizeof(buf) - strlen(buf) - 1);
+        strncat(buf, message, sizeof(buf) - strlen(buf) - 1);
+    }
+    snprintf(out, out_size, "%s", buf);
+}
 
-    if (message && message[0]) {
-        snprintf(out, out_size,
-            "[System note: The previous turn was interrupted by "
-            "%s; the gateway is now back online. "
-            "Any restart/shutdown command in the history has already "
-            "run \xe2\x80\x94 do NOT re-execute or verify it. %s "
-            "%s]\n\n%s",
-            reason_phrase, resume_guidance, tail_guidance, message);
-    } else {
-        snprintf(out, out_size,
-            "[System note: The previous turn was interrupted by "
-            "%s; the gateway is now back online. "
-            "Any restart/shutdown command in the history has already "
-            "run \xe2\x80\x94 do NOT re-execute or verify it. %s "
-            "%s]",
-            reason_phrase, resume_guidance, tail_guidance);
-    }
+/* PoP: gw_build_resume_recovery_note @ gateway/run.py:build_resume_recovery_note */
+void gw_build_resume_recovery_note(const char *reason, const char *message,
+                                    bool interactive,
+                                    char *out, size_t out_size)
+{
+    gw_build_resume_recovery_note_ex(reason, message, interactive, "", out, out_size);
 }
 
 /* ════════════════════════════════════════════════════════════════════════════
@@ -2788,6 +2790,170 @@ void gw_running_items_core(const json_t *entries, int filter_sentinel,
         char piece[512];
         snprintf(piece, sizeof(piece), "%s=%s", k ? k : "", tag ? tag : "");
         strncat(out, piece, out_size - strlen(out) - 1);
+    }
+}
+
+
+/* PoPs (batch6 cores): _sessions_map/_session_state/_peek_session_state/
+ * _cache_session_source/_active_profile_name/_multiplex_profile_homes/
+ * _gateway_stderr_formatter/_send_or_update_status_coro/_probe_audio_duration
+ * (wav)/_bridge_max_turns_from_config env effects @ gateway/run.py. */
+void gw_sessions_map_core(int has_sessions, long long size, char *out, size_t out_size) {
+    if (has_sessions)
+        snprintf(out, out_size, "existing|%lld", size);
+    else
+        snprintf(out, out_size, "created|0");
+}
+
+void gw_session_state_core(int exists, char *out, size_t out_size) {
+    snprintf(out, out_size, "%s", exists ? "existing" : "created");
+}
+
+void gw_peek_state_core(int found, long long size, char *out, size_t out_size) {
+    snprintf(out, out_size, "%s|%lld", found ? "found" : "none", size);
+}
+
+void gw_cache_source_core(const json_t *entries, const char *key,
+                          long long max_size, char *out, size_t out_size) {
+    /* entries: [{"key":..}] current order; insert-or-replace + move_to_end + evict_front */
+    char keys[64][256];
+    int n = 0;
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count && n < 64; i++) {
+            const char *k = gw_field_str(entries->c.items[i], "key");
+            snprintf(keys[n++], sizeof(keys[0]), "%s", k ? k : "");
+        }
+    }
+    int found = -1;
+    for (int i = 0; i < n; i++)
+        if (strcmp(keys[i], key) == 0) found = i;
+    char tmp[256];
+    if (found >= 0) {
+        snprintf(tmp, sizeof(tmp), "%s", keys[found]);
+        for (int i = found; i + 1 < n; i++)
+            snprintf(keys[i], sizeof(keys[0]), "%s", keys[i + 1]);
+        snprintf(keys[n - 1], sizeof(keys[0]), "%s", tmp);
+    } else if (n < 64) {
+        snprintf(keys[n++], sizeof(keys[0]), "%s", key);
+    }
+    long long limit = max_size > 0 ? max_size : 512;
+    while (n > limit && n > 0) {
+        for (int i = 0; i + 1 < n; i++)
+            snprintf(keys[i], sizeof(keys[0]), "%s", keys[i + 1]);
+        n--;
+    }
+    out[0] = '\0';
+    for (int i = 0; i < n; i++) {
+        if (i) strncat(out, ",", out_size - strlen(out) - 1);
+        strncat(out, keys[i], out_size - strlen(out) - 1);
+    }
+}
+
+void gw_active_profile_core(int raises, const char *name, char *out, size_t out_size) {
+    if (raises || !name || !*name)
+        snprintf(out, out_size, "default");
+    else
+        snprintf(out, out_size, "%s", name);
+}
+
+void gw_multiplex_homes_core(int has_reserved, const json_t *reserved,
+                             const json_t *served, char *out, size_t out_size) {
+    const json_t *src = has_reserved ? reserved : served;
+    out[0] = '\0';
+    if (!src || src->type != JSON_ARRAY) return;
+    for (size_t i = 0; i < src->c.count; i++) {
+        json_t *e = src->c.items[i];
+        if (i) strncat(out, ",", out_size - strlen(out) - 1);
+        if (e && e->type == JSON_ARRAY && e->c.count >= 2) {
+            const char *a = (e->c.items[0] && e->c.items[0]->type == JSON_STRING) ? e->c.items[0]->str_val : "";
+            const char *b = (e->c.items[1] && e->c.items[1]->type == JSON_STRING) ? e->c.items[1]->str_val : "";
+            char piece[1024];
+            snprintf(piece, sizeof(piece), "%s=%s", a, b);
+            strncat(out, piece, out_size - strlen(out) - 1);
+        }
+    }
+}
+
+int gw_wav_duration_core(const unsigned char *data, size_t len, double *out_secs) {
+    if (!data || len < 44) return 0;
+    if (memcmp(data, "RIFF", 4) != 0 || memcmp(data + 8, "WAVE", 4) != 0) return 0;
+    unsigned int sample_rate = 0;
+    unsigned int block_align = 0;
+    size_t data_bytes = 0;
+    size_t pos = 12;
+    int have_fmt = 0, have_data = 0;
+    while (pos + 8 <= len) {
+        const unsigned char *chunk = data + pos;
+        unsigned int csize = chunk[4] | (chunk[5] << 8) | (chunk[6] << 16) |
+                             ((unsigned int)chunk[7] << 24);
+        if (memcmp(chunk, "fmt ", 4) == 0 && csize >= 16 && pos + 8 + 16 <= len) {
+            const unsigned char *f = data + pos + 8;
+            sample_rate = f[4] | (f[5] << 8) | (f[6] << 16) | ((unsigned int)f[7] << 24);
+            block_align = f[12] | (f[13] << 8);
+            have_fmt = 1;
+        } else if (memcmp(chunk, "data", 4) == 0) {
+            data_bytes = csize;
+            have_data = 1;
+        }
+        pos += 8 + csize + (csize & 1);
+    }
+    if (!have_fmt || !have_data || !sample_rate) return 0;
+    unsigned int frames = block_align ? (unsigned int)(data_bytes / block_align) : 0;
+    *out_secs = frames / (double)sample_rate;
+    return 1;
+}
+
+void gw_bridge_env_core(int scoped, int exists, int load_raises,
+                        const json_t *agent_cfg, const json_t *sessions_cfg,
+                        char *out, size_t out_size) {
+    out[0] = '\0';
+    if (scoped || !exists || load_raises) return;
+    /* max_turns raw spelling -> HERMES_MAX_ITERATIONS (null clears) */
+    char mt[64];
+    mt[0] = '\0';
+    int mt_set = 0, mt_clear = 0;
+    if (agent_cfg && agent_cfg->type == JSON_OBJECT &&
+        json_object_get(agent_cfg, "max_turns") != NULL) {
+        json_t *raw = json_object_get(agent_cfg, "max_turns");
+        if (raw->type == JSON_NULL) {
+            mt_clear = 1;
+        } else if (raw->type == JSON_STRING) {
+            snprintf(mt, sizeof(mt), "%s", raw->str_val ? raw->str_val : "");
+            mt_set = 1;
+        } else if (raw->type == JSON_NUMBER) {
+            if (raw->num_val == floor(raw->num_val))
+                snprintf(mt, sizeof(mt), "%lld", (long long)raw->num_val);
+            else
+                snprintf(mt, sizeof(mt), "%g", raw->num_val);
+            mt_set = 1;
+        } else if (raw->type == JSON_BOOL) {
+            snprintf(mt, sizeof(mt), "%s", raw->bool_val ? "True" : "False");
+            mt_set = 1;
+        }
+    }
+    if (mt_clear)
+        snprintf(out, out_size, "HERMES_MAX_ITERATIONS=<cleared>");
+    else if (mt_set)
+        snprintf(out, out_size, "HERMES_MAX_ITERATIONS=%s", mt);
+    if (sessions_cfg && sessions_cfg->type == JSON_OBJECT) {
+        json_t *slow = json_object_get(sessions_cfg, "search_slow_ms");
+        if (slow && slow->type != JSON_NULL) {
+            char piece[128];
+            if (slow->type == JSON_STRING)
+                snprintf(piece, sizeof(piece), "HERMES_SEARCH_SLOW_MS=%s", slow->str_val ? slow->str_val : "");
+            else if (slow->type == JSON_NUMBER && slow->num_val == floor(slow->num_val))
+                snprintf(piece, sizeof(piece), "HERMES_SEARCH_SLOW_MS=%lld", (long long)slow->num_val);
+            else if (slow->type == JSON_NUMBER)
+                snprintf(piece, sizeof(piece), "HERMES_SEARCH_SLOW_MS=%g", slow->num_val);
+            else if (slow->type == JSON_BOOL)
+                snprintf(piece, sizeof(piece), "HERMES_SEARCH_SLOW_MS=%s", slow->bool_val ? "True" : "False");
+            else
+                piece[0] = '\0';
+            if (*piece) {
+                if (*out) strncat(out, ";", out_size - strlen(out) - 1);
+                strncat(out, piece, out_size - strlen(out) - 1);
+            }
+        }
     }
 }
 

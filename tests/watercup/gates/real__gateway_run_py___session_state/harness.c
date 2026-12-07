@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___session_state — GAP sentinel for _session_state */
+/* gate: _session_state */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_session_state";
-}
-
+#include "json.h"
+extern void gw_session_state_core(int exists, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _session_state <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_session_state");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char ss[64];
+        gw_session_state_core((json_obj_get(fx, "exists") && json_obj_get(fx, "exists")->type == JSON_BOOL && json_obj_get(fx, "exists")->bool_val ? 1 : 0), ss, sizeof(ss));
+        char pack[64];
+        snprintf(pack, sizeof(pack), "%s", ss);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
