@@ -1,15 +1,25 @@
-"""twin for agent/skill_utils.py:is_skill_description_truncated_for_prompt (thin: shared runtime, cross-OS)."""
+"""twin for agent/skill_utils.py:is_skill_description_truncated_for_prompt."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/skill_utils.py"
     PY_FN = "is_skill_description_truncated_for_prompt"
-    C_FN = "sku_is_skill_description_truncated_for_prompt"
+    C_FN = "is_skill_description_truncated_for_prompt"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn(fx.get("frontmatter") or {"description": "short"}, limit=1000))
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
