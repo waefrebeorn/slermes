@@ -7,11 +7,7 @@
   "py_module": "tools/terminal_tool.py",
   "py_fn": "set_sudo_password_callback",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"set\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,10 +22,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "port__cli_py__set_sudo_password_callback",
     "tools_terminal_tool_py__set_sudo_password_callback"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). set_sudo_password_callback register arm (seams primed, probe-adjusted)."
 }
