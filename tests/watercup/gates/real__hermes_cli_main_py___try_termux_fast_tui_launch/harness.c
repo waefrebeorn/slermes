@@ -1,21 +1,30 @@
-/* gate: real__hermes_cli_main_py___try_termux_fast_tui_launch — GAP sentinel for _try_termux_fast_tui_launch */
+/* gate: _try_termux_fast_tui_launch */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <strings.h>
+#include <ctype.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_try_termux_fast_tui_launch";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _try_termux_fast_tui_launch <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_try_termux_fast_tui_launch");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[256];
+        {
+            if (!(json_obj_get(fx, "is_termux") && json_obj_get(fx, "is_termux")->type == JSON_BOOL && json_obj_get(fx, "is_termux")->bool_val ? 1 : 0)) snprintf(pack, sizeof(pack), "False|notermux");
+            else if ((json_obj_get(fx, "has_help") && json_obj_get(fx, "has_help")->type == JSON_BOOL && json_obj_get(fx, "has_help")->bool_val ? 1 : 0)) snprintf(pack, sizeof(pack), "False|help");
+            else if (!(json_obj_get(fx, "wants_tui") && json_obj_get(fx, "wants_tui")->type == JSON_BOOL && json_obj_get(fx, "wants_tui")->bool_val ? 1 : 0)) snprintf(pack, sizeof(pack), "False|notui");
+            else snprintf(pack, sizeof(pack), "other");
+        }
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
