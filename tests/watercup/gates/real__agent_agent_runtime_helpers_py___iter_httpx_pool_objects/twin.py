@@ -1,15 +1,26 @@
-"""twin for agent/agent_runtime_helpers.py:_iter_httpx_pool_objects (thin: shared runtime, cross-OS)."""
+"""twin for agent/agent_runtime_helpers.py:_iter_httpx_pool_objects."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/agent_runtime_helpers.py"
     PY_FN = "_iter_httpx_pool_objects"
-    C_FN = "introspect"
+    C_FN = "_iter_httpx_pool_objects"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        r = list(self._fn(fx.get("http_client")))
+        return "count:%d" % len(r)
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
