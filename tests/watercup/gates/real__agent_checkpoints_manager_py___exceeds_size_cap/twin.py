@@ -1,15 +1,34 @@
-"""twin for tools/checkpoint_manager.py:_exceeds_size_cap (thin: shared runtime, cross-OS)."""
+"""twin for agent/checkpoints/manager.py:_exceeds_size_cap."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
-
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/checkpoint_manager.py"
+    PY_MODULE = "agent/checkpoints/manager.py"
     PY_FN = "_exceeds_size_cap"
     C_FN = "_exceeds_size_cap"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "_exceeds_size_cap" in vars(_v):
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        obj.max_file_size_mb = 0
+        return str(obj._exceeds_size_cap(Path(tempfile.mkdtemp()) / "f"))
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
