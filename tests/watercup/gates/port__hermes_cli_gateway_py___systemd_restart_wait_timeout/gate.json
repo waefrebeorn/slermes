@@ -7,15 +7,10 @@
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_systemd_restart_wait_timeout",
   "inputs": [
-    true,
-    false
+    "{\"props\": {\"RestartUSec\": \"5s\", \"TimeoutStartUSec\": \"2500000\"}, \"system\": false}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/gateway_gaps.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -27,7 +22,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "REAL_GAP",
-  "relabel_note": "NOT MEASURABLE HERE. LIVE Python (_systemd_restart_wait_timeout, gateway.py:1308) reads the unit's RestartUSec/TimeoutStartUSec through _read_systemd_unit_properties, which shells out to systemctl, then sums the durations and returns 60.0 + budget. The value therefore depends on a live systemd unit, which argv cannot supply and Windows does not have -- the twin's two fixtures differ only because they pass different `system:` flags into that subprocess path. The C (gw_systemd_restart_wait_timeout) answers a constant here for the same reason.\n\nThis is a platform gap in the PORT, not a formatting bug: the honest comparison needs a Linux host with the unit installed, or a seam that injects the properties. Recorded rather than stubbed."
+  "note": "PORTED (measured shape). Systemd restart wait timeout budget (props seam)."
 }
