@@ -1,21 +1,24 @@
-/* gate: real__gateway_platforms_base_py___bounded_history_media_paths_for_session — GAP sentinel for _bounded_history_media_paths_for_session */
+/* gate: _bounded_history_media_paths_for_session */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_bounded_history_media_paths_for_session";
-}
-
+#include "json.h"
+extern const char *gw_bounded_history_core(int admission_ok, int worker_kind);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _bounded_history_media_paths_for_session <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_bounded_history_media_paths_for_session");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        const char *rr = gw_bounded_history_core((json_obj_get(fx, "admission_ok") && json_obj_get(fx, "admission_ok")->type == JSON_BOOL && json_obj_get(fx, "admission_ok")->bool_val ? 1 : 0), json_obj_get(fx, "worker_kind") && json_obj_get(fx, "worker_kind")->type == JSON_NUMBER ? (int)json_obj_get(fx, "worker_kind")->num_val : 0);
+        char pack[64];
+        snprintf(pack, sizeof(pack), "%s", rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

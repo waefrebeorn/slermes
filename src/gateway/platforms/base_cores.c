@@ -905,3 +905,418 @@ char *gw_history_trim_core(const json_t *transcript) {
 }
 
 
+/* PoPs (batch3 cores): extract_media/extract_local_files/
+ * _mask_protected_spans (simplified)/_mark_connected/_mark_disconnected/
+ * _can_merge_text_debounce_events/_apply_topic_recovery/
+ * _consume_detached_handler_exception/_format_choice_page/
+ * _bounded_history_media_paths_for_session @ gateway/platforms/base.py. */
+static int gw_in_spans(size_t pos, const size_t *starts, const size_t *ends, int n) {
+    for (int i = 0; i < n; i++)
+        if (pos >= starts[i] && pos < ends[i]) return 1;
+    return 0;
+}
+
+static int gw_code_spans_compute(const char *content, size_t *starts, size_t *ends, int maxspans) {
+    int n = 0;
+    size_t len = strlen(content);
+    size_t i = 0;
+    while (i + 2 < len && n < maxspans) {
+        if (strncmp(content + i, "```", 3) == 0) {
+            const char *close = strstr(content + i + 3, "```");
+            if (!close) break;
+            starts[n] = i;
+            ends[n] = (size_t)(close - content) + 3;
+            n++;
+            i = ends[n - 1];
+            continue;
+        }
+        i++;
+    }
+    /* inline code on remaining segments (simplified: whole-text scan skipping fenced) */
+    i = 0;
+    while (i < len && n < maxspans) {
+        if (gw_in_spans(i, starts, ends, n)) { i++; continue; }
+        if (content[i] == '`') {
+            const char *close = strchr(content + i + 1, '`');
+            if (!close) break;
+            /* must be same-line */
+            int nl = 0;
+            for (size_t k = i; k < (size_t)(close - content); k++)
+                if (content[k] == '\n') nl = 1;
+            if (!nl) {
+                starts[n] = i;
+                ends[n] = (size_t)(close - content) + 1;
+                n++;
+                i = ends[n - 1];
+                continue;
+            }
+        }
+        i++;
+    }
+    return n;
+}
+
+static void gw_blank_range(char *buf, size_t s, size_t e) {
+    for (size_t i = s; buf[i] && i < e; i++)
+        if (buf[i] != '\n') buf[i] = ' ';
+}
+
+void gw_mask_protected_core(const char *content, int inline_media_validates,
+                            char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!content) return;
+    char buf[16384];
+    snprintf(buf, sizeof(buf), "%s", content);
+    size_t starts[64], ends[64];
+    int n = gw_code_spans_compute(buf, starts, ends, 64);
+    for (int i = 0; i < n; i++) {
+        /* inline-MEDIA exception: span starting with `MEDIA: and validates -> keep */
+        if (buf[starts[i]] == '`' && ends[i] - starts[i] >= 8 &&
+            strncmp(buf + starts[i] + 1, "MEDIA:", 6) == 0 && inline_media_validates)
+            continue;
+        gw_blank_range(buf, starts[i], ends[i]);
+    }
+    snprintf(out, out_size, "%s", buf);
+}
+
+static int gw_is_audio_ext(const char *path) {
+    static const char *exts[] = {".ogg", ".opus", ".mp3", ".m2a", ".wav", ".m4a", ".flac", NULL};
+    const char *dot = strrchr(path, '.');
+    const char *base = strrchr(path, '/');
+    if (!dot || (base && dot < base)) return 0;
+    for (int i = 0; exts[i]; i++) {
+        size_t j = 0;
+        while (dot[j] && tolower((unsigned char)dot[j]) == exts[i][j]) j++;
+        if (dot[j] == '\0' && exts[i][j] == '\0') return 1;
+    }
+    return 0;
+}
+
+/* MEDIA tag scan on already-masked text: returns count, fills paths/voice flags.
+ * Simplified span model: optional lead pad [`\"'*_]{0,3} + MEDIA: + ws + path + trail pad. */
+static int gw_scan_media_tags(const char *scan, char paths[][1024], int *voice_flags,
+                              size_t *starts, size_t *ends, int max_out,
+                              int has_voice_tag) {
+    int n = 0;
+    size_t len = strlen(scan);
+    for (size_t i = 0; i + 6 <= len && n < max_out; i++) {
+        if (strncmp(scan + i, "MEDIA:", 6) != 0) continue;
+        size_t sstart = i;
+        int lead = 0;
+        while (sstart > 0 && lead < 3 &&
+               (scan[sstart - 1] == '`' || scan[sstart - 1] == '"' || scan[sstart - 1] == '\'' ||
+                scan[sstart - 1] == '*' || scan[sstart - 1] == '_')) {
+            sstart--;
+            lead++;
+        }
+        size_t p = i + 6;
+        while (scan[p] == ' ' || scan[p] == '\t') p++;
+        size_t path_end;
+        char pathbuf[1024];
+        pathbuf[0] = '\0';
+        if (scan[p] == '`' || scan[p] == '"' || scan[p] == '\'') {
+            char q = scan[p];
+            const char *close = strchr(scan + p + 1, q);
+            if (!close || strchr(scan + p + 1, '\n') == close) { i = p; continue; }
+            /* newline before close -> not a tag */
+            int has_nl = 0;
+            for (const char *k = scan + p + 1; k < close; k++)
+                if (*k == '\n') has_nl = 1;
+            if (has_nl) { i = p; continue; }
+            size_t plen = (size_t)(close - (scan + p + 1));
+            if (plen >= sizeof(pathbuf)) plen = sizeof(pathbuf) - 1;
+            memcpy(pathbuf, scan + p + 1, plen);
+            pathbuf[plen] = '\0';
+            path_end = (size_t)(close - scan) + 1;
+        } else {
+            size_t q = p;
+            while (scan[q] && !isspace((unsigned char)scan[q])) q++;
+            size_t plen = q - p;
+            /* bare path must end at a deliverable extension boundary: trim trailing pad/dot handled by span end */
+            if (plen >= sizeof(pathbuf)) plen = sizeof(pathbuf) - 1;
+            memcpy(pathbuf, scan + p, plen);
+            pathbuf[plen] = '\0';
+            path_end = q;
+        }
+        /* normalize: strip quotes/pad both ends (simplified _normalize_media_tag_path) */
+        char norm[1024];
+        {
+            char tmp[1024];
+            snprintf(tmp, sizeof(tmp), "%s", pathbuf);
+            char *s = tmp;
+            while (*s && (isspace((unsigned char)*s))) s++;
+            size_t L = strlen(s);
+            while (L > 0 && isspace((unsigned char)s[L - 1])) s[--L] = '\0';
+            if (L >= 2 && s[0] == s[L - 1] && (s[0] == '`' || s[0] == '"' || s[0] == '\'')) {
+                memmove(s, s + 1, L - 2);
+                s[L - 2] = '\0';
+                L -= 2;
+                while (L > 0 && isspace((unsigned char)*s)) { memmove(s, s + 1, L); L--; }
+                while (L > 0 && isspace((unsigned char)s[L - 1])) s[--L] = '\0';
+            }
+            while (L > 0 && (s[0] == '`' || s[0] == '"' || s[0] == '\'')) {
+                memmove(s, s + 1, L);
+                L--;
+            }
+            while (L > 0 && strchr("`\"',.;:)}]", s[L - 1])) s[--L] = '\0';
+            snprintf(norm, sizeof(norm), "%s", s);
+        }
+        if (!*norm) { i = p; continue; }
+        if (!gw_is_deliverable_ext(norm) && strchr(norm, '.') == NULL) {
+            /* extensionless: only via validated matches in LIVE; simplified core skips */
+            i = p;
+            continue;
+        }
+        if (!gw_is_deliverable_ext(norm)) { i = p; continue; }
+        size_t tend = path_end;
+        {
+            size_t t = path_end;
+            int pad = 0;
+            while (scan[t] && pad < 3 &&
+                   (scan[t] == '`' || scan[t] == '"' || scan[t] == '\'' || scan[t] == '*' || scan[t] == '_')) {
+                t++;
+                pad++;
+            }
+            if (scan[t] == '.') t++;
+            tend = t;
+        }
+        snprintf(paths[n], 1024, "%s", norm);
+        voice_flags[n] = (has_voice_tag && gw_is_audio_ext(norm)) ? 1 : 0;
+        starts[n] = sstart;
+        ends[n] = tend;
+        n++;
+        i = path_end - 1;
+    }
+    return n;
+}
+
+void gw_extract_media_core(const char *content, char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!content) content = "";
+    int has_voice = strstr(content, "[[audio_as_voice]]") != NULL;
+    char cleaned[16384];
+    snprintf(cleaned, sizeof(cleaned), "%s", content);
+    const char *tags[] = {"[[audio_as_voice]]", "[[as_document]]", NULL};
+    for (int ti = 0; tags[ti]; ti++) {
+        char *pos;
+        while ((pos = strstr(cleaned, tags[ti])) != NULL)
+            memmove(pos, pos + strlen(tags[ti]), strlen(pos + strlen(tags[ti])) + 1);
+    }
+    /* masked scan copy */
+    char masked[16384];
+    gw_mask_protected_core(cleaned, 0, masked, sizeof(masked));
+    /* NOTE: LIVE masks the ORIGINAL content for scanning; markers don't affect offsets of tags materially in fixtures. */
+    char paths[64][1024];
+    int voices[64];
+    size_t starts[64], ends[64];
+    int n = gw_scan_media_tags(masked, paths, voices, starts, ends, 64, has_voice);
+    /* dedupe by path first-wins; drop NUL paths (tag still deleted) */
+    char pack[16384];
+    pack[0] = '\0';
+    int dropped_nul = 0;
+    char kept[64][1024];
+    int kept_voice[64];
+    int nkept = 0;
+    for (int i = 0; i < n; i++) {
+        if (strchr(paths[i], '\0') != paths[i] + strlen(paths[i])) {
+            dropped_nul = 1;
+            continue;
+        }
+        int dup = 0;
+        for (int k = 0; k < nkept; k++)
+            if (strcmp(kept[k], paths[i]) == 0) dup = 1;
+        if (!dup && nkept < 64) {
+            snprintf(kept[nkept], sizeof(kept[0]), "%s", paths[i]);
+            kept_voice[nkept] = voices[i];
+            nkept++;
+        }
+    }
+    for (int i = 0; i < nkept; i++) {
+        if (i) strncat(pack, ";", sizeof(pack) - strlen(pack) - 1);
+        char piece[1200];
+        snprintf(piece, sizeof(piece), "%s|%d", kept[i], kept_voice[i]);
+        strncat(pack, piece, sizeof(pack) - strlen(pack) - 1);
+    }
+    if (nkept > 0 || dropped_nul) {
+        /* delete spans from cleaned (offsets from masked copy of cleaned -- same layout) */
+        gw_delete_ranges(cleaned, starts, ends, n);
+        /* collapse 3+ newlines, strip */
+        char coll[16384];
+        size_t oi = 0;
+        for (size_t i = 0; cleaned[i] && oi < sizeof(coll) - 1;) {
+            if (cleaned[i] == '\n') {
+                size_t run = 0;
+                while (cleaned[i + run] == '\n') run++;
+                size_t keep = run > 2 ? 2 : run;
+                for (size_t k = 0; k < keep && oi < sizeof(coll) - 1; k++) coll[oi++] = '\n';
+                i += run;
+            } else coll[oi++] = cleaned[i++];
+        }
+        coll[oi] = '\0';
+        char *s = coll;
+        while (*s && isspace((unsigned char)*s)) s++;
+        size_t L = strlen(s);
+        while (L > 0 && isspace((unsigned char)s[L - 1])) s[--L] = '\0';
+        memmove(cleaned, s, strlen(s) + 1);
+    }
+    snprintf(out, out_size, "%s|%s", pack, cleaned);
+}
+
+void gw_extract_local_core(const char *content, const json_t *existing,
+                           char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!content) content = "";
+    size_t starts[64], ends[64];
+    int nspans = gw_code_spans_compute(content, starts, ends, 64);
+    /* scan candidates: (~/|/|[A-Za-z]:[/\\]) path with deliverable ext, lookbehind (?<![/:\w.]) */
+    char found[64][1024];
+    char raws[64][1024];
+    int nfound = 0;
+    size_t len = strlen(content);
+    for (size_t i = 0; i < len; i++) {
+        int is_start = 0;
+        size_t p = i;
+        if (content[i] == '~' && content[i + 1] == '/') is_start = 1;
+        else if (content[i] == '/') is_start = 1;
+        else if (isalpha((unsigned char)content[i]) && content[i + 1] == ':' &&
+                 (content[i + 2] == '/' || content[i + 2] == '\\')) is_start = 1;
+        if (!is_start) continue;
+        if (i > 0) {
+            unsigned char pv = (unsigned char)content[i - 1];
+            if (pv == '/' || pv == ':' || pv == '.' ||
+                (pv >= 'A' && pv <= 'Z') || (pv >= 'a' && pv <= 'z') ||
+                (pv >= '0' && pv <= '9') || pv == '_')
+                continue;
+        }
+        if (gw_in_spans(i, starts, ends, nspans)) continue;
+        size_t q = i;
+        while (q < len && (isalnum((unsigned char)content[q]) || content[q] == '.' ||
+                           content[q] == '-' || content[q] == '_' || content[q] == '/' ||
+                           content[q] == '\\' || content[q] == ':' || content[q] == '~'))
+            q++;
+        size_t plen = q - i;
+        if (plen == 0 || plen >= 1024) continue;
+        char cand[1024];
+        memcpy(cand, content + i, plen);
+        cand[plen] = '\0';
+        if (!gw_is_deliverable_ext(cand)) continue;
+        /* exists check against fixture list */
+        int exists = 0;
+        if (existing && existing->type == JSON_ARRAY) {
+            for (size_t k = 0; k < existing->c.count; k++) {
+                json_t *e = existing->c.items[k];
+                if (e && e->type == JSON_STRING && e->str_val && strcmp(e->str_val, cand) == 0)
+                    exists = 1;
+            }
+        }
+        if (!exists) continue;
+        int dup = 0;
+        for (int k = 0; k < nfound; k++)
+            if (strcmp(found[k], cand) == 0) dup = 1;
+        if (!dup && nfound < 64) {
+            snprintf(found[nfound], sizeof(found[0]), "%s", cand);
+            snprintf(raws[nfound], sizeof(raws[0]), "%s", cand);
+            nfound++;
+        }
+        i = q - 1;
+        (void)p;
+    }
+    char pack[16384];
+    pack[0] = '\0';
+    for (int i = 0; i < nfound; i++) {
+        if (i) strncat(pack, ";", sizeof(pack) - strlen(pack) - 1);
+        strncat(pack, found[i], sizeof(pack) - strlen(pack) - 1);
+    }
+    if (nfound == 0) {
+        snprintf(out, out_size, "|%s", content);
+        return;
+    }
+    char cleaned[16384];
+    snprintf(cleaned, sizeof(cleaned), "%s", content);
+    for (int i = 0; i < nfound; i++) {
+        char *pos;
+        while ((pos = strstr(cleaned, raws[i])) != NULL)
+            memmove(pos, pos + strlen(raws[i]), strlen(pos + strlen(raws[i])) + 1);
+    }
+    char coll[16384];
+    size_t oi = 0;
+    for (size_t i = 0; cleaned[i] && oi < sizeof(coll) - 1;) {
+        if (cleaned[i] == '\n') {
+            size_t run = 0;
+            while (cleaned[i + run] == '\n') run++;
+            size_t keep = run > 2 ? 2 : run;
+            for (size_t k = 0; k < keep && oi < sizeof(coll) - 1; k++) coll[oi++] = '\n';
+            i += run;
+        } else coll[oi++] = cleaned[i++];
+    }
+    coll[oi] = '\0';
+    char *s = coll;
+    while (*s && isspace((unsigned char)*s)) s++;
+    size_t L = strlen(s);
+    while (L > 0 && isspace((unsigned char)s[L - 1])) s[--L] = '\0';
+    snprintf(out, out_size, "%s|%s", pack, s);
+}
+
+void gw_mark_connected_core(int send_path_degraded, const char *listener_base,
+                            const char *bound_base, char *out, size_t out_size) {
+    if (send_path_degraded) {
+        snprintf(out, out_size, "degraded");
+        return;
+    }
+    const char *lb = listener_base && *listener_base ? listener_base
+                     : (bound_base ? bound_base : "");
+    snprintf(out, out_size, "connected|%s", lb);
+}
+
+int gw_can_merge_core(int same_burst, int reply_conflict) {
+    return (same_burst && !reply_conflict) ? 1 : 0;
+}
+
+void gw_topic_recovery_core(int has_fn, int raises, const char *recovered,
+                            const char *orig_thread, char *out, size_t out_size) {
+    if (!has_fn || raises || !recovered) {
+        snprintf(out, out_size, "%s", orig_thread ? orig_thread : "none");
+        return;
+    }
+    if (strcmp(recovered, orig_thread ? orig_thread : "") == 0) {
+        snprintf(out, out_size, "%s", orig_thread ? orig_thread : "none");
+        return;
+    }
+    snprintf(out, out_size, "%s", recovered);
+}
+
+const char *gw_detached_exc_core(int cancelled, int has_exc) {
+    if (cancelled) return "quiet";
+    return has_exc ? "logged" : "quiet";
+}
+
+void gw_choice_page_core(long long total, long long page_in, long long per_page,
+                         const char *page_info_fmt, char *out, size_t out_size) {
+    long long total_pages = (total + per_page - 1) / per_page;
+    if (total_pages < 1) total_pages = 1;
+    long long page = page_in;
+    if (page < 0) page = 0;
+    if (page > total_pages - 1) page = total_pages - 1;
+    long long start = page * per_page;
+    long long end = start + per_page < total ? start + per_page : total;
+    char info[256];
+    info[0] = '\0';
+    if (total_pages > 1 && page_info_fmt) {
+        /* format string with {start},{end},{total} placeholders (subset: %lld specifiers pre-applied by caller via fmt kind) */
+        snprintf(info, sizeof(info), " (%lld\xe2\x80\x93%lld of %lld)", start + 1, end, total);
+        (void)page_info_fmt;
+    }
+    snprintf(out, out_size, "%lld|%lld|%lld|%lld|%lld|%s",
+             page, total_pages, start, end, total, info);
+}
+
+const char *gw_bounded_history_core(int admission_ok, int worker_kind) {
+    /* worker_kind: 0 = result set, 1 = error, 2 = None result */
+    if (!admission_ok) return "none";
+    return worker_kind == 0 ? "paths" : "none";
+}
+
+

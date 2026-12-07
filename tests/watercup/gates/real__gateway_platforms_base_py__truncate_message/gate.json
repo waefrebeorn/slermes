@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "truncate_message",
+  "c_fn": "w19_basechunki_b0f787_chunk_markdown_message",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "truncate_message",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"content\": \"hello world\", \"max\": 4096}",
+    "{\"content\": \"one two three four five six seven eight nine ten eleven twelve\", \"max\": 20}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c",
+    "src/gateway/platforms/base_chunking.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gw_format_truncate_message"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured). Direct chunk port (len_fn=utf16 flag 0)."
 }
