@@ -1,65 +1,49 @@
-"""twin for gateway/run.py:_record_hygiene_cooldown (thin: shared runtime, cross-OS)."""
+"""twin for gateway/run.py:_record_hygiene_cooldown."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/run.py"
     PY_FN = "_record_hygiene_cooldown"
-    C_FN = "gw_record_hygiene_cooldown"
+    C_FN = "gw_record_cooldown_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        import time as _time_mod
+        calls = []
+        class _Coord:
+            pass
+        class _Messages:
+            def record_compression_cooldown(self, session_id, until, error):
+                calls.append((session_id, until, error))
+                if fx.get("raises"):
+                    raise RuntimeError("boom")
+        gw = types.SimpleNamespace()
+        if fx.get("has_store"):
+            gw.persistence = types.SimpleNamespace(messages=_Messages(), coordination=_Coord())
+        saved_time = _time_mod.time
+        try:
+            _time_mod.time = lambda: fx.get("now") or 0.0
+            self._fn(gw, fx.get("session_id") or "", fx.get("cooldown") or 0.0, fx.get("error"))
+            if not fx.get("has_store"):
+                return "none"
+            if fx.get("raises"):
+                return "swallowed"
+            sid, until, err = calls[0]
+            return "%s|%g|%s" % (sid, until, err if err is not None else "none")
+        finally:
+            _time_mod.time = saved_time
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()

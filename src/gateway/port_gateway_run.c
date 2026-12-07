@@ -48,8 +48,9 @@ bool gw_surface_passes_raw_text(const char *platform)
     gw_platform_value(platform, norm, sizeof(norm));
     /* _GATEWAY_RAW_TEXT_PLATFORMS = {"local", "api", "webhook"} */
     if (strcmp(norm, "local") == 0) return true;
-    if (strcmp(norm, "api") == 0) return true;
+    if (strcmp(norm, "api_server") == 0) return true;
     if (strcmp(norm, "webhook") == 0) return true;
+    if (strcmp(norm, "msgraph_webhook") == 0) return true;
     return false;
 }
 
@@ -86,6 +87,7 @@ bool gw_is_transient_network_error(const char *exc_class_name)
 /* _GATEWAY_RATE_LIMIT_RE patterns */
 
 /* PoP: gw_provider_error_reply @ gateway/run.py:_gateway_provider_error_reply */
+void gw_provider_reply_core(const char *text, char *out, size_t out_size);
 void gw_provider_error_reply(const char *text, char *out, size_t out_size)
 {
     if (!out || out_size == 0) return;
@@ -93,26 +95,7 @@ void gw_provider_error_reply(const char *text, char *out, size_t out_size)
         out[0] = '\0';
         return;
     }
-    if (match_auth_error_re(text)) {
-        snprintf(out, out_size,
-            "\xe2\x9a\xa0\xef\xb8\x8f Provider authentication failed. "
-            "Check the configured credentials; "
-            "raw provider details are in the gateway logs.");
-    } else if (match_policy_re(text)) {
-        snprintf(out, out_size,
-            "\xe2\x9a\xa0\xef\xb8\x8f The model provider rejected the request. "
-            "I kept the raw provider error out of chat; "
-            "check gateway logs for details or try rephrasing.");
-    } else if (match_rate_limit_re(text)) {
-        snprintf(out, out_size,
-            "\xe2\x8f\xb1\xef\xb8\x8f The model provider is rate-limiting requests. "
-            "Please wait a moment and try again.");
-    } else {
-        snprintf(out, out_size,
-            "\xe2\x9a\xa0\xef\xb8\x8f The model provider failed after retries. "
-            "I kept raw provider details out of chat; "
-            "check gateway logs for diagnostics.");
-    }
+    gw_provider_reply_core(text, out, out_size);
 }
 
 /* PoP: gw_looks_like_provider_error @ gateway/run.py:_looks_like_gateway_provider_error */
@@ -154,7 +137,7 @@ void gw_sanitize_final_response(const char *platform, const char *text,
     const char *tr = text;
     while (*tr && (unsigned char)*tr <= ' ') tr++;
     /* INTERRUPT_WAITING_FOR_MODEL_PREFIX → return "" */
-    const char *interrupt_prefix = "interrupt: waiting for model";
+    const char *interrupt_prefix = "Operation interrupted: waiting for model response (";
     if (strncasecmp(tr, interrupt_prefix, strlen(interrupt_prefix)) == 0) {
         out[0] = '\0';
         return;
@@ -2205,6 +2188,307 @@ const char *gw_approval_outcome_core(int kind) {
         case 5: return "declined";
         default: return "failed";
     }
+}
+
+
+/* PoPs (batch4 cores): _skill_slug_from_frontmatter/
+ * _check_unavailable_skill decision/_non_conversational_metadata/
+ * _interim_metadata/_strip_response_attachments_for_direct_send/
+ * _resolve_hermes_bin/_last_transcript_timestamp/_restart_notification_pending/
+ * _planned_restart_notification_path/_record_hygiene_cooldown/
+ * _reset_hygiene_failure_streak/_has_platform_display_override/
+ * _get_channel_override/_resolve_gateway_display_bool @ gateway/run.py. */
+void gw_skill_slug_core(const char *content, char *slug_out, size_t slug_size,
+                        char *name_out, size_t name_size) {
+    if (slug_out && slug_size) slug_out[0] = '\0';
+    if (name_out && name_size) name_out[0] = '\0';
+    if (!content) return;
+    const char *s = content;
+    if ((unsigned char)s[0] == 0xEF && (unsigned char)s[1] == 0xBB && (unsigned char)s[2] == 0xBF)
+        s += 3;
+    if (strncmp(s, "---", 3) != 0) return;
+    const char *end = strstr(s + 3, "\n---");
+    if (!end) return;
+    /* scan lines in [s+3, end) */
+    const char *p = s + 3;
+    char declared[512];
+    declared[0] = '\0';
+    while (p < end) {
+        const char *ls = p;
+        const char *le = strchr(p, '\n');
+        if (!le || le > end) le = end;
+        while (ls < le && isspace((unsigned char)*ls)) ls++;
+        size_t ll = (size_t)(le - ls);
+        while (ll > 0 && isspace((unsigned char)ls[ll - 1])) ll--;
+        if (ll >= 5 && strncmp(ls, "name:", 5) == 0) {
+            const char *v = ls + 5;
+            size_t vl = ll - 5;
+            while (vl > 0 && isspace((unsigned char)*v)) { v++; vl--; }
+            while (vl > 0 && isspace((unsigned char)v[vl - 1])) vl--;
+            if (vl >= 2 && v[0] == v[vl - 1] && (v[0] == '"' || v[0] == '\'')) {
+                v++;
+                vl -= 2;
+            }
+            while (vl > 0 && isspace((unsigned char)*v)) { v++; vl--; }
+            while (vl > 0 && isspace((unsigned char)v[vl - 1])) vl--;
+            if (vl >= sizeof(declared)) vl = sizeof(declared) - 1;
+            memcpy(declared, v, vl);
+            declared[vl] = '\0';
+            break;
+        }
+        p = le + 1;
+    }
+    if (!*declared) return;
+    snprintf(name_out, name_size, "%s", declared);
+    /* slug: lower, space/underscore -> '-', drop [^a-z0-9-], collapse '-', strip '-' */
+    char slug[512];
+    size_t n = 0;
+    for (size_t i = 0; declared[i] && n < sizeof(slug) - 1; i++) {
+        unsigned char c = (unsigned char)declared[i];
+        if (c == ' ' || c == '_') c = '-';
+        else c = (unsigned char)tolower(c);
+        if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-') slug[n++] = (char)c;
+    }
+    slug[n] = '\0';
+    char clean[512];
+    size_t cn = 0;
+    int last_dash = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (slug[i] == '-') {
+            if (last_dash) continue;
+            last_dash = 1;
+        } else last_dash = 0;
+        clean[cn++] = slug[i];
+    }
+    clean[cn] = '\0';
+    while (cn > 0 && clean[0] == '-') { memmove(clean, clean + 1, cn); cn--; }
+    while (cn > 0 && clean[cn - 1] == '-') clean[--cn] = '\0';
+    snprintf(slug_out, slug_size, "%s", clean);
+}
+
+void gw_non_conversational_core(const char *platform_raw, const json_t *metadata,
+                                char *out, size_t out_size) {
+    json_t *merged = json_object();
+    if (metadata && metadata->type == JSON_OBJECT) {
+        for (size_t i = 0; i < metadata->c.count; i++)
+            json_object_set(merged, metadata->c.keys[i], json_copy(metadata->c.items[i]));
+    }
+    char norm[128];
+    gw_platform_value(platform_raw, norm, sizeof(norm));
+    int is_discord = strcmp(norm, "discord") == 0;
+    int had = metadata != NULL && metadata->type == JSON_OBJECT;
+    if (is_discord) json_object_set(merged, "non_conversational", json_bool(1));
+    if (is_discord || had) {
+        char *d = json_dumps_default(merged);
+        snprintf(out, out_size, "%s", d ? d : "{}");
+        free(d);
+    } else {
+        snprintf(out, out_size, "none");
+    }
+    json_free(merged);
+}
+
+void gw_interim_core(const json_t *metadata, char *out, size_t out_size) {
+    json_t *merged = json_object();
+    if (metadata && metadata->type == JSON_OBJECT) {
+        for (size_t i = 0; i < metadata->c.count; i++)
+            json_object_set(merged, metadata->c.keys[i], json_copy(metadata->c.items[i]));
+    }
+    json_object_set(merged, "_interim_send", json_bool(1));
+    char *d = json_dumps_default(merged);
+    snprintf(out, out_size, "%s", d ? d : "{}");
+    free(d);
+    json_free(merged);
+}
+
+void gw_strip_attachments_core(const char *cleaned, char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!cleaned) cleaned = "";
+    char buf[16384];
+    snprintf(buf, sizeof(buf), "%s", cleaned);
+    const char *tags[] = {"[[audio_as_voice]]", "[[as_document]]", NULL};
+    for (int ti = 0; tags[ti]; ti++) {
+        size_t tl = strlen(tags[ti]);
+        char *pos;
+        while ((pos = strstr(buf, tags[ti])) != NULL) {
+            memmove(pos, pos + tl, strlen(pos + tl) + 1);
+        }
+    }
+    const char *s = buf;
+    while (*s && isspace((unsigned char)*s)) s++;
+    size_t n = strlen(s);
+    while (n > 0 && isspace((unsigned char)s[n - 1])) n--;
+    if (n >= out_size) n = out_size - 1;
+    memcpy(out, s, n);
+    out[n] = '\0';
+}
+
+void gw_resolve_hermes_bin_core(int spec_present, const char *exe,
+                                int which_present, const char *which_str,
+                                char *out, size_t out_size) {
+    if (spec_present) {
+        snprintf(out, out_size, "%s|-m|hermes_cli.main", exe ? exe : "");
+    } else if (which_present && which_str && *which_str) {
+        snprintf(out, out_size, "%s", which_str);
+    } else {
+        snprintf(out, out_size, "none");
+    }
+}
+
+const json_t *gw_last_transcript_ts_core(const json_t *history) {
+    if (!history || history->type != JSON_ARRAY || history->c.count == 0) return NULL;
+    static json_t none_sentinel;
+    (void)none_sentinel;
+    for (size_t idx = history->c.count; idx-- > 0;) {
+        json_t *msg = history->c.items[idx];
+        if (!msg || msg->type != JSON_OBJECT) continue;
+        json_t *role = json_object_get(msg, "role");
+        const char *rs = (role && role->type == JSON_STRING) ? role->str_val : NULL;
+        if (!rs || !*rs || strcmp(rs, "session_meta") == 0 || strcmp(rs, "system") == 0)
+            continue;
+        json_t *ts = json_object_get(msg, "timestamp");
+        if (ts && ts->type != JSON_NULL) return ts;
+        return NULL;
+    }
+    return NULL;
+}
+
+int gw_restart_pending_core(const char *marker_path) {
+    if (!marker_path) return 0;
+    return access(marker_path, 0) == 0 ? 1 : 0;
+}
+
+void gw_planned_restart_path_core(const char *home, char *out, size_t out_size) {
+    snprintf(out, out_size, "%s/.restart_pending.json", home ? home : "");
+}
+
+void gw_record_cooldown_core(int has_store, int raises, const char *session_id,
+                             double now, double cooldown, int has_error,
+                             const char *error, char *out, size_t out_size) {
+    if (!has_store) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    if (raises) {
+        snprintf(out, out_size, "swallowed");
+        return;
+    }
+    if (has_error)
+        snprintf(out, out_size, "%s|%g|%s", session_id ? session_id : "", now + cooldown, error ? error : "");
+    else
+        snprintf(out, out_size, "%s|%g|none", session_id ? session_id : "", now + cooldown);
+}
+
+void gw_reset_streak_core(int has_state, int state_raises, int has_store,
+                          int store_raises, const char *session_key,
+                          char *out, size_t out_size) {
+    const char *st = "none";
+    const char *sto = "none";
+    if (!state_raises && has_state) st = "reset";
+    else if (state_raises) st = "swallowed";
+    if (!has_store) sto = "none";
+    else if (store_raises) sto = "swallowed";
+    else sto = "reset";
+    snprintf(out, out_size, "%s|%s|%s", st, sto, session_key ? session_key : "");
+}
+
+int gw_has_display_override_core(const json_t *user_config, const char *platform_key,
+                                 const char *setting) {
+    if (!user_config || user_config->type != JSON_OBJECT) return 0;
+    json_t *display = json_object_get(user_config, "display");
+    if (!display || display->type != JSON_OBJECT) return 0;
+    json_t *platforms = json_object_get(display, "platforms");
+    if (!platforms || platforms->type != JSON_OBJECT) return 0;
+    json_t *pcfg = json_object_get(platforms, platform_key);
+    if (!pcfg || pcfg->type != JSON_OBJECT) return 0;
+    return json_object_get(pcfg, setting) != NULL;
+}
+
+void gw_channel_override_core(const json_t *overrides, const char *chat_id,
+                              const char *thread_id, const char *parent_id,
+                              char *out, size_t out_size) {
+    out[0] = '\0';
+    if (!overrides || overrides->type != JSON_OBJECT) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    const char *keys[3];
+    keys[0] = chat_id;
+    keys[1] = thread_id;
+    keys[2] = parent_id;
+    const char *seenkeys[3];
+    int seen_n = 0;
+    for (int i = 0; i < 3; i++) {
+        const char *k = keys[i];
+        if (!k || !*k) continue;
+        int dup = 0;
+        for (int s2 = 0; s2 < seen_n; s2++)
+            if (strcmp(seenkeys[s2], k) == 0) dup = 1;
+        if (dup) continue;
+        seenkeys[seen_n++] = k;
+        json_t *ov = json_object_get(overrides, k);
+        if (ov && ov->type != JSON_NULL) {
+            char *d = json_dumps_default(ov);
+            snprintf(out, out_size, "%s", d ? d : "value");
+            free(d);
+            return;
+        }
+    }
+    snprintf(out, out_size, "none");
+}
+
+int gw_display_bool_core(const char *current_platform,
+                         const json_t *platform_only_set,
+                         int has_override,
+                         int value_kind, double value_num, const char *value_str,
+                         int default_bool) {
+    /* value_kind: 0 bool, 1 string, 2 none, 3 other */
+    if (!current_platform || !platform_only_set ||
+        platform_only_set->type != JSON_ARRAY) {
+        /* fallthrough below uses set anyway */
+    }
+    int in_set = 0;
+    if (platform_only_set && platform_only_set->type == JSON_ARRAY) {
+        for (size_t i = 0; i < platform_only_set->c.count; i++) {
+            json_t *it = platform_only_set->c.items[i];
+            const char *s = (it && it->type == JSON_STRING) ? it->str_val : NULL;
+            if (s && current_platform && strcmp(s, current_platform) == 0) in_set = 1;
+        }
+    }
+    if (in_set && !has_override) return 0;
+    if (value_kind == 0) return value_num != 0.0;
+    if (value_kind == 1) {
+        const char *s = value_str ? value_str : "";
+        while (*s && isspace((unsigned char)*s)) s++;
+        char low[64];
+        size_t n = 0;
+        while (s[n] && n < sizeof(low) - 1) {
+            low[n] = (char)tolower((unsigned char)s[n]);
+            n++;
+        }
+        low[n] = '\0';
+        while (n > 0 && isspace((unsigned char)low[n - 1])) low[--n] = '\0';
+        return (strcmp(low, "true") == 0 || strcmp(low, "yes") == 0 ||
+                strcmp(low, "1") == 0 || strcmp(low, "on") == 0);
+    }
+    if (value_kind == 2) return default_bool;
+    return value_num != 0.0 || (value_str && *value_str);
+}
+
+/* unavailable-skill decision: 0 none, 1 disabled, 2 not_installed */
+int gw_unavailable_skill_core(const char *slug, const char *declared,
+                              const json_t *disabled_set,
+                              int optional_slug_matches) {
+    if (slug && declared && disabled_set && disabled_set->type == JSON_ARRAY) {
+        for (size_t i = 0; i < disabled_set->c.count; i++) {
+            json_t *it = disabled_set->c.items[i];
+            const char *s = (it && it->type == JSON_STRING) ? it->str_val : NULL;
+            if (s && strcmp(s, declared) == 0) return 1;
+        }
+    }
+    if (optional_slug_matches) return 2;
+    return 0;
 }
 
 

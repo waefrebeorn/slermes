@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_gateway_display_bool",
+  "c_fn": "gw_display_bool_core",
   "py_module": "gateway/run.py",
   "py_fn": "_resolve_gateway_display_bool",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"cfg\": {\"display\": {\"platforms\": {\"mattermost\": {\"scratch\": true}}}}, \"platform_key\": \"mattermost\", \"setting\": \"scratch\", \"current\": \"mattermost\", \"platform_only\": [\"mattermost\"], \"has_override\": true, \"value\": true, \"default\": false}",
+    "{\"cfg\": {\"display\": {\"platforms\": {\"mattermost\": {}}}}, \"platform_key\": \"mattermost\", \"setting\": \"scratch\", \"current\": \"mattermost\", \"platform_only\": [\"mattermost\"], \"has_override\": false, \"value\": true, \"default\": false}",
+    "{\"cfg\": {}, \"platform_key\": \"discord\", \"setting\": \"scratch\", \"current\": \"discord\", \"platform_only\": [], \"has_override\": false, \"value\": \"yes\", \"default\": false}",
+    "{\"cfg\": {}, \"platform_key\": \"discord\", \"setting\": \"scratch\", \"current\": \"discord\", \"platform_only\": [], \"has_override\": false, \"value\": null, \"default\": true}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +28,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). resolve_display_setting seam fed; has_override computed by real LEAF fn in twin vs fixture flag in harness (fixtures keep them consistent)."
 }

@@ -1,21 +1,25 @@
-/* gate: real__gateway_run_py___non_conversational_metadata — GAP sentinel for _non_conversational_metadata */
+/* gate: _non_conversational_metadata */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_non_conversational_metadata";
-}
-
+#include "json.h"
+extern void gw_non_conversational_core(const char *platform_raw, const json_t *metadata, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _non_conversational_metadata <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_non_conversational_metadata");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char nc[4096];
+        gw_non_conversational_core((json_obj_get(fx, "platform") && json_obj_get(fx, "platform")->type == JSON_STRING ? json_obj_get(fx, "platform")->str_val : NULL), json_obj_get(fx, "metadata"), nc, sizeof(nc));
+        char pack[4096];
+        snprintf(pack, sizeof(pack), "%s", nc);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
