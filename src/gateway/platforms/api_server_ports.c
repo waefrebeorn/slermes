@@ -1269,3 +1269,63 @@ void gw_apis_split_provider_core(const char *model, char *out, size_t out_size) 
     }
     snprintf(out, out_size, "|%s", cleaned);
 }
+
+/* PoP (batch2 core): _auto_truncate_response_history @ gateway/platforms/api_server.py. */
+void gw_apis_truncate_core(const char *ids_csv, const char *summary_mask_csv,
+                           long long limit, char *out, size_t out_size) {
+    char ids[64][256];
+    int flags[64];
+    int n = 0;
+    const char *p = ids_csv ? ids_csv : "";
+    const char *q = summary_mask_csv ? summary_mask_csv : "";
+    while (*p && n < 64) {
+        const char *comma = strchr(p, ',');
+        size_t len = comma ? (size_t)(comma - p) : strlen(p);
+        if (len >= sizeof(ids[n])) len = sizeof(ids[n]) - 1;
+        memcpy(ids[n], p, len);
+        ids[n][len] = '\0';
+        flags[n] = q && q[0] == '1';
+        n++;
+        if (!comma) break;
+        p = comma + 1;
+        if (q && *q) q++;
+        if (q && *q == ',') q++;
+    }
+    out[0] = '\0';
+    if (limit <= 0 || n <= limit) {
+        for (int i = 0; i < n; i++) {
+            if (i) strncat(out, ",", out_size - strlen(out) - 1);
+            strncat(out, ids[i], out_size - strlen(out) - 1);
+        }
+        return;
+    }
+    int kept[64];
+    int nkept = 0;
+    int has_summary = 0;
+    for (int i = 0; i < n; i++) if (flags[i]) has_summary = 1;
+    if (!has_summary) {
+        for (int i = (int)(n - limit); i < n; i++) kept[nkept++] = i;
+    } else {
+        int rem = (int)limit;
+        for (int i = 0; i < n && nkept < limit; i++)
+            if (flags[i]) { kept[nkept++] = i; rem--; }
+        if (rem > 0) {
+            for (int i = n - 1; i >= 0 && rem > 0; i--) {
+                if (flags[i]) continue;
+                int dup = 0;
+                for (int j = 0; j < nkept; j++) if (kept[j] == i) dup = 1;
+                if (dup) continue;
+                kept[nkept++] = i;
+                rem--;
+            }
+        }
+        /* sort kept ascending (insertion sort, small n) */
+        for (int i = 0; i < nkept; i++)
+            for (int j = i + 1; j < nkept; j++)
+                if (kept[j] < kept[i]) { int tmp = kept[i]; kept[i] = kept[j]; kept[j] = tmp; }
+    }
+    for (int i = 0; i < nkept; i++) {
+        if (i) strncat(out, ",", out_size - strlen(out) - 1);
+        strncat(out, ids[kept[i]], out_size - strlen(out) - 1);
+    }
+}
