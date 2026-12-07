@@ -1,15 +1,25 @@
-"""twin for cli.py:_strip_leaked_bracketed_paste_wrappers (thin: shared runtime, cross-OS)."""
+"""twin for cli.py:_strip_leaked_bracketed_paste_wrappers."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "cli.py"
     PY_FN = "_strip_leaked_bracketed_paste_wrappers"
     C_FN = "_strip_leaked_bracketed_paste_wrappers"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn(fx.get("text") or ""))
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
