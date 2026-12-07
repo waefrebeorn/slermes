@@ -1,15 +1,33 @@
-"""twin for tools/skill_usage.py:list_unmanaged_skill_names (thin: shared runtime, cross-OS)."""
+"""twin for tools/skill_usage.py:list_unmanaged_skill_names."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/skill_usage.py"
     PY_FN = "list_unmanaged_skill_names"
     C_FN = "list_unmanaged_skill_names"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        saved_scan = getattr(mod, "_scan_local_skills", None)
+        try:
+            if saved_scan is not None:
+                mod._scan_local_skills = lambda pred: fx.get("names") or []
+            return "count:%d" % len(self._fn())
+        finally:
+            if saved_scan is not None:
+                mod._scan_local_skills = saved_scan
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
