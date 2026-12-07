@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "format_tool_event",
+  "c_fn": "gw_tool_event_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "format_tool_event",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"is_chunk\": false, \"verbose\": false, \"has_args\": false, \"has_preview\": false, \"emoji\": \"\\u2699\\ufe0f\", \"tool\": \"run\", \"preview\": \"\", \"formatted\": \"\", \"args_str\": \"\", \"keys_repr\": \"[]\"}",
+    "{\"is_chunk\": true, \"verbose\": false, \"has_args\": false, \"has_preview\": false, \"emoji\": \"\\u2699\\ufe0f\", \"tool\": \"run\", \"preview\": \"\", \"formatted\": \"\", \"args_str\": \"\", \"keys_repr\": \"[]\"}",
+    "{\"is_chunk\": true, \"verbose\": false, \"has_args\": false, \"has_preview\": true, \"emoji\": \"\\u2699\\ufe0f\", \"tool\": \"run\", \"preview\": \"raw pv\", \"formatted\": \"fmt pv\", \"args_str\": \"\", \"keys_repr\": \"[]\"}",
+    "{\"is_chunk\": true, \"verbose\": true, \"has_args\": true, \"has_preview\": false, \"emoji\": \"\\u2699\\ufe0f\", \"tool\": \"run\", \"preview\": \"\", \"formatted\": \"\", \"args_str\": \"ARGS\", \"keys_repr\": \"['a']\", \"args\": {\"a\": 1}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Display seams fed; catalog formats from en.yaml gateway.progress."
 }

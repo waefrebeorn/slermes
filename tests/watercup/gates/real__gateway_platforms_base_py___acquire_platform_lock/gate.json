@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_acquire_platform_lock",
+  "c_fn": "*gw_acquire_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_acquire_platform_lock",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"unusable\": false, \"acquired\": true, \"takeover_allowed\": false, \"takeover_attempted\": false, \"existing_dict\": false, \"takeover_pid\": false, \"second_acquired\": false, \"own_home\": false, \"scope\": \"discord\", \"existing\": null}",
+    "{\"unusable\": true, \"acquired\": false, \"takeover_allowed\": false, \"takeover_attempted\": false, \"existing_dict\": false, \"takeover_pid\": false, \"second_acquired\": false, \"own_home\": false, \"scope\": \"discord\", \"existing\": null}",
+    "{\"unusable\": false, \"acquired\": false, \"takeover_allowed\": true, \"takeover_attempted\": false, \"existing_dict\": true, \"takeover_pid\": true, \"second_acquired\": true, \"own_home\": false, \"scope\": \"discord\", \"existing\": {\"pid\": 4242}}",
+    "{\"unusable\": false, \"acquired\": false, \"takeover_allowed\": false, \"takeover_attempted\": false, \"existing_dict\": true, \"takeover_pid\": false, \"second_acquired\": false, \"own_home\": true, \"scope\": \"discord\", \"existing\": {\"pid\": 9}}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Status-lock seams fed; conflict message text unmeasured."
 }

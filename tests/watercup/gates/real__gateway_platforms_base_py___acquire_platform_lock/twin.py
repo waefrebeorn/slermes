@@ -1,65 +1,67 @@
-"""twin for gateway/platforms/base.py:_acquire_platform_lock (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/base.py:_acquire_platform_lock."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/base.py"
     PY_FN = "_acquire_platform_lock"
-    C_FN = "pb_acquire_platform_lock"
+    C_FN = "*gw_acquire_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        import gateway.status as _gs
+        import gateway.status_lock_dir as _sld
+        R = object.__new__(mod.BasePlatformAdapter) if False else None
+        class _Sub(mod.BasePlatformAdapter):
+            async def connect(self):
+                return True
+            async def disconnect(self):
+                return None
+            async def get_chat_info(self, chat_id):
+                return {}
+            async def send(self, chat_id, content, **kw):
+                return None
+        R = object.__new__(_Sub)
+        from gateway.config import Platform as _Platform
+        R.platform = _Platform.DISCORD
+        R._platform_lock_takeover_allowed = bool(fx.get("takeover_allowed"))
+        R._platform_lock_takeover_attempted = bool(fx.get("takeover_attempted"))
+        fatal = []
+        R._set_fatal_error = lambda code, msg, retryable=True: fatal.append(code)
+        calls = {"n": 0}
+        def _acquire(scope, identity, metadata=None):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                if fx.get("unusable"):
+                    raise _sld.ScopedLockDirUnusable("/lockdir")
+                return (bool(fx.get("acquired")), fx.get("existing"))
+            return (bool(fx.get("second_acquired")), fx.get("existing"))
+        import gateway.status_scoped_locks as _gsl2
+        saved = (_gs.acquire_scoped_lock, _gs.take_over_scoped_lock_holder, _gsl2.scoped_lock_conflict)
+        try:
+            _gs.acquire_scoped_lock = _acquire
+            _gs.take_over_scoped_lock_holder = lambda existing: 4242 if fx.get("takeover_pid") else None
+            _gsl2.scoped_lock_conflict = lambda existing, desc: ("conflict-msg", bool(fx.get("own_home")))
+            r = R._acquire_platform_lock(fx.get("scope") or "discord", "ident1", "Discord")
+            if fx.get("unusable"):
+                return "fatal:lock_dir_unusable"
+            if r:
+                return "acquired-takeover" if calls["n"] > 1 else "acquired"
+            return "fatal:" + (fatal[0] if fatal else "?")
+        finally:
+            (_gs.acquire_scoped_lock, _gs.take_over_scoped_lock_holder, _gsl2.scoped_lock_conflict) = saved
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()

@@ -1,21 +1,24 @@
-/* gate: real__gateway_platforms_base_py__should_send_media_as_audio — GAP sentinel for should_send_media_as_audio */
+/* gate: should_send_media_as_audio */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "should_send_media_as_audio";
-}
-
+#include "json.h"
+extern int gw_should_audio_core(const char *platform_value, const char *ext, int is_voice);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s should_send_media_as_audio <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("should_send_media_as_audio");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        int r = gw_should_audio_core((json_obj_get(fx, "platform") && json_obj_get(fx, "platform")->type == JSON_STRING ? json_obj_get(fx, "platform")->str_val : NULL), (json_obj_get(fx, "ext") && json_obj_get(fx, "ext")->type == JSON_STRING ? json_obj_get(fx, "ext")->str_val : NULL), (json_obj_get(fx, "is_voice") && json_obj_get(fx, "is_voice")->type == JSON_BOOL && json_obj_get(fx, "is_voice")->bool_val ? 1 : 0));
+        char pack[16];
+        snprintf(pack, sizeof(pack), "%d", r ? 1 : 0);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "proxy_kwargs_for_aiohttp",
+  "c_fn": "*gw_proxy_kwargs_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "proxy_kwargs_for_aiohttp",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"has_url\": true, \"connector\": true, \"is_socks\": true, \"url\": \"socks5://h:1\"}",
+    "{\"has_url\": true, \"connector\": false, \"is_socks\": true, \"url\": \"socks5://h:1\"}",
+    "{\"has_url\": true, \"connector\": false, \"is_socks\": false, \"url\": \"http://h:1\"}",
+    "{\"has_url\": false, \"connector\": false, \"is_socks\": false, \"url\": null}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +26,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Socks-connector seam fed."
 }

@@ -1320,3 +1320,276 @@ const char *gw_bounded_history_core(int admission_ok, int worker_kind) {
 }
 
 
+/* PoPs (batch4 cores): _translate_docker_container_media_path/
+ * _cache_dir_container_mounts/_media_failure_text/should_send_media_as_audio/
+ * validate_inbound_media_size/gateway_trust_env/proxy_kwargs_for_aiohttp/
+ * format_tool_event/_notify_media_delivery_failure/
+ * _warn_unresolved_docker_media/_acquire_platform_lock @ gateway/platforms/base.py. */
+static int gw_path_within(const char *path, const char *root) {
+    size_t rl = strlen(root);
+    if (strncmp(path, root, rl) != 0) return 0;
+    return path[rl] == '\0' || path[rl] == '/';
+}
+
+void gw_translate_core(const char *candidate, const json_t *docker_mounts,
+                       const json_t *cache_mounts, const json_t *workspace_roots,
+                       const json_t *persistent_roots,
+                       char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!candidate || candidate[0] != '/') {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    /* compose mounts: [host, container] pairs */
+    char hosts[64][1024], conts[64][1024];
+    int n = 0;
+    const json_t *groups[2];
+    groups[0] = docker_mounts;
+    groups[1] = cache_mounts;
+    for (int g = 0; g < 2; g++) {
+        const json_t *arr = groups[g];
+        if (!arr || arr->type != JSON_ARRAY) continue;
+        for (size_t i = 0; i < arr->c.count && n < 64; i++) {
+            json_t *e = arr->c.items[i];
+            if (!e || e->type != JSON_ARRAY || e->c.count < 2) continue;
+            json_t *h = e->c.items[0], *c = e->c.items[1];
+            if (!h || h->type != JSON_STRING || !c || c->type != JSON_STRING) continue;
+            snprintf(hosts[n], sizeof(hosts[0]), "%s", h->str_val ? h->str_val : "");
+            snprintf(conts[n], sizeof(conts[0]), "%s", c->str_val ? c->str_val : "");
+            n++;
+        }
+    }
+    int has_ws = 0, has_root = 0;
+    for (int i = 0; i < n; i++) {
+        if (strcmp(conts[i], "/workspace") == 0) has_ws = 1;
+        if (strcmp(conts[i], "/root") == 0) has_root = 1;
+    }
+    if (!has_ws && workspace_roots && workspace_roots->type == JSON_ARRAY) {
+        for (size_t i = 0; i < workspace_roots->c.count && n < 64; i++) {
+            json_t *e = workspace_roots->c.items[i];
+            if (!e || e->type != JSON_STRING) continue;
+            snprintf(hosts[n], sizeof(hosts[0]), "%s", e->str_val ? e->str_val : "");
+            snprintf(conts[n], sizeof(conts[0]), "%s", "/workspace");
+            n++;
+        }
+    }
+    if (!has_root && strncmp(candidate, "/root/.hermes", 13) != 0 &&
+        persistent_roots && persistent_roots->type == JSON_ARRAY) {
+        for (size_t i = 0; i < persistent_roots->c.count && n < 64; i++) {
+            json_t *e = persistent_roots->c.items[i];
+            if (!e || e->type != JSON_STRING) continue;
+            snprintf(hosts[n], sizeof(hosts[0]), "%s", e->str_val ? e->str_val : "");
+            snprintf(conts[n], sizeof(conts[0]), "%s", "/root");
+            n++;
+        }
+    }
+    if (n == 0) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    int best = -1;
+    size_t best_len = 0;
+    for (int i = 0; i < n; i++) {
+        char prefix[1024];
+        snprintf(prefix, sizeof(prefix), "%s", conts[i]);
+        size_t pl = strlen(prefix);
+        while (pl > 1 && prefix[pl - 1] == '/') prefix[--pl] = '\0';
+        if (strcmp(candidate, prefix) == 0 || strncmp(candidate, prefix, pl) == 0) {
+            if (candidate[pl] != '\0' && candidate[pl] != '/') continue;
+            if (pl > best_len) {
+                best_len = pl;
+                best = i;
+            }
+        }
+    }
+    if (best < 0) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    const char *suffix = candidate + best_len;
+    char resolved[2048];
+    snprintf(resolved, sizeof(resolved), "%s%s", hosts[best], suffix);
+    if (!gw_path_within(resolved, hosts[best])) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    snprintf(out, out_size, "%s", resolved);
+}
+
+void gw_cache_mounts_core(int active, int raises, const json_t *mounts,
+                          char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    out[0] = '\0';
+    if (!active || raises || !mounts || mounts->type != JSON_ARRAY) return;
+    for (size_t i = 0; i < mounts->c.count; i++) {
+        json_t *e = mounts->c.items[i];
+        if (!e || e->type != JSON_OBJECT) continue;
+        const char *h = gw_field_str(e, "host_path");
+        const char *c = gw_field_str(e, "container_path");
+        if (*out) strncat(out, ";", out_size - strlen(out) - 1);
+        char piece[2048];
+        snprintf(piece, sizeof(piece), "%s=%s", h ? h : "", c ? c : "");
+        strncat(out, piece, out_size - strlen(out) - 1);
+    }
+}
+
+void gw_media_failure_core(const char *kind, const char *file_name,
+                           char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    const char *k = kind ? kind : "";
+    int known = !strcmp(k, "audio") || !strcmp(k, "video") ||
+                !strcmp(k, "file") || !strcmp(k, "image");
+    char label[256];
+    snprintf(label, sizeof(label), "%s", known ? k : k);
+    if (file_name && *file_name)
+        snprintf(out, out_size, "\xe2\x9a\xa0\xef\xb8\x8f Couldn't deliver the %s attachment (%s).", label, file_name);
+    else
+        snprintf(out, out_size, "\xe2\x9a\xa0\xef\xb8\x8f Couldn't deliver the %s attachment.", label);
+}
+
+int gw_should_audio_core(const char *platform_value, const char *ext,
+                         int is_voice) {
+    static const char *audio_exts[] = {".ogg", ".opus", ".mp3", ".m2a", ".wav", ".m4a", ".flac", NULL};
+    if (!ext) return 0;
+    char low[32];
+    size_t n = 0;
+    while (ext[n] && n < sizeof(low) - 1) {
+        low[n] = (char)tolower((unsigned char)ext[n]);
+        n++;
+    }
+    low[n] = '\0';
+    int is_audio = 0;
+    for (int i = 0; audio_exts[i]; i++)
+        if (strcmp(low, audio_exts[i]) == 0) is_audio = 1;
+    if (!is_audio) return 0;
+    if (!platform_value || strcmp(platform_value, "telegram") != 0) return 1;
+    return (is_voice || strcmp(low, ".mp3") == 0 || strcmp(low, ".m4a") == 0) ? 1 : 0;
+}
+
+void gw_validate_inbound_core(long long size, int has_max, long long max_bytes,
+                              const char *media_type, char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    long long limit = has_max ? max_bytes : 0;
+    if (limit != 0 && size > limit) {
+        snprintf(out, out_size, "raise:Inbound %s payload is too large (%lld bytes > %lld bytes)",
+                 media_type ? media_type : "media", size, limit);
+        return;
+    }
+    snprintf(out, out_size, "ok");
+}
+
+int gw_trust_env_core(int kind, int bool_val, const char *str_val) {
+    /* kind: 0 none, 1 bool, 2 string, 3 other */
+    if (kind == 2) {
+        char low[128];
+        const char *s = str_val ? str_val : "";
+        while (*s && isspace((unsigned char)*s)) s++;
+        size_t n = 0;
+        while (s[n] && n < sizeof(low) - 1) {
+            low[n] = (char)tolower((unsigned char)s[n]);
+            n++;
+        }
+        low[n] = '\0';
+        while (n > 0 && isspace((unsigned char)low[n - 1])) low[--n] = '\0';
+        return !(strcmp(low, "0") == 0 || strcmp(low, "false") == 0 ||
+                 strcmp(low, "no") == 0 || strcmp(low, "off") == 0);
+    }
+    if (kind == 0) return 1;
+    return bool_val ? 1 : 0;
+}
+
+const char *gw_proxy_kwargs_core(int has_url, int connector_present, int is_socks) {
+    if (!has_url) return "empty";
+    if (connector_present) return "connector";
+    return is_socks ? "ignored" : "proxy";
+}
+
+void gw_tool_event_core(int is_chunk, int mode_kind, int has_args,
+                        int has_preview, const char *emoji, const char *tool,
+                        const char *preview, const char *formatted_preview,
+                        const char *args_str, const char *keys_repr,
+                        char *out, size_t out_size) {
+    if (!out || out_size == 0) return;
+    if (!is_chunk) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    /* mode_kind: 0 all/new, 1 verbose */
+    if (mode_kind == 1 && has_args) {
+        snprintf(out, out_size, "%s %s(%s)\n%s",
+                 emoji ? emoji : "", tool ? tool : "", keys_repr ? keys_repr : "", args_str ? args_str : "");
+        return;
+    }
+    if (!has_preview) {
+        snprintf(out, out_size, "%s %s...", emoji ? emoji : "", tool ? tool : "");
+        return;
+    }
+    if (mode_kind == 1) {
+        snprintf(out, out_size, "%s %s: \"%s\"", emoji ? emoji : "",
+                 tool ? tool : "", preview ? preview : "");
+        return;
+    }
+    snprintf(out, out_size, "%s %s: \"%s\"", emoji ? emoji : "",
+             tool ? tool : "", formatted_preview ? formatted_preview : "");
+}
+
+void gw_notify_failure_core(const char *platform_value, const char *media_path,
+                            int is_voice, int emit_kind, char *out, size_t out_size) {
+    /* emit_kind: 0 success, 1 failed-result, 2 raises */
+    if (!out || out_size == 0) return;
+    const char *path = media_path ? media_path : "";
+    const char *base = strrchr(path, '/');
+    base = base ? base + 1 : path;
+    const char *dot = strrchr(base, '.');
+    char ext[32];
+    ext[0] = '\0';
+    if (dot) {
+        size_t n = 0;
+        while (dot[n] && n < sizeof(ext) - 1) {
+            ext[n] = (char)tolower((unsigned char)dot[n]);
+            n++;
+        }
+        ext[n] = '\0';
+    }
+    char text[1024];
+    if (is_voice || gw_should_audio_core(platform_value, ext, is_voice)) {
+        gw_media_failure_core("audio", NULL, text, sizeof(text));
+    } else if (!strcmp(ext, ".mp4") || !strcmp(ext, ".mov") || !strcmp(ext, ".avi") ||
+               !strcmp(ext, ".mkv") || !strcmp(ext, ".webm") || !strcmp(ext, ".3gp")) {
+        gw_media_failure_core("video", NULL, text, sizeof(text));
+    } else {
+        gw_media_failure_core("file", base, text, sizeof(text));
+    }
+    if (emit_kind == 2) {
+        snprintf(out, out_size, "logged|%s", text);
+        return;
+    }
+    if (emit_kind == 1) {
+        snprintf(out, out_size, "logged|%s", text);
+        return;
+    }
+    snprintf(out, out_size, "sent|%s", text);
+}
+
+const char *gw_warn_core(int quiet, int docker_active) {
+    if (quiet || !docker_active) return "quiet";
+    return "warned";
+}
+
+const char *gw_acquire_core(int unusable, int acquired, int takeover_allowed,
+                            int takeover_attempted, int existing_is_dict,
+                            int takeover_pid_present, int second_acquired,
+                            int conflict_own_home, const char *scope) {
+    static char buf[256];
+    if (unusable) return "fatal:lock_dir_unusable";
+    if (acquired) return "acquired";
+    if (takeover_allowed && !takeover_attempted && existing_is_dict &&
+        takeover_pid_present && second_acquired)
+        return "acquired-takeover";
+    snprintf(buf, sizeof(buf), "fatal:%s_lock", scope ? scope : "");
+    (void)conflict_own_home;
+    return buf;
+}
+
+
