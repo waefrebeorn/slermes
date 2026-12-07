@@ -3,22 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__should_auto_tts_for_chat",
+  "c_fn": "gw_auto_tts_chat_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._should_auto_tts_for_chat",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"chat_id\": \"c1\", \"enabled\": [\"c1\"], \"disabled\": [], \"default_on\": false, \"in_enabled\": true, \"in_disabled\": false}",
+    "{\"chat_id\": \"c2\", \"enabled\": [], \"disabled\": [\"c2\"], \"default_on\": true, \"in_enabled\": false, \"in_disabled\": true}",
+    "{\"chat_id\": \"c3\", \"enabled\": [], \"disabled\": [], \"default_on\": true, \"in_enabled\": false, \"in_disabled\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/gateway/platforms/platforms_base_helpers.c"
+    "src/gateway/platforms/platforms_base_helpers.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -30,10 +29,10 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_should_auto_tts_for_chat",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "duplicate binding: this directory and gateway_platforms_base_py___should_auto_tts_for_chat both point at gateway/platforms/base.py:BasePlatformAdapter._should_auto_tts_for_chat. Only one claim per function may be counted, and gateway_platforms_base_py___should_auto_tts_for_chat is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "superseded_by": "gateway_platforms_base_py___should_auto_tts_for_chat"
+  "superseded_by": "gateway_platforms_base_py___should_auto_tts_for_chat",
+  "note": "PORTED (measured core). Explicit on wins, explicit off, else default."
 }

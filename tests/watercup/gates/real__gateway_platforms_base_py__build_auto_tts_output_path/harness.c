@@ -1,21 +1,25 @@
-/* gate: real__gateway_platforms_base_py__build_auto_tts_output_path — GAP sentinel for build_auto_tts_output_path */
+/* gate: build_auto_tts_output_path */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "build_auto_tts_output_path";
-}
-
+#include "json.h"
+extern void gw_tts_path_core(int opus, const char *uuid12, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s build_auto_tts_output_path <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("build_auto_tts_output_path");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char tp[1024];
+        gw_tts_path_core((json_obj_get(fx, "opus") && json_obj_get(fx, "opus")->type == JSON_BOOL && json_obj_get(fx, "opus")->bool_val ? 1 : 0), "0123456789ab", tp, sizeof(tp));
+        char pack[1024];
+        snprintf(pack, sizeof(pack), "%s", tp);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

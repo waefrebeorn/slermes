@@ -1,21 +1,25 @@
-/* gate: real__gateway_platforms_base_py__cache_audio_from_bytes_async — GAP sentinel for cache_audio_from_bytes_async */
+/* gate: cache_audio_from_bytes_async */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "cache_audio_from_bytes_async";
-}
-
+#include "json.h"
+extern void gw_cache_name_core(const char *dir_token, const char *prefix, const char *uuid12, const char *ext, char *out, size_t out_size);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cache_audio_from_bytes_async <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("cache_audio_from_bytes_async");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char ca[1024];
+        gw_cache_name_core("ROOT/audio", "audio", "0123456789ab", (json_obj_get(fx, "sniff_ext") && json_obj_get(fx, "sniff_ext")->type == JSON_STRING ? json_obj_get(fx, "sniff_ext")->str_val : NULL), ca, sizeof(ca));
+        char pack[1024];
+        snprintf(pack, sizeof(pack), "%s", ca);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

@@ -1,32 +1,27 @@
-/* gate: port__gateway_platforms_base_py___text_debounce_delay — traced copy of gw_base__text_debounce_delay (scalar_multi) */
+/* gate: _text_debounce_delay */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
-
-
-extern double gw_base__text_debounce_delay(const char *session_key);
-
+#include "json.h"
+extern double gw_text_debounce_delay_core(int present, double first_ts, double last_ts, double soft, double hard, double now);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s gw_base__text_debounce_delay <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("gw_base__text_debounce_delay");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    double result = gw_base__text_debounce_delay(argv[i]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%.17g", result);
-    WCUP_VALSTR(buf);
+        WCUP_BEGIN("_text_debounce_delay");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[128];
+        snprintf(pack, sizeof(pack), "%g", gw_text_debounce_delay_core((json_obj_get(fx, "present") && json_obj_get(fx, "present")->type == JSON_BOOL && json_obj_get(fx, "present")->bool_val ? 1 : 0), (json_obj_get(fx, "first_ts") && json_obj_get(fx, "first_ts")->type == JSON_NUMBER ? json_obj_get(fx, "first_ts")->num_val : 0.0), (json_obj_get(fx, "last_ts") && json_obj_get(fx, "last_ts")->type == JSON_NUMBER ? json_obj_get(fx, "last_ts")->num_val : 0.0), (json_obj_get(fx, "soft") && json_obj_get(fx, "soft")->type == JSON_NUMBER ? json_obj_get(fx, "soft")->num_val : 0.0), (json_obj_get(fx, "hard") && json_obj_get(fx, "hard")->type == JSON_NUMBER ? json_obj_get(fx, "hard")->num_val : 0.0), (json_obj_get(fx, "now") && json_obj_get(fx, "now")->type == JSON_NUMBER ? json_obj_get(fx, "now")->num_val : 0.0)));
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("gw_base__text_debounce_delay");
+        WCUP_END("_text_debounce_delay");
     }
     return 0;
 }

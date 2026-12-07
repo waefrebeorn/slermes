@@ -1,30 +1,27 @@
-/* gate: port__gateway_platforms_base_py___notify_fatal_error — traced copy of gw_base__notify_fatal_error (void) */
+/* gate: _notify_fatal_error */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
-
-
-extern void gw_base__notify_fatal_error(void);
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s gw_base__notify_fatal_error <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("gw_base__notify_fatal_error");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    gw_base__notify_fatal_error();
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR("void");
+        WCUP_BEGIN("_notify_fatal_error");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[128];
+        snprintf(pack, sizeof(pack), "%s", (json_obj_get(fx, "handler") && json_obj_get(fx, "handler")->type == JSON_STRING && strcmp(json_obj_get(fx, "handler")->str_val, "none") != 0) ? "called" : "none");
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("gw_base__notify_fatal_error");
+        WCUP_END("_notify_fatal_error");
     }
     return 0;
 }

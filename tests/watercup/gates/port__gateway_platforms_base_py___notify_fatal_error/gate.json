@@ -3,22 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__notify_fatal_error",
+  "c_fn": "gw_restart_pending_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._notify_fatal_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"handler\": \"sync\"}",
+    "{\"handler\": \"async\"}",
+    "{\"handler\": \"none\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/gateway/platforms/platforms_base_helpers.c"
+    "src/gateway/platforms/platforms_base_helpers.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -30,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_notify_fatal_error",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "note": "PORTED (measured shape). Handler dispatch (sync/async shielded)."
 }

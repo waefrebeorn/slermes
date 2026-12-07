@@ -1,32 +1,27 @@
-/* gate: port__gateway_platforms_base_py___should_auto_tts_for_chat — traced copy of gw_base__should_auto_tts_for_chat (int_str) */
+/* gate: _should_auto_tts_for_chat */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
-
-
-extern int gw_base__should_auto_tts_for_chat(const char *chat_id);
-
+#include "json.h"
+extern int gw_auto_tts_chat_core(int in_enabled, int in_disabled, int default_on);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s gw_base__should_auto_tts_for_chat <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("gw_base__should_auto_tts_for_chat");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    int result = gw_base__should_auto_tts_for_chat(argv[i]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", result);
-    WCUP_VALSTR(buf);
+        WCUP_BEGIN("_should_auto_tts_for_chat");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[128];
+        snprintf(pack, sizeof(pack), "%d", gw_auto_tts_chat_core((json_obj_get(fx, "in_enabled") && json_obj_get(fx, "in_enabled")->type == JSON_BOOL && json_obj_get(fx, "in_enabled")->bool_val ? 1 : 0), (json_obj_get(fx, "in_disabled") && json_obj_get(fx, "in_disabled")->type == JSON_BOOL && json_obj_get(fx, "in_disabled")->bool_val ? 1 : 0), (json_obj_get(fx, "default_on") && json_obj_get(fx, "default_on")->type == JSON_BOOL && json_obj_get(fx, "default_on")->bool_val ? 1 : 0)));
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("gw_base__should_auto_tts_for_chat");
+        WCUP_END("_should_auto_tts_for_chat");
     }
     return 0;
 }

@@ -3,22 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__is_queue_text_debounce_candidate",
+  "c_fn": "gw_debounce_candidate_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._is_queue_text_debounce_candidate",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"mode\": \"queue\", \"is_text\": true, \"internal\": false, \"is_command\": false, \"text\": \"hello\"}",
+    "{\"mode\": \"interrupt\", \"is_text\": true, \"internal\": false, \"is_command\": false, \"text\": \"hello\"}",
+    "{\"mode\": \"queue\", \"is_text\": true, \"internal\": false, \"is_command\": false, \"text\": \"   \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/gateway/platforms/platforms_base_helpers.c"
+    "src/gateway/platforms/platforms_base_helpers.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -30,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_is_queue_text_debounce_candidate",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "note": "PORTED (measured core). Queue mode + text + non-command + non-blank gate."
 }

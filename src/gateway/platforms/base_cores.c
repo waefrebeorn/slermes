@@ -1944,4 +1944,71 @@ void gw_build_source_core(const char *platform, const char *chat_id,
              (is_bot || configured_bot) ? 1 : 0, profile ? profile : "none");
 }
 
+/* PoPs (batch6 cores): utf16_len/build_auto_tts_output_path/_should_auto_tts_for_chat/
+ * _text_debounce_delay/_is_queue_text_debounce_candidate/_split_post_delivery_entry
+ * @ gateway/platforms/base.py. */
 
+void gw_tts_path_core(int opus, const char *uuid12, char *out, size_t out_size) {
+    snprintf(out, out_size, "TEMPDIR/hermes_voice/tts_reply_%s.%s",
+             uuid12 ? uuid12 : "", opus ? "ogg" : "mp3");
+}
+
+int gw_auto_tts_chat_core(int in_enabled, int in_disabled, int default_on) {
+    if (in_enabled) return 1;
+    if (in_disabled) return 0;
+    return default_on ? 1 : 0;
+}
+
+double gw_text_debounce_delay_core(int present, double first_ts, double last_ts,
+                                   double soft, double hard, double now) {
+    if (!present) return 0.0;
+    double deadline = last_ts + soft;
+    double cap = first_ts + hard;
+    if (cap < deadline) deadline = cap;
+    double d = deadline - now;
+    return d > 0.0 ? d : 0.0;
+}
+
+int gw_debounce_candidate_core(const char *mode, int is_text, int internal,
+                               int is_command, const char *text) {
+    if (!mode || strcmp(mode, "queue") != 0) return 0;
+    if (!is_text) return 0;
+    if (internal) return 0;
+    if (is_command) return 0;
+    if (!text) return 0;
+    for (const char *p = text; *p; p++)
+        if (!isspace((unsigned char)*p)) return 1;
+    return 0;
+}
+
+void gw_split_post_core(const json_t *entry, char *out, size_t out_size) {
+    if (!entry) {
+        snprintf(out, out_size, "None|None");
+        return;
+    }
+    if (entry->type == JSON_ARRAY && entry->c.count == 2) {
+        json_t *g = entry->c.items[0];
+        json_t *cb = entry->c.items[1];
+        char gbuf[256];
+        if (!g || g->type == JSON_NULL) snprintf(gbuf, sizeof(gbuf), "None");
+        else if (g->type == JSON_NUMBER) snprintf(gbuf, sizeof(gbuf), "%lld", (long long)g->num_val);
+        else if (g->type == JSON_STRING) snprintf(gbuf, sizeof(gbuf), "%s", g->str_val);
+        else snprintf(gbuf, sizeof(gbuf), "other");
+        char cbuf[512];
+        if (!cb || cb->type == JSON_NULL) snprintf(cbuf, sizeof(cbuf), "None");
+        else if (cb->type == JSON_STRING) snprintf(cbuf, sizeof(cbuf), "%s", cb->str_val);
+        else if (cb->type == JSON_NUMBER) snprintf(cbuf, sizeof(cbuf), "%lld", (long long)cb->num_val);
+        else if (cb->type == JSON_BOOL) snprintf(cbuf, sizeof(cbuf), "%s", cb->bool_val ? "True" : "False");
+        else snprintf(cbuf, sizeof(cbuf), "other");
+        snprintf(out, out_size, "%s|%s", gbuf, cbuf);
+        return;
+    }
+    /* LIVE: (None, entry) — entry rendered with Python str() */
+    char ebuf[512];
+    if (entry->type == JSON_STRING) snprintf(ebuf, sizeof(ebuf), "%s", entry->str_val);
+    else if (entry->type == JSON_NUMBER) snprintf(ebuf, sizeof(ebuf), "%lld", (long long)entry->num_val);
+    else if (entry->type == JSON_BOOL) snprintf(ebuf, sizeof(ebuf), "%s", entry->bool_val ? "True" : "False");
+    else if (entry->type == JSON_NULL) snprintf(ebuf, sizeof(ebuf), "None");
+    else snprintf(ebuf, sizeof(ebuf), "other");
+    snprintf(out, out_size, "None|%s", ebuf);
+}

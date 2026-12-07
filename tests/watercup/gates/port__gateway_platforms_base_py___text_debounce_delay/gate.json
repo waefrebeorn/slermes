@@ -3,22 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__text_debounce_delay",
+  "c_fn": "gw_text_debounce_delay_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._text_debounce_delay",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"present\": false, \"first_ts\": 0, \"last_ts\": 0, \"soft\": 5, \"hard\": 30, \"now\": 100}",
+    "{\"present\": true, \"first_ts\": 90, \"last_ts\": 98, \"soft\": 5, \"hard\": 30, \"now\": 100}",
+    "{\"present\": true, \"first_ts\": 0, \"last_ts\": 99, \"soft\": 5, \"hard\": 30, \"now\": 100}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/gateway/platforms/platforms_base_helpers.c"
+    "src/gateway/platforms/platforms_base_helpers.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -30,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_text_debounce_delay",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "note": "PORTED (measured core). Soft delay bounded by hard cap from first timestamp."
 }
