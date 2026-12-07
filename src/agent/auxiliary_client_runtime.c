@@ -87,6 +87,14 @@ aux_progress_hook_t aux__aux_progress_hook(aux_progress_hook_t hook, void *arg,
     return prev;
 }
 
+/* Restore a previously installed hook unconditionally (including clearing
+ * to NULL), mirroring the contextmanager finally-restore. */
+void aux__aux_progress_hook_restore(aux_progress_hook_t prev, void *prev_arg)
+{
+    g_aux_hook = prev;
+    g_aux_hook_arg = prev_arg;
+}
+
 /* ================================================================
  * Codex model predicates
  * ================================================================ */

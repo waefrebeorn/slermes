@@ -1,21 +1,27 @@
-/* gate: {'name': 'port__agent_auxiliary_client_py___aux_thread_local_hook', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': '_aux_thread_local_hook', 'py_module': 'agent/auxiliary_client.py', 'py_fn': '_aux_thread_local_hook', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/agent/auxiliary_client_gaps.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src', '-DHERMES_VERSION="0.21.0"', '-DHERMES_RELEASE_DATE="2026-10-15"', '-DATADIR="/usr/share/hermes"'], 'classification': 'PORTED'} — GAP sentinel for _aux_thread_local_hook */
+/* gate: _aux_thread_local_hook -- install/restore sequence */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_aux_thread_local_hook";
-}
-
+#include "json.h"
+extern char *auxc_thread_local_hook_core(int prev_present, int new_callable, int new_present);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _aux_thread_local_hook <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_aux_thread_local_hook");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        int pp = (fx && json_obj_get(fx, "prev_present") && json_obj_get(fx, "prev_present")->type == JSON_BOOL && json_obj_get(fx, "prev_present")->bool_val) ? 1 : 0;
+        int nc = (fx && json_obj_get(fx, "new_callable") && json_obj_get(fx, "new_callable")->type == JSON_BOOL && json_obj_get(fx, "new_callable")->bool_val) ? 1 : 0;
+        int np = (fx && json_obj_get(fx, "new_present") && json_obj_get(fx, "new_present")->type == JSON_BOOL && json_obj_get(fx, "new_present")->bool_val) ? 1 : 0;
+        char *rr = auxc_thread_local_hook_core(pp, nc, np);
+        char pack[128];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

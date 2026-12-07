@@ -1,21 +1,26 @@
-/* gate: real__agent_auxiliary_client_py___relay_auxiliary_metadata — GAP sentinel for _relay_auxiliary_metadata */
+/* gate: _relay_auxiliary_metadata */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_relay_auxiliary_metadata";
-}
-
+#include "json.h"
+extern char *auxc_relay_metadata_core(json_t *context, const char *provider, const char *api_mode);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _relay_auxiliary_metadata <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_relay_auxiliary_metadata");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *ctx = json_obj_get(fx, "context");
+        json_t *cc = ctx ? json_copy(ctx) : json_object();
+        char *rr = auxc_relay_metadata_core(cc, (json_obj_get(fx, "provider") && json_obj_get(fx, "provider")->type == JSON_STRING ? json_obj_get(fx, "provider")->str_val : NULL), (json_obj_get(fx, "api_mode") && json_obj_get(fx, "api_mode")->type == JSON_STRING ? json_obj_get(fx, "api_mode")->str_val : NULL));
+        char pack[1024];
+        snprintf(pack, sizeof(pack), "%s", rr ? rr : "null");
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

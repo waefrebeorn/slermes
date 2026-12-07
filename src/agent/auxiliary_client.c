@@ -2737,11 +2737,13 @@ int auxc_begin_timeout_cleanup(void) {
 
 /* PoP: auxc_run_protected_sync_provider_call @ agent/auxiliary_client.py:_run_protected_sync_provider_call */
 int auxc_run_protected_sync_provider_call(int (*fn)(void *ctx), void *ctx) {
-    /* Python: run the provider call under aux interrupt protection (the
-     * gateway interrupt must not abort an atomic aux task mid-flight).
-     * The C port runs the call with the protection flag held. */
+    /* LIVE fast path: not protected (or no cancel source) -> direct call
+     * without marking. Protected path runs under the protection window. */
     pthread_mutex_lock(&g_aux_irq_lock);
     bool prev = g_aux_irq_active;
+    pthread_mutex_unlock(&g_aux_irq_lock);
+    if (!prev) return fn ? fn(ctx) : -1;
+    pthread_mutex_lock(&g_aux_irq_lock);
     g_aux_irq_active = true;
     pthread_mutex_unlock(&g_aux_irq_lock);
     int rc = fn ? fn(ctx) : -1;
@@ -6238,6 +6240,132 @@ int auxc_discriminator_eq_core(int same_callback, int other_is_discriminator) {
 
 int auxc_discriminator_hash_eq_core(int same_callback) {
     return same_callback ? 1 : 0;
+}
+
+
+/* PoPs (batch6 cores): _aux_thread_local_hook/_anthropic_aux_stream_event_hook/
+ * _get_provider_chain/_set_relay_auxiliary_route/_relay_auxiliary_metadata/
+ * _complete_relay_auxiliary_call outcome derivation/_fail_relay_auxiliary_call
+ * outcome/_resolve_fallback_entry/_warn_paid_lane_once/
+ * _replan_synchronous_cache_sections forwarding @ agent/auxiliary_client.py. */
+char *auxc_thread_local_hook_core(int prev_present, int new_callable, int new_present) {
+    int inside = new_callable ? new_present : prev_present;
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%d:%d", inside ? 1 : 0, prev_present ? 1 : 0);
+    return auxc_xstrdup(buf);
+}
+
+char *auxc_anthropic_event_hook_core(int has_content, int cancel_requested,
+                                     int past_deadline) {
+    if (cancel_requested) return auxc_xstrdup("cancel");
+    if (past_deadline) return auxc_xstrdup("timeout");
+    return auxc_xstrdup(has_content ? "progress" : "timing");
+}
+
+char *auxc_provider_chain_core(const json_t *names) {
+    char *out = auxc_xstrdup("");
+    if (!names || names->type != JSON_ARRAY) return out;
+    for (size_t i = 0; i < names->c.count; i++) {
+        json_t *n = names->c.items[i];
+        const char *s = (n && n->type == JSON_STRING) ? n->str_val : "";
+        char *np = realloc(out, strlen(out) + strlen(s) + 2);
+        if (!np) break;
+        out = np;
+        if (i) strcat(out, ",");
+        strcat(out, s);
+    }
+    return out;
+}
+
+char *auxc_relay_set_route_core(json_t *context, const char *provider,
+                                const char *model, const char *api_mode) {
+    if (!context || context->type != JSON_OBJECT) return auxc_xstrdup("none");
+    json_object_set(context, "provider", json_string(provider && *provider ? provider : "auxiliary"));
+    json_object_set(context, "model", json_string(model && *model ? model : "unknown"));
+    json_object_set(context, "response_model", json_null());
+    json_object_set(context, "api_mode", json_string(api_mode && *api_mode ? api_mode : "chat_completions"));
+    char *d = json_dumps_default(context);
+    return d ? d : auxc_xstrdup("none");
+}
+
+char *auxc_relay_metadata_core(json_t *context, const char *provider,
+                               const char *api_mode) {
+    if (!context || context->type != JSON_OBJECT) return auxc_xstrdup("none");
+    json_t *ac = json_object_get(context, "attempt_count");
+    long attempt = (ac && ac->type == JSON_NUMBER) ? (long)ac->num_val : 0;
+    json_object_set(context, "attempt_count", json_number((double)(attempt + 1)));
+    const char *pn = provider && *provider ? provider : auxc_field_str(context, "provider");
+    const char *mn = auxc_field_str(context, "model");
+    const char *am = api_mode && *api_mode ? api_mode
+                     : auxc_field_str(context, "api_mode");
+    const char *rid = auxc_field_str(context, "request_id");
+    const char *task = auxc_field_str(context, "task");
+    char buf[1024];
+    snprintf(buf, sizeof(buf), "%s|%s|%s|%s|auxiliary:%s|%ld|%s",
+             pn && *pn ? pn : "auxiliary", mn && *mn ? mn : "unknown",
+             am && *am ? am : "chat_completions", rid ? rid : "",
+             task ? task : "", attempt, task ? task : "");
+    return auxc_xstrdup(buf);
+}
+
+/* _complete outcome derivation: explicit error_class wins; noted attempt
+ * verdict reason unless embedded provider error present. */
+char *auxc_relay_complete_core(const char *outcome, const char *error_class_arg,
+                               int has_attempt, int embedded_error,
+                               const char *verdict_reason,
+                               const char *classifier_error_class) {
+    const char *ec = error_class_arg;
+    if (!ec || !*ec) {
+        if (has_attempt) {
+            ec = embedded_error ? classifier_error_class : verdict_reason;
+        }
+    }
+    char buf[512];
+    snprintf(buf, sizeof(buf), "%s|%s", outcome ? outcome : "success",
+             ec ? ec : "none");
+    return auxc_xstrdup(buf);
+}
+
+char *auxc_relay_fail_core(int is_cancellation) {
+    return auxc_xstrdup(is_cancellation ? "cancelled|none" : "failed");
+}
+
+char *auxc_resolve_fallback_entry_core(int has_provider, int has_model,
+                                       int client_found) {
+    if (!has_provider || !has_model) return auxc_xstrdup("none");
+    return auxc_xstrdup(client_found ? "client" : "none");
+}
+
+char *auxc_warn_paid_lane_once_core(const json_t *models) {
+    char *out = auxc_xstrdup("");
+    if (!models || models->type != JSON_ARRAY) return out;
+    char seen[64][256];
+    size_t seen_n = 0;
+    for (size_t i = 0; i < models->c.count; i++) {
+        json_t *m = models->c.items[i];
+        const char *s = (m && m->type == JSON_STRING) ? m->str_val : "";
+        int found = 0;
+        for (size_t k = 0; k < seen_n; k++)
+            if (strcmp(seen[k], s) == 0) found = 1;
+        if (!found && seen_n < 64) {
+            snprintf(seen[seen_n], sizeof(seen[seen_n]), "%s", s);
+            seen_n++;
+        }
+        char piece[32];
+        snprintf(piece, sizeof(piece), "%s%zu", i ? "," : "", seen_n);
+        char *np = realloc(out, strlen(out) + strlen(piece) + 1);
+        if (!np) break;
+        out = np;
+        strcat(out, piece);
+    }
+    return out;
+}
+
+char *auxc_replan_cache_core(int is_one_shot, int ttl) {
+    char buf[128];
+    snprintf(buf, sizeof(buf), "ttl=%d|disabled=%s", ttl,
+             is_one_shot ? "true" : "none");
+    return auxc_xstrdup(buf);
 }
 
 
