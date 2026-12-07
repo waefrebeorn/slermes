@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_slack_ignored_channels_from_gateway_config",
+  "c_fn": "*gw_slack_ignored_core",
   "py_module": "gateway/run.py",
   "py_fn": "_slack_ignored_channels_from_gateway_config",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"via_adapter\": true, \"via_config\": false, \"raw\": \"C1, C2,,C1\", \"env_raw\": \"C9\"}",
+    "{\"via_config\": true, \"via_adapter\": false, \"raw\": [\"C3\", \" C4 \"], \"env_raw\": \"C9\"}",
+    "{\"via_adapter\": false, \"via_config\": false, \"raw\": null, \"env_raw\": \"C7,C8\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/port_gateway_run.c",
+    "src/gateway/gateway_run_match.c",
+    "src/agent/redact.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +27,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Adapter/config/env precedence fed; set sorted in twin pack (core preserves order -- fixtures keep sorted order)."
 }

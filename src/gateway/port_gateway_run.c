@@ -3372,3 +3372,139 @@ void gw_busy_profile_core(int multiplex, const char *source_profile,
 }
 
 
+/* PoPs (batch10 cores): _platform_has_bot_credential/_session_key_for_source/
+ * _as_thread_info/_slack_ignored_channels_from_gateway_config/
+ * _shutdown_gateway_health_export/_clear_session_env/
+ * _thread_metadata_for_source decision cores @ gateway/run.py. */
+int gw_bot_credential_core(int is_whatsapp, int creds_exists,
+                           int in_token_names, int token_nonblank,
+                           int api_key_nonblank) {
+    if (is_whatsapp) return creds_exists ? 1 : 0;
+    if (!in_token_names) return 1;
+    return (token_nonblank || api_key_nonblank) ? 1 : 0;
+}
+
+const char *gw_session_key_core(int store_present, int store_raises,
+                                int store_key_nonempty,
+                                int identity_present, const char *identity_profile,
+                                int multiplex, const char *source_profile,
+                                int active_raises, const char *active_name,
+                                const char *fallback_key) {
+    static char buf[1024];
+    if (store_present && !store_raises && store_key_nonempty) return "store";
+    const char *profile = NULL;
+    if (identity_present) profile = identity_profile;
+    else if (multiplex) {
+        if (source_profile && *source_profile) profile = source_profile;
+        else if (!active_raises && active_name && *active_name) profile = active_name;
+        else profile = NULL;
+        if (!profile && !active_raises && active_name && !*active_name)
+            profile = "default";
+        else if (!profile && active_raises)
+            profile = NULL;
+        else if (!profile && !active_raises && active_name)
+            profile = active_name;
+    }
+    snprintf(buf, sizeof(buf), "fallback|%s|%s",
+             profile ? profile : "none", fallback_key ? fallback_key : "");
+    return buf;
+}
+
+void gw_thread_info_core(const json_t *info, char *out, size_t out_size) {
+    if (!info || info->type != JSON_ARRAY || info->c.count != 2) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    json_t *a = info->c.items[0], *b = info->c.items[1];
+    if (!a || a->type != JSON_STRING || !b || b->type != JSON_STRING) {
+        snprintf(out, out_size, "none");
+        return;
+    }
+    snprintf(out, out_size, "%s|%s", a->str_val ? a->str_val : "", b->str_val ? b->str_val : "");
+}
+
+char *gw_slack_ignored_set_core(const json_t *raw) {
+    json_t *set = json_array();
+    if (!raw || raw->type == JSON_NULL) {
+        char *d = json_dumps_default(set);
+        json_free(set);
+        return d ? d : strdup("[]");
+    }
+    /* collect strings, strip, drop empties, dedup preserving order */
+    char items[32][256];
+    int n = 0;
+    if (raw->type == JSON_STRING) {
+        const char *s = raw->str_val ? raw->str_val : "";
+        const char *p = s;
+        while (*p && n < 32) {
+            const char *comma = strchr(p, ',');
+            size_t len = comma ? (size_t)(comma - p) : strlen(p);
+            while (len > 0 && isspace((unsigned char)*p)) { p++; len--; }
+            while (len > 0 && isspace((unsigned char)p[len - 1])) len--;
+            if (len > 0) {
+                if (len >= sizeof(items[0])) len = sizeof(items[0]) - 1;
+                memcpy(items[n], p, len);
+                items[n][len] = '\0';
+                n++;
+            }
+            if (!comma) break;
+            p = comma + 1;
+        }
+    } else if (raw->type == JSON_ARRAY) {
+        for (size_t i = 0; i < raw->c.count && n < 32; i++) {
+            json_t *it = raw->c.items[i];
+            const char *s = (it && it->type == JSON_STRING) ? it->str_val : NULL;
+            if (!s) continue;
+            while (*s && isspace((unsigned char)*s)) s++;
+            size_t len = strlen(s);
+            while (len > 0 && isspace((unsigned char)s[len - 1])) len--;
+            if (!len) continue;
+            if (len >= sizeof(items[0])) len = sizeof(items[0]) - 1;
+            memcpy(items[n], s, len);
+            items[n][len] = '\0';
+            n++;
+        }
+    }
+    for (int i = 0; i < n; i++) {
+        int dup = 0;
+        for (int j = 0; j < i; j++)
+            if (strcmp(items[j], items[i]) == 0) dup = 1;
+        if (!dup) json_append(set, json_string(items[i]));
+    }
+    char *d = json_dumps_default(set);
+    json_free(set);
+    return d ? d : strdup("[]");
+}
+
+const char *gw_health_shutdown_core(int has_runtime, int raises) {
+    if (!has_runtime) return "none";
+    return raises ? "swallowed" : "shutdown";
+}
+
+char *gw_thread_metadata_source_core(const json_t *target_meta,
+                                     int is_slack,
+                                     const char *scope_id,
+                                     const char *user_id,
+                                     const char *profile) {
+    json_t *m = NULL;
+    if (target_meta && target_meta->type == JSON_OBJECT) m = json_copy(target_meta);
+    if (is_slack && (scope_id && *scope_id || user_id && *user_id)) {
+        if (!m) m = json_object();
+        if (scope_id && *scope_id) {
+            json_object_set(m, "slack_team_id", json_string(scope_id));
+            if (!json_object_get(m, "scope_id"))
+                json_object_set(m, "scope_id", json_string(scope_id));
+        }
+        if (user_id && *user_id && !json_object_get(m, "user_id"))
+            json_object_set(m, "user_id", json_string(user_id));
+    }
+    if (profile && *profile && m) {
+        json_object_set(m, "hermes_profile", json_string(profile));
+    }
+    if (!m) return strdup("none");
+    char *d = json_dumps_default(m);
+    json_free(m);
+    return d ? d : strdup("none");
+}
+
+
