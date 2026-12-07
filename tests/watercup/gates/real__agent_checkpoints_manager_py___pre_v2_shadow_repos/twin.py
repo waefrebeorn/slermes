@@ -1,15 +1,26 @@
-"""twin for tools/checkpoint_manager.py:_pre_v2_shadow_repos (thin: shared runtime, cross-OS)."""
+"""twin for agent/checkpoints/manager.py:_pre_v2_shadow_repos."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
-
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/checkpoint_manager.py"
+    PY_MODULE = "agent/checkpoints/manager.py"
     PY_FN = "_pre_v2_shadow_repos"
-    C_FN = "tools_checkpoint_manager_u_pre_v2_shadow_repos"
+    C_FN = "_pre_v2_shadow_repos"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        r = self._fn(Path(tempfile.mkdtemp()))
+        return "count:%d" % len(r) if isinstance(r, list) else str(r)
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
