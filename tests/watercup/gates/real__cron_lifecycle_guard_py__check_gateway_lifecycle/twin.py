@@ -1,15 +1,29 @@
-"""twin for cron/lifecycle_guard.py:check_gateway_lifecycle (thin: shared runtime, cross-OS)."""
+"""twin for cron/lifecycle_guard.py:check_gateway_lifecycle."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "cron/lifecycle_guard.py"
     PY_FN = "check_gateway_lifecycle"
     C_FN = "check_gateway_lifecycle"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("prompt") or "echo hi", fx.get("script"))
+            return "returned" if r is None else "value"
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
