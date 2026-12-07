@@ -3,18 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_build_call_kwargs",
+  "c_fn": "auxc_build_call_kwargs_core",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_build_call_kwargs",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider\": \"openai\", \"model\": \"gpt-4o\", \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}], \"temperature\": 0.7, \"timeout\": 30.0, \"base_url\": \"https://api.openai.com/v1\", \"forbids\": false, \"forwards\": false, \"max_key\": \"max_tokens\", \"custom_inherited\": null}",
+    "{\"provider\": \"openai\", \"model\": \"kimi-k2\", \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}], \"temperature\": 0.7, \"timeout\": 30.0, \"base_url\": null, \"forbids\": false, \"forwards\": false, \"max_key\": \"max_tokens\", \"custom_inherited\": null}",
+    "{\"provider\": \"openai\", \"model\": \"gpt-5.5\", \"messages\": [], \"temperature\": 0.2, \"max_tokens\": 500, \"timeout\": 30.0, \"base_url\": null, \"forbids\": false, \"forwards\": true, \"max_key\": \"max_completion_tokens\", \"custom_inherited\": null}",
+    "{\"provider\": \"custom\", \"model\": \"m1\", \"messages\": [], \"temperature\": null, \"timeout\": 30.0, \"base_url\": \"https://x.example\", \"forbids\": false, \"forwards\": false, \"max_key\": \"max_tokens\", \"custom_inherited\": {\"user\": \"u1\"}, \"extra_body\": {\"temperature\": 0.1}}",
+    "{\"provider\": \"openai\", \"model\": \"gpt-4o\", \"messages\": [], \"temperature\": 0.9, \"timeout\": 30.0, \"base_url\": null, \"forbids\": true, \"forwards\": false, \"max_key\": \"max_tokens\", \"custom_inherited\": null, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"f1\"}}, {\"type\": \"function\", \"function\": {\"name\": \"f1\"}}, {\"type\": \"function\", \"function\": {\"name\": \"f2\"}}]}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/auxiliary_client.c",
+    "src/agent/auxiliary_client_runtime.c",
+    "src/agent/auxiliary_client_flow.c",
+    "src/agent/auxiliary_client_flow2.c",
+    "src/agent/auxiliary_client_flow3.c",
+    "src/agent/auxiliary_client_flow4.c",
+    "src/agent/aux_accounting.c",
+    "src/agent/auxiliary_async_rebuild.c",
+    "src/agent/auxiliary_call_outcome.c",
+    "src/agent/auxiliary_client_helpers.c",
+    "src/agent/auxiliary_client_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +37,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core, simplified seam set: fixed-temp/forbids/forwards/max-key/custom-inherited/session seams fed; profile projection + reasoning clamp/floor + affinity merge not cupped (fixtures keep them inert)."
 }

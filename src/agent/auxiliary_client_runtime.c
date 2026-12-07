@@ -467,10 +467,10 @@ char *aux__auth_refresh_provider_for_route(const char *resolved_provider,
     if (normalized && normalized[0] && strcmp(normalized, "auto") != 0)
         return normalized;
     static const struct { const char *host; const char *prov; } routes[] = {
-        { "api.githubcopilot.com",          "copilot" },
         { "chatgpt.com",                    "openai-codex" },
         { "api.anthropic.com",              "anthropic" },
         { "inference-api.nousresearch.com", "nous" },
+        { "api.x.ai",                       "xai-oauth" },
     };
     for (size_t i = 0; i < sizeof(routes)/sizeof(routes[0]); i++) {
         if (provider_base_url_host_matches(client_base_url, routes[i].host)) {

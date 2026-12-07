@@ -3,18 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_read_nous_auth",
+  "c_fn": "*auxc_read_nous_auth_core",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_read_nous_auth",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"pool\": true, \"entry\": {\"access_token\": \"at1\", \"refresh_token\": \"rt1\", \"agent_key\": \"ak1\", \"portal_base_url\": \"https://portal.example\", \"client_id\": \"cid\", \"scope\": \"s\", \"token_type\": \"Bearer\"}, \"auth_file\": null}",
+    "{\"pool\": true, \"entry\": null, \"auth_file\": null}",
+    "{\"pool\": false, \"entry\": null, \"auth_file\": \"{\\\"active_provider\\\": \\\"nous\\\", \\\"providers\\\": {\\\"nous\\\": {\\\"access_token\\\": \\\"at9\\\", \\\"agent_key\\\": \\\"ak9\\\"}}}\"}",
+    "{\"pool\": false, \"entry\": null, \"auth_file\": \"{\\\"active_provider\\\": \\\"openai\\\", \\\"providers\\\": {}}\"}",
+    "{\"pool\": false, \"entry\": null, \"auth_file\": \"{\\\"active_provider\\\": \\\"nous\\\", \\\"providers\\\": {\\\"nous\\\": {}}}\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/auxiliary_client.c",
+    "src/agent/auxiliary_client_runtime.c",
+    "src/agent/auxiliary_client_flow.c",
+    "src/agent/auxiliary_client_flow2.c",
+    "src/agent/auxiliary_client_flow3.c",
+    "src/agent/auxiliary_client_flow4.c",
+    "src/agent/aux_accounting.c",
+    "src/agent/auxiliary_async_rebuild.c",
+    "src/agent/auxiliary_call_outcome.c",
+    "src/agent/auxiliary_client_helpers.c",
+    "src/agent/auxiliary_client_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +37,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Pool-entry + auth.json seams."
 }

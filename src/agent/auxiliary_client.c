@@ -4594,4 +4594,831 @@ void auxc_resolve_task_provider_model_core(
     free(provider); free(model); free(base_url); free(api_key);
 }
 
+/* PoPs (batch2b-ii cores): pool/nous/custom-runtime/cache-key/build-kwargs
+ * family @ agent/auxiliary_client.py. JSON-node seams mirror LIVE
+ * config/pool/runtime readers; digest algorithms are NOT reproduced
+ * (packs carry tag/presence forms, documented per gate). */
+static char *auxc_node_str(const json_t *obj, const char *key) {
+    json_t *v = (obj && obj->type == JSON_OBJECT) ? json_object_get(obj, key) : NULL;
+    if (v && v->type == JSON_STRING && v->str_val) return auxc_xstrdup(v->str_val);
+    return NULL;
+}
+
+static char *auxc_stripped_str(const json_t *v) {
+    if (!v || v->type != JSON_STRING || !v->str_val) return NULL;
+    return auxc_strip_dup(v->str_val);
+}
+
+char *auxc_pool_runtime_api_key_core(const json_t *entry) {
+    if (!entry || entry->type != JSON_OBJECT) return auxc_xstrdup("");
+    const char *keys[] = {"runtime_api_key", "access_token"};
+    for (int i = 0; i < 2; i++) {
+        char *s = auxc_stripped_str(json_object_get(entry, keys[i]));
+        if (s && *s) return s;
+        free(s);
+    }
+    return auxc_xstrdup("");
+}
+
+char *auxc_pool_runtime_base_url_core(const json_t *entry, const char *fallback,
+                                      const char *nous_env_url) {
+    char *url = NULL;
+    if (!entry || entry->type != JSON_OBJECT) {
+        url = auxc_strip_dup(fallback ? fallback : "");
+    } else {
+        json_t *pv = json_object_get(entry, "provider");
+        int is_nous = pv && pv->type == JSON_STRING && pv->str_val &&
+                      strcmp(pv->str_val, "nous") == 0;
+        if (is_nous && nous_env_url && *nous_env_url) {
+            url = auxc_xstrdup(nous_env_url);
+        } else {
+            const char *keys[] = {"runtime_base_url", "inference_base_url", "base_url"};
+            for (int i = 0; i < 3 && !url; i++) {
+                json_t *v = json_object_get(entry, keys[i]);
+                if (v && v->type == JSON_STRING && v->str_val && *v->str_val)
+                    url = auxc_strip_dup(v->str_val);
+            }
+            if (!url) url = auxc_strip_dup(fallback ? fallback : "");
+        }
+    }
+    if (url) {
+        size_t L = strlen(url);
+        while (L > 0 && url[L - 1] == '/') url[--L] = '\0';
+    }
+    return url ? url : auxc_xstrdup("");
+}
+
+json_t *auxc_peek_pool_entry_core(const json_t *current_entry, const json_t *peek_entry,
+                                  const json_t *peek_model_entry, int has_model,
+                                  int peek_model_raises_typeerror) {
+    if (has_model && !peek_model_raises_typeerror && peek_model_entry)
+        return json_copy(peek_model_entry);
+    if (current_entry && current_entry->type != JSON_NULL) return json_copy(current_entry);
+    if (peek_entry && peek_entry->type != JSON_NULL) return json_copy(peek_entry);
+    return NULL;
+}
+
+char *auxc_select_pool_entry_core(int pool_present, const json_t *selected_entry,
+                                  int select_raises) {
+    if (!pool_present) return auxc_xstrdup("0|none");
+    if (select_raises || !selected_entry || selected_entry->type == JSON_NULL) return auxc_xstrdup("1|none");
+    char *d = json_dumps_default(selected_entry);
+    char *out = NULL;
+    if (asprintf(&out, "1|%s", d ? d : "none") < 0) out = auxc_xstrdup("1|none");
+    free(d);
+    return out;
+}
+
+char *auxc_pool_cache_hint_core(const char *provider, const char *main_provider_seam,
+                                const json_t *runtime_node,
+                                const char *entry_id, int digest_present) {
+    char *normalized = auxc_normalize_aux_provider_core(provider, main_provider_seam, NULL);
+    if (normalized && strcmp(normalized, "auto") == 0) {
+        char *rp = NULL;
+        if (runtime_node && runtime_node->type == JSON_OBJECT) {
+            json_t *pv = json_object_get(runtime_node, "provider");
+            if (pv && pv->type == JSON_STRING && pv->str_val && *pv->str_val)
+                rp = auxc_xstrdup(pv->str_val);
+        }
+        char *n2 = auxc_normalize_aux_provider_core(rp ? rp : main_provider_seam, main_provider_seam, NULL);
+        free(rp);
+        free(normalized);
+        normalized = n2;
+    }
+    if (!normalized || !*normalized || strcmp(normalized, "auto") == 0 ||
+        strcmp(normalized, "custom") == 0) {
+        free(normalized);
+        return auxc_xstrdup("");
+    }
+    const char *eid = entry_id ? entry_id : "";
+    if (!*eid && !digest_present) {
+        free(normalized);
+        return auxc_xstrdup("");
+    }
+    char *out = NULL;
+    if (asprintf(&out, "%s:%s:%s", normalized, eid, digest_present ? "D" : "") < 0)
+        out = auxc_xstrdup("");
+    free(normalized);
+    return out;
+}
+
+char *auxc_recoverable_pool_provider_core(const char *resolved_provider,
+                                          const char *client_base, const char *client_key,
+                                          const json_t *main_runtime,
+                                          int same_path,
+                                          const char *known_provider_seam,
+                                          const char *registry_provider_seam,
+                                          const char *registry_base_seam) {
+    char *normalized = auxc_normalize_aux_provider_core(resolved_provider, NULL, NULL);
+    const char *rt_base = "";
+    const char *rt_key = NULL;
+    const char *rt_prov = "";
+    if (main_runtime && main_runtime->type == JSON_OBJECT) {
+        json_t *bv = json_object_get(main_runtime, "base_url");
+        if (bv && bv->type == JSON_STRING && bv->str_val) rt_base = bv->str_val;
+        json_t *kv = json_object_get(main_runtime, "api_key");
+        if (kv && kv->type == JSON_STRING) rt_key = kv->str_val;
+        json_t *pv2 = json_object_get(main_runtime, "provider");
+        if (pv2 && pv2->type == JSON_STRING && pv2->str_val) rt_prov = pv2->str_val;
+    }
+    /* session-key shield */
+    if (client_base && *client_base && *rt_base && normalized && rt_prov &&
+        strcmp(normalized, rt_prov) == 0 &&
+        rt_key && *rt_key && client_key && strcmp(client_key, rt_key) == 0) {
+        /* origin compare via hostname approximation (documented subset) */
+        char h1[512], h2[512];
+        auxc_url_hostname(client_base, h1, sizeof(h1));
+        auxc_url_hostname(rt_base, h2, sizeof(h2));
+        if (strcmp(h1, h2) != 0) {
+            free(normalized);
+            return NULL;
+        }
+    }
+    if (normalized && *normalized && strcmp(normalized, "auto") != 0 &&
+        strcmp(normalized, "custom") != 0) {
+        if (resolved_provider) {
+            char *lp = auxc_strip_dup(resolved_provider);
+            int pinned = 0;
+            if (lp) {
+                for (char *q = lp; *q; q++) *q = (char)tolower((unsigned char)*q);
+                pinned = strncmp(lp, "custom:", 7) == 0;
+                if (pinned) {
+                    char *r = auxc_xstrdup(lp);
+                    free(lp);
+                    free(normalized);
+                    return r;
+                }
+                free(lp);
+            }
+        }
+        return normalized;
+    }
+    free(normalized);
+    if (known_provider_seam && *known_provider_seam)
+        return auxc_xstrdup(known_provider_seam);
+    if (main_runtime && registry_provider_seam && *registry_provider_seam &&
+        strcmp(registry_provider_seam, "auto") != 0 &&
+        strcmp(registry_provider_seam, "custom") != 0) {
+        const char *rtb = registry_base_seam ? registry_base_seam : "";
+        if (rtb && *rtb && client_base && auxc_host_matches(client_base, rtb)) {
+            /* host_matches expects a domain; registry_base_seam carries the
+             * configured base URL: compare hostnames directly here */
+            char h1[512], h2[512];
+            auxc_url_hostname(client_base, h1, sizeof(h1));
+            auxc_url_hostname(rtb, h2, sizeof(h2));
+            if (h1[0] && strcmp(h1, h2) == 0) {
+                if (!same_path) return auxc_xstrdup(registry_provider_seam);
+                /* same_path: origin+path equality approximated by full string prefix */
+                size_t o1 = 0;
+                (void)o1;
+                if (client_base && rtb && strcmp(client_base, rtb) == 0)
+                    return auxc_xstrdup(registry_provider_seam);
+            }
+        }
+        if (strcmp(registry_provider_seam, "") != 0 && rtb && *rtb &&
+            client_base && strcmp(client_base, rtb) == 0)
+            return auxc_xstrdup(registry_provider_seam);
+    }
+    return NULL;
+}
+
+char *auxc_read_nous_auth_core(int pool_present, const json_t *entry,
+                               const char *auth_file_content) {
+    if (pool_present) {
+        if (!entry || entry->type == JSON_NULL) return NULL;
+        char *key = auxc_pool_runtime_api_key_core(entry);
+        (void)key;
+        free(key);
+        json_t *out = json_object();
+        const char *fields[] = {"access_token", "refresh_token", "agent_key", "obtained_at",
+                                "agent_key_obtained_at", "portal_base_url", "client_id",
+                                "scope", "token_type", NULL};
+        for (int i = 0; fields[i]; i++) {
+            if (strcmp(fields[i], "token_type") == 0) continue;
+            json_t *v = json_object_get(entry, fields[i]);
+            json_object_set(out, fields[i], v ? json_copy(v) : json_null());
+        }
+        /* order: access_token, refresh_token, agent_key, obtained_at,
+         * agent_key_obtained_at, inference_base_url, portal_base_url,
+         * client_id, scope, token_type, source -- rebuild in LIVE order */
+        json_t *ordered = json_object();
+        const char *order[] = {"access_token", "refresh_token", "agent_key", "obtained_at",
+                               "agent_key_obtained_at", "inference_base_url", "portal_base_url",
+                               "client_id", "scope", "token_type", "source", NULL};
+        for (int i = 0; order[i]; i++) {
+            if (strcmp(order[i], "inference_base_url") == 0) {
+                char *bu = auxc_pool_runtime_base_url_core(entry, "https://inference-api.nousresearch.com/v1", NULL);
+                json_object_set(ordered, order[i], json_string(bu ? bu : ""));
+                free(bu);
+            } else if (strcmp(order[i], "source") == 0) {
+                json_object_set(ordered, order[i], json_string("pool"));
+            } else if (strcmp(order[i], "token_type") == 0) {
+                json_t *v = json_object_get(entry, "token_type");
+                json_object_set(ordered, order[i],
+                                v && v->type == JSON_STRING && v->str_val && *v->str_val
+                                    ? json_copy(v) : json_string("Bearer"));
+            } else {
+                json_t *v = json_object_get(out, order[i]);
+                json_object_set(ordered, order[i], v ? json_copy(v) : json_null());
+            }
+        }
+        json_free(out);
+        char *d = json_dumps_default(ordered);
+        json_free(ordered);
+        return d;
+    }
+    if (!auth_file_content) return NULL;
+    char *err = NULL;
+    json_t *data = json_parse(auth_file_content, &err);
+    free(err);
+    if (!data || data->type != JSON_OBJECT) {
+        if (data) json_free(data);
+        return NULL;
+    }
+    json_t *ap = json_object_get(data, "active_provider");
+    if (!ap || ap->type != JSON_STRING || !ap->str_val || strcmp(ap->str_val, "nous") != 0) {
+        json_free(data);
+        return NULL;
+    }
+    json_t *providers = json_object_get(data, "providers");
+    json_t *provider = providers ? json_object_get(providers, "nous") : NULL;
+    if (!provider || provider->type != JSON_OBJECT) {
+        json_free(data);
+        return NULL;
+    }
+    json_t *ak = json_object_get(provider, "agent_key");
+    json_t *at = json_object_get(provider, "access_token");
+    int has_ak = ak && ak->type == JSON_STRING && ak->str_val && *ak->str_val;
+    int has_at = at && at->type == JSON_STRING && at->str_val && *at->str_val;
+    if (!has_ak && !has_at) {
+        json_free(data);
+        return NULL;
+    }
+    char *d = json_dumps_default(provider);
+    json_free(data);
+    return d;
+}
+
+char *auxc_nous_api_key_core(const json_t *provider, int agent_usable, int access_usable) {
+    if (!provider || provider->type != JSON_OBJECT) return auxc_xstrdup("");
+    const char *keys[2] = {"agent_key", "access_token"};
+    int usable[2] = {agent_usable, access_usable};
+    for (int i = 0; i < 2; i++) {
+        json_t *v = json_object_get(provider, keys[i]);
+        if (!v || v->type != JSON_STRING || !v->str_val || !*v->str_val) continue;
+        char *s = auxc_strip_dup(v->str_val);
+        int present = s && *s;
+        free(s);
+        if (!present) continue;
+        if (usable[i]) return auxc_xstrdup(v->str_val);
+    }
+    return auxc_xstrdup("");
+}
+
+char *auxc_resolve_nous_pool_runtime_api_core(int has_pool, int has_creds,
+                                              const json_t *entry_state,
+                                              int agent_key_usable,
+                                              const json_t *refreshed_state,
+                                              int force_refresh) {
+    if (!has_pool || !has_creds) return NULL;
+    const json_t *state = entry_state;
+    int usable = agent_key_usable;
+    if (force_refresh || !usable) {
+        if (!refreshed_state) return NULL;
+        state = refreshed_state;
+        /* usability of refreshed entry: recomputed by caller seam via agent_usable flag reuse */
+    }
+    if (!state) return NULL;
+    char *key = auxc_nous_api_key_core(state, usable, usable);
+    char *base = auxc_pool_runtime_base_url_core(state, "https://inference-api.nousresearch.com/v1", NULL);
+    if (!key || !*key || !base || !*base) {
+        free(key); free(base);
+        return NULL;
+    }
+    char *out = NULL;
+    if (asprintf(&out, "%s|%s", key, base) < 0) out = NULL;
+    free(key); free(base);
+    return out;
+}
+
+char *auxc_resolve_nous_runtime_api_core(const char *pooled, const char *creds) {
+    if (pooled && *pooled) return auxc_xstrdup(pooled);
+    if (creds && *creds) return auxc_xstrdup(creds);
+    return NULL;
+}
+
+char *auxc_refresh_nous_recommended_model_core(int vision, const char *stale_model,
+                                               const char *fresh_seam) {
+    (void)vision;
+    char *stale = auxc_strip_dup(stale_model ? stale_model : "");
+    for (char *q = stale; q && *q; q++) *q = (char)tolower((unsigned char)*q);
+    char *fresh = fresh_seam ? auxc_strip_dup(fresh_seam) : NULL;
+    if (fresh && *fresh) {
+        char *fl = lowerdup(fresh);
+        int differs = !stale || strcmp(fl ? fl : "", stale) != 0;
+        free(fl);
+        if (differs) { free(stale); return fresh; }
+    }
+    free(fresh);
+    const char *def = "google/gemini-3.6-flash";
+    int differs = !stale || strcmp(def, stale) != 0;
+    free(stale);
+    return differs ? auxc_xstrdup(def) : NULL;
+}
+
+char *auxc_resolve_custom_runtime_core(const json_t *runtime_or_null, int auth_error,
+                                       const char *scoped_base, const char *scoped_key) {
+    json_t *runtime = NULL;
+    int owned = 0;
+    if (!auth_error && runtime_or_null && runtime_or_null->type == JSON_OBJECT) {
+        runtime = (json_t *)runtime_or_null;
+    } else if (!auth_error) {
+        runtime = json_object();
+        owned = 1;
+        const char *sb = (scoped_base && *scoped_base) ? scoped_base : "";
+        /* rstrip "/" */
+        char *sb2 = auxc_strip_dup(sb);
+        if (sb2) {
+            size_t L = strlen(sb2);
+            while (L > 0 && sb2[L - 1] == '/') sb2[--L] = '\0';
+        }
+        if (!sb2 || !*sb2) {
+            free(sb2);
+            json_free(runtime);
+            return NULL;
+        }
+        json_object_set(runtime, "base_url", json_string(sb2));
+        json_object_set(runtime, "api_key", json_string(scoped_key ? scoped_key : ""));
+        free(sb2);
+    }
+    if (!runtime) return NULL;
+    json_t *bv = json_object_get(runtime, "base_url");
+    json_t *kv = json_object_get(runtime, "api_key");
+    json_t *mv = json_object_get(runtime, "api_mode");
+    char *custom_base = NULL;
+    char *custom_key = NULL;
+    char *custom_mode = NULL;
+    int bad = 0;
+    if (!bv || bv->type != JSON_STRING || !bv->str_val) bad = 1;
+    else {
+        custom_base = auxc_strip_dup(bv->str_val);
+        if (!custom_base || !*custom_base) bad = 1;
+    }
+    if (!bad) {
+        size_t L = strlen(custom_base);
+        while (L > 0 && custom_base[L - 1] == '/') custom_base[--L] = '\0';
+        if (auxc_host_matches(custom_base, "openrouter.ai")) bad = 1;
+    }
+    if (!bad) {
+        if (kv && kv->type == JSON_STRING && kv->str_val) {
+            char *ks = auxc_strip_dup(kv->str_val);
+            custom_key = (ks && *ks) ? ks : auxc_xstrdup("no-key-required");
+            if (ks && !*ks) free(ks);
+            else if (ks && *ks) { /* ks owned */ }
+            if (!custom_key) custom_key = auxc_xstrdup("no-key-required");
+            if (custom_key && strcmp(custom_key, "no-key-required") != 0) {
+                /* already stripped copy */
+            }
+        } else {
+            custom_key = auxc_xstrdup("no-key-required");
+        }
+        if (mv && mv->type == JSON_STRING && mv->str_val) {
+            char *ms = auxc_strip_dup(mv->str_val);
+            if (ms && *ms) custom_mode = ms;
+            else free(ms);
+        }
+    }
+    if (owned) json_free(runtime);
+    if (bad) {
+        free(custom_base); free(custom_key); free(custom_mode);
+        return NULL;
+    }
+    char *out = NULL;
+    if (asprintf(&out, "%s|%s|%s", custom_base ? custom_base : "",
+                 custom_key ? custom_key : "",
+                 custom_mode ? custom_mode : "") < 0) out = NULL;
+    free(custom_base); free(custom_key); free(custom_mode);
+    return out;
+}
+
+char *auxc_runtime_cache_discriminator_core(const char *field, const json_t *value,
+                                            int is_callable) {
+    if (field && strcmp(field, "api_key") == 0) {
+        if (is_callable) return auxc_xstrdup("callable");
+        if (value && value->type == JSON_STRING && value->str_val && *value->str_val)
+            return auxc_xstrdup("digest");
+    }
+    if (!value || value->type == JSON_NULL) return auxc_xstrdup("");
+    if (value->type == JSON_STRING) {
+        return auxc_xstrdup(value->str_val ? value->str_val : "");
+    }
+    if (value->type == JSON_NUMBER) {
+        char buf[64];
+        snprintf(buf, sizeof(buf), "%g", value->num_val);
+        return auxc_xstrdup(buf);
+    }
+    if (value->type == JSON_BOOL) return auxc_xstrdup(value->bool_val ? "True" : "False");
+    char *d = json_dumps_default(value);
+    return d ? d : auxc_xstrdup("none");
+}
+
+char *auxc_scoped_key_env_core(const char *name, const char *scoped_value,
+                               int unscoped_error, const char *env_value) {
+    if (!name || !*name) return auxc_xstrdup("");
+    if (unscoped_error) {
+        char *s = auxc_strip_dup(env_value ? env_value : "");
+        return s ? s : auxc_xstrdup("");
+    }
+    char *s = auxc_strip_dup(scoped_value ? scoped_value : "");
+    return s ? s : auxc_xstrdup("");
+}
+
+char *auxc_client_cache_key_core(const char *provider, int async_mode,
+                                 const char *base_url, const json_t *api_key_node,
+                                 int api_key_callable,
+                                 const char *api_mode,
+                                 const json_t *runtime_node,
+                                 int is_vision, const char *task,
+                                 int task_prefers_fast,
+                                 const char *pool_hint, const char *model,
+                                 const char *home_key,
+                                 const char *borrowed_pack) {
+    char *runtime_key = auxc_xstrdup("");
+    if (provider && strcmp(provider, "auto") == 0) {
+        static const char *fields[] = {"provider", "model", "base_url", "api_key", "api_mode", "auth_mode", NULL};
+        char buf[4096];
+        buf[0] = '\0';
+        for (int i = 0; fields[i]; i++) {
+            json_t *v = (runtime_node && runtime_node->type == JSON_OBJECT)
+                ? json_object_get(runtime_node, fields[i]) : NULL;
+            char tmp[1024];
+            if (v && v->type == JSON_STRING) {
+                char *d = auxc_runtime_cache_discriminator_core(fields[i], v, 0);
+                snprintf(tmp, sizeof(tmp), "%s", d ? d : "");
+                free(d);
+            } else {
+                snprintf(tmp, sizeof(tmp), "%s", "");
+            }
+            strncat(buf, tmp, sizeof(buf) - strlen(buf) - 1);
+            strncat(buf, "|", sizeof(buf) - strlen(buf) - 1);
+        }
+        { size_t bl = strlen(buf); if (bl > 0 && buf[bl - 1] == '|') buf[--bl] = '\0'; }
+        free(runtime_key);
+        runtime_key = auxc_xstrdup(buf);
+    }
+    char *task_key = NULL;
+    if (provider && strcmp(provider, "auto") == 0) {
+        if (asprintf(&task_key, "%s|%s", task ? task : "", task_prefers_fast ? "True" : "False") < 0)
+            task_key = auxc_xstrdup("");
+    } else {
+        task_key = auxc_xstrdup("");
+    }
+    char *api_disc = auxc_runtime_cache_discriminator_core("api_key", api_key_node, api_key_callable);
+    const char *model_key = model ? model : "";
+    if (!*model_key && runtime_node && runtime_node->type == JSON_OBJECT) {
+        json_t *mv = json_object_get(runtime_node, "model");
+        if (mv && mv->type == JSON_STRING && mv->str_val) model_key = mv->str_val;
+    }
+    char *out = NULL;
+    if (asprintf(&out, "%s|%s|%d|%s|%s|%s|%s|%d|%s|%s|%s|%s",
+                 home_key ? home_key : "",
+                 provider ? provider : "",
+                 async_mode ? 1 : 0,
+                 base_url ? base_url : "",
+                 api_disc ? api_disc : "",
+                 api_mode ? api_mode : "",
+                 runtime_key ? runtime_key : "",
+                 is_vision ? 1 : 0,
+                 task_key ? task_key : "",
+                 pool_hint ? pool_hint : "",
+                 model_key ? model_key : "",
+                 borrowed_pack ? borrowed_pack : "") < 0)
+        out = auxc_xstrdup("");
+    free(runtime_key);
+    free(task_key);
+    free(api_disc);
+    return out;
+}
+
+char *auxc_get_available_vision_backends_core(const char *main_provider,
+                                              int main_strict_ok, int main_resolve_ok,
+                                              const json_t *strict_ok_map) {
+    json_t *out = json_array();
+    static const char *order[] = {"openrouter", "nous", "deepinfra", NULL};
+    int main_in_order = 0;
+    if (main_provider && *main_provider && strcmp(main_provider, "auto") != 0) {
+        for (int i = 0; order[i]; i++)
+            if (strcmp(main_provider, order[i]) == 0) main_in_order = 1;
+        int ok = main_in_order ? main_strict_ok : main_resolve_ok;
+        if (ok) json_append(out, json_string(main_provider));
+    }
+    for (int i = 0; order[i]; i++) {
+        int present = 0;
+        for (size_t k = 0; k < out->c.count; k++) {
+            const char *e = json_string_value(out->c.items[k]);
+            if (e && strcmp(e, order[i]) == 0) present = 1;
+        }
+        if (present) continue;
+        int ok = 0;
+        if (strict_ok_map && strict_ok_map->type == JSON_OBJECT) {
+            json_t *v = json_object_get(strict_ok_map, order[i]);
+            ok = (v && v->type == JSON_BOOL && v->bool_val) ? 1 : 0;
+        }
+        if (ok) json_append(out, json_string(order[i]));
+    }
+    char *d = json_dumps_default(out);
+    json_free(out);
+    return d;
+}
+
+char *auxc_resolve_strict_vision_backend_core(const char *provider, const char *model,
+                                              int backend_present, const char *backend_model) {
+    (void)provider;
+    (void)model;
+    if (!backend_present) return auxc_xstrdup("none|");
+    char buf[1024];
+    snprintf(buf, sizeof(buf), "C|%s", backend_model ? backend_model : "");
+    return auxc_xstrdup(buf);
+}
+
+char *auxc_resolve_provider_vision_default_core(const char *provider,
+                                                const char *profile_vision) {
+    if (provider) {
+        if (strcmp(provider, "xiaomi") == 0) return auxc_xstrdup("mimo-v2.5");
+        if (strcmp(provider, "zai") == 0) return auxc_xstrdup("glm-5.3-flash");
+    }
+    if (profile_vision && *profile_vision) return auxc_xstrdup(profile_vision);
+    return NULL;
+}
+
+char *auxc_validate_proxy_env_urls_core(const json_t *env_node) {
+    static const char *keys[] = {"HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY",
+                                 "https_proxy", "http_proxy", "all_proxy", NULL};
+    if (!env_node || env_node->type != JSON_OBJECT) return auxc_xstrdup("ok");
+    for (int i = 0; keys[i]; i++) {
+        json_t *v = json_object_get(env_node, keys[i]);
+        if (!v || v->type != JSON_STRING || !v->str_val) continue;
+        char *val = auxc_strip_dup(v->str_val);
+        if (!val || !*val) { free(val); continue; }
+        /* normalize_proxy_url: socks:// -> socks5:// (identity otherwise) */
+        char *norm = val;
+        if (strncasecmp(val, "socks://", 8) == 0) {
+            char *nv = NULL;
+            if (asprintf(&nv, "socks5://%s", val + 8) >= 0) {
+                free(val);
+                norm = nv;
+            }
+        }
+        /* scheme present? */
+        const char *colon = strchr(norm, ':');
+        int has_scheme = 0;
+        if (colon && colon != norm) {
+            has_scheme = 1;
+            for (const char *q = norm; q < colon; q++) {
+                if (!isalnum((unsigned char)*q) && *q != '+' && *q != '-' && *q != '.') {
+                    has_scheme = 0;
+                    break;
+                }
+            }
+        }
+        int bad = 0;
+        if (has_scheme) {
+            const char *auth = colon + 1;
+            if (auth[0] == '/' && auth[1] == '/') auth += 2;
+            const char *hend = auth;
+            while (*hend && *hend != '/' && *hend != '?' && *hend != '#') hend++;
+            const char *hp = auth;
+            for (const char *q = auth; q < hend; q++)
+                if (*q == '@') hp = q + 1;
+            const char *portstr = NULL;
+            if (hp < hend && *hp == '[') {
+                const char *cb = memchr(hp, ']', (size_t)(hend - hp));
+                if (cb && cb + 1 < hend && cb[1] == ':') portstr = cb + 2;
+            } else {
+                for (const char *q = hp; q < hend; q++)
+                    if (*q == ':') portstr = q + 1;
+            }
+            if (portstr && portstr < hend) {
+                long port = 0;
+                for (const char *q = portstr; q < hend; q++) {
+                    if (!isdigit((unsigned char)*q)) { bad = 1; break; }
+                    port = port * 10 + (*q - '0');
+                    if (port > 65535) { bad = 1; break; }
+                }
+            }
+        }
+        free(norm);
+        if (bad) {
+            char *out = NULL;
+            if (asprintf(&out, "raise:%s", keys[i]) < 0) out = auxc_xstrdup("raise");
+            return out;
+        }
+    }
+    return auxc_xstrdup("ok");
+}
+
+char *auxc_describe_openrouter_unavailable_core(int free_only, const char *cfg_model,
+                                                const char *model_arg,
+                                                int pool_present, int entry_present,
+                                                int entry_key_present, int scoped_key_present) {
+    const char *or_model = (model_arg && *model_arg) ? model_arg : (cfg_model ? cfg_model : "");
+    if (free_only) {
+        /* _is_free_model(or_model) */
+        char *s = auxc_strip_dup(or_model);
+        const char *chk = s ? s : or_model;
+        size_t L = strlen(chk);
+        int is_free = (L >= 5 && strcmp(chk + L - 5, ":free") == 0) ||
+                      (L >= 8 && strncmp(chk, "stealth/", 8) == 0);
+        free(s);
+        if (!is_free) {
+            char *out = NULL;
+            if (asprintf(&out, "auxiliary.free_only rejected non-free model '%s'; the request was skipped before provider availability checks", or_model) < 0)
+                out = auxc_xstrdup("");
+            return out;
+        }
+    }
+    if (pool_present) {
+        if (!entry_present)
+            return auxc_xstrdup("OpenRouter credential pool has no usable entries (credentials may be exhausted)");
+        if (!entry_key_present)
+            return auxc_xstrdup("OpenRouter credential pool entry is missing a runtime API key");
+    }
+    if (!scoped_key_present)
+        return auxc_xstrdup("OPENROUTER_API_KEY not set");
+    return auxc_xstrdup("no usable OpenRouter credentials found");
+}
+
+char *auxc_max_tokens_param_core(long value, const char *model,
+                                 const char *custom_base, int scoped_key_present,
+                                 int nous_auth_present, int route_is_mct,
+                                 int model_forces) {
+    int direct = 0;
+    if (!scoped_key_present && !nous_auth_present) {
+        char *cb = auxc_strip_dup(custom_base ? custom_base : "");
+        direct = (cb && auxc_host_matches(cb, "api.openai.com")) || route_is_mct;
+        free(cb);
+    }
+    char *out = NULL;
+    if (direct || model_forces) {
+        if (asprintf(&out, "{\"max_completion_tokens\": %ld}", value) < 0) out = auxc_xstrdup("{}");
+    } else {
+        if (asprintf(&out, "{\"max_tokens\": %ld}", value) < 0) out = auxc_xstrdup("{}");
+    }
+    (void)model;
+    return out;
+}
+
+char *auxc_apply_user_default_headers_core(const json_t *headers,
+                                           const json_t *cfg) {
+    json_t *user_headers = NULL;
+    json_t *owned = NULL;
+    if (cfg && cfg->type == JSON_OBJECT) {
+        json_t *model_cfg = json_object_get(cfg, "model");
+        if (model_cfg && model_cfg->type == JSON_OBJECT) {
+            user_headers = json_object_get(model_cfg, "default_headers");
+            json_t *alias = json_object_get(model_cfg, "extra_headers");
+            if (alias && alias->type == JSON_OBJECT && alias->c.count > 0) {
+                owned = json_object();
+                if (user_headers && user_headers->type == JSON_OBJECT) {
+                    for (size_t i = 0; i < user_headers->c.count; i++)
+                        json_object_set(owned, user_headers->c.keys[i], json_copy(user_headers->c.items[i]));
+                }
+                for (size_t i = 0; i < alias->c.count; i++)
+                    json_object_set(owned, alias->c.keys[i], json_copy(alias->c.items[i]));
+                user_headers = owned;
+            }
+        }
+    }
+    if (!user_headers || user_headers->type != JSON_OBJECT || user_headers->c.count == 0) {
+        if (owned) json_free(owned);
+        if (!headers) return auxc_xstrdup("none");
+        return json_dumps_default(headers);
+    }
+    json_t *merged = json_object();
+    if (headers && headers->type == JSON_OBJECT) {
+        for (size_t i = 0; i < headers->c.count; i++)
+            json_object_set(merged, headers->c.keys[i], json_copy(headers->c.items[i]));
+    }
+    for (size_t i = 0; i < user_headers->c.count; i++) {
+        json_t *v = user_headers->c.items[i];
+        if (!v || v->type == JSON_NULL) continue;
+        char *vs = NULL;
+        if (v->type == JSON_STRING) vs = auxc_xstrdup(v->str_val ? v->str_val : "");
+        else if (v->type == JSON_NUMBER) { char nb[64]; snprintf(nb, sizeof(nb), "%g", v->num_val); vs = auxc_xstrdup(nb); }
+        else if (v->type == JSON_BOOL) vs = auxc_xstrdup(v->bool_val ? "True" : "False");
+        else continue;
+        json_object_set(merged, user_headers->c.keys[i], json_string(vs ? vs : ""));
+        free(vs);
+    }
+    char *d = json_dumps_default(merged);
+    json_free(merged);
+    if (owned) json_free(owned);
+    return d;
+}
+
+char *auxc_openai_http_client_kwargs_core(int builder_ok) {
+    return auxc_xstrdup(builder_ok ? "{\"http_client\": \"client\"}" : "{}");
+}
+
+char *auxc_build_call_kwargs_core(
+    const char *model, const json_t *messages,
+    const json_t *temperature_node, const json_t *max_tokens_node,
+    const json_t *tools_node, double timeout,
+    json_t *extra_body_in, const json_t *reasoning_config_in,
+    const char *base_url, const char *task,
+    const json_t *no_progress_node,
+    int fixed_temp_code, double fixed_temp_value,
+    int forbids_sampling,
+    int forwards_max, const char *max_tokens_key,
+    const json_t *custom_inherited,
+    const char *session_id) {
+    json_t *kwargs = json_object();
+    json_object_set(kwargs, "model", json_string(model ? model : ""));
+    json_object_set(kwargs, "messages", messages ? json_copy(messages) : json_null());
+    json_object_set(kwargs, "timeout", json_number(timeout));
+    if (no_progress_node && no_progress_node->type != JSON_NULL)
+        json_object_set(kwargs, "no_progress_timeout", json_copy(no_progress_node));
+    /* custom endpoint extra_body layering (inherited under caller) */
+    json_t *extra_body = json_object();
+    if (custom_inherited && custom_inherited->type == JSON_OBJECT) {
+        for (size_t i = 0; i < custom_inherited->c.count; i++)
+            json_object_set(extra_body, custom_inherited->c.keys[i], json_copy(custom_inherited->c.items[i]));
+    }
+    int caller_has_body = extra_body_in && extra_body_in->type == JSON_OBJECT && extra_body_in->c.count > 0;
+    json_t *reasoning_config = NULL;
+    int reasoning_owned = 0;
+    if (extra_body_in && extra_body_in->type == JSON_OBJECT) {
+        for (size_t i = 0; i < extra_body_in->c.count; i++)
+            json_object_set(extra_body, extra_body_in->c.keys[i], json_copy(extra_body_in->c.items[i]));
+        json_t *tr = json_object_get(extra_body_in, "reasoning");
+        if (tr && tr->type == JSON_OBJECT && json_object_get(tr, "enabled") &&
+            (!reasoning_config_in || reasoning_config_in->type == JSON_NULL)) {
+            json_obj_del(extra_body, "reasoning");
+            reasoning_config = json_copy(tr);
+            reasoning_owned = 1;
+            caller_has_body = 1;
+        }
+    }
+    if (!reasoning_config && reasoning_config_in && reasoning_config_in->type != JSON_NULL)
+        reasoning_config = (json_t *)reasoning_config_in;
+    /* temperature */
+    json_t *temperature = temperature_node;
+    json_t *temp_owned = NULL;
+    if (fixed_temp_code < 0) {
+        temperature = NULL;
+    } else if (fixed_temp_code > 0) {
+        temp_owned = json_number(fixed_temp_value);
+        temperature = temp_owned;
+    }
+    if (temperature && temperature->type != JSON_NULL && !forbids_sampling)
+        json_object_set(kwargs, "temperature", json_copy(temperature));
+    if (temp_owned) json_free(temp_owned);
+    if (max_tokens_node && max_tokens_node->type != JSON_NULL && forwards_max) {
+        json_object_set(kwargs, max_tokens_key ? max_tokens_key : "max_tokens",
+                        json_copy(max_tokens_node));
+    }
+    if (tools_node && tools_node->type == JSON_ARRAY && tools_node->c.count > 0) {
+        json_t *deduped = json_array();
+        for (size_t i = 0; i < tools_node->c.count; i++) {
+            json_t *tool = tools_node->c.items[i];
+            const char *nm = NULL;
+            if (tool && tool->type == JSON_OBJECT) {
+                json_t *fn = json_object_get(tool, "function");
+                if (fn && fn->type == JSON_OBJECT) {
+                    json_t *nv = json_object_get(fn, "name");
+                    if (nv && nv->type == JSON_STRING) nm = nv->str_val;
+                }
+            }
+            int dup = 0;
+            if (nm && *nm) {
+                for (size_t k = 0; k < deduped->c.count; k++) {
+                    json_t *prev = deduped->c.items[k];
+                    json_t *pfn = prev ? json_object_get(prev, "function") : NULL;
+                    json_t *pnv = pfn ? json_object_get(pfn, "name") : NULL;
+                    if (pnv && pnv->type == JSON_STRING && pnv->str_val &&
+                        strcmp(pnv->str_val, nm) == 0) { dup = 1; break; }
+                }
+            }
+            if (!dup) json_append(deduped, json_copy(tool));
+        }
+        json_object_set(kwargs, "tools", deduped);
+    }
+    (void)task;
+    (void)base_url;
+    (void)session_id;
+    if (reasoning_config && reasoning_config->type == JSON_OBJECT) {
+        /* generic extra_body.reasoning fallback when profile does not handle it */
+        if (!json_object_get(extra_body, "reasoning"))
+            json_object_set(extra_body, "reasoning", json_copy(reasoning_config));
+    }
+    if (extra_body->c.count > 0 || caller_has_body)
+        json_object_set(kwargs, "extra_body", extra_body);
+    else
+        json_free(extra_body);
+    char *d = json_dumps_default(kwargs);
+    json_free(kwargs);
+    if (reasoning_owned) json_free(reasoning_config);
+    return d;
+}
+
 

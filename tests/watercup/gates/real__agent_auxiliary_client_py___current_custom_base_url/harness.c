@@ -1,21 +1,37 @@
-/* gate: real__agent_auxiliary_client_py___current_custom_base_url — GAP sentinel for _current_custom_base_url */
+/* gate: _current_custom_base_url -- pack base-or-empty */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_current_custom_base_url";
+#include "json.h"
+extern char *auxc_resolve_custom_runtime_core(const json_t *runtime_or_null, int auth_error,
+                                              const char *scoped_base, const char *scoped_key);
+static const char *jstrv(json_t *o, const char *k) {
+    json_t *v = o ? json_obj_get(o, k) : NULL;
+    return (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
-
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _current_custom_base_url <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_current_custom_base_url");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        json_t *rt = fx ? json_obj_get(fx, "runtime") : NULL;
+        json_t *av = fx ? json_obj_get(fx, "auth_error") : NULL;
+        char *rr = auxc_resolve_custom_runtime_core(rt && rt->type == JSON_OBJECT ? rt : NULL,
+            av && av->type == JSON_BOOL && av->bool_val ? 1 : 0,
+            jstrv(fx, "scoped_base"), jstrv(fx, "scoped_key"));
+        char pack[4096];
+        pack[0] = '\0';
+        if (rr) {
+            char *bar = strchr(rr, '|');
+            if (bar) snprintf(pack, sizeof(pack), "%.*s", (int)(bar - rr), rr);
+            else snprintf(pack, sizeof(pack), "%s", rr);
+        }
+        WCUP_VALSTR(pack);
+        free(rr);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

@@ -3,18 +3,27 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_client_cache_key",
+  "c_fn": "auxc_client_cache_key_core",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_client_cache_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider\": \"openai\", \"async_mode\": false, \"base_url\": \"https://api.openai.com/v1\", \"api_key\": \"k1\", \"api_key_callable\": false, \"api_mode\": null, \"runtime\": {}, \"is_vision\": false, \"task\": null, \"prefers_fast\": false, \"pool_hint\": \"\", \"model\": \"gpt-4o\", \"home_key\": \"HOMEKEY\", \"borrowed_tuple\": [], \"borrowed\": \"\"}",
+    "{\"provider\": \"auto\", \"async_mode\": true, \"base_url\": null, \"api_key\": null, \"api_key_callable\": false, \"api_mode\": null, \"runtime\": {\"provider\": \"nous\", \"model\": \"m1\", \"api_key\": \"rk\"}, \"is_vision\": true, \"task\": \"title_generation\", \"prefers_fast\": true, \"pool_hint\": \"nous::D\", \"model\": null, \"home_key\": \"HOMEKEY\", \"borrowed_tuple\": [], \"borrowed\": \"\"}",
+    "{\"provider\": \"custom\", \"async_mode\": false, \"base_url\": \"https://x.example\", \"api_key\": null, \"api_key_callable\": false, \"api_mode\": \"chat_completions\", \"runtime\": {}, \"is_vision\": false, \"task\": null, \"prefers_fast\": false, \"pool_hint\": \"\", \"model\": \"m2\", \"home_key\": \"HOMEKEY\", \"borrowed_tuple\": [\"digest\"], \"borrowed\": \"digest\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/auxiliary_client.c",
+    "src/agent/auxiliary_client_runtime.c",
+    "src/agent/auxiliary_client_flow.c",
+    "src/agent/auxiliary_client_flow2.c",
+    "src/agent/auxiliary_client_flow3.c",
+    "src/agent/auxiliary_client_flow4.c",
+    "src/agent/aux_accounting.c",
+    "src/agent/auxiliary_async_rebuild.c",
+    "src/agent/auxiliary_call_outcome.c",
+    "src/agent/auxiliary_client_helpers.c",
+    "src/agent/auxiliary_client_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +35,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Discriminator digests tag-packed (algorithm not cupped)."
 }
