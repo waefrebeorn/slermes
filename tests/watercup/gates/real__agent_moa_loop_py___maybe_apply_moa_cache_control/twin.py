@@ -1,15 +1,29 @@
-"""twin for agent/moa_loop.py:_maybe_apply_moa_cache_control (thin: shared runtime, cross-OS)."""
+"""twin for agent/moa_loop.py:_maybe_apply_moa_cache_control."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/moa_loop.py"
     PY_FN = "_maybe_apply_moa_cache_control"
-    C_FN = "moa_u_maybe_apply_moa_cache_control"
+    C_FN = "_maybe_apply_moa_cache_control"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("messages") or [], fx.get("runtime") or {})
+            return "count:%d" % len(r) if isinstance(r, list) else str(r)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
