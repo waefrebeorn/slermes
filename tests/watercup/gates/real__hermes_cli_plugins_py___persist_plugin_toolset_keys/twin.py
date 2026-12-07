@@ -1,61 +1,59 @@
-"""twin for hermes_cli/plugins.py:_persist_plugin_toolset_keys (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/plugins.py:_persist_plugin_toolset_keys."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/plugins.py"
     PY_FN = "_persist_plugin_toolset_keys"
-    C_FN = "plugin_persist_toolset_keys"
+    C_FN = "_persist_plugin_toolset_keys"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        utils_stub = types.ModuleType("utils")
+        written = []
+        utils_stub.atomic_json_write = lambda path, data, indent=None, mode=None: written.append((str(path), data))
+        saved_utils = sys.modules.get("utils")
+        saved_ts = getattr(mod, "get_plugin_toolsets", None)
+        saved_mgr = getattr(mod, "get_plugin_manager", None)
+        saved_plat = getattr(mod, "get_plugin_toolset_default_platforms", None)
+        saved_path = getattr(mod, "_plugin_toolset_keys_cache_path", None)
+        try:
+            sys.modules["utils"] = utils_stub
+            if saved_ts is not None:
+                mod.get_plugin_toolsets = lambda: [("tk1", "x", "telegram")]
+            if saved_mgr is not None:
+                mod.get_plugin_manager = lambda: types.SimpleNamespace(get_portable_mcp_servers=lambda: [])
+            if saved_plat is not None:
+                mod.get_plugin_toolset_default_platforms = lambda: {"tk1": ["telegram"]}
+            if saved_path is not None:
+                mod._plugin_toolset_keys_cache_path = lambda: Path("/cache/keys.json")
+            self._fn()
+            data = written[0][1] if written else {}
+            return ",".join(data.get("toolset_keys") or [])
+        finally:
+            if saved_utils is None:
+                sys.modules.pop("utils", None)
+            else:
+                sys.modules["utils"] = saved_utils
+            if saved_ts is not None:
+                mod.get_plugin_toolsets = saved_ts
+            if saved_mgr is not None:
+                mod.get_plugin_manager = saved_mgr
+            if saved_plat is not None:
+                mod.get_plugin_toolset_default_platforms = saved_plat
+            if saved_path is not None:
+                mod._plugin_toolset_keys_cache_path = saved_path
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
