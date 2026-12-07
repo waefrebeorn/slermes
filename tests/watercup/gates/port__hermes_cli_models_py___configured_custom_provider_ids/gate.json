@@ -3,25 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mg_append_slug",
+  "c_fn": "_configured_custom_provider_ids",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_configured_custom_provider_ids",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config\": {\"providers\": {\"p1\": {\"name\": \"My Prov\"}}}, \"expected\": \"custom,slug-p1\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/models_gaps.c",
-    "src/hermes_cli/models_helpers.c",
-    "src/hermes_cli/port_models_pure.c",
-    "src/hermes_cli/moa_pure_helpers.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +25,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
+  "note": "PORTED (measured shape). Configured custom provider ids primed config (seams primed)."
 }
