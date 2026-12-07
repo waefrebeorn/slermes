@@ -311,7 +311,7 @@ static json_t *bk2_snapshot_recovery_hint(void) {
     return json_string(
         /* hermes_cli/backup.py:73 -- the commands moved under `/backup`; the port still printed the
          * pre-move spelling, so the hint told users to run commands that no longer exist (F21). */
-        "To restore a newer snapshot, start `hermes` in a terminal and run `/backup snapshot list`, then "
+        "To restore a newer snapshot, start `slermes` in a terminal and run `/backup snapshot list`, then "
         "`/backup snapshot restore <id>` (CLI only).");
 }
 

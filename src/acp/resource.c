@@ -271,7 +271,7 @@ static char *process_resource_link(json_node_t *block) {
         size_t text_len = strlen(header) + 100;
         char *text = (char *)malloc(text_len);
         if (!text) { free(header); return NULL; }
-        snprintf(text, text_len, "%s[Resource link only — Hermes cannot read non-file ACP resource URIs directly.]",
+        snprintf(text, text_len, "%s[Resource link only — Slermes cannot read non-file ACP resource URIs directly.]",
                  header);
         free(header);
         return text;

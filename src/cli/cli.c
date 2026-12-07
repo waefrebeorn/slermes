@@ -897,7 +897,7 @@ start_interactive:
                 display_panel_hex(" Welcome to Slermes C ", "",
                     "#CD7F32");
                 printf("\n");
-                display_print_info("A fully C-translated Hermes Agent, built from scratch.");
+                display_print_info("Slermes — a fully C11 agent, built from scratch.");
                 display_print_info("One static binary - no Python, no npm, no Docker.");
                 display_print_info("");
                 display_print_info("Quick start:");
@@ -979,7 +979,7 @@ while (g_cli.running) {
         /* Get prompt symbol from skin branding or fallback */
     const char *prompt_symbol = NULL;
     if (g_skin) prompt_symbol = skin_get_branding(g_skin, "prompt_symbol", NULL);
-    if (!prompt_symbol) prompt_symbol = "hermes>";
+    if (!prompt_symbol) prompt_symbol = "slermes>";
 
     if (g_cli.interactive && g_le) {
         /* Use line editor with tab completion and history */

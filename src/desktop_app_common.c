@@ -693,7 +693,7 @@ bool desktop_app_is_running(void) {
 /* Single instance lock */
 bool desktop_app_acquire_lock(void) {
 #ifdef _WIN32
-    g_desktop.lock_handle = CreateMutex(NULL, TRUE, "HermesAgent_SingleInstance");
+    g_desktop.lock_handle = CreateMutex(NULL, TRUE, "Slermes_SingleInstance");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         fprintf(stderr, "desktop_app_acquire_lock: another instance is running\n");
         return false;

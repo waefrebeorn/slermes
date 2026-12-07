@@ -352,7 +352,7 @@ static json_t *acpcont_resource_link_parts(const json_t *block) {
     json_t *out;
     if (!acpcont_is_file_uri(uri)) {
         out = acpcont_text_parts(uri,
-            "[Resource link only; Hermes cannot read non-file ACP resource URIs directly.]",
+            "[Resource link only; Slermes cannot read non-file ACP resource URIs directly.]",
             nv, tv, NULL);
     } else {
         /* A real file read would be required; fixtures never exercise this

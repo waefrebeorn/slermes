@@ -47,7 +47,7 @@ char *agent_build_codex_gpt55_autoraise_notice(const json_t *autoraise) {
         "ℹ Codex gpt-5.5 caps context at 272K, so auto-compaction was raised "
         "to %d%% (from %d%%) to use more of the window before "
         "summarizing.\n"
-        "  Opt back out: hermes config set compression.codex_gpt55_autoraise false",
+        "  Opt back out: slermes config set compression.codex_gpt55_autoraise false",
         to_pct, from_pct);
 
     if (len < 0) {
@@ -281,7 +281,7 @@ char *bcd_build_codex_gpt5_autoraise_notice(const char *autoraise_json, long con
     snprintf(out, sizeof out,
              "\xE2\x84\xB9 Codex %s caps context at %s, so auto-compaction was raised to %ld%% (from %ld%%) "
              "to use more of the window before summarizing.\n"
-             "  Opt back out: hermes config set compression.codex_gpt55_autoraise false",
+             "  Opt back out: slermes config set compression.codex_gpt55_autoraise false",
              model, cap, to_pct, from_pct);
     return strdup(out);
 }
@@ -299,7 +299,7 @@ int agent_agent_init_u_build_codex_gpt5_autoraise_notice(const char *arg) {
     int state = t4 && t4[1] == '1';
     if (!state) { printf("\n"); return 0; }
     printf("ℹ Codex %s caps context at %s, so auto-compaction was raised to %s%% (from %s%%) to use more of the window before summarizing.\n", arg, t1 ? t1 + 1 : "272K", t3 ? t3 + 1 : "?", t2 ? t2 + 1 : "?");
-    printf("  Opt back out: hermes config set compression.codex_gpt55_autoraise false\n");
+    printf("  Opt back out: slermes config set compression.codex_gpt55_autoraise false\n");
     return 0;
 }
 

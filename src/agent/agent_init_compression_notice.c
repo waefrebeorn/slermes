@@ -24,7 +24,7 @@
 #define AIC_SPARK_MODEL "gpt-5.3-codex-spark"
 #define AIC_SPARK_CAP "128K"
 #define AIC_DEFAULT_CAP "272K"
-#define AIC_OPTOUT "  Opt back out: hermes config set compression.codex_gpt55_autoraise false"
+#define AIC_OPTOUT "  Opt back out: slermes config set compression.codex_gpt55_autoraise false"
 
 /* Python truthiness of a JSON value. */
 static int aic_truthy(const json_t *v) {

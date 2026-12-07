@@ -20,7 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define DEFAULT_REASON "cancelled on request (hermes cron cancel)"
+#define DEFAULT_REASON "cancelled on request (slermes cron cancel)"
 
 static char *trim_copy(const char *s)
 {

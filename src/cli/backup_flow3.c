@@ -550,7 +550,7 @@ static json_t *bk3_prune_oldest(const bk3_seams_t *s, const json_t *inp) {
 /* PoP: run_import @ hermes_cli/backup.py:run_import */
 static json_t *bk3_run_import(const bk3_seams_t *s, const json_t *inp) {
     const char *zp = bk3_jstr(json_obj_get(inp, "zipfile")) ?: "";
-    json_t *a = json_object(); bk3_aset_s(a, "what", "`hermes import`");
+    json_t *a = json_object(); bk3_aset_s(a, "what", "`slermes import`");
     json_t *req = bk3_seam(s, "require_file_tooling", a); json_free(a);
     if (bk3_is_raise(req)) return req; json_free(req);
     a = json_object(); bk3_aset_s(a, "path", zp);
@@ -736,7 +736,7 @@ static json_t *bk3_revive_gateway_after_import(const bk3_seams_t *s, const json_
         if (clash) {
             char *msg = bk3_xsf("\nRestored into a non-default home; leaving the gateway service alone "
                                "to avoid clashing with the install at %s.\n"
-                               "To start a gateway for this home, run:  hermes gateway run", nd);
+                               "To start a gateway for this home, run:  slermes gateway run", nd);
             a = json_object(); bk3_aset_s(a, "msg", msg);
             json_t *pr = bk3_seam(s, "print", a); json_free(a); free(msg);
             if (bk3_is_raise(pr)) { free(nd); return pr; } json_free(pr); free(nd); return NULL;
@@ -749,7 +749,7 @@ static json_t *bk3_revive_gateway_after_import(const bk3_seams_t *s, const json_
             json_t *lr = bk3_log(s, "logger_debug", "gateway revive after import failed", NULL, 0);
             json_free(run); if (bk3_is_raise(lr)) return lr; json_free(lr);
             json_t *a2 = json_object();
-            bk3_aset_s(a2, "msg", "\nStart the gateway to activate cron jobs and messaging:\n  hermes gateway run");
+            bk3_aset_s(a2, "msg", "\nStart the gateway to activate cron jobs and messaging:\n  slermes gateway run");
             json_t *pr = bk3_seam(s, "print", a2); json_free(a2);
             if (bk3_is_raise(pr)) return pr; json_free(pr); return NULL;
         }

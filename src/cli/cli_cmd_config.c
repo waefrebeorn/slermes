@@ -969,7 +969,7 @@ void cmd_voice(const char *args, agent_state_t *state) {
             }
         }
         if (!home_dir[0] || access(home_dir, F_OK) != 0) {
-            printf("Error: Cannot determine Hermes home\n");
+            printf("Error: Cannot determine Slermes home\n");
             return;
         }
         if (hermes_config_load(&cfg, home_dir)) {

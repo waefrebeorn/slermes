@@ -98,7 +98,7 @@ json_t *w13_gatewayser_dc3e2a_bypass_route(const char *model,
     if (!m[0]) {
         json_set(out, "error", json_string(
             "--safe-mode / --ignore-user-config read no profile default model: launch with one, "
-            "e.g. hermes -m <model> --provider <provider> --safe-mode acp"));
+            "e.g. slermes -m <model> --provider <provider> --safe-mode acp"));
         free(m);
         return out;
     }
@@ -107,7 +107,7 @@ json_t *w13_gatewayser_dc3e2a_bypass_route(const char *model,
     if (!p[0]) {
         json_set(out, "error", json_string(
             "--safe-mode / --ignore-user-config read no profile provider: launch with --provider too, "
-            "e.g. hermes -m <model> --provider <provider> --safe-mode acp"));
+            "e.g. slermes -m <model> --provider <provider> --safe-mode acp"));
         free(m); free(p);
         return out;
     }

@@ -16,7 +16,7 @@ static const char *const NAMES[] = { NULL };
 static const size_t NNAMES = 0;
 
 const char *w7_init_79d453_doc(void) {
-    return "ACP (Agent Communication Protocol) adapter for hermes-agent.";
+    return "ACP (Agent Communication Protocol) adapter for slermes.";
 }
 
 const char *const *w7_init_79d453_public_names(size_t *count) {

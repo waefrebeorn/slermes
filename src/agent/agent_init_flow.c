@@ -996,8 +996,8 @@ static json_t *ai_init_prompt_cache_config(ai_ctx *ctx, json_t *agent) {
             ai_exc_clear(ctx);
             ai_log(ctx, "", "warning",
                    "Agent configuration for prompt_caching.cache_ttl could not be loaded (%s); "
-                   "using default prompt caching settings. Check the active Hermes Python "
-                   "environment and dependencies; run 'hermes config check' after "
+                   "using default prompt caching settings. Check the active Slermes "
+                   "environment and dependencies; run 'slermes config check' after "
                    "configuration imports work again.", la, false);
             if (ai_exc_pending(ctx)) { json_free(ttl); return NULL; }
         } else { json_free(ttl); return NULL; }
@@ -1025,8 +1025,8 @@ static json_t *ai_init_prompt_cache_config(ai_ctx *ctx, json_t *agent) {
                 ai_exc_clear(ctx);
                 ai_log(ctx, "", "warning",
                        "Agent configuration for prompt_caching.cache_ttl could not be loaded (%s); "
-                       "using default prompt caching settings. Check the active Hermes Python "
-                       "environment and dependencies; run 'hermes config check' after "
+                       "using default prompt caching settings. Check the active Slermes "
+                       "environment and dependencies; run 'slermes config check' after "
                        "configuration imports work again.", la, false);
                 if (ai_exc_pending(ctx)) { json_free(ttl); return NULL; }
             } else { json_free(ttl); return NULL; }

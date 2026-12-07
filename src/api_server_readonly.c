@@ -48,7 +48,7 @@
  */ void handle_capabilities(int fd) {
     json_t *root = json_object();
     json_set(root, "api_version", json_string("v1"));
-    json_set(root, "name", json_string("hermes-c"));
+    json_set(root, "name", json_string("slermes-c"));
 
     json_t *endpoints = json_array();
     json_append(endpoints, json_string("GET /v1/models"));

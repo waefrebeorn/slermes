@@ -32,7 +32,7 @@ static const cmd_spec_t COMMANDS[] = {
       "Inject guidance into the currently running agent turn", "guidance for the active turn" },
     { "queue", "Queue a prompt to run after the current turn finishes",
       "Queue a prompt to run after the current turn finishes", "prompt to run next" },
-    { "version", "Show Hermes version", "Show Hermes version", NULL },
+    { "version", "Show Slermes version", "Show Slermes version", NULL },
 };
 #define NCOMMANDS (sizeof(COMMANDS) / sizeof(COMMANDS[0]))
 

@@ -69,7 +69,7 @@ int main(int argc, char **argv) {
     }
     
     /* Create window */
-    gc_window_t *win = gc_create_window("Hermes Slermes", width, height, theme);
+    gc_window_t *win = gc_create_window("Slermes", width, height, theme);
     if (!win) {
         fprintf(stderr, "Failed to create window\n");
         gc_quit();

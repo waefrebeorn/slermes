@@ -257,7 +257,7 @@ static json_t *agsf2_initialize(agsf2_io_t*io,const json_t*argv,const json_t*kw)
     json_t*am=agsf2_C0(io,"build_auth_methods"); if(agsf2_is_raise(am)) return am;
     json_t*o=json_object();
     json_set(o,"protocol_version",json_string("1.0"));
-    json_t*ai=json_object(); json_set(ai,"name",json_string("hermes-agent")); json_set(ai,"version",json_string("1.0"));
+    json_t*ai=json_object(); json_set(ai,"name",json_string("slermes")); json_set(ai,"version",json_string("1.0"));
     json_set(o,"agent_info",ai);
     json_t*ac=json_object(); json_set(ac,"load_session",json_bool(true));
     json_t*pc=json_object(); json_set(pc,"image",json_bool(true)); json_set(ac,"prompt_capabilities",pc);

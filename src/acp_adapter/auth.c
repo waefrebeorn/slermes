@@ -65,7 +65,7 @@ struct json_t *w5_auth_845ce1_build_auth_methods_ex(const char *provider) {
         char name[512], desc[768];
         snprintf(name, sizeof(name), "%s runtime credentials", provider);
         snprintf(desc, sizeof(desc),
-                 "Authenticate Hermes using the currently configured %s runtime credentials.", provider);
+                 "Authenticate Slermes using the currently configured %s runtime credentials.", provider);
         json_set(agent, "id", json_string(provider));
         json_set(agent, "name", json_string(name));
         json_set(agent, "description", json_string(desc));
@@ -73,14 +73,14 @@ struct json_t *w5_auth_845ce1_build_auth_methods_ex(const char *provider) {
     }
     json_t *terminal = json_object();
     json_set(terminal, "id", json_string(w5_auth_845ce1_terminal_setup_auth_method_id()));
-    json_set(terminal, "name", json_string("Configure Hermes provider"));
+    json_set(terminal, "name", json_string("Configure Slermes provider"));
     json_set(terminal, "type", json_string("terminal"));
     json_t *args = json_array();
     json_append(args, json_string("--setup"));
     json_set(terminal, "args", args);
     json_set(terminal, "description", json_string(
-        "Open Hermes' interactive model/provider setup in a terminal. "
-        "Use this when Hermes has not been configured on this machine yet."));
+        "Open Slermes' interactive model/provider setup in a terminal. "
+        "Use this when Slermes has not been configured on this machine yet."));
     json_append(methods, terminal);
     return methods;
 }

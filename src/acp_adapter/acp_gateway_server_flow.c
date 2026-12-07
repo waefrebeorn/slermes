@@ -238,11 +238,11 @@ static json_t *agsf__bypass_route(agsf_io_t *io,const json_t *argv,const json_t 
     if(agsf_is_raise(m)) return m;
     if(!agsf_truth(m)){ m=agsf_seam(io,"os.environ.get",agsf_A2("key",json_string("HERMES_INFERENCE_MODEL"),"default",json_null())); if(agsf_is_raise(m)) return m; }
     char*model=agsf_strip(agsf_truth(m)?agsf_pystr(m):"");
-    if(!model[0]){ free(model); return agsf_mkraise("GatewayClientError","--safe-mode / --ignore-user-config read no profile default model: launch with one, e.g. hermes -m <model> --provider <provider> --safe-mode acp"); }
+    if(!model[0]){ free(model); return agsf_mkraise("GatewayClientError","--safe-mode / --ignore-user-config read no profile default model: launch with one, e.g. slermes -m <model> --provider <provider> --safe-mode acp"); }
     json_t*p=agsf_seam(io,"os.environ.get",agsf_A2("key",json_string("HERMES_INFERENCE_PROVIDER"),"default",json_string("")));
     if(agsf_is_raise(p)){ free(model); return p; }
     char*provider=agsf_strip(agsf_truth(p)?agsf_pystr(p):"");
-    if(!provider[0]){ free(model); free(provider); return agsf_mkraise("GatewayClientError","--safe-mode / --ignore-user-config read no profile provider: launch with --provider too, e.g. hermes -m <model> --provider <provider> --safe-mode acp"); }
+    if(!provider[0]){ free(model); free(provider); return agsf_mkraise("GatewayClientError","--safe-mode / --ignore-user-config read no profile provider: launch with --provider too, e.g. slermes -m <model> --provider <provider> --safe-mode acp"); }
     json_t*o=json_object(); json_set(o,"model",json_string(model)); json_set(o,"provider",json_string(provider));
     free(model); free(provider); return o;
 }

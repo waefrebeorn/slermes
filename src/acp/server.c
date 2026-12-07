@@ -241,8 +241,8 @@ static json_node_t *handle_initialize(const char *id, json_node_t *params, acp_s
     json_array_append(auth_methods, agent_auth);
     json_node_t *setup_auth = json_new_object();
     json_object_set(setup_auth, "id", json_new_string("hermes-setup"));
-    json_object_set(setup_auth, "name", json_new_string("Configure Hermes provider"));
-    json_object_set(setup_auth, "description", json_new_string("Open Hermes interactive provider setup"));
+    json_object_set(setup_auth, "name", json_new_string("Configure Slermes provider"));
+    json_object_set(setup_auth, "description", json_new_string("Open Slermes interactive provider setup"));
     json_object_set(setup_auth, "type", json_new_string("terminal"));
     json_array_append(auth_methods, setup_auth);
     json_object_set(caps, "authentication", auth_methods);
@@ -740,7 +740,7 @@ static json_node_t *handle_available_commands(const char *id, json_node_t *param
         "Show conversation message counts by role",
         "Clear conversation history",
         "Compress conversation context",
-        "Show Hermes version"
+        "Show Slermes version"
     };
 
     for (int i = 0; i < 7; i++) {
@@ -819,7 +819,7 @@ static json_node_t *handle_authenticate(const char *id, json_node_t *params, acp
         json_object_set(result, "authenticated", json_new_bool(true));
     } else if (strcmp(method_id, "hermes-setup") == 0) {
         json_object_set(result, "authenticated", json_new_bool(true));
-        json_object_set(result, "note", json_new_string("Setup via hermes model command"));
+        json_object_set(result, "note", json_new_string("Setup via slermes model command"));
     } else {
         return acp_make_error(id, -32000, "Unknown auth method", NULL);
     }

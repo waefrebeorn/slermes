@@ -72,7 +72,7 @@ bool app_desktop_init(void) {
 
     chat_rendered_msg_t *m2 = chat_render_message(
         "This native C11 desktop app has been polished to match\n"
-        "the Hermes web dashboard visual quality:\n\n"
+        "the web dashboard visual quality:\n\n"
         "  \xe2\x80\xa2 Dark theme with precise color scheme\n"
         "  \xe2\x80\xa2 Sidebar with session metadata & search\n"
         "  \xe2\x80\xa2 Multi-tab settings (8 tabs)\n"
