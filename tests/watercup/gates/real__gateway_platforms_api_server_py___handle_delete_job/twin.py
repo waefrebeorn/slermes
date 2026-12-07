@@ -1,65 +1,56 @@
-"""twin for gateway/platforms/api_server.py:_handle_delete_job (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/api_server.py:_handle_delete_job."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/api_server.py"
     PY_FN = "_handle_delete_job"
-    C_FN = "api_server_handle_delete_job"
+    C_FN = "gw_restart_pending_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        import asyncio as _aio
+        mod = self._mod
+        class _Sub(mod.APIServerAdapter):
+            async def connect(self):
+                return True
+            async def disconnect(self):
+                return None
+            async def get_chat_info(self, chat_id):
+                return {}
+            async def send(self, chat_id, content, **kw):
+                return None
+        R = object.__new__(_Sub)
+        R._cron_request_guard = lambda req, need_job_id=False, **kw: (fx.get("job_id"), "GUARDERR" if fx.get("guard_err") else None)
+        R._cron_error_response = lambda exc: "CRONERR"
+        notified = []
+        saved = (mod.web, mod._cron_remove, mod._notify_cron_provider_jobs_changed)
+        seen = {}
+        def _jr(payload, **kw):
+            seen.update(payload=payload, status=kw.get("status", 200))
+            return "RESP"
+        try:
+            mod.web = types.SimpleNamespace(json_response=_jr)
+            mod._cron_remove = lambda job_id: bool(fx.get("removed"))
+            mod._notify_cron_provider_jobs_changed = lambda: notified.append(1)
+            r = _aio.run(R._handle_delete_job(types.SimpleNamespace()))
+            if r == "GUARDERR":
+                return "GUARDERR"
+            if seen.get("status") == 404:
+                return "404"
+            return "ok|%s" % ("notified" if notified else "silent")
+        finally:
+            (mod.web, mod._cron_remove, mod._notify_cron_provider_jobs_changed) = saved
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
