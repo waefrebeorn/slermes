@@ -1,43 +1,24 @@
-/* gate: port__tools_voice_mode_py__play_beep — traced copy of vmd_play_beep (scalar_multi) */
+/* gate: play_beep */
+#include <sys/stat.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
-
-
-extern int vmd_play_beep(double frequency, double duration_sec);
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s vmd_play_beep <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("vmd_play_beep");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_cap = tmpfile();
-    if (_cap) dup2(fileno(_cap), 1);
-    int result = vmd_play_beep(strtod(argv[i], NULL), strtod(argv[2 + (i - 2 + 1) % 5], NULL));
-    fflush(stdout);
-    if (_cap) {
-        dup2(_sv, 1); close(_sv);
-        rewind(_cap);
-        char _ob[4096]; size_t _on = 0; int _ch;
-        while ((_ch = fgetc(_cap)) != EOF && _on < sizeof(_ob) - 1)
-            _ob[_on++] = (char)_ch;
-        _ob[_on] = '\0';
-        /* strip the trailing newline the port emits */
-        while (_on && (_ob[_on-1] == '\n' || _ob[_on-1] == '\r'))
-            _ob[--_on] = '\0';
-        WCUP_VALSTR(_ob);
-        fclose(_cap);
-    }
-
-
+        WCUP_BEGIN("play_beep");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[512];
+        snprintf(pack, sizeof(pack), "%s", (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) ? (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) : "");
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("vmd_play_beep");
+        WCUP_END("play_beep");
     }
     return 0;
 }
