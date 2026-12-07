@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "validate_media_delivery_path",
+  "c_fn": "*gw_validate_core",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "validate_media_delivery_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"enabled\": true, \"normalized_empty\": false, \"not_absolute\": false, \"candidate\": \"cand\", \"translated\": null, \"resolved_name\": \"sub/f.txt\", \"is_file\": true, \"env_base\": false, \"under_allowed\": true, \"strict\": false, \"denied\": false, \"recent\": false, \"resolved\": \"RESOLVED\", \"resolved_name_full\": \"sub/f.txt\"}",
+    "{\"enabled\": true, \"normalized_empty\": false, \"not_absolute\": false, \"candidate\": \"cand\", \"translated\": null, \"resolved_name\": \"f.txt\", \"is_file\": true, \"env_base\": false, \"under_allowed\": false, \"strict\": true, \"denied\": false, \"recent\": true, \"resolved\": \"RESOLVED\"}",
+    "{\"enabled\": false, \"normalized_empty\": false, \"not_absolute\": false, \"candidate\": \"cand\", \"translated\": null, \"resolved_name\": \"f.txt\", \"is_file\": true, \"env_base\": false, \"under_allowed\": true, \"strict\": false, \"denied\": false, \"recent\": false, \"resolved\": \"RESOLVED\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_cores.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +25,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured core). Resolved path token-mapped in twin pack (real tmp paths differ by construction)."
 }

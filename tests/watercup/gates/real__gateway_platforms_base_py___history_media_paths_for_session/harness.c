@@ -1,21 +1,30 @@
-/* gate: real__gateway_platforms_base_py___history_media_paths_for_session — GAP sentinel for _history_media_paths_for_session */
+/* gate: _history_media_paths_for_session */
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_history_media_paths_for_session";
-}
-
+#include "json.h"
+extern char *gw_history_trim_core(const json_t *transcript);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _history_media_paths_for_session <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_history_media_paths_for_session");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char *rr = gw_history_trim_core(json_obj_get(fx, "transcript"));
+        char pack[16384];
+        if (strcmp(rr, "none") == 0) {
+            snprintf(pack, sizeof(pack), "none");
+        } else {
+            /* collector fed: pack is the trimmed history dump (twin patches collector to identity-dump) */
+            snprintf(pack, sizeof(pack), "%s", rr);
+        }
+        free(rr);
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

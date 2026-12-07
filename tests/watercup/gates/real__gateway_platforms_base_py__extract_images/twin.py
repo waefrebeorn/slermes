@@ -1,19 +1,28 @@
-"""twin for gateway/platforms/base.py:extract_images (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase
+"""twin for gateway/platforms/base.py:extract_images."""
+import json
+import os
+import sys
+import tempfile
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/base.py"
     PY_FN = "extract_images"
-    C_FN = "pb_extract_images"
+    C_FN = "gw_extract_images_core"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        r = mod.BasePlatformAdapter.extract_images(fx.get("content") or "")
+        return ";".join("%s|%s" % (u, a) for u, a in r[0]) + "|" + r[1]
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
