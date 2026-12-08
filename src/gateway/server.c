@@ -1363,7 +1363,7 @@ int hermes_gateway_main(int argc, char **argv) {
     if (g_gw.config.cdp_url[0])
         cdp_set_url(g_gw.config.cdp_url);
 
-    printf("[gateway] WuBu Slermes Gateway v%s\n", HERMES_VERSION);
+    printf("[gateway] WuBu Slermes Gateway v%s\n", SLERMES_VERSION);
 
     /* Create the shared GatewayRunner that owns the faithful session-state
      * maps consumed by the turn core (gateway_runner_run_agent_inner). */

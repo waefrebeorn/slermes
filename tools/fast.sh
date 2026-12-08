@@ -33,7 +33,13 @@
 set -u
 cd "$(dirname "$0")/.."
 REPO="$PWD"
-PY="${WATERCUP_PYTHON:-C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe}"
+PY="${WATERCUP_PYTHON:-$REPO/../hermes-agent/.venv/Scripts/python.exe}"
+# MSYS2 bash for toolchain children: probe, don't hard-require one box's layout.
+MSYS_BASH="${MSYS_BASH:-}"
+if [ -z "$MSYS_BASH" ]; then
+    if [ -x /c/msys64/usr/bin/bash ]; then MSYS_BASH=/c/msys64/usr/bin/bash
+    else MSYS_BASH="$(command -v bash)"; fi
+fi
 BUILD=tests/watercup/build
 ARCHIVE="$BUILD/_all_objects.a"
 WCFAST="$BUILD/wc_fast.exe"
@@ -44,7 +50,7 @@ WCFAST="$BUILD/wc_fast.exe"
 winpath() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 
 _wrap() {  # any command that needs the toolchain runs inside the MSYS2 child
-    /c/msys64/usr/bin/bash -lc "source /c/Users/eman5/slermes/build/winlibs-env.sh; cd '$REPO'; $*"
+    "$MSYS_BASH" -lc "source '$REPO/build/winlibs-env.sh'; cd '$REPO'; $*"
 }
 
 # Map a .c file to the object the Makefile builds for it.
@@ -123,18 +129,18 @@ cmd_file() {  # rebuild + run every gate named in a file; the whole list at once
 
 cmd_clean() {  # reclaim the harness binaries: 16,018 .exe held 44.9 GB of 48.3 GB
     local before
-    before=$(/c/Users/eman5/hermes-agent/.venv/Scripts/python.exe -c "
-import os
-r=r'C:/Users/eman5/slermes-repo/tests/watercup/build'; t=n=0
+    before=$("$PY" -c "
+import os,sys
+r=sys.argv[1]; t=n=0
 for dp,dn,fn in os.walk(r):
     for f in fn:
         try: t+=os.path.getsize(os.path.join(dp,f)); n+=1
         except OSError: pass
-print('%.1f GB, %d files' % (t/1e9, n))")
+print('%.1f GB, %d files' % (t/1e9, n))" "$(winpath "$BUILD")")
     echo "before: $before"
-    /c/Users/eman5/hermes-agent/.venv/Scripts/python.exe -c "
-import os,fnmatch
-r=r'C:/Users/eman5/slermes-repo/tests/watercup/build'
+    "$PY" -c "
+import os,sys,fnmatch
+r=sys.argv[1]
 freed=k=0
 for dp,dn,fn in os.walk(r):
     for f in fn:
@@ -144,7 +150,7 @@ for dp,dn,fn in os.walk(r):
         p=os.path.join(dp,f)
         try: s=os.path.getsize(p); os.remove(p); freed+=s; k+=1
         except OSError: pass
-print('deleted %d files, %.1f GB' % (k, freed/1e9))"
+print('deleted %d files, %.1f GB' % (k, freed/1e9))" "$(winpath "$BUILD")"
 }
 
 cmd_sweep() {
@@ -157,12 +163,13 @@ cmd_sweep() {
 
 cmd_suite() {
     local workers="${1:-12}"
-    /c/msys64/usr/bin/bash -lc \
-        "source /c/Users/eman5/slermes/build/winlibs-env.sh; cd '$REPO'; bash tests/run_all_c_tests_parallel.sh $workers"
+    "$MSYS_BASH" -lc \
+        "source '$REPO/build/winlibs-env.sh'; cd '$REPO'; bash tests/run_all_c_tests_parallel.sh $workers"
 }
 
 cmd_build() {
-    _wrap "make -j8 slermes USERPROFILE='C:\\Users\\eman5' LOCALAPPDATA='C:\\Users\\eman5\\AppData\\Local' 2>&1 | grep -E ' error:|slermes binary' | tail -3"
+    local up; up=$(cygpath -m "$HOME" 2>/dev/null || echo "$HOME")
+    _wrap "make -j8 slermes USERPROFILE='$up' LOCALAPPDATA='$up/AppData/Local' 2>&1 | grep -E ' error:|slermes binary' | tail -3"
 }
 
 case "${1:-}" in

@@ -360,7 +360,7 @@ char *codex_session_ensure_started(codex_session_t *s) {
     }
 
     /* Initialize handshake */
-    int rc = codex_client_initialize(s->client, "hermes", "Hermes Agent", HERMES_VERSION, 15.0);
+    int rc = codex_client_initialize(s->client, "hermes", "Hermes Agent", SLERMES_VERSION, 15.0);
     if (rc != 0) {
         return NULL;
     }

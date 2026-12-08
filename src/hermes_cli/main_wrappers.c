@@ -5,6 +5,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <stdio.h>
+#include "slermes_identity.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -175,10 +176,10 @@ char *main_u_read_openai_version_fast(const char *arg) {
 /* PoP: main_u_print_fast_version_info @ hermes_cli/main.py:_print_fast_version_info */
 int main_u_print_fast_version_info(const char *arg) {
     (void)arg;
-#ifndef HERMES_RELEASE_DATE
-#define HERMES_RELEASE_DATE "unknown"
+#ifndef SLERMES_RELEASE_DATE
+#define SLERMES_RELEASE_DATE "unknown"
 #endif
-    printf("Hermes Agent v%s (%s)\n", HERMES_VERSION, HERMES_RELEASE_DATE);
+    printf("Hermes Agent v%s (%s)\n", SLERMES_VERSION, SLERMES_RELEASE_DATE);
     printf("Install directory: %s\n", "/usr/share/slermes");
     char *ov = main_u_read_openai_version_fast(NULL);
     if (ov) {
@@ -1162,9 +1163,9 @@ int main_u_print_version_info(const char *arg) {
     (void)arg;
     /* Faithful port: print version banner + install dir + Python + OpenAI SDK.
      * The C build has no Python/sys; we mirror _print_fast_version_info. */
-    printf("Hermes Agent v%s (%s)\n", HERMES_VERSION,
-#ifdef HERMES_RELEASE_DATE
-           HERMES_RELEASE_DATE
+    printf("Hermes Agent v%s (%s)\n", SLERMES_VERSION,
+#ifdef SLERMES_RELEASE_DATE
+           SLERMES_RELEASE_DATE
 #else
            "unknown"
 #endif

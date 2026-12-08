@@ -141,7 +141,7 @@ static bool load_env(void) {
 }
 
 static void print_banner(void) {
-    printf("WuBu Slermes v%s\n", HERMES_VERSION);
+    printf("WuBu Slermes v%s\n", SLERMES_VERSION);
     printf("Slermes C Translation\n");
     printf("Build: %s %s\n", __DATE__, __TIME__);
 }
@@ -260,7 +260,7 @@ int main(int argc, char **argv) {
 
     if (argc > 1 && strcmp(argv[1], "doctor") == 0) {
         printf("=== Slermes Doctor ===\n\n");
-        printf("-- Binary --\n  Version: %s\n\n", HERMES_VERSION);
+        printf("-- Binary --\n  Version: %s\n\n", SLERMES_VERSION);
         printf("-- Config --\n");
         hermes_config_t cfg;
         if (hermes_config_load(&cfg, NULL)) {

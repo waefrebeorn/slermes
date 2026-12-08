@@ -487,7 +487,7 @@ int hermes_cron_main(int argc, char **argv) {
         return 0;
     }
 
-    printf("[cron] WuBu Slermes Cron v%s\n", HERMES_VERSION);
+    printf("[cron] WuBu Slermes Cron v%s\n", SLERMES_VERSION);
     return cron_run_loop(60);
 }
 

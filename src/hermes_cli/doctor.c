@@ -188,7 +188,7 @@ static void check_config(void) {
 /* Port of Python _check_version_consistency */
 static void check_version(void) {
     doc_section("Version");
-    doc_ok("Build version", HERMES_VERSION);
+    doc_ok("Build version", SLERMES_VERSION);
     /* Check if pyproject.toml has matching version (basic consistency) */
     const char *home = getenv("HOME");
     if (!home) home = "/home/wubu";

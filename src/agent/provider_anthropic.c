@@ -3072,7 +3072,7 @@ json_t *anthropic_to_plain_data(const json_t *value) {
  * Returns the anthropic SDK reference. In C, no Python SDK exists;
  * returns a version-identifying string constant. */
 const char *anthropic_get_sdk(void) {
-    static const char *sdk = "anthropic-c-provider/" HERMES_VERSION;
+    static const char *sdk = "anthropic-c-provider/" SLERMES_VERSION;
     hermes_log(LOG_DEBUG, "anthropic", "get_sdk = %s", sdk);
     return sdk;
 }

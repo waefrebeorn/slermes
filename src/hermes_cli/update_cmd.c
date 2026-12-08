@@ -4285,9 +4285,9 @@ void update_refresh_bootstrap_cache_scripts(void) {
 
 /* ── v703 parity batch: summary/message helpers ────────────────────── */
 
-/* _read_project_version: the installed project version (HERMES_VERSION). */
+/* _read_project_version: the installed project version (SLERMES_VERSION). */
 static const char *upd_read_project_version(void) {
-    const char *v = HERMES_VERSION;
+    const char *v = SLERMES_VERSION;
     return (v && *v) ? v : NULL;
 }
 

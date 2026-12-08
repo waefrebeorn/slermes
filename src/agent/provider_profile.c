@@ -16,6 +16,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "provider_profile.h"
+#include "slermes_identity.h"
 #include "noc_w6_init_cd8903.h"   /* init_host_claims: _host_claims */
 #include "noc_w5_init_7d1849.h"    /* base_url_hostname */
 #include "http.h"
@@ -25,9 +26,9 @@
 #include <strings.h>
 #include <ctype.h>
 
-/* HERMES_VERSION comes from the build (-DHERMES_VERSION="...") */
-#ifndef HERMES_VERSION
-#define HERMES_VERSION "0.0.0-slermes"
+/* SLERMES_VERSION comes from the build (-DSLERMES_VERSION="...") */
+#ifndef SLERMES_VERSION
+#define SLERMES_VERSION "0.0.0-slermes"
 #endif
 
 static char *xstrdup_pp(const char *s)
@@ -200,7 +201,7 @@ void provider_profile_free(provider_profile_t *p)
 static const char *profile_user_agent(void)
 {
     static char ua[64];
-    if (!ua[0]) snprintf(ua, sizeof(ua), "hermes-cli/%s", HERMES_VERSION);
+    if (!ua[0]) snprintf(ua, sizeof(ua), "hermes-cli/%s", SLERMES_VERSION);
     return ua;
 }
 

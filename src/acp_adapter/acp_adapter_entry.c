@@ -7,6 +7,7 @@
  */
 
 #include "hermes_json.h"
+#include "slermes_identity.h"
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -14,7 +15,7 @@
 
 /* PoP: acpe_print_version @ acp_adapter/entry.py:_print_version */
 int acpe_print_version(void) {
-    printf("%s\n", HERMES_VERSION);
+    printf("%s\n", SLERMES_VERSION);
     return 0;
 }
 

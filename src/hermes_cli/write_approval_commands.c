@@ -507,7 +507,7 @@ void cmd_debug(const char *args, agent_state_t *state) {
 
     /* Version info */
     printf("\n-- Version --\n");
-    printf("Version:    %s\n", HERMES_VERSION);
+    printf("Version:    %s\n", SLERMES_VERSION);
     printf("Build:      %s %s\n", __DATE__, __TIME__);
 
     /* Git info */
@@ -614,7 +614,7 @@ void cmd_debug(const char *args, agent_state_t *state) {
             if (dfp) {
                 fprintf(dfp, "=== Hermes C Debug Report ===\n");
                 fprintf(dfp, "Command:  /debug\n");
-                fprintf(dfp, "Version:  %s\n", HERMES_VERSION);
+                fprintf(dfp, "Version:  %s\n", SLERMES_VERSION);
                 fprintf(dfp, "Saved:    %s\n\n", time_buf);
                 fprintf(dfp, "Note: Full report printed above.\n");
                 fprintf(dfp, "Share: Provide this file for diagnostics.\n");
@@ -830,7 +830,7 @@ void cmd_dump(const char *args, agent_state_t *state) {
     printf("=== Hermes C System Dump ===\n\n");
 
     /* Version */
-    printf("Version:        %s\n", HERMES_VERSION);
+    printf("Version:        %s\n", SLERMES_VERSION);
 
     /* Git commit */
     {
@@ -1851,7 +1851,7 @@ void cmd_verbose(const char *args, agent_state_t *state) {
 void cmd_whoami(const char *args, agent_state_t *state) {
     (void)args; (void)state;
     printf("Access level: admin (C translation build)\n");
-    printf("Version:     %s\n", HERMES_VERSION);
+    printf("Version:     %s\n", SLERMES_VERSION);
     printf("Platform:    Linux (WSL)\n");
 }
 

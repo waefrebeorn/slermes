@@ -30,7 +30,7 @@
 #include <stdarg.h>
 #include <unistd.h>
 
-#include "hermes_core_types.h"          /* HERMES_VERSION */
+#include "hermes_core_types.h"          /* SLERMES_VERSION */
 #include "hermes_display.h"             /* display_width() */
 #include "registry.h"
 #include "skills_parser.h"
@@ -225,7 +225,7 @@ static void print_compact_banner(bool fast, const skin_t *skin) {
 
     char *version_line = NULL;
     if (fast) {
-        if (asprintf(&version_line, "Hermes Agent v%s", HERMES_VERSION) < 0)
+        if (asprintf(&version_line, "Hermes Agent v%s", SLERMES_VERSION) < 0)
             version_line = NULL;
     } else {
         version_line = format_banner_version_label();

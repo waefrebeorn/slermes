@@ -7,6 +7,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <stdio.h>
+#include "slermes_identity.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -346,7 +347,7 @@ bool cas2_has_turn_aborted_marker(const char *text) {
 /* PoP: cas2_get_hermes_version @ agent/transports/codex_app_server_session.py:_get_hermes_version */
 char *cas2_get_hermes_version(void) {
     /* Python: best-effort version for userAgent. */
-    const char *v = getenv("HERMES_VERSION");
+    const char *v = getenv("SLERMES_VERSION");
     if (v && *v) return strdup(v);
     return strdup("0.0.0");
 }

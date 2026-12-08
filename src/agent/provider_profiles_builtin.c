@@ -22,6 +22,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "provider_profile.h"
+#include "slermes_identity.h"
 #include "hermes_portal_tags.h"
 #include "port_models_pure.h"
 #include <stdio.h>
@@ -40,9 +41,9 @@ static const char *hermes_get_conversation_context(void)
     return hermes_get_conversation_context_id();
 }
 
-/* HERMES_VERSION injected via -D. */
-#ifndef HERMES_VERSION
-#define HERMES_VERSION "0.0.0-slermes"
+/* SLERMES_VERSION injected via -D. */
+#ifndef SLERMES_VERSION
+#define SLERMES_VERSION "0.0.0-slermes"
 #endif
 
 static char **strv(const char **in)
@@ -1131,7 +1132,7 @@ void provider_profiles_register_builtin(void)
         p->env_vars = STRVS("GMI_API_KEY", "GMI_BASE_URL");
         p->base_url = xstrdup_("https://api.gmi-serving.com/v1");
         p->auth_type = xstrdup_("api_key");
-        char ua[64]; snprintf(ua, sizeof(ua), "HermesAgent/%s", HERMES_VERSION);
+        char ua[64]; snprintf(ua, sizeof(ua), "HermesAgent/%s", SLERMES_VERSION);
         p->default_headers_json = xstrdup2(ua);
         p->default_aux_model = xstrdup_("google/gemini-3.1-flash-lite-preview");
         p->fallback_models = STRVS("zai-org/GLM-5.1-FP8","deepseek-ai/DeepSeek-V3.2","moonshotai/Kimi-K2.5","google/gemini-3.1-flash-lite-preview","anthropic/claude-sonnet-5","anthropic/claude-sonnet-4.6","openai/gpt-5.4");
@@ -1223,7 +1224,7 @@ void provider_profiles_register_builtin(void)
         p->env_vars = STRVS("XAI_API_KEY");
         p->base_url = xstrdup_("https://api.x.ai/v1");
         p->auth_type = xstrdup_("api_key");
-        char ua[64]; snprintf(ua, sizeof(ua), "Hermes-Agent/%s", HERMES_VERSION);
+        char ua[64]; snprintf(ua, sizeof(ua), "Hermes-Agent/%s", SLERMES_VERSION);
         p->default_headers_json = xstrdup2(ua);
         reg(p);
     }

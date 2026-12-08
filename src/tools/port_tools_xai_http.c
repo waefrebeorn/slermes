@@ -3,6 +3,7 @@
  */
 
 #include "hermes_logger.h"
+#include "slermes_identity.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,7 +25,7 @@
 /* Return a stable Hermes-specific User-Agent for xAI HTTP calls. */
 char *cli_tools_xai_http_hermes_xai_user_agent(void)
 {
-    const char *ver = HERMES_VERSION;
+    const char *ver = SLERMES_VERSION;
     if (!ver) ver = "unknown";
 
     /* Allocate result: "Hermes-Agent/<version>" */

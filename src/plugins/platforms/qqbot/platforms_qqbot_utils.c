@@ -3,6 +3,7 @@
  */
 
 #include "hermes_logger.h"
+#include "slermes_identity.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,7 +21,7 @@
  * In C, we use the C version string instead of Python version. */
 char *cli_gateway_platforms_qqbot_utils_build_user_agent(void)
 {
-    const char *hermes_version = HERMES_VERSION;
+    const char *hermes_version = SLERMES_VERSION;
     if (!hermes_version) hermes_version = "dev";
 
     /* Detect OS — simplified for C */

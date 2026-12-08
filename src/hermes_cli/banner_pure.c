@@ -411,7 +411,7 @@ void banner_snapshot_fingerprint(char *out_fp, size_t out_sz) {
             snprintf(parts + strlen(parts), sizeof(parts) - strlen(parts),
                      "|%s:absent", names[i]);
     }
-    const char *ver = HERMES_VERSION;
+    const char *ver = SLERMES_VERSION;
     if (ver && *ver)
         snprintf(parts + strlen(parts), sizeof(parts) - strlen(parts), "|%s", ver);
     else

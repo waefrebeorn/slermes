@@ -20,6 +20,7 @@
 
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_identity.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -196,7 +197,7 @@ char *banner_prefetch_banner_data(void) {
     char *version = NULL;
     char *commit = banner_upstream_main_sha();
     char *tag = banner_get_latest_release_tag();
-    version = HERMES_VERSION;
+    version = SLERMES_VERSION;
     char buf[4096];
     snprintf(buf, sizeof(buf),
              "{\"version\":\"%s\",\"commit\":\"%s\",\"tag\":\"%s\"}",

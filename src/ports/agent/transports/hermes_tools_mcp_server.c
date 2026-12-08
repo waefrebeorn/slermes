@@ -147,7 +147,7 @@ static void handle_initialize(const char *id_str, json_t *params) {
 
     json_t *server_info = json_object();
     json_set(server_info, "name", json_string("hermes-tools"));
-    json_set(server_info, "version", json_string(HERMES_VERSION));
+    json_set(server_info, "version", json_string(SLERMES_VERSION));
 
     json_t *result = json_object();
     json_set(result, "protocolVersion", json_string("2025-03-26"));

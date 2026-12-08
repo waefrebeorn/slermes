@@ -1,0 +1,124 @@
+# Slermes organization — slermes is slermes
+
+Standing rules for this tree. When a change and this document disagree,
+this document wins until it is edited in the same commit.
+
+## 1. Identity: Slermes is Slermes
+
+- Slermes-owned code says **slermes**, never hermes. That covers source
+  identifiers, header and directory names, build macros, env vars,
+  on-disk config/state paths (`.slermes`, not `.hermes`), user-facing
+  strings, and documentation about Slermes itself.
+- The one legitimate place the reference name appears is **parity
+  provenance**: a gate's `py_module`/`py_fn`, a twin importing the live
+  Python tree, and `PoP:` annotations joining a C function to the Python
+  function it ports. That names the thing being measured, not Slermes.
+- Single source of identity: `include/slermes_identity.h`
+  (`SLERMES_NAME`, `SLERMES_DISPLAY_NAME`, `SLERMES_VERSION`,
+  `SLERMES_RELEASE_DATE`, version parts). The build may override the
+  version macros with `-D`; nothing else may hardcode a version string.
+- `HERMES_VERSION` / `HERMES_RELEASE_DATE` are gone from owned code
+  (build, runner, C sources, headers — measured 2026-12-07, zero hits
+  outside the vendored reference tree and gate provenance).
+
+### Burn-down order for the remaining hermes names in owned C
+
+Measured starting census (owned C under src/, include/, lib/, tools/,
+excluding build output, dated 2026-12-07):
+
+- identifiers `hermes_*`: ~32k hits in ~5.4k files
+- string literals containing hermes: ~12k hits in ~4.7k files
+  (includes `#include "hermes_*.h"` lines — the header names themselves)
+- `HERMES_*` macros: ~4.2k hits in ~1.1k files
+- files/dirs named `hermes*`: ~1.3k files
+
+Convert in this order, one measured bite at a time, never a blind
+tree-wide replace:
+
+1. **Identity/config surface first** — home dir, env-var prefixes,
+   config keys, log/metric tags. Centralize behind one accessor
+   (revolver pattern: env override, clamped, warned). A legacy
+   `HERMES_HOME` read fallback may live in that one accessor only;
+   it is deleted when the accessor is the last reader.
+2. **Header/file names** — rename `hermes_X.h` to `slermes_X.h` with a
+   one-line forwarding header left behind; delete the forwarder per
+   directory once its includers are converted (measured by grep +
+   object builds + gates).
+3. **Identifiers** — `hermes_foo` → `slermes_foo` per subsystem, keeping
+   a macro alias in the subsystem header during the transition so
+   unconverted callers still link. PoP annotations and gate `c_fn`
+   values move in the same bite.
+4. **Directory names** — `src/hermes_cli/` mirrors the Python package
+   name for provenance; rename only together with the parity scanner
+   mapping, measured by a full oracle run.
+
+## 2. No hardcoding
+
+Hardcoded values are how one box's layout becomes everyone's bug.
+Rules:
+
+- **No absolute box paths** in owned code, build files, scripts or test
+  infra: no usernames, no `C:/...` toolchain roots, no repo names of
+  dead checkouts. Probe candidates, or take the path from the
+  environment (`WATERCUP_PYTHON`, `MSYS_BASH`, `WATERCUP_QUARRY`,
+  `SLERMES_HOME`).
+- **No version/name strings outside `slermes_identity.h`** and the
+  build pins in `build/config.mk` (`SLERMES_VERSION ?=` /
+  `SLERMES_RELEASE_DATE ?=`). The build must not shell out to the
+  reference tree to ask its name.
+- **Numeric limits are revolvers**: a limit that can be wrong gets an
+  env override with a safe default and ceiling, refuses non-decimal
+  input, and warns when it clamps. Array extents stay compile-time;
+  bounds checks use the runtime value.
+- Reference-tree location is already resolved without hardcoding:
+  `tests/watercup/watercup_paths.py` (env, config file, git config
+  `slermes.quarry`, sibling scan). New infra copies that pattern.
+
+## 3. Layout
+
+- Ports: `src/` (by Python package area), headers `include/`,
+  libraries `lib/`. Tools: C11 under `tools/` only (see AGENTS.md —
+  no new Python tooling; twins under `tests/watercup/` are the
+  reference under test, not tools).
+- The live Python reference is the sibling quarry checkout
+  (`../hermes-agent` by default, resolved per above), **not** the
+  Python tree vendored at this repo's root. Organizing that vendored
+  copy out is pending a measured bite: first prove nothing in the
+  build/gates/oracles reads the in-repo copies, then move it under
+  `reference/` (or delete it if the quarry is authoritative) in one
+  commit with a full gate/oracle re-run.
+- Root clutter (scratch dirs, stray binaries, dumps) is removed in
+  measured bites: `git status` clean + build + one gate batch before
+  and after. Nothing is deleted on suspicion.
+
+## 4. Gate work tiers (standing order)
+
+Work in this order; never jump a tier while an earlier one is unworked
+in the area at hand:
+
+1. **UNMEASURED** — run the gate, read the verdict, fix only measured
+   defects, reclassify by evidence.
+2. **DEAD_PATH** — verify deadness (grep the module incl. classes for
+   the def; grep `src/` for C callers) before believing the label.
+3. **DUPLICATE** — `superseded_by` keeper: PORTED wins, then `real__`,
+   then shortest name. Batch classification writes must skip
+   `superseded_by` gates.
+4. **STUB_GATE** — harness never calls the real port. Grep the
+   behaviour across `src/` first; rewire or write the port, then measure.
+5. **GAP** — REAL_GAP / NON_DISCRIMINATING last: write the missing
+   port with discriminating fixtures.
+
+Report runner verdicts, never label totals, as progress.
+
+## 5. Bites already landed under these rules
+
+- `tool_guardrails` module closed (batches 1–3, 23 gates MATCH).
+- Version identity: `include/slermes_identity.h` is the single source;
+  `build/config.mk` no longer shells out to python3 in the quarry for
+  the version; `tests/watercup/wc_run.py` defines `SLERMES_*`;
+  all 34 C files that used `HERMES_VERSION`/`HERMES_RELEASE_DATE`
+  converted and recompiled.
+- `tools/fast.sh`: repo-relative python and `winlibs-env.sh` (was a
+  dead `slermes/` checkout path), MSYS bash probed via `MSYS_BASH`,
+  `cmd_clean` walks `$BUILD` instead of a corpse repo, `cmd_build`
+  derives `USERPROFILE` from `$HOME`.

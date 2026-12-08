@@ -654,7 +654,7 @@ int cli_main(int argc, char **argv) {
             }
             /* Special case: version prints banner */
             if (strcmp(cmd, "version") == 0) {
-                printf("WuBu Slermes v%s\n", HERMES_VERSION);
+                printf("WuBu Slermes v%s\n", SLERMES_VERSION);
                 printf("C Translation — Phase 5 target\n");
                 printf("Build: %s %s\n", __DATE__, __TIME__);
                 agent_free(&g_cli.agent);

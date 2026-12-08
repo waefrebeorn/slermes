@@ -1269,7 +1269,7 @@ static void handle_api(int fd, const http_req_t *req) {
         json_t *s = json_new_object();
         if (s) {
             json_set(s, "status", json_string("ok"));
-            json_set(s, "version", json_string(HERMES_VERSION));
+            json_set(s, "version", json_string(SLERMES_VERSION));
             json_set(s, "gateway_running", json_bool(gw_lifecycle_is_running()));
             json_set(s, "port", json_number(g_dash_port));
             json_set(s, "auth_enabled", json_bool(
@@ -1353,7 +1353,7 @@ static void handle_api(int fd, const http_req_t *req) {
     /* ── Version ── */
     if (is_ver) {
         char j[256];
-        snprintf(j, sizeof(j), "{\"version\":\"%s\"}", HERMES_VERSION);
+        snprintf(j, sizeof(j), "{\"version\":\"%s\"}", SLERMES_VERSION);
         send_json(fd, 200, "OK", j);
         return;
     }

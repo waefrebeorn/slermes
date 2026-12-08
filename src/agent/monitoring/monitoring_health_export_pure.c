@@ -7,7 +7,7 @@
  * Ports:
  *   - _redact_string           (wraps redact_for_export, fail-open)
  *   - _safe_resource_attributes (allowlist + value validation)
- *   - _version                 (HERMES_VERSION string)
+ *   - _version                 (SLERMES_VERSION string)
  *   - _profile                 (active profile name)
  *   - _install_id              (config.monitoring.install_id or "unknown")
  *   - _supervision_mode        (env probe)
@@ -21,6 +21,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include "port_agent_monitoring_health_export_pure.h"
+#include "slermes_identity.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -165,13 +166,13 @@ done:
 /* PoP: ghe_version @ agent/monitoring/gateway_health_export.py:_version */
 const char *ghe_version(void)
 {
-#ifdef HERMES_VERSION
+#ifdef SLERMES_VERSION
     /* The C build macro is "<version>-slermes" but Python's
      * hermes_cli.__version__ is just "<version>". Strip the suffix for parity. */
     static char _buf[64];
     static bool _cached = false;
     if (!_cached) {
-        const char *full = HERMES_VERSION;
+        const char *full = SLERMES_VERSION;
         const char *dash = strstr(full, "-slermes");
         if (dash) {
             size_t n = (size_t)(dash - full);

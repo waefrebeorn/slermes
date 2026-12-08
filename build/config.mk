@@ -1,10 +1,12 @@
 # ── Build Configuration ─────────────────────────────────────────────
 # Version detection, compiler selection, platform detection, CFLAGS/LDFLAGS
-# Included by top-level Makefile. Expected vars: HERMES_VERSION, HERMES_RELEASE_DATE
+# Included by top-level Makefile. Expected vars: SLERMES_VERSION, SLERMES_RELEASE_DATE
 
-# Dynamically detect Python Hermes version from upstream source
-HERMES_VERSION := $(shell python3 -c "import sys; sys.path.insert(0, '..'); from hermes_cli import __version__; print(__version__)" 2>/dev/null || echo "0.15.1")
-HERMES_RELEASE_DATE := $(shell python3 -c "import sys; sys.path.insert(0, '..'); from hermes_cli import __release_date__; print(__release_date__)" 2>/dev/null || echo "2026.5.29")
+# Slermes' own version (single source: include/slermes_identity.h).
+# Slermes' own version. Single source of truth is include/slermes_identity.h;
+# these ?= pins let the build override it — no shell-out to the reference tree.
+SLERMES_VERSION ?= 0.15.1
+SLERMES_RELEASE_DATE ?= 2026.5.29
 
 # ── Cross-distro build setup ─────────────────────────────────────────────
 # Auto-detect compiler: prefer clang on macOS/FreeBSD, gcc on Linux.
@@ -99,8 +101,8 @@ else
 endif
 
 # Version strings for -D flags (no embedded quotes — CFLAGS adds shell-safe quoting)
-HERMES_VERSION_STR := $(HERMES_VERSION)-slermes
-HERMES_RELEASE_DATE_STR := $(HERMES_RELEASE_DATE)
+SLERMES_VERSION_STR := $(SLERMES_VERSION)-slermes
+SLERMES_RELEASE_DATE_STR := $(SLERMES_RELEASE_DATE)
 DATADIR_STR := $(PREFIX)/share/slermes/docs
 
 # ── Build profiles ──────────────────────────────────────────────────
@@ -148,7 +150,7 @@ endif
 ifneq ($(PGO_OPTIMIZE),)
   CFLAGS += -fprofile-use -fprofile-correction
 endif
-CFLAGS += -DHERMES_VERSION=\"$(HERMES_VERSION_STR)\" -DHERMES_RELEASE_DATE=\"$(HERMES_RELEASE_DATE_STR)\" -DATADIR=\"$(DATADIR_STR)\"
+CFLAGS += -DSLERMES_VERSION=\"$(SLERMES_VERSION_STR)\" -DSLERMES_RELEASE_DATE=\"$(SLERMES_RELEASE_DATE_STR)\" -DATADIR=\"$(DATADIR_STR)\"
 
 # ── Profile-specific extras ─────────────────────────────────────────
 ifeq ($(PROFILE),strict)

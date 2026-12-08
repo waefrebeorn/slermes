@@ -57,6 +57,11 @@ A gate is not green because a count moved. A gate is green because the tool that
    `UNPROVEN` to `CONSTANT`, `GATE DEFECT` to `MISMATCH` over an address.
 5. Commit to `main`, push with the portable git at
    `~/AppData/Local/hermes/tools/git-2.53.0-win32-x64`, and state what was measured.
+6. **Slermes is Slermes** ([docs/slermes-organization.md](docs/slermes-organization.md)):
+   owned code says slermes, never hermes (identity single-sourced in
+   `include/slermes_identity.h`); no hardcoded box paths/versions/limits — probe,
+   env-override, or revolver them. Gate tiers in order: UNMEASURED, DEAD_PATH,
+   DUPLICATE, STUB_GATE, GAP.
 
 ## 60-second rule (standing order)
 

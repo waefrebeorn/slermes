@@ -6,6 +6,7 @@
 
 #define _GNU_SOURCE
 #include <stdio.h>
+#include "slermes_identity.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -2005,7 +2006,7 @@ static void h_update_check(void) {
         JSON("{\"install_method\":\"unknown\",\"current_version\":\"%s\","
              "\"behind\":null,\"update_available\":false,\"can_apply\":false,"
              "\"update_command\":\"slermes update\",\"message\":\"Update check unavailable\"}",
-             HERMES_VERSION);
+             SLERMES_VERSION);
     }
 }
 static void h_hub_sources(void) {

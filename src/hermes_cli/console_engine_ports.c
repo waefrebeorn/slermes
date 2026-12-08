@@ -5,6 +5,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <stdio.h>
+#include "slermes_identity.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -171,7 +172,7 @@ char *coe_version(coe_engine *eng, char **args, size_t nargs, char **err) {
     /* Python: print_fast_version_info(check_updates=True); the update check is
      * a live network boundary — the C port prints the local version block. */
     coe_cap_ctx ctx = {1, (void *)sf_print_fast_version_info,
-                       HERMES_VERSION, HERMES_RELEASE_DATE, false};
+                       SLERMES_VERSION, SLERMES_RELEASE_DATE, false};
     return coe_capture_output(coe_cap_runner, &ctx, err);
 }
 

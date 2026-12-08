@@ -14,27 +14,28 @@
  */
 
 #include "hermes_portal_tags.h"
+#include "slermes_identity.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* Version string — must match include/hermes.h */
-#ifndef HERMES_VERSION
-#define HERMES_VERSION "0.15.1-slermes"
+#ifndef SLERMES_VERSION
+#define SLERMES_VERSION "0.15.1-slermes"
 #endif
 
 /* Port of Python: hermes_client_tag */
 char *hermes_client_tag(void)
 {
     char buf[128];
-    snprintf(buf, sizeof(buf), "client=hermes-client-v%s", HERMES_VERSION);
+    snprintf(buf, sizeof(buf), "client=hermes-client-v%s", SLERMES_VERSION);
     return strdup(buf);
 }
 
 /* Port of Python: _hermes_version */
 const char *hermes_version(void)
 {
-    return HERMES_VERSION;
+    return SLERMES_VERSION;
 }
 
 /* Ambient conversation id (Python ContextVar equivalent). */

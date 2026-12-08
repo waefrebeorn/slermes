@@ -459,13 +459,13 @@ bool main_g_try_ultrafast_version(int argc, char **argv) {
         if (sf_container_mode_may_be_active()) return false;
     }
     /* print_fast_version_info() */
-#ifndef HERMES_VERSION
-#define HERMES_VERSION "0.20.0-slermes"
+#ifndef SLERMES_VERSION
+#define SLERMES_VERSION "0.20.0-slermes"
 #endif
-#ifndef HERMES_RELEASE_DATE
-#define HERMES_RELEASE_DATE "2026.8.3"
+#ifndef SLERMES_RELEASE_DATE
+#define SLERMES_RELEASE_DATE "2026.8.3"
 #endif
-    printf("Hermes Agent v%s (%s)\n", HERMES_VERSION, HERMES_RELEASE_DATE);
+    printf("Hermes Agent v%s (%s)\n", SLERMES_VERSION, SLERMES_RELEASE_DATE);
     char *root = sf_project_root_str();
     if (root) {
         printf("Install directory: %s\n", root);

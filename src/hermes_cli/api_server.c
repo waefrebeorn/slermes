@@ -35,6 +35,7 @@
 /* PoP: REST API server (port of acp_adapter/server) */
 
 #include "hermes_api_server.h"
+#include "slermes_identity.h"
 #include "api_server_readonly.h"
 #include "api_server_sse.h"
 #include "gateway/platforms/api_server_adapter.h"   /* canonical send_sse_headers */
@@ -999,7 +1000,7 @@ static void handle_health_detailed(int fd) {
 
     /* Basic status */
     json_set(root, "status", json_string("ok"));
-    json_set(root, "version", json_string(HERMES_VERSION));
+    json_set(root, "version", json_string(SLERMES_VERSION));
 
     /* Uptime */
     static time_t start_time = 0;
@@ -1123,7 +1124,7 @@ static void handle_config_get(int fd) {
     }
 
     json_t *root = json_object();
-    json_set(root, "version", json_string(HERMES_VERSION));
+    json_set(root, "version", json_string(SLERMES_VERSION));
     json_set(root, "port", json_number((double)g_port));
 
     /* LLM config */
@@ -1183,7 +1184,7 @@ static void handle_config_get(int fd) {
 static void handle_service_info(int fd) {
     json_t *root = json_object();
     json_set(root, "service", json_string("hermes-c"));
-    json_set(root, "version", json_string(HERMES_VERSION));
+    json_set(root, "version", json_string(SLERMES_VERSION));
     json_set(root, "api_version", json_string("v1"));
 
     if (g_start_time > 0) {

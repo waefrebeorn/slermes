@@ -17,6 +17,7 @@
 
 #define _POSIX_C_SOURCE 200809L
 #include "port_web_update.h"
+#include "slermes_identity.h"
 #include "port_web_server_paths.h"
 #include "web_git.h"
 #include "slermes_home.h"
@@ -354,8 +355,8 @@ int web_update_behind(int force) {
     const char *embedded_rev = getenv("HERMES_REVISION");
     if (embedded_rev && !*embedded_rev) embedded_rev = NULL;
 
-    /* Python VERSION — the C equivalent is the compiled HERMES_VERSION. */
-    const char *ver = HERMES_VERSION;
+    /* Python VERSION — the C equivalent is the compiled SLERMES_VERSION. */
+    const char *ver = SLERMES_VERSION;
 
     if (!force) {
         int cached = read_update_cache(cache_path, embedded_rev, ver);
@@ -440,7 +441,7 @@ char *web_update_check_json(int force) {
     /* managed-runtime short-circuit */
     if (dashboard_local_update_managed_externally()) {
         json_set(payload, "install_method", json_string("managed-runtime"));
-        json_set(payload, "current_version", json_string(HERMES_VERSION));
+        json_set(payload, "current_version", json_string(SLERMES_VERSION));
         json_set(payload, "behind", json_null());
         json_set(payload, "update_available", json_bool(false));
         json_set(payload, "can_apply", json_bool(false));
@@ -462,7 +463,7 @@ char *web_update_check_json(int force) {
         update_command = "Update Slermes through the Nix source that installed it";
 
     json_set(payload, "install_method", json_string(install_method));
-    json_set(payload, "current_version", json_string(HERMES_VERSION));
+    json_set(payload, "current_version", json_string(SLERMES_VERSION));
     json_set(payload, "behind", json_null());
     json_set(payload, "update_available", json_bool(false));
     json_set(payload, "can_apply", json_bool(strcmp(install_method, "git") == 0));

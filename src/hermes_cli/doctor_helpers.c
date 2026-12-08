@@ -7,6 +7,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <stdio.h>
+#include "slermes_identity.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -148,7 +149,7 @@ json_t *doctor_missing_api_key_toolsets(void) {
 
 /* PoP: doctor_read_pyproject_version @ hermes_cli/doctor.py:_read_pyproject_version */
 char *doctor_read_pyproject_version(void) {
-    return strdup(HERMES_VERSION);
+    return strdup(SLERMES_VERSION);
 }
 
 /* PoP: doctor_check_version_consistency @ hermes_cli/doctor.py:_check_version_consistency */

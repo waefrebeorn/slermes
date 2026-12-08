@@ -476,10 +476,10 @@ def _resolve_cflags(g):
     compat = ["-include", "hermes_win32.h", "-D_GNU_SOURCE",
               "-I", os.path.join(REPO, "include", "compat")]
     # The version defines the real build passes (build/config.mk). A port unit added through
-    # extra_src that mentions HERMES_VERSION failed to compile without them, and the gate read as
+    # extra_src that mentions SLERMES_VERSION failed to compile without them, and the gate read as
     # "the harness cannot build" rather than "the runner forgot a define".
-    defs = ['-DHERMES_VERSION="0.0.0-slermes"',
-            '-DHERMES_RELEASE_DATE="2026.9.24"',
+    defs = ['-DSLERMES_VERSION="0.0.0-slermes"',
+            '-DSLERMES_RELEASE_DATE="2026.9.24"',
             '-DATADIR="/share/slermes/docs"']
     # The main build points at winlibs' extra include/lib trees (build/config.mk); a port unit that
     # reaches the HTTP layer includes <openssl/ssl.h>, which lives there. Without it the gate read as

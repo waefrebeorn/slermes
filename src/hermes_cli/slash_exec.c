@@ -18,6 +18,7 @@
 #define _GNU_SOURCE
 
 #include "port_hermes_cli_slash_exec.h"
+#include "slermes_identity.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -120,7 +121,7 @@ char *format_banner_version_label(void) {
      * absent we faithfully return the base, matching Python's
      * `if not state: return base` path. */
     char *base = NULL;
-    asprintf(&base, "Hermes Agent v%s (%s)", HERMES_VERSION, HERMES_RELEASE_DATE);
+    asprintf(&base, "Hermes Agent v%s (%s)", SLERMES_VERSION, SLERMES_RELEASE_DATE);
     return base;
 }
 
