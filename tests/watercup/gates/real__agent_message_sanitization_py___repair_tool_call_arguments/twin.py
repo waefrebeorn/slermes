@@ -1,15 +1,27 @@
-"""twin for agent/message_sanitization.py:_repair_tool_call_arguments (thin: shared runtime, cross-OS)."""
+"""twin for agent/message_sanitization.py:_repair_tool_call_arguments."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/message_sanitization.py"
     PY_FN = "_repair_tool_call_arguments"
     C_FN = "_repair_tool_call_arguments"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn(fx.get("raw") or "", fx.get("tool_name") or "t"))
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
