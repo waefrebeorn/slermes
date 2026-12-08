@@ -182,6 +182,9 @@ static int bk_is_stage(const char *full, const char *name) {
 #ifndef LK_NBLCK
 #define LK_NBLCK 2
 #endif
+#ifndef LK_UNLCK
+#define LK_UNLCK 4
+#endif
 static void bk_reclaim_stage(const char *full, const char *name) {
     if (!bk_is_stage(full, name)) return;
     char leasepath[1400];
@@ -363,7 +366,298 @@ char *iter_backup_files(const char *root, const char *out_path) {
 char *foreign_db_holder_pids(const char *path) { (void)path; return NULL; } /* python shim: always None */
 
 /* PoP: safe_restore_db @ hermes_cli/backup_restore.py:_safe_restore_db */
-int safe_restore_db(const char *src, const char *dst) { return 1; }
+static int bk_is_store_name(const char *name) {
+    return name && (strcmp(name, "state.db") == 0 || strcmp(name, "shared-state.db") == 0);
+}
+
+static int bk_is_store_file_path(const char *path) {
+    if (!path) return 0;
+    const char *base = strrchr(path, '/');
+    base = base ? base + 1 : path;
+    if (bk_is_store_name(base)) return 1;
+    char rp[1400];
+    if (bk_resolve_path(path, rp, sizeof(rp))) {
+        const char *rb = strrchr(rp, '/');
+        rb = rb ? rb + 1 : rp;
+        if (bk_is_store_name(rb)) return 1;
+    }
+    return 0;
+}
+
+static int bk_verify_sqlite(const char *path) {
+    struct stat st;
+    if (!path || stat(path, &st) != 0) return 0;
+    if (st.st_size < 100) return 0;
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    unsigned char head[16];
+    size_t got = fread(head, 1, 16, f);
+    fclose(f);
+    if (got != 16 || memcmp(head, "SQLite format 3\0", 16) != 0) return 0;
+    sqlite3 *db = NULL;
+    if (sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, NULL) != SQLITE_OK) {
+        if (db) sqlite3_close(db);
+        return 0;
+    }
+    int ok = 0;
+    if (st.st_size > (2LL << 30)) {
+        sqlite3_stmt *stmt = NULL;
+        int good = 1;
+        if (sqlite3_prepare_v2(db, "PRAGMA schema_version", -1, &stmt, NULL) != SQLITE_OK) good = 0;
+        else { if (sqlite3_step(stmt) != SQLITE_ROW) good = 0; sqlite3_finalize(stmt); }
+        if (good) {
+            stmt = NULL;
+            if (sqlite3_prepare_v2(db, "SELECT count(*) FROM sqlite_master", -1, &stmt, NULL) != SQLITE_OK) good = 0;
+            else { if (sqlite3_step(stmt) != SQLITE_ROW) good = 0; sqlite3_finalize(stmt); }
+        }
+        ok = good;
+    } else {
+        sqlite3_stmt *stmt = NULL;
+        if (sqlite3_prepare_v2(db, "PRAGMA integrity_check", -1, &stmt, NULL) == SQLITE_OK) {
+            int all_ok = 1;
+            int rows = 0;
+            int rc;
+            while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
+                rows++;
+                const unsigned char *txt = sqlite3_column_text(stmt, 0);
+                if (!txt || strcmp((const char *)txt, "ok") != 0) all_ok = 0;
+            }
+            ok = all_ok && rows == 1 && rc == SQLITE_DONE;
+            sqlite3_finalize(stmt);
+        }
+    }
+    sqlite3_close(db);
+    return ok;
+}
+
+static int bk_sqlite_backup_api(const char *src, const char *dst) {
+    sqlite3 *sdb = NULL, *ddb = NULL;
+    if (sqlite3_open_v2(src, &sdb, SQLITE_OPEN_READONLY, NULL) != SQLITE_OK) {
+        if (sdb) sqlite3_close(sdb);
+        return 0;
+    }
+    if (sqlite3_open(dst, &ddb) != SQLITE_OK) {
+        if (ddb) sqlite3_close(ddb);
+        sqlite3_close(sdb);
+        return 0;
+    }
+    sqlite3_backup *b = sqlite3_backup_init(ddb, "main", sdb, "main");
+    if (!b) { sqlite3_close(ddb); sqlite3_close(sdb); return 0; }
+    int rc;
+    long tries = 0;
+    do {
+        rc = sqlite3_backup_step(b, 100);
+        if (rc == SQLITE_BUSY || rc == SQLITE_LOCKED) {
+            if (++tries > 1000) break;
+            struct timespec ts = {0, 10000000L};
+            nanosleep(&ts, NULL);
+        }
+    } while (rc == SQLITE_OK || rc == SQLITE_BUSY || rc == SQLITE_LOCKED);
+    sqlite3_backup_finish(b);
+    sqlite3_close(ddb);
+    sqlite3_close(sdb);
+    return rc == SQLITE_DONE;
+}
+
+typedef struct { char *home; int fd; } bk_held_lock_t;
+static bk_held_lock_t bk_held[32];
+static int bk_held_n = 0;
+
+static void bk_mkdir_parents(const char *path) {
+    char buf[1400];
+    snprintf(buf, sizeof(buf), "%s", path);
+    for (char *p = buf + 1; *p; p++) {
+        if (*p == '/') { *p = '\0'; mkdir(buf, 0777); *p = '/'; }
+    }
+    mkdir(buf, 0777);
+}
+
+static int bk_reserve_home(const char *home_in) {
+    char home[1400];
+    if (!bk_resolve_path(home_in, home, sizeof(home))) snprintf(home, sizeof(home), "%s", home_in);
+    for (int i = 0; i < bk_held_n; i++) if (strcmp(bk_held[i].home, home) == 0) return 1;
+    bk_mkdir_parents(home);
+    char lockpath[1500];
+    snprintf(lockpath, sizeof(lockpath), "%s/gateway.lock", home);
+    int fd = open(lockpath, O_RDWR | O_CREAT, 0644);
+    if (fd < 0) return 0;
+    if (_locking(fd, LK_NBLCK, 1) != 0) { close(fd); return 0; }
+    const char *rec = "{\"pid\":0}";
+    lseek(fd, 0, SEEK_SET);
+    ssize_t wr = write(fd, rec, strlen(rec));
+    (void)wr;
+    fsync(fd);
+    if (bk_held_n < 32) {
+        bk_held[bk_held_n].home = strdup(home);
+        bk_held[bk_held_n].fd = fd;
+        bk_held_n++;
+    } else close(fd);
+    return 1;
+}
+
+static void bk_release_home(const char *home_in) {
+    char home[1400];
+    if (!bk_resolve_path(home_in, home, sizeof(home))) snprintf(home, sizeof(home), "%s", home_in);
+    for (int i = 0; i < bk_held_n; i++) {
+        if (strcmp(bk_held[i].home, home) == 0) {
+            _locking(bk_held[i].fd, LK_UNLCK, 1);
+            close(bk_held[i].fd);
+            free(bk_held[i].home);
+            bk_held[i] = bk_held[bk_held_n - 1];
+            bk_held_n--;
+            return;
+        }
+    }
+}
+
+static long bk_restore_epoch(const char *path, int *err) {
+    *err = 0;
+    struct stat st;
+    if (!path || stat(path, &st) != 0) return 0;
+    sqlite3 *db = NULL;
+    if (sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, NULL) != SQLITE_OK) {
+        if (db) sqlite3_close(db);
+        *err = 1;
+        return 0;
+    }
+    sqlite3_stmt *stmt = NULL;
+    if (sqlite3_prepare_v2(db, "SELECT epoch FROM runtime_epoch WHERE singleton = 1", -1, &stmt, NULL) != SQLITE_OK) {
+        sqlite3_close(db);
+        return 0;
+    }
+    long v = 0;
+    int rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) v = (long)sqlite3_column_int64(stmt, 0);
+    else if (rc != SQLITE_DONE) *err = 1;
+    sqlite3_finalize(stmt);
+    sqlite3_close(db);
+    return v;
+}
+
+static int bk_copy_file_bytes(const char *src, const char *dst) {
+    FILE *in = fopen(src, "rb");
+    if (!in) return 0;
+    FILE *out = fopen(dst, "wb");
+    if (!out) { fclose(in); return 0; }
+    unsigned char buf[8192];
+    size_t n;
+    int ok = 1;
+    while ((n = fread(buf, 1, sizeof(buf), in)) > 0) {
+        if (fwrite(buf, 1, n, out) != n) { ok = 0; break; }
+    }
+    fclose(in);
+    if (fclose(out) != 0) ok = 0;
+    return ok;
+}
+
+static int bk_restore_db_pages(const char *src, const char *dst) {
+    sqlite3 *ddb = NULL;
+    if (sqlite3_open(dst, &ddb) == SQLITE_OK) {
+        char *em = NULL;
+        sqlite3_exec(ddb, "PRAGMA wal_checkpoint(TRUNCATE)", NULL, NULL, &em);
+        sqlite3_free(em);
+        sqlite3_close(ddb);
+    }
+    if (bk_sqlite_backup_api(src, dst)) {
+        struct stat st;
+        if (stat(src, &st) == 0) chmod(dst, (mode_t)(st.st_mode & 07777));
+        return 1;
+    }
+    char tmp[1400];
+    const char *slash = strrchr(dst, '/');
+    if (slash) snprintf(tmp, sizeof(tmp), "%.*s/.%s.snap_restore", (int)(slash - dst), dst, slash + 1);
+    else snprintf(tmp, sizeof(tmp), ".%s.snap_restore", dst);
+    if (!bk_copy_file_bytes(src, tmp)) return 0;
+    {
+        struct stat st;
+        if (stat(src, &st) == 0) chmod(tmp, (mode_t)(st.st_mode & 07777));
+    }
+    remove(dst);
+    char side[1500];
+    snprintf(side, sizeof(side), "%s-wal", dst); remove(side);
+    snprintf(side, sizeof(side), "%s-shm", dst); remove(side);
+    snprintf(side, sizeof(side), "%s-journal", dst); remove(side);
+    if (rename(tmp, dst) != 0) {
+        if (remove(dst) != 0) { remove(tmp); return 0; }
+        if (rename(tmp, dst) != 0) { remove(tmp); return 0; }
+    }
+    return 1;
+}
+
+int safe_restore_db(const char *src, const char *dst) {
+    if (!src || !dst) return 0;
+    if (!bk_verify_sqlite(src)) return 0;
+    const char *slash = strrchr(dst, '/');
+    char parent_abs[1400], parent_res[1400];
+    if (slash && slash != dst) {
+        snprintf(parent_abs, sizeof(parent_abs), "%.*s", (int)(slash - dst), dst);
+    } else snprintf(parent_abs, sizeof(parent_abs), ".");
+    bk_resolve_path(parent_abs, parent_res, sizeof(parent_res));
+    int acquired_abs = bk_reserve_home(parent_abs);
+    if (!acquired_abs) return 0;
+    int acquired_res = 0;
+    if (strcmp(parent_abs, parent_res) != 0) {
+        acquired_res = bk_reserve_home(parent_res);
+        if (!acquired_res) { bk_release_home(parent_abs); return 0; }
+    }
+    int result = 0;
+    const char *effective_src = src;
+    char staged[1400];
+    int have_staged = 0;
+    const char *base = slash ? slash + 1 : dst;
+    if (strcmp(base, "state.db") == 0) {
+        int err = 0;
+        long floor_v = bk_restore_epoch(dst, &err);
+        if (err) goto done;
+        int serr = 0;
+        long src_epoch = bk_restore_epoch(src, &serr);
+        if (serr) goto done;
+        if (floor_v > src_epoch) {
+            char tmpl[1400];
+            snprintf(tmpl, sizeof(tmpl), "%s/.restore-epoch-XXXXXX", parent_res);
+            char *td = mkdtemp(tmpl);
+            if (!td) goto done;
+            snprintf(staged, sizeof(staged), "%s/state.db", td);
+            if (!bk_sqlite_backup_api(src, staged)) {
+                char rmd[1400]; snprintf(rmd, sizeof(rmd), "%s", td); remove(staged); rmdir(rmd);
+                goto done;
+            }
+            sqlite3 *db = NULL;
+            if (sqlite3_open(staged, &db) == SQLITE_OK) {
+                char *em = NULL;
+                sqlite3_exec(db, "CREATE TABLE IF NOT EXISTS runtime_epoch (singleton INTEGER PRIMARY KEY CHECK (singleton = 1), epoch INTEGER NOT NULL CHECK (epoch > 0), instance_id TEXT NOT NULL)", NULL, NULL, &em);
+                sqlite3_free(em);
+                sqlite3_stmt *stmt = NULL;
+                if (sqlite3_prepare_v2(db, "INSERT INTO runtime_epoch VALUES(1,?, 'offline-restore') ON CONFLICT(singleton) DO UPDATE SET epoch=excluded.epoch, instance_id=excluded.instance_id", -1, &stmt, NULL) == SQLITE_OK) {
+                    sqlite3_bind_int64(stmt, 1, floor_v);
+                    sqlite3_step(stmt);
+                    sqlite3_finalize(stmt);
+                    sqlite3_exec(db, "COMMIT", NULL, NULL, NULL);
+                }
+                sqlite3_close(db);
+            }
+            {
+                struct stat sst;
+                if (stat(src, &sst) == 0) chmod(staged, (mode_t)(sst.st_mode & 07777));
+            }
+            effective_src = staged;
+            have_staged = 1;
+        }
+    }
+    result = bk_restore_db_pages(effective_src, dst);
+done:
+    if (have_staged) {
+        char staged_dir[1400];
+        snprintf(staged_dir, sizeof(staged_dir), "%s", staged);
+        char *sl = strrchr(staged_dir, '/');
+        if (sl) *sl = '\0';
+        remove(staged);
+        rmdir(staged_dir);
+    }
+    if (acquired_res) bk_release_home(parent_res);
+    bk_release_home(parent_abs);
+    return result;
+}
 
 /* ── minimal ZIP central-directory reader ───────────────────────────────────
  * Faithful projection of `zf.namelist()` for the backup-validation decision:
@@ -636,7 +930,65 @@ int count_session_rows(const char *db_path, long *out_sessions, long *out_messag
 }
 
 /* PoP: import_db_member @ hermes_cli/backup_restore.py:_import_db_member */
-int import_db_member(const char *src, const char *dst) { return 1; }
+int import_db_member(const char *zip_path, const char *member, const char *target, int new_file_mode, int count_mode, char *result_buf, size_t result_cap) {
+    if (result_cap) result_buf[0] = '\0';
+    if (!zip_path || !member || !target) return 0;
+    const char *slash = strrchr(target, '/');
+    char parent_abs[1400], parent_res[1400];
+    if (slash && slash != target) snprintf(parent_abs, sizeof(parent_abs), "%.*s", (int)(slash - target), target);
+    else snprintf(parent_abs, sizeof(parent_abs), ".");
+    bk_resolve_path(parent_abs, parent_res, sizeof(parent_res));
+    /* Reserve conflict: LIVE raises PermissionError on Windows (the failed
+       reserve's handle.close() surfaces it before OwnershipConflict reaches
+       the wrapper), so -2 distinguishes it from the wrapper's plain OSError. */
+    if (!bk_reserve_home(parent_abs)) return -2;
+    int acquired_res = 0;
+    if (strcmp(parent_abs, parent_res) != 0) {
+        acquired_res = bk_reserve_home(parent_res);
+        if (!acquired_res) { bk_release_home(parent_abs); return -2; }
+    }
+    int result = 0;
+    struct stat tst;
+    int target_exists = (stat(target, &tst) == 0);
+    if (!target_exists) {
+        int ok = extract_member_atomically(zip_path, member, target, new_file_mode);
+        if (ok && result_cap) snprintf(result_buf, result_cap, "null");
+        result = ok;
+        goto done;
+    }
+    {
+        long saved_mode = (long)(tst.st_mode & 07777);
+        char tmpl[1400];
+        const char *base = slash ? slash + 1 : target;
+        char prefix[96];
+        snprintf(prefix, sizeof(prefix), ".%.80s.", base);
+        snprintf(tmpl, sizeof(tmpl), "%s/%sXXXXXX", parent_res, prefix);
+        int fd = mkstemp(tmpl);
+        if (fd < 0) goto done;
+        close(fd);
+        remove(tmpl);
+        if (!extract_member_atomically(zip_path, member, tmpl, -1)) goto done;
+        if (!safe_restore_db(tmpl, target)) { remove(tmpl); goto done; }
+        chmod(target, (mode_t)saved_mode);
+        if (count_mode) {
+            long ns = 0, nm = 0;
+            if (count_session_rows(tmpl, &ns, &nm)) {
+                if (result_cap) snprintf(result_buf, result_cap, "%ld,%ld", ns, nm);
+            } else if (result_cap) snprintf(result_buf, result_cap, "null");
+        } else if (result_cap) snprintf(result_buf, result_cap, "null");
+        remove(tmpl);
+        {
+            char side[1500];
+            snprintf(side, sizeof(side), "%s-wal", tmpl); remove(side);
+            snprintf(side, sizeof(side), "%s-shm", tmpl); remove(side);
+        }
+        result = 1;
+    }
+done:
+    if (acquired_res) bk_release_home(parent_res);
+    bk_release_home(parent_abs);
+    return result;
+}
 
 /* PoP: sibling_profile_homes @ hermes_cli/backup.py:_sibling_profile_homes */
 static int bk_profile_id_ok(const char *name) {
