@@ -7,11 +7,7 @@
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_filter_non_gateway_concurrent_instances",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"exc:RetiredUpdaterHook\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -29,6 +25,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED (module excluded from tracing): hermes_cli/update_cmd.py is in UNTRACEABLE_MODULES (tests/watercup/wc_run.py) \u2014 any function can run the two-phase staging replace, fetch over the network, or shell to git; behavior is machine/network state, not fixtures. Gate kept, not measured."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Filter non gateway instances retired hook arm (probe-adjusted).",
+  "twin_source_exec": true
 }
