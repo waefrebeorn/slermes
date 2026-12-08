@@ -1,15 +1,32 @@
-"""twin for tools/async_delegation.py:interrupt_for_session (thin: shared runtime, cross-OS)."""
+"""twin for agent/subagents/background.py:interrupt_for_session."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/subagents/background.py"
     PY_FN = "interrupt_for_session"
-    C_FN = "async_delegation_interrupt_for_session"
+    C_FN = "interrupt_for_session"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        saved = getattr(mod, "_records", None)
+        try:
+            mod._records = {}
+            return str(self._fn(fx.get("session_key") or "k"))
+        finally:
+            mod._records = saved
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
