@@ -1,25 +1,12 @@
-/* gate: real__hermes_cli_model_setup_flows_py___model_flow_kimi — GAP sentinel for _model_flow_kimi */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_model_flow_kimi";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _model_flow_kimi <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_model_flow_kimi");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_model_flow_kimi");
-    }
-    return 0;
-}
+#include "hermes_json.h"
+char *msf_model_flow_kimi(const struct json_t *fx);
+int main(int argc,char**argv){ if(argc<3)return 2;
+ for(int i=2;i<argc;i++){ char *err=NULL; json_t *fx=json_parse(argv[i],&err);
+  WCUP_BEGIN("_model_flow_kimi");
+  char *r=fx?msf_model_flow_kimi(fx):NULL; WCUP_VALSTR(r?r:"ERROR:IndexError"); free(r);
+  char cup[32]; WCUP_FINALIZE(cup,sizeof cup); printf("%s\n",cup);
+  WCUP_END("_model_flow_kimi"); if (fx) json_free(fx);} return 0;}

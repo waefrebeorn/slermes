@@ -235,3 +235,239 @@ char *msf_model_flow_openai_codex(const struct json_t *fx) {
     msf_ev_activate(events, "openai-codex", selected, "https://chatgpt.com/backend-api/codex");
     return msf_render_events(events);
 }
+
+static void msf_ev_finish(json_node_t *events, const char *provider, const json_node_t *selected,
+                          const char *base_url, const char *api_mode, int drop_base, int drop_api) {
+    const char *sel = (selected && selected->type == JSON_STRING) ? selected->str_val : NULL;
+    json_node_t *ev = json_new_array();
+    if (!sel || !*sel) {
+        json_array_append(ev, json_new_string("finish_none"));
+        json_array_append(ev, json_new_string(provider));
+    } else {
+        json_array_append(ev, json_new_string("finish"));
+        json_array_append(ev, json_new_string(provider));
+        json_array_append(ev, json_new_string(sel));
+        if (base_url) json_array_append(ev, json_new_string(base_url)); else json_array_append(ev, json_new_null());
+        if (api_mode) json_array_append(ev, json_new_string(api_mode)); else json_array_append(ev, json_new_null());
+        json_array_append(ev, json_new_bool(drop_base ? 1 : 0));
+        json_array_append(ev, json_new_bool(drop_api ? 1 : 0));
+    }
+    json_array_append(events, ev);
+}
+
+static void msf_ev_ensure(json_node_t *events, const json_t *fx) {
+    json_node_t *ev = json_new_array();
+    json_array_append(ev, json_new_string("ensure_key"));
+    const char *ex = msf_fx_str(fx, "existing_key");
+    const char *rs = msf_fx_str(fx, "resolved_key");
+    if (ex) json_array_append(ev, json_new_string(ex)); else json_array_append(ev, json_new_null());
+    if (rs) json_array_append(ev, json_new_string(rs)); else json_array_append(ev, json_new_null());
+    json_array_append(ev, json_new_bool(msf_fx_bool(fx, "abort", 0)));
+    json_array_append(events, ev);
+}
+
+char *msf_model_flow_openrouter(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    msf_ev_ensure(events, fx);
+    if (msf_fx_bool(fx, "abort", 0)) return msf_render_events(events);
+    const json_node_t *selected = json_obj_get(fx, "selected");
+    msf_ev_prompt(events, selected);
+    msf_ev_finish(events, "openrouter", selected, "https://openrouter.ai/api/v1", "chat_completions", 0, 0);
+    return msf_render_events(events);
+}
+
+char *msf_model_flow_ai_gateway(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("api_key"));
+        const char *rs = msf_fx_str(fx, "resolved_key");
+        if (rs) json_array_append(ev, json_new_string(rs)); else json_array_append(ev, json_new_null());
+        json_array_append(ev, json_new_bool(msf_fx_bool(fx, "abort", 0)));
+        json_array_append(events, ev);
+    }
+    if (msf_fx_bool(fx, "abort", 0)) return msf_render_events(events);
+    const json_node_t *selected = json_obj_get(fx, "selected");
+    msf_ev_prompt(events, selected);
+    msf_ev_finish(events, "ai-gateway", selected, "https://ai-gateway.vercel.sh/v1", "chat_completions", 0, 0);
+    return msf_render_events(events);
+}
+
+char *msf_model_flow_kimi(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    msf_ev_ensure(events, fx);
+    if (msf_fx_bool(fx, "abort", 0)) return msf_render_events(events);
+    const char *resolved = msf_fx_str(fx, "resolved_key");
+    int is_coding = resolved && strncmp(resolved, "sk-kimi-", 8) == 0;
+    const char *effective_base = is_coding ? "https://api.kimi.com/coding" : "https://api.moonshot.ai/v1";
+    const char *env_base = msf_fx_str(fx, "env_base");
+    if (env_base && *env_base) {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("save_env"));
+        json_array_append(ev, json_new_string("KIMI_BASE_URL"));
+        json_array_append(ev, json_new_string(""));
+        json_array_append(events, ev);
+    }
+    const json_node_t *models = json_obj_get(fx, is_coding ? "models_coding" : "models_moonshot");
+    json_node_t *selected = NULL;
+    int have_selected = 0;
+    if (models && models->type == JSON_ARRAY && json_array_count(models) > 0) {
+        selected = (json_node_t *)json_obj_get(fx, "selected");
+        have_selected = 1;
+        msf_ev_prompt(events, selected);
+        msf_ev_finish(events, "kimi-coding", selected, effective_base, NULL, 0, 1);
+    } else {
+        const char *askv = msf_fx_str(fx, "ask_value");
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("ask"));
+        if (askv) json_array_append(ev, json_new_string(askv)); else json_array_append(ev, json_new_null());
+        json_array_append(events, ev);
+        json_node_t *wrap = askv ? json_new_string(askv) : json_new_null();
+        msf_ev_finish(events, "kimi-coding", wrap, effective_base, NULL, 0, 1);
+        json_free(wrap);
+        have_selected = 1;
+    }
+    (void)have_selected;
+    return msf_render_events(events);
+}
+
+char *msf_model_flow_stepfun(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    msf_ev_ensure(events, fx);
+    if (msf_fx_bool(fx, "abort", 0)) { json_node_t *_r = json_new_object(); json_object_set(_r, "events", events); const json_node_t *_cm = json_obj_get(fx, "config_model"); json_object_set(_r, "config_model", _cm ? json_copy(_cm) : json_new_null()); char *_s = json_serialize(_r); json_free(_r); return _s; }
+    const char *env_base = msf_fx_str(fx, "env_base");
+    char current_base_buf[1024];
+    const char *current_base = env_base ? env_base : "";
+    if (!*current_base) {
+        const json_node_t *mc = json_obj_get(fx, "config_model");
+        const char *mb = (mc && mc->type == JSON_OBJECT) ? msf_fx_str(mc, "base_url") : NULL;
+        char *tr = strip_inplace(dupstr(mb ? mb : ""));
+        snprintf(current_base_buf, sizeof(current_base_buf), "%s", tr);
+        free(tr);
+        current_base = current_base_buf;
+    }
+    const char *infer_input = *current_base ? current_base : "https://api.stepfun.ai/step_plan/v1";
+    char infer_low[1024];
+    snprintf(infer_low, sizeof(infer_low), "%s", infer_input);
+    for (char *p = infer_low; *p; p++) *p = (char)tolower((unsigned char)*p);
+    const char *current_region = strstr(infer_low, "api.stepfun.com") ? "china" : "international";
+    long region_idx = msf_fx_long_or(fx, "region_idx", -9999);
+    const json_node_t *rnode = json_obj_get(fx, "region_idx");
+    int region_is_null = !rnode || rnode->type == JSON_NULL;
+    const char *region_keys[3];
+    const char *region_sel_key = NULL;
+    if (region_is_null) {
+        { json_node_t *_r = json_new_object(); json_object_set(_r, "events", events); const json_node_t *_cm = json_obj_get(fx, "config_model"); json_object_set(_r, "config_model", _cm ? json_copy(_cm) : json_new_null()); char *_s = json_serialize(_r); json_free(_r); return _s; }
+    }
+    {
+        const char *ordered[3];
+        int oi = 0;
+        if (strcmp(current_region, "international") == 0) { ordered[oi++] = "international"; ordered[oi++] = "china"; }
+        else { ordered[oi++] = "china"; ordered[oi++] = "international"; }
+        ordered[oi++] = "cancel";
+        long idx = region_idx;
+        if (idx < 0) idx += 3;
+        if (idx < 0 || idx >= 3) { json_free(events); return NULL; }
+        region_sel_key = ordered[idx];
+        (void)region_keys;
+    }
+    if (strcmp(region_sel_key, "cancel") == 0) { json_node_t *_r = json_new_object(); json_object_set(_r, "events", events); const json_node_t *_cm = json_obj_get(fx, "config_model"); json_object_set(_r, "config_model", _cm ? json_copy(_cm) : json_new_null()); char *_s = json_serialize(_r); json_free(_r); return _s; }
+    const char *effective_base = strcmp(region_sel_key, "china") == 0
+        ? "https://api.stepfun.com/step_plan/v1" : "https://api.stepfun.ai/step_plan/v1";
+    {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("save_env"));
+        json_array_append(ev, json_new_string("STEPFUN_BASE_URL"));
+        json_array_append(ev, json_new_string(effective_base));
+        json_array_append(events, ev);
+    }
+    const json_node_t *models = json_obj_get(fx, "provider_models");
+    int have_models = models && models->type == JSON_ARRAY && json_array_count(models) > 0;
+    if (!have_models) {
+        models = json_obj_get(fx, "fetched_models");
+        have_models = models && models->type == JSON_ARRAY && json_array_count(models) > 0;
+    }
+    const json_node_t *selected = NULL;
+    json_node_t *wrap = NULL;
+    if (have_models) {
+        selected = json_obj_get(fx, "selected");
+        msf_ev_prompt(events, selected);
+    } else {
+        const char *askv = msf_fx_str(fx, "ask_value");
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("ask"));
+        if (askv) json_array_append(ev, json_new_string(askv)); else json_array_append(ev, json_new_null());
+        json_array_append(events, ev);
+        wrap = askv ? json_new_string(askv) : json_new_null();
+        selected = wrap;
+    }
+    msf_ev_finish(events, "stepfun", selected, effective_base, NULL, 0, 1);
+    json_node_t *root = json_new_object();
+    json_object_set(root, "events", events);
+    const json_node_t *mcfg = json_obj_get(fx, "config_model");
+    const char *sel_str = (selected && selected->type == JSON_STRING) ? selected->str_val : NULL;
+    if (sel_str && *sel_str) {
+        const json_node_t *ms = json_obj_get(fx, "model_section");
+        json_object_set(root, "config_model", ms ? json_copy(ms) : json_new_null());
+    } else {
+        json_object_set(root, "config_model", mcfg ? json_copy(mcfg) : json_new_null());
+    }
+    if (wrap) json_free(wrap);
+    char *ser = json_serialize(root);
+    json_free(root);
+    return ser;
+}
+
+char *msf_model_flow_vertex(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    const json_node_t *ask_p = json_obj_get(fx, "ask_project");
+    if (!ask_p || ask_p->type == JSON_NULL) return msf_render_events(events);
+    const char *project_input = (ask_p->type == JSON_STRING) ? ask_p->str_val : "";
+    const json_node_t *vcfg = json_obj_get(fx, "cfg_vertex");
+    const char *current_project = "";
+    const char *current_region = "global";
+    char region_buf[256];
+    if (vcfg && vcfg->type == JSON_OBJECT) {
+        const char *cp = msf_fx_str(vcfg, "project_id");
+        if (cp) current_project = cp;
+        const char *cr = msf_fx_str(vcfg, "region");
+        if (cr && *cr) {
+            char *tr = strip_inplace(dupstr(cr));
+            snprintf(region_buf, sizeof(region_buf), "%s", *tr ? tr : "global");
+            free(tr);
+            current_region = region_buf;
+        }
+    }
+    const char *project_id = *project_input ? project_input : current_project;
+    const json_node_t *ask_r = json_obj_get(fx, "ask_region");
+    if (!ask_r || ask_r->type == JSON_NULL) { json_free(events); return msf_render_events(events); }
+    const char *region_input = (ask_r->type == JSON_STRING) ? ask_r->str_val : "";
+    const char *region = *region_input ? region_input : current_region;
+    const json_node_t *selected = json_obj_get(fx, "selected");
+    msf_ev_prompt(events, selected);
+    const char *sel_str = (selected && selected->type == JSON_STRING) ? selected->str_val : NULL;
+    if (sel_str && *sel_str) {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("finish"));
+        json_array_append(ev, json_new_string("vertex"));
+        json_array_append(ev, json_new_string(sel_str));
+        json_array_append(ev, json_new_null());
+        json_array_append(ev, json_new_null());
+        json_array_append(ev, json_new_bool(1));
+        json_array_append(ev, json_new_bool(1));
+        json_array_append(events, ev);
+        json_node_t *vc = json_new_object();
+        json_object_set(vc, "project_id", json_new_string(project_id ? project_id : ""));
+        json_object_set(vc, "region", json_new_string(region));
+        json_node_t *ev2 = json_new_array();
+        json_array_append(ev2, json_new_string("cfg_vertex"));
+        json_array_append(ev2, vc);
+        json_array_append(events, ev2);
+    } else {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("finish_none"));
+        json_array_append(ev, json_new_string("vertex"));
+        json_array_append(events, ev);
+    }
+    return msf_render_events(events);
+}

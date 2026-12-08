@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_flow_vertex",
+  "c_fn": "msf_model_flow_vertex",
   "py_module": "hermes_cli/model_setup_flows.py",
   "py_fn": "_model_flow_vertex",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"env_vertex\": \"/sa.json\", \"env_google\": null, \"cfg_vertex\": {\"project_id\": \"proj-1\", \"region\": \"us-central1\"}, \"ask_project\": \"proj-x\", \"ask_region\": \"\", \"models\": [\"google/gemini-3-pro-preview\"], \"selected\": \"google/gemini-3-pro-preview\"}",
+    "{\"env_vertex\": null, \"env_google\": null, \"cfg_vertex\": {}, \"ask_project\": null, \"ask_region\": \"us\", \"models\": [\"google/gemini-3-pro-preview\"], \"selected\": \"google/gemini-3-pro-preview\"}",
+    "{\"env_vertex\": null, \"env_google\": \"/adc.json\", \"cfg_vertex\": {\"project_id\": \"\", \"region\": \"global\"}, \"ask_project\": \"\", \"ask_region\": \"europe-west1\", \"models\": [\"google/gemini-3-flash-preview\"], \"selected\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___model_flow_vertex"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python (seam-stubbed twin)"
 }
