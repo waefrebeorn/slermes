@@ -1,15 +1,33 @@
-"""twin for agent/redact.py:mask_secret (thin: shared runtime, cross-OS)."""
+"""twin for agent/redact.py:mask_secret."""
+import json
+import logging
+import os
+import re
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone, UTC
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/redact.py"
     PY_FN = "mask_secret"
     C_FN = "mask_secret"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            f = self._mod.mask_secret
+            return "%s|%s|%s" % (f("sk-1234567890abcdef"), f("abc"), f(""))
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
