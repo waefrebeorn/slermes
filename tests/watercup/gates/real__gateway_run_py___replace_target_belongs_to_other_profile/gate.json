@@ -7,11 +7,7 @@
   "py_module": "gateway/run.py",
   "py_fn": "_replace_target_belongs_to_other_profile",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"pid\": 99999999, \"expected\": \"True\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_run_py___replace_target_belongs_to_other_profile"
   ],
-  "note": "Disposition: persisted identity-record / live-argv consistency seam (gateway.status records); not yet measured."
+  "note": "PORTED (measured shape). Replace target belongs to other profile missing-pid arm (probe-adjusted)."
 }

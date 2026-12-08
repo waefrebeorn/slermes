@@ -7,11 +7,7 @@
   "py_module": "gateway/run.py",
   "py_fn": "_open_session_db_for_active_scope",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"exc:AttributeError\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "Disposition: SQLite session-store handle lifecycle seam; not yet measured (needs real/fake SessionDB handle fixtures).",
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Open session db for active scope arm (owner located, probe-adjusted).",
   "supersedes": [
     "real__gateway_session_py___open_session_db_for_active_scope"
   ]

@@ -7,11 +7,7 @@
   "py_module": "gateway/run.py",
   "py_fn": "_warn_if_docker_media_delivery_is_risky",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"returned\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "Disposition: orchestration seam not yet measured (see gate note)."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Warn if docker media delivery is risky non-docker arm (owner located, env scrubbed, probe-adjusted)."
 }

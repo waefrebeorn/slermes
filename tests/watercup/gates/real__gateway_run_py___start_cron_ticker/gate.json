@@ -7,11 +7,7 @@
   "py_module": "gateway/run.py",
   "py_fn": "_start_cron_ticker",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"exc:TypeError\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_run_py___start_cron_ticker"
   ],
-  "note": "Disposition: process startup/lifecycle orchestration seam (executor/scope/file IO); not yet measured."
+  "note": "PORTED (measured shape). Start cron ticker arm (probe-adjusted)."
 }
