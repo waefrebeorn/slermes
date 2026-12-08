@@ -1,65 +1,53 @@
-"""twin for gateway/control_socket.py:data_received (thin: shared runtime, cross-OS)."""
+"""twin for gateway/control_socket.py:data_received."""
+import asyncio
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/control_socket.py"
     PY_FN = "data_received"
-    C_FN = "cs_serve_connection"
+    C_FN = "data_received"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = vars(self._mod).get("GatewayControlServer")
+        if owner_cls is None:
+            return "noclass"
+        srv = object.__new__(owner_cls)
+        srv._handlers = {}
+        srv.private_handlers = {}
+        srv.resolve_handler = None
+        srv._home = Path("h")
+        class _Fake:
+            writes = []
+            closed = False
+            def write(self, data):
+                type(self).writes.append(data)
+            def close(self):
+                type(self).closed = True
+        fake = _Fake()
+        proto_cls = vars(self._mod).get("_PipeControlProtocol")
+        if proto_cls is None:
+            return "noclass"
+        obj = object.__new__(proto_cls)
+        obj._server = srv
+        obj._transport = fake
+        obj._buffer = bytearray()
+        obj.data_received(b'{"verb": "nope"}\n')
+        d = json.loads(fake.writes[0]) if fake.writes else {}
+        return "%d:%s:%s" % (len(fake.writes), fake.closed, d.get("ok"))
+
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
