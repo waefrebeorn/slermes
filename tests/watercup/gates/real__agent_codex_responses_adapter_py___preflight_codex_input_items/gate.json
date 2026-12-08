@@ -3,15 +3,27 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_preflight_codex_input_items",
+  "c_fn": "preflight_codex_input_items",
   "py_module": "agent/codex_responses_adapter.py",
   "py_fn": "_preflight_codex_input_items",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"items\": [{\"role\": \"user\", \"content\": \"hello <|start|>\"}], \"sanitize\": true}",
+    "{\"items\": [{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"hi\"}, {\"type\": \"input_text\", \"text\": \"there\"}]}]}",
+    "{\"items\": [{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"yo\"}]}]}",
+    "{\"items\": [{\"role\": \"assistant\", \"id\": \"msg_123\", \"status\": \"completed\", \"content\": [{\"type\": \"output_text\", \"text\": \"done\"}]}]}",
+    "{\"items\": [{\"role\": \"assistant\", \"id\": \"msg_123\", \"status\": \"completed\", \"content\": [{\"type\": \"output_text\", \"text\": \"done\"}]}], \"drop\": true}",
+    "{\"items\": [{\"role\": \"assistant\", \"id\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"content\": [{\"type\": \"output_text\", \"text\": \"done\"}]}]}",
+    "{\"items\": [{\"type\": \"function_call\", \"call_id\": \" call_1 \", \"name\": \"my tool!\", \"arguments\": {\"a\": 1}}]}",
+    "{\"items\": [{\"type\": \"function_call\", \"name\": \"f\"}]}",
+    "{\"items\": [{\"type\": \"function_call_output\", \"call_id\": \"c1\", \"output\": \"result <|end|>\"}], \"sanitize\": true}",
+    "{\"items\": [{\"type\": \"function_call_output\", \"call_id\": \"c1\", \"output\": [{\"type\": \"input_text\", \"text\": \"t\"}, {\"type\": \"input_image\", \"image_url\": \"http://x/y.png\"}, {\"type\": \"other\", \"text\": \"skip\"}]}]}",
+    "{\"items\": [{\"type\": \"reasoning\", \"id\": \"r1\", \"encrypted_content\": \"enc1\", \"summary\": [{\"type\": \"summary_text\", \"text\": \"s\"}]}, {\"type\": \"reasoning\", \"id\": \"r1\", \"encrypted_content\": \"enc1\", \"summary\": []}, {\"type\": \"compaction\", \"encrypted_content\": \"cenc\"}]}",
+    "{\"items\": [{\"role\": \"developer\", \"content\": \"be brief\"}]}",
+    "{\"items\": [{\"role\": \"assistant\", \"content\": \"x\", \"phase\": \"Final_Answer\"}, {\"role\": \"assistant\", \"content\": \"y\", \"phase\": \"bogus\"}]}",
+    "{\"items\": []}",
+    "{\"items\": \"nope\"}",
+    "{\"items\": [{\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": \"\"}]}]}",
+    "{\"items\": [{\"role\": \"assistant\", \"id\": \"m1\", \"content\": [{\"type\": \"image_url\", \"image_url\": \"http://x/y.png\"}]}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +38,11 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "agent_codex_responses_adapter_py___preflight_codex_input_items"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

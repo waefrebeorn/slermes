@@ -937,187 +937,376 @@ json_node_t *chat_messages_to_responses_input(const json_node_t *messages,
 }
 
 /* ── _preflight_codex_input_items ──────────────────────────────────────── */
+static char *cra_pf_trimdup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && isspace((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && isspace((unsigned char)s[len-1])) len--;
+    return strndup(s, len);
+}
+
+static int cra_pf_nonblank(const char *s) {
+    if (!s) return 0;
+    while (*s && isspace((unsigned char)*s)) s++;
+    return *s != '\0';
+}
+
+static char *cra_pf_pystr(const json_node_t *v) {
+    if (!v) return strdup("");
+    switch (v->type) {
+        case JSON_STRING: { const char *s = json_string_value(v); return strdup(s ? s : ""); }
+        case JSON_NULL: return strdup("");
+        case JSON_BOOL: return strdup(v->bool_val ? "True" : "False");
+        default: return json_serialize(v);
+    }
+}
+
+static char *cra_pf_coerce_tool_name(const char *name) {
+    if (!name) return strdup("fn");
+    size_t len = strlen(name);
+    int valid = len >= 1 && len <= 64;
+    for (size_t i = 0; valid && i < len; i++) {
+        unsigned char c = (unsigned char)name[i];
+        if (!isalnum(c) && c != '_' && c != '-') valid = 0;
+    }
+    if (valid) return strdup(name);
+    char *tmp = cra_pf_trimdup(name);
+    char *out = malloc(strlen(tmp) + 1);
+    if (!out) { free(tmp); return strdup("fn"); }
+    size_t w = 0;
+    int prev_us = 0;
+    for (char *p = tmp; *p; p++) {
+        unsigned char c = (unsigned char)*p;
+        char oc = (isalnum(c) || c == '_' || c == '-') ? (char)c : '_';
+        if (oc == '_') { if (prev_us) continue; prev_us = 1; } else prev_us = 0;
+        out[w++] = oc;
+    }
+    while (w > 0 && out[w-1] == '_') w--;
+    size_t start = 0;
+    while (start < w && out[start] == '_') start++;
+    size_t outlen = w - start;
+    if (outlen > 64) outlen = 64;
+    char *res = strndup(out + start, outlen);
+    free(tmp); free(out);
+    if (!res || !*res) { free(res); return strdup("fn"); }
+    return res;
+}
+
+static char *cra_pf_unsupported_media(const char *url) {
+    if (!url) return NULL;
+    const char *comma = strchr(url, ',');
+    size_t limit = comma ? (size_t)(comma - url) : strlen(url);
+    char header[256];
+    if (limit >= sizeof(header)) limit = sizeof(header) - 1;
+    for (size_t i = 0; i < limit; i++) header[i] = (char)tolower((unsigned char)url[i]);
+    header[limit] = '\0';
+    if (strncmp(header, "data:image/", 11) != 0) return NULL;
+    const char *st = header + 11;
+    const char *semi = strchr(st, ';');
+    size_t sl = semi ? (size_t)(semi - st) : strlen(st);
+    while (sl > 0 && isspace((unsigned char)st[sl-1])) sl--;
+    while (*st && isspace((unsigned char)*st)) { st++; if (sl) sl--; }
+    char subtype[48];
+    if (sl == 0) return strdup("image/unknown");
+    if (sl >= sizeof(subtype)) sl = sizeof(subtype) - 1;
+    memcpy(subtype, st, sl); subtype[sl] = '\0';
+    char media[80];
+    if (strcmp(subtype, "jpg") == 0) snprintf(media, sizeof(media), "image/jpeg");
+    else snprintf(media, sizeof(media), "image/%s", subtype);
+    if (strcmp(media, "image/jpeg")==0 || strcmp(media, "image/png")==0 ||
+        strcmp(media, "image/gif")==0 || strcmp(media, "image/webp")==0) return NULL;
+    return strdup(media);
+}
+
+static json_node_t *cra_pf_input_image(const json_node_t *part, const char *role, int keep_empty_url) {
+    if (role && strcmp(role, "assistant") == 0) {
+        json_node_t *o = json_new_object();
+        json_object_set(o, "type", json_new_string("output_text"));
+        json_object_set(o, "text", json_new_string("[Assistant image omitted during replay]"));
+        return o;
+    }
+    json_node_t *un = json_object_get(part, "image_url");
+    const char *detail = json_get_str(part, "detail", NULL);
+    const char *url = "";
+    if (un && un->type == JSON_STRING) url = json_string_value(un);
+    else if (un && un->type == JSON_OBJECT) {
+        url = json_get_str(un, "url", "");
+        const char *dd = json_get_str(un, "detail", NULL);
+        if (dd) detail = dd;
+    }
+    if (!url) url = "";
+    if (!*url && !keep_empty_url) return NULL;
+    char *unsupported = cra_pf_unsupported_media(url);
+    if (unsupported) {
+        char msg[176];
+        snprintf(msg, sizeof(msg), "[image omitted: %s is not a supported image format]", unsupported);
+        free(unsupported);
+        json_node_t *o = json_new_object();
+        json_object_set(o, "type", json_new_string("input_text"));
+        json_object_set(o, "text", json_new_string(msg));
+        return o;
+    }
+    json_node_t *o = json_new_object();
+    json_object_set(o, "type", json_new_string("input_image"));
+    json_object_set(o, "image_url", json_new_string(url));
+    if (detail && cra_pf_nonblank(detail)) {
+        char *dt = cra_pf_trimdup(detail);
+        json_object_set(o, "detail", json_new_string(dt));
+        free(dt);
+    }
+    return o;
+}
+
+static char *cra_pf_sanitize(const char *text, int sanitize_harmony) {
+    if (!text) text = "";
+    return sanitize_harmony ? neutralize_harmony_tokens(text) : strdup(text);
+}
+
 json_node_t *preflight_codex_input_items(const json_node_t *raw_items,
-                                               int is_github, int sanitize_harmony,
+                                               int drop_replay_item_ids, int sanitize_harmony,
                                                char *err_buf, size_t err_len) {
     if (!raw_items || raw_items->type != JSON_ARRAY) {
         if (err_buf) snprintf(err_buf, err_len, "Codex Responses input must be a list of input items.");
         return NULL;
     }
     json_node_t *normalized = json_new_array();
+    char **seen = NULL; size_t seen_n = 0, seen_cap = 0;
     size_t n = json_array_count(raw_items);
     for (size_t idx = 0; idx < n; idx++) {
         json_node_t *item = json_get(raw_items, idx);
         if (!item || item->type != JSON_OBJECT) {
             if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] must be an object.", idx);
-            json_free(normalized); return NULL;
+            json_free(normalized); goto pf_fail;
         }
-        const char *item_type = json_get_str(item, "type", "");
-        if (strcmp(item_type, "function_call") == 0) {
+        const char *item_type = json_get_str(item, "type", NULL);
+        if (item_type && strcmp(item_type, "function_call") == 0) {
             const char *call_id = json_get_str(item, "call_id", NULL);
             const char *name = json_get_str(item, "name", NULL);
-            if (!call_id || !*call_id) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] function_call is missing call_id.", idx); json_free(normalized); return NULL; }
-            if (!name || !*name) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] function_call is missing name.", idx); json_free(normalized); return NULL; }
+            if (!cra_pf_nonblank(call_id)) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] function_call is missing call_id.", idx); json_free(normalized); goto pf_fail; }
+            if (!cra_pf_nonblank(name)) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] function_call is missing name.", idx); json_free(normalized); goto pf_fail; }
             json_node_t *a = json_object_get(item, "arguments");
             char *args = NULL;
-            if (a && a->type == JSON_OBJECT) args = json_serialize(a);
-            else if (a && a->type == JSON_STRING) args = strdup(json_string_value(a));
-            else args = strdup("{}");
+            if (!a) args = strdup("{}");
+            else if (a->type == JSON_OBJECT) args = json_dumps_default(a);
+            else if (a->type == JSON_STRING) { char *tr = cra_pf_trimdup(json_string_value(a)); args = (*tr) ? tr : strdup("{}"); if (args != tr) free(tr); }
+            else if (a->type == JSON_BOOL) args = strdup(a->bool_val ? "True" : "False");
+            else if (a->type == JSON_NULL) args = strdup("None");
+            else args = json_serialize(a);
+            char *args_trim = cra_pf_trimdup(args ? args : "{}");
+            if (!*args_trim) { free(args_trim); args_trim = strdup("{}"); }
+            char *san = cra_pf_sanitize(args_trim, sanitize_harmony);
+            char *cid = cra_pf_trimdup(call_id);
+            char *cname = cra_pf_coerce_tool_name(name);
             json_node_t *o = json_new_object();
             json_object_set(o, "type", json_new_string("function_call"));
-            json_object_set(o, "call_id", json_new_string(call_id));
-            json_object_set(o, "name", json_new_string(name));
-            char *san = sanitize_harmony ? neutralize_harmony_tokens(args) : strdup(args ? args : "{}");
+            json_object_set(o, "call_id", json_new_string(cid));
+            json_object_set(o, "name", json_new_string(cname));
             json_object_set(o, "arguments", json_new_string(san ? san : "{}"));
-            free(san); free(args);
+            free(args); free(args_trim); free(san); free(cid); free(cname);
             json_array_append(normalized, o);
             continue;
         }
-        if (strcmp(item_type, "function_call_output") == 0) {
+        if (item_type && strcmp(item_type, "function_call_output") == 0) {
             const char *call_id = json_get_str(item, "call_id", NULL);
-            if (!call_id || !*call_id) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] function_call_output is missing call_id.", idx); json_free(normalized); return NULL; }
+            if (!cra_pf_nonblank(call_id)) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] function_call_output is missing call_id.", idx); json_free(normalized); goto pf_fail; }
             json_node_t *output = json_object_get(item, "output");
-            if (!output) output = json_new_string("");
-            if (output->type == JSON_ARRAY) {
+            char *cid = cra_pf_trimdup(call_id);
+            json_node_t *o = json_new_object();
+            json_object_set(o, "type", json_new_string("function_call_output"));
+            json_object_set(o, "call_id", json_new_string(cid));
+            free(cid);
+            if (output && output->type == JSON_ARRAY) {
                 json_node_t *cleaned = json_new_array();
                 size_t cn = json_array_count(output);
                 for (size_t k = 0; k < cn; k++) {
                     json_node_t *part = json_get(output, k);
                     if (!part || part->type != JSON_OBJECT) continue;
-                    const char *pt = json_get_str(part, "type", "");
-                    if (strcmp(pt, "input_text") == 0) {
-                        const char *t = json_get_str(part, "text", "");
-                        if (t && *t) { json_node_t *o = json_new_object(); json_object_set(o,"type",json_new_string("input_text")); json_object_set(o,"text",json_new_string(t)); json_array_append(cleaned,o); }
-                    } else if (strcmp(pt, "input_image") == 0) {
-                        const char *url = json_get_str(part, "image_url", NULL);
-                        if (url && *url) { json_node_t *o = json_new_object(); json_object_set(o,"type",json_new_string("input_image")); json_object_set(o,"image_url",json_new_string(url)); const char *d = json_get_str(part,"detail",NULL); if (d&&*d) json_object_set(o,"detail",json_new_string(d)); json_array_append(cleaned,o); }
+                    const char *pt = json_get_str(part, "type", NULL);
+                    if (pt && strcmp(pt, "input_text") == 0) {
+                        const char *tx = json_get_str(part, "text", NULL);
+                        if (tx && *tx) {
+                            char *san = cra_pf_sanitize(tx, sanitize_harmony);
+                            json_node_t *po = json_new_object();
+                            json_object_set(po, "type", json_new_string("input_text"));
+                            json_object_set(po, "text", json_new_string(san ? san : ""));
+                            free(san);
+                            json_array_append(cleaned, po);
+                        }
+                    } else if (pt && strcmp(pt, "input_image") == 0) {
+                        json_node_t *iu = json_object_get(part, "image_url");
+                        int nonempty = 0;
+                        if (iu && iu->type == JSON_STRING && *json_string_value(iu)) nonempty = 1;
+                        if (nonempty) {
+                            json_node_t *im = cra_pf_input_image(part, "user", 0);
+                            json_array_append(cleaned, im ? im : json_new_null());
+                        }
                     }
                 }
+                if (json_array_count(cleaned) > 0) json_object_set(o, "output", cleaned);
+                else { json_free(cleaned); json_object_set(o, "output", json_new_string("")); }
+            } else {
+                char *txt = cra_pf_pystr(output);
+                char *san = cra_pf_sanitize(txt, sanitize_harmony);
+                json_object_set(o, "output", json_new_string(san ? san : ""));
+                free(txt); free(san);
+            }
+            json_array_append(normalized, o);
+            continue;
+        }
+        if (item_type && (strcmp(item_type, "reasoning") == 0 || strcmp(item_type, "compaction") == 0)) {
+            const char *enc = json_get_str(item, "encrypted_content", NULL);
+            if (!enc || !*enc) continue;
+            if (strcmp(item_type, "compaction") == 0) {
                 json_node_t *o = json_new_object();
-                json_object_set(o, "type", json_new_string("function_call_output"));
-                json_object_set(o, "call_id", json_new_string(call_id));
-                json_object_set(o, "output", json_array_count(cleaned) > 0 ? cleaned : json_new_string(""));
+                json_object_set(o, "type", json_new_string("compaction"));
+                json_object_set(o, "encrypted_content", json_new_string(enc));
                 json_array_append(normalized, o);
                 continue;
             }
-            char *out = NULL;
-            if (output->type == JSON_STRING) out = strdup(json_string_value(output));
-            else out = json_serialize(output);
-            char *san = sanitize_harmony ? neutralize_harmony_tokens(out) : out;
+            const char *iid = json_get_str(item, "id", NULL);
+            if (iid && *iid) {
+                int dup = 0;
+                for (size_t s = 0; s < seen_n; s++) if (strcmp(seen[s], iid) == 0) { dup = 1; break; }
+                if (dup) continue;
+                if (seen_n == seen_cap) {
+                    size_t nc = seen_cap ? seen_cap * 2 : 8;
+                    char **ns = realloc(seen, nc * sizeof(char *));
+                    if (!ns) { json_free(normalized); goto pf_fail; }
+                    seen = ns; seen_cap = nc;
+                }
+                seen[seen_n++] = strdup(iid);
+            }
             json_node_t *o = json_new_object();
-            json_object_set(o, "type", json_new_string("function_call_output"));
-            json_object_set(o, "call_id", json_new_string(call_id));
-            json_object_set(o, "output", json_new_string(san ? san : ""));
-            free(san); free(out);
+            json_object_set(o, "type", json_new_string("reasoning"));
+            json_object_set(o, "encrypted_content", json_new_string(enc));
+            json_node_t *summary = json_object_get(item, "summary");
+            if (summary && summary->type == JSON_ARRAY)
+                json_object_set(o, "summary", sanitize_harmony ? neutralize_harmony_structure(summary) : json_copy(summary));
+            else
+                json_object_set(o, "summary", json_new_array());
             json_array_append(normalized, o);
             continue;
         }
-        if (strcmp(item_type, "reasoning") == 0) {
-            const char *enc = json_get_str(item, "encrypted_content", NULL);
-            if (enc && *enc) {
+        int replayed = 0;
+        if (item_type && strcmp(item_type, "message") == 0) {
+            const char *role0 = json_get_str(item, "role", NULL);
+            json_node_t *content0 = json_object_get(item, "content");
+            if (role0 && strcmp(role0, "assistant") == 0 && content0 && content0->type == JSON_ARRAY &&
+                (json_object_get(item, "id") || json_object_get(item, "status"))) replayed = 1;
+            if (replayed) {
+                json_node_t *norm = json_new_array();
+                size_t cn = json_array_count(content0);
+                for (size_t k = 0; k < cn; k++) {
+                    json_node_t *part = json_get(content0, k);
+                    if (!part || part->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] message content[%zu] must be an object.", idx, k); json_free(norm); json_free(normalized); goto pf_fail; }
+                    const char *pt = json_get_str(part, "type", NULL);
+                    if (!pt || (strcmp(pt, "output_text") != 0 && strcmp(pt, "text") != 0)) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] message content[%zu] has unsupported type.", idx, k); json_free(norm); json_free(normalized); goto pf_fail; }
+                    char *txt = cra_pf_pystr(json_object_get(part, "text"));
+                    char *san = cra_pf_sanitize(txt, sanitize_harmony);
+                    json_node_t *po = json_new_object();
+                    json_object_set(po, "type", json_new_string("output_text"));
+                    json_object_set(po, "text", json_new_string(san ? san : ""));
+                    free(txt); free(san);
+                    json_array_append(norm, po);
+                }
+                if (json_array_count(norm) == 0) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] message item must contain at least one text part.", idx); json_free(norm); json_free(normalized); goto pf_fail; }
                 json_node_t *o = json_new_object();
-                json_object_set(o, "type", json_new_string("reasoning"));
-                json_object_set(o, "encrypted_content", json_new_string(enc));
-                json_node_t *summary = json_object_get(item, "summary");
-                if (summary && summary->type == JSON_ARRAY) json_object_set(o, "summary", sanitize_harmony ? neutralize_harmony_structure(summary) : json_copy(summary));
-                else json_object_set(o, "summary", json_new_array());
+                json_object_set(o, "type", json_new_string("message"));
+                json_object_set(o, "role", json_new_string("assistant"));
+                char *st = normalize_responses_message_status(json_object_get(item, "status"), "completed");
+                json_object_set(o, "status", json_new_string(st ? st : "completed"));
+                free(st);
+                json_object_set(o, "content", norm);
+                const char *idv = json_get_str(item, "id", NULL);
+                if (!drop_replay_item_ids && cra_pf_nonblank(idv)) {
+                    char *tid = cra_pf_trimdup(idv);
+                    if (strlen(tid) <= 64) json_object_set(o, "id", json_new_string(tid));
+                    free(tid);
+                }
+                const char *phase = json_get_str(item, "phase", NULL);
+                if (cra_pf_nonblank(phase)) {
+                    char *tp = cra_pf_trimdup(phase);
+                    json_object_set(o, "phase", json_new_string(tp));
+                    free(tp);
+                }
                 json_array_append(normalized, o);
+                continue;
             }
-            continue;
         }
-        if (strcmp(item_type, "compaction") == 0) {
-            const char *enc = json_get_str(item, "encrypted_content", NULL);
-            if (enc && *enc) { json_node_t *o = json_new_object(); json_object_set(o,"type",json_new_string("compaction")); json_object_set(o,"encrypted_content",json_new_string(enc)); json_array_append(normalized,o); }
-            continue;
-        }
-        if (strcmp(item_type, "message") == 0) {
-            const char *r = json_get_str(item, "role", "");
-            if (strcmp(r, "assistant") != 0) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] message items must have role='assistant'.", idx); json_free(normalized); return NULL; }
+        {
+            const char *role = json_get_str(item, "role", NULL);
+            if (!role || (strcmp(role, "user") != 0 && strcmp(role, "assistant") != 0 && strcmp(role, "developer") != 0)) {
+                if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] has unsupported item shape.", idx);
+                json_free(normalized); goto pf_fail;
+            }
             json_node_t *content = json_object_get(item, "content");
-            if (!content || content->type != JSON_ARRAY) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] message item must have content list.", idx); json_free(normalized); return NULL; }
-            json_node_t *norm = json_new_array();
-            size_t cn = json_array_count(content);
-            for (size_t k = 0; k < cn; k++) {
-                json_node_t *part = json_get(content, k);
-                if (!part || part->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] message content[%zu] must be an object.", idx, k); json_free(normalized); return NULL; }
-                const char *pt = json_get_str(part, "type", "");
-                if (strcmp(pt, "output_text") != 0 && strcmp(pt, "text") != 0) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] message content[%zu] has unsupported type.", idx, k); json_free(normalized); return NULL; }
-                const char *t = json_get_str(part, "text", "");
-                json_node_t *o = json_new_object();
-                json_object_set(o, "type", json_new_string("output_text"));
-                char *san = sanitize_harmony ? neutralize_harmony_tokens(t) : strdup(t ? t : "");
-                json_object_set(o, "text", json_new_string(san ? san : ""));
-                free(san);
-                json_array_append(norm, o);
-            }
-            if (json_array_count(norm) == 0) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] message item must contain at least one text part.", idx); json_free(norm); json_free(normalized); return NULL; }
+            const char *text_type = (strcmp(role, "assistant") == 0) ? "output_text" : "input_text";
             json_node_t *o = json_new_object();
             json_object_set(o, "type", json_new_string("message"));
-            json_object_set(o, "role", json_new_string("assistant"));
-            char *st = normalize_responses_message_status(json_object_get(item, "status"), "completed");
-            json_object_set(o, "status", json_new_string(st)); free(st);
-            json_object_set(o, "content", norm);
-            const char *id = json_get_str(item, "id", NULL);
-            if (id && *id && !is_github && strlen(id) <= MAX_RESPONSES_ITEM_ID_LENGTH)
-                json_object_set(o, "id", json_new_string(id));
-            const char *phase = json_get_str(item, "phase", NULL);
-            if (phase && *phase) json_object_set(o, "phase", json_new_string(phase));
-            json_array_append(normalized, o);
-            continue;
-        }
-        const char *role = json_get_str(item, "role", "");
-        if (strcmp(role, "user") == 0 || strcmp(role, "assistant") == 0) {
-            json_node_t *content = json_object_get(item, "content");
-            if (!content) content = json_new_string("");
-            const char *text_type = (strcmp(role, "assistant") == 0) ? "output_text" : "input_text";
-            if (content->type == JSON_ARRAY) {
+            json_object_set(o, "role", json_new_string(role));
+            if (content && content->type == JSON_ARRAY) {
                 json_node_t *validated = json_new_array();
                 size_t cn = json_array_count(content);
                 for (size_t k = 0; k < cn; k++) {
                     json_node_t *part = json_get(content, k);
-                    if (part->type == JSON_STRING) {
-                        if (json_string_value(part) && *json_string_value(part)) { json_node_t *o = json_new_object(); json_object_set(o,"type",json_new_string(text_type)); char *san = sanitize_harmony?neutralize_harmony_tokens(json_string_value(part)):strdup(json_string_value(part)); json_object_set(o,"text",json_new_string(san?san:"")); free(san); json_array_append(validated,o); }
+                    if (part && part->type == JSON_STRING) {
+                        const char *sv = json_string_value(part);
+                        if (sv && *sv) {
+                            char *san = cra_pf_sanitize(sv, sanitize_harmony);
+                            json_node_t *po = json_new_object();
+                            json_object_set(po, "type", json_new_string(text_type));
+                            json_object_set(po, "text", json_new_string(san ? san : ""));
+                            free(san);
+                            json_array_append(validated, po);
+                        }
                         continue;
                     }
-                    if (part->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu].content[%zu] must be an object or string.", idx, k); json_free(validated); json_free(normalized); return NULL; }
-                    const char *pt = json_get_str(part, "type", "");
-                    if (strcmp(pt, "input_text") == 0 || strcmp(pt, "text") == 0 || strcmp(pt, "output_text") == 0) {
-                        const char *t = json_get_str(part, "text", "");
-                        char *san = sanitize_harmony ? neutralize_harmony_tokens(t) : strdup(t ? t : "");
-                        json_node_t *o = json_new_object(); json_object_set(o,"type",json_new_string(text_type)); json_object_set(o,"text",json_new_string(san?san:"")); free(san);
-                        json_array_append(validated, o);
-                    } else if (strcmp(pt, "input_image") == 0 || strcmp(pt, "image_url") == 0) {
-                        json_node_t *iref = json_object_get(part, "image_url");
-                        const char *url = NULL, *detail = NULL;
-                        if (iref && iref->type == JSON_OBJECT) { url = json_get_str(iref,"url",NULL); detail = json_get_str(iref,"detail",NULL); }
-                        else if (iref && iref->type == JSON_STRING) url = json_string_value(iref);
-                        else url = json_get_str(part, "image_url", NULL);
-                        detail = json_get_str(part, "detail", detail);
-                        if (url && *url) { json_node_t *o = json_new_object(); json_object_set(o,"type",json_new_string("input_image")); json_object_set(o,"image_url",json_new_string(url)); if (detail&&*detail) json_object_set(o,"detail",json_new_string(detail)); json_array_append(validated,o); }
-                    } else { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu].content[%zu] has unsupported type.", idx, k); json_free(validated); json_free(normalized); return NULL; }
+                    if (!part || part->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu].content[%zu] must be an object or string.", idx, k); json_free(validated); json_free(o); json_free(normalized); goto pf_fail; }
+                    char ptype[64];
+                    cra_normalize_ptype(json_get_str(part, "type", ""), ptype, sizeof(ptype));
+                    if (strcmp(ptype, "text") == 0 || strcmp(ptype, "input_text") == 0 || strcmp(ptype, "output_text") == 0) {
+                        char *txt = cra_pf_pystr(json_object_get(part, "text"));
+                        char *san = cra_pf_sanitize(txt, sanitize_harmony);
+                        json_node_t *po = json_new_object();
+                        json_object_set(po, "type", json_new_string(text_type));
+                        json_object_set(po, "text", json_new_string(san ? san : ""));
+                        free(txt); free(san);
+                        json_array_append(validated, po);
+                    } else if (strcmp(ptype, "image_url") == 0 || strcmp(ptype, "input_image") == 0) {
+                        json_node_t *im = cra_pf_input_image(part, role, 1);
+                        if (im) json_array_append(validated, im);
+                    } else {
+                        if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu].content[%zu] has unsupported type.", idx, k);
+                        json_free(validated); json_free(o); json_free(normalized); goto pf_fail;
+                    }
                 }
-                json_node_t *o = json_new_object();
-                json_object_set(o, "role", json_new_string(role));
                 json_object_set(o, "content", validated);
-                json_array_append(normalized, o);
-                continue;
+            } else {
+                char *txt = cra_pf_pystr(content);
+                char *san = cra_pf_sanitize(txt, sanitize_harmony);
+                json_object_set(o, "content", json_new_string(san ? san : ""));
+                free(txt); free(san);
             }
-            char *ct = NULL;
-            if (content->type == JSON_STRING) ct = strdup(json_string_value(content));
-            else ct = json_serialize(content);
-            char *san = sanitize_harmony ? neutralize_harmony_tokens(ct) : ct;
-            json_node_t *o = json_new_object();
-            json_object_set(o, "role", json_new_string(role));
-            json_object_set(o, "content", json_new_string(san ? san : ""));
-            free(san); free(ct);
+            if (strcmp(role, "assistant") == 0) {
+                const char *phase = json_get_str(item, "phase", NULL);
+                if (phase) {
+                    char *cleaned = cra_pf_trimdup(phase);
+                    for (char *q = cleaned; *q; q++) *q = (char)tolower((unsigned char)*q);
+                    if (strcmp(cleaned, "commentary") == 0 || strcmp(cleaned, "final_answer") == 0)
+                        json_object_set(o, "phase", json_new_string(cleaned));
+                    free(cleaned);
+                }
+            }
             json_array_append(normalized, o);
-            continue;
         }
-        if (err_buf) snprintf(err_buf, err_len, "Codex Responses input[%zu] has unsupported item shape.", idx);
-        json_free(normalized);
-        return NULL;
     }
+    for (size_t s = 0; s < seen_n; s++) free(seen[s]);
+    free(seen);
     return normalized;
+pf_fail:
+    for (size_t s = 0; s < seen_n; s++) free(seen[s]);
+    free(seen);
+    return NULL;
 }
 
 /* ── _preflight_codex_api_kwargs ───────────────────────────────────────── */

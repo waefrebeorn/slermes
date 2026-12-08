@@ -98,7 +98,7 @@ json_node_t *chat_messages_to_responses_input(const json_node_t *messages,
 
 /* Validate + normalize input items (returns new array or NULL on error; err set) */
 json_node_t *preflight_codex_input_items(const json_node_t *raw_items,
-                                               int is_github, int sanitize_harmony,
+                                               int drop_replay_item_ids, int sanitize_harmony,
                                                char *err_buf, size_t err_len);
 
 /* Validate + normalize a full Responses request kwargs object */
