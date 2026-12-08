@@ -93,9 +93,12 @@ char *format_responses_error(const json_node_t *error_obj,
 
 /* Convert internal chat messages -> Responses input items (caller frees) */
 json_node_t *chat_messages_to_responses_input(const json_node_t *messages,
-                                                    int is_xai, int is_github,
-                                                    int replay_reasoning,
-                                                    const char *current_issuer_kind);
+                                                    int is_xai_responses,
+                                                    int drop_replay_item_ids,
+                                                    int replay_encrypted_reasoning,
+                                                    const char *current_issuer_kind,
+                                                    const char *current_issuer_model,
+                                                    int native_compaction_eligible);
 
 /* Validate + normalize input items (returns new array or NULL on error; err set) */
 json_node_t *preflight_codex_input_items(const json_node_t *raw_items,

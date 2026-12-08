@@ -828,231 +828,526 @@ static int is_builtin_tool_type(const char *t) {
 }
 
 /* ── _chat_messages_to_responses_input ─────────────────────────────────── */
+static char *cra_pf_trimdup(const char *s);
+static int cra_pf_nonblank(const char *s);
+static char *cra_pf_pystr(const json_node_t *v);
+static char *cra_pf_coerce_tool_name(const char *name);
+static int cra_pf_truthy(const json_node_t *v);
+static void cra_hostname_of(const char *url, char *out, size_t cap);
+
+typedef struct { char *base; int seen; char **queue; size_t qlen, qcap, qhead; } cra_cm_wire_entry;
+typedef struct { cra_cm_wire_entry *v; size_t n, cap; } cra_cm_wire_state;
+
+static cra_cm_wire_entry *cra_cm_wire_find(cra_cm_wire_state *st, const char *base, int create) {
+    for (size_t i = 0; i < st->n; i++) if (strcmp(st->v[i].base, base) == 0) return &st->v[i];
+    if (!create) return NULL;
+    if (st->n == st->cap) {
+        size_t nc = st->cap ? st->cap * 2 : 8;
+        cra_cm_wire_entry *nv = realloc(st->v, nc * sizeof(cra_cm_wire_entry));
+        if (!nv) return NULL;
+        st->v = nv; st->cap = nc;
+    }
+    cra_cm_wire_entry *e = &st->v[st->n++];
+    memset(e, 0, sizeof(*e));
+    e->base = strdup(base);
+    return e;
+}
+
+static char *cra_cm_wire_for_call(cra_cm_wire_state *st, const char *call_id) {
+    char *base = clamp_responses_call_id(call_id ? call_id : "");
+    cra_cm_wire_entry *e = cra_cm_wire_find(st, base, 1);
+    if (!e) return base;
+    int cnt = e->seen++;
+    char *wire;
+    if (cnt == 0) wire = strdup(base);
+    else {
+        char suffix[32];
+        snprintf(suffix, sizeof(suffix), "_dup%d", cnt);
+        char *tmp = malloc(strlen(base) + strlen(suffix) + 1);
+        if (!tmp) { free(base); return strdup(""); }
+        strcpy(tmp, base); strcat(tmp, suffix);
+        wire = clamp_responses_call_id(tmp);
+        free(tmp);
+    }
+    free(base);
+    if (e->qlen == e->qcap) {
+        size_t nc = e->qcap ? e->qcap * 2 : 4;
+        char **nq = realloc(e->queue, nc * sizeof(char *));
+        if (!nq) { free(wire); return strdup(""); }
+        e->queue = nq; e->qcap = nc;
+    }
+    e->queue[e->qlen++] = strdup(wire);
+    return wire;
+}
+
+static char *cra_cm_wire_for_output(cra_cm_wire_state *st, const char *call_id) {
+    char *base = clamp_responses_call_id(call_id ? call_id : "");
+    cra_cm_wire_entry *e = cra_cm_wire_find(st, base, 0);
+    if (e && e->qhead < e->qlen) {
+        char *w = e->queue[e->qhead++];
+        char *dup = strdup(w);
+        free(base);
+        return dup;
+    }
+    return base;
+}
+
+static void cra_cm_wire_free(cra_cm_wire_state *st) {
+    for (size_t i = 0; i < st->n; i++) {
+        free(st->v[i].base);
+        for (size_t q = 0; q < st->v[i].qlen; q++) free(st->v[i].queue[q]);
+        free(st->v[i].queue);
+    }
+    free(st->v);
+}
+
+static int cra_cm_family_of(const char *model, char *buf, size_t cap) {
+    static const char *fams[] = {"gpt-5.4", "gpt-5.5", "gpt-5.6", "gpt-6", NULL};
+    if (!model) return 0;
+    char *tmp = cra_pf_trimdup(model);
+    for (char *p = tmp; *p; p++) *p = (char)tolower((unsigned char)*p);
+    int found = 0;
+    for (int i = 0; fams[i] && !found; i++) {
+        size_t fl = strlen(fams[i]);
+        if (strcmp(tmp, fams[i]) == 0 || strncmp(tmp, fams[i], fl) == 0) {
+            char c = tmp[fl];
+            if (c == '\0' || c == '-' || c == '.') { snprintf(buf, cap, "%s", fams[i]); found = 1; }
+        }
+    }
+    free(tmp);
+    return found;
+}
+
+static int cra_cm_model_can_read(const char *issuer_kind, const char *item_model, const char *current_model) {
+    if (!current_model || !item_model || strcmp(item_model, current_model) == 0) return 1;
+    char fc[32], fi[32];
+    if (!cra_cm_family_of(current_model, fc, sizeof(fc))) return 0;
+    if (!cra_cm_family_of(item_model, fi, sizeof(fi))) return 0;
+    if (strcmp(fc, fi) != 0) return 0;
+    if (!issuer_kind || strncmp(issuer_kind, "other:", 6) != 0) return 0;
+    char host[256];
+    cra_hostname_of(issuer_kind + 6, host, sizeof(host));
+    return strcmp(host, "api.openai.com") == 0;
+}
+
+static char *cra_cm_canonical_issuer(const char *kind) {
+    if (!kind) return NULL;
+    if (strncmp(kind, "other:", 6) == 0) {
+        const char *r = classify_responses_issuer(0, NULL, 0, kind + 6);
+        return strdup(r ? r : "");
+    }
+    return strdup(kind);
+}
+
+static char *cra_cm_coerce_arguments(const json_node_t *a) {
+    char *raw = NULL;
+    if (!a) raw = strdup("{}");
+    else if (a->type == JSON_OBJECT) raw = json_dumps_default(a);
+    else if (a->type == JSON_STRING) { const char *s = json_string_value(a); raw = strdup(s ? s : ""); }
+    else if (a->type == JSON_BOOL) raw = strdup(a->bool_val ? "True" : "False");
+    else if (a->type == JSON_NULL) raw = strdup("None");
+    else raw = json_serialize(a);
+    char *tr = cra_pf_trimdup(raw ? raw : "");
+    free(raw);
+    if (!*tr) { free(tr); return strdup("{}"); }
+    return tr;
+}
+
+static char *cra_cm_seed_str(const json_node_t *a) {
+    if (!a) return strdup("{}");
+    if (a->type == JSON_STRING) { const char *s = json_string_value(a); return strdup(s ? s : ""); }
+    if (a->type == JSON_BOOL) return strdup(a->bool_val ? "True" : "False");
+    if (a->type == JSON_NULL) return strdup("None");
+    return json_serialize(a);
+}
+
+static char *cra_cm_resolve_call_id(const json_node_t *raw_call_node, const json_node_t *raw_item_node,
+                                    const char *fn_name, const char *seed_args, long index) {
+    const char *raw_item = (raw_item_node && raw_item_node->type == JSON_STRING) ? json_string_value(raw_item_node) : NULL;
+    char *emb_call = NULL, *emb_resp = NULL;
+    split_responses_tool_id(raw_item, &emb_call, &emb_resp);
+    const char *raw_call = (raw_call_node && raw_call_node->type == JSON_STRING) ? json_string_value(raw_call_node) : NULL;
+    char *call_id = NULL;
+    if (cra_pf_nonblank(raw_call)) call_id = strdup(raw_call);
+    else call_id = emb_call;
+    if (!cra_pf_nonblank(call_id) && emb_resp && strncmp(emb_resp, "fc_", 3) == 0 && strlen(emb_resp) > 3) {
+        free(call_id);
+        call_id = malloc(strlen(emb_resp) + 8);
+        if (call_id) { strcpy(call_id, "call_"); strcat(call_id, emb_resp + 3); }
+    }
+    if (!cra_pf_nonblank(call_id)) {
+        free(call_id);
+        call_id = deterministic_call_id(fn_name, seed_args, (int)index);
+    }
+    free(emb_resp);
+    if (call_id != emb_call) free(emb_call);
+    if (!call_id) return strdup("");
+    char *tr = cra_pf_trimdup(call_id);
+    free(call_id);
+    return tr;
+}
+
+static json_node_t *cra_cm_role_message(const char *role, json_node_t *content_owned, const json_node_t *phase_node) {
+    json_node_t *o = json_new_object();
+    json_object_set(o, "type", json_new_string("message"));
+    json_object_set(o, "role", json_new_string(role));
+    json_object_set(o, "content", content_owned);
+    if (strcmp(role, "assistant") == 0 && phase_node && phase_node->type == JSON_STRING) {
+        char *cleaned = cra_pf_trimdup(json_string_value(phase_node));
+        for (char *p = cleaned; *p; p++) *p = (char)tolower((unsigned char)*p);
+        if (strcmp(cleaned, "commentary") == 0 || strcmp(cleaned, "final_answer") == 0)
+            json_object_set(o, "phase", json_new_string(cleaned));
+        free(cleaned);
+    }
+    return o;
+}
+
+static double cra_cm_stored_position(const json_node_t *raw, const json_node_t *wire) {
+    json_node_t *idx = json_object_get(raw, "_codex_output_index");
+    if (idx && idx->type == JSON_NUMBER && idx->num_val >= 0 && idx->num_val == (double)(long)idx->num_val && idx->num_val < 2147483647.0)
+        return idx->num_val;
+    const char *wt = json_get_str(wire, "type", "");
+    return (wt && strcmp(wt, "function_call") == 0) ? INFINITY : -1;
+}
+
+typedef struct { double pos; json_node_t *wire; } cra_cm_replay_item;
+
 json_node_t *chat_messages_to_responses_input(const json_node_t *messages,
-                                                    int is_xai, int is_github,
-                                                    int replay_reasoning,
-                                                    const char *current_issuer_kind) {
-    (void)is_xai;
+                                                    int is_xai_responses,
+                                                    int drop_replay_item_ids,
+                                                    int replay_encrypted_reasoning,
+                                                    const char *current_issuer_kind,
+                                                    const char *current_issuer_model,
+                                                    int native_compaction_eligible) {
+    (void)is_xai_responses;
     json_node_t *items = json_new_array();
     if (!messages || messages->type != JSON_ARRAY) return items;
-    size_t n = json_array_count(messages);
-    for (size_t mi = 0; mi < n; mi++) {
+    cra_cm_wire_state wire_state;
+    memset(&wire_state, 0, sizeof(wire_state));
+    char **seen_ids = NULL; size_t seen_n = 0, seen_cap = 0;
+    int typed_text_only = current_issuer_kind && strcmp(current_issuer_kind, "codex_backend") == 0;
+    size_t msg_count = json_array_count(messages);
+    for (size_t mi = 0; mi < msg_count; mi++) {
         json_node_t *msg = json_get(messages, mi);
         if (!msg || msg->type != JSON_OBJECT) continue;
-        const char *role = json_get_str(msg, "role", "");
-        if (strcmp(role, "system") == 0) continue;
-        if (strcmp(role, "user") == 0 || strcmp(role, "assistant") == 0) {
-            json_node_t *content = json_object_get(msg, "content");
-            json_node_t *content_parts = NULL;
-            char *content_text = NULL;
-            const char *text_type = (strcmp(role, "assistant") == 0) ? "output_text" : "input_text";
-            if (content && content->type == JSON_ARRAY) {
-                content_parts = chat_content_to_responses_parts(content, role);
-                /* join text_type parts */
-                size_t cap = 4096, len = 0; content_text = malloc(cap);
-                if (!content_text) { json_free(content_parts); json_free(items); return NULL; }
-                content_text[0] = '\0';
-                size_t cn = json_array_count(content_parts);
-                for (size_t i = 0; i < cn; i++) {
-                    json_node_t *p = json_get(content_parts, i);
-                    if (!p) continue;
-                    const char *pt = json_get_str(p, "type", "");
-                    if (strcmp(pt, text_type) == 0) {
-                        const char *t = json_get_str(p, "text", "");
-                        size_t need = len + strlen(t) + 1;
-                        if (need > cap) {
-                            size_t nc = need * 2;
-                            char *g = realloc(content_text, nc);
-                            /* unwind what this scope owns: the joined text, the parts it came from and the
-                             * array being built. Leaking items on OOM would be the only alternative. */
-                            if (!g) { free(content_text); json_free(content_parts); json_free(items); return NULL; }
-                            content_text = g; cap = nc;
-                        }
-                        strcat(content_text, t); len += strlen(t);
-                    }
+        const char *role = json_get_str(msg, "role", NULL);
+        if (role && strcmp(role, "tool") == 0) {
+            json_node_t *tcid_node = json_object_get(msg, "tool_call_id");
+            const char *raw_tcid = (tcid_node && tcid_node->type == JSON_STRING) ? json_string_value(tcid_node) : NULL;
+            char *call_id = NULL, *resp_id = NULL;
+            split_responses_tool_id(raw_tcid, &call_id, &resp_id);
+            if (!cra_pf_nonblank(call_id)) {
+                free(call_id); call_id = NULL;
+                if (resp_id && strncmp(resp_id, "fc_", 3) == 0 && strlen(resp_id) > 3) {
+                    call_id = malloc(strlen(resp_id) + 8);
+                    if (call_id) { strcpy(call_id, "call_"); strcat(call_id, resp_id + 3); }
                 }
-            } else {
-                const char *ct = content ? json_string_value(content) : "";
-                content_text = strdup(ct ? ct : "");
+                if (!cra_pf_nonblank(call_id) && cra_pf_nonblank(raw_tcid)) {
+                    free(call_id);
+                    call_id = cra_pf_trimdup(raw_tcid);
+                }
             }
-            if (strcmp(role, "assistant") == 0) {
-                /* replay encrypted reasoning items */
-                json_node_t *codex_reasoning = replay_reasoning ? json_object_get(msg, "codex_reasoning_items") : NULL;
-                int has_codex_reasoning = 0;
-                if (codex_reasoning && codex_reasoning->type == JSON_ARRAY) {
-                    size_t rn = json_array_count(codex_reasoning);
-                    for (size_t i = 0; i < rn; i++) {
-                        json_node_t *ri = json_get(codex_reasoning, i);
-                        if (!ri || ri->type != JSON_OBJECT) continue;
-                        const char *enc = json_get_str(ri, "encrypted_content", NULL);
-                        if (!enc || !*enc) continue;
-                        const char *item_id = json_get_str(ri, "id", NULL);
-                        /* cross-issuer guard */
-                        const char *item_issuer = json_get_str(ri, "_issuer_kind", NULL);
-                        if (current_issuer_kind && item_issuer && strcmp(item_issuer, current_issuer_kind) != 0)
-                            continue;
-                        json_node_t *replay = json_new_object();
-                        /* copy all keys except id and _issuer_kind */
-                        /* slermes json has no iterator; copy known reasoning keys */
-                        json_object_set(replay, "type", json_new_string("reasoning"));
-                        json_object_set(replay, "encrypted_content", json_new_string(enc));
-                        if (item_id) json_object_set(replay, "id", json_new_string(item_id));
-                        json_node_t *summary = json_object_get(ri, "summary");
-                        if (summary) json_object_set(replay, "summary", json_copy(summary));
-                        json_array_append(items, replay);
-                        has_codex_reasoning = 1;
-                    }
-                }
-                /* replay assistant message items */
-                json_node_t *codex_message_items = json_object_get(msg, "codex_message_items");
-                int replayed_message_items = 0;
-                if (codex_message_items && codex_message_items->type == JSON_ARRAY) {
-                    size_t mn = json_array_count(codex_message_items);
-                    for (size_t i = 0; i < mn; i++) {
-                        json_node_t *raw = json_get(codex_message_items, i);
-                        if (!raw || raw->type != JSON_OBJECT) continue;
-                        if (strcmp(json_get_str(raw, "type", ""), "message") != 0) continue;
-                        if (strcmp(json_get_str(raw, "role", ""), "assistant") != 0) continue;
-                        json_node_t *rc = json_object_get(raw, "content");
-                        if (!rc || rc->type != JSON_ARRAY) continue;
-                        json_node_t *norm = json_new_array();
-                        size_t rcn = json_array_count(rc);
-                        for (size_t k = 0; k < rcn; k++) {
-                            json_node_t *part = json_get(rc, k);
-                            if (!part || part->type != JSON_OBJECT) continue;
-                            const char *pt = json_get_str(part, "type", "");
-                            if (strcmp(pt, "output_text") != 0 && strcmp(pt, "text") != 0) continue;
-                            const char *t = json_get_str(part, "text", "");
-                            json_node_t *o = json_new_object();
-                            json_object_set(o, "type", json_new_string("output_text"));
-                            json_object_set(o, "text", json_new_string(t ? t : ""));
-                            json_array_append(norm, o);
-                        }
-                        if (json_array_count(norm) == 0) { json_free(norm); continue; }
-                        json_node_t *ritem = json_new_object();
-                        json_object_set(ritem, "type", json_new_string("message"));
-                        json_object_set(ritem, "role", json_new_string("assistant"));
-                        char *st = normalize_responses_message_status(json_object_get(raw, "status"), "completed");
-                        json_object_set(ritem, "status", json_new_string(st));
-                        free(st);
-                        json_object_set(ritem, "content", norm);
-                        const char *id = json_get_str(raw, "id", NULL);
-                        if (id && *id && !is_github && strlen(id) <= MAX_RESPONSES_ITEM_ID_LENGTH)
-                            json_object_set(ritem, "id", json_new_string(id));
-                        const char *phase = json_get_str(raw, "phase", NULL);
-                        if (phase && *phase) json_object_set(ritem, "phase", json_new_string(phase));
-                        json_array_append(items, ritem);
-                        replayed_message_items++;
-                    }
-                }
-                if (replayed_message_items > 0) {
-                    /* emitted message items */
-                } else if (content_parts && json_array_count(content_parts) > 0) {
-                    json_array_append(items, content_parts);
-                } else if (content_text && *content_text) {
-                    json_node_t *o = json_new_object();
-                    json_object_set(o, "role", json_new_string("assistant"));
-                    json_object_set(o, "content", json_new_string(content_text));
-                    json_array_append(items, o);
-                } else if (has_codex_reasoning) {
-                    json_node_t *o = json_new_object();
-                    json_object_set(o, "role", json_new_string("assistant"));
-                    json_object_set(o, "content", json_new_string(""));
-                    json_array_append(items, o);
-                }
-                /* tool_calls */
-                json_node_t *tool_calls = json_object_get(msg, "tool_calls");
-                if (tool_calls && tool_calls->type == JSON_ARRAY) {
-                    size_t tcn = json_array_count(tool_calls);
-                    for (size_t i = 0; i < tcn; i++) {
-                        json_node_t *tc = json_get(tool_calls, i);
-                        if (!tc || tc->type != JSON_OBJECT) continue;
-                        json_node_t *fn = json_object_get(tc, "function");
-                        if (!fn || fn->type != JSON_OBJECT) continue;
-                        const char *fn_name = json_get_str(fn, "name", "");
-                        if (!fn_name || !*fn_name) continue;
-                        char *emb_call_id = NULL, *emb_resp_id = NULL;
-                        split_responses_tool_id(json_get_str(tc, "id", NULL), &emb_call_id, &emb_resp_id);
-                        const char *call_id = json_get_str(tc, "call_id", NULL);
-                        if (!call_id || !*call_id) call_id = emb_call_id;
-                        if (!call_id || !*call_id) {
-                            if (emb_resp_id && strncmp(emb_resp_id, "fc_", 3) == 0) {
-                                size_t tn = strlen(emb_resp_id) + 6;
-                                char *tmp = malloc(tn);
-                                /* free emb_resp_id either way: on OOM call_id stays NULL and the clamp
-                                 * below turns it into "", rather than leaking the split id. */
-                                if (tmp) { snprintf(tmp, tn, "call_%s", emb_resp_id + 3); call_id = tmp; }
-                                free(emb_resp_id); emb_resp_id = NULL;
-                            }
-                            else {
-                                char *args = NULL;
-                                json_node_t *a = json_object_get(fn, "arguments");
-                                if (a) { char *js = json_serialize(a); args = js; } else args = strdup(json_get_str(fn,"arguments","{}"));
-                                call_id = deterministic_call_id(fn_name, args, (int)json_array_count(items));
-                                free(args);
-                            }
-                        }
-                        /* clamp */
-                        char *clamped = clamp_responses_call_id(call_id);
-                        const char *arguments = json_get_str(fn, "arguments", NULL);
-                        char *args_serialized = NULL;
-                        if (arguments) args_serialized = strdup(arguments);
-                        else {
-                            json_node_t *a = json_object_get(fn, "arguments");
-                            if (a) args_serialized = json_serialize(a); else args_serialized = strdup("{}");
-                        }
-                        json_node_t *o = json_new_object();
-                        json_object_set(o, "type", json_new_string("function_call"));
-                        json_object_set(o, "call_id", json_new_string(clamped));
-                        json_object_set(o, "name", json_new_string(fn_name));
-                        json_object_set(o, "arguments", json_new_string(args_serialized ? args_serialized : "{}"));
-                        json_array_append(items, o);
-                        free(clamped); free(args_serialized);
-                        if (emb_call_id) free(emb_call_id);
-                        if (emb_resp_id) free(emb_resp_id);
-                    }
-                }
-                if (content_parts) json_free(content_parts);
-                free(content_text);
-                continue;
-            }
-            /* user role */
-            if (content_parts && json_array_count(content_parts) > 0)
-                json_array_append(items, content_parts);
-            else {
-                json_node_t *o = json_new_object();
-                json_object_set(o, "role", json_new_string(role));
-                json_object_set(o, "content", json_new_string(content_text ? content_text : ""));
-                json_array_append(items, o);
-            }
-            if (content_parts) json_free(content_parts);
-            free(content_text);
-            continue;
-        }
-        if (strcmp(role, "tool") == 0) {
-            const char *raw_tcid = json_get_str(msg, "tool_call_id", NULL);
-            char *call_id = NULL, *rid = NULL;
-            split_responses_tool_id(raw_tcid, &call_id, &rid);
-            if ((!call_id || !*call_id) && raw_tcid && *raw_tcid) call_id = strdup(raw_tcid);
-            if (!call_id || !*call_id) { if (call_id) free(call_id); if (rid) free(rid); continue; }
+            free(resp_id);
+            if (!cra_pf_nonblank(call_id)) { free(call_id); continue; }
             json_node_t *tool_content = json_object_get(msg, "content");
             json_node_t *output_value;
             if (tool_content && tool_content->type == JSON_ARRAY) {
                 json_node_t *conv = chat_content_to_responses_parts(tool_content, "user");
-                output_value = (json_array_count(conv) > 0) ? conv : NULL;
-                if (!output_value) { json_free(conv); output_value = json_new_string(""); }
+                if (!conv) { free(call_id); cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+                if (json_array_count(conv) > 0) output_value = conv;
+                else { json_free(conv); output_value = json_new_string(""); }
             } else {
-                const char *tc = tool_content ? json_string_value(tool_content) : "";
-                output_value = json_new_string(tc ? tc : "");
+                char *txt = cra_pf_pystr(tool_content);
+                output_value = json_new_string(txt);
+                free(txt);
             }
+            char *wire_id = cra_cm_wire_for_output(&wire_state, call_id);
+            free(call_id);
             json_node_t *o = json_new_object();
             json_object_set(o, "type", json_new_string("function_call_output"));
-            json_object_set(o, "call_id", json_new_string(call_id));
+            json_object_set(o, "call_id", json_new_string(wire_id));
             json_object_set(o, "output", output_value);
+            free(wire_id);
             json_array_append(items, o);
-            free(call_id); if (rid) free(rid);
+            continue;
         }
+        if (!role || (strcmp(role, "user") != 0 && strcmp(role, "assistant") != 0)) continue;
+        int is_assistant = strcmp(role, "assistant") == 0;
+        const char *text_type = is_assistant ? "output_text" : "input_text";
+        json_node_t *content_node = json_object_get(msg, "content");
+        json_node_t *content_parts = NULL;
+        char *content_text = NULL;
+        if (content_node && content_node->type == JSON_ARRAY) {
+            content_parts = chat_content_to_responses_parts(content_node, role);
+            if (!content_parts) { cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+            size_t cap = 4096, len = 0;
+            content_text = malloc(cap);
+            if (!content_text) { json_free(content_parts); cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+            content_text[0] = '\0';
+            size_t cn = json_array_count(content_parts);
+            for (size_t i = 0; i < cn; i++) {
+                json_node_t *p = json_get(content_parts, i);
+                const char *pt = p ? json_get_str(p, "type", NULL) : NULL;
+                if (pt && strcmp(pt, text_type) == 0) {
+                    const char *tx = json_get_str(p, "text", "");
+                    size_t need = len + strlen(tx) + 1;
+                    if (need > cap) {
+                        size_t nc = need * 2;
+                        char *g = realloc(content_text, nc);
+                        if (!g) { free(content_text); json_free(content_parts); cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+                        content_text = g; cap = nc;
+                    }
+                    strcat(content_text, tx); len += strlen(tx);
+                }
+            }
+        } else {
+            content_text = cra_pf_pystr(content_node);
+        }
+        if (!is_assistant) {
+            json_node_t *cval;
+            if (content_parts && json_array_count(content_parts) > 0) cval = content_parts;
+            else {
+                if (content_parts) json_free(content_parts);
+                content_parts = NULL;
+                if (typed_text_only) {
+                    cval = json_new_array();
+                    json_node_t *po = json_new_object();
+                    json_object_set(po, "type", json_new_string(text_type));
+                    json_object_set(po, "text", json_new_string(content_text));
+                    json_array_append(cval, po);
+                } else cval = json_new_string(content_text);
+            }
+            json_array_append(items, cra_cm_role_message(role, cval, NULL));
+            free(content_text);
+            continue;
+        }
+        cra_cm_replay_item *replay = NULL; size_t replay_n = 0, replay_cap = 0;
+        size_t reasoning_n0 = 0, message_n0 = 0;
+        if (replay_encrypted_reasoning) {
+            json_node_t *ri_list = json_object_get(msg, "codex_reasoning_items");
+            if (ri_list && ri_list->type == JSON_ARRAY) {
+                size_t rn = json_array_count(ri_list);
+                for (size_t i = 0; i < rn; i++) {
+                    json_node_t *ri = json_get(ri_list, i);
+                    if (!ri || ri->type != JSON_OBJECT) continue;
+                    if (!cra_pf_truthy(json_object_get(ri, "encrypted_content"))) continue;
+                    const char *iid = json_get_str(ri, "id", NULL);
+                    int has_iid = iid && *iid;
+                    int dup = 0;
+                    if (has_iid) {
+                        for (size_t s = 0; s < seen_n; s++) if (strcmp(seen_ids[s], iid) == 0) { dup = 1; break; }
+                    }
+                    const char *rtype = json_get_str(ri, "type", NULL);
+                    if (dup || (rtype && strcmp(rtype, "compaction") == 0 && !native_compaction_eligible)) continue;
+                    char *item_issuer = cra_cm_canonical_issuer(json_get_str(ri, "_issuer_kind", NULL));
+                    const char *item_model = json_get_str(ri, "_issuer_model", NULL);
+                    int foreign_issuer = current_issuer_kind && item_issuer && strcmp(item_issuer, current_issuer_kind) != 0;
+                    int foreign_model = !cra_cm_model_can_read(current_issuer_kind, item_model, current_issuer_model);
+                    free(item_issuer);
+                    if (foreign_issuer || foreign_model) continue;
+                    json_node_t *wire = json_new_object();
+                    for (size_t k = 0; k < ri->c.count; k++) {
+                        const char *kk = ri->c.keys[k];
+                        if (strcmp(kk, "id") == 0 || strcmp(kk, "_issuer_kind") == 0 || strcmp(kk, "_issuer_model") == 0 || strcmp(kk, "_codex_output_index") == 0) continue;
+                        json_object_set(wire, kk, json_copy(ri->c.items[k]));
+                    }
+                    if (replay_n == replay_cap) {
+                        size_t nc = replay_cap ? replay_cap * 2 : 8;
+                        cra_cm_replay_item *nr = realloc(replay, nc * sizeof(cra_cm_replay_item));
+                        if (!nr) { json_free(wire); free(content_text); if (content_parts) json_free(content_parts); cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+                        replay = nr; replay_cap = nc;
+                    }
+                    replay[replay_n].pos = cra_cm_stored_position(ri, wire);
+                    replay[replay_n].wire = wire;
+                    replay_n++;
+                    reasoning_n0++;
+                    if (has_iid) {
+                        if (seen_n == seen_cap) {
+                            size_t nc = seen_cap ? seen_cap * 2 : 8;
+                            char **ns = realloc(seen_ids, nc * sizeof(char *));
+                            if (!ns) { free(content_text); if (content_parts) json_free(content_parts); cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+                            seen_ids = ns; seen_cap = nc;
+                        }
+                        seen_ids[seen_n++] = strdup(iid);
+                    }
+                }
+            }
+        }
+        {
+            int linked = cra_pf_truthy(json_object_get(msg, "codex_reasoning_trimmed"));
+            if (!linked) {
+                json_node_t *ri_list = json_object_get(msg, "codex_reasoning_items");
+                if (ri_list && ri_list->type == JSON_ARRAY) {
+                    size_t rn = json_array_count(ri_list);
+                    for (size_t i = 0; i < rn && !linked; i++) {
+                        json_node_t *ri = json_get(ri_list, i);
+                        if (ri && ri->type == JSON_OBJECT && cra_pf_truthy(json_object_get(ri, "encrypted_content"))) linked = 1;
+                    }
+                }
+            }
+            json_node_t *mi_list = json_object_get(msg, "codex_message_items");
+            if (mi_list && mi_list->type == JSON_ARRAY) {
+                size_t mn = json_array_count(mi_list);
+                for (size_t i = 0; i < mn; i++) {
+                    json_node_t *raw = json_get(mi_list, i);
+                    if (!raw || raw->type != JSON_OBJECT) continue;
+                    const char *rt = json_get_str(raw, "type", NULL);
+                    const char *rr = json_get_str(raw, "role", NULL);
+                    if (!rt || strcmp(rt, "message") != 0 || !rr || strcmp(rr, "assistant") != 0) continue;
+                    json_node_t *norm = json_new_array();
+                    json_node_t *rc = json_object_get(raw, "content");
+                    if (rc && rc->type == JSON_ARRAY) {
+                        size_t rcn = json_array_count(rc);
+                        for (size_t k = 0; k < rcn; k++) {
+                            json_node_t *part = json_get(rc, k);
+                            if (!part || part->type != JSON_OBJECT) continue;
+                            const char *pt = json_get_str(part, "type", NULL);
+                            char *ptt = cra_pf_trimdup(pt ? pt : "");
+                            int is_out = strcmp(ptt, "output_text") == 0 || strcmp(ptt, "text") == 0;
+                            free(ptt);
+                            if (!is_out) continue;
+                            char *txt = cra_pf_pystr(json_object_get(part, "text"));
+                            json_node_t *po = json_new_object();
+                            json_object_set(po, "type", json_new_string("output_text"));
+                            json_object_set(po, "text", json_new_string(txt));
+                            free(txt);
+                            json_array_append(norm, po);
+                        }
+                    }
+                    if (json_array_count(norm) == 0) { json_free(norm); continue; }
+                    json_node_t *o = json_new_object();
+                    json_object_set(o, "type", json_new_string("message"));
+                    json_object_set(o, "role", json_new_string("assistant"));
+                    char *st = normalize_responses_message_status(json_object_get(raw, "status"), "completed");
+                    json_object_set(o, "status", json_new_string(st ? st : "completed"));
+                    free(st);
+                    json_object_set(o, "content", norm);
+                    const char *idv = json_get_str(raw, "id", NULL);
+                    int force_drop = linked && idv && *idv;
+                    if (!force_drop && !drop_replay_item_ids && cra_pf_nonblank(idv)) {
+                        char *tid = cra_pf_trimdup(idv);
+                        int keep = strlen(tid) <= 64;
+                        if (keep && current_issuer_kind && strcmp(current_issuer_kind, "codex_backend") == 0 && strncmp(tid, "msg", 3) != 0) keep = 0;
+                        if (keep) json_object_set(o, "id", json_new_string(tid));
+                        free(tid);
+                    }
+                    const char *phase = json_get_str(raw, "phase", NULL);
+                    if (cra_pf_nonblank(phase)) {
+                        char *tp = cra_pf_trimdup(phase);
+                        json_object_set(o, "phase", json_new_string(tp));
+                        free(tp);
+                    }
+                    if (replay_n == replay_cap) {
+                        size_t nc = replay_cap ? replay_cap * 2 : 8;
+                        cra_cm_replay_item *nr = realloc(replay, nc * sizeof(cra_cm_replay_item));
+                        if (!nr) { json_free(o); if (content_parts) json_free(content_parts); free(content_text); cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+                        replay = nr; replay_cap = nc;
+                    }
+                    replay[replay_n].pos = cra_cm_stored_position(raw, o);
+                    replay[replay_n].wire = o;
+                    replay_n++;
+                    message_n0++;
+                }
+            }
+        }
+        json_node_t *fallback = NULL;
+        int fallback_empty_str = 0;
+        if (message_n0 == 0) {
+            if (content_parts && json_array_count(content_parts) > 0) fallback = content_parts;
+            else if (cra_pf_nonblank(content_text)) fallback = json_new_string(content_text);
+            else if (reasoning_n0 > 0) { fallback = json_new_string(""); fallback_empty_str = 1; }
+            if (!fallback && content_parts) { json_free(content_parts); content_parts = NULL; }
+        }
+        long start_index = (long)json_array_count(items) + (long)reasoning_n0 + (long)message_n0 + (fallback ? 1 : 0);
+        size_t tool_replay_start = replay_n;
+        json_node_t *tc_list = json_object_get(msg, "tool_calls");
+        if (tc_list && tc_list->type == JSON_ARRAY) {
+            size_t tn = json_array_count(tc_list);
+            for (size_t i = 0; i < tn; i++) {
+                json_node_t *tc = json_get(tc_list, i);
+                if (!tc || tc->type != JSON_OBJECT) continue;
+                json_node_t *fn = json_object_get(tc, "function");
+                if (fn && fn->type != JSON_OBJECT) { free(content_text); if (content_parts) json_free(content_parts); cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+                const char *fn_name = fn ? json_get_str(fn, "name", NULL) : NULL;
+                if (!cra_pf_nonblank(fn_name)) continue;
+                long index = start_index + (long)(replay_n - tool_replay_start);
+                char *seed_args = cra_cm_seed_str(fn ? json_object_get(fn, "arguments") : NULL);
+                char *resolved = cra_cm_resolve_call_id(json_object_get(tc, "call_id"), json_object_get(tc, "id"), fn_name, seed_args, index);
+                free(seed_args);
+                char *wire_call = cra_cm_wire_for_call(&wire_state, resolved);
+                free(resolved);
+                char *cname = cra_pf_coerce_tool_name(fn_name);
+                char *args_out = cra_cm_coerce_arguments(fn ? json_object_get(fn, "arguments") : NULL);
+                json_node_t *o = json_new_object();
+                json_object_set(o, "type", json_new_string("function_call"));
+                json_object_set(o, "call_id", json_new_string(wire_call));
+                json_object_set(o, "name", json_new_string(cname));
+                json_object_set(o, "arguments", json_new_string(args_out));
+                free(wire_call); free(cname); free(args_out);
+                if (replay_n == replay_cap) {
+                    size_t nc = replay_cap ? replay_cap * 2 : 8;
+                    cra_cm_replay_item *nr = realloc(replay, nc * sizeof(cra_cm_replay_item));
+                    if (!nr) { json_free(o); free(content_text); if (content_parts) json_free(content_parts); cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+                    replay = nr; replay_cap = nc;
+                }
+                replay[replay_n].pos = cra_cm_stored_position(tc, o);
+                replay[replay_n].wire = o;
+                replay_n++;
+            }
+        }
+        size_t tool_n0 = replay_n - tool_replay_start;
+        for (size_t i = 1; i < replay_n; i++) {
+            cra_cm_replay_item tmp = replay[i];
+            size_t j = i;
+            while (j > 0 && replay[j-1].pos > tmp.pos) { replay[j] = replay[j-1]; j--; }
+            replay[j] = tmp;
+        }
+        if (fallback && !(fallback_empty_str && tool_n0 > 0)) {
+            json_node_t *follower_content;
+            if (fallback_empty_str) {
+                if (typed_text_only) {
+                    follower_content = json_new_array();
+                    json_node_t *po = json_new_object();
+                    json_object_set(po, "type", json_new_string(text_type));
+                    json_object_set(po, "text", json_new_string(" "));
+                    json_array_append(follower_content, po);
+                } else follower_content = json_new_string(" ");
+                json_free(fallback);
+            } else if (fallback->type == JSON_STRING && typed_text_only) {
+                follower_content = json_new_array();
+                json_node_t *po = json_new_object();
+                json_object_set(po, "type", json_new_string(text_type));
+                json_object_set(po, "text", json_new_string(json_string_value(fallback)));
+                json_array_append(follower_content, po);
+                json_free(fallback);
+            } else follower_content = fallback;
+            json_node_t *follower = cra_cm_role_message("assistant", follower_content, json_object_get(msg, "phase"));
+            size_t insert_at = replay_n;
+            for (size_t i = 0; i < replay_n; i++) {
+                const char *wt = json_get_str(replay[i].wire, "type", NULL);
+                if (wt && strcmp(wt, "function_call") == 0) { insert_at = i; break; }
+            }
+            if (replay_n == replay_cap) {
+                size_t nc = replay_cap ? replay_cap * 2 : 8;
+                cra_cm_replay_item *nr = realloc(replay, nc * sizeof(cra_cm_replay_item));
+                if (!nr) { json_free(follower); free(content_text); cra_cm_wire_free(&wire_state); json_free(items); return NULL; }
+                replay = nr; replay_cap = nc;
+            }
+            for (size_t i = replay_n; i > insert_at; i--) replay[i] = replay[i-1];
+            replay[insert_at].pos = 0;
+            replay[insert_at].wire = follower;
+            replay_n++;
+        } else if (fallback && fallback_empty_str) {
+            json_free(fallback);
+        }
+        for (size_t i = 0; i < replay_n; i++) json_array_append(items, replay[i].wire);
+        free(replay);
+        if (content_parts && fallback != content_parts) json_free(content_parts);
+        free(content_text);
     }
+    for (size_t s = 0; s < seen_n; s++) free(seen_ids[s]);
+    free(seen_ids);
+    cra_cm_wire_free(&wire_state);
     return items;
 }
 
