@@ -3,17 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "bedrock_model_routable_from_region",
+  "c_fn": "w19_modelsetup_405db7_model_routable",
   "py_module": "hermes_cli/model_setup_flows_bedrock.py",
   "py_fn": "bedrock_model_routable_from_region",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"m\": \"anthropic.claude-sonnet-4-6\", \"r\": \"eu-central-1\"}",
+    "{\"m\": \"global.anthropic.claude\", \"r\": \"eu-central-1\"}",
+    "{\"m\": \"us.anthropic.claude\", \"r\": \"us-east-1\"}",
+    "{\"m\": \"us.anthropic.claude\", \"r\": \"eu-central-1\"}",
+    "{\"m\": \"eu.anthropic.claude\", \"r\": \"eu-west-1\"}",
+    "{\"m\": \"apac.amazon.nova\", \"r\": \"ap-northeast-1\"}",
+    "{\"m\": \"jp.amazon.nova\", \"r\": \"ap-northeast-1\"}",
+    "{\"m\": \"eu.anthropic.claude\", \"r\": \"ap-northeast-1\"}",
+    "{\"m\": \"us.anthropic.claude\", \"r\": \"\"}",
+    "{\"m\": \"\", \"r\": \"us-east-1\"}",
+    "{\"m\": \"US.ANTHROPIC.CLAUDE\", \"r\": \"US-EAST-1\"}",
+    "{\"m\": \"ca.anthropic.claude\", \"r\": \"us-east-1\"}"
   ],
   "extra_src": [
+    "src/hermes_cli/model_setup_flows_bedrock.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -26,9 +34,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/model_setup_flows.py does not expose bedrock_model_routable_from_region (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "re-measured: all 12 cups MATCH LIVE Python; py_module re-pointed to hermes_cli/model_setup_flows_bedrock.py (upstream split), harness now calls the real port w19_modelsetup_405db7_model_routable with JSON {m,r} inputs instead of the gap sentinel",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_model_setup_flows_py__bedrock_model_routable_from_region"
   ]

@@ -1,25 +1,14 @@
-/* gate: real__hermes_cli_model_setup_flows_py__bedrock_model_routable_from_region — GAP sentinel for bedrock_model_routable_from_region */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "bedrock_model_routable_from_region";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s bedrock_model_routable_from_region <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("bedrock_model_routable_from_region");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("bedrock_model_routable_from_region");
-    }
-    return 0;
-}
+#include "hermes_json.h"
+#include "noc_w19_modelsetup_405db7.h"
+static const char *jstr(json_t *o,const char*k){ json_t*v=json_obj_get(o,k); return (v&&v->type==JSON_STRING&&v->str_val)?v->str_val:""; }
+int main(int argc,char**argv){ if(argc<3)return 2;
+ for(int i=2;i<argc;i++){ char *err=NULL; json_t *fx=json_parse(argv[i],&err);
+  WCUP_BEGIN("bedrock_model_routable_from_region");
+  int r=fx?w19_modelsetup_405db7_model_routable(jstr(fx,"m"),jstr(fx,"r")):0;
+  char buf[8]; snprintf(buf,sizeof(buf),"%d",r?1:0); WCUP_VALSTR(buf);
+  char cup[32]; WCUP_FINALIZE(cup,sizeof cup); printf("%s%c",cup,10);
+  WCUP_END("bedrock_model_routable_from_region"); if(fx)json_free(fx);} return 0;}
