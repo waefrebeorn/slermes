@@ -472,16 +472,16 @@ int model_switch_config_is_allowlist(const char *value_json) {
     if (err || !value) { if (err) free(err); return 0; }
     int result = 0;
     if (value->type == JSON_STRING) {
-        /* String: allowlist if non-empty */
+        /* String: allowlist if non-empty after trimming all whitespace */
         const char *s = value->str_val;
-        while (*s == ' ' || *s == '\t') s++;
+        while (*s == ' ' || *s == '\t' || *s == 10 || *s == 13 || *s == 12 || *s == 11) s++;
         result = *s != '\0';
     } else if (value->type == JSON_OBJECT) {
-        /* Dict: metadata, NOT an allowlist */
+        /* Dict: per-model metadata, NOT an allowlist */
         result = 0;
     } else if (value->type == JSON_ARRAY) {
-        /* List: allowlist */
-        result = 1;
+        /* List: allowlist only when it declares at least one model id */
+        result = json_len(value) > 0;
     }
     json_free(value);
     return result;

@@ -7,11 +7,13 @@
   "py_module": "hermes_cli/model_switch.py",
   "py_fn": "_models_config_is_allowlist",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"hello\"",
+    "\"\"",
+    "[\"a\",\"b\"]",
+    "[]",
+    "null",
+    "{}",
+    "\"   \""
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,8 +29,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured PORT_BLIND on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "classification": "PORTED",
+  "relabel_note": "was PORT BLIND: the harness passed bare strings to a JSON-taking port, so the C side parsed nothing and answered one cup for all inputs while the twin varied. Inputs are now JSON-encoded values (string, empty string, non-empty list, empty list, null, dict, whitespace-only string). Two port fixes found by the discriminating fixtures: the string branch now trims all whitespace (was space/tab only, so \"\\\\n\" misclassified) and a list is an allowlist only when non-empty (was always true). 7/7 cups MATCH LIVE Python.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__hermes_cli_model_switch_py___models_config_is_allowlist",
   "supersedes": [
