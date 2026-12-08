@@ -2017,223 +2017,462 @@ json_node_t *classify_responses_route(const char *provider, const char *base_url
 }
 
 /* ── _normalize_codex_response ──────────────────────────────────────────── */
-json_node_t *normalize_codex_response(const json_node_t *response,
-                                            const char *issuer_kind) {
-    json_node_t *result = json_new_object();
-    if (!response || response->type != JSON_OBJECT) {
-        json_object_set(result, "finish_reason", json_new_string("error"));
-        json_object_set(result, "content", json_new_string(""));
-        return result;
+static char *cra_nm_lower_trim(const json_node_t *node) {
+    if (!node || node->type != JSON_STRING) return NULL;
+    char *d = cra_pf_trimdup(json_string_value(node));
+    for (char *p = d; *p; p++) *p = (char)tolower((unsigned char)*p);
+    return d;
+}
+
+static int cra_nm_ci_at(const char *text, const char *needle) {
+    size_t nl = strlen(needle);
+    for (size_t i = 0; i < nl; i++) {
+        if (tolower((unsigned char)text[i]) != tolower((unsigned char)needle[i])) return 0;
     }
-    const char *response_status = json_get_str(response, "status", NULL);
-    char rs[32]; rs[0]='\0';
-    if (response_status) { snprintf(rs, sizeof(rs), "%s", response_status); for (char *p=rs;*p;p++) if (*p>='A'&&*p<='Z') *p=*p-'A'+'a'; }
-    /* incomplete reason */
-    char incomplete_reason[64]; incomplete_reason[0]='\0';
-    json_node_t *inc = json_object_get(response, "incomplete_details");
-    if (inc && inc->type == JSON_OBJECT) { const char *r = json_get_str(inc, "reason", NULL); if (r) snprintf(incomplete_reason, sizeof(incomplete_reason), "%s", r); }
-    int response_incomplete_content_filter = (strcmp(rs, "incomplete") == 0 && strcmp(incomplete_reason, "content_filter") == 0);
-    json_node_t *output = json_object_get(response, "output");
-    if (!output || output->type != JSON_ARRAY || json_array_count(output) == 0) {
-        const char *ot = json_get_str(response, "output_text", NULL);
-        if (ot && *ot) {
-            json_node_t *msg = json_new_object();
-            json_object_set(msg, "type", json_new_string("message"));
-            json_object_set(msg, "role", json_new_string("assistant"));
-            json_object_set(msg, "status", json_new_string("completed"));
-            json_node_t *c = json_new_array();
-            json_node_t *p = json_new_object(); json_object_set(p,"type",json_new_string("output_text")); json_object_set(p,"text",json_new_string(ot)); json_array_append(c,p);
-            json_object_set(msg, "content", c);
-            json_node_t *arr = json_new_array(); json_array_append(arr, msg);
-            output = arr;
-        } else if (response_incomplete_content_filter) {
-            json_node_t *msg = json_new_object();
-            json_object_set(msg, "type", json_new_string("message"));
-            json_object_set(msg, "role", json_new_string("assistant"));
-            json_object_set(msg, "status", json_new_string("completed"));
-            json_object_set(msg, "content", json_new_array());
-            json_node_t *arr = json_new_array(); json_array_append(arr, msg);
-            output = arr;
-        } else {
-            json_object_set(result, "finish_reason", json_new_string("error"));
-            json_object_set(result, "content", json_new_string(""));
-            return result;
+    return 1;
+}
+
+static int cra_nm_leadin_matches(const char *line) {
+    char buf[512];
+    size_t bl = strlen(line);
+    if (bl >= sizeof(buf)) bl = sizeof(buf) - 1;
+    for (size_t i = 0; i < bl; i++) buf[i] = (char)tolower((unsigned char)line[i]);
+    buf[bl] = '\0';
+    char *p = buf;
+    static const char *lead_words[] = {"next", "first", "then", "okay", "ok", "alright", NULL};
+    for (int i = 0; lead_words[i]; i++) {
+        size_t wl = strlen(lead_words[i]);
+        if (strncmp(p, lead_words[i], wl) == 0) {
+            char c = p[wl];
+            if (c == '\0' || (!isalnum((unsigned char)c) && c != '_')) {
+                p += wl;
+                while (*p == ' ' || *p == '\t' || *p == ',' || *p == '-' ||
+                       (p[0] == '\xe2' && p[1] == '\x80' && (p[2] == '\x94' || p[2] == '\x93'))) {
+                    if (*p == '\xe2') p += 3; else p++;
+                }
+                break;
+            }
         }
     }
-    if (strcmp(rs, "failed") == 0 || strcmp(rs, "cancelled") == 0) {
-        char *err = format_responses_error(json_object_get(response, "error"), rs);
-        json_object_set(result, "finish_reason", json_new_string("error"));
-        json_object_set(result, "content", json_new_string(err));
-        free(err);
-        return result;
+    if (strncmp(p, "sure,", 5) == 0) { p += 5; while (*p == ' ' || *p == '\t') p++; }
+    if (strncmp(p, "now", 3) == 0 && (p[3] == ' ' || p[3] == '\t')) {
+        p += 3;
+        while (*p == ' ' || *p == '\t') p++;
     }
-    json_node_t *content_parts = json_new_array();   /* text bits as json strings */
+    static const char *intros[] = {"let me ", "i'll ", "i\xe2\x80\x99ll ", "i will ", "i'm ", "i am ", NULL};
+    for (int i = 0; intros[i]; i++) {
+        size_t il = strlen(intros[i]);
+        if (strncmp(p, intros[i], il) == 0) { p += il; break; }
+    }
+    static const char *verbs[] = {"creating", "create", "writing", "write", "executing", "execute",
+                                  "checking", "check", "verifying", "verify", "updating", "update",
+                                  "installing", "install", "editing", "edit", "making", "make",
+                                  "running", "runing", "runn", "run", NULL};
+    for (int i = 0; verbs[i]; i++) {
+        size_t vl = strlen(verbs[i]);
+        if (strncmp(p, verbs[i], vl) == 0) {
+            char c = p[vl];
+            if (c == '\0' || (!isalnum((unsigned char)c) && c != '_')) return 1;
+        }
+    }
+    return 0;
+}
+
+static const char *cra_nm_skip_ws(const char *p) {
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    return p;
+}
+
+static const char *cra_nm_parse_string(const char *p, char *out, size_t cap) {
+    if (*p != '"') return NULL;
+    p++;
+    size_t w = 0;
+    while (*p && *p != '"') {
+        if (*p == '\\' && p[1]) p++;
+        if (out && w + 1 < cap) out[w++] = *p;
+        p++;
+    }
+    if (*p != '"') return NULL;
+    if (out) out[w] = '\0';
+    return p + 1;
+}
+
+static int cra_nm_leaked(const char *text) {
+    if (!text || !*text) return 0;
+    const char *needle = "to=functions.";
+    size_t nl = strlen(needle);
+    for (size_t i = 0; text[i]; i++) {
+        if ((i == 0 || isspace((unsigned char)text[i-1]) || text[i-1] == '>' || text[i-1] == '|') &&
+            cra_nm_ci_at(text + i, needle)) {
+            char c = text[i + nl];
+            if (isalpha((unsigned char)c) || c == '_') return 1;
+        }
+    }
+    size_t tlen = strlen(text);
+    for (size_t s = 0; s < tlen; s++) {
+        if (text[s] != '{') continue;
+        int line_start = (s == 0);
+        if (!line_start) {
+            size_t q = s;
+            while (q > 0 && (text[q-1] == ' ' || text[q-1] == '\t')) q--;
+            line_start = (q == 0 || text[q-1] == '\n');
+            if (!line_start) continue;
+        }
+        const char *p = cra_nm_skip_ws(text + s);
+        if (*p != '{') continue;
+        p = cra_nm_skip_ws(p + 1);
+        char keybuf[64];
+        p = cra_nm_parse_string(p, keybuf, sizeof(keybuf));
+        if (!p || strcmp(keybuf, "cmd") != 0) continue;
+        p = cra_nm_skip_ws(p);
+        if (*p != ':') continue;
+        p = cra_nm_skip_ws(p + 1);
+        p = cra_nm_parse_string(p, NULL, 0);
+        if (!p) continue;
+        int ok = 0;
+        for (;;) {
+            p = cra_nm_skip_ws(p);
+            if (*p == '}') { p = cra_nm_skip_ws(p + 1); ok = (*p == '\0'); break; }
+            if (*p != ',') break;
+            p = cra_nm_skip_ws(p + 1);
+            char k2[64];
+            const char *ks = p;
+            p = cra_nm_parse_string(p, k2, sizeof(k2));
+            if (!p) break;
+            if (!(isalpha((unsigned char)k2[0]) || k2[0] == '_')) break;
+            int kbad = 0;
+            for (size_t ki = 1; k2[ki]; ki++) if (!isalnum((unsigned char)k2[ki]) && k2[ki] != '_' && k2[ki] != '-') kbad = 1;
+            if (kbad) break;
+            (void)ks;
+            p = cra_nm_skip_ws(p);
+            if (*p != ':') break;
+            p = cra_nm_skip_ws(p + 1);
+            if (*p == '"') { p = cra_nm_parse_string(p, NULL, 0); if (!p) break; }
+            else if (strncmp(p, "true", 4) == 0) p += 4;
+            else if (strncmp(p, "false", 5) == 0) p += 5;
+            else if (strncmp(p, "null", 4) == 0) p += 4;
+            else {
+                const char *q = p;
+                if (*q == '-') q++;
+                int digs = 0;
+                while (isdigit((unsigned char)*q)) { q++; digs++; }
+                if (!digs) break;
+                if (*q == '.') { q++; int f2 = 0; while (isdigit((unsigned char)*q)) { q++; f2++; } if (!f2) break; }
+                p = q;
+            }
+        }
+        if (!ok) continue;
+        size_t seg_end = s;
+        while (seg_end > 0 && text[seg_end-1] != '\n') seg_end--;
+        if (seg_end > 0) seg_end--;
+        char *seg = strndup(text, seg_end);
+        if (!seg) return 0;
+        char *trimmed = cra_pf_trimdup(seg);
+        free(seg);
+        if (!*trimmed) { free(trimmed); return 0; }
+        char *last_nl = strrchr(trimmed, '\n');
+        const char *last_line = last_nl ? last_nl + 1 : trimmed;
+        int r = cra_nm_leadin_matches(last_line);
+        free(trimmed);
+        return r;
+    }
+    return 0;
+}
+
+static char *cra_nm_join_trim(const json_node_t *arr, const char *sep) {
+    size_t cap = 4096, len = 0;
+    char *buf = malloc(cap);
+    if (!buf) return strdup("");
+    buf[0] = '\0';
+    size_t n = json_array_count(arr);
+    size_t sl = strlen(sep);
+    for (size_t i = 0; i < n; i++) {
+        json_node_t *el = json_get(arr, i);
+        const char *s = (el && el->type == JSON_STRING) ? json_string_value(el) : NULL;
+        if (!s) continue;
+        size_t need = len + sl + strlen(s) + 1;
+        if (need > cap) {
+            size_t nc = cap;
+            while (nc < need) nc *= 2;
+            char *g = realloc(buf, nc);
+            if (!g) break;
+            buf = g; cap = nc;
+        }
+        if (len) { strcat(buf, sep); len += sl; }
+        strcat(buf, s); len += strlen(s);
+    }
+    char *tr = cra_pf_trimdup(buf);
+    free(buf);
+    return tr;
+}
+
+json_node_t *normalize_codex_response(const json_node_t *response,
+                                            const char *issuer_kind,
+                                            const char *issuer_model,
+                                            int recover_leaked_tool_call) {
+    if (!response || response->type != JSON_OBJECT) return NULL;
+    char *response_status = cra_nm_lower_trim(json_object_get(response, "status"));
+    char *incomplete_reason = NULL;
+    {
+        json_node_t *inc = json_object_get(response, "incomplete_details");
+        json_node_t *rnode = inc ? json_object_get(inc, "reason") : NULL;
+        char *rs = cra_pf_pystr(rnode);
+        incomplete_reason = cra_pf_trimdup(rs ? rs : "");
+        free(rs);
+        for (char *p = incomplete_reason; *p; p++) *p = (char)tolower((unsigned char)*p);
+    }
+    int response_incomplete_content_filter = response_status && strcmp(response_status, "incomplete") == 0 &&
+                                             strcmp(incomplete_reason, "content_filter") == 0;
+    json_node_t *output = json_object_get(response, "output");
+    json_node_t *synth_output = NULL;
+    if (!output || output->type != JSON_ARRAY || json_array_count(output) == 0) {
+        json_node_t *otnode = json_object_get(response, "output_text");
+        const char *ot = (otnode && otnode->type == JSON_STRING) ? json_string_value(otnode) : NULL;
+        int ot_nonblank = 0;
+        if (ot) { char *t = cra_pf_trimdup(ot); ot_nonblank = *t; free(t); }
+        synth_output = json_new_array();
+        json_node_t *msg = json_new_object();
+        json_object_set(msg, "type", json_new_string("message"));
+        json_object_set(msg, "role", json_new_string("assistant"));
+        json_object_set(msg, "status", json_new_string("completed"));
+        json_node_t *carr = json_new_array();
+        if (!ot_nonblank && !response_incomplete_content_filter) {
+            json_free(carr); json_free(msg); json_free(synth_output);
+            free(response_status); free(incomplete_reason);
+            return NULL;
+        }
+        if (ot_nonblank) {
+            json_node_t *po = json_new_object();
+            json_object_set(po, "type", json_new_string("output_text"));
+            json_object_set(po, "text", json_new_string(ot));
+            json_array_append(carr, po);
+        }
+        json_object_set(msg, "content", carr);
+        json_array_append(synth_output, msg);
+        output = synth_output;
+    }
+    if (response_status && (strcmp(response_status, "failed") == 0 || strcmp(response_status, "cancelled") == 0)) {
+        if (synth_output) json_free(synth_output);
+        free(response_status); free(incomplete_reason);
+        return NULL;
+    }
+    json_node_t *content_parts = json_new_array();
     json_node_t *reasoning_parts = json_new_array();
     json_node_t *reasoning_items_raw = json_new_array();
     json_node_t *message_items_raw = json_new_array();
     json_node_t *tool_calls = json_new_array();
-    int has_incomplete = (strcmp(rs,"queued")==0||strcmp(rs,"in_progress")==0||strcmp(rs,"incomplete")==0);
-    int saw_streaming_incomplete = (strcmp(rs,"queued")==0||strcmp(rs,"in_progress")==0);
+    int has_incomplete = response_status && (strcmp(response_status, "queued") == 0 || strcmp(response_status, "in_progress") == 0 || strcmp(response_status, "incomplete") == 0);
+    int saw_streaming = response_status && (strcmp(response_status, "queued") == 0 || strcmp(response_status, "in_progress") == 0);
     int saw_commentary = 0, saw_final = 0, saw_reasoning = 0;
-    const char *SERVER_SIDE[] = {"web_search_call","file_search_call","code_interpreter_call","image_generation_call","computer_call","local_shell_call","mcp_call"};
+    static const char *SERVER_SIDE[] = {"web_search_call","file_search_call","code_interpreter_call","image_generation_call","computer_call","local_shell_call","mcp_call",NULL};
     size_t on = json_array_count(output);
-    for (size_t i = 0; i < on; i++) {
-        json_node_t *item = json_get(output, i);
+    for (size_t idx = 0; idx < on; idx++) {
+        json_node_t *item = json_get(output, idx);
         if (!item || item->type != JSON_OBJECT) continue;
-        const char *it = json_get_str(item, "type", "");
-        const char *ist = json_get_str(item, "status", NULL);
-        char isbuf[32]; isbuf[0]='\0';
-        if (ist) { snprintf(isbuf, sizeof(isbuf), "%s", ist); for (char*p=isbuf;*p;p++) if (*p>='A'&&*p<='Z')*p=*p-'A'+'a'; }
-        int server_side = 0; for (int s=0;s<7;s++) if (strcmp(it, SERVER_SIDE[s])==0){server_side=1;break;}
-        if ((strcmp(isbuf,"queued")==0||strcmp(isbuf,"in_progress")==0||strcmp(isbuf,"incomplete")==0) && !server_side) {
-            has_incomplete = 1; saw_streaming_incomplete = 1;
-        }
+        const char *it = json_get_str(item, "type", NULL);
+        if (!it) continue;
+        char *istatus = cra_nm_lower_trim(json_object_get(item, "status"));
+        int ist_incomplete = istatus && (strcmp(istatus, "queued") == 0 || strcmp(istatus, "in_progress") == 0 || strcmp(istatus, "incomplete") == 0);
+        int server_side = 0;
+        for (int s = 0; SERVER_SIDE[s]; s++) if (strcmp(it, SERVER_SIDE[s]) == 0) { server_side = 1; break; }
+        if (ist_incomplete && !server_side) { has_incomplete = 1; saw_streaming = 1; }
         if (strcmp(it, "message") == 0) {
-            const char *phase = json_get_str(item, "phase", NULL);
-            char ph[32]; ph[0]='\0'; if (phase) { snprintf(ph,sizeof(ph),"%s",phase); for(char*p=ph;*p;p++) if(*p>='A'&&*p<='Z')*p=*p-'A'+'a'; }
-            int is_commentary = (strcmp(ph,"commentary")==0||strcmp(ph,"analysis")==0);
+            char *phase = cra_nm_lower_trim(json_object_get(item, "phase"));
+            int is_commentary = phase && (strcmp(phase, "commentary") == 0 || strcmp(phase, "analysis") == 0);
             if (is_commentary) saw_commentary = 1;
-            else if (strcmp(ph,"final_answer")==0||strcmp(ph,"final")==0) saw_final = 1;
-            char *mt = extract_responses_message_text(item);
-            if (mt && *mt) {
-                if (is_commentary) json_array_append(reasoning_parts, json_new_string(mt));
-                else json_array_append(content_parts, json_new_string(mt));
+            if (phase && (strcmp(phase, "final_answer") == 0 || strcmp(phase, "final") == 0)) saw_final = 1;
+            json_node_t *parts = json_new_array();
+            int any_text = 0;
+            json_node_t *content_node = json_object_get(item, "content");
+            if (content_node && content_node->type == JSON_ARRAY) {
+                size_t cn = json_array_count(content_node);
+                for (size_t k = 0; k < cn; k++) {
+                    json_node_t *part = json_get(content_node, k);
+                    if (!part || part->type != JSON_OBJECT) continue;
+                    const char *pt = json_get_str(part, "type", NULL);
+                    json_node_t *tnode = NULL;
+                    if (pt && strcmp(pt, "refusal") == 0) tnode = json_object_get(part, "refusal");
+                    else if (pt && (strcmp(pt, "output_text") == 0 || strcmp(pt, "text") == 0)) tnode = json_object_get(part, "text");
+                    if (!tnode || tnode->type != JSON_STRING) continue;
+                    const char *tv = json_string_value(tnode);
+                    if (tv && *tv) any_text = 1;
+                    json_node_t *po = json_new_object();
+                    json_object_set(po, "type", json_new_string("output_text"));
+                    json_object_set(po, "text", json_new_string(tv ? tv : ""));
+                    json_array_append(parts, po);
+                }
+            }
+            if (any_text) {
+                size_t cap = 4096, len = 0;
+                char *joined = malloc(cap);
+                if (joined) {
+                    joined[0] = '\0';
+                    size_t pn = json_array_count(parts);
+                    for (size_t k = 0; k < pn; k++) {
+                        json_node_t *po = json_get(parts, k);
+                        const char *tv = po ? json_get_str(po, "text", "") : "";
+                        size_t need = len + strlen(tv) + 1;
+                        if (need > cap) { size_t nc = cap; while (nc < need) nc *= 2; char *g = realloc(joined, nc); if (!g) break; joined = g; cap = nc; }
+                        strcat(joined, tv); len += strlen(tv);
+                    }
+                    char *stripped = cra_pf_trimdup(joined);
+                    free(joined);
+                    if (*stripped) json_array_append(is_commentary ? reasoning_parts : content_parts, json_new_string(stripped));
+                    free(stripped);
+                }
                 json_node_t *raw = json_new_object();
                 json_object_set(raw, "type", json_new_string("message"));
                 json_object_set(raw, "role", json_new_string("assistant"));
-                char *st = normalize_responses_message_status(item->type==JSON_STRING?NULL:json_object_get(item,"status"), "completed");
-                json_object_set(raw, "status", json_new_string(st)); free(st);
-                json_node_t *c = json_new_array();
-                json_node_t *p = json_new_object(); json_object_set(p,"type",json_new_string("output_text")); json_object_set(p,"text",json_new_string(mt)); json_array_append(c,p);
-                json_object_set(raw, "content", c);
-                const char *id = json_get_str(item, "id", NULL); if (id) json_object_set(raw,"id",json_new_string(id));
-                if (ph[0]) json_object_set(raw, "phase", json_new_string(ph));
+                char *st = normalize_responses_message_status(json_object_get(item, "status"), "completed");
+                json_object_set(raw, "status", json_new_string(st ? st : "completed"));
+                free(st);
+                json_object_set(raw, "content", parts);
+                parts = NULL;
+                const char *iid = json_get_str(item, "id", NULL);
+                if (iid && *iid) json_object_set(raw, "id", json_new_string(iid));
+                if (phase && *phase) json_object_set(raw, "phase", json_new_string(phase));
+                json_object_set(raw, "_codex_output_index", json_new_number((double)idx));
                 json_array_append(message_items_raw, raw);
             }
-            free(mt);
-        } else if (strcmp(it, "reasoning") == 0) {
-            saw_reasoning = 1;
-            char *rt = extract_responses_reasoning_text(item);
-            if (rt && *rt) json_array_append(reasoning_parts, json_new_string(rt));
-            free(rt);
-            const char *enc = json_get_str(item, "encrypted_content", NULL);
+            if (parts) json_free(parts);
+            free(phase);
+        } else if (strcmp(it, "reasoning") == 0 || strcmp(it, "compaction") == 0) {
+            int is_reasoning = strcmp(it, "reasoning") == 0;
+            if (is_reasoning) {
+                saw_reasoning = 1;
+                char *rt = extract_responses_reasoning_text(item);
+                if (rt && *rt) json_array_append(reasoning_parts, json_new_string(rt));
+                free(rt);
+            }
+            json_node_t *enc_node = json_object_get(item, "encrypted_content");
+            const char *enc = (enc_node && enc_node->type == JSON_STRING) ? json_string_value(enc_node) : NULL;
             if (enc && *enc) {
-                json_node_t *raw = json_new_object();
-                json_object_set(raw, "type", json_new_string("reasoning"));
-                json_object_set(raw, "encrypted_content", json_new_string(enc));
-                if (issuer_kind) json_object_set(raw, "_issuer_kind", json_new_string(issuer_kind));
-                const char *id = json_get_str(item, "id", NULL);
-                if (id && strncmp(id, "rs_tmp_", 7) != 0 && *id) json_object_set(raw, "id", json_new_string(id));
-                json_node_t *summary = json_object_get(item, "summary");
-                if (summary && summary->type == JSON_ARRAY) {
-                    json_node_t *rs2 = json_new_array();
-                    size_t sn = json_array_count(summary);
-                    for (size_t k=0;k<sn;k++) { json_node_t *sp = json_get(summary,k); if (sp&&sp->type==JSON_OBJECT){ const char *t = json_get_str(sp,"text",NULL); if (t) { json_node_t *o = json_new_object(); json_object_set(o,"type",json_new_string("summary_text")); json_object_set(o,"text",json_new_string(t)); json_array_append(rs2,o); } } }
-                    json_object_set(raw, "summary", rs2);
+                const char *iid = json_get_str(item, "id", NULL);
+                int rs_tmp = is_reasoning && iid && strncmp(iid, "rs_tmp_", 7) == 0;
+                if (!rs_tmp) {
+                    json_node_t *raw = json_new_object();
+                    json_object_set(raw, "type", json_new_string(it));
+                    json_object_set(raw, "encrypted_content", json_new_string(enc));
+                    if (issuer_kind) json_object_set(raw, "_issuer_kind", json_new_string(issuer_kind));
+                    if (issuer_model) json_object_set(raw, "_issuer_model", json_new_string(issuer_model));
+                    if (is_reasoning) {
+                        if (iid && *iid) json_object_set(raw, "id", json_new_string(iid));
+                        json_node_t *summary = json_object_get(item, "summary");
+                        if (summary && summary->type == JSON_ARRAY) {
+                            json_node_t *rs2 = json_new_array();
+                            size_t sn = json_array_count(summary);
+                            for (size_t k = 0; k < sn; k++) {
+                                json_node_t *sp = json_get(summary, k);
+                                if (!sp || sp->type != JSON_OBJECT) continue;
+                                json_node_t *stnode = json_object_get(sp, "text");
+                                if (!stnode || stnode->type != JSON_STRING) continue;
+                                json_node_t *so = json_new_object();
+                                json_object_set(so, "type", json_new_string("summary_text"));
+                                json_object_set(so, "text", json_new_string(json_string_value(stnode)));
+                                json_array_append(rs2, so);
+                            }
+                            json_object_set(raw, "summary", rs2);
+                        }
+                    }
+                    json_object_set(raw, "_codex_output_index", json_new_number((double)idx));
+                    json_array_append(reasoning_items_raw, raw);
                 }
-                json_array_append(reasoning_items_raw, raw);
             }
-        } else if (strcmp(it, "compaction") == 0) {
-            const char *enc = json_get_str(item, "encrypted_content", NULL);
-            if (enc && *enc) { json_node_t *raw = json_new_object(); json_object_set(raw,"type",json_new_string("compaction")); json_object_set(raw,"encrypted_content",json_new_string(enc)); if (issuer_kind) json_object_set(raw,"_issuer_kind",json_new_string(issuer_kind)); json_array_append(reasoning_items_raw, raw); }
-        } else if (strcmp(it, "function_call") == 0 || strcmp(it, "custom_tool_call") == 0) {
-            if (strcmp(isbuf,"queued")==0||strcmp(isbuf,"in_progress")==0||strcmp(isbuf,"incomplete")==0) continue;
+        } else if (strcmp(it, "custom_tool_call") == 0 || (strcmp(it, "function_call") == 0 && !ist_incomplete)) {
             const char *fn_name = json_get_str(item, "name", "");
-            const char *args_key = (strcmp(it,"function_call")==0) ? "arguments" : "input";
-            json_node_t *a = json_object_get(item, args_key);
+            if (!fn_name) fn_name = "";
+            json_node_t *anode = json_object_get(item, strcmp(it, "function_call") == 0 ? "arguments" : "input");
             char *arguments = NULL;
-            if (a && a->type == JSON_STRING) arguments = strdup(json_string_value(a));
-            else if (a) arguments = json_serialize(a);
-            else arguments = strdup("{}");
-            const char *raw_call_id = json_get_str(item, "call_id", NULL);
+            if (!anode) arguments = strdup("{}");
+            else if (anode->type == JSON_STRING) { const char *s = json_string_value(anode); arguments = strdup(s ? s : ""); }
+            else if (anode->type == JSON_OBJECT || anode->type == JSON_ARRAY) arguments = json_dumps_default(anode);
+            else arguments = json_serialize(anode);
             const char *raw_item_id = json_get_str(item, "id", NULL);
-            char *emb = NULL, *emb_rid = NULL;
-            split_responses_tool_id(raw_item_id, &emb, &emb_rid);
-            const char *call_id = (raw_call_id && *raw_call_id) ? raw_call_id : emb;
-            if (!call_id || !*call_id) {
-                char *d = deterministic_call_id(fn_name, arguments, (int)json_array_count(tool_calls));
-                call_id = d;
+            const char *raw_call_id = json_get_str(item, "call_id", NULL);
+            char *emb_call = NULL, *emb_resp = NULL;
+            split_responses_tool_id(raw_item_id, &emb_call, &emb_resp);
+            char *call_id = NULL;
+            if (cra_pf_nonblank(raw_call_id)) call_id = cra_pf_trimdup(raw_call_id);
+            else if (cra_pf_nonblank(emb_call)) call_id = cra_pf_trimdup(emb_call);
+            else {
+                free(call_id);
+                call_id = deterministic_call_id(fn_name, arguments, (int)json_array_count(tool_calls));
             }
-            char *resp_item_id = derive_responses_function_call_id(call_id, raw_item_id);
+            free(emb_call); free(emb_resp);
+            char *fc_id = derive_responses_function_call_id(call_id, raw_item_id);
             json_node_t *tc = json_new_object();
             json_object_set(tc, "id", json_new_string(call_id));
             json_object_set(tc, "call_id", json_new_string(call_id));
-            json_object_set(tc, "response_item_id", json_new_string(resp_item_id));
+            json_object_set(tc, "response_item_id", json_new_string(fc_id ? fc_id : ""));
             json_object_set(tc, "type", json_new_string("function"));
             json_node_t *fn = json_new_object();
             json_object_set(fn, "name", json_new_string(fn_name));
             json_object_set(fn, "arguments", json_new_string(arguments ? arguments : "{}"));
             json_object_set(tc, "function", fn);
+            json_object_set(tc, "_codex_output_index", json_new_number((double)idx));
+            free(call_id); free(fc_id); free(arguments);
             json_array_append(tool_calls, tc);
-            free(arguments); free(resp_item_id); if (emb) free(emb); if (emb_rid) free(emb_rid);
+        }
+        free(istatus);
+    }
+    if (synth_output) json_free(synth_output);
+    char *final_text = cra_nm_join_trim(content_parts, "\n");
+    if (!*final_text && (saw_final || !saw_commentary)) {
+        json_node_t *otnode = json_object_get(response, "output_text");
+        if (otnode && otnode->type == JSON_STRING) {
+            char *tr = cra_pf_trimdup(json_string_value(otnode));
+            free(final_text);
+            final_text = tr;
         }
     }
-    /* join content_parts / reasoning_parts */
-    size_t cap = 8192, len = 0; char *final_text = malloc(cap);
-    if (!final_text) { json_free(content_parts); json_free(reasoning_parts); json_free(tool_calls); return NULL; }
-    final_text[0]='\0';
-    size_t cn = json_array_count(content_parts);
-    for (size_t i = 0; i < cn; i++) {
-        json_node_t *node_i = json_get(content_parts, i);
-        const char *s = node_i ? json_string_value(node_i) : NULL;
-        if (!s) continue;                       /* a non-string part used to reach strlen(NULL) */
-        size_t need = len + strlen(s) + 2;
-        if (need > cap) {
-            size_t nc = need * 2;
-            char *g = realloc(final_text, nc);
-            if (!g) { free(final_text); json_free(content_parts); json_free(reasoning_parts); json_free(tool_calls); return NULL; }
-            final_text = g; cap = nc;
+    int has_tools = json_array_count(tool_calls) > 0;
+    int leaked = 0;
+    leaked = recover_leaked_tool_call && *final_text && !has_tools && cra_nm_leaked(final_text);
+    if (leaked) { free(final_text); final_text = strdup(""); }
+    if (issuer_kind && strcmp(issuer_kind, "xai_responses") == 0 && !*final_text && !has_tools &&
+        json_array_count(reasoning_parts) > 0) {
+        char *joined = cra_nm_join_trim(reasoning_parts, "\n\n");
+        char *marker = strstr(joined, "<response>");
+        if (marker) {
+            char *tail = marker + strlen("<response>");
+            char *endm = strstr(tail, "</response>");
+            char *salv_raw = endm ? strndup(tail, (size_t)(endm - tail)) : strdup(tail);
+            char *salvaged = cra_pf_trimdup(salv_raw);
+            free(salv_raw);
+            if (*salvaged) {
+                free(final_text);
+                final_text = salvaged;
+                char *prefix_raw = strndup(joined, (size_t)(marker - joined));
+                char *prefix = cra_pf_trimdup(prefix_raw);
+                free(prefix_raw);
+                json_free(reasoning_parts);
+                reasoning_parts = json_new_array();
+                if (*prefix) json_array_append(reasoning_parts, json_new_string(prefix));
+                free(prefix);
+            } else free(salvaged);
         }
-        if (len) { strcat(final_text, "\n"); len++; }
-        strcat(final_text, s); len += strlen(s);
+        free(joined);
     }
-    /* final_text is freed below, but its EMPTINESS is still needed by the finish_reason chain -- reading
-     * *final_text after the free was a use-after-free. Capture it while the buffer is alive. */
-    int has_final_text = final_text[0] != '\0';
-    if (!*final_text && json_object_get(response, "output_text")) {
-        const char *ot = json_get_str(response, "output_text", "");
-        if (ot && !(*final_text) && !(saw_commentary && !saw_final)) { free(final_text); final_text = strdup(ot); }
-    }
-    /* tool-call leak recovery */
-    /* (simplified: no regex leak check here; python uses _TOOL_CALL_LEAK_PATTERN) */
-    /* reasoning salvage for xAI omitted for brevity but reasoning preserved */
+    char *reasoning_str = json_array_count(reasoning_parts) > 0 ? cra_nm_join_trim(reasoning_parts, "\n\n") : strdup("");
+    int reasoning_only = (json_array_count(reasoning_items_raw) > 0 || json_array_count(reasoning_parts) > 0 || saw_reasoning) && !*final_text;
+    int trusted_final = response_status && strcmp(response_status, "completed") == 0 &&
+                        !(issuer_kind && (strcmp(issuer_kind, "codex_backend") == 0 || strcmp(issuer_kind, "xai_responses") == 0));
+    const char *finish_reason;
+    if (has_tools) finish_reason = "tool_calls";
+    else if (response_incomplete_content_filter) finish_reason = "content_filter";
+    else if (leaked || saw_streaming || ((has_incomplete || saw_commentary) && !saw_final) ||
+             (reasoning_only && !trusted_final)) finish_reason = "incomplete";
+    else finish_reason = "stop";
+    json_node_t *result = json_new_object();
     json_object_set(result, "content", json_new_string(final_text));
-    free(final_text);
-    /* reasoning -> single string */
-    cap = 8192; len = 0; char *reasoning = malloc(cap);
-    if (!reasoning) { json_free(content_parts); json_free(reasoning_parts); json_free(tool_calls); return NULL; }
-    reasoning[0]='\0';
-    size_t rn = json_array_count(reasoning_parts);
-    for (size_t i = 0; i < rn; i++) {
-        json_node_t *node_i = json_get(reasoning_parts, i);
-        const char *s = node_i ? json_string_value(node_i) : NULL;
-        if (!s) continue;
-        size_t need = len + strlen(s) + 3;
-        if (need > cap) {
-            size_t nc = need * 2;
-            char *g = realloc(reasoning, nc);
-            if (!g) { free(reasoning); json_free(content_parts); json_free(reasoning_parts); json_free(tool_calls); return NULL; }
-            reasoning = g; cap = nc;
-        }
-        if (len) { strcat(reasoning, "\n\n"); len += 2; }
-        strcat(reasoning, s); len += strlen(s);
-    }
-    json_object_set(result, "reasoning", rn ? json_new_string(reasoning) : json_new_string(""));
-    free(reasoning);
+    json_object_set(result, "reasoning", json_new_string(reasoning_str));
     json_object_set(result, "tool_calls", tool_calls);
     json_object_set(result, "codex_reasoning_items", reasoning_items_raw);
+    if (leaked) { json_free(message_items_raw); message_items_raw = json_new_array(); }
     json_object_set(result, "codex_message_items", message_items_raw);
-    /* finish_reason */
-    char fr[32];
-    if (json_array_count(tool_calls) > 0) snprintf(fr, sizeof(fr), "tool_calls");
-    else if (response_incomplete_content_filter) snprintf(fr, sizeof(fr), "content_filter");
-    else if (saw_streaming_incomplete) snprintf(fr, sizeof(fr), "incomplete");
-    else if ((has_incomplete || saw_commentary) && !saw_final) snprintf(fr, sizeof(fr), "incomplete");
-    else if ((json_array_count(reasoning_items_raw) > 0 || rn > 0) && !has_final_text) {
-        int special = (strcmp(rs,"completed")==0 && issuer_kind && (strcmp(issuer_kind,"codex_backend")==0||strcmp(issuer_kind,"xai_responses")==0||strcmp(issuer_kind,"github_responses")==0));
-        snprintf(fr, sizeof(fr), special ? "incomplete" : "stop");
-    } else snprintf(fr, sizeof(fr), "stop");
-    json_object_set(result, "finish_reason", json_new_string(fr));
+    json_object_set(result, "finish_reason", json_new_string(finish_reason));
+    free(final_text); free(reasoning_str);
+    free(response_status); free(incomplete_reason);
     json_free(content_parts);
     json_free(reasoning_parts);
     return result;
