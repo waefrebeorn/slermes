@@ -26,7 +26,6 @@ char *canonical_call_id_from_fc(const char *response_item_id) {
     return strdup("");
 }
 
-/* PoP: classify_responses_route @ agent/codex_responses_adapter.py:classify_responses_route */
-char *classify_responses_route(void) { return strdup(""); }
+/* classify_responses_route: real implementation in codex_responses_adapter.c (json_node_t *classify_responses_route). */
 
 int estimate_native_responses_preflight_tokens(void) { return 0; }

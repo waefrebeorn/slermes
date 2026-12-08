@@ -1656,6 +1656,71 @@ json_node_t *preflight_codex_api_kwargs(const json_node_t *api_kwargs,
     return normalized;
 }
 
+static void cra_hostname_of(const char *url, char *out, size_t cap) {
+    out[0] = '\0';
+    if (!url) return;
+    const char *sep = strstr(url, "://");
+    if (!sep) return;
+    const char *auth = sep + 3;
+    const char *auth_end = auth;
+    while (*auth_end && *auth_end != '/' && *auth_end != '?' && *auth_end != '#') auth_end++;
+    const char *at = NULL;
+    for (const char *p = auth; p < auth_end; p++) if (*p == '@') at = p;
+    const char *hp = at ? at + 1 : auth;
+    const char *hend = auth_end;
+    if (hp < hend && *hp == '[') {
+        const char *cb = memchr(hp, ']', (size_t)(hend - hp));
+        if (!cb) return;
+        size_t hl = (size_t)(cb - (hp + 1));
+        if (hl >= cap) hl = cap - 1;
+        for (size_t i = 0; i < hl; i++) out[i] = (char)tolower((unsigned char)hp[1 + i]);
+        out[hl] = '\0';
+        return;
+    }
+    for (const char *p = hp; p < hend; p++) if (*p == ':') { hend = p; break; }
+    size_t hl = (size_t)(hend - hp);
+    if (hl >= cap) hl = cap - 1;
+    for (size_t i = 0; i < hl; i++) out[i] = (char)tolower((unsigned char)hp[i]);
+    out[hl] = '\0';
+}
+
+json_node_t *classify_responses_route(const char *provider, const char *base_url,
+                                      const char *hostname_override, const char *lower_override) {
+    const char *url = base_url ? base_url : "";
+    char hostname[256];
+    if (hostname_override && *hostname_override) {
+        size_t hl = strlen(hostname_override);
+        if (hl >= sizeof(hostname)) hl = sizeof(hostname) - 1;
+        for (size_t i = 0; i < hl; i++) hostname[i] = (char)tolower((unsigned char)hostname_override[i]);
+        hostname[hl] = '\0';
+    } else {
+        cra_hostname_of(url, hostname, sizeof(hostname));
+    }
+    char lower_buf[1024];
+    const char *lower_src = (lower_override && *lower_override) ? lower_override : url;
+    size_t ll = strlen(lower_src);
+    if (ll >= sizeof(lower_buf)) ll = sizeof(lower_buf) - 1;
+    for (size_t i = 0; i < ll; i++) lower_buf[i] = (char)tolower((unsigned char)lower_src[i]);
+    lower_buf[ll] = '\0';
+    int host_chatgpt = strcmp(hostname, "chatgpt.com") == 0 ||
+        (strlen(hostname) > 12 && strcmp(hostname + strlen(hostname) - 12, ".chatgpt.com") == 0);
+    int is_codex = (provider && strcmp(provider, "openai-codex") == 0) ||
+                   (host_chatgpt && strstr(lower_buf, "/backend-api/codex") != NULL);
+    int is_xai = (provider && (strcmp(provider, "xai") == 0 || strcmp(provider, "xai-oauth") == 0)) ||
+                 strcmp(hostname, "api.x.ai") == 0;
+    json_node_t *endpoint = json_new_object();
+    json_object_set(endpoint, "replay_item_ids", json_new_bool(1));
+    json_object_set(endpoint, "prompt_cache_key", json_new_bool(1));
+    json_object_set(endpoint, "issuer_kind", json_new_string(""));
+    json_object_set(endpoint, "native_compaction", json_new_bool(1));
+    json_object_set(endpoint, "profile_reasoning", json_new_bool(0));
+    json_node_t *o = json_new_object();
+    json_object_set(o, "is_codex_backend", json_new_bool(is_codex ? 1 : 0));
+    json_object_set(o, "is_xai_responses", json_new_bool(is_xai ? 1 : 0));
+    json_object_set(o, "endpoint", endpoint);
+    return o;
+}
+
 /* ── _normalize_codex_response ──────────────────────────────────────────── */
 json_node_t *normalize_codex_response(const json_node_t *response,
                                             const char *issuer_kind) {

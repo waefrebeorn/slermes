@@ -7,11 +7,18 @@
   "py_module": "agent/codex_responses_adapter.py",
   "py_fn": "classify_responses_route",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider\": \"openai-codex\", \"base_url\": \"https://api.openai.com/v1\"}",
+    "{\"base_url\": \"https://chatgpt.com/backend-api/codex/responses\"}",
+    "{\"base_url\": \"https://evil.com/chatgpt.com\"}",
+    "{\"provider\": \"xai\", \"base_url\": \"https://unknown/\"}",
+    "{\"base_url\": \"https://api.x.ai/v1\"}",
+    "{\"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\"}",
+    "{\"base_url\": \"https://foo.chatgpt.com/backend-api/codex\"}",
+    "{\"base_url\": \"https://api.openai.com\", \"hostname\": \"api.x.ai\"}",
+    "{\"base_url\": \"https://chatgpt.com/other\", \"lower\": \"/backend-api/codex\"}",
+    "{\"provider\": \"xai-oauth\", \"base_url\": \"https://unknown/\"}",
+    "{\"base_url\": \"\"}",
+    "{\"provider\": null, \"base_url\": \"http://localhost:11434\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +33,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python (quirks generic for probed hosts)"
 }

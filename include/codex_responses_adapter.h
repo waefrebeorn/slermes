@@ -37,6 +37,7 @@
 
 #ifdef __cplusplus
 extern "C" {
+
 #endif
 
 #define MAX_RESPONSES_ITEM_ID_LENGTH 64
@@ -112,6 +113,9 @@ json_node_t *preflight_codex_api_kwargs(const json_node_t *api_kwargs,
  * codex_reasoning_items, codex_message_items, finish_reason. Caller frees. */
 json_node_t *normalize_codex_response(const json_node_t *response,
                                             const char *issuer_kind);
+
+json_node_t *classify_responses_route(const char *provider, const char *base_url,
+                                      const char *hostname_override, const char *lower_override);
 
 #ifdef __cplusplus
 }
