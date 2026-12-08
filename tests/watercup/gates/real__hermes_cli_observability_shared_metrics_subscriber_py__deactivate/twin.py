@@ -1,15 +1,43 @@
-"""twin for hermes_cli/observability/shared_metrics_subscriber.py:deactivate (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/observability/shared_metrics_subscriber.py:deactivate."""
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone, UTC
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/observability/shared_metrics_subscriber.py"
     PY_FN = "deactivate"
-    C_FN = "sm_subscriber_deactivate"
+    C_FN = "deactivate"
+
+    def call(self, inp, inputs, idx=0):
+        import importlib as _il
+        _SM = _il.import_module("hermes_cli.observability.shared_metrics")
+        StoreCls = _SM.SharedMetricsStore
+        SubCls = vars(self._mod).get("SharedMetricsSubscriber")
+        if SubCls is None or StoreCls is None:
+            return "noclass"
+        d = Path(tempfile.mkdtemp(prefix="ve-sub-"))
+        store = StoreCls(database_path=d / "metrics.db", outbox_directory=d / "outbox")
+        obj = SubCls(store, "0.0.0")
+        try:
+            obj.deactivate()
+            first = obj._active
+            obj.deactivate()
+            return "%s:%s" % (first, obj._active)
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
