@@ -1,19 +1,46 @@
-"""twin for hermes_cli/heartbeat.py:__init__ (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/heartbeat.py:__init__."""
+import json
+import logging
+import os
+import re
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone, UTC
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/heartbeat.py"
     PY_FN = "__init__"
     C_FN = "hb_manager_new"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            mod = self._mod
+            StateCls = vars(mod).get("HeartbeatState")
+            MgrCls = vars(mod).get("HeartbeatManager")
+            states = {}
+            def _load(sid):
+                return states.get(sid)
+            def _save(sid, state):
+                if sid:
+                    states[sid] = state
+            mod.load_heartbeat = _load
+            mod.save_heartbeat = _save
+            st = StateCls(prompt="check inbox", interval_seconds=600, status="active", created_at=1000.0, last_fired_at=1000.0, fire_count=2)
+            states["s1"] = st
+            mgr = MgrCls("s1")
+            return "%s:%s:%s" % (mgr.session_id, mgr.state is st, mgr._last_claim is None)
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
+
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
