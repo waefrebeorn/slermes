@@ -223,7 +223,7 @@ int hermes_cli_codex_runtime_plugi_u_looks_like_table_header(const char *arg) {
         }
     }
     printf("1\n");
-    return 0;
+    return 1;
 }
 
 /* PoP: hermes_cli_codex_runtime_plugi_u_strip_existing_managed_block @ hermes_cli/codex_runtime_plugin_migration.py:_strip_existing_managed_block */
@@ -261,7 +261,7 @@ int hermes_cli_codex_runtime_plugi_u_looks_like_test_tempdir(const char *arg) {
         low[w++] = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
     }
     low[w] = '\0';
-    if (strstr(low, "pytest-of-") || strstr(low, "/pytest-") || strstr(low, "/tmp/pytest") || strstr(low, "/private/var/folders/")) { printf("1\n"); return 0; }
+    if (strstr(low, "pytest-of-") || strstr(low, "/pytest-") || strstr(low, "/tmp/pytest") || strstr(low, "/private/var/folders/")) { printf("1\n"); return 1; }
     printf("0\n");
     return 0;
 }

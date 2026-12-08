@@ -7,11 +7,12 @@
   "py_module": "hermes_cli/codex_runtime_plugin_migration.py",
   "py_fn": "_looks_like_table_header",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[mcp_servers]",
+    "[a] # comment",
+    "key = [x]",
+    "not a header",
+    "[[plugins]]",
+    "[unclosed"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "port bug: the C computed the answer and printed it but always returned 0, so the harness saw one cup. Fixed the true path to return 1. 6/6 MATCH.",
   "supersedes": [
     "port__hermes_cli_codex_runtime_plugin_migration_py___looks_like_table_header"
   ]
