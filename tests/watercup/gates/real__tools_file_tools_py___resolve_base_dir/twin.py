@@ -1,15 +1,31 @@
-"""twin for tools/file_tools.py:_resolve_base_dir (thin: shared runtime, cross-OS)."""
+"""twin for tools/file_tools.py:_resolve_base_dir."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
 
-
-
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_tools_paths.py"
+    PY_MODULE = "tools/file_tools.py"
     PY_FN = "_resolve_base_dir"
     C_FN = "_resolve_base_dir"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("task_id") or "default")
+            return type(r).__name__
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
