@@ -69,10 +69,19 @@ int cli_agent_bedrock_adapter_is_streaming_access_denied_error(const char *error
     if (!error_msg) {
         return 0;
     }
-    if (strstr(error_msg, "InvokeModelWithResponseStream") == NULL) {
+    /* Python lowercases the message before matching; the action name and the
+       access-denied wording are both matched case-insensitively. */
+    char low[1024];
+    size_t n = strlen(error_msg);
+    if (n >= sizeof(low)) n = sizeof(low) - 1;
+    for (size_t i = 0; i < n; i++) {
+        low[i] = (char)tolower((unsigned char)error_msg[i]);
+    }
+    low[n] = '\0';
+    if (strstr(low, "invokemodelwithresponsestream") == NULL) {
         return 0;
     }
-    if (strstr(error_msg, "not authorized") != NULL || strstr(error_msg, "accessdenied") != NULL) {
+    if (strstr(low, "not authorized") != NULL || strstr(low, "accessdenied") != NULL) {
         hermes_log(LOG_DEBUG, "bedrock_adapter", "is_streaming_access_denied_error: detected");
         return 1;
     }
