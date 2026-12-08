@@ -1,15 +1,41 @@
-"""twin for cli.py:_terminal_width_for_streaming (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/cli_render.py:_terminal_width_for_streaming."""
+import io
+import json
+import logging
+import os
+import queue
+import re
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone, UTC
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/cli_render.py"
     PY_FN = "_terminal_width_for_streaming"
     C_FN = "_terminal_width_for_streaming"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            import cli as _climod
+            mod = self._mod
+            orig = _climod._terminal_columns
+            try:
+                _climod._terminal_columns = lambda: 100
+                return "%d" % mod._terminal_width_for_streaming()
+            finally:
+                _climod._terminal_columns = orig
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
