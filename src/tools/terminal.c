@@ -17,6 +17,7 @@
 #include "env_passthrough.h"
 #include "file_sync.h"
 #include "terminal_env_registry.h"
+#include "noc_w5_hermesconst_b6148b.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,6 +55,7 @@ char *daytona_run_command(const char *command, int timeout_sec);
 #endif
 #ifdef __APPLE__
 #include <util.h>
+#endif
 
 /* Scratch dir mirroring tempfile.gettempdir() (see hermes_temp_dir in
  * cli/paths.c). Static buffer: use the result immediately. */
@@ -63,7 +65,6 @@ static const char *hermes_temp_dir_cached(void) {
     hermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
-#endif
 
 #define DEFAULT_TIMEOUT 180
 

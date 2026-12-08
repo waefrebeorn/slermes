@@ -3597,7 +3597,7 @@ int uc_update_via_zip(const char *branch, const char *project_root)
     /* Check free disk space */
     struct statvfs sv;
     if (statvfs(project_root, &sv) == 0) {
-        unsigned long free = sv.f_bavail * sv.f_frsize;
+        unsigned long free_space = sv.f_bavail * sv.f_frsize;
         /* Calculate needed space (approximate) */
         unsigned long need = 0;
         DIR *d = opendir(extracted);
@@ -3621,10 +3621,10 @@ int uc_update_via_zip(const char *branch, const char *project_root)
             closedir(d);
         }
         unsigned long required = (unsigned long)(need * 1.2);
-        if (free < required) {
+        if (free_space < required) {
             printf("✗ ZIP update failed: not enough free disk space\n");
             printf("  (need ~%lu MB, have %lu MB)\n",
-                   required / (1024 * 1024), free / (1024 * 1024));
+                   required / (1024 * 1024), free_space / (1024 * 1024));
             printf("  Your existing install was left in place.\n");
             { char *_q = hcsstuck_shlex_quote(tmp_dir); snprintf(dl_cmd, sizeof(dl_cmd), "rm -rf %s", _q ? _q : ""); free(_q); }
             system(dl_cmd);

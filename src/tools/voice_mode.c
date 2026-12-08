@@ -29,9 +29,10 @@
 #include <ctype.h>
 #include <math.h>
 #include <pthread.h>
+#include "noc_w5_hermesconst_b6148b.h"
 #ifdef __linux__
 #include <alsa/asoundlib.h>
-#include "noc_w5_hermesconst_b6148b.h"
+#endif
 
 /* Scratch path join: <tempdir>/<name>, mirroring tempfile semantics. */
 static void hermes_scratch_join(char *buf, size_t sz, const char *name) {
@@ -49,7 +50,7 @@ static const char *hermes_temp_dir_cached(void) {
     hermes_temp_dir(buf, sizeof(buf));
     return buf;
 }
-#else
+#ifndef __linux__
 /* No ALSA outside Linux (Windows/macOS) — recorder functions are
  * compiled out (see below). */
 #define SLERMES_NO_ALSA 1
