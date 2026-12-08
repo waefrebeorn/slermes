@@ -1,15 +1,32 @@
-"""twin for tools/read_extract.py:_extension (thin: shared runtime, cross-OS)."""
+"""twin for tools/read_extract.py:_extension."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/read_extract.py"
     PY_FN = "_extension"
     C_FN = "_extension"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("path") or "x.txt")
+            return str(r)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
