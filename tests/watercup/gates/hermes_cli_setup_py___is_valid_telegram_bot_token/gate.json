@@ -7,11 +7,12 @@
   "py_module": "hermes_cli/setup_platforms.py",
   "py_fn": "_is_valid_telegram_bot_token",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "123456:ABCDEFGHIJKLMNOPQRSTUVWXYZ012345",
+    "123:abc",
+    "notatoken",
+    "123456:ABC",
+    "ABC:123456789012345678901234567890",
+    "123456:ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/setup.py does not expose _is_valid_telegram_bot_token (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "port bug: the C (stp_) required an 8-10 digit ID and an \"AA\" secret prefix, but the Python regex is ^\\d+:[A-Za-z0-9_-]{30,}$ (any digit count, no AA). Rewritten to the regex. 6/6 MATCH.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_setup_py___is_valid_telegram_bot_token"

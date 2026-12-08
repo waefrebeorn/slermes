@@ -7,11 +7,12 @@
   "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "_is_windows_batch_shim",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "foo.cmd",
+    "foo.bat",
+    "foo.CMD",
+    "foo.ps1",
+    "foo",
+    "run.BaT"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,7 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/kanban_db.py does not expose _is_windows_batch_shim (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "PORTED",
+  "relabel_note": "inputs now span .cmd/.bat in mixed case vs .ps1/plain. 6/6 MATCH.",
+  "previous_classification": "DEAD_PATH"
 }

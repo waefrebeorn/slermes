@@ -106,33 +106,18 @@ bool stp_is_noninteractive(void) {
 /* PoP: stp_is_valid_telegram_bot_token @ hermes_cli/setup_platforms.py:_is_valid_telegram_bot_token */
 bool stp_is_valid_telegram_bot_token(const char *token) {
     if (!token || !token[0]) return false;
-    /* Python: _TELEGRAM_BOT_TOKEN_RE.match(token)
-     * Pattern: 8-10 digits then colon then AA then 34+ base64 chars. */
-    size_t tlen = strlen(token);
-    /* numeric prefix: 8-10 digits */
-    if (tlen < 8 + 1 + 34 + 1) return false;  /* min: 8+1+35 = 44 */
-    size_t i = 0;
-    int digit_count = 0;
-    while (i < tlen && token[i] >= '0' && token[i] <= '9') {
-        digit_count++;
-        i++;
-    }
-    if (digit_count < 8 || digit_count > 10) return false;
-    /* colon */
-    if (token[i] != ':') return false;
-    i++;
-    /* AA prefix */
-    if (tlen - i < 35) return false;  /* AA + 34+ chars */
-    if (token[i] != 'A' || token[i + 1] != 'A') return false;
-    i += 2;
-    /* remaining 34+ chars: [A0-9a-zA-Z_-] */
-    if (tlen - i < 34) return false;
-    for (size_t j = i; j < tlen; j++) {
-        char c = token[j];
-        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
-              (c >= '0' && c <= '9') || c == '_' || c == '-')) {
-            return false;
-        }
+    /* Python: ^\d+:[A-Za-z0-9_-]{30,}$  (any digit count, 30+ secret, no AA prefix). */
+    const char *p = token;
+    if (!isdigit((unsigned char)*p)) return false;
+    while (isdigit((unsigned char)*p)) p++;
+    if (*p != ':') return false;
+    p++;
+    size_t n = strlen(p);
+    if (n < 30) return false;
+    for (size_t i = 0; i < n; i++) {
+        char c = p[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+              (c >= '0' && c <= '9') || c == '_' || c == '-')) return false;
     }
     return true;
 }

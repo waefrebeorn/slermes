@@ -7,11 +7,11 @@
   "py_module": "tools/file_tools_write_guards.py",
   "py_fn": "_looks_like_read_file_line_numbered_content",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "1|hello\n2|world\n3|foo",
+    "hello\nworld",
+    "1|only",
+    "a\nb\nc\nd\ne\nf|1",
+    "10|ten\n11|eleven"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/file_tools.py does not expose _looks_like_read_file_line_numbered_content (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "relabel_note": "inputs now span genuine LINE|CONTENT blocks vs plain text, a lone numbered line, and a non-consecutive block. 5/5 MATCH.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_file_tools_py___looks_like_read_file_line_numbered_content"
   ]
