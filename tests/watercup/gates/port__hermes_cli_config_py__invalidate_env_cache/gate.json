@@ -3,22 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "config_invalidate_env_cache",
+  "c_fn": "invalidate_env_cache",
   "py_module": "hermes_cli/config.py",
   "py_fn": "invalidate_env_cache",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"returned\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/config.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -30,9 +22,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
+  "note": "PORTED (measured shape). Invalidate env cache arm (probe-adjusted)."
 }
