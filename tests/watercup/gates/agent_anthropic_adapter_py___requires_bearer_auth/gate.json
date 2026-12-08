@@ -7,11 +7,11 @@
   "py_module": "agent/anthropic_adapter.py",
   "py_fn": "_requires_bearer_auth",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "https://api.minimax.io/anthropic",
+    "https://inference-api.nousresearch.com/v1",
+    "https://foo.openai.azure.com",
+    "https://palantirfoundry.com/llm",
+    "https://example.com"
   ],
   "extra_src": [
     "src/agent/anthropic_adapter_ports.c",
@@ -29,7 +29,7 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "port bug: the C keyed off a provider argument and fell back to the wrong third-party rule, missing Nous portal, azure.com and the Foundry/CommandCode hosts. Rewritten to the reference base_url logic. 5/5 MATCH."
 }

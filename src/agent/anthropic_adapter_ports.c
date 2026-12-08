@@ -100,14 +100,52 @@ char *antr_normalize_base_url_text(const char *base_url) {
     return strdup(base_url);
 }
 
+/* --- helpers for the endpoint predicates (reference host/prefix semantics) --- */
+static int wf_port_host_is(const char *url, const char *host, int allow_sub) {
+    if (!url || !host) return 0;
+    const char *s = strstr(url, "://");
+    s = s ? s + 3 : url;
+    const char *e = s;
+    while (*e && *e != '/' && *e != '?' && *e != '#') e++;
+    char hb[256];
+    size_t n = (size_t)(e - s);
+    if (n >= sizeof(hb)) n = sizeof(hb) - 1;
+    memcpy(hb, s, n); hb[n] = '\0';
+    char *colon = strchr(hb, ':');
+    if (colon) *colon = '\0';
+    size_t hl = strlen(hb);
+    while (hl && hb[hl - 1] == '.') hb[--hl] = '\0';
+    size_t hh = strlen(host);
+    if (strcasecmp(hb, host) == 0) return 1;
+    if (allow_sub && hl > hh && hb[hl - hh - 1] == '.' && strcasecmp(hb + hl - hh, host) == 0) return 1;
+    return 0;
+}
+static int wf_port_kimi(const char *model) {
+    if (!model) return 0;
+    char buf[256];
+    size_t len = strlen(model);
+    if (len >= sizeof(buf)) len = sizeof(buf) - 1;
+    for (size_t i = 0; i < len; i++) buf[i] = (char)tolower((unsigned char)model[i]);
+    buf[len] = '\0';
+    char *slash = strrchr(buf, '/');
+    char *name = slash ? slash + 1 : buf;
+    if (!*name) return 0;
+    if (strcmp(name, "k3") == 0) return 1;
+    static const char *pref[] = {
+        "kimi-", "kimi_", "moonshot-", "moonshot_", "k1.", "k1-",
+        "k2.", "k2-", "k25", "k2.5", "k3.", "k3-", NULL
+    };
+    for (int i = 0; pref[i]; i++) if (strncmp(name, pref[i], strlen(pref[i])) == 0) return 1;
+    return 0;
+}
+
 /* PoP: antr_is_third_party_anthropic_endpoint @ agent/anthropic_endpoints.py:_is_third_party_anthropic_endpoint */
 bool antr_is_third_party_anthropic_endpoint(const char *base_url) {
-    /* Python: non-Anthropic endpoints using Messages API. */
+    /* Python: any non-empty endpoint that is not anthropic.com. */
     if (!base_url) return false;
     char *l = lowerdup(base_url);
     if (!l) return false;
-    bool anthropic_owned = strstr(l, "api.anthropic.com") || strstr(l, "claude.ai");
-    bool r = !anthropic_owned && strstr(l, "anthropic") != NULL;
+    bool r = *l != '\0' && strstr(l, "anthropic.com") == NULL;
     free(l);
     return r;
 }
@@ -129,15 +167,7 @@ bool antr_is_kimi_coding_endpoint(const char *base_url) {
 
 /* PoP: antr_model_name_is_kimi_family @ agent/anthropic_endpoints.py:_model_name_is_kimi_family */
 bool antr_model_name_is_kimi_family(const char *model) {
-    if (!model) return false;
-    char *m = lowerdup(model);
-    if (!m) return false;
-    while (*m == ' ') m++;
-    char *slash = strrchr(m, '/');
-    char *bare = slash ? slash + 1 : m;
-    bool r = strncmp(bare, "kimi", 4) == 0;
-    free(m);
-    return r;
+    return wf_port_kimi(model);
 }
 
 /* PoP: antr_is_kimi_family_endpoint @ agent/anthropic_endpoints.py:_is_kimi_family_endpoint */
@@ -162,17 +192,20 @@ bool antr_is_deepseek_anthropic_endpoint(const char *base_url) {
 
 /* PoP: antr_requires_bearer_auth @ agent/anthropic_endpoints.py:_requires_bearer_auth */
 bool antr_requires_bearer_auth(const char *base_url, const char *provider) {
-    /* Python: third-party endpoints implementing Messages API with Bearer. */
-    if (provider) {
-        char *p = lowerdup(provider);
-        if (p) {
-            bool known = strcmp(p, "minimax") == 0 || strcmp(p, "minimax-cn") == 0 ||
-                         strcmp(p, "deepseek") == 0 || strcmp(p, "kimi") == 0;
-            free(p);
-            if (known) return true;
-        }
-    }
-    return antr_is_third_party_anthropic_endpoint(base_url);
+    /* Python: Nous portal, MiniMax prefixes, azure.com substring, and the two
+       Foundry/CommandCode hosts (hostname match, not substring). */
+    if (!base_url) return false;
+    char *l = lowerdup(base_url);
+    if (!l) return false;
+    bool r = wf_port_host_is(l, "inference-api.nousresearch.com", 0)
+          || strncmp(l, "https://api.minimax.io/anthropic", 33) == 0
+          || strncmp(l, "https://api.minimaxi.com/anthropic", 34) == 0
+          || strstr(l, "azure.com") != NULL
+          || wf_port_host_is(l, "palantirfoundry.com", 1)
+          || wf_port_host_is(l, "api.commandcode.ai", 1);
+    free(l);
+    (void)provider;
+    return r;
 }
 
 /* PoP: antr_base_url_needs_context_1m_beta @ agent/anthropic_endpoints.py:_base_url_needs_context_1m_beta */
