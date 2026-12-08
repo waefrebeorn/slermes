@@ -1,25 +1,16 @@
-/* gate: real__agent_codex_responses_adapter_py___chat_content_to_responses_parts — GAP sentinel for _chat_content_to_responses_parts */
+/* gate: _chat_content_to_responses_parts -> adapter json port. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_chat_content_to_responses_parts";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _chat_content_to_responses_parts <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_chat_content_to_responses_parts");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_chat_content_to_responses_parts");
-    }
-    return 0;
-}
+#include "hermes_json.h"
+#include "codex_responses_adapter.h"
+int main(int argc,char**argv){ if(argc<3)return 2;
+ for(int i=2;i<argc;i++){ char *err=NULL; json_t *fx=json_parse(argv[i],&err);
+  json_node_t *content=fx?json_object_get(fx,"content"):NULL;
+  const char *role=fx?json_get_str(fx,"role","user"):"user";
+  WCUP_BEGIN("_chat_content_to_responses_parts");
+  json_node_t *out=chat_content_to_responses_parts(content,role);
+  char *r=out?json_serialize(out):strdup("ERROR:ValueError"); WCUP_VALSTR(r?r:"ERROR:ValueError");
+  char cup[32]; WCUP_FINALIZE(cup,sizeof cup); printf("%s\n",cup);
+  WCUP_END("_chat_content_to_responses_parts"); free(r); if(out) json_free(out); if (fx) json_free(fx);} return 0;}

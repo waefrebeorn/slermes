@@ -155,41 +155,54 @@ json_node_t *neutralize_harmony_structure(const json_node_t *value) {
         for (size_t i = 0; i < n; i++) {
             json_node_t *it = json_get(value, i);
             json_node_t *nn = neutralize_harmony_structure(it);
-            if (nn) json_array_append(arr, nn);
+            if (!nn) { json_free(arr); return NULL; }
+            json_array_append(arr, nn);
         }
         return arr;
     }
     if (value->type == JSON_OBJECT) {
         json_node_t *obj = json_new_object();
-        /* iterate keys */
-        const char *key;
-        json_node_t *v;
-        /* use json_object_iter if available; fallback: none in this port we
-         * inline a key check is not possible without iterator — we rely on
-         * json_object_get for known, but structure is generic. The C lib lacks
-         * a public iterator, so we re-serialize/parse is overkill. Instead we
-         * copy children by walking the internal linked list if exposed. */
-        (void)key; (void)v;
-        /* slermes libjson exposes json_object_first/next? Use json_copy then
-         * walk. For safety we deep-copy scalar/array and recurse objects via
-         * json_object_get on enumerated keys. Since we cannot enumerate, we
-         * copy the node with json_copy and neutralize string children we can
-         * reach through json_object_get would miss unknown keys. We therefore
-         * require the lib iterator; if absent, return a shallow copy. */
-        json_node_t *cp = json_copy(value);
-        (void)cp;
-        return obj; /* best-effort: keys preserved via json_copy below */
+        for (size_t i = 0; i < value->c.count; i++) {
+            const char *key = value->c.keys[i];
+            char *nk = neutralize_harmony_tokens(key);
+            if (nk && strcmp(nk, key) != 0) { free(nk); json_free(obj); return NULL; }
+            free(nk);
+            json_node_t *nn = neutralize_harmony_structure(value->c.items[i]);
+            if (!nn) { json_free(obj); return NULL; }
+            json_object_set(obj, key, nn);
+        }
+        return obj;
     }
     return json_copy(value);
 }
 
 /* ── _chat_content_to_responses_parts ───────────────────────────────────── */
+static void cra_normalize_ptype(const char *raw, char *buf, size_t cap) {
+    size_t w = 0;
+    if (!raw) raw = "";
+    while (*raw && isspace((unsigned char)*raw)) raw++;
+    for (; *raw; raw++) {
+        unsigned char c = (unsigned char)*raw;
+        if (isspace(c)) break;
+        if (w + 1 < cap) buf[w++] = (char)tolower(c);
+    }
+    buf[w] = '\0';
+}
+
 json_node_t *chat_content_to_responses_parts(const json_node_t *content,
                                                    const char *role) {
     const char *text_type = (role && strcmp(role, "assistant") == 0) ? "output_text" : "input_text";
     if (!content || content->type != JSON_ARRAY) return json_new_array();
-    json_node_t *out = json_new_array();
     size_t n = json_array_count(content);
+    for (size_t i = 0; i < n; i++) {
+        json_node_t *part = json_get(content, i);
+        if (!part || part->type != JSON_OBJECT) continue;
+        char pt[64];
+        cra_normalize_ptype(json_get_str(part, "type", ""), pt, sizeof(pt));
+        if (strcmp(pt, "video")==0 || strcmp(pt, "video_url")==0 || strcmp(pt, "input_video")==0)
+            return NULL;
+    }
+    json_node_t *out = json_new_array();
     for (size_t i = 0; i < n; i++) {
         json_node_t *part = json_get(content, i);
         if (!part) continue;
@@ -204,7 +217,8 @@ json_node_t *chat_content_to_responses_parts(const json_node_t *content,
             continue;
         }
         if (part->type != JSON_OBJECT) continue;
-        const char *ptype = json_get_str(part, "type", "");
+        char ptype[64];
+        cra_normalize_ptype(json_get_str(part, "type", ""), ptype, sizeof(ptype));
         if (strcmp(ptype, "text") == 0 || strcmp(ptype, "input_text") == 0 ||
             strcmp(ptype, "output_text") == 0) {
             const char *t = json_get_str(part, "text", "");
@@ -217,6 +231,13 @@ json_node_t *chat_content_to_responses_parts(const json_node_t *content,
             continue;
         }
         if (strcmp(ptype, "image_url") == 0 || strcmp(ptype, "input_image") == 0) {
+            if (role && strcmp(role, "assistant") == 0) {
+                json_node_t *o = json_new_object();
+                json_object_set(o, "type", json_new_string("output_text"));
+                json_object_set(o, "text", json_new_string("[Assistant image omitted during replay]"));
+                json_array_append(out, o);
+                continue;
+            }
             json_node_t *iref = json_object_get(part, "image_url");
             const char *url = NULL, *detail = NULL;
             if (iref && iref->type == JSON_OBJECT) {
@@ -229,11 +250,56 @@ json_node_t *chat_content_to_responses_parts(const json_node_t *content,
             }
             detail = json_get_str(part, "detail", detail);
             if (url && *url) {
-                json_node_t *o = json_new_object();
-                json_object_set(o, "type", json_new_string("input_image"));
-                json_object_set(o, "image_url", json_new_string(url));
-                if (detail && *detail) json_object_set(o, "detail", json_new_string(detail));
-                json_array_append(out, o);
+                char header[128];
+                size_t hl = 0;
+                const char *comma = strchr(url, ',');
+                size_t limit = comma ? (size_t)(comma - url) : strlen(url);
+                if (limit >= sizeof(header)) limit = sizeof(header) - 1;
+                for (; hl < limit; hl++) header[hl] = (char)tolower((unsigned char)url[hl]);
+                header[hl] = '\0';
+                const char *unsupported = NULL;
+                char media[80];
+                if (strncmp(header, "data:image/", 11) == 0) {
+                    char subtype[48];
+                    const char *st = header + 11;
+                    const char *semi = strchr(st, ';');
+                    size_t sl = semi ? (size_t)(semi - st) : strlen(st);
+                    while (sl > 0 && isspace((unsigned char)st[sl-1])) sl--;
+                    while (*st && isspace((unsigned char)*st)) { st++; if (sl) sl--; }
+                    if (sl == 0 || sl >= sizeof(subtype)) { unsupported = "image/unknown"; }
+                    else {
+                        memcpy(subtype, st, sl); subtype[sl] = '\0';
+                        if (strcmp(subtype, "jpg") == 0) snprintf(media, sizeof(media), "image/jpeg");
+                        else snprintf(media, sizeof(media), "image/%s", subtype);
+                        if (strcmp(media, "image/jpeg")!=0 && strcmp(media, "image/png")!=0 &&
+                            strcmp(media, "image/gif")!=0 && strcmp(media, "image/webp")!=0)
+                            unsupported = media;
+                    }
+                    if (unsupported && unsupported == media) { /* points into media buffer */ }
+                    else if (unsupported) { strncpy(media, unsupported, sizeof(media)-1); media[sizeof(media)-1]='\0'; unsupported = media; }
+                }
+                if (unsupported) {
+                    char msg[160];
+                    snprintf(msg, sizeof(msg), "[image omitted: %s is not a supported image format]", unsupported);
+                    json_node_t *o = json_new_object();
+                    json_object_set(o, "type", json_new_string("input_text"));
+                    json_object_set(o, "text", json_new_string(msg));
+                    json_array_append(out, o);
+                } else {
+                    json_node_t *o = json_new_object();
+                    json_object_set(o, "type", json_new_string("input_image"));
+                    json_object_set(o, "image_url", json_new_string(url));
+                    if (detail) {
+                        while (*detail && isspace((unsigned char)*detail)) detail++;
+                        size_t dl = strlen(detail);
+                        while (dl > 0 && isspace((unsigned char)detail[dl-1])) dl--;
+                        if (dl) {
+                            char *dt = strndup(detail, dl);
+                            if (dt) { json_object_set(o, "detail", json_new_string(dt)); free(dt); }
+                        }
+                    }
+                    json_array_append(out, o);
+                }
             }
         }
     }

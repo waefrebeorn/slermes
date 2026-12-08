@@ -3,15 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_chat_content_to_responses_parts",
+  "c_fn": "chat_content_to_responses_parts",
   "py_module": "agent/codex_responses_adapter.py",
   "py_fn": "_chat_content_to_responses_parts",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"content\": [{\"type\": \"text\", \"text\": \"hello\"}], \"role\": \"user\"}",
+    "{\"content\": [{\"type\": \"text\", \"text\": \"hello\"}], \"role\": \"assistant\"}",
+    "{\"content\": [\"plain string\"], \"role\": \"user\"}",
+    "{\"content\": [{\"type\": \"text\", \"text\": \"\"}, {\"type\": \"text\", \"text\": \"x\"}], \"role\": \"user\"}",
+    "{\"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"http://x/y.png\", \"detail\": \" high \"}}], \"role\": \"user\"}",
+    "{\"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"http://x/y.png\"}}], \"role\": \"assistant\"}",
+    "{\"content\": [{\"type\": \"video\", \"url\": \"http://x/v.mp4\"}], \"role\": \"user\"}",
+    "{\"content\": [], \"role\": \"user\"}",
+    "{\"content\": \"hello\", \"role\": \"user\"}",
+    "{\"content\": [{\"type\": \"input_image\", \"image_url\": \"data:image/tiff;base64,AAAA\"}], \"role\": \"user\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }
