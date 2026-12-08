@@ -7,11 +7,11 @@
   "py_module": "agent/anthropic_adapter.py",
   "py_fn": "_is_stream_unavailable_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "streaming is not supported by this endpoint",
+    "unexpected event order in stream",
+    "plain connection error",
+    "InvokemodelWithResponseStream access denied",
+    "stream not supported but unrelated"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -29,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "port bug: the C missed the \"unexpected event order\" branch and returned true for any InvokeModelWithResponseStream message, while the reference falls through to the access-denied check for that action. Rewritten to match. 5/5 MATCH.",
   "supersedes": [
     "port__agent_anthropic_adapter_py___is_stream_unavailable_error"
   ]

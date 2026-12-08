@@ -7,11 +7,13 @@
   "py_module": "agent/anthropic_adapter.py",
   "py_fn": "_is_oauth_token",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "sk-ant-oat01-abc123",
+    "sk-ant-api03-key",
+    "sk-ant-usr01-x",
+    "eyJhbGciOiJIUzI1NiJ9.payload.sig",
+    "cc-haiku-x",
+    "sk-ant-svc01-y",
+    ""
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -29,7 +31,7 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "port bug: the C only accepted sk-ant-/eyJ and excluded just sk-ant-api, so sk-ant-usr/svc/admin were misclassified as OAuth and cc- tokens were missed. Rewritten to the reference order (exclude the four Console families, then accept sk-ant-/eyJ/cc-). 7/7 MATCH."
 }

@@ -84,11 +84,13 @@ char *antr_get_claude_code_version(void) {
 
 /* PoP: antr_is_oauth_token @ agent/anthropic_credentials.py:_is_oauth_token */
 bool antr_is_oauth_token(const char *key) {
-    /* Python: sk-ant- (not sk-ant-api) → setup; eyJ → JWT. */
+    /* Python: exclude the Console families, then accept OAuth prefixes. */
     if (!key) return false;
-    if (strncmp(key, "sk-ant-", 7) == 0 && strncmp(key, "sk-ant-api", 10) != 0) return true;
-    if (strncmp(key, "eyJ", 3) == 0) return true;
-    return false;
+    if (strncmp(key, "sk-ant-api", 10) == 0 || strncmp(key, "sk-ant-usr", 9) == 0 ||
+        strncmp(key, "sk-ant-svc", 9) == 0 || strncmp(key, "sk-ant-admin", 11) == 0) {
+        return false;
+    }
+    return strncmp(key, "sk-ant-", 7) == 0 || strncmp(key, "eyJ", 3) == 0 || strncmp(key, "cc-", 3) == 0;
 }
 
 /* PoP: antr_normalize_base_url_text @ agent/anthropic_endpoints.py:_normalize_base_url_text */
@@ -960,8 +962,11 @@ bool antr_is_stream_unavailable_error(const char *error_msg) {
     if (!error_msg) return false;
     char *l = lowerdup(error_msg);
     if (!l) return false;
+    /* Python: the bedrock string path requires the access-denied wording. */
     bool r = (strstr(l, "stream") && strstr(l, "not supported")) ||
-             strstr(l, "invokemodelwithresponsestream") != NULL;
+             strstr(l, "unexpected event order") != NULL ||
+             (strstr(l, "invokemodelwithresponsestream") != NULL &&
+              (strstr(l, "not authorized") != NULL || strstr(l, "accessdenied") != NULL));
     free(l);
     return r;
 }
