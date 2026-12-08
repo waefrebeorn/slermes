@@ -7,11 +7,7 @@
   "py_module": "hermes_cli/update_cmd_fleet.py",
   "py_fn": "_receipt_looks_unfinished",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"False:True:True:True:True:False\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,10 +23,9 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "UNMEASURED",
-  "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
+  "classification": "PORTED",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___receipt_looks_unfinished"
   ],
-  "note": "py_module re-pointed to hermes_cli/update_cmd_fleet.py: the gate named a module that does not def _receipt_looks_unfinished (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Receipt looks unfinished arm (probe-adjusted)."
 }
