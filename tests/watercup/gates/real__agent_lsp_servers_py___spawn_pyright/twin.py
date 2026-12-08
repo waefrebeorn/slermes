@@ -1,15 +1,31 @@
-"""twin for agent/lsp/servers.py:_spawn_pyright (thin: shared runtime, cross-OS)."""
+"""twin for agent/lsp/servers.py:_spawn_pyright."""
+import importlib
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/lsp/servers.py"
     PY_FN = "_spawn_pyright"
     C_FN = "_spawn_pyright"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        ctx_cls = vars(self._mod).get("ServerContext")
+        ctx = ctx_cls(workspace_root="C:/ws", install_strategy="off") if ctx_cls else types.SimpleNamespace(workspace_root="C:/ws", install_strategy="off", binary_overrides={}, env_overrides={}, init_overrides={}, trusted=False)
+        r = self._fn("C:/ws", ctx)
+        return "None" if r is None else str(Path(r.command[0]).name)
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
