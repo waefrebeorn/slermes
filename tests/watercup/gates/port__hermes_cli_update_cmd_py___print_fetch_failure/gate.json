@@ -3,7 +3,7 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "uc_print_fetch_failure",
+  "c_fn": "_print_fetch_failure",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_print_fetch_failure",
   "inputs": [
@@ -14,11 +14,7 @@
     "NULL"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/update_cmd_more.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -32,5 +28,5 @@
   ],
   "classification": "UNMEASURED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "note": "UNMEASURED (module excluded from tracing): hermes_cli/update_cmd.py is in UNTRACEABLE_MODULES (tests/watercup/wc_run.py) \u2014 any function can run the two-phase staging replace, fetch over the network, or shell to git; behavior is machine/network state, not fixtures. Gate kept, not measured."
 }
