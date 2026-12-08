@@ -1,15 +1,27 @@
-"""twin for hermes_cli/web_routers/profiles.py:_stat_fingerprint (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/web_routers/profiles.py:_stat_fingerprint."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from collections import OrderedDict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/web_routers/profiles.py"
     PY_FN = "_stat_fingerprint"
     C_FN = "_stat_fingerprint"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return "None" if self._fn(Path(fx.get("path") or "nope-missing.db")) is None else "value"
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
