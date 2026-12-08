@@ -1,15 +1,42 @@
-"""twin for gateway/hosted_room_driver.py:release_lease (thin: shared runtime, cross-OS)."""
+"""twin for gateway/hosted_room_driver.py:release_lease."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/hosted_room_driver.py"
     PY_FN = "release_lease"
     C_FN = "release_lease"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        class _Repo:
+            def __init__(self, ret):
+                self.ret = ret
+                self.calls = []
+            def __getattr__(self, name):
+                def _fn(*a, **kw):
+                    self.calls.append((name, a, kw))
+                    return self.ret
+                return _fn
+        clock = lambda: 1000.0
+        placement = types.SimpleNamespace(file="p")
+        lease = types.SimpleNamespace(room_id="r1", lease_generation=3)
+        repo = _Repo(types.SimpleNamespace(lease={"room_id": "r1"}, idempotent=True))
+        store = types.SimpleNamespace(hosted_room_driver=repo)
+        r = self._fn(store, lease, placement=placement, clock=clock)
+        return "%s:%s:%s" % (r["lease"]["room_id"], r["idempotent"], repo.calls[0][2].get("now"))
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
