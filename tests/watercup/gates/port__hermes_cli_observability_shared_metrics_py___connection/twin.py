@@ -1,15 +1,34 @@
-"""twin for hermes_cli/observability/shared_metrics.py:_connection (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/observability/shared_metrics.py:_connection."""
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone, UTC
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/observability/shared_metrics.py"
     PY_FN = "_connection"
-    C_FN = "sm_connection"
+    C_FN = "_connection"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = vars(self._mod).get("SharedMetricsStore")
+        if owner_cls is None:
+            return "noclass"
+        d = Path(tempfile.mkdtemp(prefix="ve-metrics-"))
+        obj = owner_cls(database_path=d / "metrics.db", outbox_directory=d / "outbox")
+        with obj._connection() as c:
+            return type(c).__name__
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
