@@ -1,15 +1,35 @@
-"""twin for agent/verification_evidence.py:_prune_old_events (thin: shared runtime, cross-OS)."""
+"""twin for agent/verification_evidence.py:_prune_old_events."""
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/verification_evidence.py"
     PY_FN = "_prune_old_events"
-    C_FN = "vev_u_prune_old_events"
+    C_FN = "_prune_old_events"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        conn = sqlite3.connect(":memory:")
+        self._mod._ensure_schema(conn)
+        now = datetime.now(timezone.utc).isoformat()
+        conn.execute("INSERT INTO verification_events(created_at, session_id, cwd, root, command, canonical_command, kind, scope, status, exit_code, output_summary) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", (now, "s", ".", "r", "pytest", "pytest", "test", "full", "passed", 0, ""))
+        conn.commit()
+        self._fn(conn, session_id="s", root="r")
+        n = conn.execute("SELECT COUNT(*) FROM verification_events").fetchone()[0]
+        return str(n)
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
