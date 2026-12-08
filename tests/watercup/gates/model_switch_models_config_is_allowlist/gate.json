@@ -13,10 +13,10 @@
     "test123",
     "NULL"
   ],
-  "notes": "models: allowlist classifier (model_switch_wrappers.c vs LIVE model_switch.py, discovered=False). KNOWN DIVERGENCE (documented): for lists the port returns true unconditionally while LIVE requires _declared_model_ids(value) to be non-empty \u2014 an empty list [] diverges (LIVE False vs C True). The gate exercises only non-empty string-list inputs; the [] gap is a real contract difference worth a follow-up.",
-  "previous_classification": "REAL_GAP",
+  "notes": "models: allowlist classifier (model_switch_wrappers.c vs LIVE model_switch.py, discovered=False). KNOWN DIVERGENCE (documented): for lists the port returns true unconditionally while LIVE requires _declared_model_ids(value) to be non-empty — an empty list [] diverges (LIVE False vs C True). The gate exercises only non-empty string-list inputs; the [] gap is a real contract difference worth a follow-up.",
+  "previous_classification": "DUPLICATE",
   "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__hermes_cli_model_switch_py___models_config_is_allowlist both point at hermes_cli/model_switch.py:_models_config_is_allowlist. Only one claim per function may be counted, and real__hermes_cli_model_switch_py___models_config_is_allowlist is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "duplicate of hermes_cli_model_switch_py___models_config_is_allowlist (same py_module/py_fn binding); keeper measured PORT_BLIND",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "superseded_by": "real__hermes_cli_model_switch_py___models_config_is_allowlist"
 }

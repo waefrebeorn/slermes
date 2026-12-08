@@ -13,10 +13,10 @@
     "test123",
     "NULL"
   ],
-  "notes": "Traced copy of gateway_wrappers.c::cgw_u_platform_status vs LIVE hermes_cli/gateway.py::_platform_status. Inputs encode <registry>\\t<state>\\t<result>; the twin builds synthetic platform dicts (registry entry with is_connected/check_fn, or token_var env) so the flags are derived from LIVE behavior. KNOWN DIVERGENCE (documented, avoided): the C wrapper only models the binary configured/not-configured outcomes \u2014 LIVE's whatsapp/signal/email/matrix/weixin token_var branches can also return 'configured + paired' / 'partially configured' / 'enabled, not paired'; inputs avoid those platform keys.",
-  "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__hermes_cli_gateway_py___platform_status both point at hermes_cli/gateway.py:_platform_status. Only one claim per function may be counted, and real__hermes_cli_gateway_py___platform_status is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "notes": "Traced copy of gateway_wrappers.c::cgw_u_platform_status vs LIVE hermes_cli/gateway.py::_platform_status. Inputs encode <registry>\\t<state>\\t<result>; the twin builds synthetic platform dicts (registry entry with is_connected/check_fn, or token_var env) so the flags are derived from LIVE behavior. KNOWN DIVERGENCE (documented, avoided): the C wrapper only models the binary configured/not-configured outcomes — LIVE's whatsapp/signal/email/matrix/weixin token_var branches can also return 'configured + paired' / 'partially configured' / 'enabled, not paired'; inputs avoid those platform keys.",
+  "previous_classification": "UNMEASURED",
+  "classification": "UNMEASURED",
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured GATE_DEFECT on this harness, so it carries that tier. Partners are DUPLICATE of it.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__hermes_cli_gateway_py___platform_status",
   "supersedes": [

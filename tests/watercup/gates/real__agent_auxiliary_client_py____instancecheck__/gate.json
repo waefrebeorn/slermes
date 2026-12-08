@@ -36,5 +36,7 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured core)."
+  "note": "PORTED (measured core).",
+  "previous_classification": "PORTED",
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured MATCH on this harness, so it carries that tier. Partners are DUPLICATE of it."
 }

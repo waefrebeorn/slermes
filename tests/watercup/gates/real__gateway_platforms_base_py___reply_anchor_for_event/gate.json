@@ -30,5 +30,7 @@
   "note": "PORTED (measured core). Override/internal branches + telegram DM-topic routing; trait branch unexercised (fixtures telegram-only).",
   "supersedes": [
     "real__gateway_run_py___reply_anchor_for_event"
-  ]
+  ],
+  "previous_classification": "PORTED",
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured MATCH on this harness, so it carries that tier. Partners are DUPLICATE of it."
 }

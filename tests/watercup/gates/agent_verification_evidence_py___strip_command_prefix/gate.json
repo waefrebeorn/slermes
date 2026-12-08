@@ -36,9 +36,10 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate of real__agent_verification_evidence_py___strip_command_prefix (same py_module/py_fn binding); keeper measured MATCH",
   "supersedes": [
     "real__agent_verification_evidence_py___strip_command_prefix"
-  ]
+  ],
+  "previous_classification": "DUPLICATE"
 }

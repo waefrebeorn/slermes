@@ -24,6 +24,7 @@
   ],
   "classification": "PORTED",
   "note": "PORTED (measured shape). Ttl seconds config arm, _web_config seam patched (probe-adjusted).",
-  "previous_classification": "UNMEASURED",
-  "superseded_by": "real__gateway_browser_control_artifacts_py__ttl_seconds"
+  "previous_classification": "PORTED",
+  "superseded_by": "real__gateway_browser_control_artifacts_py__ttl_seconds",
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured MATCH on this harness, so it carries that tier. Partners are DUPLICATE of it."
 }

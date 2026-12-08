@@ -30,12 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
+  "classification": "UNMEASURED",
   "supersedes": [
     "hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable"
   ],
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable both point at hermes_cli/sqlite_runtime.py:is_sqlite_wal_reset_vulnerable. Only one claim per function may be counted, and hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DUPLICATE",
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured GATE_DEFECT on this harness, so it carries that tier. Partners are DUPLICATE of it.",
   "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
   "superseded_by": "hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable"
 }

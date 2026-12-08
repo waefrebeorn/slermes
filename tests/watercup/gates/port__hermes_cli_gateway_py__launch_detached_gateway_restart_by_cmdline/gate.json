@@ -30,12 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
+  "classification": "NON_DISCRIMINATING",
   "supersedes": [
     "hermes_cli_gateway_py__launch_detached_gateway_restart_by_cmdline"
   ],
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_gateway_py__launch_detached_gateway_restart_by_cmdline both point at hermes_cli/gateway.py:launch_detached_gateway_restart_by_cmdline. Only one claim per function may be counted, and hermes_cli_gateway_py__launch_detached_gateway_restart_by_cmdline is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "NON_DISCRIMINATING",
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NON_DISCRIMINATING on this harness, so it carries that tier. Partners are DUPLICATE of it.",
   "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
   "superseded_by": "hermes_cli_gateway_py__launch_detached_gateway_restart_by_cmdline"
 }

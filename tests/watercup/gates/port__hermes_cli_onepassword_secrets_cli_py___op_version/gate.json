@@ -30,12 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "DUPLICATE",
+  "classification": "UNMEASURED",
   "supersedes": [
     "hermes_cli_onepassword_secrets_cli_py___op_version"
   ],
   "previous_classification": "UNMEASURED",
-  "relabel_note": "duplicate binding: this directory and hermes_cli_onepassword_secrets_cli_py___op_version both point at hermes_cli/onepassword_secrets_cli.py:_op_version. Only one claim per function may be counted, and hermes_cli_onepassword_secrets_cli_py___op_version is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured TWIN_BLIND on this harness, so it carries that tier. Partners are DUPLICATE of it.",
   "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
   "superseded_by": "hermes_cli_onepassword_secrets_cli_py___op_version"
 }

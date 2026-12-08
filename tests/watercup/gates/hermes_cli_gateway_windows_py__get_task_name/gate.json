@@ -22,9 +22,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "PORTED",
+  "previous_classification": "DUPLICATE",
+  "classification": "DUPLICATE",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__hermes_cli_gateway_windows_py__get_task_name",
-  "note": "PORTED (measured shape). Private task-name alias delegation (seam primed)."
+  "note": "PORTED (measured shape). Private task-name alias delegation (seam primed).",
+  "relabel_note": "duplicate of real__hermes_cli_gateway_windows_py__get_task_name (same py_module/py_fn binding); keeper measured MATCH"
 }
