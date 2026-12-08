@@ -4,12 +4,12 @@
 #include <string.h>
 #include "watercup.h"
 
-extern int gateway_response_filters_u_strip_edge_silence_punctuation(const char *input);
+extern const char *gateway_response_filters_u_strip_edge_silence_punctuation(const char *input);
 
 static void trace_one(const char *input) {
     WCUP_BEGIN("gateway_response_filters_u_strip_edge_silence_punctuation");
-    int result = gateway_response_filters_u_strip_edge_silence_punctuation(input);
-    WCUP_VALINT(result);
+    const char *r = gateway_response_filters_u_strip_edge_silence_punctuation(input);
+    WCUP_VALSTR(r ? r : "");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);

@@ -7,11 +7,12 @@
   "py_module": "hermes_cli/auth_commands.py",
   "py_fn": "_display_source",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "manual:env",
+    "manual:a:b",
+    "env",
+    "manual:",
+    "x:y",
+    "manual:"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,8 +28,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "classification": "PORTED",
+  "relabel_note": "port bug: same int-return/print stub. Rewrote to return the source (or source after \"manual:\"); harness cups it. 6/6 MATCH.",
   "supersedes": [
     "port__hermes_cli_auth_commands_py___display_source"
   ]

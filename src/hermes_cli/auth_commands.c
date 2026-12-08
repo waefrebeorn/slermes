@@ -96,13 +96,10 @@ int hermes_cli_auth_commands_u_api_key_default_label(const char *arg) {
 }
 
 /* PoP: hermes_cli_auth_commands_u_display_source @ hermes_cli/auth_commands.py:_display_source */
-int hermes_cli_auth_commands_u_display_source(const char *arg) {
+const char *hermes_cli_auth_commands_u_display_source(const char *arg) {
     /* Python: source.split(":", 1)[1] if "manual:" prefixed else source. */
-    if (!arg || !*arg) { printf("\n"); return 0; }
-    if (strncmp(arg, "manual:", 7) == 0) printf("%s\n", arg + 7);
-    else printf("%s\n", arg);
-    return 0;
-}
+    if (arg && strncmp(arg, "manual:", 7) == 0) return arg + 7;
+    return arg ? arg : "";}
 
 /* PoP: hermes_cli_auth_commands_u_classify_exhausted_status @ hermes_cli/auth_commands.py:_classify_exhausted_status */
 /* PoP: hermes_cli_auth_commands_u_classify_exhausted_status @ hermes_cli/auth_commands.py:_classify_exhausted_status */

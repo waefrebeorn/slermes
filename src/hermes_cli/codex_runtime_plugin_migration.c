@@ -152,21 +152,23 @@ int hermes_cli_codex_runtime_plugi_u_format_toml_value(const char *arg) {
 }
 
 /* PoP: hermes_cli_codex_runtime_plugi_u_quote_key @ hermes_cli/codex_runtime_plugin_migration.py:_quote_key */
-int hermes_cli_codex_runtime_plugi_u_quote_key(const char *arg) {
-    /* Python: bare if all alnum or -_; else escape \\ and " then quote. */
-    if (!arg || !*arg) { printf("\"\"\n"); return 0; }
+const char *hermes_cli_codex_runtime_plugi_u_quote_key(const char *arg) {
+    /* Python: bare if all alnum or -_; else escape backslash and quote then wrap. */
+    static char out[8192];
+    if (!arg || !*arg) { snprintf(out, sizeof out, "\"\""); return out; }
     int bare = 1;
-    for (const char *p = arg; *p; p++) {
-        if (!(isalnum((unsigned char)*p) || *p == '-' || *p == '_')) { bare = 0; break; }
+    for (const char *q = arg; *q; q++)
+        if (!(isalnum((unsigned char)*q) || *q == '-' || *q == '_')) { bare = 0; break; }
+    if (bare) { snprintf(out, sizeof out, "%s", arg); return out; }
+    size_t o = 0;
+    out[o++] = 34;
+    for (const char *q = arg; *q && o + 4 < sizeof out; q++) {
+        if (*q == 92 || *q == 34) out[o++] = 92;
+        out[o++] = *q;
     }
-    if (bare) { printf("%s\n", arg); return 0; }
-    printf("\"");
-    for (const char *p = arg; *p; p++) {
-        if (*p == '\\' || *p == '"') printf("\\%c", *p);
-        else printf("%c", *p);
-    }
-    printf("\"\n");
-    return 0;
+    out[o++] = 34;
+    out[o] = 0;
+    return out;
 }
 
 /* PoP: hermes_cli_codex_runtime_plugi_render_codex_toml_section @ hermes_cli/codex_runtime_plugin_migration.py:render_codex_toml_section */

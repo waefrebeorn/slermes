@@ -4,12 +4,12 @@
 #include <string.h>
 #include "watercup.h"
 
-extern int hermes_cli_codex_runtime_plugi_u_quote_key(const char *input);
+extern const char *hermes_cli_codex_runtime_plugi_u_quote_key(const char *input);
 
 static void trace_one(const char *input) {
     WCUP_BEGIN("hermes_cli_codex_runtime_plugi_u_quote_key");
-    int result = hermes_cli_codex_runtime_plugi_u_quote_key(input);
-    WCUP_VALINT(result);
+    const char *r = hermes_cli_codex_runtime_plugi_u_quote_key(input);
+    WCUP_VALSTR(r ? r : "");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
