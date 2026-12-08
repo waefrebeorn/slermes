@@ -1,65 +1,77 @@
-"""twin for agent/transports/codex_app_server.py:take_server_request (thin: shared runtime, cross-OS)."""
+"""twin for agent/transports/codex_app_server.py:take_server_request."""
+import io
+import json
+import logging
+import os
+import queue
+import re
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone, UTC
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/transports/codex_app_server.py"
     PY_FN = "take_server_request"
-    C_FN = "codex_client_take_server_request"
+    C_FN = "take_server_request"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            mod = self._mod
+            Client = vars(mod).get("CodexAppServerClient")
+            if Client is None:
+                return "noclass"
+            class _FakeStdin:
+                def __init__(self):
+                    self.buf = []
+                    self.closed = False
+                def write(self, b):
+                    self.buf.append(b)
+                    return len(b)
+                def flush(self):
+                    pass
+                def close(self):
+                    self.closed = True
+            class _FakeProc:
+                def __init__(self):
+                    self.pid = 4242
+                    self.stdin = _FakeStdin()
+                    self.stdout = None
+                    self.stderr = None
+                    self._rc = None
+                def poll(self):
+                    return self._rc
+                def terminate(self):
+                    self._rc = 0
+                def wait(self, timeout=None):
+                    self._rc = 0
+                    return 0
+            obj = object.__new__(Client)
+            obj._proc = _FakeProc()
+            obj._next_id = 1
+            obj._pending = {}
+            obj._pending_lock = threading.Lock()
+            obj._notifications = queue.Queue()
+            obj._server_requests = queue.Queue()
+            obj._stderr_lines = []
+            obj._stderr_lock = threading.Lock()
+            obj._closed = False
+            obj._initialized = False
+            obj._server_requests.put({"id": 5, "method": "approve"})
+            first = obj.take_server_request(timeout=0)
+            second = obj.take_server_request(timeout=0)
+            return "%s:%s:%d" % (first["method"], second is None, first["id"])
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
