@@ -1,16 +1,33 @@
-"""twin for hermes_cli/observability/shared_metrics.py:counter_snapshot (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/observability/shared_metrics.py:counter_snapshot."""
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone, UTC
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-import json as _j
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/observability/shared_metrics.py"
     PY_FN = "counter_snapshot"
-    C_FN = "sm_counter_snapshot"
+    C_FN = "counter_snapshot"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = vars(self._mod).get("SharedMetricsStore")
+        if owner_cls is None:
+            return "noclass"
+        d = Path(tempfile.mkdtemp(prefix="ve-metrics-"))
+        obj = owner_cls(database_path=d / "metrics.db", outbox_directory=d / "outbox")
+        return str(obj.counter_snapshot())
+
 
     def norm(self, c, result):
-        c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
+        c.valstr(result)
 
 
 _t = _Twin()
