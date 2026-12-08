@@ -559,12 +559,14 @@ char *extract_responses_reasoning_text(const json_node_t *item) {
         size_t cap = 4096, len = 0; char *buf = malloc(cap);
         if (!buf) return NULL;
         buf[0] = '\0';
+        int any = 0;
         size_t n = json_array_count(summary);
         for (size_t i = 0; i < n; i++) {
             json_node_t *part = json_get(summary, i);
             if (!part || part->type != JSON_OBJECT) continue;
             const char *t = json_get_str(part, "text", "");
             if (t && *t) {
+                any = 1;
                 size_t need = len + strlen(t) + 2;
                 if (need > cap) {
                     size_t nc = need * 2;
@@ -576,12 +578,23 @@ char *extract_responses_reasoning_text(const json_node_t *item) {
                 strcat(buf, t); len += strlen(t);
             }
         }
-        while (len > 0 && isspace((unsigned char)buf[len - 1])) buf[--len] = '\0';
-        return buf;
+        if (any) {
+            while (len > 0 && isspace((unsigned char)buf[len - 1])) buf[--len] = '\0';
+            size_t start = 0;
+            while (start < len && isspace((unsigned char)buf[start])) start++;
+            if (start) memmove(buf, buf + start, len - start + 1);
+            return buf;
+        }
+        free(buf);
     }
     const char *t = json_get_str(item, "text", "");
-    if (t && *t) return strdup(t);
-    return strdup("");
+    if (!t) return strdup("");
+    while (*t && isspace((unsigned char)*t)) t++;
+    char *out = strdup(t);
+    if (!out) return strdup("");
+    size_t len = strlen(out);
+    while (len > 0 && isspace((unsigned char)out[len - 1])) out[--len] = '\0';
+    return out;
 }
 
 /* ── _format_responses_error ───────────────────────────────────────────── */
