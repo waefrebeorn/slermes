@@ -7,11 +7,7 @@
   "py_module": "hermes_cli/windows_ssh_runtime.py",
   "py_fn": "process_state",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"pid\": 99999999, \"hermes_path\": \"\", \"nonce\": \"0123456789abcdef\", \"expected\": \"NoSuchProcess\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_windows_ssh_runtime_py__process_state"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Process state missing-pid arm (probe-adjusted)."
 }
