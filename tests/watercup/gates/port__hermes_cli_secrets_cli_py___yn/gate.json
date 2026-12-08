@@ -27,12 +27,12 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_secrets_cli_py___yn"
   ],
   "previous_classification": "DEAD_PATH",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured PORT_BLIND on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "relabel_note": "was PORT BLIND: the port treated every non-empty, non-\"0\" argument as true, so False and True produced the same cup. It now parses boolean spellings case-insensitively (true/yes/on/1 vs false/no/off/0) and trims whitespace, matching the reference's bool branch. 2/2 cups MATCH LIVE Python.",
   "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
   "superseded_by": "hermes_cli_secrets_cli_py___yn"
 }

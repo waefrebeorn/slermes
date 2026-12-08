@@ -43,10 +43,31 @@ int hermes_cli_secrets_cli_cmd_token(const char *arg) {
     return 0;
 }
 
+static int msf_yn_truthy(const char *arg) {
+    static const char *falsies[] = {"0", "false", "no", "off", "n", NULL};
+    const char *s = arg;
+    int i;
+    if (!s) return 0;
+    while (*s == ' ' || *s == '\t' || *s == 10 || *s == 13) s++;
+    if (!*s) return 0;
+    for (i = 0; falsies[i]; i++) {
+        const char *f = falsies[i];
+        int same = 1;
+        for (; *f && *s; f++, s++) {
+            char a = *s, b = *f;
+            if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+            if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+            if (a != b) { same = 0; break; }
+        }
+        if (same && *s == '\0') return 0;
+    }
+    return 1;
+}
+
 /* PoP: hermes_cli_secrets_cli_u_yn @ hermes_cli/proxy_cli.py:_yn */
 int hermes_cli_secrets_cli_u_yn(const char *arg) {
     /* Python: "[green]yes[/green]" if b else "[dim]no[/dim]". */
-    if (arg && *arg && strcmp(arg, "0") != 0) printf("[green]yes[/green]\n");
+    if (msf_yn_truthy(arg)) printf("[green]yes[/green]\n");
     else printf("[dim]no[/dim]\n");
     return 0;
 }
