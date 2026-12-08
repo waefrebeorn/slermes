@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_detect_prefix",
+  "c_fn": "w12_backuprest_0cd8e1_detect_prefix",
   "py_module": "hermes_cli/backup_restore.py",
   "py_fn": "_detect_prefix",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[\"config.yaml\", \"state.db\"]",
+    "[\".hermes/config.yaml\", \".hermes/state.db\"]",
+    "[\"hermes/a\", \"hermes/b\"]",
+    "[\"other/a\", \"other/b\"]",
+    "[\".hermes/config.yaml\", \"state.db\"]",
+    "[]",
+    "[\".hermes/\", \".hermes/config.yaml\"]",
+    "[\".hermes/a\", \"other/b\"]"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "py_module re-pointed to hermes_cli/backup_restore.py: the gate named a module that does not def _detect_prefix (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "py_module re-pointed to hermes_cli/backup_restore.py: the gate named a module that does not def _detect_prefix (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

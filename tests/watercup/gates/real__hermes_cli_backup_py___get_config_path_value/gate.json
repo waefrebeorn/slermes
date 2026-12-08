@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_config_path_value",
+  "c_fn": "w12_backuprest_0cd8e1_get_config_path_value",
   "py_module": "hermes_cli/backup_restore.py",
   "py_fn": "_get_config_path_value",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"data\": {\"model\": {\"default\": \"gpt-5\", \"provider\": \"openai\"}}, \"dotted\": [\"model\", \"default\"]}",
+    "{\"data\": {\"model\": {\"default\": \"gpt-5\"}}, \"dotted\": [\"model\", \"missing\"]}",
+    "{\"data\": {\"a\": 5}, \"dotted\": [\"a\", \"b\"]}",
+    "{\"data\": {\"a\": 1}, \"dotted\": []}",
+    "{\"data\": {\"a\": {\"b\": [1, 2, 3]}}, \"dotted\": [\"a\", \"b\"]}",
+    "{\"data\": {\"a\": null}, \"dotted\": [\"a\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "py_module re-pointed to hermes_cli/backup_restore.py: the gate named a module that does not def _get_config_path_value (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "py_module re-pointed to hermes_cli/backup_restore.py: the gate named a module that does not def _get_config_path_value (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

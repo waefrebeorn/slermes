@@ -1,25 +1,12 @@
-/* gate: real__hermes_cli_backup_py___in_excluded_root_dir — GAP sentinel for _in_excluded_root_dir */
+/* gate: _in_excluded_root_dir -> in_excluded_root_dir */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_in_excluded_root_dir";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _in_excluded_root_dir <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_in_excluded_root_dir");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_in_excluded_root_dir");
-    }
-    return 0;
-}
+#include "hermes_json.h"
+extern int in_excluded_root_dir(const char *path);
+int main(int argc,char**argv){ if(argc<3)return 2;
+ for(int i=2;i<argc;i++){ WCUP_BEGIN("_in_excluded_root_dir");
+  int r=in_excluded_root_dir(argv[i]); WCUP_VALSTR(r<0?"ERROR:IndexError":(r?"true":"false"));
+  char cup[32]; WCUP_FINALIZE(cup,sizeof cup); printf("%s\n",cup);
+  WCUP_END("_in_excluded_root_dir");} return 0;}

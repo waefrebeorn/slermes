@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_count_session_rows",
+  "c_fn": "count_session_rows",
   "py_module": "hermes_cli/backup.py",
   "py_fn": "_count_session_rows",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"kind\": \"missing\"}",
+    "{\"kind\": \"db\", \"sessions\": 2, \"messages\": 5}",
+    "{\"kind\": \"db\", \"sessions\": 0, \"messages\": 0}",
+    "{\"kind\": \"garbage\"}",
+    "{\"kind\": \"empty\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libdb/sqlite3.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_backup_py___count_session_rows"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

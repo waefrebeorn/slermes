@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_read_raw_yaml_dict",
+  "c_fn": "read_raw_yaml_dict",
   "py_module": "hermes_cli/backup.py",
   "py_fn": "_read_raw_yaml_dict",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"content\": \"model:\\n  provider: openai\\n  default: gpt-5.6\\ncount: 3\\nratio: 1.5\\nenabled: true\\nmissing: null\\nname: \\\"quoted str\\\"\\n\"}",
+    "{\"content\": \"flat: value\\nnum: 42\\n\"}",
+    "{\"content\": \"- a\\n- b\\n\"}",
+    "{\"content\": \"\"}",
+    "{\"content\": \"items:\\n  - one\\n  - two\\n\"}",
+    "{\"content\": \"nested:\\n  deep:\\n    x: 1\\n\"}",
+    "{\"content\": \"bad: [unclosed\\n\"}",
+    "{\"content\": \"single: 'it''s'\\ntruthy: yes\\nnegative: -7\\n\"}",
+    "{\"content\": \"empty_map: {}\\nempty_list: []\\n\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libyaml/yaml.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

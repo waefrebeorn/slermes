@@ -1,25 +1,19 @@
-/* gate: real__hermes_cli_backup_py___read_raw_yaml_dict — GAP sentinel for _read_raw_yaml_dict */
+/* gate: _read_raw_yaml_dict -> backup_gaps port. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_read_raw_yaml_dict";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _read_raw_yaml_dict <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_read_raw_yaml_dict");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_read_raw_yaml_dict");
-    }
-    return 0;
-}
+#include "hermes_json.h"
+extern char *read_raw_yaml_dict(const char *path);
+int main(int argc,char**argv){ if(argc<3)return 2;
+ for(int i=2;i<argc;i++){ char *err=NULL; json_t *fx=json_parse(argv[i],&err);
+  json_node_t *cn=fx?json_object_get(fx,"content"):NULL;
+  const char *content=(cn&&cn->type==JSON_STRING)?json_string_value(cn):"";
+  char tmpl[]="wc_yaml_fix_XXXXXX";
+  int fd=mkstemp(tmpl); char *r=NULL;
+  if(fd>=0){ write(fd,content,strlen(content)); close(fd); r=read_raw_yaml_dict(tmpl); unlink(tmpl); }
+  WCUP_BEGIN("_read_raw_yaml_dict");
+  WCUP_VALSTR(r?r:"null"); free(r);
+  char cup[32]; WCUP_FINALIZE(cup,sizeof cup); printf("%s\n",cup);
+  WCUP_END("_read_raw_yaml_dict"); if (fx) json_free(fx);} return 0;}

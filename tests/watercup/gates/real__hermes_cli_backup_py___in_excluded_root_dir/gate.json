@@ -3,15 +3,29 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_in_excluded_root_dir",
+  "c_fn": "in_excluded_root_dir",
   "py_module": "hermes_cli/backup.py",
   "py_fn": "_in_excluded_root_dir",
   "inputs": [
-    "hello",
-    "world",
+    "models/x.bin",
+    "skills/models/x",
+    "profiles/alice/models/x",
+    "profiles/alice/code/x",
+    "browser_profiles/cookies",
+    "bws_cache.json",
+    "portal-recovery/x",
+    "platforms/whatsapp/bridge.log",
+    "whatsapp/bridge.log.1",
+    "runtime/provider-plugins/x",
+    "cache/images/a.png",
+    "cache/tmpfile",
+    "profiles/alice/cache/images/a",
+    "profiles/alice/cache/junk",
+    "config.yaml",
     "",
-    "test123",
-    "NULL"
+    ".",
+    "download/models",
+    "profiles/alice"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +40,11 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_backup_py___in_excluded_root_dir"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }

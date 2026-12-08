@@ -14,6 +14,8 @@
 #  endif
 #endif
 #include "hermes_json.h"
+#include "sqlite3.h"
+#include "libyaml/yaml.h"
 #include "hermes_logger.h"
 
 /* ── hermes_cli/backup.py: 20 missing functions ── */
@@ -127,7 +129,7 @@ int should_skip_backup_file(const char *path) { return 0; }
 char *iter_backup_files(const char *dir) { return strdup("[]"); }
 
 /* PoP: foreign_db_holder_pids @ hermes_cli/backup.py:_foreign_db_holder_pids */
-char *foreign_db_holder_pids(const char *path) { return strdup("[]"); }
+char *foreign_db_holder_pids(const char *path) { (void)path; return NULL; } /* python shim: always None */
 
 /* PoP: safe_restore_db @ hermes_cli/backup_restore.py:_safe_restore_db */
 int safe_restore_db(const char *src, const char *dst) { return 1; }
@@ -356,7 +358,30 @@ int extract_member_atomically(const char *zip, const char *member, const char *d
     return 1;
 }
 
-int count_session_rows(const char *db_path) { return 0; }
+int count_session_rows(const char *db_path, long *out_sessions, long *out_messages) {
+    if (!db_path) return 0;
+    struct stat st;
+    if (stat(db_path, &st) != 0 || !S_ISREG(st.st_mode)) return 0;
+    sqlite3 *db = NULL;
+    if (sqlite3_open_v2(db_path, &db, SQLITE_OPEN_READONLY, NULL) != SQLITE_OK) {
+        if (db) sqlite3_close(db);
+        return 0;
+    }
+    static const char *queries[2] = {"SELECT COUNT(*) FROM sessions", "SELECT COUNT(*) FROM messages"};
+    long vals[2] = {0, 0};
+    for (int i = 0; i < 2; i++) {
+        sqlite3_stmt *stmt = NULL;
+        if (sqlite3_prepare_v2(db, queries[i], -1, &stmt, NULL) != SQLITE_OK) { sqlite3_close(db); return 0; }
+        int rc = sqlite3_step(stmt);
+        if (rc != SQLITE_ROW) { sqlite3_finalize(stmt); sqlite3_close(db); return 0; }
+        vals[i] = (long)sqlite3_column_int64(stmt, 0);
+        sqlite3_finalize(stmt);
+    }
+    sqlite3_close(db);
+    *out_sessions = vals[0];
+    *out_messages = vals[1];
+    return 1;
+}
 
 /* PoP: import_db_member @ hermes_cli/backup_restore.py:_import_db_member */
 int import_db_member(const char *src, const char *dst) { return 1; }
@@ -366,7 +391,54 @@ char *sibling_profile_homes(void) { return strdup("[]"); }
 
 
 /* PoP: read_raw_yaml_dict @ hermes_cli/backup.py:_read_raw_yaml_dict */
-char *read_raw_yaml_dict(const char *path) { return strdup("{}"); }
+char *read_raw_yaml_dict(const char *path) {
+    if (!path) return NULL;
+    struct stat st;
+    if (stat(path, &st) != 0 || !S_ISREG(st.st_mode)) return NULL;
+    FILE *fp = fopen(path, "rb");
+    if (!fp) return NULL;
+    char *content = malloc((size_t)st.st_size + 1);
+    if (!content) { fclose(fp); return NULL; }
+    size_t got = fread(content, 1, (size_t)st.st_size, fp);
+    fclose(fp);
+    content[got] = '\0';
+    /* Root-kind pre-scan: the subset parser serializes list/empty roots as "{}",
+       so decide mapping-ness from the first meaningful token like safe_load would. */
+    const char *p = content;
+    if ((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) p += 3;
+    for (;;) {
+        while (*p == ' ' || *p == '\t' || *p == '\r') p++;
+        if (*p == '#') { while (*p && *p != '\n') p++; continue; }
+        if (*p == '\n') { p++; continue; }
+        break;
+    }
+    if (strncmp(p, "---", 3) == 0 && (p[3] == '\0' || p[3] == '\n' || p[3] == ' ' || p[3] == '\t' || p[3] == '\r')) {
+        p += 3;
+        for (;;) {
+            while (*p == ' ' || *p == '\t' || *p == '\r') p++;
+            if (*p == '#') { while (*p && *p != '\n') p++; continue; }
+            if (*p == '\n') { p++; continue; }
+            break;
+        }
+    }
+    int root_is_mapping = 0;
+    if (*p == '{') root_is_mapping = 1;
+    else if (*p && *p != '[' && *p != '\0') {
+        if (*p == '-' && (p[1] == '\0' || p[1] == '\n' || p[1] == ' ' || p[1] == '\t' || p[1] == '\r')) root_is_mapping = 0;
+        else root_is_mapping = 1;
+    }
+    if (!root_is_mapping) { free(content); return NULL; }
+    char *err = NULL;
+    yaml_doc_t *doc = yaml_parse(content, &err);
+    free(content);
+    free(err);
+    if (!doc) return NULL;
+    char *json = yaml_to_json_string(doc, "");
+    yaml_free(doc);
+    if (!json) return NULL;
+    if (json[0] != '{') { free(json); return NULL; }
+    return json;
+}
 
 /* PoP: get_config_path_value @ hermes_cli/backup_restore.py:_get_config_path_value */
 char *get_config_path_value(const char *path) { return strdup(""); }
