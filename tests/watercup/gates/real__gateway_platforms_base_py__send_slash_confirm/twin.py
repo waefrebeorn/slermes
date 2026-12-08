@@ -1,15 +1,45 @@
-"""twin for gateway/platforms/base.py:send_slash_confirm (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/base.py:send_slash_confirm."""
+import asyncio
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/base.py"
     PY_FN = "send_slash_confirm"
-    C_FN = "pb_send_slash_confirm"
+    C_FN = "send_slash_confirm"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = vars(self._mod).get("BasePlatformAdapter")
+        if owner_cls is None:
+            return "noclass"
+        class _Impl(owner_cls):
+            @property
+            def name(self):
+                return "impl"
+            async def connect(self):
+                return True
+            async def disconnect(self):
+                return None
+            async def send(self, chat_id, content, reply_to=None, metadata=None):
+                return types.SimpleNamespace(success=True, message_id="m1", error=None)
+            async def get_chat_info(self, chat_id):
+                return {"name": "x", "type": "dm"}
+        obj = object.__new__(_Impl)
+        r = asyncio.run(obj.send_slash_confirm("c1", "t", "m", "s1", "id1"))
+        return "%s:%s" % (getattr(r, "success", ""), getattr(r, "error", ""))
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
