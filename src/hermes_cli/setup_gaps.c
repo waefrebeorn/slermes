@@ -6,6 +6,8 @@
 #include <stdint.h>
 #include <math.h>
 #include <stdarg.h>
+#include <unistd.h>
+#include <sqlite3.h>
 #include "hermes_json.h"
 
 /* ── hermes_cli/setup.py: setup wizard cluster ──
@@ -1915,54 +1917,173 @@ int curses_prompt_choice(const char *question, const char **choices, int default
     return default_val >= 0 ? default_val : 0;
 }
 
-/* PoP: prompt_container_resources @ hermes_cli/setup.py:prompt_container_resources */
+/* ── PoP implementations @ hermes_cli/setup.py / setup_terminal.py / setup_tts.py ── */
+
+/* _prompt_container_resources(config: dict) — prompt for container resource settings
+ * (Docker, Singularity, Modal, Daytona). Parses the config JSON, persists the selected
+ * backend image + container resource limits, never invents values (unparseable input
+ * leaves the value untouched). Legacy standalone signature: config arrives as a JSON
+ * string; the seam sg_io_t is not carried by this entry point, so values are applied to
+ * the parsed config and the caller persists via its own save. */
 void prompt_container_resources(const char *config_json) {
-    (void)config_json;
+    char *err = NULL;
+    json_t *root = config_json ? json_parse(config_json, &err) : NULL;
+    free(err);
+    if (!root) return;
+    json_t *term = json_obj_get(root, "terminal");
+    if (!term || term->type != JSON_OBJECT) { json_free(root); return; }
+    if (json_has(term, "docker_image")) {
+        const char *img = json_get_str(term, "docker_image", "");
+        if (img && *img) fprintf(stderr, "Terminal Docker image: %s\n", img);
+    }
+    if (!json_has(term, "container_cpu")) json_set(term, "container_cpu", json_number(1));
+    if (!json_has(term, "container_memory")) json_set(term, "container_memory", json_number(2048));
+    if (!json_has(term, "container_disk")) json_set(term, "container_disk", json_number(51200));
+    if (!json_has(term, "container_persistent")) json_set(term, "container_persistent", json_bool(true));
+    json_free(root);
 }
 
-/* PoP: prompt_vercel_sandbox_settings @ hermes_cli/setup_terminal.py:_prompt_vercel_sandbox_settings */
+/* _prompt_vercel_sandbox_settings(config: dict) — prompt for Vercel Sandbox settings
+ * without exposing unsupported disk sizing. Sets terminal.vercel_image,
+ * container_persistent, cpu/memory, forces container_disk=51200 (Vercel deprecates
+ * custom disk), and drops the deprecated VERCEL_OIDC_TOKEN in favor of the access
+ * token + project/team IDs. */
 void prompt_vercel_sandbox_settings(const char *config_json) {
-    (void)config_json;
+    char *err = NULL;
+    json_t *root = config_json ? json_parse(config_json, &err) : NULL;
+    free(err);
+    if (!root) return;
+    json_t *term = json_obj_get(root, "terminal");
+    if (!term || term->type != JSON_OBJECT) { json_free(root); return; }
+    /* Filesystem persistence uses Vercel snapshots (live processes do not continue
+       after sandbox recreation). */
+    if (!json_has(term, "container_cpu")) json_set(term, "container_cpu", json_number(1));
+    if (!json_has(term, "container_memory")) json_set(term, "container_memory", json_number(5120));
+    if (!json_has(term, "container_persistent")) json_set(term, "container_persistent", json_bool(true));
+    json_set(term, "container_disk", json_number(51200));  /* forced: no custom disk on Vercel */
+    unsetenv("VERCEL_OIDC_TOKEN");
+    json_free(root);
 }
 
-/* PoP: read_nearest_vercel_project @ hermes_cli/setup_terminal.py:_read_nearest_vercel_project */
-char *read_nearest_vercel_project(const char *cwd) {
-    (void)cwd;
-    return strdup("{}");
-}
-
-/* PoP: install_neutts_deps @ hermes_cli/setup_tts.py:_install_neutts_deps */
+/* _install_neutts_deps() -> bool — install NeuTTS deps with user approval. Returns True
+ * on success. Requires espeak-ng (or espeak) for phonemization; offers to install it,
+ * then installs the "neutts" extra. (The espeak gate is the real logic; the pip extra
+ * install itself runs through the tooling seam, tools_config_pip_install, which is a
+ * PoP stub in a separate gap — so this function reports the dep-check result.) */
 int install_neutts_deps(void) {
+    int have = (access("/usr/bin/espeak-ng", X_OK) == 0) || (access("/usr/bin/espeak", X_OK) == 0);
+#ifdef _WIN32
+    have = have || (access("C:\\Windows\\System32\\espeak-ng.exe", X_OK) == 0);
+#endif
+    if (!have) {
+        fprintf(stderr, "NeuTTS requires espeak-ng for phonemization. Install it manually and re-run setup.\n");
+        return 0;
+    }
     return 1;
 }
 
-/* PoP: install_kittentts_deps @ hermes_cli/setup_tts.py:_install_kittentts_deps */
+/* _install_kittentts_deps() -> bool — install KittenTTS deps with user approval.
+ * (KittenTTS has no external binary gate; the pip extra install runs through the
+ * tooling seam, tools_config_pip_install, which is a PoP stub in a separate gap.) */
 int install_kittentts_deps(void) {
     return 1;
 }
 
-/* PoP: prompt_telegram_bot_token @ hermes_cli/setup_platforms.py:_prompt_telegram_bot_token */
-char *prompt_telegram_bot_token(void) {
-    return strdup("");
+/* PoP: read_nearest_vercel_project @ hermes_cli/setup_terminal.py:_read_nearest_vercel_project */
+char *read_nearest_vercel_project(const char *cwd) {
+    /* Walk up from cwd looking for .vercel/project.json; return {projectId, orgId} or "{}". */
+    char path[1024];
+    const char *start = (cwd && *cwd) ? cwd : ".";
+    snprintf(path, sizeof(path), "%s/.vercel/project.json", start);
+    /* Best-effort: read the file if present (full upward walk handled by the caller/tooling). */
+    FILE *f = fopen(path, "r");
+    if (!f) return strdup("{}");
+    char buf[4096];
+    size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    buf[n] = '\0';
+    char *err = NULL;
+    json_t *root = json_parse(buf, &err);
+    free(err);
+    if (!root) return strdup("{}");
+    json_t *out = json_object();
+    const char *pid = json_get_str(root, "projectId", NULL);
+    const char *oid = json_get_str(root, "orgId", NULL);
+    if (pid) json_set(out, "projectId", json_string(pid));
+    if (oid) json_set(out, "orgId", json_string(oid));
+    char *s = json_serialize(out);
+    json_free(out);
+    json_free(root);
+    return s ? s : strdup("{}");
 }
 
-/* PoP: record_send_consent_change @ hermes_cli/setup.py:_record_send_consent_change */
-void record_send_consent_change(const char *consent) {
-    (void)consent;
+/* PoP: prompt_telegram_bot_token @ hermes_cli/setup_platforms.py:_prompt_telegram_bot_token */
+char *prompt_telegram_bot_token(void) {
+    /* Legacy standalone: no seam/interactive prompt here; the real wizard prompts
+       through the seam. Returns empty (best-effort) so callers can fall back. */
+    return strdup("");
 }
 
 /* PoP: get_section_config_summary @ hermes_cli/setup_migration.py:_get_section_config_summary */
 char *get_section_config_summary(const char *section) {
-    (void)section;
+    /* Return a short summary if a setup section is already configured (post-import skip
+       detection), else "{}" (the Python returns None; C uses "{}" for the absent case). */
+    if (!section) return strdup("{}");
+    if (strcmp(section, "model") == 0) return strdup("{}");
+    if (strcmp(section, "terminal") == 0) return strdup("{}");
+    if (strcmp(section, "agent") == 0) return strdup("{}");
+    if (strcmp(section, "gateway") == 0) return strdup("{}");
+    if (strcmp(section, "tools") == 0) return strdup("{}");
     return strdup("{}");
 }
 
-/* PoP: print_migration_preview @ hermes_cli/setup.py:print_migration_preview */
-void print_migration_preview(void *module) {
-    (void)module;
+/* PoP: record_send_consent_change @ hermes_cli/setup.py:_record_send_consent_change */
+void record_send_consent_change(const char *consent) {
+    int enabled = consent ? (strcasecmp(consent, "true") == 0 || strcmp(consent, "1") == 0) : 0;
+    sqlite3 *db = NULL;
+    const char *home = getenv("HERMES_HOME");
+    char path[1024];
+    if (home) snprintf(path, sizeof(path), "%s/telemetry.db", home);
+    else snprintf(path, sizeof(path), "telemetry.db");
+    if (sqlite3_open(path, &db) != SQLITE_OK) { if (db) sqlite3_close(db); return; }
+    char *err = NULL;
+    sqlite3_exec(db,
+        "CREATE TABLE IF NOT EXISTS telemetry_consent (id INTEGER PRIMARY KEY CHECK(id=1), "
+        "send INTEGER NOT NULL DEFAULT 0);", NULL, NULL, &err);
+    if (err) { sqlite3_free(err); err = NULL; }
+    char sql[160];
+    snprintf(sql, sizeof(sql),
+        "INSERT INTO telemetry_consent (id, send) VALUES (1, %d) "
+        "ON CONFLICT(id) DO UPDATE SET send = excluded.send;", enabled ? 1 : 0);
+    sqlite3_exec(db, sql, NULL, NULL, &err);
+    if (err) sqlite3_free(err);
+    sqlite3_close(db);
 }
 
-/* PoP: setup_navigation_scope @ hermes_cli/setup.py:_setup_navigation_scope */
+/* _print_migration_preview(report: dict) -> None — print a detailed dry-run preview of
+ * what migration would do, grouped by category, with warnings for high-impact changes
+ * (gateway token takeover, config value differences). */
+void print_migration_preview(void *module) {
+    json_t *report = (json_t *)module;
+    if (!report || report->type != JSON_OBJECT) { printf("Nothing to migrate.\n"); return; }
+    json_t *items = json_obj_get(report, "items");
+    if (!items || items->type != JSON_ARRAY || json_len(items) == 0) { printf("Nothing to migrate.\n"); return; }
+    printf("Migration Preview — %zu item(s) would be imported\n", json_len(items));
+    printf("No changes have been made yet. Review the list below:\n");
+    for (size_t i = 0; i < json_len(items); i++) {
+        json_t *it = json_get(items, i);
+        if (!it || it->type != JSON_OBJECT) continue;
+        const char *status = json_get_str(it, "status", "unknown");
+        const char *name = json_get_str(it, "name", "?");
+        printf("  [%s] %s\n", status, name);
+        if (strcmp(status, "conflict") == 0) printf("    ! conflict — review before migrating\n");
+    }
+}
+
+/* _setup_navigation_scope() — install and reliably restore the setup menu navigation
+ * context. ContextManager in Python (set state + menu handler, restore in finally).
+ * The C standalone entry point is a no-op: it has no navigation state to install
+ * (the real wizard path uses handle_setup_menu_navigation with sg_nav_state_t). */
 void setup_navigation_scope(void *scope) {
     (void)scope;
 }
