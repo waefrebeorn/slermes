@@ -188,7 +188,9 @@ bool antr_is_minimax_anthropic_endpoint(const char *base_url) {
     if (!base_url) return false;
     char *l = lowerdup(base_url);
     if (!l) return false;
-    bool r = strstr(l, "minimax") != NULL;
+    /* Reference: startswith _MINIMAX_ANTHROPIC_PREFIXES (not a substring test). */
+    bool r = strncmp(l, "https://api.minimax.io/anthropic", sizeof("https://api.minimax.io/anthropic") - 1) == 0
+          || strncmp(l, "https://api.minimaxi.com/anthropic", sizeof("https://api.minimaxi.com/anthropic") - 1) == 0;
     free(l);
     return r;
 }
