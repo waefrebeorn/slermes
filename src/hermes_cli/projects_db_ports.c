@@ -22,10 +22,10 @@ static char *lowerdup(const char *s) {
 /* PoP: pdb_slugify @ hermes_cli/projects_db.py:_slugify */
 char *pdb_slugify(const char *name) {
     /* Python: best-effort slug from human name. */
-    if (!name) return strdup("");
+    if (!name) return strdup("project");
     size_t n = strlen(name);
     char *out = malloc(n + 1);
-    if (!out) return strdup("");
+    if (!out) return strdup("project");
     size_t o = 0;
     bool dash = false;
     for (size_t i = 0; i < n; i++) {
@@ -40,6 +40,7 @@ char *pdb_slugify(const char *name) {
     }
     while (o > 0 && out[o-1] == '-') o--;
     out[o] = '\0';
+    if (o == 0) { free(out); return strdup("project"); }
     return out;
 }
 

@@ -17,7 +17,8 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_dn = fopen("/dev/null", "w");
     if (_dn) dup2(fileno(_dn), 1);
-    char * result = pdb_slugify(argv[i]);
+    const char *a0 = strcmp(argv[i], "NULL") ? argv[i] : NULL;
+    char * result = pdb_slugify(a0);
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     WCUP_VALSTR(result ? result : "");

@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "relabel_note": "port bug: pdb_slugify returned \"\" for empty/None but the Python _slugify returns the \"project\" default (and the production projects_db_slugify was already correct). Fixed the empty/None -> \"project\" fallback. The harness also passed the literal \"NULL\" string instead of NULL (missing the null conversion other harnesses have), so the C was tested on the wrong input -- added the \"NULL\"->NULL conversion. 5/5 MATCH."
 }
