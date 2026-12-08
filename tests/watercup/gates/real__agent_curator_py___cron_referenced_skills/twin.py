@@ -1,15 +1,31 @@
-"""twin for agent/curator.py:_cron_referenced_skills (thin: shared runtime, cross-OS)."""
+"""twin for agent/curator.py:_cron_referenced_skills."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/curator.py"
     PY_FN = "_cron_referenced_skills"
-    C_FN = "agent_curator_cron_referenced_skills"
+    C_FN = "_cron_referenced_skills"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn()
+            return "count:%d" % len(r) if isinstance(r, (set, frozenset)) else str(r)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
