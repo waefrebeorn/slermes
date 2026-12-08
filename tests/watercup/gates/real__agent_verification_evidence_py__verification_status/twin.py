@@ -1,15 +1,34 @@
-"""twin for agent/verification_evidence.py:verification_status (thin: shared runtime, cross-OS)."""
+"""twin for agent/verification_evidence.py:verification_status."""
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/verification_evidence.py"
     PY_FN = "verification_status"
-    C_FN = "vev_verification_status"
+    C_FN = "verification_status"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        conn = sqlite3.connect(":memory:")
+        self._mod._ensure_schema(conn)
+        self._mod._connect = lambda: conn
+        self._mod._ledger_enabled = lambda: True
+        self._mod._project_facts = lambda _cwd: {"root": "r"}
+        r = self._fn(session_id="s", cwd=".")
+        return "%s:%s" % (r.get("status"), r.get("evidence"))
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

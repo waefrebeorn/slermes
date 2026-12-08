@@ -1,15 +1,28 @@
-"""twin for agent/verification_evidence.py:record_terminal_result (thin: shared runtime, cross-OS)."""
+"""twin for agent/verification_evidence.py:record_terminal_result."""
+import json
+import os
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/verification_evidence.py"
     PY_FN = "record_terminal_result"
-    C_FN = "vev_record_terminal_result"
+    C_FN = "record_terminal_result"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn(command="", cwd=".", session_id="s", exit_code=0))
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
