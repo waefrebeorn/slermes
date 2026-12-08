@@ -230,3 +230,258 @@ json_t *w19_modelsetup_405db7_text_model_ids(const json_t *live_models, const ch
     free(filtered);
     return out;
 }
+
+static void msf_bedrock_ev_ask(json_node_t *events, const json_node_t *v) {
+    json_node_t *ev = json_new_array();
+    json_array_append(ev, json_new_string("ask"));
+    if (v && v->type == JSON_STRING) json_array_append(ev, json_new_string(v->str_val));
+    else json_array_append(ev, json_new_null());
+    json_array_append(events, ev);
+}
+
+static const char *msf_bedrock_fx_ask(const json_node_t *fx, size_t *ask_idx) {
+    const json_node_t *arr = json_obj_get(fx, "asks");
+    if (!arr || arr->type != JSON_ARRAY) return NULL;
+    if (*ask_idx >= json_array_count(arr)) return NULL;
+    const json_node_t *v = json_get(arr, *ask_idx);
+    (*ask_idx)++;
+    if (v && v->type == JSON_NULL) return NULL;
+    return (v && v->type == JSON_STRING) ? v->str_val : NULL;
+}
+
+static int msf_bedrock_ask_is_null(const json_node_t *fx, size_t ask_idx) {
+    const json_node_t *arr = json_obj_get(fx, "asks");
+    if (!arr || arr->type != JSON_ARRAY) return 1;
+    if (ask_idx >= json_array_count(arr)) return 1;
+    const json_node_t *v = json_get(arr, ask_idx);
+    return !v || v->type == JSON_NULL;
+}
+
+static void msf_bedrock_ev_pick(json_node_t *events, const json_node_t *fx, const json_node_t *models,
+                                const char **selected_out, json_node_t **wrap_out) {
+    *wrap_out = NULL;
+    *selected_out = NULL;
+    if (models && models->type == JSON_ARRAY && json_array_count(models) > 0) {
+        const json_node_t *sel = json_obj_get(fx, "selected");
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("prompt"));
+        if (sel && sel->type == JSON_STRING) json_array_append(ev, json_new_string(sel->str_val));
+        else json_array_append(ev, json_new_null());
+        json_array_append(events, ev);
+        *selected_out = (sel && sel->type == JSON_STRING) ? sel->str_val : NULL;
+    } else {
+        const char *askv = NULL;
+        const json_node_t *an = json_obj_get(fx, "ask_value");
+        if (an && an->type == JSON_STRING) askv = an->str_val;
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("ask"));
+        if (askv) json_array_append(ev, json_new_string(askv)); else json_array_append(ev, json_new_null());
+        json_array_append(events, ev);
+        *selected_out = askv;
+    }
+}
+
+static json_node_t *msf_bedrock_ensure_section(json_node_t *cfg, const char *key) {
+    json_node_t *sec = json_object_get(cfg, key);
+    if (!sec || sec->type != JSON_OBJECT) {
+        sec = json_new_object();
+        json_object_set(cfg, key, sec);
+    }
+    return sec;
+}
+
+char *msf_model_flow_bedrock(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    if (!fx || fx->type != JSON_OBJECT) { json_free(events); return strdup("{\"events\":[]}"); }
+    {
+        json_node_t *root = json_new_object();
+        /* adapter import failure branch handled by caller fixture flag below */
+    }
+    {
+        const json_node_t *x = json_obj_get(fx, "adapter_ok");
+        int adapter_ok = !(x && x->type == JSON_BOOL && !x->bool_val);
+        if (!adapter_ok) {
+            json_node_t *root = json_new_object();
+            json_object_set(root, "events", events);
+            char *ser = json_serialize(root);
+            json_free(root);
+            return ser;
+        }
+    }
+    size_t ask_idx = 0;
+    const char *region_input = msf_bedrock_fx_ask(fx, &ask_idx);
+    {
+        const json_node_t *arr = json_obj_get(fx, "asks");
+        const json_node_t *v = (arr && arr->type == JSON_ARRAY && ask_idx > 0) ? json_get(arr, ask_idx - 1) : NULL;
+        msf_bedrock_ev_ask(events, v);
+    }
+    if (msf_bedrock_ask_is_null(fx, ask_idx - 1)) {
+        json_node_t *root = json_new_object();
+        json_object_set(root, "events", events);
+        char *ser = json_serialize(root);
+        json_free(root);
+        return ser;
+    }
+    const char *current_region = "";
+    {
+        const json_node_t *cr = json_obj_get(fx, "current_region");
+        if (cr && cr->type == JSON_STRING) current_region = cr->str_val;
+    }
+    const char *region = (region_input && *region_input) ? region_input : current_region;
+    const char *auth_choice = msf_bedrock_fx_ask(fx, &ask_idx);
+    {
+        const json_node_t *arr = json_obj_get(fx, "asks");
+        const json_node_t *v = (arr && arr->type == JSON_ARRAY && ask_idx > 0) ? json_get(arr, ask_idx - 1) : NULL;
+        msf_bedrock_ev_ask(events, v);
+    }
+    if (msf_bedrock_ask_is_null(fx, ask_idx - 1)) {
+        json_node_t *root = json_new_object();
+        json_object_set(root, "events", events);
+        char *ser = json_serialize(root);
+        json_free(root);
+        return ser;
+    }
+    if (auth_choice && strcmp(auth_choice, "2") == 0) {
+        char mantle_url[512];
+        snprintf(mantle_url, sizeof(mantle_url), "https://bedrock-mantle.%s.api.aws/v1", region);
+        const char *existing = NULL;
+        {
+            const json_node_t *ek = json_obj_get(fx, "key_existing");
+            if (ek && ek->type == JSON_STRING) existing = ek->str_val;
+        }
+        const char *effective_key = existing;
+        if (!existing || !*existing) {
+            const char *api_key = msf_bedrock_fx_ask(fx, &ask_idx);
+            {
+                const json_node_t *arr = json_obj_get(fx, "asks");
+                const json_node_t *v = (arr && arr->type == JSON_ARRAY && ask_idx > 0) ? json_get(arr, ask_idx - 1) : NULL;
+                msf_bedrock_ev_ask(events, v);
+            }
+            if (msf_bedrock_ask_is_null(fx, ask_idx - 1)) {
+                json_node_t *root = json_new_object();
+                json_object_set(root, "events", events);
+                char *ser = json_serialize(root);
+                json_free(root);
+                return ser;
+            }
+            if (!api_key || !*api_key) {
+                json_node_t *root = json_new_object();
+                json_object_set(root, "events", events);
+                char *ser = json_serialize(root);
+                json_free(root);
+                return ser;
+            }
+            {
+                json_node_t *ev = json_new_array();
+                json_array_append(ev, json_new_string("save_env"));
+                json_array_append(ev, json_new_string("AWS_BEARER_TOKEN_BEDROCK"));
+                json_array_append(ev, json_new_string(api_key));
+                json_array_append(events, ev);
+            }
+            effective_key = api_key;
+        }
+        (void)effective_key;
+        const json_node_t *models = json_obj_get(fx, "curated_models");
+        const char *selected = NULL;
+        json_node_t *wrap = NULL;
+        msf_bedrock_ev_pick(events, fx, models, &selected, &wrap);
+        if (selected && *selected) {
+            json_node_t *ev = json_new_array();
+            json_array_append(ev, json_new_string("finish"));
+            json_array_append(ev, json_new_string("custom:bedrock-mantle"));
+            json_array_append(ev, json_new_string(selected));
+            json_array_append(ev, json_new_null());
+            json_array_append(ev, json_new_null());
+            json_array_append(ev, json_new_bool(1));
+            json_array_append(ev, json_new_bool(1));
+            json_array_append(events, ev);
+            const json_node_t *cfg0 = json_obj_get(fx, "cfg");
+            json_node_t *cfg = (cfg0 && cfg0->type == JSON_OBJECT) ? json_copy(cfg0) : json_new_object();
+            json_node_t *providers = msf_bedrock_ensure_section(cfg, "providers");
+            json_node_t *mantle = json_object_get(providers, "bedrock-mantle");
+            if (!mantle || mantle->type != JSON_OBJECT) {
+                mantle = json_new_object();
+                json_object_set(providers, "bedrock-mantle", mantle);
+            }
+            json_object_set(mantle, "base_url", json_new_string(mantle_url));
+            json_object_set(mantle, "key_env", json_new_string("AWS_BEARER_TOKEN_BEDROCK"));
+            json_node_t *bsec = msf_bedrock_ensure_section(cfg, "bedrock");
+            json_object_set(bsec, "region", json_new_string(region));
+            json_node_t *ev2 = json_new_array();
+            json_array_append(ev2, json_new_string("cfg"));
+            json_array_append(ev2, cfg);
+            json_array_append(events, ev2);
+        } else {
+            json_node_t *ev = json_new_array();
+            json_array_append(ev, json_new_string("finish_none"));
+            json_array_append(ev, json_new_string("custom:bedrock-mantle"));
+            json_array_append(events, ev);
+        }
+        if (wrap) json_free(wrap);
+        {
+            json_node_t *root = json_new_object();
+            json_object_set(root, "events", events);
+            char *ser = json_serialize(root);
+            json_free(root);
+            return ser;
+        }
+    }
+    const json_node_t *live = json_obj_get(fx, "live_models");
+    json_node_t *model_list = NULL;
+    int model_list_owned = 0;
+    if (live && live->type == JSON_ARRAY && json_array_count(live) > 0) {
+        model_list = w19_modelsetup_405db7_text_model_ids(live, region);
+        model_list_owned = 1;
+    } else {
+        model_list = (json_node_t *)json_obj_get(fx, "curated_models");
+        if (!model_list || model_list->type != JSON_ARRAY || json_array_count(model_list) == 0) {
+            json_node_t *ev = json_new_array();
+            json_array_append(ev, json_new_string("note_failure"));
+            json_array_append(ev, json_new_string("no_models"));
+            json_array_append(events, ev);
+            json_node_t *root = json_new_object();
+            json_object_set(root, "events", events);
+            char *ser = json_serialize(root);
+            json_free(root);
+            return ser;
+        }
+    }
+    char runtime_url[512];
+    snprintf(runtime_url, sizeof(runtime_url), "https://bedrock-runtime.%s.amazonaws.com", region);
+    const char *selected = NULL;
+    json_node_t *wrap = NULL;
+    msf_bedrock_ev_pick(events, fx, model_list, &selected, &wrap);
+    if (selected && *selected) {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("finish"));
+        json_array_append(ev, json_new_string("bedrock"));
+        json_array_append(ev, json_new_string(selected));
+        json_array_append(ev, json_new_string(runtime_url));
+        json_array_append(ev, json_new_null());
+        json_array_append(ev, json_new_bool(0));
+        json_array_append(ev, json_new_bool(1));
+        json_array_append(events, ev);
+        const json_node_t *cfg0 = json_obj_get(fx, "cfg");
+        json_node_t *cfg = (cfg0 && cfg0->type == JSON_OBJECT) ? json_copy(cfg0) : json_new_object();
+        json_node_t *bsec = msf_bedrock_ensure_section(cfg, "bedrock");
+        json_object_set(bsec, "region", json_new_string(region));
+        json_node_t *ev2 = json_new_array();
+        json_array_append(ev2, json_new_string("cfg"));
+        json_array_append(ev2, cfg);
+        json_array_append(events, ev2);
+    } else {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("finish_none"));
+        json_array_append(ev, json_new_string("bedrock"));
+        json_array_append(events, ev);
+    }
+    if (wrap) json_free(wrap);
+    if (model_list_owned) json_free(model_list);
+    {
+        json_node_t *root = json_new_object();
+        json_object_set(root, "events", events);
+        char *ser = json_serialize(root);
+        json_free(root);
+        return ser;
+    }
+}
