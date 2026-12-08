@@ -1,15 +1,32 @@
-"""twin for agent/context_references.py:_ensure_reference_path_allowed (thin: shared runtime, cross-OS)."""
+"""twin for agent/context_references.py:_ensure_reference_path_allowed."""
+import asyncio
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_references.py"
     PY_FN = "_ensure_reference_path_allowed"
-    C_FN = "crf_ensure_reference_path_allowed"
+    C_FN = "_ensure_reference_path_allowed"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(Path(fx.get("path") or "x.txt"))
+            return "returned" if r is None else "value"
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()
