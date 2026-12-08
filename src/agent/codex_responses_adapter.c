@@ -466,15 +466,18 @@ json_node_t *responses_tools(const json_node_t *tools) {
         json_node_t *fn = json_object_get(item, "function");
         if (!fn || fn->type != JSON_OBJECT) continue;
         const char *name = json_get_str(fn, "name", "");
-        if (!name || !*name) continue;
+        if (!name) continue;
+        const char *np = name;
+        while (*np && isspace((unsigned char)*np)) np++;
+        if (!*np) continue;
         json_node_t *o = json_new_object();
         json_object_set(o, "type", json_new_string("function"));
         json_object_set(o, "name", json_new_string(name));
         const char *desc = json_get_str(fn, "description", "");
         json_object_set(o, "description", json_new_string(desc ? desc : ""));
-        json_object_set(o, "strict", json_new_bool(0));
+        json_object_set(o, "strict", json_new_bool(json_get_bool(fn, "strict", false) ? 1 : 0));
         json_node_t *params = json_object_get(fn, "parameters");
-        if (!params || params->type != JSON_OBJECT) {
+        if (!params) {
             json_node_t *empty = json_new_object();
             json_object_set(empty, "type", json_new_string("object"));
             json_node_t *props = json_new_object();
