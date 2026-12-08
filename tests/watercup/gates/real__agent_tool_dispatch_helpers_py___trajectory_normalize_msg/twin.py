@@ -1,15 +1,28 @@
-"""twin for agent/tool_dispatch_helpers.py:_trajectory_normalize_msg (thin: shared runtime, cross-OS)."""
+"""twin for agent/tool_dispatch_helpers.py:_trajectory_normalize_msg."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/tool_dispatch_helpers.py"
     PY_FN = "_trajectory_normalize_msg"
-    C_FN = "agent_tool_dispatch_helpers_u_trajectory_normalize_msg"
+    C_FN = "_trajectory_normalize_msg"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        r = self._fn(fx.get("msg") or {})
+        return "%s:%s" % (r.get("role"), r.get("content"))
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
