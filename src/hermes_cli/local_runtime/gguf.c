@@ -12,9 +12,6 @@
 /* PoP: arch_key @ hermes_cli/local_runtime/gguf.py:_arch_key */
 char *arch_key(void) { return strdup(""); }
 
-/* PoP: n_layer @ hermes_cli/local_runtime/gguf.py:n_layer */
-int n_layer(void) { return 0; }
-
 /* ── tail_revive4 ports (gguf) ─────────────────────────────────────────────
  * Pure methods of GGUFHeader, driven by in.metadata (the dataclass field;
  * absent models the default {}). architecture = str(metadata.get(
@@ -203,6 +200,18 @@ static int gg_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && json_obj_get(r, "__raise__") != NULL;
 }
 
+/* PoP: n_layer @ hermes_cli/local_runtime/gguf.py:n_layer
+ * _arch_int("block_count") == int(metadata.get(f"{arch}.block_count") or 0) */
+json_t *n_layer(void *io, json_t *in) {
+    (void)io;
+    json_t *err = NULL;
+    const json_t *md = gg_metadata(in, &err);
+    if (err) return err;
+    const json_t *v = gg_arch_key(md, "block_count");
+    if (!gg_truthy(v)) return json_number(0);
+    return gg_int_result(v);
+}
+
 /* PoP: n_vocab @ hermes_cli/local_runtime/gguf.py:n_vocab */
 json_t *n_vocab(void *io, json_t *in) {
     (void)io;
@@ -270,20 +279,57 @@ json_t *head_dim_v(void *io, json_t *in) {
 /* PoP: sampling_defaults @ hermes_cli/local_runtime/gguf.py:sampling_defaults */
 char *sampling_defaults(void) { return strdup("{}"); }
 
-/* PoP: n_embd @ hermes_cli/local_runtime/gguf.py:n_embd */
-int n_embd(void) { return 0; }
+/* PoP: n_embd @ hermes_cli/local_runtime/gguf.py:n_embd
+ * _arch_int("embedding_length") == int(metadata.get(f"{arch}.embedding_length") or 0) */
+json_t *n_embd(void *io, json_t *in) {
+    (void)io;
+    json_t *err = NULL;
+    const json_t *md = gg_metadata(in, &err);
+    if (err) return err;
+    const json_t *v = gg_arch_key(md, "embedding_length");
+    if (!gg_truthy(v)) return json_number(0);
+    return gg_int_result(v);
+}
 
-/* PoP: full_attention_interval @ hermes_cli/local_runtime/gguf.py:full_attention_interval */
-int full_attention_interval(void) { return 0; }
+/* PoP: full_attention_interval @ hermes_cli/local_runtime/gguf.py:full_attention_interval
+ * GDN-hybrid discriminator: every Nth layer is full attention, the rest linear/recurrent.
+ * 0 = not present. */
+json_t *full_attention_interval(void *io, json_t *in) {
+    (void)io;
+    json_t *err = NULL;
+    const json_t *md = gg_metadata(in, &err);
+    if (err) return err;
+    const json_t *v = gg_arch_key(md, "full_attention_interval");
+    if (!gg_truthy(v)) return json_number(0);
+    return gg_int_result(v);
+}
 
 /* PoP: head_counts_kv @ hermes_cli/local_runtime/gguf.py:head_counts_kv */
 char *head_counts_kv(void) { return strdup("[]"); }
 
-/* PoP: sliding_window @ hermes_cli/local_runtime/gguf.py:sliding_window */
-int sliding_window(void) { return 0; }
+/* PoP: sliding_window @ hermes_cli/local_runtime/gguf.py:sliding_window
+ * _arch_int("attention.sliding_window") == int(metadata.get(f"{arch}.attention.sliding_window") or 0) */
+json_t *sliding_window(void *io, json_t *in) {
+    (void)io;
+    json_t *err = NULL;
+    const json_t *md = gg_metadata(in, &err);
+    if (err) return err;
+    const json_t *v = gg_arch_key(md, "attention.sliding_window");
+    if (!gg_truthy(v)) return json_number(0);
+    return gg_int_result(v);
+}
 
-/* PoP: expert_count @ hermes_cli/local_runtime/gguf.py:expert_count */
-int expert_count(void) { return 0; }
+/* PoP: expert_count @ hermes_cli/local_runtime/gguf.py:expert_count
+ * _arch_int("expert_count") == int(metadata.get(f"{arch}.expert_count") or 0) */
+json_t *expert_count(void *io, json_t *in) {
+    (void)io;
+    json_t *err = NULL;
+    const json_t *md = gg_metadata(in, &err);
+    if (err) return err;
+    const json_t *v = gg_arch_key(md, "expert_count");
+    if (!gg_truthy(v)) return json_number(0);
+    return gg_int_result(v);
+}
 
 /* PoP: read_gguf_header @ hermes_cli/local_runtime/gguf.py:read_gguf_header */
 char *read_gguf_header(void) { return strdup("{}"); }
