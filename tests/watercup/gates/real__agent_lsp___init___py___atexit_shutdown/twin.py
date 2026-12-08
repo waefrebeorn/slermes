@@ -1,15 +1,27 @@
-"""twin for agent/lsp/__init__.py:_atexit_shutdown (thin: shared runtime, cross-OS)."""
+"""twin for agent/lsp/__init__.py:_atexit_shutdown."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/lsp/__init__.py"
     PY_FN = "_atexit_shutdown"
-    C_FN = "lspi_atexit_shutdown"
+    C_FN = "_atexit_shutdown"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn())
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
