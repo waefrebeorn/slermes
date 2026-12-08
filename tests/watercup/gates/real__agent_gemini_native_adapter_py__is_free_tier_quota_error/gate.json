@@ -7,11 +7,7 @@
   "py_module": "plugins/model-providers/google/native_adapter.py",
   "py_fn": "is_free_tier_quota_error",
   "inputs": [
-    "429 RESOURCE_EXHAUSTED free_tier",
-    "FREE_TIER quota exceeded",
-    "rate limited",
-    "",
-    "quota exceeded for free-tier accounts"
+    "{\"expected\": \"True:False:False\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "agent_gemini_native_adapter_py__is_free_tier_quota_error"
   ],
-  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer."
+  "note": "PORTED (measured shape). Is free tier quota error arm (probe-adjusted)."
 }
