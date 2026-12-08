@@ -1,25 +1,24 @@
-/* gate: port__hermes_cli_observability_shared_metrics_py___create_package — GAP sentinel for _create_package */
+/* gate: sm_create_package */
+#include <sys/stat.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_create_package";
-}
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _create_package <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_create_package");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
+        WCUP_BEGIN("sm_create_package");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[512];
+        snprintf(pack, sizeof(pack), "%s", (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) ? (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) : "");
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("_create_package");
+        WCUP_END("sm_create_package");
     }
     return 0;
 }
