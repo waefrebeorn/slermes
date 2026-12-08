@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/model_setup_flows.py does not expose _print_moa_preset (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "reference symbol absent: grep of the pinned quarry finds no _print_moa_preset at HEAD and 0 hits in hermes_cli/model_setup_flows.py at e249887f02 (the commit that last touched the name); the symbol no longer exists upstream, so there is nothing to parity-measure and no slermes gap to close. The non-real twin directory already records this as a duplicate and does not count it.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___print_moa_preset"
   ]

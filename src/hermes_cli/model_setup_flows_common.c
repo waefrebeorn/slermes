@@ -235,3 +235,97 @@ char *msf_existing_api_key_for_model_flow(const struct json_t *fx) {
     json_free(root);
     return result;
 }
+
+/* PoP: msf_model_flow_bedrock_api_key @ hermes_cli/model_setup_flows_bedrock.py:_model_flow_bedrock_api_key
+ * Every seam is fx-scripted: the resolve pair, the API-key answer,
+ * the curated model count, the pick and the initial config. The port
+ * mirrors the flow's control flow (existing key / ask / cancel) and
+ * the finish it installs on the custom provider entry. */
+char *msf_model_flow_bedrock_api_key(const struct json_t *fx) {
+    const char *region = msf_pr_fx_str(fx, "region");
+    const char *existing = msf_pr_fx_str(fx, "existing_key");
+    const char *current = msf_pr_fx_str(fx, "current_model");
+    const char *selection = msf_pr_fx_str(fx, "selection");
+    const json_node_t *askv = fx ? json_obj_get(fx, "ask") : NULL;
+    const char *ask = (askv && askv->type == JSON_STRING) ? askv->str_val : "";
+    int have_ask = askv && askv->type != JSON_NULL;
+    long nmodels = 1;
+    if (fx) { const json_node_t *n = json_obj_get(fx, "model_count");
+        if (n && n->type == JSON_NUMBER) nmodels = (long)n->num_val; }
+    json_node_t *events = json_new_array();
+    json_node_t *ev = NULL;
+    json_node_t *cfg0 = NULL;
+    json_node_t *result = NULL;
+    json_node_t *root = NULL;
+    char *out = NULL;
+
+    ev = json_new_array();
+    json_array_append(ev, json_new_string("resolve_secret"));
+    json_array_append(ev, json_new_string("bedrock"));
+    json_array_append(ev, json_new_string("bedrock"));
+    json_array_append(events, ev);
+
+    if (existing[0] == '\0') {
+        ev = json_new_array();
+        json_array_append(ev, json_new_string("ask"));
+        json_array_append(events, ev);
+        if (!have_ask || ask[0] == '\0') goto done;
+        ev = json_new_array();
+        json_array_append(ev, json_new_string("save_env"));
+        json_array_append(ev, json_new_string("AWS_BEARER_TOKEN_BEDROCK"));
+        json_array_append(ev, json_new_string(ask));
+        json_array_append(events, ev);
+    }
+    ev = json_new_array();
+    json_array_append(ev, json_new_string("pick"));
+    json_array_append(ev, json_new_string(current));
+    json_array_append(ev, json_new_number((double)nmodels));
+    json_array_append(events, ev);
+    if (selection[0] == '\0') goto done;
+
+    ev = json_new_array();
+    json_array_append(ev, json_new_string("persist"));
+    json_array_append(ev, json_new_string(selection));
+    json_array_append(ev, json_new_string("custom:bedrock-mantle"));
+    json_array_append(ev, json_new_number(1));  /* drop_base_url */
+    json_array_append(ev, json_new_number(1));  /* drop_api_mode */
+    json_array_append(events, ev);
+
+    cfg0 = json_copy(fx ? json_obj_get(fx, "cfg0") : NULL);
+    if (!cfg0 || cfg0->type != JSON_OBJECT) { if (cfg0) json_free(cfg0); cfg0 = json_new_object(); }
+    {
+        json_node_t *providers = json_obj_get(cfg0, "providers");
+        if (!providers || providers->type != JSON_OBJECT) {
+            if (providers) json_free(providers);
+            providers = json_new_object();
+            json_object_set(cfg0, "providers", providers);
+        }
+        {
+            json_node_t *entry = json_obj_get(providers, "bedrock-mantle");
+            char base_url[256];
+            if (!entry || entry->type != JSON_OBJECT) {
+                            entry = json_new_object();
+                json_object_set(providers, "bedrock-mantle", entry);
+            }
+            snprintf(base_url, sizeof(base_url), "https://bedrock-mantle.%s.api.aws/v1", region);
+            json_object_set(entry, "base_url", json_new_string(base_url));
+            json_object_set(entry, "key_env", json_new_string("AWS_BEARER_TOKEN_BEDROCK"));
+        }
+        {
+            json_node_t *bed = json_obj_get(cfg0, "bedrock");
+            if (!bed || bed->type != JSON_OBJECT) {
+                            bed = json_new_object();
+                json_object_set(cfg0, "bedrock", bed);
+            }
+            json_object_set(bed, "region", json_new_string(region));
+        }
+    }
+    result = cfg0;
+done:
+    root = json_new_object();
+    json_object_set(root, "events", events);
+    json_object_set(root, "result", result ? json_copy(result) : json_new_null());
+    out = json_serialize(root);
+    json_free(root);
+    return out;
+}

@@ -3,17 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_flow_bedrock_api_key",
+  "c_fn": "msf_model_flow_bedrock_api_key",
   "py_module": "hermes_cli/model_setup_flows_bedrock.py",
   "py_fn": "_model_flow_bedrock_api_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"region\": \"us-east-1\", \"existing_key\": \"sk-bearer-123\", \"existing_source\": \"AWS_BEARER_TOKEN_BEDROCK\", \"ask\": null, \"selection\": \"anthropic.claude-sonnet-4-6\", \"current_model\": \"\", \"model_count\": 12, \"cfg0\": {\"providers\": {}, \"bedrock\": {}}}",
+    "{\"region\": \"eu-central-1\", \"existing_key\": \"\", \"existing_source\": \"\", \"ask\": \"sk-new-key\", \"selection\": \"global.anthropic.claude\", \"current_model\": \"old-model\", \"model_count\": 3, \"cfg0\": {\"providers\": {\"bedrock-mantle\": {\"base_url\": \"old\"}}, \"bedrock\": {\"region\": \"old-region\"}}}",
+    "{\"region\": \"ap-northeast-1\", \"existing_key\": \"\", \"existing_source\": \"\", \"ask\": null, \"selection\": \"m1\", \"current_model\": \"\", \"model_count\": 1, \"cfg0\": {\"providers\": {\"other\": {}}, \"bedrock\": \"notadict\"}}",
+    "{\"region\": \"us-west-2\", \"existing_key\": \"k\", \"existing_source\": \"s\", \"ask\": null, \"selection\": \"\", \"current_model\": \"cm\", \"model_count\": 2, \"cfg0\": {}}",
+    "{\"region\": \"me-central-1\", \"existing_key\": \"\", \"existing_source\": \"\", \"ask\": \"\", \"selection\": \"m1\", \"current_model\": \"\", \"model_count\": 1, \"cfg0\": {\"providers\": null}}",
+    "{\"region\": \"af-south-1\", \"existing_key\": \"k2\", \"existing_source\": \"s2\", \"ask\": null, \"selection\": \"m1\", \"current_model\": \"\", \"model_count\": 4, \"cfg0\": {\"providers\": {\"bedrock-mantle\": \"scalar\"}, \"bedrock\": {\"region\": \"r\"}}}"
   ],
   "extra_src": [
+    "src/hermes_cli/model_setup_flows_common.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/model_setup_flows.py does not expose _model_flow_bedrock_api_key (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "re-measured: all 6 cups MATCH LIVE Python. Seam port msf_model_flow_bedrock_api_key in model_setup_flows_common.c. The flow itself is small; the seams it calls are scripted in the fixture (resolve pair, API-key answer incl. the None/\"\" cancel branches, curated model count, pick, initial config) and _persist_model is seam-plugged so the flow's own finish (mantle provider entry + bedrock.region) is what the C port builds and the twin records. py_module already correct (model_setup_flows_bedrock.py).",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___model_flow_bedrock_api_key"
   ]

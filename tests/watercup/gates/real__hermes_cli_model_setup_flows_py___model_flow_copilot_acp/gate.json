@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/model_setup_flows.py does not expose _model_flow_copilot_acp (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "reference moved out of core: PR #144788 moves copilot and copilot-acp into the github-copilot labs plugin (hermes-labs-plugins#34); core retains zero Copilot code, so hermes_cli/model_setup_flows.py has no _model_flow_copilot to parity-measure at HEAD. Verified by grep of the pinned quarry. Measuring a labs-plugin flow against a core gate would test the wrong tree.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___model_flow_copilot_acp"
   ]
