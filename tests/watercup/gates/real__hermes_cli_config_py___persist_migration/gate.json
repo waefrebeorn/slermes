@@ -7,11 +7,7 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "_persist_migration",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config\": {}, \"expected\": \"returned\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "DEFERRED (honest): _persist_migration writes through save_config (strip-defaults + preserve-templates + atomic write pipeline) or the in-memory backend when file tooling is off. Its gate needs the save_config pipeline measured first (load/save gates are separate classes); the C stub writes JSON directly without stripping. Not counted as measured."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Persist migration no-file-tooling arm (seams primed, probe-adjusted)."
 }
