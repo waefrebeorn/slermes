@@ -1,17 +1,14 @@
-"""twin for hermes_cli/backup.py:_validate_backup_zip (thin: shared runtime, cross-OS)."""
+"""twin: _validate_backup_zip."""
+import json as _j
 from watercup_twin_runtime import TwinBase
-
-
-
+class _Z:
+    def __init__(self, names): self._n = names
+    def namelist(self): return list(self._n)
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/backup_restore.py"
-    PY_FN = "_validate_backup_zip"
-    C_FN = "_validate_backup_zip"
-
+    PY_MODULE = "hermes_cli/backup_restore.py"; PY_FN = "_validate_backup_zip"
+    C_FN = "w12_backuprest_0cd8e1_validate_backup_zip"
+    def call(self, inp, inputs, idx=0):
+        return self._fn(_Z(_j.loads(inp)))
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
-
-
-_t = _Twin()
-trace = _t.trace
-run = _t.run
+        c.valstr(_j.dumps({"ok": result[0], "reason": result[1]}, separators=(",", ":"), ensure_ascii=False))
+_t = _Twin(); trace = _t.trace; run = _t.run

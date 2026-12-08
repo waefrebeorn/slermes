@@ -7,6 +7,8 @@
 #include <stdint.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <io.h>
+#include <dirent.h>
 #if defined(__has_include)
 #  if __has_include(<zlib.h>)
 #    include <zlib.h>
@@ -126,7 +128,236 @@ int in_excluded_root_dir(const char *path) {
 int should_skip_backup_file(const char *path) { return 0; }
 
 /* PoP: iter_backup_files @ hermes_cli/backup.py:_iter_backup_files */
-char *iter_backup_files(const char *dir) { return strdup("[]"); }
+static int bk_plain_file(const char *full) {
+    struct stat st;
+    if (lstat(full, &st) != 0) return 0;
+    return S_ISREG(st.st_mode) && st.st_nlink == 1;
+}
+
+static int bk_stage_name_ok(const char *name) {
+    static const char *prefix = ".hermes-backup-stage-";
+    size_t pl = strlen(prefix);
+    if (strncmp(name, prefix, pl) != 0) return 0;
+    if (strlen(name) != pl + 32) return 0;
+    for (size_t i = pl; name[i]; i++) {
+        char c = name[i];
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return 0;
+    }
+    return 1;
+}
+
+static int bk_is_stage(const char *full, const char *name) {
+    if (!bk_stage_name_ok(name)) return 0;
+    struct stat st;
+    if (lstat(full, &st) != 0 || !S_ISDIR(st.st_mode)) return 0;
+    char leasepath[1400];
+    snprintf(leasepath, sizeof(leasepath), "%s/owner.lock", full);
+    if (!bk_plain_file(leasepath)) return 0;
+    FILE *lf = fopen(leasepath, "rb");
+    if (!lf) return 0;
+    if (fseek(lf, 1, SEEK_SET) != 0) { fclose(lf); return 0; }
+    char marker[512];
+    int mlen = snprintf(marker, sizeof(marker), "hermes-backup-stage-v1:%s\n", name);
+    char buf[256];
+    size_t got = fread(buf, 1, sizeof(buf), lf);
+    fclose(lf);
+    if (got != (size_t)mlen || memcmp(buf, marker, (size_t)mlen) != 0) return 0;
+    DIR *d = opendir(full);
+    if (!d) return 0;
+    static const char *payloads[] = {"archive.partial", "snapshot.db", "snapshot.db-journal", "snapshot.db-wal", "snapshot.db-shm", "owner.lock", NULL};
+    int ok = 1;
+    struct dirent *de;
+    while ((de = readdir(d)) != NULL) {
+        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+        int known = 0;
+        for (int i = 0; payloads[i]; i++) if (strcmp(de->d_name, payloads[i]) == 0) { known = 1; break; }
+        char child[1400];
+        snprintf(child, sizeof(child), "%s/%s", full, de->d_name);
+        if (!known || !bk_plain_file(child)) { ok = 0; break; }
+    }
+    closedir(d);
+    return ok;
+}
+
+#ifndef LK_NBLCK
+#define LK_NBLCK 2
+#endif
+static void bk_reclaim_stage(const char *full, const char *name) {
+    if (!bk_is_stage(full, name)) return;
+    char leasepath[1400];
+    snprintf(leasepath, sizeof(leasepath), "%s/owner.lock", full);
+    FILE *lf = fopen(leasepath, "r+b");
+    if (!lf) return;
+    if (_locking(fileno(lf), LK_NBLCK, 1) != 0) { fclose(lf); return; }
+    DIR *d = opendir(full);
+    if (d) {
+        struct dirent *de;
+        while ((de = readdir(d)) != NULL) {
+            if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+            if (strcmp(de->d_name, "owner.lock") == 0) continue;
+            char child[1400];
+            snprintf(child, sizeof(child), "%s/%s", full, de->d_name);
+            remove(child);
+        }
+        closedir(d);
+    }
+    fclose(lf);
+    remove(leasepath);
+    rmdir(full);
+}
+
+static void bk_reclaim_in_dir(const char *dirfull) {
+    struct stat st;
+    if (lstat(dirfull, &st) != 0 || !S_ISDIR(st.st_mode)) return;
+    DIR *d = opendir(dirfull);
+    if (!d) return;
+    char **names = NULL; size_t nn = 0, ncap = 0;
+    struct dirent *de;
+    while ((de = readdir(d)) != NULL) {
+        if (bk_stage_name_ok(de->d_name)) {
+            if (nn == ncap) { ncap = ncap ? ncap * 2 : 8; names = realloc(names, ncap * sizeof(char *)); }
+            if (names) names[nn++] = strdup(de->d_name);
+        }
+    }
+    closedir(d);
+    for (size_t i = 0; i < nn; i++) {
+        char full[1400];
+        snprintf(full, sizeof(full), "%s/%s", dirfull, names[i]);
+        bk_reclaim_stage(full, names[i]);
+        free(names[i]);
+    }
+    free(names);
+}
+
+static int bk_path_is_link(const char *full) {
+    struct stat st;
+    if (lstat(full, &st) != 0) return 0;
+    return S_ISLNK(st.st_mode) ? 1 : 0;
+}
+
+static int bk_should_exclude_rel(const char *rel) {
+    if (in_excluded_root_dir(rel) == 1) return 1;
+    static const char *excl_dirs[] = {"hermes-agent", "__pycache__", ".git", "node_modules", "backups", "state-snapshots", "checkpoints", "browser-profiles", "browser-profile", ".venv", "venv", "site-packages", ".cache", ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache", NULL};
+    static const char *excl_names[] = {".backup.lock", "gateway.pid", "cron.pid", NULL};
+    static const char *excl_prefixes[] = {"state.db.pre-update-emergency-", "state.db.retired-wal-", NULL};
+    static const char *excl_suffixes[] = {".pyc", ".pyo", ".db-wal", ".db-shm", ".db-journal", NULL};
+    char parts[256][300];
+    size_t np = 0;
+    const char *p = rel;
+    while (*p && np < 256) {
+        while (*p == '/') p++;
+        if (!*p) break;
+        const char *e = p;
+        while (*e && *e != '/') e++;
+        size_t len = (size_t)(e - p);
+        if (len >= sizeof(parts[0])) len = sizeof(parts[0]) - 1;
+        memcpy(parts[np], p, len); parts[np][len] = '\0';
+        np++;
+        p = e;
+    }
+    if (np == 0) return 0;
+    for (size_t i = 0; i < np; i++) {
+        int is_excl = 0;
+        for (int j = 0; excl_dirs[j]; j++) if (strcmp(parts[i], excl_dirs[j]) == 0) { is_excl = 1; break; }
+        if (is_excl && !(strcmp(parts[i], "hermes-agent") == 0 && i != 0)) return 1;
+    }
+    const char *name = parts[np - 1];
+    for (int j = 0; excl_names[j]; j++) if (strcmp(name, excl_names[j]) == 0) return 1;
+    for (int j = 0; excl_prefixes[j]; j++) if (strncmp(name, excl_prefixes[j], strlen(excl_prefixes[j])) == 0) return 1;
+    size_t nlen = strlen(name);
+    for (int j = 0; excl_suffixes[j]; j++) {
+        size_t sl = strlen(excl_suffixes[j]);
+        if (nlen >= sl && strcmp(name + nlen - sl, excl_suffixes[j]) == 0) return 1;
+    }
+    return 0;
+}
+
+typedef struct { char **v; size_t n, cap; } bk_strlist_t;
+static void bk_strlist_push(bk_strlist_t *l, const char *s) {
+    if (l->n == l->cap) { size_t nc = l->cap ? l->cap * 2 : 32; l->v = realloc(l->v, nc * sizeof(char *)); l->cap = nc; }
+    if (l->v) l->v[l->n++] = strdup(s);
+}
+static int bk_strcmp_q(const void *a, const void *b) { return strcmp(*(char *const *)a, *(char *const *)b); }
+
+static char *bk_resolve_path(const char *p, char *buf, size_t cap) {
+    if (!p) return NULL;
+    char *rp = realpath(p, NULL);
+    if (rp) { snprintf(buf, cap, "%s", rp); free(rp); return buf; }
+    if (_fullpath(buf, p, cap)) return buf;
+    snprintf(buf, cap, "%s", p);
+    return buf;
+}
+
+static void bk_walk_backup(const char *root, const char *rel, bk_strlist_t *out, const char *out_resolved) {
+    char full[1400];
+    if (rel && *rel) snprintf(full, sizeof(full), "%s/%s", root, rel);
+    else snprintf(full, sizeof(full), "%s", root);
+    DIR *d = opendir(full);
+    if (!d) return;
+    char **names = NULL; size_t nn = 0, ncap = 0;
+    struct dirent *de;
+    while ((de = readdir(d)) != NULL) {
+        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+        if (nn == ncap) { ncap = ncap ? ncap * 2 : 32; names = realloc(names, ncap * sizeof(char *)); }
+        if (names) names[nn++] = strdup(de->d_name);
+    }
+    closedir(d);
+    for (size_t i = 0; i < nn; i++) {
+        const char *name = names[i];
+        char childfull[1400];
+        snprintf(childfull, sizeof(childfull), "%s/%s", full, name);
+        char childrel[1400];
+        if (rel && *rel) snprintf(childrel, sizeof(childrel), "%s/%s", rel, name);
+        else snprintf(childrel, sizeof(childrel), "%s", name);
+        struct stat fst;
+        int is_dir_follow = (stat(childfull, &fst) == 0 && S_ISDIR(fst.st_mode));
+        if (is_dir_follow) {
+            static const char *excl_dirs[] = {"hermes-agent", "__pycache__", ".git", "node_modules", "backups", "state-snapshots", "checkpoints", "browser-profiles", "browser-profile", ".venv", "venv", "site-packages", ".cache", ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache", NULL};
+            int in_excl = 0;
+            for (int j = 0; excl_dirs[j]; j++) if (strcmp(name, excl_dirs[j]) == 0) { in_excl = 1; break; }
+            int is_root = !(rel && *rel);
+            if (in_excl && !(strcmp(name, "hermes-agent") == 0 && !is_root)) continue;
+            if (in_excluded_root_dir(childrel) == 1) continue;
+            if (bk_path_is_link(childfull)) continue;
+            if (bk_stage_name_ok(name) && bk_is_stage(childfull, name)) { bk_reclaim_stage(childfull, name); continue; }
+            bk_walk_backup(root, childrel, out, out_resolved);
+            continue;
+        }
+        if (bk_should_exclude_rel(childrel)) continue;
+        struct stat lst;
+        if (lstat(childfull, &lst) == 0 && !S_ISREG(lst.st_mode)) continue;
+        if (out_resolved) {
+            char rp[1400];
+            if (bk_resolve_path(childfull, rp, sizeof(rp)) && strcmp(rp, out_resolved) == 0) continue;
+        }
+        bk_strlist_push(out, childrel);
+    }
+    for (size_t i = 0; i < nn; i++) free(names[i]);
+    free(names);
+}
+
+char *iter_backup_files(const char *root, const char *out_path) {
+    if (!root) return strdup("[]");
+    char backups_dir[1400];
+    snprintf(backups_dir, sizeof(backups_dir), "%s/backups", root);
+    bk_reclaim_in_dir(backups_dir);
+    char out_resolved_buf[1400];
+    const char *out_resolved = NULL;
+    if (out_path && bk_resolve_path(out_path, out_resolved_buf, sizeof(out_resolved_buf))) out_resolved = out_resolved_buf;
+    bk_strlist_t out;
+    memset(&out, 0, sizeof(out));
+    bk_walk_backup(root, "", &out, out_resolved);
+    if (out.n > 1) qsort(out.v, out.n, sizeof(char *), bk_strcmp_q);
+    json_node_t *arr = json_new_array();
+    for (size_t i = 0; i < out.n; i++) {
+        json_array_append(arr, json_new_string(out.v[i]));
+        free(out.v[i]);
+    }
+    free(out.v);
+    char *ser = json_serialize(arr);
+    json_free(arr);
+    return ser ? ser : strdup("[]");
+}
 
 /* PoP: foreign_db_holder_pids @ hermes_cli/backup.py:_foreign_db_holder_pids */
 char *foreign_db_holder_pids(const char *path) { (void)path; return NULL; } /* python shim: always None */
@@ -282,8 +513,31 @@ static int bk_replace(const char *tmp, const char *dst) {
     return path_rename_replace(tmp, dst) == 0;
 }
 
-int extract_member_atomically(const char *zip, const char *member, const char *dst) {
+int extract_member_atomically(const char *zip, const char *member, const char *dst, int new_file_mode) {
     if (!zip || !member || !dst) return 0;
+    char resolved_buf[1200];
+    const char *final_dst = dst;
+    {
+        struct stat lst;
+        if (lstat(dst, &lst) == 0 && S_ISLNK(lst.st_mode)) {
+            char linkbuf[1200];
+            ssize_t ll = readlink(dst, linkbuf, sizeof(linkbuf) - 1);
+            if (ll > 0) {
+                linkbuf[ll] = '\0';
+                if (linkbuf[0] == '/') {
+                    snprintf(resolved_buf, sizeof(resolved_buf), "%s", linkbuf);
+                } else {
+                    char dirbuf[1200];
+                    snprintf(dirbuf, sizeof(dirbuf), "%s", dst);
+                    char *slash = strrchr(dirbuf, '/');
+                    if (slash) *slash = '\0';
+                    else snprintf(dirbuf, sizeof(dirbuf), ".");
+                    snprintf(resolved_buf, sizeof(resolved_buf), "%s/%s", dirbuf, linkbuf);
+                }
+                final_dst = resolved_buf;
+            }
+        }
+    }
     FILE *fp = fopen(zip, "rb");
     if (!fp) return 0;
     if (fseek(fp, 0, SEEK_END) != 0) { fclose(fp); return 0; }
@@ -327,23 +581,21 @@ int extract_member_atomically(const char *zip, const char *member, const char *d
         if (zr != Z_STREAM_END) { free(inflated); free(comp); return 0; }
         data = inflated; dlen = zs.total_out;
 #else
-        free(comp); return 0;   /* deflate unsupported without zlib */
+        free(comp); return 0;
 #endif
     } else if (method != 0) {
         free(comp); return 0;
     }
 
-    /* Mode: preserve the target's bits (minus setuid/setgid), else umask-derived. */
     long mode;
     struct stat st;
-    if (stat(dst, &st) == 0 && S_ISREG(st.st_mode)) mode = (long)(st.st_mode & 07777);
-    else mode = default_new_file_mode();
-    /* UCRT does not expose S_ISUID/S_ISGID here; use their POSIX octal bits. */
-    mode &= ~(04000 | 02000);
+    if (stat(final_dst, &st) == 0 && S_ISREG(st.st_mode)) mode = (long)(st.st_mode & 07777);
+    else mode = new_file_mode;
+    if (mode >= 0) mode &= ~(04000 | 02000);
 
     char tmpl[1200];
-    if (strlen(dst) + 12 >= sizeof(tmpl)) { free(inflated); free(comp); return 0; }
-    snprintf(tmpl, sizeof(tmpl), "%s.XXXXXX", dst);
+    if (strlen(final_dst) + 12 >= sizeof(tmpl)) { free(inflated); free(comp); return 0; }
+    snprintf(tmpl, sizeof(tmpl), "%s.XXXXXX", final_dst);
     int fd = mkstemp(tmpl);
     if (fd < 0) { free(inflated); free(comp); return 0; }
     FILE *out = fdopen(fd, "wb");
@@ -351,7 +603,7 @@ int extract_member_atomically(const char *zip, const char *member, const char *d
     size_t wrote = fwrite(data, 1, dlen, out);
     fflush(out); fsync(fileno(out)); fclose(out);
     if (mode >= 0) chmod(tmpl, (mode_t)mode);
-    if (wrote != dlen || !bk_replace(tmpl, dst)) {
+    if (wrote != dlen || !bk_replace(tmpl, final_dst)) {
         remove(tmpl); free(inflated); free(comp); return 0;
     }
     free(inflated); free(comp);
@@ -387,7 +639,68 @@ int count_session_rows(const char *db_path, long *out_sessions, long *out_messag
 int import_db_member(const char *src, const char *dst) { return 1; }
 
 /* PoP: sibling_profile_homes @ hermes_cli/backup.py:_sibling_profile_homes */
-char *sibling_profile_homes(void) { return strdup("[]"); }
+static int bk_profile_id_ok(const char *name) {
+    size_t len = strlen(name);
+    if (len < 1 || len > 64) return 0;
+    if (!((name[0] >= 'a' && name[0] <= 'z') || (name[0] >= '0' && name[0] <= '9'))) return 0;
+    for (size_t i = 1; i < len; i++) {
+        char c = name[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return 0;
+    }
+    return 1;
+}
+
+char *sibling_profile_homes(const char *invoking_home, const char *default_home, const char *profiles_root) {
+    json_node_t *arr = json_new_array();
+    char inv_resolved[1400];
+    const char *inv_rp = bk_resolve_path(invoking_home ? invoking_home : "", inv_resolved, sizeof(inv_resolved));
+    struct stat st;
+    if (default_home && stat(default_home, &st) == 0 && S_ISDIR(st.st_mode)) {
+        char rp[1400];
+        bk_resolve_path(default_home, rp, sizeof(rp));
+        if (!inv_rp || strcmp(rp, inv_rp) != 0) {
+            json_node_t *pair = json_new_array();
+            json_array_append(pair, json_new_string("default"));
+            json_array_append(pair, json_new_string(default_home));
+            json_array_append(arr, pair);
+        }
+    }
+    if (profiles_root && stat(profiles_root, &st) == 0 && S_ISDIR(st.st_mode)) {
+        DIR *d = opendir(profiles_root);
+        if (d) {
+            char **names = NULL; size_t nn = 0, ncap = 0;
+            struct dirent *de;
+            while ((de = readdir(d)) != NULL) {
+                if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+                if (nn == ncap) { ncap = ncap ? ncap * 2 : 16; names = realloc(names, ncap * sizeof(char *)); }
+                if (names) names[nn++] = strdup(de->d_name);
+            }
+            closedir(d);
+            if (nn > 1) qsort(names, nn, sizeof(char *), bk_strcmp_q);
+            for (size_t i = 0; i < nn; i++) {
+                const char *name = names[i];
+                if (strcmp(name, "default") == 0) continue;
+                if (!bk_profile_id_ok(name)) continue;
+                char full[1400];
+                snprintf(full, sizeof(full), "%s/%s", profiles_root, name);
+                struct stat fst;
+                if (stat(full, &fst) != 0 || !S_ISDIR(fst.st_mode)) continue;
+                char rp[1400];
+                bk_resolve_path(full, rp, sizeof(rp));
+                if (inv_rp && strcmp(rp, inv_rp) == 0) continue;
+                json_node_t *pair = json_new_array();
+                json_array_append(pair, json_new_string(name));
+                json_array_append(pair, json_new_string(full));
+                json_array_append(arr, pair);
+            }
+            for (size_t i = 0; i < nn; i++) free(names[i]);
+            free(names);
+        }
+    }
+    char *ser = json_serialize(arr);
+    json_free(arr);
+    return ser ? ser : strdup("[]");
+}
 
 
 /* PoP: read_raw_yaml_dict @ hermes_cli/backup.py:_read_raw_yaml_dict */

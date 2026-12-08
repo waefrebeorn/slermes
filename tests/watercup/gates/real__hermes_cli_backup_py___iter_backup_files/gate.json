@@ -3,15 +3,11 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_iter_backup_files",
+  "c_fn": "iter_backup_files",
   "py_module": "hermes_cli/backup.py",
   "py_fn": "_iter_backup_files",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"tree\": [[\"config.yaml\", \"file\", \"x\"], [\"state.db\", \"file\", \"d\"], [\"notes.txt\", \"file\", \"n\"], [\".git/HEAD\", \"file\", \"g\"], [\"node_modules/pkg/index.js\", \"file\", \"j\"], [\"skills/hermes-agent/keep.txt\", \"file\", \"k\"], [\"hermes-agent/repo.txt\", \"file\", \"r\"], [\"models/big.bin\", \"file\", \"b\"], [\"skills/models/keep.txt\", \"file\", \"k\"], [\"cache/images/pic.png\", \"file\", \"p\"], [\"cache/junk.tmp\", \"file\", \"j\"], [\"backups/old.zip\", \"file\", \"o\"], [\"state-snapshots/snap/state.db\", \"file\", \"s\"], [\"gateway.pid\", \"file\", \"1\"], [\".backup.lock\", \"file\", \"l\"], [\"module.pyc\", \"file\", \"c\"], [\"state.db-wal\", \"file\", \"w\"], [\"state.db.pre-update-emergency-123.bak\", \"file\", \"e\"], [\"profiles/alice/config.yaml\", \"file\", \"c\"], [\"profiles/alice/models/m.bin\", \"file\", \"m\"], [\"profiles/alice/cache/images/p.png\", \"file\", \"p\"], [\"profiles/alice/cache/junk\", \"file\", \"j\"], [\"browser_profiles/Cookies\", \"file\", \"c\"], [\"platforms/whatsapp/bridge.log\", \"file\", \"l\"], [\"out.zip\", \"file\", \"z\"], [\".hermes-backup-stage-0123456789abcdef0123456789abcdef/owner.lock\", \"file\", \" hermes-backup-stage-v1:.hermes-backup-stage-0123456789abcdef0123456789abcdef\\n\"], [\".hermes-backup-stage-0123456789abcdef0123456789abcdef/archive.partial\", \"file\", \"partial\"], [\".hermes-backup-stage-fedcba9876543210fedcba9876543210/owner.lock\", \"file\", \"x garbage\"], [\".hermes-backup-stage-fedcba9876543210fedcba9876543210/keepme.txt\", \"file\", \"keep\"]], \"out_rel\": \"out.zip\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }
