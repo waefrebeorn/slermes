@@ -110,13 +110,14 @@ int cli_agent_anthropic_adapter__forbids_sampling_params(const char *model) {
         "claude-sonnet-4-6", "claude-sonnet-4.6", NULL
     };
     for (int i = 0; no_xhigh[i]; i++) {
-        if (strstr(lower, no_xhigh[i]) != NULL) {
-            return 0;
+            if (strstr(lower, no_xhigh[i]) != NULL) {
+                return 0;
+            }
         }
-    }
-    static const char *legacy[] = {
-        "claude-3", "claude-opus-4-0", "claude-opus-4.0",
-        "claude-sonnet-4-0", "claude-sonnet-4.0",
+        static const char *legacy[] = {
+            "claude-3", "claude-opus-4-0", "claude-opus-4.0",
+            "claude-opus-4-1", "claude-opus-4.1",
+            "claude-sonnet-4-0", "claude-sonnet-4.0",
         "claude-opus-4-2025", "claude-sonnet-4-2025",
         "claude-opus-4-5", "claude-opus-4.5",
         "claude-sonnet-4-5", "claude-sonnet-4.5",
