@@ -207,3 +207,31 @@ done:
     json_free(root);
     return result;
 }
+
+/* PoP: msf_existing_api_key_for_model_flow @ hermes_cli/model_setup_flows_common.py:_existing_api_key_for_model_flow
+ * One-line delegate in the reference: the resolve call is the seam. fx
+ * scripts its answer (secret key/source pair) and the pconfig identity
+ * projection recorded with the call. */
+char *msf_existing_api_key_for_model_flow(const struct json_t *fx) {
+    const char *provider_id = msf_pr_fx_str(fx, "provider_id");
+    const json_node_t *pc = fx ? json_obj_get(fx, "pconfig") : NULL;
+    const json_node_t *sec = fx ? json_obj_get(fx, "secret") : NULL;
+    const json_node_t *pcid = (pc && pc->type == JSON_OBJECT) ? json_obj_get(pc, "id") : NULL;
+    json_node_t *events = json_new_array();
+    json_node_t *ev = json_new_array();
+    json_node_t *res = json_new_array();
+    json_node_t *root = json_new_object();
+    char *result;
+    json_array_append(ev, json_new_string("resolve_secret"));
+    json_array_append(ev, json_new_string(provider_id));
+    if (pcid && pcid->type == JSON_STRING && pcid->str_val) json_array_append(ev, json_new_string(pcid->str_val));
+    else json_array_append(ev, json_new_null());
+    json_array_append(events, ev);
+    json_array_append(res, json_new_string(msf_pr_fx_str(sec, "key")));
+    json_array_append(res, json_new_string(msf_pr_fx_str(sec, "source")));
+    json_object_set(root, "events", events);
+    json_object_set(root, "result", res);
+    result = json_serialize(root);
+    json_free(root);
+    return result;
+}
