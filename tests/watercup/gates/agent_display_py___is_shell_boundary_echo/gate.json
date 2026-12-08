@@ -7,11 +7,12 @@
   "py_module": "agent/display.py",
   "py_fn": "_is_shell_boundary_echo",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "echo hello",
+    "echo --force",
+    "echo ${HOME}",
+    "ls -la",
+    "echo a_exit=1",
+    "echo plain"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "fixtures were degenerate; inputs now span a real echo with an echo flag, a ${VAR} and an _exit= marker (all boundary echoes) vs a non-echo command and plain echo output. 6/6 MATCH.",
   "supersedes": [
     "port__agent_display_py___is_shell_boundary_echo"
   ]
