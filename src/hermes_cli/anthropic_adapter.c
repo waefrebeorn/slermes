@@ -36,9 +36,34 @@ int cli_agent_anthropic_adapter__resolve_positive_anthropic_max_tokens(double va
 }
 
 /* PoP: cli_agent_anthropic_adapter__supports_adaptive_thinking @ agent/anthropic_adapter.py:_supports_adaptive_thinking */
+static int wf_kimi_family(const char *model) {
+    if (!model) return 0;
+    char buf[256];
+    size_t len = strlen(model);
+    if (len >= sizeof(buf)) len = sizeof(buf) - 1;
+    for (size_t i = 0; i < len; i++) buf[i] = (char)tolower((unsigned char)model[i]);
+    buf[len] = '\0';
+    char *name = buf;
+    char *slash = strrchr(name, '/');
+    if (slash) name = slash + 1;
+    if (!*name) return 0;
+    if (strcmp(name, "k3") == 0) return 1;
+    static const char *pref[] = {
+        "kimi-", "kimi_", "moonshot-", "moonshot_", "k1.", "k1-",
+        "k2.", "k2-", "k25", "k2.5", "k3.", "k3-", NULL
+    };
+    for (int i = 0; pref[i]; i++) {
+        if (strncmp(name, pref[i], strlen(pref[i])) == 0) return 1;
+    }
+    return 0;
+}
+
 int cli_agent_anthropic_adapter__supports_adaptive_thinking(const char *model) {
     if (!model) {
         return 0;
+    }
+    if (wf_kimi_family(model)) {
+        return 1;
     }
     char lower[256];
     size_t len = strlen(model);
@@ -132,11 +157,36 @@ int cli_agent_anthropic_adapter__forbids_sampling_params(const char *model) {
 }
 
 /* PoP: cli_agent_anthropic_adapter__supports_fast_mode @ agent/anthropic_adapter.py:_supports_fast_mode */
-int cli_agent_anthropic_adapter__supports_fast_mode(const char *model) {
-    if (!model) {
-        return 0;
+static int wf_fast_model(const char *model) {
+    if (!model) return 0;
+    char buf[256];
+    size_t len = strlen(model);
+    if (len >= sizeof(buf)) len = sizeof(buf) - 1;
+    for (size_t i = 0; i < len; i++) buf[i] = (char)tolower((unsigned char)model[i]);
+    buf[len] = '\0';
+    char *colon = strchr(buf, ':');
+    if (colon) *colon = '\0';
+    char *slash = strrchr(buf, '/');
+    if (slash) memmove(buf, slash + 1, strlen(slash + 1) + 1);
+    for (size_t i = 0; buf[i]; i++) {
+        if (buf[i] >= '0' && buf[i] <= '9' && buf[i + 1] == '.' &&
+            buf[i + 2] >= '0' && buf[i + 2] <= '9') {
+            buf[i + 1] = '-';
+        }
     }
-    return (strstr(model, "opus-4-6") != NULL || strstr(model, "opus-4.6") != NULL);
+    size_t n = strlen(buf);
+    if (n > 9 && buf[n - 9] == '-') {
+        int digits = 1;
+        for (size_t i = n - 8; i < n; i++) if (buf[i] < '0' || buf[i] > '9') { digits = 0; break; }
+        if (digits) buf[n - 9] = '\0';
+    }
+    return strcmp(buf, "claude-opus-4-8") == 0 || strcmp(buf, "claude-opus-5") == 0
+        || strcmp(buf, "claude-opus-5-5") == 0 || strcmp(buf, "claude-fable-5-2") == 0
+        || strcmp(buf, "claude-mythos-5-2") == 0;
+}
+
+int cli_agent_anthropic_adapter__supports_fast_mode(const char *model) {
+    return wf_fast_model(model);
 }
 
 /* PoP: cli_agent_anthropic_adapter__to_plain_data @ agent/anthropic_message_convert.py:_to_plain_data */
