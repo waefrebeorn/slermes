@@ -1,15 +1,41 @@
-"""twin for gateway/platforms/webhook.py:_profile_scope (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/webhook.py:_profile_scope."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/webhook.py"
     PY_FN = "_profile_scope"
     C_FN = "_profile_scope"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "_profile_scope" in vars(_v):
+                if getattr(_v, "__abstractmethods__", None):
+                    continue
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        try:
+            r = obj._profile_scope(fx.get("profile"))
+            return "value:%s" % type(r).__name__
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
