@@ -276,6 +276,16 @@
     "src/tools/terminal_tool_flow3.c",
     "src/tools/transcription_flow.c",
     "src/tools/vision_analysis_flow.c",
-    "src/tools/web_tools_flow.c"
+    "src/tools/web_tools_flow.c",
+    "src/gateway/run_inbound.c",
+    "src/gateway/scale_to_zero.c",
+    "src/gateway/session_controls.c",
+    "src/gateway/session_policy.c",
+    "src/gateway/session_transcript_rows.c",
+    "src/gateway/session_transcript_subagent.c",
+    "src/gateway/stream_dispatch.c",
+    "src/hermes_cli/console_engine.c",
+    "src/hermes_cli/gateway_windows.c",
+    "src/hermes_cli/observability/shared_metrics.c"
   ]
 }
