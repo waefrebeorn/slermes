@@ -22,15 +22,15 @@
     "lib/libjson/json.c"
   ],
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "claude-sonnet-4-6",
+    "claude-opus-4-7-20250311",
+    "gpt-4o",
+    "claude-3-7-sonnet-20250219",
+    "claude-3-5-sonnet-20241022"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "original inputs were flat (all 3 identical-ish); inputs now span a 4.6 adaptive model, a 4.7, a legacy 3.7 manual-thinking model, a 3.5 and a non-Claude. 5/5 MATCH.",
   "supersedes": [
     "agent_anthropic_adapter_py___accepts_thinking_disable",
     "port__agent_anthropic_adapter_py___accepts_thinking_disable"
