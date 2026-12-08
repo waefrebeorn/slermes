@@ -38,19 +38,21 @@ char *whatsapp_cloud_read_limited_request_body(FILE *fp, size_t max_bytes) {
 
 /* PoP: whatsapp_cloud_ext_for_mime @ plugins/platforms/qqbot/adapter.py:_ext_for_mime */
 const char *whatsapp_cloud_ext_for_mime(const char *mime) {
-    if (!mime) return "bin";
-    if (strcmp(mime, "image/jpeg") == 0) return "jpg";
-    if (strcmp(mime, "image/png") == 0) return "png";
-    if (strcmp(mime, "image/gif") == 0) return "gif";
-    if (strcmp(mime, "image/webp") == 0) return "webp";
-    if (strcmp(mime, "audio/ogg") == 0) return "ogg";
-    if (strcmp(mime, "audio/mpeg") == 0) return "mp3";
-    if (strcmp(mime, "audio/aac") == 0) return "aac";
-    if (strcmp(mime, "video/mp4") == 0) return "mp4";
-    if (strcmp(mime, "video/3gpp") == 0) return "3gp";
-    if (strcmp(mime, "application/pdf") == 0) return "pdf";
-    if (strcmp(mime, "text/plain") == 0) return "txt";
-    return "bin";
+    /* Python gateway/platforms/media_cache.ext_for_mime(use_defaults=False,
+       fallback=None): a DOTTED extension, or None when nothing matches. */
+    if (!mime) return NULL;
+    if (strcmp(mime, "image/jpeg") == 0) return ".jpg";
+    if (strcmp(mime, "image/png") == 0) return ".png";
+    if (strcmp(mime, "image/gif") == 0) return ".gif";
+    if (strcmp(mime, "image/webp") == 0) return ".webp";
+    if (strcmp(mime, "audio/ogg") == 0) return ".ogg";
+    if (strcmp(mime, "audio/mpeg") == 0) return ".mp3";
+    if (strcmp(mime, "audio/aac") == 0) return ".aac";
+    if (strcmp(mime, "video/mp4") == 0) return ".mp4";
+    if (strcmp(mime, "video/3gpp") == 0) return ".3gp";
+    if (strcmp(mime, "application/pdf") == 0) return ".pdf";
+    if (strcmp(mime, "text/plain") == 0) return ".txt";
+    return NULL;
 }
 
 /* PoP: whatsapp_cloud_check_requirements @ plugins/platforms/qqbot/adapter.py:check_whatsapp_cloud_requirements */
@@ -306,12 +308,9 @@ char *whatsapp_cloud_download_media_to_cache(const char *url, const char *media_
         return NULL;
     }
 
-    /* Extension: ext_for_mime fallback → .bin. */
-    const char *ext = "bin";
-    if (mime[0]) {
-        const char *e = whatsapp_cloud_ext_for_mime(mime);
-        if (e && *e) ext = e;
-    }
+    /* Extension: dotted from ext_for_mime, .bin when unmatched. */
+    const char *ext = whatsapp_cloud_ext_for_mime(mime);
+    if (!ext || !*ext) ext = ".bin";
 
     /* Cache dir: <home>/platforms/whatsapp_cloud/media (Python
      * _INBOUND_MEDIA_CACHE). */
@@ -322,7 +321,7 @@ char *whatsapp_cloud_download_media_to_cache(const char *url, const char *media_
     mkdir(dir, 0755);
 
     char out_path[1300];
-    snprintf(out_path, sizeof(out_path), "%s/%s.%s", dir, media_id, ext);
+    snprintf(out_path, sizeof(out_path), "%s/%s%s", dir, media_id, ext);
     FILE *w = fopen(out_path, "wb");
     if (!w) {
         http_resp_free(blob);
