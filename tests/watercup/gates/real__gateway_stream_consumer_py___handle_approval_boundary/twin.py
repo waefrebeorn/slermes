@@ -1,15 +1,46 @@
-"""twin for gateway/stream_consumer.py:_handle_approval_boundary (thin: shared runtime, cross-OS)."""
+"""twin for gateway/stream_consumer.py:_handle_approval_boundary."""
+import asyncio
+import json
+import os
+import queue
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/stream_consumer.py"
     PY_FN = "_handle_approval_boundary"
     C_FN = "_handle_approval_boundary"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "_handle_approval_boundary" in vars(_v):
+                if getattr(_v, "__abstractmethods__", None):
+                    continue
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        obj._boundary_reason = None
+        obj._native_stream_opened = False
+        obj._boundary_reopen = False
+        try:
+            r = asyncio.run(obj._handle_approval_boundary(None))
+            return "returned" if r is None else "value"
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
