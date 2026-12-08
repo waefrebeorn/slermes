@@ -1105,6 +1105,261 @@ char *read_raw_yaml_dict(const char *path) {
     return json;
 }
 
+static const json_node_t *bk_cfg_get(const json_node_t *data, const char *k1, const char *k2) {
+    if (!data || data->type != JSON_OBJECT) return NULL;
+    const json_node_t *node = json_object_get(data, k1);
+    if (!k2) return node;
+    if (!node || node->type != JSON_OBJECT) return NULL;
+    return json_object_get(node, k2);
+}
+
+static json_node_t *bk_cfg_set(json_node_t *data, const char *k1, const char *k2, json_node_t *value_owned) {
+    if (!k2) {
+        json_object_set(data, k1, value_owned);
+        return data;
+    }
+    json_node_t *child = json_object_get(data, k1);
+    if (!child || child->type != JSON_OBJECT) {
+        child = json_new_object();
+        json_object_set(data, k1, child);
+    }
+    json_object_set(child, k2, value_owned);
+    return data;
+}
+
+static int bk_cfg_val_absent_like(const json_node_t *v) {
+    if (!v || v->type == JSON_NULL) return 1;
+    if (v->type == JSON_STRING && (!json_string_value(v) || !*json_string_value(v))) return 1;
+    if ((v->type == JSON_ARRAY && json_array_count(v) == 0) ||
+        (v->type == JSON_OBJECT && v->c.count == 0)) return 1;
+    return 0;
+}
+
+static int bk_json_equal(const json_node_t *a, const json_node_t *b) {
+    if (!a || !b) return a == b;
+    char *sa = json_serialize(a);
+    char *sb = json_serialize(b);
+    int eq = sa && sb && strcmp(sa, sb) == 0;
+    free(sa); free(sb);
+    return eq;
+}
+
+static char *bk_join2(const char *a, const char *b) {
+    char *out = malloc(strlen(a) + (b ? strlen(b) : 0) + 2);
+    if (!out) return strdup(a);
+    if (b) { strcpy(out, a); strcat(out, "."); strcat(out, b); }
+    else strcpy(out, a);
+    return out;
+}
+
+char *restore_config_model_settings_if_rewritten(const char *snapshot_id, const char *home) {
+    if (!snapshot_id || !*snapshot_id || !home) return strdup("null");
+    char snap_path[1500], live_path[1500];
+    snprintf(snap_path, sizeof(snap_path), "%s/state-snapshots/%s/config.yaml", home, snapshot_id);
+    snprintf(live_path, sizeof(live_path), "%s/config.yaml", home);
+    char *snap_json = read_raw_yaml_dict(snap_path);
+    if (!snap_json) return strdup("null");
+    char *serr = NULL;
+    json_node_t *snap = json_parse(snap_json, &serr);
+    free(snap_json); free(serr);
+    if (!snap || snap->type != JSON_OBJECT || snap->c.count == 0) {
+        if (snap) json_free(snap);
+        return strdup("null");
+    }
+    char *live_json = read_raw_yaml_dict(live_path);
+    if (!live_json) { json_free(snap); return strdup("null"); }
+    json_node_t *live = json_parse(live_json, &serr);
+    free(live_json); free(serr);
+    if (!live || live->type != JSON_OBJECT) {
+        if (snap) json_free(snap);
+        if (live) json_free(live);
+        return strdup("null");
+    }
+    static const char *protected_paths[][2] = {
+        {"model", "provider"}, {"model", "default"}, {"model", "base_url"}, {"model", "api_key"}, {"moa", NULL}
+    };
+    json_node_t *restored_keys = json_new_array();
+    for (size_t pi = 0; pi < 5; pi++) {
+        const char *k1 = protected_paths[pi][0];
+        const char *k2 = protected_paths[pi][1];
+        const json_node_t *snap_val = bk_cfg_get(snap, k1, k2);
+        if (bk_cfg_val_absent_like(snap_val)) continue;
+        const json_node_t *live_val = bk_cfg_get(live, k1, k2);
+        if (bk_json_equal(snap_val, live_val)) continue;
+        bk_cfg_set(live, k1, k2, json_copy(snap_val));
+        char *joined = bk_join2(k1, k2);
+        json_array_append(restored_keys, json_new_string(joined));
+        free(joined);
+    }
+    if (json_array_count(restored_keys) == 0) {
+        json_free(restored_keys);
+        json_free(snap); json_free(live);
+        return strdup("null");
+    }
+    char *dump = yaml_dump_json(live);
+    int wrote = 0;
+    if (dump) {
+        char tmpl[1500];
+        snprintf(tmpl, sizeof(tmpl), "%s.tmpXXXXXX", live_path);
+        int fd = mkstemp(tmpl);
+        if (fd >= 0) {
+            FILE *out = fdopen(fd, "wb");
+            if (out) {
+                size_t dl = strlen(dump);
+                wrote = (fwrite(dump, 1, dl, out) == dl);
+                fclose(out);
+            } else close(fd);
+            if (wrote && bk_replace(tmpl, live_path)) wrote = 1;
+            else { remove(tmpl); wrote = 0; }
+        }
+    }
+    free(dump);
+    if (!wrote) {
+        json_free(restored_keys);
+        json_free(snap); json_free(live);
+        return strdup("null");
+    }
+    json_node_t *result = json_new_object();
+    json_object_set(result, "restored", json_new_bool(1));
+    json_object_set(result, "keys", restored_keys);
+    json_object_set(result, "snapshot_id", json_new_string(snapshot_id));
+    char *ser = json_serialize(result);
+    json_free(result);
+    json_free(snap); json_free(live);
+    return ser ? ser : strdup("null");
+}
+
+static long bk_count_cron_jobs_file(const char *path) {
+    struct stat st;
+    if (!path || stat(path, &st) != 0 || !S_ISREG(st.st_mode)) return -1;
+    FILE *f = fopen(path, "rb");
+    if (!f) return -1;
+    char *content = malloc((size_t)st.st_size + 1);
+    if (!content) { fclose(f); return -1; }
+    size_t got = fread(content, 1, (size_t)st.st_size, f);
+    fclose(f);
+    content[got] = '\0';
+    const char *body = content;
+    if ((unsigned char)body[0] == 0xEF && (unsigned char)body[1] == 0xBB && (unsigned char)body[2] == 0xBF) body += 3;
+    char *err = NULL;
+    json_node_t *doc = json_parse(body, &err);
+    free(err);
+    if (!doc) { free(content); return -1; }
+    long result = -1;
+    if (doc->type == JSON_OBJECT) {
+        json_node_t *jobs = json_object_get(doc, "jobs");
+        if (!jobs) result = 0;
+        else if (jobs->type == JSON_ARRAY) result = (long)json_array_count(jobs);
+        else result = -1;
+    } else if (doc->type == JSON_ARRAY) result = (long)json_array_count(doc);
+    json_free(doc);
+    free(content);
+    return result;
+}
+
+static char *bk_restore_cron_one(const char *snapshot_id, const char *home) {
+    if (!snapshot_id || !*snapshot_id || !home) return strdup("null");
+    char live_path[1500], snap_path[1500];
+    snprintf(live_path, sizeof(live_path), "%s/cron/jobs.json", home);
+    snprintf(snap_path, sizeof(snap_path), "%s/state-snapshots/%s/cron/jobs.json", home, snapshot_id);
+    long live_count = bk_count_cron_jobs_file(live_path);
+    if (live_count < 0) return strdup("null");
+    long snap_count = bk_count_cron_jobs_file(snap_path);
+    if (snap_count <= 0) return strdup("null");
+    if (live_count >= snap_count) return strdup("null");
+    char parent[1400];
+    snprintf(parent, sizeof(parent), "%s/cron", home);
+    bk_mkdir_parents(parent);
+    if (!bk_copy_file_bytes(snap_path, live_path)) return strdup("null");
+    {
+        struct stat st;
+        if (stat(snap_path, &st) == 0) chmod(live_path, (mode_t)(st.st_mode & 07777));
+    }
+    json_node_t *result = json_new_object();
+    json_object_set(result, "restored", json_new_bool(1));
+    json_object_set(result, "job_count", json_new_number((double)snap_count));
+    json_object_set(result, "snapshot_id", json_new_string(snapshot_id));
+    char *ser = json_serialize(result);
+    json_free(result);
+    return ser ? ser : strdup("null");
+}
+
+static char *bk_sibling_home_for(const char *invoking_home, const char *default_home, const char *profiles_root, const char *name) {
+    char *all = sibling_profile_homes(invoking_home, default_home, profiles_root);
+    if (!all) return NULL;
+    char *err = NULL;
+    json_node_t *arr = json_parse(all, &err);
+    free(all); free(err);
+    if (!arr) return NULL;
+    char *found = NULL;
+    size_t n = json_array_count(arr);
+    for (size_t i = 0; i < n; i++) {
+        json_node_t *pair = json_get(arr, i);
+        json_node_t *pn = json_get(pair, 0);
+        json_node_t *pv = json_get(pair, 1);
+        if (pn && pn->type == JSON_STRING && pv && pv->type == JSON_STRING && strcmp(pn->str_val, name) == 0) {
+            found = strdup(pv->str_val);
+            break;
+        }
+    }
+    json_free(arr);
+    return found;
+}
+
+char *restore_config_model_settings_all_profiles(const json_node_t *profile_snapshots, const char *invoking_home, const char *default_home, const char *profiles_root) {
+    json_node_t *results = json_new_array();
+    if (profile_snapshots && profile_snapshots->type == JSON_OBJECT && profile_snapshots->c.count > 0) {
+        for (size_t i = 0; i < profile_snapshots->c.count; i++) {
+            const char *name = profile_snapshots->c.keys[i];
+            json_node_t *snap_node = profile_snapshots->c.items[i];
+            const char *snap_id = (snap_node && snap_node->type == JSON_STRING) ? json_string_value(snap_node) : NULL;
+            if (!snap_id) continue;
+            char *phome = bk_sibling_home_for(invoking_home, default_home, profiles_root, name);
+            if (!phome) continue;
+            char *one = restore_config_model_settings_if_rewritten(snap_id, phome);
+            free(phome);
+            if (!one) continue;
+            if (strcmp(one, "null") == 0) { free(one); continue; }
+            char *err = NULL;
+            json_node_t *obj = json_parse(one, &err);
+            free(one); free(err);
+            if (!obj || obj->type != JSON_OBJECT) { if (obj) json_free(obj); continue; }
+            json_object_set(obj, "profile", json_new_string(name));
+            json_array_append(results, obj);
+        }
+    }
+    char *ser = json_serialize(results);
+    json_free(results);
+    return ser ? ser : strdup("[]");
+}
+
+char *restore_cron_jobs_all_profiles(const json_node_t *profile_snapshots, const char *invoking_home, const char *default_home, const char *profiles_root) {
+    json_node_t *results = json_new_array();
+    if (profile_snapshots && profile_snapshots->type == JSON_OBJECT && profile_snapshots->c.count > 0) {
+        for (size_t i = 0; i < profile_snapshots->c.count; i++) {
+            const char *name = profile_snapshots->c.keys[i];
+            json_node_t *snap_node = profile_snapshots->c.items[i];
+            const char *snap_id = (snap_node && snap_node->type == JSON_STRING) ? json_string_value(snap_node) : NULL;
+            if (!snap_id) continue;
+            char *phome = bk_sibling_home_for(invoking_home, default_home, profiles_root, name);
+            if (!phome) continue;
+            char *one = bk_restore_cron_one(snap_id, phome);
+            free(phome);
+            if (!one) continue;
+            if (strcmp(one, "null") == 0) { free(one); continue; }
+            char *err = NULL;
+            json_node_t *obj = json_parse(one, &err);
+            free(one); free(err);
+            if (!obj || obj->type != JSON_OBJECT) { if (obj) json_free(obj); continue; }
+            json_object_set(obj, "profile", json_new_string(name));
+            json_array_append(results, obj);
+        }
+    }
+    char *ser = json_serialize(results);
+    json_free(results);
+    return ser ? ser : strdup("[]");
+}
+
 /* PoP: get_config_path_value @ hermes_cli/backup_restore.py:_get_config_path_value */
 char *get_config_path_value(const char *path) { return strdup(""); }
 
