@@ -17,7 +17,8 @@ int agent_tool_result_classificati_tool_may_have_side_effect(const char *arg) {
     static const char *NO_EFFECT[] = {
         "read_file", "search_files", "session_search", "skill_view", "skills_list",
         "web_extract", "web_search", "vision_analyze", "browser_snapshot",
-        "browser_get_images", "browser_console", "read_terminal", NULL
+        "browser_get_images", "browser_console", "read_terminal", "read_window_below",
+        "kanban_show", "kanban_list", "kanban_attachments", NULL
     };
     for (int i = 0; NO_EFFECT[i]; i++)
         if (strcmp(NO_EFFECT[i], arg) == 0) return 0;

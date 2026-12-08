@@ -1739,8 +1739,7 @@ bool display_result_succeeded(const char *result) {
         json_free(data);
         return false;
     }
-    const char *err = json_get_str(data, "error", NULL);
-    if (err) {
+    if (json_has(data, "error")) {
         json_free(data);
         return false;
     }

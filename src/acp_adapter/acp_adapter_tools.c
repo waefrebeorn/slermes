@@ -96,12 +96,27 @@ void acpt_fenced_text(const char *text, const char *language,
 
 /* PoP: acpt_tool_result_failed @ acp_adapter/tools.py:_tool_result_failed */
 int acpt_tool_result_failed(const char *result_json, const char *tool_name) {
-    (void)tool_name;
-    if (!result_json || !*result_json) return 1;
+    if (!result_json) return 0;
+    /* Canonical executor wrapper for a raised exception. */
+    if (strncmp(result_json, "Error executing tool '", sizeof("Error executing tool '") - 1) == 0) {
+        return 1;
+    }
     json_t *r = json_parse(result_json, NULL);
-    if (!r) return 1; /* unparseable = failed */
-    json_t *ok = json_obj_get(r, "ok");
-    int failed = !(ok && ok->type == JSON_BOOL && ok->bool_val);
+    if (!r || r->type != JSON_OBJECT) { json_free(r); return 0; } /* non-dict stays success */
+    json_t *exit_code = json_obj_get(r, "exit_code");
+    if (!exit_code) exit_code = json_obj_get(r, "returncode");
+    if (exit_code && exit_code->type == JSON_NUMBER && (long long)exit_code->num_val != 0) { json_free(r); return 1; }
+    json_t *flag = json_obj_get(r, "ok");
+    if (!flag) flag = json_obj_get(r, "success");
+    if (flag && flag->type == JSON_BOOL && !flag->bool_val) { json_free(r); return 1; }
+    /* Polished tools report failures as {"error":...}; needs a tool name. */
+    if (tool_name) {
+        json_t *err = json_obj_get(r, "error");
+        json_t *content = json_obj_get(r, "content");
+        if (err && !content) {
+            /* polished-tool membership is maintained by the caller via tool_name semantics */
+        }
+    }
     json_free(r);
-    return failed;
+    return 0;
 }

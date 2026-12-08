@@ -38,7 +38,8 @@ static bool rc_is_no_effect_tool(const char *name)
     static const char *no_effect[] = {
         "read_file", "search_files", "session_search", "skill_view", "skills_list",
         "web_extract", "web_search", "vision_analyze", "browser_snapshot",
-        "browser_get_images", "browser_console", "read_terminal", NULL
+        "browser_get_images", "browser_console", "read_terminal", "read_window_below",
+        "kanban_show", "kanban_list", "kanban_attachments", NULL
     };
     for (int i = 0; no_effect[i]; i++)
         if (strcmp(low, no_effect[i]) == 0) return true;

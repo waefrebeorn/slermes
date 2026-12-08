@@ -7,11 +7,12 @@
   "py_module": "agent/display.py",
   "py_fn": "_result_succeeded",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"success\": true}",
+    "{\"success\": false}",
+    "{\"error\": \"x\"}",
+    "{\"foo\": 1}",
+    "plain text output",
+    ""
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "port bug: the C used substring checks (\"success\": true / any \"error\" word) instead of JSON semantics, so {\"success\": false} and plain text both read as success. Rewritten to the reference JSON logic. 6/6 MATCH.",
   "supersedes": [
     "port__agent_display_py___result_succeeded"
   ]

@@ -179,13 +179,21 @@ char *disp_capture_local_edit_snapshot(const char *tool_name, const char *args_j
     return strdup("{}");
 }
 
+#include "hermes_json.h"
+
 /* PoP: disp_result_succeeded @ agent/display.py:_result_succeeded */
 bool disp_result_succeeded(const char *result) {
-    /* Python: conservative success detection. */
+    /* Port of Python display.py:_result_succeeded(): JSON-object semantics, not substring checks. */
     if (!result || !*result) return false;
-    if (strstr(result, "\"success\": true")) return true;
-    if (strstr(result, "\"ok\": true")) return true;
-    if (strstr(result, "error") || strstr(result, "failed")) return false;
+    json_t *data = json_parse(result, NULL);
+    if (!data || data->type != JSON_OBJECT) { json_free(data); return false; }
+    if (json_has(data, "error")) { json_free(data); return false; }
+    if (json_has(data, "success")) {
+        bool ok = json_get_bool(data, "success", false);
+        json_free(data);
+        return ok;
+    }
+    json_free(data);
     return true;
 }
 
