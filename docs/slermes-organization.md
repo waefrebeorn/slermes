@@ -122,3 +122,51 @@ Report runner verdicts, never label totals, as progress.
   dead `slermes/` checkout path), MSYS bash probed via `MSYS_BASH`,
   `cmd_clean` walks `$BUILD` instead of a corpse repo, `cmd_build`
   derives `USERPROFILE` from `$HOME`.
+
+## 6. Post-parity improvements (harvest list — parity first)
+
+Slermes is a 1:1 parity port first: every Hermes behaviour exists here,
+measured. Improvements land **after** the surface they improve is at
+parity, are additive/gated, and must keep the parity gates green.
+Candidates harvested 2026-12-07 from Crunch Code v0.2.0 by balaena01
+(X post 2026-12-07; repo `github.com/balaena01/crunch-code`, MIT) —
+a game-like harness whose GameMaster is a semi-autonomous orchestrator
+agent over coding sessions:
+
+- **Orchestrator session (GameMaster pattern)**: a standing agent
+  session that creates sessions, assigns tasks, watches them, reads
+  their reports, and wakes itself when a session ends, fails, or
+  waits. Slermes equivalent: gateway + delegation + background
+  processes exist; the improvement is the persistent orchestrator
+  role with wake-on-child-event.
+- **Approval deferral**: permission-needing operations become pending
+  cards (24h) while other work continues; the operation executes when
+  the user answers. Maps to Hermes approvals/clarify, made async and
+  non-blocking for the rest of the turn.
+- **Self timers**: the agent schedules its own wake-ups ("check CI in
+  20 minutes") instead of busy-waiting. Maps to cron/scheduled runs.
+- **Daily report + report frequency**: a 3–5 line daily digest (done /
+  waiting / TODO), user-selectable quiet/normal/all reporting, and
+  phone notification only when an answer is actually needed, with
+  quiet hours.
+- **Report verification**: cross-check the agent's reports against
+  real session results and `git`, and surface discrepancies on
+  screen. Same rule as this tree's measured-verdicts doctrine,
+  applied to user-facing reports.
+- **Useful/noisy feedback**: per-report useful/noisy marking, with a
+  weekly digest proposing to cut the noisy categories.
+- **Daily memory summary job**: the agent reorganizes its own notes
+  on a schedule.
+- **Persistent user rules file**: "from now on, always…" statements
+  are written by the agent to a standing instructions file honored
+  every session.
+- **Model/agent handoff**: switching the underlying agent/model
+  mid-conversation (e.g. Claude Code → Codex) carries the
+  conversation over; reasoning-depth choice persists in the model
+  menu.
+- **Agents as models over a private endpoint**: autonomous agents
+  callable as models through a tailnet-only server, one fixed
+  session per agent, agent-made files browsable in the log.
+- **Swarm limits + purpose check**: explicit time/task caps,
+  a final leader check that the written purpose checklist was met,
+  and resume-after-restart from the log.
