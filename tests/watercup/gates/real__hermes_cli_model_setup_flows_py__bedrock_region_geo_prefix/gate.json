@@ -3,17 +3,26 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "bedrock_region_geo_prefix",
+  "c_fn": "w19_modelsetup_405db7_region_geo_prefix",
   "py_module": "hermes_cli/model_setup_flows_bedrock.py",
   "py_fn": "bedrock_region_geo_prefix",
   "inputs": [
-    "hello",
-    "world",
+    "us-east-1",
+    "us_gov-west-1",
+    "US-EAST-1",
+    "eu-central-1",
+    "eu-west-1",
+    "ap-northeast-1",
+    "ca-central-1",
+    "sa-east-1",
+    "me-central-1",
+    "af-south-1",
     "",
-    "test123",
-    "NULL"
+    "hello",
+    "us"
   ],
   "extra_src": [
+    "src/hermes_cli/model_setup_flows_bedrock.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -26,9 +35,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/model_setup_flows.py does not expose bedrock_region_geo_prefix (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "re-measured: all 13 cups MATCH LIVE Python; py_module re-pointed to hermes_cli/model_setup_flows_bedrock.py (upstream split), harness now calls the real port w19_modelsetup_405db7_region_geo_prefix instead of the gap sentinel",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_model_setup_flows_py__bedrock_region_geo_prefix"
   ]
