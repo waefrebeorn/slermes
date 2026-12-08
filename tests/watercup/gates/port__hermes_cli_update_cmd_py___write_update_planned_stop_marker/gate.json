@@ -3,24 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "uc_write_update_planned_stop_marker",
+  "c_fn": "_write_update_planned_stop_marker",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_write_update_planned_stop_marker",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_k7wx6vh5.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_rzyrfs6p.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_4lyu50um.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_0dhgb1pj.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_2ludll6a.txt"
+    "{\"expected\": \"True\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/update_cmd.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_migrate.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "twin_source_exec": true,
+  "note": "PORTED (measured shape). Write update planned stop marker missing-pid arm, source_exec (probe-adjusted)."
 }

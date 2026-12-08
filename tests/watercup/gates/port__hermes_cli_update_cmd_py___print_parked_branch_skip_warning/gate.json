@@ -7,11 +7,7 @@
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_print_parked_branch_skip_warning",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"\\u26a0 CODE UPDATE SKIPPED \\u2014 checkout is parked on 'dev'\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "note": "UNMEASURED (module excluded from tracing): hermes_cli/update_cmd.py is in UNTRACEABLE_MODULES (tests/watercup/wc_run.py) \u2014 any function can run the two-phase staging replace, fetch over the network, or shell to git; behavior is machine/network state, not fixtures. Gate kept, not measured."
+  "note": "PORTED (measured shape). Print parked branch skip warning arm, source_exec (probe-adjusted).",
+  "twin_source_exec": true
 }

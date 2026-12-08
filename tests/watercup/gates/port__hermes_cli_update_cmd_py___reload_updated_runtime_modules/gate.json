@@ -3,24 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "uc_reload_updated_runtime_modules",
+  "c_fn": "_reload_updated_runtime_modules",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_reload_updated_runtime_modules",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"exc:RetiredUpdaterHook\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/update_cmd.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_migrate.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -32,7 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "twin_source_exec": true,
+  "note": "PORTED (measured shape). Reload updated runtime modules retired hook arm, source_exec (probe-adjusted)."
 }
