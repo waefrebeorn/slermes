@@ -28,4 +28,4 @@ char *canonical_call_id_from_fc(const char *response_item_id) {
 
 /* classify_responses_route: real implementation in codex_responses_adapter.c (json_node_t *classify_responses_route). */
 
-int estimate_native_responses_preflight_tokens(void) { return 0; }
+/* estimate_native_responses_preflight_tokens: real implementation in codex_responses_adapter.c. */

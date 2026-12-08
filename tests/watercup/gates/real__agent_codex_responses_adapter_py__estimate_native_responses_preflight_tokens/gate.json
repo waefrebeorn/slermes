@@ -7,11 +7,20 @@
   "py_module": "agent/codex_responses_adapter.py",
   "py_fn": "estimate_native_responses_preflight_tokens",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"user\", \"content\": \"hello there world\"}], \"system_prompt\": \"You are helpful.\"}",
+    "{\"agent\": {\"api_mode\": \"chat_completions\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\"}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"xai\", \"base_url\": \"https://api.x.ai/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-4o\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai-codex\", \"base_url\": \"https://chatgpt.com/backend-api/codex\", \"model\": \"gpt-6-astra\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}], \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Get weather\", \"parameters\": {\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\"}}}}}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"assistant\", \"content\": \"done\", \"codex_reasoning_items\": [{\"type\": \"reasoning\", \"id\": \"rs_1\", \"encrypted_content\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"summary\": [{\"type\": \"summary_text\", \"text\": \"why\"}]}]}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"http://x/y.png\"}}]}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}], \"system_prompt\": \"\\u4f60\\u597d\\u4e16\\u754c\"}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true, \"compression_checkpoint_required\": true}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true, \"runtime_capabilities\": {\"native_compaction\": false}}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true, \"compression_enabled\": false}, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}",
+    "{\"agent\": {\"api_mode\": \"codex_responses\", \"provider\": \"openai\", \"base_url\": \"https://api.openai.com/v1\", \"model\": \"gpt-5.6\", \"codex_responses_native_compaction\": true}, \"messages\": [{\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"call_id\": \"call_1\", \"function\": {\"name\": \"run\", \"arguments\": \"{}\"}}]}, {\"role\": \"tool\", \"tool_call_id\": \"call_1\", \"content\": \"result text\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +35,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python; fast-tier overrides sniffed out (fixtures omit service_tier); prune-with-checkpoint excluded"
 }

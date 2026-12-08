@@ -122,6 +122,12 @@ json_node_t *normalize_codex_response(const json_node_t *response,
 json_node_t *classify_responses_route(const char *provider, const char *base_url,
                                       const char *hostname_override, const char *lower_override);
 
+long long estimate_native_responses_preflight_tokens(const json_node_t *agent,
+                                                     const json_node_t *messages,
+                                                     const char *system_prompt,
+                                                     const json_node_t *tools,
+                                                     int *out_none);
+
 #ifdef __cplusplus
 }
 #endif

@@ -2016,466 +2016,394 @@ json_node_t *classify_responses_route(const char *provider, const char *base_url
     return o;
 }
 
-/* ── _normalize_codex_response ──────────────────────────────────────────── */
-static char *cra_nm_lower_trim(const json_node_t *node) {
-    if (!node || node->type != JSON_STRING) return NULL;
-    char *d = cra_pf_trimdup(json_string_value(node));
-    for (char *p = d; *p; p++) *p = (char)tolower((unsigned char)*p);
-    return d;
-}
-
-static int cra_nm_ci_at(const char *text, const char *needle) {
-    size_t nl = strlen(needle);
-    for (size_t i = 0; i < nl; i++) {
-        if (tolower((unsigned char)text[i]) != tolower((unsigned char)needle[i])) return 0;
+static long long cra_est_tokens_rough(const char *s) {
+    if (!s || !*s) return 0;
+    size_t len = strlen(s);
+    int ascii = 1;
+    for (size_t i = 0; i < len; i++) if ((unsigned char)s[i] >= 0x80) { ascii = 0; break; }
+    if (ascii) return (long long)((len + 3) / 4);
+    long long dense = 0;
+    size_t rest_bytes = 0;
+    size_t i = 0;
+    while (i < len) {
+        unsigned char c = (unsigned char)s[i];
+        unsigned long cp;
+        size_t clen;
+        if (c < 0x80) { cp = c; clen = 1; }
+        else if ((c & 0xE0) == 0xC0 && i + 1 < len) { cp = ((c & 0x1F) << 6) | (s[i+1] & 0x3F); clen = 2; }
+        else if ((c & 0xF0) == 0xE0 && i + 2 < len) { cp = ((c & 0x0F) << 12) | ((s[i+1] & 0x3F) << 6) | (s[i+2] & 0x3F); clen = 3; }
+        else if ((c & 0xF8) == 0xF0 && i + 3 < len) { cp = ((c & 0x07) << 18) | ((s[i+1] & 0x3F) << 12) | ((s[i+2] & 0x3F) << 6) | (s[i+3] & 0x3F); clen = 4; }
+        else { cp = c; clen = 1; }
+        int is_dense = (cp >= 0x1100 && cp <= 0x11FF) || (cp >= 0x2E80 && cp <= 0x9FFF) ||
+                       (cp >= 0xA960 && cp <= 0xA97F) || (cp >= 0xAC00 && cp <= 0xD7AF) ||
+                       (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0xFF00 && cp <= 0xFFEF);
+        if (is_dense) dense++;
+        else rest_bytes += clen;
+        i += clen;
     }
-    return 1;
+    return dense + (long long)((rest_bytes + 3) / 4);
 }
 
-static int cra_nm_leadin_matches(const char *line) {
-    char buf[512];
-    size_t bl = strlen(line);
-    if (bl >= sizeof(buf)) bl = sizeof(buf) - 1;
-    for (size_t i = 0; i < bl; i++) buf[i] = (char)tolower((unsigned char)line[i]);
-    buf[bl] = '\0';
-    char *p = buf;
-    static const char *lead_words[] = {"next", "first", "then", "okay", "ok", "alright", NULL};
-    for (int i = 0; lead_words[i]; i++) {
-        size_t wl = strlen(lead_words[i]);
-        if (strncmp(p, lead_words[i], wl) == 0) {
-            char c = p[wl];
-            if (c == '\0' || (!isalnum((unsigned char)c) && c != '_')) {
-                p += wl;
-                while (*p == ' ' || *p == '\t' || *p == ',' || *p == '-' ||
-                       (p[0] == '\xe2' && p[1] == '\x80' && (p[2] == '\x94' || p[2] == '\x93'))) {
-                    if (*p == '\xe2') p += 3; else p++;
-                }
-                break;
+typedef struct { char *buf; size_t len, cap; } cra_est_sb;
+static void cra_est_sb_addn(cra_est_sb *sb, const char *s, size_t n) {
+    if (sb->len + n + 1 > sb->cap) {
+        size_t nc = sb->cap ? sb->cap : 256;
+        while (nc < sb->len + n + 1) nc *= 2;
+        char *g = realloc(sb->buf, nc);
+        if (!g) return;
+        sb->buf = g; sb->cap = nc;
+    }
+    memcpy(sb->buf + sb->len, s, n);
+    sb->len += n;
+    sb->buf[sb->len] = '\0';
+}
+static void cra_est_sb_adds(cra_est_sb *sb, const char *s) { if (s) cra_est_sb_addn(sb, s, strlen(s)); }
+
+static void cra_est_repr_string(cra_est_sb *sb, const char *s) {
+    int has_single = 0, has_double = 0;
+    if (s) for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        if (*p == '\'') has_single = 1;
+        if (*p == '"') has_double = 1;
+    }
+    char q = (has_single && !has_double) ? '"' : '\'';
+    char qbuf[2] = {q, '\0'};
+    cra_est_sb_adds(sb, qbuf);
+    if (s) {
+        for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+            unsigned char c = *p;
+            if (c == '\\') cra_est_sb_adds(sb, "\\\\");
+            else if (c == (unsigned char)q) { char tmp[2] = {'\\', q}; cra_est_sb_addn(sb, tmp, 2); }
+            else if (c == '\n') cra_est_sb_adds(sb, "\\n");
+            else if (c == '\r') cra_est_sb_adds(sb, "\\r");
+            else if (c == '\t') cra_est_sb_adds(sb, "\\t");
+            else if (c < 0x20 || c == 0x7f) { char tmp[8]; snprintf(tmp, sizeof(tmp), "\\x%02x", c); cra_est_sb_adds(sb, tmp); }
+            else cra_est_sb_addn(sb, (const char *)p, 1);
+        }
+    }
+    cra_est_sb_adds(sb, qbuf);
+}
+
+static void cra_est_repr(cra_est_sb *sb, const json_node_t *v) {
+    if (!v) { cra_est_sb_adds(sb, "None"); return; }
+    switch (v->type) {
+        case JSON_NULL: cra_est_sb_adds(sb, "None"); break;
+        case JSON_BOOL: cra_est_sb_adds(sb, v->bool_val ? "True" : "False"); break;
+        case JSON_NUMBER: {
+            char tmp[64];
+            if (v->num_val == (double)(long long)v->num_val && v->num_val > -9.0e15 && v->num_val < 9.0e15)
+                snprintf(tmp, sizeof(tmp), "%lld", (long long)v->num_val);
+            else
+                json_float_repr(v->num_val, tmp, sizeof(tmp));
+            cra_est_sb_adds(sb, tmp);
+            break;
+        }
+        case JSON_STRING: cra_est_repr_string(sb, json_string_value(v)); break;
+        case JSON_ARRAY: {
+            cra_est_sb_adds(sb, "[");
+            size_t n = json_array_count(v);
+            for (size_t i = 0; i < n; i++) {
+                if (i) cra_est_sb_adds(sb, ", ");
+                cra_est_repr(sb, json_get(v, i));
             }
+            cra_est_sb_adds(sb, "]");
+            break;
+        }
+        case JSON_OBJECT: {
+            cra_est_sb_adds(sb, "{");
+            for (size_t i = 0; i < v->c.count; i++) {
+                if (i) cra_est_sb_adds(sb, ", ");
+                cra_est_repr_string(sb, v->c.keys[i]);
+                cra_est_sb_adds(sb, ": ");
+                cra_est_repr(sb, v->c.items[i]);
+            }
+            cra_est_sb_adds(sb, "}");
+            break;
         }
     }
-    if (strncmp(p, "sure,", 5) == 0) { p += 5; while (*p == ' ' || *p == '\t') p++; }
-    if (strncmp(p, "now", 3) == 0 && (p[3] == ' ' || p[3] == '\t')) {
-        p += 3;
-        while (*p == ' ' || *p == '\t') p++;
-    }
-    static const char *intros[] = {"let me ", "i'll ", "i\xe2\x80\x99ll ", "i will ", "i'm ", "i am ", NULL};
-    for (int i = 0; intros[i]; i++) {
-        size_t il = strlen(intros[i]);
-        if (strncmp(p, intros[i], il) == 0) { p += il; break; }
-    }
-    static const char *verbs[] = {"creating", "create", "writing", "write", "executing", "execute",
-                                  "checking", "check", "verifying", "verify", "updating", "update",
-                                  "installing", "install", "editing", "edit", "making", "make",
-                                  "running", "runing", "runn", "run", NULL};
-    for (int i = 0; verbs[i]; i++) {
-        size_t vl = strlen(verbs[i]);
-        if (strncmp(p, verbs[i], vl) == 0) {
-            char c = p[vl];
-            if (c == '\0' || (!isalnum((unsigned char)c) && c != '_')) return 1;
-        }
-    }
+}
+
+static int cra_est_dropped_key(const char *k) {
+    static const char *drop[] = {"_anthropic_content_blocks", "reasoning_details", "extra_content",
+        "bedrock_content_blocks", "data_use", "_replayed_reasoning_tokens",
+        "timestamp", "display_kind", "display_metadata", "_row_id", "_submit_row_session_id",
+        "_merged_turn_prefix", "message_uid", "_absorbed_message_uids", "_tool_call_uids", "_tool_call_uid",
+        "api_content", NULL};
+    for (int i = 0; drop[i]; i++) if (strcmp(k, drop[i]) == 0) return 1;
     return 0;
 }
 
-static const char *cra_nm_skip_ws(const char *p) {
-    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
-    return p;
+static int cra_est_is_image_type(const char *t) {
+    return t && (strcmp(t, "image") == 0 || strcmp(t, "image_url") == 0 || strcmp(t, "input_image") == 0);
 }
 
-static const char *cra_nm_parse_string(const char *p, char *out, size_t cap) {
-    if (*p != '"') return NULL;
-    p++;
-    size_t w = 0;
-    while (*p && *p != '"') {
-        if (*p == '\\' && p[1]) p++;
-        if (out && w + 1 < cap) out[w++] = *p;
-        p++;
-    }
-    if (*p != '"') return NULL;
-    if (out) out[w] = '\0';
-    return p + 1;
-}
-
-static int cra_nm_leaked(const char *text) {
-    if (!text || !*text) return 0;
-    const char *needle = "to=functions.";
-    size_t nl = strlen(needle);
-    for (size_t i = 0; text[i]; i++) {
-        if ((i == 0 || isspace((unsigned char)text[i-1]) || text[i-1] == '>' || text[i-1] == '|') &&
-            cra_nm_ci_at(text + i, needle)) {
-            char c = text[i + nl];
-            if (isalpha((unsigned char)c) || c == '_') return 1;
-        }
-    }
-    size_t tlen = strlen(text);
-    for (size_t s = 0; s < tlen; s++) {
-        if (text[s] != '{') continue;
-        int line_start = (s == 0);
-        if (!line_start) {
-            size_t q = s;
-            while (q > 0 && (text[q-1] == ' ' || text[q-1] == '\t')) q--;
-            line_start = (q == 0 || text[q-1] == '\n');
-            if (!line_start) continue;
-        }
-        const char *p = cra_nm_skip_ws(text + s);
-        if (*p != '{') continue;
-        p = cra_nm_skip_ws(p + 1);
-        char keybuf[64];
-        p = cra_nm_parse_string(p, keybuf, sizeof(keybuf));
-        if (!p || strcmp(keybuf, "cmd") != 0) continue;
-        p = cra_nm_skip_ws(p);
-        if (*p != ':') continue;
-        p = cra_nm_skip_ws(p + 1);
-        p = cra_nm_parse_string(p, NULL, 0);
-        if (!p) continue;
-        int ok = 0;
-        for (;;) {
-            p = cra_nm_skip_ws(p);
-            if (*p == '}') { p = cra_nm_skip_ws(p + 1); ok = (*p == '\0'); break; }
-            if (*p != ',') break;
-            p = cra_nm_skip_ws(p + 1);
-            char k2[64];
-            const char *ks = p;
-            p = cra_nm_parse_string(p, k2, sizeof(k2));
-            if (!p) break;
-            if (!(isalpha((unsigned char)k2[0]) || k2[0] == '_')) break;
-            int kbad = 0;
-            for (size_t ki = 1; k2[ki]; ki++) if (!isalnum((unsigned char)k2[ki]) && k2[ki] != '_' && k2[ki] != '-') kbad = 1;
-            if (kbad) break;
-            (void)ks;
-            p = cra_nm_skip_ws(p);
-            if (*p != ':') break;
-            p = cra_nm_skip_ws(p + 1);
-            if (*p == '"') { p = cra_nm_parse_string(p, NULL, 0); if (!p) break; }
-            else if (strncmp(p, "true", 4) == 0) p += 4;
-            else if (strncmp(p, "false", 5) == 0) p += 5;
-            else if (strncmp(p, "null", 4) == 0) p += 4;
-            else {
-                const char *q = p;
-                if (*q == '-') q++;
-                int digs = 0;
-                while (isdigit((unsigned char)*q)) { q++; digs++; }
-                if (!digs) break;
-                if (*q == '.') { q++; int f2 = 0; while (isdigit((unsigned char)*q)) { q++; f2++; } if (!f2) break; }
-                p = q;
-            }
-        }
-        if (!ok) continue;
-        size_t seg_end = s;
-        while (seg_end > 0 && text[seg_end-1] != '\n') seg_end--;
-        if (seg_end > 0) seg_end--;
-        char *seg = strndup(text, seg_end);
-        if (!seg) return 0;
-        char *trimmed = cra_pf_trimdup(seg);
-        free(seg);
-        if (!*trimmed) { free(trimmed); return 0; }
-        char *last_nl = strrchr(trimmed, '\n');
-        const char *last_line = last_nl ? last_nl + 1 : trimmed;
-        int r = cra_nm_leadin_matches(last_line);
-        free(trimmed);
+static long long cra_est_message_tokens(const json_node_t *msg) {
+    if (!msg || msg->type != JSON_OBJECT) {
+        cra_est_sb sb;
+        memset(&sb, 0, sizeof(sb));
+        cra_est_repr(&sb, msg);
+        long long r = cra_est_tokens_rough(sb.buf ? sb.buf : "");
+        free(sb.buf);
         return r;
     }
+    json_node_t *shadow = json_new_object();
+    int drop_reasoning_dup = 0;
+    {
+        json_node_t *rc = json_object_get(msg, "reasoning_content");
+        if (rc && rc->type == JSON_STRING) {
+            const char *s = json_string_value(rc);
+            if (s && cra_pf_nonblank(s)) drop_reasoning_dup = 1;
+        }
+    }
+    for (size_t i = 0; i < msg->c.count; i++) {
+        const char *k = msg->c.keys[i];
+        json_node_t *v = msg->c.items[i];
+        if (cra_est_dropped_key(k)) continue;
+        if (drop_reasoning_dup && strcmp(k, "reasoning") == 0) continue;
+        if (strcmp(k, "encrypted_content") == 0) { json_object_set(shadow, k, json_new_string("")); continue; }
+        if (strcmp(k, "codex_reasoning_items") == 0 && v && v->type == JSON_ARRAY) {
+            json_node_t *arr = json_new_array();
+            size_t cn2 = json_array_count(v);
+            for (size_t j = 0; j < cn2; j++) {
+                json_node_t *part = json_get(v, j);
+                if (part && part->type == JSON_OBJECT) {
+                    json_node_t *cp = json_copy(part);
+                    if (json_object_get(cp, "encrypted_content")) json_object_set(cp, "encrypted_content", json_new_string(""));
+                    json_array_append(arr, cp);
+                } else json_array_append(arr, json_copy(part));
+            }
+            json_object_set(shadow, k, arr);
+            continue;
+        }
+        if ((strcmp(k, "content") == 0 || strcmp(k, "output") == 0) && v && v->type == JSON_ARRAY) {
+            json_node_t *arr = json_new_array();
+            size_t cn = json_array_count(v);
+            for (size_t j = 0; j < cn; j++) {
+                json_node_t *part = json_get(v, j);
+                const char *pt = (part && part->type == JSON_OBJECT) ? json_get_str(part, "type", NULL) : NULL;
+                if (part && part->type == JSON_OBJECT && cra_est_is_image_type(pt)) {
+                    json_node_t *po = json_new_object();
+                    json_object_set(po, "type", json_new_string(pt));
+                    json_object_set(po, "image", json_new_string("[stripped]"));
+                    json_array_append(arr, po);
+                } else json_array_append(arr, json_copy(part));
+            }
+            json_object_set(shadow, k, arr);
+            continue;
+        }
+        json_object_set(shadow, k, json_copy(v));
+    }
+    cra_est_sb sb;
+    memset(&sb, 0, sizeof(sb));
+    cra_est_repr(&sb, shadow);
+    long long text_tokens = cra_est_tokens_rough(sb.buf ? sb.buf : "");
+    free(sb.buf);
+    json_free(shadow);
+    long long images = 0;
+    {
+        json_node_t *content = json_object_get(msg, "content");
+        if (content && content->type == JSON_ARRAY) {
+            size_t cn = json_array_count(content);
+            for (size_t j = 0; j < cn; j++) {
+                json_node_t *part = json_get(content, j);
+                if (part && part->type == JSON_OBJECT && cra_est_is_image_type(json_get_str(part, "type", NULL))) images++;
+            }
+        }
+        json_node_t *blocks = json_object_get(msg, "_anthropic_content_blocks");
+        if (blocks && blocks->type == JSON_ARRAY) {
+            size_t bn = json_array_count(blocks);
+            for (size_t j = 0; j < bn; j++) {
+                json_node_t *part = json_get(blocks, j);
+                const char *pt = (part && part->type == JSON_OBJECT) ? json_get_str(part, "type", NULL) : NULL;
+                if (pt && strcmp(pt, "image") == 0) images++;
+            }
+        }
+        json_node_t *outp = json_object_get(msg, "output");
+        if (outp && outp->type == JSON_ARRAY) {
+            size_t on_ = json_array_count(outp);
+            for (size_t j = 0; j < on_; j++) {
+                json_node_t *part = json_get(outp, j);
+                if (part && part->type == JSON_OBJECT && cra_est_is_image_type(json_get_str(part, "type", NULL))) images++;
+            }
+        }
+    }
+    long long replay = 0;
+    {
+        const char *mt = json_get_str(msg, "type", NULL);
+        if (mt && strcmp(mt, "reasoning") == 0) {
+            json_node_t *enc = json_object_get(msg, "encrypted_content");
+            if (enc && enc->type == JSON_STRING) {
+                const char *ik = json_get_str(msg, "_issuer_kind", NULL);
+                double cpt = (ik && strcmp(ik, "xai_responses") == 0) ? 1.6 : 13.5;
+                replay = (long long)((double)strlen(json_string_value(enc)) / cpt);
+            }
+        }
+    }
+    return text_tokens + images * 1500 + replay;
+}
+
+static long long cra_est_tools_tokens(const json_node_t *tools) {
+    if (!tools || tools->type != JSON_ARRAY || json_array_count(tools) == 0) return 0;
+    long long total_chars = 0;
+    size_t tn = json_array_count(tools);
+    for (size_t i = 0; i < tn; i++) {
+        json_node_t *tool = json_get(tools, i);
+        if (!tool || tool->type != JSON_OBJECT) continue;
+        json_node_t *src = json_object_get(tool, "function");
+        if (!src || src->type != JSON_OBJECT) src = tool;
+        json_node_t *nm = json_object_get(src, "name");
+        if (nm && nm->type == JSON_STRING) total_chars += (long long)strlen(json_string_value(nm));
+        json_node_t *ds = json_object_get(src, "description");
+        if (ds && ds->type == JSON_STRING) total_chars += (long long)strlen(json_string_value(ds));
+        json_node_t *params = json_object_get(src, "parameters");
+        if (params && cra_pf_truthy(params)) {
+            char *ser = json_serialize(params);
+            if (ser) { total_chars += (long long)strlen(ser); free(ser); }
+        } else total_chars += 2;
+    }
+    return (total_chars + 3) / 4;
+}
+
+static int cra_est_official_codex(const char *base_url) {
+    if (!base_url) return 0;
+    const char *sep = strstr(base_url, "://");
+    if (!sep) return 0;
+    size_t sl = (size_t)(sep - base_url);
+    if (sl != 5 || strncmp(base_url, "https", 5) != 0) {
+        char sch[16];
+        if (sl >= sizeof(sch)) return 0;
+        for (size_t i = 0; i < sl; i++) sch[i] = (char)tolower((unsigned char)base_url[i]);
+        sch[sl] = '\0';
+        if (strcmp(sch, "https") != 0) return 0;
+    }
+    char host[256];
+    cra_hostname_of(base_url, host, sizeof(host));
+    if (strcmp(host, "chatgpt.com") != 0) return 0;
+    const char *auth = sep + 3;
+    const char *auth_end = auth;
+    while (*auth_end && *auth_end != '/' && *auth_end != '?' && *auth_end != '#') auth_end++;
+    const char *at = NULL;
+    for (const char *p = auth; p < auth_end; p++) if (*p == '@') at = p;
+    const char *hp = at ? at + 1 : auth;
+    long port = -1;
+    if (hp < auth_end && *hp == '[') {
+        const char *cb = memchr(hp, ']', (size_t)(auth_end - hp));
+        if (!cb) return 0;
+        if (cb + 1 < auth_end && cb[1] == ':') {
+            port = 0;
+            for (const char *p = cb + 2; p < auth_end; p++) {
+                if (!isdigit((unsigned char)*p)) return 0;
+                port = port * 10 + (*p - '0');
+            }
+        }
+    } else {
+        const char *colon = NULL;
+        for (const char *p = hp; p < auth_end; p++) if (*p == ':') { colon = p; break; }
+        if (colon && colon + 1 < auth_end) {
+            port = 0;
+            for (const char *p = colon + 1; p < auth_end; p++) {
+                if (!isdigit((unsigned char)*p)) return 0;
+                port = port * 10 + (*p - '0');
+            }
+        }
+    }
+    if (port != -1 && port != 443) return 0;
+    const char *path_end = auth_end;
+    while (*path_end && *path_end != '?' && *path_end != '#') path_end++;
+    size_t plen = (size_t)(path_end - auth_end);
+    while (plen > 0 && auth_end[plen-1] == '/') plen--;
+    if (plen == strlen("/backend-api/codex") && strncmp(auth_end, "/backend-api/codex", plen) == 0) return 1;
+    const char *pfx = "/backend-api/codex/";
+    if (plen > strlen(pfx) && strncmp(auth_end, pfx, strlen(pfx)) == 0) return 1;
     return 0;
 }
 
-static char *cra_nm_join_trim(const json_node_t *arr, const char *sep) {
-    size_t cap = 4096, len = 0;
-    char *buf = malloc(cap);
-    if (!buf) return strdup("");
-    buf[0] = '\0';
-    size_t n = json_array_count(arr);
-    size_t sl = strlen(sep);
-    for (size_t i = 0; i < n; i++) {
-        json_node_t *el = json_get(arr, i);
-        const char *s = (el && el->type == JSON_STRING) ? json_string_value(el) : NULL;
-        if (!s) continue;
-        size_t need = len + sl + strlen(s) + 1;
-        if (need > cap) {
-            size_t nc = cap;
-            while (nc < need) nc *= 2;
-            char *g = realloc(buf, nc);
-            if (!g) break;
-            buf = g; cap = nc;
-        }
-        if (len) { strcat(buf, sep); len += sl; }
-        strcat(buf, s); len += strlen(s);
-    }
-    char *tr = cra_pf_trimdup(buf);
-    free(buf);
-    return tr;
-}
-
-json_node_t *normalize_codex_response(const json_node_t *response,
-                                            const char *issuer_kind,
-                                            const char *issuer_model,
-                                            int recover_leaked_tool_call) {
-    if (!response || response->type != JSON_OBJECT) return NULL;
-    char *response_status = cra_nm_lower_trim(json_object_get(response, "status"));
-    char *incomplete_reason = NULL;
+long long estimate_native_responses_preflight_tokens(const json_node_t *agent,
+                                                     const json_node_t *messages,
+                                                     const char *system_prompt,
+                                                     const json_node_t *tools,
+                                                     int *out_none) {
+    *out_none = 1;
+    if (!agent || agent->type != JSON_OBJECT || !messages || messages->type != JSON_ARRAY) return 0;
+    const char *api_mode = json_get_str(agent, "api_mode", NULL);
+    if (!api_mode || strcmp(api_mode, "codex_responses") != 0) return 0;
+    const char *provider = json_get_str(agent, "provider", NULL);
+    const char *base_url = json_get_str(agent, "base_url", NULL);
+    const char *model = json_get_str(agent, "model", NULL);
+    json_node_t *route = classify_responses_route(provider, base_url,
+        json_get_str(agent, "_base_url_hostname", NULL), json_get_str(agent, "_base_url_lower", NULL));
+    if (!route) return 0;
+    json_node_t *caps = json_object_get(agent, "runtime_capabilities");
+    if (caps && caps->type == JSON_OBJECT && !cra_pf_truthy(json_object_get(caps, "native_compaction"))) { json_free(route); return 0; }
+    if (!cra_pf_truthy(json_object_get(agent, "codex_responses_native_compaction"))) { json_free(route); return 0; }
     {
-        json_node_t *inc = json_object_get(response, "incomplete_details");
-        json_node_t *rnode = inc ? json_object_get(inc, "reason") : NULL;
-        char *rs = cra_pf_pystr(rnode);
-        incomplete_reason = cra_pf_trimdup(rs ? rs : "");
-        free(rs);
-        for (char *p = incomplete_reason; *p; p++) *p = (char)tolower((unsigned char)*p);
+        json_node_t *ce = json_object_get(agent, "compression_enabled");
+        if (ce && !cra_pf_truthy(ce)) { json_free(route); return 0; }
     }
-    int response_incomplete_content_filter = response_status && strcmp(response_status, "incomplete") == 0 &&
-                                             strcmp(incomplete_reason, "content_filter") == 0;
-    json_node_t *output = json_object_get(response, "output");
-    json_node_t *synth_output = NULL;
-    if (!output || output->type != JSON_ARRAY || json_array_count(output) == 0) {
-        json_node_t *otnode = json_object_get(response, "output_text");
-        const char *ot = (otnode && otnode->type == JSON_STRING) ? json_string_value(otnode) : NULL;
-        int ot_nonblank = 0;
-        if (ot) { char *t = cra_pf_trimdup(ot); ot_nonblank = *t; free(t); }
-        synth_output = json_new_array();
-        json_node_t *msg = json_new_object();
-        json_object_set(msg, "type", json_new_string("message"));
-        json_object_set(msg, "role", json_new_string("assistant"));
-        json_object_set(msg, "status", json_new_string("completed"));
-        json_node_t *carr = json_new_array();
-        if (!ot_nonblank && !response_incomplete_content_filter) {
-            json_free(carr); json_free(msg); json_free(synth_output);
-            free(response_status); free(incomplete_reason);
-            return NULL;
+    {
+        json_node_t *ck = json_object_get(agent, "compression_checkpoint_required");
+        if (ck && ck->type == JSON_BOOL && ck->bool_val) { json_free(route); return 0; }
+    }
+    int route_is_xai = json_get_bool(route, "is_xai_responses", false) ? 1 : 0;
+    int route_is_codex = json_get_bool(route, "is_codex_backend", false) ? 1 : 0;
+    json_node_t *endpoint = json_object_get(route, "endpoint");
+    int endpoint_native = endpoint ? json_get_bool(endpoint, "native_compaction", true) : 1;
+    int endpoint_replay = endpoint ? json_get_bool(endpoint, "replay_item_ids", true) : 1;
+    const char *endpoint_kind = endpoint ? json_get_str(endpoint, "issuer_kind", NULL) : NULL;
+    int native_model = 0;
+    if (model) {
+        char *ml = cra_pf_trimdup(model);
+        for (char *p = ml; *p; p++) *p = (char)tolower((unsigned char)*p);
+        if (strstr(ml, "gpt-5.6") != NULL) native_model = 1;
+        else {
+            const char *bare = strrchr(ml, '/');
+            bare = bare ? bare + 1 : ml;
+            const char *prov_l = provider ? provider : "";
+            char pl[96];
+            char *pt = cra_pf_trimdup(prov_l);
+            size_t pll = strlen(pt);
+            if (pll >= sizeof(pl)) pll = sizeof(pl) - 1;
+            for (size_t i = 0; i < pll; i++) pl[i] = (char)tolower((unsigned char)pt[i]);
+            pl[pll] = '\0';
+            free(pt);
+            if ((strcmp(bare, "gpt-6-astra") == 0 || strcmp(bare, "gpt-6-astra-900k") == 0) &&
+                strcmp(pl, "openai-codex") == 0 && cra_est_official_codex(base_url)) native_model = 1;
         }
-        if (ot_nonblank) {
-            json_node_t *po = json_new_object();
-            json_object_set(po, "type", json_new_string("output_text"));
-            json_object_set(po, "text", json_new_string(ot));
-            json_array_append(carr, po);
-        }
-        json_object_set(msg, "content", carr);
-        json_array_append(synth_output, msg);
-        output = synth_output;
+        free(ml);
     }
-    if (response_status && (strcmp(response_status, "failed") == 0 || strcmp(response_status, "cancelled") == 0)) {
-        if (synth_output) json_free(synth_output);
-        free(response_status); free(incomplete_reason);
-        return NULL;
+    if (route_is_xai || !endpoint_native || !native_model) { json_free(route); return 0; }
+    int trusted_proxy = 0;
+    json_node_t *acaps = json_object_get(agent, "capabilities");
+    if (acaps && acaps->type == JSON_OBJECT && cra_pf_truthy(json_object_get(acaps, "openai_native_compaction"))) trusted_proxy = 1;
+    if (!trusted_proxy && !route_is_codex) {
+        char host[256];
+        cra_hostname_of(base_url ? base_url : "", host, sizeof(host));
+        if (strcmp(host, "api.openai.com") != 0) { json_free(route); return 0; }
     }
-    json_node_t *content_parts = json_new_array();
-    json_node_t *reasoning_parts = json_new_array();
-    json_node_t *reasoning_items_raw = json_new_array();
-    json_node_t *message_items_raw = json_new_array();
-    json_node_t *tool_calls = json_new_array();
-    int has_incomplete = response_status && (strcmp(response_status, "queued") == 0 || strcmp(response_status, "in_progress") == 0 || strcmp(response_status, "incomplete") == 0);
-    int saw_streaming = response_status && (strcmp(response_status, "queued") == 0 || strcmp(response_status, "in_progress") == 0);
-    int saw_commentary = 0, saw_final = 0, saw_reasoning = 0;
-    static const char *SERVER_SIDE[] = {"web_search_call","file_search_call","code_interpreter_call","image_generation_call","computer_call","local_shell_call","mcp_call",NULL};
-    size_t on = json_array_count(output);
-    for (size_t idx = 0; idx < on; idx++) {
-        json_node_t *item = json_get(output, idx);
-        if (!item || item->type != JSON_OBJECT) continue;
-        const char *it = json_get_str(item, "type", NULL);
-        if (!it) continue;
-        char *istatus = cra_nm_lower_trim(json_object_get(item, "status"));
-        int ist_incomplete = istatus && (strcmp(istatus, "queued") == 0 || strcmp(istatus, "in_progress") == 0 || strcmp(istatus, "incomplete") == 0);
-        int server_side = 0;
-        for (int s = 0; SERVER_SIDE[s]; s++) if (strcmp(it, SERVER_SIDE[s]) == 0) { server_side = 1; break; }
-        if (ist_incomplete && !server_side) { has_incomplete = 1; saw_streaming = 1; }
-        if (strcmp(it, "message") == 0) {
-            char *phase = cra_nm_lower_trim(json_object_get(item, "phase"));
-            int is_commentary = phase && (strcmp(phase, "commentary") == 0 || strcmp(phase, "analysis") == 0);
-            if (is_commentary) saw_commentary = 1;
-            if (phase && (strcmp(phase, "final_answer") == 0 || strcmp(phase, "final") == 0)) saw_final = 1;
-            json_node_t *parts = json_new_array();
-            int any_text = 0;
-            json_node_t *content_node = json_object_get(item, "content");
-            if (content_node && content_node->type == JSON_ARRAY) {
-                size_t cn = json_array_count(content_node);
-                for (size_t k = 0; k < cn; k++) {
-                    json_node_t *part = json_get(content_node, k);
-                    if (!part || part->type != JSON_OBJECT) continue;
-                    const char *pt = json_get_str(part, "type", NULL);
-                    json_node_t *tnode = NULL;
-                    if (pt && strcmp(pt, "refusal") == 0) tnode = json_object_get(part, "refusal");
-                    else if (pt && (strcmp(pt, "output_text") == 0 || strcmp(pt, "text") == 0)) tnode = json_object_get(part, "text");
-                    if (!tnode || tnode->type != JSON_STRING) continue;
-                    const char *tv = json_string_value(tnode);
-                    if (tv && *tv) any_text = 1;
-                    json_node_t *po = json_new_object();
-                    json_object_set(po, "type", json_new_string("output_text"));
-                    json_object_set(po, "text", json_new_string(tv ? tv : ""));
-                    json_array_append(parts, po);
-                }
-            }
-            if (any_text) {
-                size_t cap = 4096, len = 0;
-                char *joined = malloc(cap);
-                if (joined) {
-                    joined[0] = '\0';
-                    size_t pn = json_array_count(parts);
-                    for (size_t k = 0; k < pn; k++) {
-                        json_node_t *po = json_get(parts, k);
-                        const char *tv = po ? json_get_str(po, "text", "") : "";
-                        size_t need = len + strlen(tv) + 1;
-                        if (need > cap) { size_t nc = cap; while (nc < need) nc *= 2; char *g = realloc(joined, nc); if (!g) break; joined = g; cap = nc; }
-                        strcat(joined, tv); len += strlen(tv);
-                    }
-                    char *stripped = cra_pf_trimdup(joined);
-                    free(joined);
-                    if (*stripped) json_array_append(is_commentary ? reasoning_parts : content_parts, json_new_string(stripped));
-                    free(stripped);
-                }
-                json_node_t *raw = json_new_object();
-                json_object_set(raw, "type", json_new_string("message"));
-                json_object_set(raw, "role", json_new_string("assistant"));
-                char *st = normalize_responses_message_status(json_object_get(item, "status"), "completed");
-                json_object_set(raw, "status", json_new_string(st ? st : "completed"));
-                free(st);
-                json_object_set(raw, "content", parts);
-                parts = NULL;
-                const char *iid = json_get_str(item, "id", NULL);
-                if (iid && *iid) json_object_set(raw, "id", json_new_string(iid));
-                if (phase && *phase) json_object_set(raw, "phase", json_new_string(phase));
-                json_object_set(raw, "_codex_output_index", json_new_number((double)idx));
-                json_array_append(message_items_raw, raw);
-            }
-            if (parts) json_free(parts);
-            free(phase);
-        } else if (strcmp(it, "reasoning") == 0 || strcmp(it, "compaction") == 0) {
-            int is_reasoning = strcmp(it, "reasoning") == 0;
-            if (is_reasoning) {
-                saw_reasoning = 1;
-                char *rt = extract_responses_reasoning_text(item);
-                if (rt && *rt) json_array_append(reasoning_parts, json_new_string(rt));
-                free(rt);
-            }
-            json_node_t *enc_node = json_object_get(item, "encrypted_content");
-            const char *enc = (enc_node && enc_node->type == JSON_STRING) ? json_string_value(enc_node) : NULL;
-            if (enc && *enc) {
-                const char *iid = json_get_str(item, "id", NULL);
-                int rs_tmp = is_reasoning && iid && strncmp(iid, "rs_tmp_", 7) == 0;
-                if (!rs_tmp) {
-                    json_node_t *raw = json_new_object();
-                    json_object_set(raw, "type", json_new_string(it));
-                    json_object_set(raw, "encrypted_content", json_new_string(enc));
-                    if (issuer_kind) json_object_set(raw, "_issuer_kind", json_new_string(issuer_kind));
-                    if (issuer_model) json_object_set(raw, "_issuer_model", json_new_string(issuer_model));
-                    if (is_reasoning) {
-                        if (iid && *iid) json_object_set(raw, "id", json_new_string(iid));
-                        json_node_t *summary = json_object_get(item, "summary");
-                        if (summary && summary->type == JSON_ARRAY) {
-                            json_node_t *rs2 = json_new_array();
-                            size_t sn = json_array_count(summary);
-                            for (size_t k = 0; k < sn; k++) {
-                                json_node_t *sp = json_get(summary, k);
-                                if (!sp || sp->type != JSON_OBJECT) continue;
-                                json_node_t *stnode = json_object_get(sp, "text");
-                                if (!stnode || stnode->type != JSON_STRING) continue;
-                                json_node_t *so = json_new_object();
-                                json_object_set(so, "type", json_new_string("summary_text"));
-                                json_object_set(so, "text", json_new_string(json_string_value(stnode)));
-                                json_array_append(rs2, so);
-                            }
-                            json_object_set(raw, "summary", rs2);
-                        }
-                    }
-                    json_object_set(raw, "_codex_output_index", json_new_number((double)idx));
-                    json_array_append(reasoning_items_raw, raw);
-                }
-            }
-        } else if (strcmp(it, "custom_tool_call") == 0 || (strcmp(it, "function_call") == 0 && !ist_incomplete)) {
-            const char *fn_name = json_get_str(item, "name", "");
-            if (!fn_name) fn_name = "";
-            json_node_t *anode = json_object_get(item, strcmp(it, "function_call") == 0 ? "arguments" : "input");
-            char *arguments = NULL;
-            if (!anode) arguments = strdup("{}");
-            else if (anode->type == JSON_STRING) { const char *s = json_string_value(anode); arguments = strdup(s ? s : ""); }
-            else if (anode->type == JSON_OBJECT || anode->type == JSON_ARRAY) arguments = json_dumps_default(anode);
-            else arguments = json_serialize(anode);
-            const char *raw_item_id = json_get_str(item, "id", NULL);
-            const char *raw_call_id = json_get_str(item, "call_id", NULL);
-            char *emb_call = NULL, *emb_resp = NULL;
-            split_responses_tool_id(raw_item_id, &emb_call, &emb_resp);
-            char *call_id = NULL;
-            if (cra_pf_nonblank(raw_call_id)) call_id = cra_pf_trimdup(raw_call_id);
-            else if (cra_pf_nonblank(emb_call)) call_id = cra_pf_trimdup(emb_call);
-            else {
-                free(call_id);
-                call_id = deterministic_call_id(fn_name, arguments, (int)json_array_count(tool_calls));
-            }
-            free(emb_call); free(emb_resp);
-            char *fc_id = derive_responses_function_call_id(call_id, raw_item_id);
-            json_node_t *tc = json_new_object();
-            json_object_set(tc, "id", json_new_string(call_id));
-            json_object_set(tc, "call_id", json_new_string(call_id));
-            json_object_set(tc, "response_item_id", json_new_string(fc_id ? fc_id : ""));
-            json_object_set(tc, "type", json_new_string("function"));
-            json_node_t *fn = json_new_object();
-            json_object_set(fn, "name", json_new_string(fn_name));
-            json_object_set(fn, "arguments", json_new_string(arguments ? arguments : "{}"));
-            json_object_set(tc, "function", fn);
-            json_object_set(tc, "_codex_output_index", json_new_number((double)idx));
-            free(call_id); free(fc_id); free(arguments);
-            json_array_append(tool_calls, tc);
-        }
-        free(istatus);
+    json_node_t *overrides = json_object_get(agent, "request_overrides");
+    const json_node_t *eff_model_node = (overrides && overrides->type == JSON_OBJECT && json_object_get(overrides, "model"))
+        ? json_object_get(overrides, "model") : json_object_get(agent, "model");
+    char *issuer_model = NULL;
+    if (eff_model_node && eff_model_node->type == JSON_STRING) {
+        char *tr = cra_pf_trimdup(json_string_value(eff_model_node));
+        if (*tr) issuer_model = tr; else free(tr);
     }
-    if (synth_output) json_free(synth_output);
-    char *final_text = cra_nm_join_trim(content_parts, "\n");
-    if (!*final_text && (saw_final || !saw_commentary)) {
-        json_node_t *otnode = json_object_get(response, "output_text");
-        if (otnode && otnode->type == JSON_STRING) {
-            char *tr = cra_pf_trimdup(json_string_value(otnode));
-            free(final_text);
-            final_text = tr;
-        }
-    }
-    int has_tools = json_array_count(tool_calls) > 0;
-    int leaked = 0;
-    leaked = recover_leaked_tool_call && *final_text && !has_tools && cra_nm_leaked(final_text);
-    if (leaked) { free(final_text); final_text = strdup(""); }
-    if (issuer_kind && strcmp(issuer_kind, "xai_responses") == 0 && !*final_text && !has_tools &&
-        json_array_count(reasoning_parts) > 0) {
-        char *joined = cra_nm_join_trim(reasoning_parts, "\n\n");
-        char *marker = strstr(joined, "<response>");
-        if (marker) {
-            char *tail = marker + strlen("<response>");
-            char *endm = strstr(tail, "</response>");
-            char *salv_raw = endm ? strndup(tail, (size_t)(endm - tail)) : strdup(tail);
-            char *salvaged = cra_pf_trimdup(salv_raw);
-            free(salv_raw);
-            if (*salvaged) {
-                free(final_text);
-                final_text = salvaged;
-                char *prefix_raw = strndup(joined, (size_t)(marker - joined));
-                char *prefix = cra_pf_trimdup(prefix_raw);
-                free(prefix_raw);
-                json_free(reasoning_parts);
-                reasoning_parts = json_new_array();
-                if (*prefix) json_array_append(reasoning_parts, json_new_string(prefix));
-                free(prefix);
-            } else free(salvaged);
-        }
-        free(joined);
-    }
-    char *reasoning_str = json_array_count(reasoning_parts) > 0 ? cra_nm_join_trim(reasoning_parts, "\n\n") : strdup("");
-    int reasoning_only = (json_array_count(reasoning_items_raw) > 0 || json_array_count(reasoning_parts) > 0 || saw_reasoning) && !*final_text;
-    int trusted_final = response_status && strcmp(response_status, "completed") == 0 &&
-                        !(issuer_kind && (strcmp(issuer_kind, "codex_backend") == 0 || strcmp(issuer_kind, "xai_responses") == 0));
-    const char *finish_reason;
-    if (has_tools) finish_reason = "tool_calls";
-    else if (response_incomplete_content_filter) finish_reason = "content_filter";
-    else if (leaked || saw_streaming || ((has_incomplete || saw_commentary) && !saw_final) ||
-             (reasoning_only && !trusted_final)) finish_reason = "incomplete";
-    else finish_reason = "stop";
-    json_node_t *result = json_new_object();
-    json_object_set(result, "content", json_new_string(final_text));
-    json_object_set(result, "reasoning", json_new_string(reasoning_str));
-    json_object_set(result, "tool_calls", tool_calls);
-    json_object_set(result, "codex_reasoning_items", reasoning_items_raw);
-    if (leaked) { json_free(message_items_raw); message_items_raw = json_new_array(); }
-    json_object_set(result, "codex_message_items", message_items_raw);
-    json_object_set(result, "finish_reason", json_new_string(finish_reason));
-    free(final_text); free(reasoning_str);
-    free(response_status); free(incomplete_reason);
-    json_free(content_parts);
-    json_free(reasoning_parts);
-    return result;
+    const char *issuer_kind_raw = classify_responses_issuer(route_is_xai, endpoint_kind, route_is_codex, base_url);
+    char *issuer_kind = strdup(issuer_kind_raw ? issuer_kind_raw : "");
+    json_node_t *rr_node = json_object_get(agent, "_codex_reasoning_replay_enabled");
+    int replay_enabled = rr_node ? cra_pf_truthy(rr_node) : 1;
+    json_node_t *items = chat_messages_to_responses_input(messages, route_is_xai, endpoint_replay ? 0 : 1,
+                                                          replay_enabled, issuer_kind, issuer_model, 1);
+    free(issuer_kind); free(issuer_model);
+    json_free(route);
+    if (!items) return 0;
+    long long total = 0;
+    if (system_prompt && *system_prompt) total += cra_est_tokens_rough(system_prompt);
+    size_t in_ = json_array_count(items);
+    for (size_t i = 0; i < in_; i++) total += cra_est_message_tokens(json_get(items, i));
+    total += cra_est_tools_tokens(tools);
+    json_free(items);
+    *out_none = 0;
+    return total;
 }
 
 /* PoP: agent_codex_responses_u_format_responses_error
