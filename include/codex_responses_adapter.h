@@ -42,7 +42,7 @@ extern "C" {
 #define MAX_RESPONSES_ITEM_ID_LENGTH 64
 
 /* issuer-kind classification */
-const char *classify_responses_issuer(int is_xai, int is_github,
+const char *classify_responses_issuer(int is_xai_responses, const char *endpoint_kind,
                                              int is_codex_backend,
                                              const char *base_url);
 

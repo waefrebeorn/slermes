@@ -25,18 +25,137 @@ static void to_hex(const unsigned char *bin, size_t n, char *out) {
 }
 
 /* ── _classify_responses_issuer ─────────────────────────────────────────── */
-const char *classify_responses_issuer(int is_xai, int is_github,
+static char *cra_pf_trimdup(const char *s);
+
+static void cra_normalize_route_url(const char *raw, char *out, size_t out_cap) {
+    snprintf(out, out_cap, "%s", raw ? raw : "");
+    if (!raw || !*raw) return;
+    for (const char *p = raw; *p; p++) if ((unsigned char)*p <= 0x20) return;
+    const char *scheme_end = strstr(raw, "://");
+    if (!scheme_end || scheme_end == raw) return;
+    size_t scheme_len = (size_t)(scheme_end - raw);
+    if (scheme_len >= 32) return;
+    char scheme[32];
+    for (size_t i = 0; i < scheme_len; i++) scheme[i] = (char)tolower((unsigned char)raw[i]);
+    scheme[scheme_len] = '\0';
+    const char *auth = scheme_end + 3;
+    const char *auth_end = auth;
+    while (*auth_end && *auth_end != '/' && *auth_end != '?' && *auth_end != '#') auth_end++;
+    if (auth_end == auth) return;
+    const char *at = NULL;
+    for (const char *p = auth; p < auth_end; p++) if (*p == '@') at = p;
+    const char *hostport = at ? at + 1 : auth;
+    if (hostport >= auth_end) return;
+    char hostname[256];
+    long port = -1;
+    int bracketed = (*hostport == '[');
+    const char *host_end = auth_end;
+    if (bracketed) {
+        const char *cb = memchr(hostport, ']', (size_t)(auth_end - hostport));
+        if (!cb) return;
+        size_t hl = (size_t)(cb - (hostport + 1));
+        if (hl >= sizeof(hostname)) return;
+        memcpy(hostname, hostport + 1, hl); hostname[hl] = '\0';
+        host_end = cb + 1;
+        if (host_end < auth_end) {
+            if (*host_end != ':') return;
+            host_end++;
+            if (host_end < auth_end) {
+                port = 0;
+                for (const char *p = host_end; p < auth_end; p++) {
+                    if (!isdigit((unsigned char)*p)) return;
+                    port = port * 10 + (*p - '0');
+                    if (port > 65535) return;
+                }
+            }
+        }
+    } else {
+        const char *colon = NULL;
+        for (const char *p = hostport; p < auth_end; p++) if (*p == ':') { colon = p; break; }
+        const char *hend = colon ? colon : auth_end;
+        size_t hl = (size_t)(hend - hostport);
+        if (hl == 0 || hl >= sizeof(hostname)) return;
+        memcpy(hostname, hostport, hl); hostname[hl] = '\0';
+        if (colon && colon + 1 < auth_end) {
+            port = 0;
+            for (const char *p = colon + 1; p < auth_end; p++) {
+                if (!isdigit((unsigned char)*p)) return;
+                port = port * 10 + (*p - '0');
+                if (port > 65535) return;
+            }
+        }
+    }
+    if (!*hostname) return;
+    {
+        char *pct = strchr(hostname, '%');
+        size_t zone_at = pct ? (size_t)(pct - hostname) : strlen(hostname);
+        for (size_t i = 0; i < zone_at; i++) hostname[i] = (char)tolower((unsigned char)hostname[i]);
+    }
+    int had_query = 0;
+    {
+        const char *hash = strchr(raw, '#');
+        const char *lim = hash ? hash : raw + strlen(raw);
+        for (const char *p = raw; p < lim; p++) if (*p == '?') { had_query = 1; break; }
+    }
+    const char *path_start = auth_end;
+    const char *path_end = path_start;
+    while (*path_end && *path_end != '?' && *path_end != '#') path_end++;
+    size_t path_len = (size_t)(path_end - path_start);
+    if (!had_query && path_len > 0 && path_start[path_len - 1] == '/') path_len--;
+    const char *query = NULL;
+    size_t query_len = 0;
+    if (*path_end == '?') {
+        query = path_end + 1;
+        const char *qe = query;
+        while (*qe && *qe != '#') qe++;
+        query_len = (size_t)(qe - query);
+    }
+    int wrap_bracket = bracketed || strchr(hostname, ':') != NULL;
+    int default_port = (port == 80 && strcmp(scheme, "http") == 0) ||
+                       (port == 443 && strcmp(scheme, "https") == 0);
+    char hostbuf[320];
+    if (at) {
+        size_t ulen = (size_t)(at - auth);
+        if (wrap_bracket) snprintf(hostbuf, sizeof(hostbuf), "%.*s@[%s]", (int)ulen, auth, hostname);
+        else snprintf(hostbuf, sizeof(hostbuf), "%.*s@%s", (int)ulen, auth, hostname);
+    } else {
+        if (wrap_bracket) snprintf(hostbuf, sizeof(hostbuf), "[%s]", hostname);
+        else snprintf(hostbuf, sizeof(hostbuf), "%s", hostname);
+    }
+    if (port >= 0 && !default_port) {
+        size_t used = strlen(hostbuf);
+        snprintf(hostbuf + used, sizeof(hostbuf) - used, ":%ld", port);
+    }
+    char *dst = out;
+    size_t cap = out_cap;
+    int n1 = snprintf(dst, cap, "%s://%s%.*s", scheme, hostbuf, (int)path_len, path_start);
+    if (n1 < 0) return;
+    dst += n1 < (int)cap ? n1 : (int)cap - 1;
+    cap -= (size_t)(dst - out);
+    if (query_len > 0) {
+        int n2 = snprintf(dst, cap, "?%.*s", (int)query_len, query);
+        if (n2 > 0) dst += n2 < (int)cap ? n2 : (int)cap - 1;
+    } else if (had_query) {
+        int n2 = snprintf(dst, cap, "?");
+        if (n2 > 0) dst += n2;
+    }
+    *dst = '\0';
+}
+
+const char *classify_responses_issuer(int is_xai_responses, const char *endpoint_kind,
                                             int is_codex_backend,
                                             const char *base_url) {
-    if (is_xai) return "xai_responses";
-    if (is_github) return "github_responses";
+    if (is_xai_responses) return "xai_responses";
+    if (endpoint_kind && *endpoint_kind) return endpoint_kind;
     if (is_codex_backend) return "codex_backend";
-    if (base_url && base_url[0]) {
-        static char buf[512];
-        snprintf(buf, sizeof(buf), "other:%s", base_url);
-        return buf;
-    }
-    return "other";
+    if (!base_url || !*base_url) return "other";
+    static char buf[2048];
+    char *trimmed = cra_pf_trimdup(base_url);
+    static char norm[2048];
+    cra_normalize_route_url(trimmed, norm, sizeof(norm));
+    free(trimmed);
+    snprintf(buf, sizeof(buf), "other:%s", norm);
+    return buf;
 }
 
 /* ── Harmony token neutralization (port of _neutralize_harmony_tokens) ───── */

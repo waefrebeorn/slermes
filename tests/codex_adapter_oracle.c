@@ -17,10 +17,12 @@ int main(void) {
     free(out);
 
     /* 2) Classify issuer by base url. */
-    const char *iss1 = classify_responses_issuer(0, 0, 1, "https://api.openai.com/v1");
+    const char *iss1 = classify_responses_issuer(0, "", 1, "https://api.openai.com/v1");
     CHECK(iss1 && strcmp(iss1, "codex_backend") == 0, "codex_backend issuer");
-    const char *iss2 = classify_responses_issuer(0, 1, 0, "https://api.githubcopilot.com");
-    CHECK(iss2 && strcmp(iss2, "github_responses") == 0, "github_responses issuer");
+    const char *iss2 = classify_responses_issuer(0, NULL, 0, "https://api.githubcopilot.com");
+    CHECK(iss2 && strcmp(iss2, "other:https://api.githubcopilot.com") == 0, "other issuer normalized");
+    const char *iss3 = classify_responses_issuer(0, "custom_kind", 0, "https://api.githubcopilot.com/");
+    CHECK(iss3 && strcmp(iss3, "custom_kind") == 0, "endpoint_kind issuer");
 
     /* 2b) Harmony control token defang <|word|> -> <｜word｜>. */
     char *def = neutralize_harmony_tokens("think <|constrain|> now");
