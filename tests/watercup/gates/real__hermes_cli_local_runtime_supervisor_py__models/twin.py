@@ -1,15 +1,37 @@
-"""twin for hermes_cli/local_runtime/supervisor.py:models (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/local_runtime/supervisor.py:models."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/local_runtime/supervisor.py"
     PY_FN = "models"
     C_FN = "models"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = vars(self._mod).get("LlamaServerSupervisor")
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        obj.port = 9
+        obj.api_key = "k"
+        try:
+            r = obj.models(timeout_s=2)
+            return str(type(r).__name__)
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
