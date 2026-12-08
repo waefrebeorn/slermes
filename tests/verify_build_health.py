@@ -29,7 +29,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # GNU/MSYS `timeout` (and some native launchers) strip USERPROFILE from the
 # environment, and ccache refuses to run without it -- every source then
 # "fails" with one ccache error and the gate reports 0/N clean. Set it if absent.
-os.environ.setdefault("USERPROFILE", "C:/Users/" + getpass.getuser())
+# Do NOT fall through to getpass.getuser(): on Windows that imports the
+# Unix-only `pwd` module and raises OSError when no user env var is present.
+if not os.environ.get("USERPROFILE"):
+    _u = os.environ.get("USERNAME") or os.environ.get("USER") or os.environ.get("LOGNAME")
+    if _u:
+        os.environ["USERPROFILE"] = "C:/Users/" + _u
 os.environ.setdefault("LOCALAPPDATA", os.path.join(os.path.expanduser("~"), "AppData", "Local"))
 BASELINE = ROOT / "tests" / ".build_health_baseline.json"
 CACHE = ROOT / ".testbin" / "health_cache.json"
