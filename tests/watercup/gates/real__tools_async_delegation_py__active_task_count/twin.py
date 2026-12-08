@@ -1,15 +1,32 @@
-"""twin for tools/async_delegation.py:active_task_count (thin: shared runtime, cross-OS)."""
+"""twin for agent/subagents/background.py:active_task_count."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/subagents/background.py"
     PY_FN = "active_task_count"
-    C_FN = "async_delegation_active_task_count"
+    C_FN = "active_task_count"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        mod = self._mod
+        saved = getattr(mod, "_records", None)
+        try:
+            mod._records = {}
+            return str(self._fn())
+        finally:
+            mod._records = saved
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
