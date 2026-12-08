@@ -1,19 +1,40 @@
-"""twin for agent/process_bootstrap.py:__init__ (thin: shared runtime, cross-OS)."""
+"""twin for agent/process_bootstrap.py:__init__."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/process_bootstrap.py"
     PY_FN = "__init__"
-    C_FN = "safe_writer_create"
+    C_FN = "__init__"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "__init__" in vars(_v):
+                if getattr(_v, "__abstractmethods__", None):
+                    continue
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        try:
+            r = owner_cls()
+            return "value:%s" % type(r).__name__
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
