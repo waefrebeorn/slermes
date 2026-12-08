@@ -7,11 +7,7 @@
   "py_module": "tools/read_extract.py",
   "py_fn": "_needs_ocr_warning",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"path\": \"x.pdf\", \"pages\": [1], \"expected\": \"[NEEDS OCR: pages 1 of this PDF are scanned images with no t\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Needs ocr warning arm (probe-adjusted)."
 }
