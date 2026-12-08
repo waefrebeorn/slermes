@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_flow_named_custom",
+  "c_fn": "msf_model_flow_named_custom",
   "py_module": "hermes_cli/model_setup_flows_custom.py",
   "py_fn": "_model_flow_named_custom",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider_info\": {\"name\": \"My Provider\", \"base_url\": \"https://api.example.com/v1\", \"api_mode\": \"chat_completions\", \"api_key\": \"\", \"key_env\": \"MY_KEY\", \"model\": \"gpt-5\", \"provider_key\": \"myprov\", \"models\": {\"gpt-5\": {}, \"gpt-5-mini\": {}}}, \"secret_value\": \"sk-secret\", \"probe_key\": \"sk-secret\", \"ollama_headers\": {}, \"use_native\": false, \"fetch_models\": [\"gpt-5\", \"gpt-5-mini\", \"gpt-5.2\"], \"radiolist_idx\": 0, \"cred_identity\": \"id1\", \"load_cfg\": {\"model\": {\"provider\": \"custom\", \"base_url\": \"https://old.example.com/v1\", \"api_key\": \"old\", \"key_env\": \"OLD_ENV\"}}, \"load_cfg2\": {\"providers\": {\"myprov\": {\"base_url\": \"https://api.example.com/v1\"}}}}",
+    "{\"provider_info\": {\"name\": \"Local\", \"base_url\": \"http://localhost:11434/v1\", \"api_key\": \"\", \"key_env\": \"\", \"model\": \"m2\", \"provider_key\": \"\", \"discover_models\": false, \"models\": [\"m1\", \"m2\"]}, \"radiolist_idx\": 1, \"load_cfg\": {\"model\": {\"provider\": \"custom\", \"base_url\": \"http://localhost:9999/v1\", \"api_key\": \"oldkey\"}}}",
+    "{\"provider_info\": {\"name\": \"Svc\", \"base_url\": \"https://svc.example.com/v1\", \"api_key\": \"sk-live\", \"model\": \"saved-model\", \"provider_key\": \"\", \"models\": {\"saved-model\": {}}}, \"probe_key\": \"sk-live\", \"ollama_headers\": {}, \"use_native\": false, \"fetch_models\": [], \"radiolist_idx\": null, \"input_str\": \"1\", \"load_cfg\": {\"model\": {\"provider\": \"custom\", \"base_url\": \"https://svc.example.com/v1\", \"api_key\": \"sk-live\"}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___model_flow_named_custom"
   ],
-  "note": "py_module re-pointed to hermes_cli/model_setup_flows_custom.py: the gate named a module that does not def _model_flow_named_custom (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "py_module re-pointed to hermes_cli/model_setup_flows_custom.py: the gate named a module that does not def _model_flow_named_custom (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python (seam-stubbed twin)"
 }
