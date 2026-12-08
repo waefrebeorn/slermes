@@ -39,26 +39,28 @@ char *crx_chat_content_to_responses_parts(const char *content_json) {
 
 /* PoP: crx_summarize_user_message_for_log @ agent/codex_responses_adapter.py:_summarize_user_message_for_log */
 char *crx_summarize_user_message_for_log(const char *content_json) {
-    /* Python: flatten to plain text. */
     if (!content_json) return strdup("");
     if (content_json[0] == '"') {
         size_t n = strlen(content_json);
         if (n >= 2) return strndup(content_json + 1, n - 2);
         return strdup("");
     }
-    /* extract text pieces */
+    if (content_json[0] != '[') return strdup(content_json);
     size_t cap = strlen(content_json) + 16;
     char *out = malloc(cap);
     if (!out) return strdup("");
     out[0] = '\0';
     const char *p = content_json;
     while ((p = strstr(p, "\"text\"")) != NULL) {
-        const char *colon = strchr(p, ':');
-        if (!colon) break;
-        const char *v = colon + 1;
-        while (*v == ' ' || *v == '"') v++;
+        const char *q = p + 6;
+        while (*q==' '||*q=='\t') q++;
+        if (*q != ':') { p = p + 6; continue; }
+        const char *v = q + 1;
+        while (*v==' '||*v=='\t') v++;
+        if (*v != '"') { p = q + 1; continue; }
+        v++;
         const char *e = v;
-        while (*e && *e != '"') e++;
+        while (*e && *e != '"') { if (*e=='\\' && e[1]) e++; e++; }
         if (e > v) {
             size_t need = strlen(out) + (size_t)(e - v) + 4;
             if (need > cap) {
@@ -70,7 +72,29 @@ char *crx_summarize_user_message_for_log(const char *content_json) {
             if (*out) strcat(out, " ");
             strncat(out, v, (size_t)(e - v));
         }
-        p = e;
+        p = (*e) ? e + 1 : e;
+    }
+    int images = 0;
+    const char *q = content_json;
+    while ((q = strstr(q, "\"type\"")) != NULL) {
+        const char *k = q + 6;
+        while (*k==' '||*k=='\t') k++;
+        if (*k != ':') { q = q + 6; continue; }
+        const char *v = k + 1;
+        while (*v==' '||*v=='\t') v++;
+        if (*v != '"') { q = k + 1; continue; }
+        v++;
+        const char *e2 = v;
+        while (*e2 && *e2 != '"') e2++;
+        size_t tl = (size_t)(e2 - v);
+        if ((tl==9 && strncmp(v, "image_url", 9)==0) || (tl==11 && strncmp(v, "input_image", 11)==0)) images++;
+        q = e2;
+    }
+    if (images > 0) {
+        char *res = NULL;
+        asprintf(&res, "[%d image%s]%s%s", images, images!=1 ? "s" : "", *out ? " " : "", out);
+        free(out);
+        return res ? res : strdup("");
     }
     return out;
 }
@@ -91,12 +115,42 @@ char *crx_deterministic_call_id(const char *tool_call_content) {
 
 /* PoP: crx_split_responses_tool_id @ agent/codex_responses_adapter.py:_split_responses_tool_id */
 char *crx_split_responses_tool_id(const char *tool_id) {
-    /* Python: stored id → (call_id, response_item_id). */
     if (!tool_id) return strdup("\t");
-    const char *pipe = strchr(tool_id, '|');
-    if (pipe)
-        return strndup(tool_id, (size_t)(pipe - tool_id));
-    return strdup(tool_id);
+    const char *s = tool_id;
+    while (*s==' '||*s=='\t'||*s=='\n'||*s=='\r') s++;
+    const char *e = s + strlen(s);
+    while (e>s && (e[-1]==' '||e[-1]=='\t'||e[-1]=='\n'||e[-1]=='\r')) e--;
+    char *val = strndup(s, (size_t)(e-s));
+    if (!val) return strdup("\t");
+    char *pipe = strchr(val, '|');
+    if (pipe) {
+        *pipe = '\0';
+        char *right = pipe + 1;
+        while (*right==' '||*right=='\t') right++;
+        char *re_ = right + strlen(right);
+        while (re_>right && (re_[-1]==' '||re_[-1]=='\t')) re_--;
+        *re_ = '\0';
+        char *le_ = val + strlen(val);
+        while (le_>val && (le_[-1]==' '||le_[-1]=='\t')) le_--;
+        *le_ = '\0';
+        char *out = NULL;
+        asprintf(&out, "%s\t%s", val, right);
+        free(val);
+        return out ? out : strdup("\t");
+    }
+    if (val[0]=='\0') { free(val); return strdup("\t"); }
+    if (strncmp(val, "fc_", 3)==0) {
+        char *out = NULL;
+        asprintf(&out, "\t%s", val);
+        free(val);
+        return out ? out : strdup("\t");
+    }
+    {
+        char *out = NULL;
+        asprintf(&out, "%s\t", val);
+        free(val);
+        return out ? out : strdup("\t");
+    }
 }
 
 /* PoP: crx_derive_responses_function_call_id @ agent/codex_responses_adapter.py:_derive_responses_function_call_id */
@@ -119,10 +173,20 @@ char *crx_responses_tools(const char *tools_json) {
 
 /* PoP: crx_normalize_responses_message_status @ agent/codex_responses_adapter.py:_normalize_responses_message_status */
 char *crx_normalize_responses_message_status(const char *status) {
-    /* Python: API accepts completed/in_progress. */
     if (!status) return strdup("completed");
-    if (strcmp(status, "completed") == 0 || strcmp(status, "in_progress") == 0)
-        return strdup(status);
+    const char *s = status;
+    while (*s==' '||*s=='\t'||*s=='\n'||*s=='\r') s++;
+    size_t len = strlen(s);
+    while (len>0 && (s[len-1]==' '||s[len-1]=='\t'||s[len-1]=='\n'||s[len-1]=='\r')) len--;
+    char *out = strndup(s, len);
+    if (!out) return strdup("completed");
+    for (char *p = out; *p; p++) {
+        if (*p>='A' && *p<='Z') *p = (char)(*p - 'A' + 'a');
+        if (*p=='-' || *p==' ') *p = '_';
+    }
+    if (strcmp(out,"completed")==0 || strcmp(out,"incomplete")==0 || strcmp(out,"in_progress")==0)
+        return out;
+    free(out);
     return strdup("completed");
 }
 
@@ -241,16 +305,10 @@ char *crx_clamp_responses_call_id(const char *call_id) {
  * recurses into dicts/lists; _neutralize_harmony_tokens does the string-level rewrite.
  * Both are pure transformations on in-memory data — no I/O, no network. */
 char *crx_neutralize_harmony_tokens(const char *text) {
-    /* Python: if "<" not in text or "|" not in text → return text unchanged.
-     * Replace "<|...|>" → "<\uff5c...\\uff5c>" using regex sub on the
-     * _HARMONY_CONTROL_TOKEN_RE pattern. For the common no-Cf-char fast path,
-     * a direct string replacement of | → \uff5c inside angle-bracket tokens suffices. */
     if (!text) return NULL;
     if (!strchr(text, '<') || !strchr(text, '|')) return strdup(text);
-
-    /* _HARMONY_CONTROL_TOKEN_RE = re.compile(r"<\|.+?\|>")  (roughly)
-     * We scan for "<|...|>" and replace the pipes with U+FF5C (fullwidth vertical line, 0xEF 0xBD 0x9C). */
-    const char *pipe_replacement = "\xef\xbd\x9c";  /* U+FF5C */
+    static const char *words[] = {"start","end","channel","message","constrain","return","call",NULL};
+    const char *pipe_replacement = "\xef\xbd\x9c";
     size_t out_cap = strlen(text) * 4 + 16;
     char *out = malloc(out_cap);
     if (!out) return NULL;
@@ -258,40 +316,28 @@ char *crx_neutralize_harmony_tokens(const char *text) {
     const char *p = text;
     while (*p) {
         if (*p == '<' && p[1] == '|') {
-            /* look for closing | > */
             const char *end = p + 2;
-            while (*end && !(*end == '|' && end > p + 1 && end[1] == '>')) end++;
+            while (*end && !(*end == '|' && end[1] == '>')) end++;
             if (*end == '|' && end[1] == '>') {
-                /* emit < */
-                if (pos + 1 >= out_cap) { out_cap *= 2; out = realloc(out, out_cap); }
-                out[pos++] = '<';
-                /* emit the inner content with pipes replaced */
-                for (const char *q = p + 2; q < end; q++) {
-                    if (*q == '|') {
-                        if (pos + 4 >= out_cap) { out_cap *= 2; out = realloc(out, out_cap); }
-                        memcpy(out + pos, pipe_replacement, 3);
-                        pos += 3;
-                    } else {
-                        if (pos + 1 >= out_cap) { out_cap *= 2; out = realloc(out, out_cap); }
-                        out[pos++] = *q;
-                    }
+                size_t inner_len = (size_t)(end - (p + 2));
+                int is_word = 0;
+                for (int w = 0; words[w]; w++) {
+                    if (strlen(words[w]) == inner_len && strncmp(p + 2, words[w], inner_len) == 0) { is_word = 1; break; }
                 }
-                /* emit fullwidth pipe + > */
-                if (pos + 4 >= out_cap) { out_cap *= 2; out = realloc(out, out_cap); }
-                memcpy(out + pos, pipe_replacement, 3);
-                pos += 3;
-                if (pos + 1 >= out_cap) { out_cap *= 2; out = realloc(out, out_cap); }
-                out[pos++] = '>';
-                p = end + 2;
-            } else {
-                /* no matching close — copy as-is */
-                if (pos + 1 >= out_cap) { out_cap *= 2; out = realloc(out, out_cap); }
-                out[pos++] = *p++;
+                if (is_word) {
+                    while (pos + inner_len + 16 >= out_cap) { out_cap *= 2; out = realloc(out, out_cap); }
+                    out[pos++] = '<';
+                    memcpy(out + pos, pipe_replacement, 3); pos += 3;
+                    memcpy(out + pos, p + 2, inner_len); pos += inner_len;
+                    memcpy(out + pos, pipe_replacement, 3); pos += 3;
+                    out[pos++] = '>';
+                    p = end + 2;
+                    continue;
+                }
             }
-        } else {
-            if (pos + 1 >= out_cap) { out_cap *= 2; out = realloc(out, out_cap); }
-            out[pos++] = *p++;
         }
+        if (pos + 1 >= out_cap) { out_cap *= 2; out = realloc(out, out_cap); }
+        out[pos++] = *p++;
     }
     out[pos] = '\0';
     return out;

@@ -1,25 +1,11 @@
-/* gate: real__agent_codex_responses_adapter_py___neutralize_harmony_tokens — GAP sentinel for _neutralize_harmony_tokens */
+/* gate: _neutralize_harmony_tokens -> real port crx_neutralize_harmony_tokens. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_neutralize_harmony_tokens";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _neutralize_harmony_tokens <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_neutralize_harmony_tokens");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_neutralize_harmony_tokens");
-    }
-    return 0;
-}
+extern char *crx_neutralize_harmony_tokens(const char *arg);
+int main(int argc,char**argv){ if(argc<3)return 2;
+ for(int i=2;i<argc;i++){ WCUP_BEGIN("_neutralize_harmony_tokens");
+  char *r=crx_neutralize_harmony_tokens(strcmp(argv[i],"NULL")==0?NULL:argv[i]); WCUP_VALSTR(r?r:"");
+  char cup[32]; WCUP_FINALIZE(cup,sizeof cup); printf("%s\n",cup);
+  WCUP_END("_neutralize_harmony_tokens"); if (r) free(r);} return 0;}

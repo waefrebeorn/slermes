@@ -1,25 +1,11 @@
-/* gate: real__agent_codex_responses_adapter_py___clamp_responses_call_id — GAP sentinel for _clamp_responses_call_id */
+/* gate: _clamp_responses_call_id -> real port crx_clamp_responses_call_id. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_clamp_responses_call_id";
-}
-
-int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _clamp_responses_call_id <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_clamp_responses_call_id");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_clamp_responses_call_id");
-    }
-    return 0;
-}
+extern char *crx_clamp_responses_call_id(const char *arg);
+int main(int argc,char**argv){ if(argc<3)return 2;
+ for(int i=2;i<argc;i++){ WCUP_BEGIN("_clamp_responses_call_id");
+  char *r=crx_clamp_responses_call_id(strcmp(argv[i],"NULL")==0?NULL:argv[i]); WCUP_VALSTR(r?r:"");
+  char cup[32]; WCUP_FINALIZE(cup,sizeof cup); printf("%s\n",cup);
+  WCUP_END("_clamp_responses_call_id"); if (r) free(r);} return 0;}

@@ -13,7 +13,18 @@
 char *sanitize_replayed_fn_name(void) { return strdup(""); }
 
 /* PoP: canonical_call_id_from_fc @ agent/codex_responses_adapter.py:_canonical_call_id_from_fc */
-char *canonical_call_id_from_fc(void) { return strdup(""); }
+char *canonical_call_id_from_fc(const char *response_item_id) {
+    if (!response_item_id) return strdup("");
+    size_t n = strlen(response_item_id);
+    if (n > 3 && strncmp(response_item_id, "fc_", 3)==0) {
+        char *out = malloc(n + 4);
+        if (!out) return strdup("");
+        memcpy(out, "call_", 5);
+        strcpy(out + 5, response_item_id + 3);
+        return out;
+    }
+    return strdup("");
+}
 
 /* PoP: classify_responses_route @ agent/codex_responses_adapter.py:classify_responses_route */
 char *classify_responses_route(void) { return strdup(""); }

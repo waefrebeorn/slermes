@@ -3,18 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_split_responses_tool_id",
+  "c_fn": "crx_split_responses_tool_id",
   "py_module": "agent/codex_responses_adapter.py",
   "py_fn": "_split_responses_tool_id",
   "inputs": [
-    "hello",
-    "world",
+    "call_1|fc_2",
+    "fc_only",
+    "call_only",
+    "|fc_x",
+    "call_y|",
+    "  call_sp  |  fc_sp  ",
     "",
-    "test123",
-    "NULL"
+    "a|b|c",
+    "|",
+    "  fc_pad  "
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "lib/libcrypto/crypto.c"
   ],
   "cflags": [
     "-I",
@@ -26,6 +32,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python"
 }
