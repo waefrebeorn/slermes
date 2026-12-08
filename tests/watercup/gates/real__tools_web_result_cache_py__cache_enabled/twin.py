@@ -1,15 +1,28 @@
-"""twin for tools/web_result_cache.py:cache_enabled (thin: shared runtime, cross-OS)."""
+"""twin for tools/web_result_cache.py:cache_enabled."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/web_result_cache.py"
     PY_FN = "cache_enabled"
     C_FN = "cache_enabled"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        self._mod._web_config = lambda: {}
+        return str(self._fn())
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
