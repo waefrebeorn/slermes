@@ -1,15 +1,32 @@
-"""twin for hermes_cli/nous_account.py:_fetch_nous_account_info (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/nous_account.py:_fetch_nous_account_info."""
+import base64
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/nous_account.py"
     PY_FN = "_fetch_nous_account_info"
-    C_FN = "nous_u_fetch_nous_account_info"
+    C_FN = "_fetch_nous_account_info"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn("t", "http://127.0.0.1:9")
+            return str(r)[:60]
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
