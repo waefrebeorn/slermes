@@ -1,15 +1,44 @@
-"""twin for agent/plugin_llm.py:complete_structured (thin: shared runtime, cross-OS)."""
+"""twin for agent/plugin_llm.py:complete_structured."""
+import io
+import json
+import logging
+import os
+import queue
+import re
+import sqlite3
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone, UTC
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/plugin_llm.py"
     PY_FN = "complete_structured"
     C_FN = "complete_structured"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            mod = self._mod
+            TP = vars(mod).get("_TrustPolicy")
+            TextCls = vars(mod).get("PluginLlmTextInput")
+            def _mkresp(content, model="model-y"):
+                return types.SimpleNamespace(choices=[types.SimpleNamespace(message=types.SimpleNamespace(content=content))], usage={"prompt_tokens": 3, "completion_tokens": 2}, model=model)
+            resp = _mkresp("{\"a\": 1}")
+            def _caller(**kw):
+                return ("prov-x", "model-y", resp)
+            obj = mod.make_plugin_llm_for_test(plugin_id="p1", policy=TP(plugin_id="p1"), sync_caller=_caller)
+            res = obj.complete_structured(instructions="Give data", input=[TextCls("x")], json_mode=True)
+            return "%s:%s:%s" % (res.content_type, res.parsed.get("a") if isinstance(res.parsed, dict) else res.parsed, res.provider)
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
