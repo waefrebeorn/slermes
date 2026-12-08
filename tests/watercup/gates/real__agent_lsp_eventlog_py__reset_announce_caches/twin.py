@@ -1,15 +1,31 @@
-"""twin for agent/lsp/eventlog.py:reset_announce_caches (thin: shared runtime, cross-OS)."""
+"""twin for agent/lsp/eventlog.py:reset_announce_caches."""
+import json
+import logging
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/lsp/eventlog.py"
     PY_FN = "reset_announce_caches"
-    C_FN = "lel_reset_announce_caches"
+    C_FN = "reset_announce_caches"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        self._mod._announced_active.add(("s", "r"))
+        self._mod._announced_no_root.add(("s", "f"))
+        self._fn()
+        return "%d:%d" % (len(self._mod._announced_active), len(self._mod._announced_no_root))
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
