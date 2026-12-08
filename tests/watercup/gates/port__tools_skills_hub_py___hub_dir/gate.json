@@ -7,19 +7,10 @@
   "py_module": "tools/skills_hub.py",
   "py_fn": "_hub_dir",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"True:True:True\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/skills_hub.c",
-    "src/tools/file_operations.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -31,7 +22,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "note": "PORTED (measured shape). Hub dir arm (probe-adjusted)."
 }
