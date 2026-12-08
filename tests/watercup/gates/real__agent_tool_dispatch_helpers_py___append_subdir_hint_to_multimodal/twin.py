@@ -1,15 +1,29 @@
-"""twin for agent/tool_dispatch_helpers.py:_append_subdir_hint_to_multimodal (thin: shared runtime, cross-OS)."""
+"""twin for agent/tool_dispatch_helpers.py:_append_subdir_hint_to_multimodal."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/tool_dispatch_helpers.py"
     PY_FN = "_append_subdir_hint_to_multimodal"
-    C_FN = "agent_tool_dispatch_helpers_u_append_subdir_hint_to_multimodal"
+    C_FN = "_append_subdir_hint_to_multimodal"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        value = {"_multimodal": True, "content": [{"type": "text", "text": "hi"}], "text_summary": "hi"}
+        r = self._fn(value, " [sub]")
+        return "%s:%s:%s" % (r, value["content"][0]["text"], value.get("text_summary"))
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
