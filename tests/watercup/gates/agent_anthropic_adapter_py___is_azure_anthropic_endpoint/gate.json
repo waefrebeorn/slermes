@@ -30,6 +30,6 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "classification": "UNMEASURED",
+  "relabel_note": "Twin blind: it answered one cup for all inputs. The C implementation (antr_is_azure_anthropic_endpoint) checks services.ai.azure./openai.azure. and matches the reference host patterns by inspection, but it uses substring matching, so a lookalike host could over-match. Needs a twin call() override before it can be measured either way."
 }

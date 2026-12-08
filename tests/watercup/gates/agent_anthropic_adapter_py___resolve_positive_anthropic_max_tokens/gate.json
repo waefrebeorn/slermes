@@ -7,11 +7,11 @@
   "py_module": "agent/anthropic_adapter.py",
   "py_fn": "_resolve_positive_anthropic_max_tokens",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "100",
+    "0",
+    "-1",
+    "0.5",
+    "true"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,8 +34,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "classification": "UNMEASURED",
+  "relabel_note": "String-typed value predicate: the harness passes each input as a string, so the Python side receives a str and returns None for every value. Needs a typed-value fixture/twin; cannot be measured through the string harness. The C port returns a single value for the same reason.",
   "supersedes": [
     "port__agent_anthropic_adapter_py___resolve_positive_anthropic_max_tokens"
   ]
