@@ -3,17 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_prune_replaced_custom_model_config_credentials",
+  "c_fn": "msf_prune_replaced_custom",
   "py_module": "hermes_cli/model_setup_flows_common.py",
   "py_fn": "_prune_replaced_custom_model_config_credentials",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"base_url\": \"https://old.example.com/v1\", \"provider_name\": \"\", \"pool_prefix\": \"custom:\", \"candidates\": [\"custom:active\"], \"pools\": {\"custom:active\": [{\"source\": \"model_config\", \"id\": \"a1\"}], \"custom:stale\": [{\"source\": \"model_config\", \"id\": \"cred-9\"}, {\"source\": \"env\", \"id\": \"e1\"}, {\"source\": \"model_config\"}], \"openai:main\": [{\"source\": \"model_config\", \"id\": \"x1\"}], \"custom:clean\": [{\"source\": \"env\", \"id\": \"e2\"}]}}",
+    "{\"base_url\": \"https://old.example.com/v1\", \"provider_name\": \"Old\", \"pool_prefix\": \"custom:\", \"candidates\": [], \"pools\": {\"custom:stale\": [{\"source\": \"model_config\", \"id\": \"cred-1\"}]}}",
+    "{\"base_url\": \"https://x.example.com/v1\", \"pool_prefix\": \"custom:\", \"candidates\": [\" Custom:Stale \"], \"pools\": {\"custom:stale\": [{\"source\": \"model_config\", \"id\": \"keep\"}], \"custom:other\": [{\"source\": \"model_config\", \"id\": 42}]}}",
+    "{\"base_url\": \"https://x.example.com/v1\", \"pool_prefix\": \"custom:\", \"candidates\": [\"custom:a\"], \"pools\": null}",
+    "{\"base_url\": \"https://new.example.com/v1\", \"provider_name\": \"My Prov\", \"pool_prefix\": \"custom:\", \"candidates\": [\"custom:my prov\", \"custom:slug\"], \"pools\": {\"custom:other2\": [{\"source\": \"model_config\", \"id\": \"z9\"}, {\"source\": \"model_config\", \"id\": \"\"}, {\"source\": \"env\"}]}}",
+    "{\"base_url\": \"https://x.example.com/v1\", \"pool_prefix\": \"custom:\", \"candidates\": [\"custom:a\"], \"pools\": {\"custom:weird\": \"notalist\", \"vendor:x\": [{\"source\": \"model_config\", \"id\": \"v1\"}]}}"
   ],
   "extra_src": [
+    "src/hermes_cli/model_setup_flows_common.c",
     "lib/libjson/json.c"
   ],
   "cflags": [
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/model_setup_flows.py does not expose _prune_replaced_custom_model_config_credentials (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "re-measured: all 6 cups MATCH LIVE Python; py_module re-pointed to hermes_cli/model_setup_flows_common.py (upstream split); harness/twin drive the new port msf_prune_replaced_custom with candidates/pools seams instead of the gap sentinel",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___prune_replaced_custom_model_config_credentials"
   ]
