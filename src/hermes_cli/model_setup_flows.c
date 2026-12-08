@@ -471,3 +471,327 @@ char *msf_model_flow_vertex(const struct json_t *fx) {
     }
     return msf_render_events(events);
 }
+
+static void msf_ev_simple(json_node_t *events, const char *tag) {
+    json_node_t *ev = json_new_array();
+    json_array_append(ev, json_new_string(tag));
+    json_array_append(events, ev);
+}
+
+char *msf_model_flow_minimax_oauth(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    const char *token = msf_fx_str(fx, "state_token");
+    if (!token || !*token) {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("login"));
+        json_array_append(ev, json_new_string("minimax-oauth"));
+        json_array_append(events, ev);
+        if (!msf_fx_bool(fx, "login_ok", 0)) return msf_render_events(events);
+    }
+    if (!msf_fx_bool(fx, "creds_ok", 0)) {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("note_failure"));
+        json_array_append(ev, json_new_string("auth"));
+        json_array_append(events, ev);
+        return msf_render_events(events);
+    }
+    const json_node_t *selected = json_obj_get(fx, "selected");
+    msf_ev_prompt(events, selected);
+    msf_ev_activate(events, "minimax-oauth", selected, msf_fx_str(fx, "creds_base"));
+    return msf_render_events(events);
+}
+
+char *msf_model_flow_nous(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    const char *token = msf_fx_str(fx, "access_token");
+    int has_token = token && *token;
+    if (!has_token || msf_fx_bool(fx, "guest_no_free", 0)) {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("login"));
+        json_array_append(ev, json_new_string("nous"));
+        json_array_append(events, ev);
+        if (!msf_fx_bool(fx, "login_ok", 0)) return msf_render_events(events);
+        msf_ev_simple(events, "gateway_offer");
+        return msf_render_events(events);
+    }
+    const json_node_t *curated = json_obj_get(fx, "curated_models");
+    if (!curated || curated->type != JSON_ARRAY || json_array_count(curated) == 0)
+        return msf_render_events(events);
+    if (!msf_fx_bool(fx, "creds_verified", 0)) return msf_render_events(events);
+    const json_node_t *catalog = json_obj_get(fx, "catalog");
+    if (!catalog || catalog->type == JSON_NULL) return msf_render_events(events);
+    const json_node_t *selected = json_obj_get(fx, "selected");
+    msf_ev_prompt(events, selected);
+    const char *sel = (selected && selected->type == JSON_STRING) ? selected->str_val : NULL;
+    if (!sel || !*sel) return msf_render_events(events);
+    {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("persist_nous"));
+        json_array_append(ev, json_new_string(sel));
+        const char *cb = msf_fx_str(fx, "creds_base");
+        const char *ck = msf_fx_str(fx, "creds_key");
+        json_array_append(ev, json_new_string(cb ? cb : ""));
+        json_array_append(ev, json_new_string(ck ? ck : ""));
+        json_array_append(events, ev);
+    }
+    msf_ev_simple(events, "gateway_offer");
+    return msf_render_events(events);
+}
+
+static int msf_slot_clean(const json_node_t *slot, char *prov, size_t pcap, char *model, size_t mcap) {
+    if (!slot || slot->type != JSON_OBJECT) return 0;
+    const json_node_t *pv = json_object_get(slot, "provider");
+    const json_node_t *mv = json_object_get(slot, "model");
+    char pbuf[256], mbuf[256];
+    const char *ps = NULL, *ms = NULL;
+    if (pv && pv->type == JSON_STRING) ps = pv->str_val;
+    else if (pv && pv->type == JSON_NUMBER) { char *s = json_serialize((json_node_t *)pv); snprintf(pbuf, sizeof(pbuf), "%s", s ? s : ""); free(s); ps = pbuf; }
+    else if (pv && pv->type == JSON_BOOL) ps = pv->bool_val ? "True" : "False";
+    if (mv && mv->type == JSON_STRING) ms = mv->str_val;
+    else if (mv && mv->type == JSON_NUMBER) { char *s = json_serialize((json_node_t *)mv); snprintf(mbuf, sizeof(mbuf), "%s", s ? s : ""); free(s); ms = mbuf; }
+    else if (mv && mv->type == JSON_BOOL) ms = mv->bool_val ? "True" : "False";
+    if (!ps) ps = "";
+    if (!ms) ms = "";
+    char *pt = strip_inplace(dupstr(ps));
+    char *mt = strip_inplace(dupstr(ms));
+    int ok = *pt && *mt;
+    if (ok) {
+        char low[256];
+        size_t ll = strlen(pt);
+        if (ll >= sizeof(low)) ll = sizeof(low) - 1;
+        for (size_t i = 0; i < ll; i++) low[i] = (char)tolower((unsigned char)pt[i]);
+        low[ll] = '\0';
+        if (strcmp(low, "moa") == 0) ok = 0;
+    }
+    if (ok) { snprintf(prov, pcap, "%s", pt); snprintf(model, mcap, "%s", mt); }
+    free(pt); free(mt);
+    return ok;
+}
+
+static const char *const MSF_DEFAULT_REF_PROVIDERS[] = {"openai-codex", "openrouter"};
+static const char *const MSF_DEFAULT_REF_MODELS[] = {"gpt-6.1-sol", "deepseek/deepseek-v4-pro"};
+#define MSF_DEFAULT_REF_COUNT (sizeof(MSF_DEFAULT_REF_PROVIDERS) / sizeof(MSF_DEFAULT_REF_PROVIDERS[0]))
+
+static int msf_preset_refs(const json_node_t *preset, char *agg_prov, size_t pcap, char *agg_model, size_t mcap, long *ref_count) {
+    /* aggregator */
+    const json_node_t *agg = json_object_get(preset, "aggregator");
+    char ap[256], am[256];
+    if (agg && msf_slot_clean(agg, ap, sizeof(ap), am, sizeof(am))) {
+        snprintf(agg_prov, pcap, "%s", ap);
+        snprintf(agg_model, mcap, "%s", am);
+    } else {
+        snprintf(agg_prov, pcap, "openrouter");
+        snprintf(agg_model, mcap, "anthropic/claude-opus-4.8");
+    }
+    /* reference_models slots */
+    const json_node_t *raw_refs = json_object_get(preset, "reference_models");
+    json_node_t *parsed_refs = NULL;
+    const json_node_t *arr = raw_refs;
+    if (raw_refs && raw_refs->type == JSON_STRING) {
+        char *err = NULL;
+        parsed_refs = json_parse(json_string_value(raw_refs), &err);
+        free(err);
+        arr = parsed_refs;
+        if (!arr || arr->type != JSON_ARRAY) {
+            if (arr && arr->type == JSON_OBJECT) {
+                char pp[256], mm[256];
+                long cnt = msf_slot_clean(arr, pp, sizeof(pp), mm, sizeof(mm)) ? 1 : 0;
+                *ref_count = cnt ? cnt : (long)MSF_DEFAULT_REF_COUNT;
+                if (parsed_refs) json_free(parsed_refs);
+                return 1;
+            }
+            if (parsed_refs) json_free(parsed_refs);
+            *ref_count = (long)MSF_DEFAULT_REF_COUNT;
+            return 1;
+        }
+    }
+    long cnt = 0;
+    if (arr && arr->type == JSON_ARRAY) {
+        size_t n = json_array_count(arr);
+        for (size_t i = 0; i < n; i++) {
+            char pp[256], mm[256];
+            if (msf_slot_clean(json_get(arr, i), pp, sizeof(pp), mm, sizeof(mm))) cnt++;
+        }
+    } else if (arr && arr->type == JSON_OBJECT) {
+        char pp[256], mm[256];
+        if (msf_slot_clean(arr, pp, sizeof(pp), mm, sizeof(mm))) cnt = 1;
+    }
+    if (parsed_refs) json_free(parsed_refs);
+    *ref_count = cnt ? cnt : (long)MSF_DEFAULT_REF_COUNT;
+    (void)MSF_DEFAULT_REF_PROVIDERS; (void)MSF_DEFAULT_REF_MODELS;
+    return 1;
+}
+
+char *msf_model_flow_moa(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    const json_node_t *cfg = json_obj_get(fx, "config");
+    const json_node_t *raw = (cfg && cfg->type == JSON_OBJECT) ? json_object_get(cfg, "moa") : NULL;
+    if (!raw || raw->type != JSON_OBJECT) raw = NULL;
+    /* normalized presets: name -> (agg_prov, agg_model, ref_count), insertion order */
+    char names[32][256];
+    char aggps[32][256];
+    char aggms[32][256];
+    long refcs[32];
+    size_t npresets = 0;
+    const json_node_t *presets_raw = raw ? json_object_get(raw, "presets") : NULL;
+    if (presets_raw && presets_raw->type == JSON_OBJECT) {
+        for (size_t i = 0; i < presets_raw->c.count && npresets < 32; i++) {
+            char *clean_name = strip_inplace(dupstr(presets_raw->c.keys[i]));
+            if (!*clean_name) { free(clean_name); continue; }
+            snprintf(names[npresets], sizeof(names[npresets]), "%s", clean_name);
+            free(clean_name);
+            msf_preset_refs(presets_raw->c.items[i], aggps[npresets], sizeof(aggps[npresets]), aggms[npresets], sizeof(aggms[npresets]), &refcs[npresets]);
+            npresets++;
+        }
+    }
+    if (npresets == 0) {
+        snprintf(names[0], sizeof(names[0]), "default");
+        json_node_t empty_obj;
+        (void)empty_obj;
+        const json_node_t *src_preset = raw ? raw : NULL;
+        char ap[256], am[256];
+        long rc = 0;
+        if (src_preset) msf_preset_refs(src_preset, ap, sizeof(ap), am, sizeof(am), &rc);
+        else { snprintf(ap, sizeof(ap), "openrouter"); snprintf(am, sizeof(am), "anthropic/claude-opus-4.8"); rc = (long)MSF_DEFAULT_REF_COUNT; }
+        snprintf(aggps[0], sizeof(aggps[0]), "%s", ap);
+        snprintf(aggms[0], sizeof(aggms[0]), "%s", am);
+        refcs[0] = rc;
+        npresets = 1;
+    }
+    char default_name[256];
+    const char *draw = raw ? msf_fx_str(raw, "default_preset") : NULL;
+    char *dtr = strip_inplace(dupstr(draw ? draw : ""));
+    snprintf(default_name, sizeof(default_name), "%s", dtr);
+    free(dtr);
+    int default_idx = -1;
+    for (size_t i = 0; i < npresets; i++) if (strcmp(names[i], default_name) == 0) { default_idx = (int)i; break; }
+    if (default_idx < 0) { snprintf(default_name, sizeof(default_name), "%s", names[0]); default_idx = 0; }
+    json_node_t *rows = json_new_array();
+    for (size_t i = 0; i < npresets; i++) {
+        char row[1024];
+        const char *suffix = strcmp(names[i], default_name) == 0 ? "  \xe2\x86\x90 default" : "";
+        snprintf(row, sizeof(row), "%s  (acting: %s:%s, %ld refs)%s", names[i], aggps[i], aggms[i], refcs[i], suffix);
+        json_array_append(rows, json_new_string(row));
+    }
+    long idx;
+    const json_node_t *curses_node = json_obj_get(fx, "curses_idx");
+    {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("curses"));
+        if (curses_node && curses_node->type == JSON_NUMBER) json_array_append(ev, json_new_number(curses_node->num_val));
+        else json_array_append(ev, json_new_null());
+        json_array_append(events, ev);
+    }
+    if (!curses_node || curses_node->type == JSON_NULL) {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("rows"));
+        json_array_append(ev, json_copy(rows));
+        json_array_append(events, ev);
+        const char *askv = msf_fx_str(fx, "ask_raw");
+        json_node_t *aev = json_new_array();
+        json_array_append(aev, json_new_string("ask"));
+        if (askv) json_array_append(aev, json_new_string(askv)); else json_array_append(aev, json_new_null());
+        json_array_append(events, aev);
+        if (!askv) { json_free(rows); return msf_render_events(events); }
+        char *tr = strip_inplace(dupstr(askv));
+        if (!*tr) idx = default_idx;
+        else {
+            char *endp = NULL;
+            long v = strtol(tr, &endp, 10);
+            if (endp == tr || *endp != '\0') { free(tr); json_free(rows); return msf_render_events(events); }
+            idx = v - 1;
+            if (idx < 0) idx = 0;
+            if (idx > (long)npresets - 1) idx = (long)npresets - 1;
+        }
+        free(tr);
+    } else {
+        idx = (long)curses_node->num_val;
+        if (idx < 0) { json_free(rows); return msf_render_events(events); }
+    }
+    json_free(rows);
+    if (idx < 0 || idx >= (long)npresets) { json_free(events); return NULL; }
+    const char *selected_name = names[idx];
+    const json_node_t *load_cfg = json_obj_get(fx, "load_cfg");
+    json_node_t *model = NULL;
+    json_node_t *model_section = NULL;
+    if (load_cfg && load_cfg->type == JSON_OBJECT) {
+        const json_node_t *mn = json_object_get(load_cfg, "model");
+        if (mn && mn->type == JSON_OBJECT) model_section = json_copy(mn);
+        else if (mn && mn->type == JSON_STRING && *json_string_value(mn)) {
+            char *tr = strip_inplace(dupstr(json_string_value(mn)));
+            model_section = json_new_object();
+            json_object_set(model_section, "default", json_new_string(tr));
+            free(tr);
+        }
+    }
+    if (!model_section) model_section = json_new_object();
+    model = model_section;
+    json_object_set(model, "default", json_new_string(selected_name));
+    json_object_set(model, "provider", json_new_string("moa"));
+    json_object_set(model, "base_url", json_new_null());
+    {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("clear_creds"));
+        json_array_append(events, ev);
+    }
+    {
+        json_node_t *mv = json_object_get(model, "base_url");
+        if (mv && mv->type == JSON_NULL) json_obj_del(model, "base_url");
+    }
+    {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("commit"));
+        json_array_append(ev, json_copy(model));
+        json_array_append(events, ev);
+    }
+    {
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("save_choice"));
+        json_array_append(ev, json_new_string(selected_name));
+        json_array_append(events, ev);
+    }
+    json_free(model_section);
+    return msf_render_events(events);
+}
+
+char *msf_model_flow_anthropic(const struct json_t *fx) {
+    json_node_t *events = json_new_array();
+    const char *existing = msf_fx_str(fx, "existing_key");
+    int has_existing = existing && *existing;
+    int cc_available = msf_fx_bool(fx, "cc_present", 0) && msf_fx_bool(fx, "cc_valid", 0);
+    int stale_oauth = has_existing && msf_fx_bool(fx, "is_oauth", 0) && !cc_available;
+    int has_creds = (has_existing && !stale_oauth) || cc_available;
+    int needs_auth = !has_creds;
+    if (has_creds) {
+        const char *choice = msf_fx_str(fx, "choice");
+        if (!choice) choice = "use";
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("choice"));
+        json_array_append(ev, json_new_string(choice));
+        json_array_append(events, ev);
+        if (strcmp(choice, "reauth") == 0) needs_auth = 1;
+        else if (strcmp(choice, "cancel") == 0) return msf_render_events(events);
+    }
+    if (needs_auth) {
+        msf_ev_simple(events, "authenticate");
+        if (!msf_fx_bool(fx, "auth_ok", 0)) return msf_render_events(events);
+    }
+    const json_node_t *models = json_obj_get(fx, "models");
+    json_node_t *wrap = NULL;
+    const json_node_t *selected = NULL;
+    if (models && models->type == JSON_ARRAY && json_array_count(models) > 0) {
+        selected = json_obj_get(fx, "selected");
+        msf_ev_prompt(events, selected);
+    } else {
+        const char *askv = msf_fx_str(fx, "ask_value");
+        json_node_t *ev = json_new_array();
+        json_array_append(ev, json_new_string("ask"));
+        if (askv) json_array_append(ev, json_new_string(askv)); else json_array_append(ev, json_new_null());
+        json_array_append(events, ev);
+        wrap = askv ? json_new_string(askv) : json_new_null();
+        selected = wrap;
+    }
+    msf_ev_finish(events, "anthropic", selected, NULL, NULL, 1, 1);
+    if (wrap) json_free(wrap);
+    return msf_render_events(events);
+}

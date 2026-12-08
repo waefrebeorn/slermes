@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_flow_moa",
+  "c_fn": "msf_model_flow_moa",
   "py_module": "hermes_cli/model_setup_flows.py",
   "py_fn": "_model_flow_moa",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config\": {\"moa\": {\"presets\": {\"review\": {\"aggregator\": {\"provider\": \"openai\", \"model\": \"gpt-5\"}, \"reference_models\": [{\"provider\": \"anthropic\", \"model\": \"claude-sonnet\"}]}}, \"default_preset\": \"review\"}}, \"curses_idx\": 0, \"load_cfg\": {\"model\": {\"default\": \"old\", \"provider\": \"openai\", \"base_url\": \"https://x\", \"api_key\": \"k\"}}}",
+    "{\"config\": {\"moa\": {}}, \"curses_idx\": null, \"ask_raw\": \"1\", \"load_cfg\": {\"model\": {}}}",
+    "{\"config\": {\"moa\": {\"presets\": {}}}, \"curses_idx\": -1, \"load_cfg\": {\"model\": {}}}",
+    "{\"config\": {\"moa\": {\"presets\": {\"a\": {}}}}, \"curses_idx\": 99, \"load_cfg\": {\"model\": {}}}",
+    "{\"config\": {\"moa\": {\"presets\": {\"a\": {}}}}, \"curses_idx\": null, \"ask_raw\": \"abc\", \"load_cfg\": {\"model\": {}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___model_flow_moa"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python (seam-stubbed twin)"
 }
