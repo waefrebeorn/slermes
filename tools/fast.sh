@@ -33,7 +33,7 @@
 set -u
 cd "$(dirname "$0")/.."
 REPO="$PWD"
-PY="${WATERCUP_PYTHON:-$REPO/../hermes-agent/.venv/Scripts/python.exe}"
+PY="${WATERCUP_PYTHON:-$(cygpath -w "$REPO/../hermes-agent/.venv/Scripts/python.exe" 2>/dev/null || echo "$REPO/../hermes-agent/.venv/Scripts/python.exe")}"
 # MSYS2 bash for toolchain children: probe, don't hard-require one box's layout.
 MSYS_BASH="${MSYS_BASH:-}"
 if [ -z "$MSYS_BASH" ]; then

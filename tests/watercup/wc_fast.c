@@ -699,7 +699,7 @@ static void compare_gate_impl(gate_t *g, result_t *r) {
          * whose five inputs all produce one cup agrees no matter what the port
          * does; calling that MATCH overstates parity, which is the failure mode
          * this whole harness exists to avoid. Same bucket as the Python runner. */
-        int varies = 0;
+        int varies = (nc < 2);
         for (int i = 1; i < nc; i++)
             if (strcmp(c_cups[i], c_cups[0]) != 0) { varies = 1; break; }
         r->ok = 0;
@@ -728,9 +728,9 @@ static void compare_gate_impl(gate_t *g, result_t *r) {
             if (strcmp(py_cups[i], py_cups[0]) != 0) py_varies = 1;
         }
         const char *v = "MISMATCH";
-        if (!c_varies && !py_varies) v = "NON-DISCRIMINATING";
-        else if (!c_varies)          v = "PORT BLIND";
-        else if (!py_varies)         v = "TWIN BLIND";
+        if (nc >= 2 && !c_varies && !py_varies) v = "NON-DISCRIMINATING";
+        else if (nc >= 2 && !c_varies)          v = "PORT BLIND";
+        else if (nc >= 2 && !py_varies)         v = "TWIN BLIND";
         /* Every input disagreed AND the live function returns a container: the two sides
          * are not even the same shape (Python's (scale, error) against a C int), so
          * reading the C body for a value bug starts in the wrong place. Label it. */

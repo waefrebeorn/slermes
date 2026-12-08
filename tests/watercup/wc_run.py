@@ -447,28 +447,33 @@ def _resolve_cflags(g):
     # (lib/libhttp/http.h, lib/libplugin/plugin.h and siblings) never resolve
     # and the harness fails to compile. Add the project's standard include
     # roots plus every lib/ subdir that ships headers.
-    std_inc = []
-    roots = ["include", "lib", "src"]
-    libdir = os.path.join(REPO, "lib")
-    if os.path.isdir(libdir):
-        for d in sorted(os.listdir(libdir)):
-            sub = os.path.join(libdir, d)
-            if os.path.isdir(sub) and any(f.endswith(".h")
-                                          for f in os.listdir(sub)):
-                roots.append(os.path.join("lib", d))
-    for root in roots:
-        p = os.path.join(REPO, root)
-        if os.path.isdir(p):
-            std_inc += ["-I", p]
-    # src/ subdirs ship headers too (src/tools/process_registry.h, etc.) that
-    # sibling units #include by bare name. Add every src/ subdir with headers.
-    srcdir = os.path.join(REPO, "src")
-    if os.path.isdir(srcdir):
-        for d in sorted(os.listdir(srcdir)):
-            sub = os.path.join(srcdir, d)
-            if os.path.isdir(sub) and any(f.endswith(".h")
-                                          for f in os.listdir(sub)):
-                std_inc += ["-I", sub]
+    # Cached per process: the listdir+header scan is repo-static, and at
+    # ~16ms/gate it dominated fleet runs (measured 2026-12-08).
+    global _STD_INC_CACHE
+    if _STD_INC_CACHE is None:
+        roots = ["include", "lib", "src"]
+        libdir = os.path.join(REPO, "lib")
+        if os.path.isdir(libdir):
+            for d in sorted(os.listdir(libdir)):
+                sub = os.path.join(libdir, d)
+                if os.path.isdir(sub) and any(f.endswith(".h")
+                                              for f in os.listdir(sub)):
+                    roots.append(os.path.join("lib", d))
+        # src/ subdirs ship headers too (src/tools/process_registry.h, etc.) that
+        # sibling units #include by bare name. Add every src/ subdir with headers.
+        srcdir = os.path.join(REPO, "src")
+        if os.path.isdir(srcdir):
+            for d in sorted(os.listdir(srcdir)):
+                sub = os.path.join(srcdir, d)
+                if os.path.isdir(sub) and any(f.endswith(".h")
+                                              for f in os.listdir(sub)):
+                    roots.append(sub)
+        _STD_INC_CACHE = []
+        for root in roots:
+            p = root if os.path.isabs(root) else os.path.join(REPO, root)
+            if os.path.isdir(p):
+                _STD_INC_CACHE += ["-I", p]
+    std_inc = _STD_INC_CACHE
     # The project's three-flag compat surface (same rule as the main build):
     # without it every POSIX shim is invisible on Windows and harnesses fail
     # on localtime_r/mkdir/etc. hermes_win32.h is _WIN32-guarded internally, so
@@ -490,6 +495,40 @@ def _resolve_cflags(g):
             extra_inc = ["-I", cand]
             break
     return compat + std_inc + defs + extra_inc + cflags
+
+
+_STD_INC_CACHE = None
+_PCH_DONE = False
+
+
+def _ensure_win32_pch():
+    """Build include/hermes_win32.h.gch once per process when stale/missing.
+
+    Every harness TU force-includes hermes_win32.h; parsing that chain costs
+    ~0.53s of the ~0.93s full-flag harness compile (measured 2026-12-08:
+    PCH brings it to ~0.20s). GCC validates the PCH against the .h mtime and
+    command-line defines; we additionally rebuild when any include/compat
+    header is newer. Failure is silent — compiles just fall back to text.
+    """
+    global _PCH_DONE
+    if _PCH_DONE:
+        return
+    _PCH_DONE = True
+    hdr = os.path.join(REPO, "include", "hermes_win32.h")
+    pch = hdr + ".gch"
+    try:
+        compat = os.path.join(REPO, "include", "compat")
+        deps = [hdr]
+        if os.path.isdir(compat):
+            deps += [os.path.join(compat, f) for f in os.listdir(compat) if f.endswith(".h")]
+        newest = max(os.path.getmtime(d) for d in deps)
+        if os.path.exists(pch) and os.path.getmtime(pch) >= newest:
+            return
+        cmd = (_compiler() + ["-I", os.path.join(REPO, "include"), "-I", compat,
+                              "-D_GNU_SOURCE", "-x", "c-header", hdr, "-o", pch])
+        subprocess.run(cmd, capture_output=True, env=_cc_env(), timeout=120)
+    except Exception:
+        pass
 
 
 _PORT_SYMS = []
@@ -589,6 +628,7 @@ def build_harness(gate_dir, g, force=False):
     src = os.path.join(gate_dir, g["c_src"])
     out = os.path.join(BUILD, g["name"])
     os.makedirs(BUILD, exist_ok=True)
+    _ensure_win32_pch()
     extra = [os.path.join(REPO, e) for e in g.get("extra_src", [])]
     # Fail closed BEFORE any link: a gate-local copy of a port symbol would win
     # the link and the cups would measure the copy. Checked on cached binaries
