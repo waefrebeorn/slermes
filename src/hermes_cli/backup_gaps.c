@@ -1360,6 +1360,318 @@ char *restore_cron_jobs_all_profiles(const json_node_t *profile_snapshots, const
     return ser ? ser : strdup("[]");
 }
 
+static int bk_rm_tree(const char *path) {
+    struct stat st;
+    if (lstat(path, &st) != 0) return 0;
+    if (!S_ISDIR(st.st_mode)) return remove(path) == 0;
+    DIR *d = opendir(path);
+    if (d) {
+        struct dirent *de;
+        while ((de = readdir(d)) != NULL) {
+            if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+            char child[1500];
+            snprintf(child, sizeof(child), "%s/%s", path, de->d_name);
+            bk_rm_tree(child);
+        }
+        closedir(d);
+    }
+    return rmdir(path) == 0;
+}
+
+static int bk_copy2_file(const char *src, const char *dst) {
+    if (!bk_copy_file_bytes(src, dst)) return 0;
+    struct stat st;
+    if (stat(src, &st) == 0) chmod(dst, (mode_t)(st.st_mode & 07777));
+    return 1;
+}
+
+static int bk_has_suffix(const char *s, const char *suf) {
+    size_t a = strlen(s), b = strlen(suf);
+    return a >= b && strcmp(s + a - b, suf) == 0;
+}
+
+static void bk_collect_files(const char *root, const char *rel, bk_strlist_t *out) {
+    char full[1500];
+    if (rel && *rel) snprintf(full, sizeof(full), "%s/%s", root, rel);
+    else snprintf(full, sizeof(full), "%s", root);
+    DIR *d = opendir(full);
+    if (!d) return;
+    struct dirent *de;
+    while ((de = readdir(d)) != NULL) {
+        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+        char childfull[1500], childrel[1400];
+        snprintf(childfull, sizeof(childfull), "%s/%s", full, de->d_name);
+        if (rel && *rel) snprintf(childrel, sizeof(childrel), "%s/%s", rel, de->d_name);
+        else snprintf(childrel, sizeof(childrel), "%s", de->d_name);
+        struct stat lst;
+        if (lstat(childfull, &lst) != 0) continue;
+        if (S_ISDIR(lst.st_mode)) bk_collect_files(root, childrel, out);
+        else bk_strlist_push(out, childrel);
+    }
+    closedir(d);
+}
+
+static int bk_backup_lock_acquire(const char *home, int *fd_out) {
+    char lockpath[1500];
+    bk_mkdir_parents(home);
+    snprintf(lockpath, sizeof(lockpath), "%s/.backup.lock", home);
+    int fd = open(lockpath, O_RDWR | O_CREAT, 0644);
+    if (fd < 0) return 0;
+    struct stat st;
+    if (fstat(fd, &st) == 0 && st.st_size == 0) {
+        ssize_t wr = write(fd, " ", 1);
+        (void)wr;
+    }
+    struct timespec now_ts;
+    timespec_get(&now_ts, TIME_UTC);
+    double deadline = (double)now_ts.tv_sec + (double)now_ts.tv_nsec / 1e9 + 0.25;
+    for (;;) {
+        if (_locking(fd, LK_NBLCK, 1) == 0) { *fd_out = fd; return 1; }
+        struct timespec cur;
+        timespec_get(&cur, TIME_UTC);
+        double now = (double)cur.tv_sec + (double)cur.tv_nsec / 1e9;
+        if (now >= deadline) { close(fd); return 0; }
+        struct timespec slp = {0, 50000000L};
+        nanosleep(&slp, NULL);
+    }
+}
+
+static void bk_mkdir_parent_file(const char *filepath) {
+    char buf[1500];
+    snprintf(buf, sizeof(buf), "%s", filepath);
+    char *slash = strrchr(buf, '/');
+    if (!slash) return;
+    *slash = '\0';
+    bk_mkdir_parents(buf);
+}
+
+static char *bk_create_quick_snapshot_locked(const char *label, const char *home, long keep, long max_file_size) {
+    char root[1400];
+    snprintf(root, sizeof(root), "%s/state-snapshots", home);
+    char ts[32];
+    {
+        time_t now = time(NULL);
+        struct tm *tmv = gmtime(&now);
+        if (!tmv) return NULL;
+        strftime(ts, sizeof(ts), "%Y%m%d-%H%M%S", tmv);
+    }
+    char base_id[512];
+    if (label && *label) snprintf(base_id, sizeof(base_id), "%s-%s", ts, label);
+    else snprintf(base_id, sizeof(base_id), "%s", ts);
+    char snap_id[600];
+    snprintf(snap_id, sizeof(snap_id), "%s", base_id);
+    for (int suffix = 2;; suffix++) {
+        char probe[1500];
+        snprintf(probe, sizeof(probe), "%s/%s", root, snap_id);
+        struct stat st;
+        if (stat(probe, &st) != 0) break;
+        snprintf(snap_id, sizeof(snap_id), "%s-%d", base_id, suffix);
+    }
+    char staging[1500], snap_dir[1500];
+    snprintf(staging, sizeof(staging), "%s/.%s.%ld.partial", root, snap_id, (long)getpid());
+    snprintf(snap_dir, sizeof(snap_dir), "%s/%s", root, snap_id);
+    bk_rm_tree(staging);
+    bk_mkdir_parents(root);
+#ifdef _WIN32
+#else
+    chmod(root, 0700);
+#endif
+    json_node_t *manifest = json_new_object();
+    json_node_t *failed_dbs = json_new_array();
+    json_node_t *oversized = json_new_array();
+    static const char *state_files[] = {
+        "state.db", "config.yaml", ".env", "auth.json", "cron/jobs.json", "cron/executions.db",
+        "gateway_state.json", "channel_directory.json", "channel_aliases.json", "processes.json",
+        "gateway/discord_message_recovery.db", "projects.db", "response_store.db",
+        "memory_store.db", "verification_evidence.db", "kanban.db", "kanban/boards",
+        "pairing", "platforms/pairing", "feishu_comment_pairing.json", NULL
+    };
+    for (int fi = 0; state_files[fi]; fi++) {
+        const char *rel = state_files[fi];
+        char src[1500];
+        snprintf(src, sizeof(src), "%s/%s", home, rel);
+        struct stat sst;
+        if (stat(src, &sst) != 0) continue;
+        if (S_ISDIR(sst.st_mode)) {
+            bk_strlist_t files;
+            memset(&files, 0, sizeof(files));
+            bk_collect_files(home, rel, &files);
+            for (size_t k = 0; k < files.n; k++) {
+                const char *sub_rel = files.v[k];
+                char wrapped[1500];
+                snprintf(wrapped, sizeof(wrapped), "/%s/", sub_rel);
+                if (strstr(wrapped, "/workspaces/") || strstr(wrapped, "/attachments/")) continue;
+                char subfull[1500];
+                snprintf(subfull, sizeof(subfull), "%s/%s", home, sub_rel);
+                struct stat fst;
+                if (stat(subfull, &fst) != 0 || !S_ISREG(fst.st_mode)) continue;
+                if (max_file_size >= 0 && fst.st_size > max_file_size) {
+                    if (bk_has_suffix(sub_rel, ".db")) json_array_append(oversized, json_new_string(sub_rel));
+                    continue;
+                }
+                char dst[1500];
+                snprintf(dst, sizeof(dst), "%s/%s", staging, sub_rel);
+                bk_mkdir_parent_file(dst);
+                int is_db = bk_has_suffix(sub_rel, ".db");
+                int ok;
+                if (is_db) {
+                    ok = bk_sqlite_backup_api(subfull, dst);
+                    if (!ok) { remove(dst); json_array_append(failed_dbs, json_new_string(sub_rel)); continue; }
+                } else ok = bk_copy2_file(subfull, dst);
+                if (!ok) continue;
+                struct stat dst_st;
+                long sz = (stat(dst, &dst_st) == 0) ? (long)dst_st.st_size : 0;
+                json_object_set(manifest, sub_rel, json_new_number((double)sz));
+            }
+            for (size_t k = 0; k < files.n; k++) free(files.v[k]);
+            free(files.v);
+            continue;
+        }
+        if (!S_ISREG(sst.st_mode)) continue;
+        if (max_file_size >= 0 && sst.st_size > max_file_size) {
+            if (bk_has_suffix(rel, ".db")) json_array_append(oversized, json_new_string(rel));
+            continue;
+        }
+        char dst[1500];
+        snprintf(dst, sizeof(dst), "%s/%s", staging, rel);
+        bk_mkdir_parent_file(dst);
+        int is_db = bk_has_suffix(rel, ".db");
+        int ok;
+        if (is_db) {
+            ok = bk_sqlite_backup_api(src, dst);
+            if (!ok) { remove(dst); json_array_append(failed_dbs, json_new_string(rel)); continue; }
+        } else ok = bk_copy2_file(src, dst);
+        if (!ok) continue;
+        struct stat dst_st;
+        long sz = (stat(dst, &dst_st) == 0) ? (long)dst_st.st_size : 0;
+        json_object_set(manifest, rel, json_new_number((double)sz));
+    }
+    if (manifest->c.count == 0) {
+        bk_rm_tree(staging);
+        json_free(manifest); json_free(failed_dbs); json_free(oversized);
+        return NULL;
+    }
+    long total = 0;
+    for (size_t i = 0; i < manifest->c.count; i++) total += (long)manifest->c.items[i]->num_val;
+    json_node_t *meta = json_new_object();
+    json_object_set(meta, "id", json_new_string(snap_id));
+    json_object_set(meta, "timestamp", json_new_string(ts));
+    if (label && *label) json_object_set(meta, "label", json_new_string(label));
+    else json_object_set(meta, "label", json_new_null());
+    json_object_set(meta, "file_count", json_new_number((double)manifest->c.count));
+    json_object_set(meta, "total_size", json_new_number((double)total));
+    json_object_set(meta, "files", manifest);
+    json_object_set(meta, "failed_dbs", failed_dbs);
+    json_object_set(meta, "oversized_skipped", oversized);
+    char *meta_json = json_serialize(meta);
+    json_free(meta);
+    {
+        char mpath[1500];
+        snprintf(mpath, sizeof(mpath), "%s/manifest.json", staging);
+        FILE *mf = fopen(mpath, "wb");
+        if (mf) { if (meta_json) fwrite(meta_json, 1, strlen(meta_json), mf); fclose(mf); }
+        free(meta_json);
+    }
+#ifdef _WIN32
+    {
+        bk_strlist_t all;
+        memset(&all, 0, sizeof(all));
+        bk_collect_files(staging, "", &all);
+        for (size_t i = 0; i < all.n; i++) {
+            char fp[1500];
+            snprintf(fp, sizeof(fp), "%s/%s", staging, all.v[i]);
+            struct stat lst;
+            if (lstat(fp, &lst) == 0 && !S_ISLNK(lst.st_mode)) chmod(fp, 0600);
+            free(all.v[i]);
+        }
+        free(all.v);
+    }
+#else
+    chmod(root, 0700);
+    chmod(staging, 0700);
+    {
+        bk_strlist_t all;
+        memset(&all, 0, sizeof(all));
+        bk_collect_files(staging, "", &all);
+        for (size_t i = 0; i < all.n; i++) {
+            char fp[1500];
+            snprintf(fp, sizeof(fp), "%s/%s", staging, all.v[i]);
+            struct stat lst;
+            if (lstat(fp, &lst) != 0) continue;
+            if (S_ISDIR(lst.st_mode)) chmod(fp, 0700);
+            else if (S_ISREG(lst.st_mode)) chmod(fp, 0600);
+            free(all.v[i]);
+        }
+        free(all.v);
+    }
+#endif
+    if (rename(staging, snap_dir) != 0) {
+        bk_rm_tree(staging);
+        return NULL;
+    }
+    int incomplete = json_array_count(failed_dbs) > 0 || json_array_count(oversized) > 0;
+    if (!incomplete) {
+        long keep_n = keep >= 0 ? keep : 20;
+        DIR *d = opendir(root);
+        if (d) {
+            char **names = NULL; size_t nn = 0, ncap = 0;
+            struct dirent *de;
+            while ((de = readdir(d)) != NULL) {
+                if (de->d_name[0] == '.') continue;
+                if (bk_has_suffix(de->d_name, ".partial")) continue;
+                char fp[1500];
+                snprintf(fp, sizeof(fp), "%s/%s", root, de->d_name);
+                struct stat fst;
+                if (stat(fp, &fst) != 0 || !S_ISDIR(fst.st_mode)) continue;
+                if (nn == ncap) { ncap = ncap ? ncap * 2 : 16; names = realloc(names, ncap * sizeof(char *)); }
+                if (names) names[nn++] = strdup(de->d_name);
+            }
+            closedir(d);
+            if (nn > 1) qsort(names, nn, sizeof(char *), bk_strcmp_q);
+            for (size_t i = 0; i + (size_t)keep_n < nn; i++) {
+                char fp[1500];
+                snprintf(fp, sizeof(fp), "%s/%s", root, names[i]);
+                bk_rm_tree(fp);
+            }
+            for (size_t i = 0; i < nn; i++) free(names[i]);
+            free(names);
+        }
+    }
+    return strdup(snap_id);
+}
+
+char *create_pre_update_snapshots_all_profiles(const char *invoking_home, const char *default_home, const char *profiles_root, long keep, long max_file_size) {
+    json_node_t *results = json_new_object();
+    char *sibs_json = sibling_profile_homes(invoking_home, default_home, profiles_root);
+    if (sibs_json) {
+        char *err = NULL;
+        json_node_t *sibs = json_parse(sibs_json, &err);
+        free(sibs_json); free(err);
+        if (sibs && sibs->type == JSON_ARRAY) {
+            size_t n = json_array_count(sibs);
+            for (size_t i = 0; i < n; i++) {
+                json_node_t *pair = json_get(sibs, i);
+                json_node_t *pn = json_get(pair, 0);
+                json_node_t *pv = json_get(pair, 1);
+                if (!pn || pn->type != JSON_STRING || !pv || pv->type != JSON_STRING) continue;
+                int lockfd = -1;
+                if (!bk_backup_lock_acquire(pv->str_val, &lockfd)) continue;
+                char *snap = bk_create_quick_snapshot_locked("pre-update", pv->str_val, keep, max_file_size);
+                _locking(lockfd, LK_UNLCK, 1);
+                close(lockfd);
+                if (snap) {
+                    json_object_set(results, pn->str_val, json_new_string(snap));
+                    free(snap);
+                }
+            }
+        }
+        if (sibs) json_free(sibs);
+    }
+    char *ser = json_serialize(results);
+    json_free(results);
+    return ser ? ser : strdup("{}");
+}
+
 /* PoP: get_config_path_value @ hermes_cli/backup_restore.py:_get_config_path_value */
 char *get_config_path_value(const char *path) { return strdup(""); }
 
