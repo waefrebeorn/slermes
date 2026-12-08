@@ -1,15 +1,31 @@
-"""twin for agent/anthropic_message_convert.py:_convert_tool_message_to_result (thin: shared runtime, cross-OS)."""
+"""twin for agent/anthropic_message_convert.py:_convert_tool_message_to_result."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/anthropic_message_convert.py"
     PY_FN = "_convert_tool_message_to_result"
     C_FN = "_convert_tool_message_to_result"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("msg") or {})
+            return str(r)[:40]
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
