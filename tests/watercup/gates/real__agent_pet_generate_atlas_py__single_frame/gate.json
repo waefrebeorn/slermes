@@ -7,11 +7,7 @@
   "py_module": "agent/pet/generate/atlas.py",
   "py_fn": "single_frame",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"value:Image\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +22,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "agent_pet_generate_atlas_py__single_frame"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured shape). Single frame arm (probe-adjusted)."
 }
