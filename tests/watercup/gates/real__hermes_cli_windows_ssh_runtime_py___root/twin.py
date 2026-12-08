@@ -1,15 +1,31 @@
-"""twin for hermes_cli/windows_ssh_runtime.py:_root (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/windows_ssh_runtime.py:_root."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/windows_ssh_runtime.py"
     PY_FN = "_root"
-    C_FN = "wssr_u_root"
+    C_FN = "_root"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn()
+            return Path(str(r)).name
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
