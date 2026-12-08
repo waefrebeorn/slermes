@@ -1,15 +1,31 @@
-"""twin for hermes_cli/config.py:require_parseable_user_config (thin: shared runtime, cross-OS)."""
+"""twin for hermes_cli/config.py:require_parseable_user_config."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/config.py"
     PY_FN = "require_parseable_user_config"
     C_FN = "require_parseable_user_config"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(ignore_user_config=True)
+            return "returned" if r is None else "value"
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
