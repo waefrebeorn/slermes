@@ -134,7 +134,7 @@ check-dead-ports:
 # wiring an object: reality scoreboard first, dead-credit guard second,
 # build health third. Never pick the next port from the scanner count alone.
 workflow-check:
-	@bash -c 'source build/winlibs-env.sh && python3 scripts/workflow_check.py'
+	@. build/winlibs-env.sh && python3 scripts/workflow_check.py
 
 # ── Watercup: self-describing verification, any OS ─────────────────────
 # The C modules self-refer via /* PoP: c_fn @ py_module:py_fn */ tags.
