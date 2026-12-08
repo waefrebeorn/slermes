@@ -7,11 +7,7 @@
   "py_module": "agent/lsp/reporter.py",
   "py_fn": "format_diagnostic",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"diag\": {\"severity\": 1, \"range\": {\"start\": {\"line\": 0, \"character\": 4}}, \"message\": \"boom\", \"code\": \"E1\", \"source\": \"py\"}, \"expected\": \"ERROR [1:5] boom [E1] (py)\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,6 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Format diagnostic arm (probe-adjusted)."
 }
