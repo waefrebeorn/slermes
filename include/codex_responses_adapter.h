@@ -103,7 +103,7 @@ json_node_t *preflight_codex_input_items(const json_node_t *raw_items,
 
 /* Validate + normalize a full Responses request kwargs object */
 json_node_t *preflight_codex_api_kwargs(const json_node_t *api_kwargs,
-                                              int allow_stream, int is_github,
+                                              int allow_stream, int drop_replay_item_ids,
                                               int sanitize_harmony,
                                               char *err_buf, size_t err_len);
 

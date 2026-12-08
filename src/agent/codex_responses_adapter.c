@@ -6,6 +6,7 @@
  * 1:1 function-name mapping. Operates over json_node_t (libjson).
  */
 #include "codex_responses_adapter.h"
+#include "slermes_identity.h"
 #include "hermes_json.h"
 #include "hermes_crypto.h"
 #include <stdio.h>
@@ -1312,112 +1313,227 @@ pf_fail:
 /* ── _preflight_codex_api_kwargs ───────────────────────────────────────── */
 static const char *BUILTIN_TOOL_TYPES[] = {"web_search","web_search_preview","file_search","code_interpreter","image_generation","computer_use_preview","local_shell"};
 
+static int cra_pf_truthy(const json_node_t *v) {
+    if (!v) return 0;
+    switch (v->type) {
+        case JSON_NULL: return 0;
+        case JSON_BOOL: return v->bool_val ? 1 : 0;
+        case JSON_NUMBER: return v->num_val != 0;
+        case JSON_STRING: { const char *s = json_string_value(v); return s && *s; }
+        case JSON_ARRAY: return json_array_count(v) > 0;
+        case JSON_OBJECT: return v->c.count > 0;
+    }
+    return 0;
+}
+
+static void cra_pf_strip_slash_enum(json_node_t *node) {
+    if (!node) return;
+    if (node->type == JSON_OBJECT) {
+        size_t n = node->c.count;
+        json_node_t **kids = malloc((n ? n : 1) * sizeof(json_node_t *));
+        if (kids) {
+            for (size_t i = 0; i < n; i++) kids[i] = node->c.items[i];
+            for (size_t i = 0; i < n; i++) cra_pf_strip_slash_enum(kids[i]);
+            free(kids);
+        }
+        json_node_t *en = json_object_get(node, "enum");
+        if (en && en->type == JSON_ARRAY) {
+            size_t en_n = json_array_count(en);
+            for (size_t i = 0; i < en_n; i++) {
+                json_node_t *el = json_get(en, i);
+                if (el && el->type == JSON_STRING) {
+                    const char *s = json_string_value(el);
+                    if (s && strchr(s, '/')) { json_obj_del(node, "enum"); break; }
+                }
+            }
+        }
+    } else if (node->type == JSON_ARRAY) {
+        size_t n = json_array_count(node);
+        for (size_t i = 0; i < n; i++) cra_pf_strip_slash_enum(json_get(node, i));
+    }
+}
+
 json_node_t *preflight_codex_api_kwargs(const json_node_t *api_kwargs,
-                                              int allow_stream, int is_github,
+                                              int allow_stream, int drop_replay_item_ids,
                                               int sanitize_harmony,
                                               char *err_buf, size_t err_len) {
     if (!api_kwargs || api_kwargs->type != JSON_OBJECT) {
         if (err_buf) snprintf(err_buf, err_len, "Codex Responses request must be a dict.");
         return NULL;
     }
-    /* required fields */
-    const char *req[] = {"model","instructions","input"};
-    for (int i = 0; i < 3; i++) {
-        json_node_t *v = json_object_get(api_kwargs, req[i]);
-        if (!v) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request missing required field(s): %s.", req[i]); return NULL; }
+    int has_developer = 0;
+    json_node_t *raw_input = json_object_get(api_kwargs, "input");
+    if (raw_input && raw_input->type == JSON_ARRAY) {
+        size_t rn = json_array_count(raw_input);
+        for (size_t i = 0; i < rn && !has_developer; i++) {
+            json_node_t *it = json_get(raw_input, i);
+            if (!it || it->type != JSON_OBJECT) continue;
+            json_node_t *tnode = json_object_get(it, "type");
+            int type_ok = !tnode || tnode->type == JSON_NULL ||
+                          (tnode->type == JSON_STRING && strcmp(json_string_value(tnode), "message") == 0);
+            const char *role = json_get_str(it, "role", NULL);
+            if (type_ok && role && strcmp(role, "developer") == 0) has_developer = 1;
+        }
     }
-    const char *model = json_get_str(api_kwargs, "model", "");
-    if (!model || !*model) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request 'model' must be a non-empty string."); return NULL; }
-    const char *instructions = json_get_str(api_kwargs, "instructions", NULL);
-    if (!instructions) instructions = "";
-    char inbuf[4096];
-    snprintf(inbuf, sizeof(inbuf), "%s", instructions);
-    if (!*inbuf) instructions = "DEFAULT_AGENT_IDENTITY"; /* Python DEFAULT_AGENT_IDENTITY fallback */
-    char *ins = sanitize_harmony ? neutralize_harmony_tokens(instructions) : strdup(instructions);
-    json_node_t *normalized_input = preflight_codex_input_items(json_object_get(api_kwargs, "input"), is_github, sanitize_harmony, err_buf, err_len);
-    if (!normalized_input) { free(ins); return NULL; }
+    const char *req_main[] = {"model", "input"};
+    for (int i = 0; i < 2; i++) {
+        if (!json_object_get(api_kwargs, req_main[i])) {
+            if (err_buf) snprintf(err_buf, err_len, "Codex Responses request missing required field(s): %s.", req_main[i]);
+            return NULL;
+        }
+    }
+    if (!has_developer && !json_object_get(api_kwargs, "instructions")) {
+        if (err_buf) snprintf(err_buf, err_len, "Codex Responses request missing required field(s): instructions.");
+        return NULL;
+    }
+    const char *model_raw = json_get_str(api_kwargs, "model", NULL);
+    if (!cra_pf_nonblank(model_raw)) {
+        if (err_buf) snprintf(err_buf, err_len, "Codex Responses request 'model' must be a non-empty string.");
+        return NULL;
+    }
+    char *model = cra_pf_trimdup(model_raw);
+    json_node_t *normalized_input = preflight_codex_input_items(raw_input, drop_replay_item_ids, sanitize_harmony, err_buf, err_len);
+    if (!normalized_input) { free(model); return NULL; }
+    json_node_t *normalized = json_new_object();
+    json_object_set(normalized, "model", json_new_string(model));
+    {
+        char *raw_ins = cra_pf_pystr(json_object_get(api_kwargs, "instructions"));
+        char *ins_trim = cra_pf_trimdup(raw_ins);
+        free(raw_ins);
+        if (*ins_trim || !has_developer) {
+            const char *ins_val = *ins_trim ? ins_trim : SLERMES_DISPLAY_NAME;
+            char *ins = cra_pf_sanitize(ins_val, sanitize_harmony);
+            json_object_set(normalized, "instructions", json_new_string(ins ? ins : ""));
+            free(ins);
+        }
+        free(ins_trim);
+    }
+    json_object_set(normalized, "input", normalized_input);
+    json_object_set(normalized, "store", json_new_bool(0));
     json_node_t *tools = json_object_get(api_kwargs, "tools");
-    json_node_t *normalized_tools = NULL;
-    if (tools) {
-        if (tools->type != JSON_ARRAY) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request 'tools' must be a list when provided."); json_free(normalized_input); free(ins); return NULL; }
-        normalized_tools = json_new_array();
+    if (tools && tools->type != JSON_NULL) {
+        if (tools->type != JSON_ARRAY) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request 'tools' must be a list when provided."); json_free(normalized); free(model); return NULL; }
+        json_node_t *normalized_tools = json_new_array();
         size_t tn = json_array_count(tools);
         for (size_t i = 0; i < tn; i++) {
             json_node_t *tool = json_get(tools, i);
-            if (!tool || tool->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses tools[%zu] must be an object.", i); json_free(normalized_tools); json_free(normalized_input); free(ins); return NULL; }
-            const char *tt = json_get_str(tool, "type", "");
-            int builtin = 0; for (int b = 0; b < 7; b++) if (strcmp(tt, BUILTIN_TOOL_TYPES[b]) == 0) { builtin = 1; break; }
+            if (!tool || tool->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses tools[%zu] must be an object.", i); json_free(normalized_tools); json_free(normalized); free(model); return NULL; }
+            const char *tt = json_get_str(tool, "type", NULL);
+            int builtin = 0;
+            if (tt) { for (int b = 0; b < 7; b++) if (strcmp(tt, BUILTIN_TOOL_TYPES[b]) == 0) { builtin = 1; break; } }
             if (builtin) { json_array_append(normalized_tools, json_copy(tool)); continue; }
-            if (strcmp(tt, "function") != 0) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses tools[%zu] has unsupported type.", i); json_free(normalized_tools); json_free(normalized_input); free(ins); return NULL; }
+            if (!tt || strcmp(tt, "function") != 0) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses tools[%zu] has unsupported type.", i); json_free(normalized_tools); json_free(normalized); free(model); return NULL; }
             const char *name = json_get_str(tool, "name", NULL);
             json_node_t *params = json_object_get(tool, "parameters");
-            if (!name || !*name) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses tools[%zu] is missing a valid name.", i); json_free(normalized_tools); json_free(normalized_input); free(ins); return NULL; }
-            if (!params || params->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses tools[%zu] is missing valid parameters.", i); json_free(normalized_tools); json_free(normalized_input); free(ins); return NULL; }
-            const char *desc = json_get_str(tool, "description", "");
-            int strict = json_object_get(tool, "strict") ? (json_object_get(tool,"strict")->type==JSON_BOOL && json_object_get(tool,"strict")->bool_val ? 1 : 0) : 0;
+            if (!cra_pf_nonblank(name)) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses tools[%zu] is missing a valid name.", i); json_free(normalized_tools); json_free(normalized); free(model); return NULL; }
+            if (!params || params->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses tools[%zu] is missing valid parameters.", i); json_free(normalized_tools); json_free(normalized); free(model); return NULL; }
+            char *ntrim = cra_pf_trimdup(name);
+            char *desc = cra_pf_pystr(json_object_get(tool, "description"));
+            int strict = cra_pf_truthy(json_object_get(tool, "strict"));
             json_node_t *o = json_new_object();
             json_object_set(o, "type", json_new_string("function"));
-            json_object_set(o, "name", json_new_string(name));
-            json_object_set(o, "description", json_new_string(desc ? desc : ""));
+            json_object_set(o, "name", json_new_string(ntrim));
+            json_object_set(o, "description", json_new_string(desc));
             json_object_set(o, "strict", json_new_bool(strict));
             json_object_set(o, "parameters", json_copy(params));
+            free(ntrim); free(desc);
             json_array_append(normalized_tools, o);
         }
-    }
-    if (sanitize_harmony && normalized_tools) {
-        json_node_t *ns = neutralize_harmony_structure(normalized_tools);
-        json_free(normalized_tools);
-        normalized_tools = ns;
+        if (sanitize_harmony) {
+            json_node_t *ns = neutralize_harmony_structure(normalized_tools);
+            json_free(normalized_tools);
+            if (!ns) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses tools contain reserved harmony tokens."); json_free(normalized); free(model); return NULL; }
+            normalized_tools = ns;
+        }
+        json_object_set(normalized, "tools", normalized_tools);
     }
     json_node_t *store = json_object_get(api_kwargs, "store");
-    if (store && !(store->type == JSON_BOOL && store->bool_val == 0)) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses contract requires 'store' to be false."); json_free(normalized_tools); json_free(normalized_input); free(ins); return NULL; }
-    json_node_t *normalized = json_new_object();
-    json_object_set(normalized, "model", json_new_string(model));
-    json_object_set(normalized, "instructions", json_new_string(ins));
-    json_object_set(normalized, "input", normalized_input);
-    json_object_set(normalized, "store", json_new_bool(0));
-    if (normalized_tools) json_object_set(normalized, "tools", normalized_tools);
-    /* reasoning / include / service_tier / max_output_tokens / temperature / timeout */
+    if (store && !(store->type == JSON_BOOL && !store->bool_val)) {
+        if (err_buf) snprintf(err_buf, err_len, "Codex Responses contract requires 'store' to be false.");
+        json_free(normalized); free(model); return NULL;
+    }
     json_node_t *reasoning = json_object_get(api_kwargs, "reasoning");
     if (reasoning && reasoning->type == JSON_OBJECT) json_object_set(normalized, "reasoning", json_copy(reasoning));
     json_node_t *include = json_object_get(api_kwargs, "include");
     if (include && include->type == JSON_ARRAY) json_object_set(normalized, "include", json_copy(include));
     const char *st = json_get_str(api_kwargs, "service_tier", NULL);
-    if (st && *st) json_object_set(normalized, "service_tier", json_new_string(st));
+    if (cra_pf_nonblank(st)) { char *tr = cra_pf_trimdup(st); json_object_set(normalized, "service_tier", json_new_string(tr)); free(tr); }
+    json_node_t *text_node = json_object_get(api_kwargs, "text");
+    if (text_node && text_node->type == JSON_OBJECT && text_node->c.count > 0) json_object_set(normalized, "text", json_copy(text_node));
     json_node_t *mot = json_object_get(api_kwargs, "max_output_tokens");
-    if (mot && (mot->type == JSON_NUMBER)) { long v = (long)mot->num_val; if (v > 0) json_object_set(normalized, "max_output_tokens", json_new_number((double)v)); }
+    if (mot && mot->type == JSON_NUMBER && mot->num_val > 0) json_object_set(normalized, "max_output_tokens", json_new_number((double)(long)mot->num_val));
+    else if (mot && mot->type == JSON_BOOL && mot->bool_val) json_object_set(normalized, "max_output_tokens", json_new_number(1));
     json_node_t *to = json_object_get(api_kwargs, "timeout");
-    if (to && (to->type == JSON_NUMBER)) { double v = to->num_val; if (v > 0 && v < 1e308) json_object_set(normalized, "timeout", json_new_number(v)); }
+    if (to && to->type == JSON_NUMBER && to->num_val > 0 && to->num_val < 1e308) json_object_set(normalized, "timeout", json_new_number(to->num_val));
     json_node_t *temp = json_object_get(api_kwargs, "temperature");
     if (temp && temp->type == JSON_NUMBER) json_object_set(normalized, "temperature", json_new_number(temp->num_val));
+    else if (temp && temp->type == JSON_BOOL) json_object_set(normalized, "temperature", json_new_number(temp->bool_val ? 1 : 0));
     const char *pt_keys[] = {"tool_choice","parallel_tool_calls","prompt_cache_key","prompt_cache_retention"};
     for (int i = 0; i < 4; i++) {
         json_node_t *v = json_object_get(api_kwargs, pt_keys[i]);
-        if (v) json_object_set(normalized, pt_keys[i], json_copy(v));
+        if (v && v->type != JSON_NULL) json_object_set(normalized, pt_keys[i], json_copy(v));
     }
     json_node_t *cm = json_object_get(api_kwargs, "context_management");
     if (cm && cm->type == JSON_ARRAY && json_array_count(cm) > 0) json_object_set(normalized, "context_management", json_copy(cm));
     json_node_t *eh = json_object_get(api_kwargs, "extra_headers");
-    if (eh) {
-        if (eh->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request 'extra_headers' must be an object."); json_free(normalized); free(ins); return NULL; }
+    if (eh && eh->type != JSON_NULL) {
+        if (eh->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request 'extra_headers' must be an object."); json_free(normalized); free(model); return NULL; }
         json_node_t *nh = json_new_object();
-        /* no public iterator; copy known-string-valued headers via json_copy of whole node (best-effort) */
-        json_free(nh);
-        json_object_set(normalized, "extra_headers", json_copy(eh));
+        int bad_key = 0;
+        for (size_t i = 0; i < eh->c.count; i++) {
+            if (!cra_pf_nonblank(eh->c.keys[i])) { bad_key = 1; break; }
+            json_node_t *hv = eh->c.items[i];
+            if (!hv || hv->type == JSON_NULL) continue;
+            char *hk = cra_pf_trimdup(eh->c.keys[i]);
+            char *hval = cra_pf_pystr(hv);
+            json_object_set(nh, hk, json_new_string(hval));
+            free(hk); free(hval);
+        }
+        if (bad_key) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request 'extra_headers' keys must be non-empty strings."); json_free(nh); json_free(normalized); free(model); return NULL; }
+        if (nh->c.count > 0) json_object_set(normalized, "extra_headers", nh);
+        else json_free(nh);
     }
     json_node_t *eb = json_object_get(api_kwargs, "extra_body");
-    if (eb) {
-        if (eb->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request 'extra_body' must be an object."); json_free(normalized); free(ins); return NULL; }
-        if (json_array_count(eb) > 0 || eb->type == JSON_OBJECT) json_object_set(normalized, "extra_body", json_copy(eb));
+    if (eb && eb->type != JSON_NULL) {
+        if (eb->type != JSON_OBJECT) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request 'extra_body' must be an object."); json_free(normalized); free(model); return NULL; }
+        if (eb->c.count > 0) json_object_set(normalized, "extra_body", json_copy(eb));
     }
-    if (allow_stream) {
-        json_node_t *stream = json_object_get(api_kwargs, "stream");
-        if (stream && stream->type != JSON_BOOL) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses 'stream' must be true when set."); json_free(normalized); free(ins); return NULL; }
-        if (stream && stream->type == JSON_BOOL && stream->bool_val) json_object_set(normalized, "stream", json_new_bool(1));
-    } else if (json_object_get(api_kwargs, "stream")) {
-        if (err_buf) snprintf(err_buf, err_len, "Codex Responses stream flag is only allowed in fallback streaming requests."); json_free(normalized); free(ins); return NULL;
+    json_node_t *stream = json_object_get(api_kwargs, "stream");
+    if (!allow_stream) {
+        if (stream) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses stream flag is only allowed in fallback streaming requests."); json_free(normalized); free(model); return NULL; }
+    } else if (stream && stream->type != JSON_NULL) {
+        if (!(stream->type == JSON_BOOL && stream->bool_val)) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses 'stream' must be true when set."); json_free(normalized); free(model); return NULL; }
+        json_object_set(normalized, "stream", json_new_bool(1));
     }
-    free(ins);
+    {
+        const char *mraw = model_raw ? model_raw : "";
+        char mlow[16];
+        size_t ml = strlen(mraw);
+        int is_xai = 0;
+        if (ml >= 5) {
+            for (int i = 0; i < 5; i++) mlow[i] = (char)tolower((unsigned char)mraw[i]);
+            if (strncmp(mlow, "grok-", 5) == 0) is_xai = 1;
+        }
+        if (!is_xai && ml >= 10) {
+            char mlow10[11];
+            for (int i = 0; i < 10; i++) mlow10[i] = (char)tolower((unsigned char)mraw[i]);
+            mlow10[10] = '\0';
+            if (strcmp(mlow10, "x-ai/grok-") == 0) is_xai = 1;
+        }
+        json_node_t *ntools = json_object_get(normalized, "tools");
+        if (is_xai && ntools && json_array_count(ntools) > 0) cra_pf_strip_slash_enum(ntools);
+    }
+    {
+        static const char *allowed[] = {"model","instructions","input","tools","store","extra_headers","extra_body","reasoning","include","service_tier","text","max_output_tokens","timeout","temperature","tool_choice","parallel_tool_calls","prompt_cache_key","prompt_cache_retention","context_management",NULL};
+        for (size_t i = 0; i < api_kwargs->c.count; i++) {
+            const char *k = api_kwargs->c.keys[i];
+            int ok = 0;
+            for (int a = 0; allowed[a]; a++) if (strcmp(k, allowed[a]) == 0) { ok = 1; break; }
+            if (!ok && allow_stream && strcmp(k, "stream") == 0) ok = 1;
+            if (!ok) { if (err_buf) snprintf(err_buf, err_len, "Codex Responses request has unsupported field(s): %s.", k); json_free(normalized); free(model); return NULL; }
+        }
+    }
+    free(model);
     return normalized;
 }
 
