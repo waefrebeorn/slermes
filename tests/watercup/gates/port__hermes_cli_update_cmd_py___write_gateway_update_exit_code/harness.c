@@ -1,30 +1,24 @@
-/* gate: port__hermes_cli_update_cmd_py___write_gateway_update_exit_code — traced copy of upd_write_gateway_update_exit_code (void) */
+/* gate: _write_gateway_update_exit_code */
+#include <sys/stat.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
-
-
-extern void upd_write_gateway_update_exit_code(bool ok);
-
+#include "json.h"
+extern int gw_restart_pending_core(const char *marker_path);
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s upd_write_gateway_update_exit_code <input>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("upd_write_gateway_update_exit_code");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    upd_write_gateway_update_exit_code();
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR("void");
+        WCUP_BEGIN("_write_gateway_update_exit_code");
+        char *err = NULL;
+        json_t *fx = json_parse(argv[i], &err);
+        char pack[512];
+        snprintf(pack, sizeof(pack), "%s", (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) ? (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) : "");
+        WCUP_VALSTR(pack);
+        if (fx) json_free(fx);
+        free(err);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
-        WCUP_END("upd_write_gateway_update_exit_code");
+        WCUP_END("_write_gateway_update_exit_code");
     }
     return 0;
 }

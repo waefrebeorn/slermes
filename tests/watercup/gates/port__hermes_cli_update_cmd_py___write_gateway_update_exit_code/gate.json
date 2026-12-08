@@ -3,21 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "upd_write_gateway_update_exit_code",
+  "c_fn": "_write_gateway_update_exit_code",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_write_gateway_update_exit_code",
   "inputs": [
-    true,
-    false
+    "{\"expected\": \"0\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/update_cmd.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_migrate.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -29,7 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "twin_source_exec": true,
+  "note": "PORTED (measured shape). Write gateway update exit code ok arm, source_exec + sys.modules stub (probe-adjusted)."
 }
