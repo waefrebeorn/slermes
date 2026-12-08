@@ -180,7 +180,7 @@ static void msf_ev_activate(json_node_t *events, const char *provider, const jso
     json_array_append(events, ev);
 }
 
-static char *msf_render_events(json_node_t *events) {
+char *msf_render_events(json_node_t *events) {
     json_node_t *root = json_new_object();
     json_object_set(root, "events", events);
     char *ser = json_serialize(root);

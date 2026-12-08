@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_model_flow_azure_foundry",
+  "c_fn": "msf_model_flow_azure_foundry",
   "py_module": "hermes_cli/model_setup_flows_azure.py",
   "py_fn": "_model_flow_azure_foundry",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"env_api_key\": \"old-key-123456\", \"config\": {\"model\": {\"provider\": \"azure-foundry\", \"base_url\": \"https://old.azure.com/openai/v1\", \"api_mode\": \"chat_completions\", \"auth_mode\": \"api_key\"}}, \"asks\": [\"\", \"\", \"new-key-abcdef\", \"1\"], \"detect\": {\"api_mode\": \"chat_completions\", \"models\": [\"gpt-5.4\", \"claude-sonnet-4-6\"], \"reason\": \"GET /models responded\"}, \"ctx_len\": 128000, \"current_model\": \"\", \"load_cfg\": {\"model\": {\"provider\": \"azure-foundry\", \"base_url\": \"https://old.azure.com/openai/v1\", \"api_mode\": \"chat_completions\", \"default\": \"old-model\", \"api_key\": \"stale\"}}, \"env_openai_base\": \"https://api.openai.com/v1\", \"env_openai_key\": \"sk-x\", \"entra\": {\"adapter_missing\": false, \"installed\": true, \"info_ok\": true, \"env_sources\": [], \"error\": null, \"hint\": null, \"token_ok\": true, \"scope_default\": \"https://ai.azure.com/.default\"}, \"ask_endpoint\": \"\", \"ask_auth\": \"\", \"ask_api_key\": \"new-key-abcdef\", \"ask_pick\": \"1\"}",
+    "{\"env_api_key\": \"\", \"config\": {\"model\": {\"provider\": \"azure-foundry\", \"auth_mode\": \"entra_id\", \"entra\": {\"scope\": \"custom-scope\"}}}, \"asks\": [\"https://res.services.ai.azure.com/anthropic\", \"\", \"y\", \"2\", \"claude-sonnet-4-6\"], \"detect\": {\"api_mode\": \"\", \"models\": [], \"reason\": \"no response\"}, \"ctx_len\": null, \"current_model\": \"\", \"load_cfg\": {\"model\": {}}, \"env_openai_base\": null, \"env_openai_key\": null, \"entra\": {\"adapter_missing\": false, \"installed\": true, \"info_ok\": false, \"env_sources\": [], \"error\": \"chain exhausted\", \"hint\": null, \"token_ok\": true, \"scope_default\": \"https://ai.azure.com/.default\", \"info\": {\"ok\": false, \"env_sources\": [], \"error\": \"chain exhausted\", \"hint\": null}}, \"ask_endpoint\": \"https://res.services.ai.azure.com/anthropic\", \"ask_auth\": \"\", \"entra_save\": \"y\", \"ask_format\": \"2\", \"ask_pick\": \"claude-sonnet-4-6\"}",
+    "{\"env_api_key\": null, \"config\": {}, \"asks\": [null], \"detect\": {\"api_mode\": \"\", \"models\": [], \"reason\": \"\"}, \"ctx_len\": null, \"current_model\": \"\", \"load_cfg\": {\"model\": {}}, \"env_openai_base\": null, \"env_openai_key\": null, \"entra\": {\"adapter_missing\": false, \"installed\": true, \"info_ok\": true, \"env_sources\": [], \"error\": null, \"hint\": null, \"token_ok\": true, \"scope_default\": \"https://ai.azure.com/.default\"}, \"ask_endpoint\": null}",
+    "{\"env_api_key\": \"\", \"config\": {\"model\": {}}, \"asks\": [\"https://res.openai.azure.com/openai/v1\", \"2\", \"key-xyz\", \"\"], \"detect\": {\"api_mode\": \"chat_completions\", \"models\": [\"gpt-5.4\"], \"reason\": \"\"}, \"ctx_len\": 200000, \"current_model\": \"gpt-5.4\", \"load_cfg\": {\"model\": {\"provider\": \"azure-foundry\"}}, \"env_openai_base\": null, \"env_openai_key\": null, \"entra\": {\"adapter_missing\": true, \"installed\": true, \"info_ok\": true, \"env_sources\": [], \"error\": null, \"hint\": null, \"token_ok\": true, \"scope_default\": \"https://ai.azure.com/.default\"}, \"ask_endpoint\": \"https://res.openai.azure.com/openai/v1\", \"ask_auth\": \"2\", \"ask_api_key\": \"key-xyz\", \"ask_pick\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_model_setup_flows_py___model_flow_azure_foundry"
   ],
-  "note": "py_module re-pointed to hermes_cli/model_setup_flows_azure.py: the gate named a module that does not def _model_flow_azure_foundry (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "py_module re-pointed to hermes_cli/model_setup_flows_azure.py: the gate named a module that does not def _model_flow_azure_foundry (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "re-measured: all cups MATCH LIVE Python (seam-stubbed twin)"
 }
