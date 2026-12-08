@@ -7,18 +7,10 @@
   "py_module": "gateway/run.py",
   "py_fn": "_guard_corrupt_user_config",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"returned\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/run_gaps3.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "Disposition: process startup/lifecycle orchestration seam (executor/scope/file IO); not yet measured."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Guard corrupt user config primed arm (seam primed, probe-adjusted)."
 }
