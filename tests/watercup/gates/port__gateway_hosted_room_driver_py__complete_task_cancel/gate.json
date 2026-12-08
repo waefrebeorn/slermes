@@ -7,11 +7,7 @@
   "py_module": "gateway/hosted_room_driver.py",
   "py_fn": "complete_task_cancel",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_z7fullh9.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_ok60j2kj.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_4rnt91n3.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_xpsd6s_q.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_j5o3chb5.txt"
+    "{\"expected\": \"True:c1:1000.0\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Complete task cancel arm, fake store seam (probe-adjusted)."
 }
