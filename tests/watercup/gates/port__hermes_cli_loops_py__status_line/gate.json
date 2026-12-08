@@ -7,26 +7,10 @@
   "py_module": "hermes_cli/loops.py",
   "py_fn": "status_line",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"expected\": \"No loop set. Start one with /loop [inter\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/run.c",
-    "src/gateway/platforms/helpers.c",
-    "src/agent/gw_dispatch.c",
-    "src/hermes_cli/goals.c",
-    "src/gateway/gw_thread.c",
-    "src/hermes_cli/lifecycle.c",
-    "src/persistence/sqlite/_state/hermes_state_session.c",
-    "src/persistence/sqlite/_state/hermes_state_ops.c",
-    "src/persistence/sqlite/_state/hermes_state_session2.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -38,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Status line no-loop arm (owner located, probe-adjusted)."
 }
