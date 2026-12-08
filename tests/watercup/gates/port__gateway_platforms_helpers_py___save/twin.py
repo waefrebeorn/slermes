@@ -1,15 +1,46 @@
-"""twin for gateway/platforms/helpers.py:_save (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/helpers.py:_save."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import time
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/helpers.py"
     PY_FN = "_save"
-    C_FN = "cmd_save"
+    C_FN = "_save"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "_save" in vars(_v):
+                if getattr(_v, "__abstractmethods__", None):
+                    continue
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        _td = tempfile.mkdtemp()
+        _target = Path(_td) / "threads.json"
+        obj._state_path = lambda: _target
+        obj._io_lock = threading.RLock()
+        try:
+            r = obj._save()
+            return "returned" if r is None else "value"
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()

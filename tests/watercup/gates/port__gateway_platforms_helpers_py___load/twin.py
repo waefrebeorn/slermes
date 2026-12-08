@@ -1,15 +1,45 @@
-"""twin for gateway/platforms/helpers.py:_load (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/helpers.py:_load."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import time
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/helpers.py"
     PY_FN = "_load"
-    C_FN = "thread_tracker_load"
+    C_FN = "_load"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "_load" in vars(_v):
+                if getattr(_v, "__abstractmethods__", None):
+                    continue
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        _td = tempfile.mkdtemp()
+        _target = Path(_td) / "threads.json"
+        obj._state_path = lambda: _target
+        try:
+            r = obj._load()
+            return "count:%d" % len(r) if isinstance(r, list) else str(r)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()
