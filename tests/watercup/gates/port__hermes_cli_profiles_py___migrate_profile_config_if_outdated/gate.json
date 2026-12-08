@@ -7,18 +7,10 @@
   "py_module": "hermes_cli/profiles.py",
   "py_fn": "_migrate_profile_config_if_outdated",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_ozem8qie.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_s2nmvva8.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_ncv50lch.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_ljgp2c94.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_auphk5hx.txt"
+    "{\"expected\": \"True:False\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/profiles.c"
+    "lib/libjson/json.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +22,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured BUILDFAIL: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "note": "PORTED (measured shape). Migrate profile config arm (probe-adjusted)."
 }

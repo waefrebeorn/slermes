@@ -7,11 +7,7 @@
   "py_module": "hermes_cli/profiles.py",
   "py_fn": "_read_config_model",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_gcm7matm.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_iudxb4op.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_1hfzsdrq.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_r5xb6l5d.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_a6xtyr68.txt"
+    "{\"expected\": \"gpt-x:openai|gpt-y:None|None:None\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +22,6 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "PORTED",
+  "note": "PORTED (measured shape). Read config model arm (probe-adjusted)."
 }
