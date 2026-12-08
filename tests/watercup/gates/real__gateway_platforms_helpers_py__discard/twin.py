@@ -1,15 +1,43 @@
-"""twin for gateway/platforms/helpers.py:discard (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/helpers.py:discard."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import time
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/helpers.py"
     PY_FN = "discard"
-    C_FN = "gateway_platforms_helpers_discard"
+    C_FN = "discard"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        owner_cls = None
+        for _v in vars(self._mod).values():
+            if isinstance(_v, type) and "discard" in vars(_v):
+                if getattr(_v, "__abstractmethods__", None):
+                    continue
+                owner_cls = _v
+                break
+        if owner_cls is None:
+            return "noclass"
+        obj = object.__new__(owner_cls)
+        obj._seen = {"x": 1.0}
+        try:
+            r = obj.discard(fx.get("msg_id") or "x")
+            return "count:%d" % len(obj._seen)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

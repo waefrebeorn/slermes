@@ -1,15 +1,32 @@
-"""twin for gateway/platforms/helpers.py:greedy_pack_blocks (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/helpers.py:greedy_pack_blocks."""
+import json
+import os
+import sys
+import tempfile
+import threading
+import time
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/helpers.py"
     PY_FN = "greedy_pack_blocks"
     C_FN = "greedy_pack_blocks"
 
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        try:
+            r = self._fn(fx.get("blocks") or ["a", "b"], fx.get("limit") or 100)
+            return "count:%d" % len(r) if isinstance(r, list) else str(r)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()
