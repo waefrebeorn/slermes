@@ -1,15 +1,28 @@
-"""twin for tools/vision_tools.py:_detect_host_cpus (thin: shared runtime, cross-OS)."""
+"""twin for tools/vision_tools.py:_detect_host_cpus."""
+import asyncio
+import json
+import os
+import sys
+import tempfile
+import threading
+import types
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
 from watercup_twin_runtime import TwinBase
-
-
 
 class _Twin(TwinBase):
     PY_MODULE = "tools/vision_tools.py"
     PY_FN = "_detect_host_cpus"
-    C_FN = "vision_detect_host_cpus"
+    C_FN = "_detect_host_cpus"
+
+    def call(self, inp, inputs, idx=0):
+        fx = json.loads(inp)
+        return str(self._fn() >= 1)
+
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
