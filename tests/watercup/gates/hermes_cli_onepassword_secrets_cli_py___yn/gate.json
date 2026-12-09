@@ -23,11 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/onepassword_secrets_cli.py does not expose _yn (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _yn exists in hermes_cli/proxy_cli.py. Requeued for measurement.",
   "supersedes": [
     "hermes_cli_proxy_cli_py___yn",
     "port__hermes_cli_onepassword_secrets_cli_py___yn",
     "port__hermes_cli_proxy_cli_py___yn"
-  ]
+  ],
+  "previous_classification": "DEAD_PATH"
 }

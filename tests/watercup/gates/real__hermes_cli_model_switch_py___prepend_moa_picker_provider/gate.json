@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/model_switch.py does not expose _prepend_moa_picker_provider (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _prepend_moa_picker_provider exists in hermes_cli/model_switch_providers.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_model_switch_py___prepend_moa_picker_provider"
   ]

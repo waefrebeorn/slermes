@@ -31,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/kanban_db.py does not expose configured_max_in_progress (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies configured_max_in_progress exists in hermes_cli/kanban_db_dispatch.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH"
 }

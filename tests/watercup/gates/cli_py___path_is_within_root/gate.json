@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: cli.py does not expose _path_is_within_root (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _path_is_within_root exists in hermes_cli/worktree_ops.py. Requeued for measurement.",
   "previous_relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
   "supersedes": [
     "port__cli_py___path_is_within_root"

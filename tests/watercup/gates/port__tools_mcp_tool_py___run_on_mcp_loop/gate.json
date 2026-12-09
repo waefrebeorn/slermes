@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/mcp_tool.py does not expose _run_on_mcp_loop (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _run_on_mcp_loop exists in tools/mcp/loop.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_mcp_tool_py___run_on_mcp_loop"
   ]

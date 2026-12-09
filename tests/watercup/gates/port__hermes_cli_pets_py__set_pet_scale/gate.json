@@ -30,12 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
   "supersedes": [
     "hermes_cli_pets_py__set_pet_scale"
   ],
   "previous_classification": "DEAD_PATH",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured PORT_BLIND on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies set_pet_scale exists in hermes_cli/pets.py. Requeued for measurement.",
   "previous_relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body.",
   "superseded_by": "hermes_cli_pets_py__set_pet_scale"
 }

@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/agent_runtime_helpers.py does not expose cleanup_dead_connections (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies cleanup_dead_connections exists in agent/agent_runtime_helpers_dead_connections.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH"
 }

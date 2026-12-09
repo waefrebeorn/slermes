@@ -36,8 +36,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: cli.py does not expose _load_worktree_merge_cache (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _load_worktree_merge_cache exists in hermes_cli/worktree_ops.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

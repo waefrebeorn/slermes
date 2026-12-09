@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/plugins_cmd.py does not expose _install_metadata_path (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _install_metadata_path exists in hermes_cli/plugins_cmd_git.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH"
 }

@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/managed_tool_gateway.py does not expose managed_gateway_auth_headers (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies managed_gateway_auth_headers exists in tools/managed_gateway_auth.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_managed_tool_gateway_py__managed_gateway_auth_headers"
   ]

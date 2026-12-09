@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "note": "Disposition: gate py_fn is an unqualified dunder (no class encoded); LIVE resolution is class-ambiguous and the constant repr/init fields are not determinable from the gate. Not measurable as written."
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies __init__ exists in agent/auxiliary_client.py. Requeued for measurement.",
+  "note": "Disposition: gate py_fn is an unqualified dunder (no class encoded); LIVE resolution is class-ambiguous and the constant repr/init fields are not determinable from the gate. Not measurable as written.",
+  "previous_classification": "DEAD_PATH"
 }

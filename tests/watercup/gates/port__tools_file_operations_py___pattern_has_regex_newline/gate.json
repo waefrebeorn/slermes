@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/file_operations.py does not expose _pattern_has_regex_newline (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _pattern_has_regex_newline exists in tools/file_operations_search.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "supersedes": [
     "tools_file_operations_py___pattern_has_regex_newline"
