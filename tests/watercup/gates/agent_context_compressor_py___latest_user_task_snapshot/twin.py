@@ -8,8 +8,18 @@ class _Twin(TwinBase):
     PY_FN = "_latest_user_task_snapshot"
     C_FN = "ctxc_u_latest_user_task_snapshot"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        if isinstance(fx, dict) and fx.get("messages_hex"):
+            fx = _json.loads(bytes.fromhex(fx["messages_hex"]).decode("utf-8"))
+        mod = _sys.modules.get("agent.context_compressor")
+        r = mod.ContextCompressor._latest_user_task_snapshot(fx)
+        return r or ""
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

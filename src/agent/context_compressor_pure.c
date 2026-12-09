@@ -879,6 +879,382 @@ int cc_validate_summary_user_provenance(const char *summary, int has_user_turn) 
     return 0;
 }
 
+/* ── _latest_user_task_snapshot composition ────────────────────────────── */
+
+extern bool cc_is_real_user_message(const json_t *message);
+extern char *w10_compression_8beba6_elide(const char *text, long long limit);
+extern char *extract_user_instruction_from_skill_message(const char *content);
+
+static char *cc_dup_range(const char *b, const char *e) {
+    size_t n = (size_t)(e - b);
+    char *s = malloc(n + 1);
+    if (!s) return NULL;
+    memcpy(s, b, n);
+    s[n] = '\0';
+    return s;
+}
+
+static char *cc_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc_is_ws((unsigned char)*s)) s++;
+    const char *e = s + strlen(s);
+    while (e > s && cc_is_ws((unsigned char)e[-1])) e--;
+    return cc_dup_range(s, e);
+}
+
+/* Python " ".join(text.split()) */
+static char *cc_collapse_ws(const char *s) {
+    char *out = malloc(strlen(s) + 1);
+    if (!out) return NULL;
+    size_t oi = 0;
+    int in_ws = 1, started = 0;
+    for (const char *p = s; *p; p++) {
+        if (cc_is_ws((unsigned char)*p)) { in_ws = 1; continue; }
+        if (in_ws && started) out[oi++] = ' ';
+        in_ws = 0;
+        started = 1;
+        out[oi++] = *p;
+    }
+    out[oi] = '\0';
+    return out;
+}
+
+/* Python repr(str) for ASCII/UTF-8 text: single quotes preferred,
+ * double when text has ' but not "; escapes \\, quote, \n 
+ \t and
+ * control bytes <0x20 / ==0x7f as \xNN. Bytes >=0x80 pass through
+ * (assumes valid UTF-8 printable). */
+static char *cc_py_repr(const char *s) {
+    int has_sq = strchr(s, '\'') != NULL;
+    int has_dq = strchr(s, '"') != NULL;
+    char quote = (has_sq && !has_dq) ? '"' : '\'';
+    size_t cap = strlen(s) * 4 + 3;
+    char *out = malloc(cap);
+    if (!out) return NULL;
+    size_t oi = 0;
+    out[oi++] = quote;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        unsigned char c = *p;
+        if (c == (unsigned char)quote || c == '\\') {
+            out[oi++] = '\\';
+            out[oi++] = (char)c;
+        } else if (c == '\n') { out[oi++] = '\\'; out[oi++] = 'n'; }
+        else if (c == 13) { out[oi++] = '\\'; out[oi++] = 'r'; }
+        else if (c == '\t') { out[oi++] = '\\'; out[oi++] = 't'; }
+        else if (c < 0x20 || c == 0x7f) {
+            int w = snprintf(out + oi, cap - oi, "\\x%02x", c);
+            oi += (size_t)w;
+        } else {
+            out[oi++] = (char)c;
+        }
+    }
+    out[oi++] = quote;
+    out[oi] = '\0';
+    return out;
+}
+
+/* skills_loaded_by_scaffold non-empty predicate (session_rules/
+ * skill_commands semantics). */
+static int cc_skills_loaded_nonempty(const char *content) {
+    static const char AUTO_PREFIX[] = "[IMPORTANT: The \"";
+    static const char INVOCATION_PREFIX[] = "[IMPORTANT: The user has invoked the ";
+    size_t apl = strlen(AUTO_PREFIX);
+    if (strncmp(content, AUTO_PREFIX, apl) == 0) {
+        const char *q = strchr(content + apl, '"');
+        if (!q) return 0;
+        static const char SUFFIX[] =
+            "\" skill is auto-loaded. Follow its instructions for this session.]";
+        return strncmp(q, SUFFIX, strlen(SUFFIX)) == 0 &&
+               q[1 + strlen(SUFFIX) - 1] == ']';
+    }
+    if (strncmp(content, INVOCATION_PREFIX, strlen(INVOCATION_PREFIX)) != 0)
+        return 0;
+    const char *nl = strchr(content, '\n');
+    size_t hlen = nl ? (size_t)(nl - content) : strlen(content);
+    /* bundle marker in header? */
+    static const char BUNDLE_MARKER[] = " skill bundle,";
+    int is_bundle = 0;
+    for (size_t i = 0; i + strlen(BUNDLE_MARKER) <= hlen; i++) {
+        if (strncmp(content + i, BUNDLE_MARKER, strlen(BUNDLE_MARKER)) == 0) {
+            is_bundle = 1;
+            break;
+        }
+    }
+    if (is_bundle) {
+        /* ^Skills loaded: (.+)$ multiline */
+        const char *p = content;
+        while (p) {
+            if (strncmp(p, "Skills loaded: ", 15) == 0) {
+                const char *e = strchr(p, '\n');
+                size_t len = e ? (size_t)(e - p) : strlen(p);
+                /* any non-empty comma-separated stripped name */
+                for (size_t j = 15; j < len; j++) {
+                    if (!cc_is_ws((unsigned char)p[j]) && p[j] != ',') {
+                        /* ensure a name token exists (strip per part) */
+                        const char *parts = p + 15;
+                        const char *pe = p + len;
+                        while (parts < pe) {
+                            const char *comma = memchr(parts, ',', (size_t)(pe - parts));
+                            const char *end = comma ? comma : pe;
+                            const char *b = parts, *en = end;
+                            while (b < en && cc_is_ws((unsigned char)*b)) b++;
+                            while (en > b && cc_is_ws((unsigned char)en[-1])) en--;
+                            if (en > b) return 1;
+                            if (!comma) break;
+                            parts = comma + 1;
+                        }
+                        return 0;
+                    }
+                }
+                return 0;
+            }
+            p = nl ? strchr(p, '\n') : NULL;
+            if (p) p++;
+            nl = p ? strchr(p, '\n') : NULL;
+        }
+        return 0;
+    }
+    /* single skill: header endswith marker + name match non-empty */
+    static const char SINGLE_MARKER[] = "The full skill content is loaded below.]";
+    if (hlen < strlen(SINGLE_MARKER) ||
+        strncmp(content + hlen - strlen(SINGLE_MARKER), SINGLE_MARKER,
+                strlen(SINGLE_MARKER)) != 0)
+        return 0;
+    const char *after = content + strlen(INVOCATION_PREFIX);
+    if (*after != '"') return 0;
+    const char *close = strchr(after + 1, '"');
+    return close && close > after + 1;
+}
+
+/* describe_skill_invocation(content, separator=" ") semantics
+ * (session_rules.turns), incl. the auto-load typed-tail arm.
+ * Returns NULL when not scaffolding. */
+static char *cc_describe_typed(const char *content) {
+    static const char AUTO_PREFIX[] = "[IMPORTANT: The \"";
+    static const char INVOCATION_PREFIX[] = "[IMPORTANT: The user has invoked the ";
+    if (strncmp(content, AUTO_PREFIX, strlen(AUTO_PREFIX)) == 0) {
+        const char *nm = content + strlen(AUTO_PREFIX);
+        const char *close = strchr(nm, '"');
+        char *name = close ? cc_dup_range(nm, close) : strdup("");
+        static const char FOOTER_END[] =
+            "then run them with the terminal tool using the absolute path.";
+        const char *tail = "";
+        const char *ftr = NULL;
+        for (const char *p = content; (p = strstr(p, FOOTER_END)) != NULL; p++)
+            ftr = p;
+        char *result = NULL;
+        if (ftr) {
+            tail = ftr + strlen(FOOTER_END);
+            while (cc_is_ws((unsigned char)*tail)) tail++;
+            /* trailing block ends */
+            static const char *starts[3] = {
+                "[Skill config (", "[Skill setup note: ",
+                "[This skill has supporting files" };
+            static const char *ends[3] = { "\n]", "]\n\n", "/scripts/foo.js`)." };
+            for (;;) {
+                int cut_done = 0;
+                for (int i = 0; i < 3; i++) {
+                    if (strncmp(tail, starts[i], strlen(starts[i])) == 0) {
+                        const char *cut = strstr(tail, ends[i]);
+                        if (cut) {
+                            tail = cut + strlen(ends[i]);
+                            while (cc_is_ws((unsigned char)*tail)) tail++;
+                        } else {
+                            tail = tail + strlen(tail);
+                        }
+                        cut_done = 1;
+                        break;
+                    }
+                }
+                if (!cut_done) break;
+            }
+            char *stripped = cc_strip_dup(tail);
+            if (stripped && stripped[0]) {
+                result = cc_collapse_ws(stripped);
+            }
+            free(stripped);
+        }
+        if (!result) {
+            if (name && name[0]) {
+                size_t need = strlen(name) + 2;
+                result = malloc(need);
+                if (result) snprintf(result, need, "/%s", name);
+            }
+        }
+        free(name);
+        return result;
+    }
+    if (strncmp(content, INVOCATION_PREFIX, strlen(INVOCATION_PREFIX)) != 0)
+        return NULL;
+    const char *after = content + strlen(INVOCATION_PREFIX);
+    char *name = strdup("");
+    if (*after == '"') {
+        const char *close = strchr(after + 1, '"');
+        if (close) {
+            free(name);
+            name = cc_strip_dup(cc_dup_range(after + 1, close));
+            /* cc_strip_dup of temp: leak-free path below handles */
+        }
+    }
+    char *instruction = extract_user_instruction_from_skill_message(content);
+    char *result = NULL;
+    if (instruction && strcmp(instruction, content) != 0) {
+        /* keep side before excerpt joint (0x1e), collapse ws */
+        char *joint = strchr(instruction, 30);
+        if (joint) *joint = '\0';
+        char *collapsed = cc_collapse_ws(instruction);
+        if (collapsed && collapsed[0]) {
+            if (name && name[0]) {
+                const char *label_start = name[0] == '/' ? name : NULL;
+                size_t need = strlen(name) + strlen(collapsed) + 3;
+                result = malloc(need);
+                if (result) {
+                    if (label_start)
+                        snprintf(result, need, "%s %s", name, collapsed);
+                    else
+                        snprintf(result, need, "/%s %s", name, collapsed);
+                }
+            } else {
+                result = collapsed;
+                collapsed = NULL;
+            }
+        }
+        free(collapsed);
+    }
+    if (!result && name && name[0]) {
+        size_t need = strlen(name) + 2;
+        result = malloc(need);
+        if (result) {
+            if (name[0] == '/') snprintf(result, need, "%s", name);
+            else snprintf(result, need, "/%s", name);
+        }
+    }
+    free(instruction);
+    free(name);
+    return result;
+}
+
+/* _typed_user_text */
+static char *cc_typed_user_text(const char *content) {
+    if (cc_skills_loaded_nonempty(content)) {
+        char *d = cc_describe_typed(content);
+        if (d) return d;
+        return strdup("");
+    }
+    return strdup(content);
+}
+
+/* _authored_request_text: restated (after last replay header,
+ * stripped) minus gateway reply pointer at string start, stripped. */
+static char *cc_authored_request_text(const json_t *content) {
+    char *ctext = cc_content_text_for_contains(content);
+    char *text = cc_strip_dup(ctext);
+    free(ctext);
+    static const char REPLAY_HEADER[] =
+        "[STILL IN PROGRESS \xE2\x80\x94 this is the active request, "
+        "restated after the compaction boundary because it was not "
+        "finished yet. Continue it; do not start over.]";
+    const char *found = NULL;
+    for (const char *p = text; (p = strstr(p, REPLAY_HEADER)) != NULL; p++)
+        found = p;
+    if (found) {
+        char *after = cc_strip_dup(found + strlen(REPLAY_HEADER));
+        free(text);
+        text = after;
+    }
+    /* reply pointer sub (anchored) */
+    const char *q = text;
+    static const char TRIGGER_OPEN[] = "[Triggering message id: ";
+    if (strncmp(q, TRIGGER_OPEN, strlen(TRIGGER_OPEN)) == 0) {
+        const char *eol = strstr(q, "]\n\n");
+        if (eol) q = eol + 3;
+    }
+    static const char REPLY_OPEN[] = "[Replying to";
+    if (strncmp(q, REPLY_OPEN, strlen(REPLY_OPEN)) == 0) {
+        const char *p = q + strlen(REPLY_OPEN);
+        static const char ALT1[] = " your previous message";
+        static const char ALT2[] = " an earlier scheduled cron delivery (";
+        if (strncmp(p, ALT1, strlen(ALT1)) == 0) {
+            p += strlen(ALT1);
+        } else if (strncmp(p, ALT2, strlen(ALT2)) == 0) {
+            const char *close = strchr(p + strlen(ALT2), ')');
+            if (close && close[1] == '\n') p = close + 1;
+        }
+        if (strncmp(p, ": \"", 3) == 0) {
+            const char *end = strstr(p + 3, "\"]\n\n");
+            if (end) {
+                char *stripped = cc_strip_dup(end + 4);
+                free(text);
+                return stripped;
+            }
+        }
+    }
+    char *stripped = cc_strip_dup(text);
+    free(text);
+    return stripped;
+}
+
+/* PoP: cc_latest_user_task_snapshot @ agent/context_compressor.py:_latest_user_task_snapshot */
+/* Returns a NEW string, or NULL (Python None). Length checks use
+ * byte length; Python uses codepoint length (equal for ASCII). */
+char *cc_latest_user_task_snapshot(const json_t *messages) {
+    if (!messages || messages->type != JSON_ARRAY) return NULL;
+    static const char PREFIX[] =
+        "User asked (deterministic, from compacted turns): ";
+    static const char SUFFIX[] =
+        "\nHistorical only; newer protected-tail messages after this summary win.";
+    long n = json_array_size(messages);
+    for (long i = n - 1; i >= 0; i--) {
+        const json_t *msg = json_array_get(messages, i);
+        if (!msg || msg->type != JSON_OBJECT) continue;
+        const json_t *role = json_obj_get(msg, "role");
+        if (!role || role->type != JSON_STRING ||
+            strcmp(role->str_val, "user") != 0)
+            continue;
+        if (!cc_is_real_user_message(msg)) continue;
+        const json_t *content = json_obj_get(msg, "content");
+        char *ctext = cc_content_text_for_contains(content);
+        char *typed = cc_typed_user_text(ctext);
+        free(ctext);
+        char *stripped = cc_strip_dup(typed);
+        free(typed);
+        char *text = cc_redact_compaction_text(stripped);
+        free(stripped);
+        if (!text || !text[0]) { free(text); continue; }
+        if (strlen(text) > 1400) {
+            char *authored = cc_authored_request_text(content);
+            char *redacted = authored ? cc_redact_compaction_text(authored) : NULL;
+            free(authored);
+            if (redacted && redacted[0]) {
+                free(text);
+                text = redacted;
+            } else {
+                free(redacted);
+            }
+        }
+        char *collapsed = cc_collapse_ws(text);
+        free(text);
+        text = collapsed;
+        char *rendered;
+        if (strlen(text) <= 1400) {
+            rendered = cc_py_repr(text);
+        } else {
+            char *reprd = cc_py_repr(text);
+            rendered = reprd ? w10_compression_8beba6_elide(reprd, 1400) : NULL;
+            free(reprd);
+        }
+        free(text);
+        if (!rendered) return NULL;
+        size_t need = strlen(PREFIX) + strlen(rendered) + strlen(SUFFIX) + 1;
+        char *out = malloc(need);
+        if (!out) { free(rendered); return NULL; }
+        snprintf(out, need, "%s%s%s", PREFIX, rendered, SUFFIX);
+        free(rendered);
+        return out;
+    }
+    return NULL;
+}
+
 /* ── #132934: a handoff the model PARAPHRASED behind the bracketed marker ────────────────────────────────
  * session_rules/turns.py:520-545. The marker alone is not enough (a reply may quote it while discussing
  * compaction), so the opening window must carry compaction vocabulary AND the body must keep a task section. */
