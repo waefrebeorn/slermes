@@ -7,7 +7,16 @@
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "resolve_aws_auth_env_var",
   "inputs": [
-    "{\"env\": {}, \"expected\": \"None\"}"
+    "{\"env\":{\"AWS_BEARER_TOKEN_BEDROCK\":\"tok\"}}",
+    "{\"env\":{\"AWS_ACCESS_KEY_ID\":\"id\"}}",
+    "{\"env\":{\"AWS_ACCESS_KEY_ID\":\"id\",\"AWS_SECRET_ACCESS_KEY\":\"sec\"}}",
+    "{\"env\":{\"AWS_PROFILE\":\"prof\",\"AWS_ACCESS_KEY_ID\":\"id\"}}",
+    "{\"env\":{\"AWS_BEARER_TOKEN_BEDROCK\":\"  \",\"AWS_PROFILE\":\"prof\"}}",
+    "{\"env\":{\"AWS_CONTAINER_CREDENTIALS_RELATIVE_URI\":\"/v2/cred\"}}",
+    "{\"env\":{\"AWS_WEB_IDENTITY_TOKEN_FILE\":\"/sa/token\"}}",
+    "{\"env\":{}}",
+    "{}",
+    "{\"env\":{\"AWS_PROFILE\":\"p\",\"AWS_BEARER_TOKEN_BEDROCK\":\"t\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to resolve_aws_auth_env_var (provider_bedrock.c) with per-case setenv/unsetenv over the six chain vars; 10 discriminating cases (bearer, incomplete key pair -> None, complete pair, profile after incomplete pair, whitespace-only bearer falling through to profile, container-creds URI, web-identity file, empty env, absent env, bearer priority over profile). Port fix: group membership now requires a non-empty value after stripping, like Python env.get(var, '').strip() -- whitespace-only values previously counted as set. Boto3-chain fallback unmeasured (twin seam-disables it; C has no chain).",
   "note": "PORTED (measured shape). Resolve aws auth env var no-credentials arm (seam primed, probe-adjusted)."
 }

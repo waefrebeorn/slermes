@@ -822,19 +822,23 @@ bool model_supports_tool_use(const char *model_id) {
 /* Port of Python bedrock_adapter.resolve_aws_auth_env_var().
  * Checks 5 AWS credential env vars in priority order.
  * Returns the env var name, or NULL if none found. */
+static int aws_env_set(const char *name) {
+    /* Python: env.get(var, "").strip() must be truthy for every var
+     * in the group; whitespace-only values do not count as set. */
+    const char *v = getenv(name);
+    if (!v) return 0;
+    while (*v == 32 || *v == 9 || *v == 10 || *v == 13 || *v == 11 || *v == 12) v++;
+    return *v != 0;
+}
+
 const char *resolve_aws_auth_env_var(void) {
-    const char *v;
-    v = getenv("AWS_BEARER_TOKEN_BEDROCK");
-    if (v && v[0]) return "AWS_BEARER_TOKEN_BEDROCK";
-    v = getenv("AWS_ACCESS_KEY_ID");
-    if (v && v[0] && getenv("AWS_SECRET_ACCESS_KEY") && getenv("AWS_SECRET_ACCESS_KEY")[0])
+    if (aws_env_set("AWS_BEARER_TOKEN_BEDROCK")) return "AWS_BEARER_TOKEN_BEDROCK";
+    if (aws_env_set("AWS_ACCESS_KEY_ID") && aws_env_set("AWS_SECRET_ACCESS_KEY"))
         return "AWS_ACCESS_KEY_ID";
-    v = getenv("AWS_PROFILE");
-    if (v && v[0]) return "AWS_PROFILE";
-    v = getenv("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI");
-    if (v && v[0]) return "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI";
-    v = getenv("AWS_WEB_IDENTITY_TOKEN_FILE");
-    if (v && v[0]) return "AWS_WEB_IDENTITY_TOKEN_FILE";
+    if (aws_env_set("AWS_PROFILE")) return "AWS_PROFILE";
+    if (aws_env_set("AWS_CONTAINER_CREDENTIALS_RELATIVE_URI"))
+        return "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI";
+    if (aws_env_set("AWS_WEB_IDENTITY_TOKEN_FILE")) return "AWS_WEB_IDENTITY_TOKEN_FILE";
     return NULL;
 }
 
