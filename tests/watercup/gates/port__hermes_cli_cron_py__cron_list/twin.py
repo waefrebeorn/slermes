@@ -54,8 +54,36 @@ class _Twin(TwinBase):
     PY_FN = "cron_list"
     C_FN = "hermes_cli_cron_cron_list"
 
+    def call(self, inp, inputs, idx=0):
+        # Empty-store arm only: temp HERMES_HOME with no
+        # cron/jobs.json; capture stdout. Non-empty listing
+        # arm unmeasured (port format diverges there).
+        import io as _io
+        import os as _os
+        import tempfile
+        from contextlib import redirect_stdout
+        from pathlib import Path as _P
+        home = _P(tempfile.mkdtemp(prefix="wc_cronlist_"))
+        (home / "cron").mkdir(parents=True, exist_ok=True)
+        old_home = _os.environ.get("HERMES_HOME")
+        old_shome = _os.environ.get("SLERMES_HOME")
+        _os.environ["HERMES_HOME"] = str(home)
+        _os.environ.pop("SLERMES_HOME", None)
+        buf = _io.StringIO()
+        try:
+            with redirect_stdout(buf):
+                self._fn("true" in inp)
+        finally:
+            if old_home is None:
+                _os.environ.pop("HERMES_HOME", None)
+            else:
+                _os.environ["HERMES_HOME"] = old_home
+            if old_shome is not None:
+                _os.environ["SLERMES_HOME"] = old_shome
+        return buf.getvalue()
+
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()

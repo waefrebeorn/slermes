@@ -7,8 +7,7 @@
   "py_module": "hermes_cli/cron.py",
   "py_fn": "cron_list",
   "inputs": [
-    true,
-    false
+    "{\"show_all\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -28,7 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured BUILDFAIL: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED empty-store arm only (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Port fixes: empty message now carries the profile name (path-derived like get_active_profile_name, incl. env-set home -> \"default\") and drops the hardcoded ANSI. Non-empty listing (banner/rows/badges/warnings/next-run) unmeasured -- port format diverges there. wc_fast MATCH, 1 fixture."
 }

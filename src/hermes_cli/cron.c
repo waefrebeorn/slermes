@@ -6,6 +6,7 @@
 #define _GNU_SOURCE
 
 #include "hermes_json.h"
+#include "slermes_home.h"
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -313,12 +314,44 @@ static void cj_warn_if_gateway_not_running(void) {
     printf("     Check status:   hermes cron status\n");
 }
 
+/* PoP: get_active_profile_name @ hermes_cli/profiles.py (path-derived):
+ * default home -> "default"; <default>/profiles/<name> -> name;
+ * anything else -> "custom". */
+static void cron_profile_name(char *buf, size_t bufsz) {
+    const char *home = slermes_home();
+    /* Python: get_default_hermes_root() is HERMES_HOME itself when
+     * set, so an env-set home always compares equal -> "default". */
+    const char *hh = getenv("HERMES_HOME");
+    if (hh && *hh && strcmp(hh, home) == 0) { snprintf(buf, bufsz, "default"); return; }
+    const char *suffix = NULL;
+    size_t hl = strlen(home);
+    if (hl > 8 && strcmp(home + hl - 8, "/.hermes") == 0) suffix = "default";
+    else if (hl > 9 && strcmp(home + hl - 9, "/.slermes") == 0) suffix = "default";
+    if (suffix) { snprintf(buf, bufsz, "%s", suffix); return; }
+    const char *seg = strstr(home, "/profiles/");
+    if (seg) {
+        const char *p = seg + 10;
+        const char *slash = strchr(p, '/');
+        size_t n = slash ? (size_t)(slash - p) : strlen(p);
+        if (n >= 1 && n <= 64 && !slash) {
+            int ok = (p[0] >= 'a' && p[0] <= 'z') || (p[0] >= '0' && p[0] <= '9');
+            for (size_t i = 0; i < n && ok; i++)
+                ok = (p[i] >= 'a' && p[i] <= 'z') || (p[i] >= '0' && p[i] <= '9') ||
+                     p[i] == '-' || p[i] == '_';
+            if (ok) { snprintf(buf, bufsz, "%.*s", (int)n, p); return; }
+        }
+    }
+    snprintf(buf, bufsz, "custom");
+}
+
 /* PoP: hermes_cli_cron_cron_list @ hermes_cli/cron.py:cron_list */
 void hermes_cli_cron_cron_list(int show_all) {
     json_t *jobs = cronjobs_list_jobs(show_all ? true : false);
     if (!jobs || json_len(jobs) == 0) {
-        printf("\033[2mNo scheduled jobs.\033[0m\n");
-        printf("\033[2mCreate one with 'hermes cron create ...' or the /cron command in chat.\033[0m\n");
+        char prof[128];
+        cron_profile_name(prof, sizeof(prof));
+        printf("No scheduled jobs in profile '%s'.\n", prof);
+        printf("Create one with 'hermes cron create ...' or the /cron command in chat.\n");
         if (jobs) json_free(jobs);
         return;
     }
