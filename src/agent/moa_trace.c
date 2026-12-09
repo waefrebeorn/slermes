@@ -224,3 +224,97 @@ char *mt_traces_dir_json(const json_t *fx) {
     snprintf(buf, sizeof(buf), "%s/moa-traces", home);
     return strdup(buf);
 }
+
+static void mt_sanitize_session_id(const char *session_id, char *dst, size_t dstsz) {
+    if (!session_id || !*session_id) {
+        snprintf(dst, dstsz, "unknown-session");
+        return;
+    }
+    size_t pos = 0;
+    for (const unsigned char *q = (const unsigned char *)session_id; *q && pos + 1 < dstsz; q++) {
+        bool ok = (*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') ||
+                  (*q >= '0' && *q <= '9') || *q == '-' || *q == '_' || *q == '.';
+        dst[pos++] = ok ? (char)*q : '_';
+    }
+    dst[pos] = '\0';
+}
+
+/* PoP: mt_save_moa_turn_json @ agent/moa_trace.py:save_moa_turn */
+/* fx carries kwargs + "base_dir" (own temp root) ; returns 1 if written. */
+int mt_save_moa_turn_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "base_dir") : NULL;
+    if (!bv || bv->type != JSON_STRING || !bv->str_val || !*bv->str_val) return 0;
+    const json_t *sv = json_obj_get(fx, "session_id");
+    const char *sid = (sv && sv->type == JSON_STRING) ? sv->str_val : NULL;
+    const json_t *pv = json_obj_get(fx, "preset_name");
+    const json_t *st = json_obj_get(fx, "aggregator_streamed");
+    bool streamed = st && st->type == JSON_BOOL && st->bool_val;
+    const json_t *ao = json_obj_get(fx, "aggregator_output");
+    bool ao_truthy = false;
+    if (ao) {
+        switch (ao->type) {
+        case JSON_BOOL: ao_truthy = ao->bool_val; break;
+        case JSON_NUMBER: ao_truthy = ao->num_val != 0.0; break;
+        case JSON_STRING: ao_truthy = ao->str_val && ao->str_val[0] != '\0'; break;
+        case JSON_ARRAY: case JSON_OBJECT: ao_truthy = ao->c.count > 0; break;
+        default: ao_truthy = false; break;
+        }
+    }
+    const char *loc = !streamed ? "inline"
+                    : ao_truthy ? "inline_from_stream"
+                    : "assistant_message_in_session_db";
+    json_t *record = json_object();
+    json_set(record, "ts", json_number((double)time(NULL)));
+    json_set(record, "session_id", sv ? json_copy((json_t *)sv) : json_null());
+    json_set(record, "preset", pv ? json_copy((json_t *)pv) : json_null());
+    json_t *refs = json_array();
+    const json_t *rv = json_obj_get(fx, "references");
+    if (rv && rv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < rv->c.count; i++) {
+            const json_t *triple = rv->c.items[i];
+            const json_t *lv = triple && triple->type == JSON_ARRAY && triple->c.count > 0
+                               ? triple->c.items[0] : NULL;
+            const json_t *acct = triple && triple->type == JSON_ARRAY && triple->c.count > 2
+                                 ? triple->c.items[2] : NULL;
+            json_append(refs, mt_slot_trace_build(acct,
+                                (lv && lv->type == JSON_STRING) ? lv->str_val : "",
+                                true, false, NULL));
+        }
+    }
+    json_set(record, "references", refs);
+    json_t *agg = json_object();
+    static const char *const AGG_KEYS[] = {
+        "aggregator_label", "aggregator_model", "aggregator_provider",
+        "aggregator_temperature", "aggregator_input_messages", "aggregator_output", NULL};
+    static const char *const AGG_OUT[] = {
+        "label", "model", "provider", "temperature",
+        "input_messages", "output", NULL};
+    for (int i = 0; AGG_KEYS[i]; i++) {
+        const json_t *v = json_obj_get(fx, AGG_KEYS[i]);
+        json_set(agg, AGG_OUT[i], v ? json_copy((json_t *)v) : json_null());
+    }
+    json_set(agg, "streamed", json_bool(streamed));
+    json_set(agg, "output_location", json_string(loc));
+    json_set(record, "aggregator", agg);
+
+    char san[512];
+    mt_sanitize_session_id(sid, san, sizeof(san));
+    char path[1400];
+    snprintf(path, sizeof(path), "%s/%s.jsonl", bv->str_val, san);
+    /* mkdir -p base */
+    char dirbuf[1400];
+    snprintf(dirbuf, sizeof(dirbuf), "%s", bv->str_val);
+    for (char *q = dirbuf + 1; *q; q++) {
+        if (*q == '/') { *q = '\0'; mkdir(dirbuf, 0777); *q = '/'; }
+    }
+    mkdir(dirbuf, 0777);
+    char *line = json_serialize(record);
+    json_free(record);
+    if (!line) return 0;
+    FILE *f = fopen(path, "a");
+    if (!f) { free(line); return 0; }
+    fprintf(f, "%s\n", line);
+    fclose(f);
+    free(line);
+    return 1;
+}
