@@ -420,6 +420,101 @@ static json_t *ve2_split_shell_segments(ve2_ctx *c, const char *command, bool po
     return segs;
 }
 
+/* Real shlex.split seam for ve_split_shell_segments_pub (argv
+ * object {raw, posix}). Returns a JSON string array, or a
+ * {"__raise__":"ValueError", ...} object on unbalanced input,
+ * mirroring CPython shlex (comments disabled). */
+static json_t *ve2_shlex_split_seam(void *ud, const char *name, const json_t *args) {
+    (void)ud; (void)name;
+    const json_t *rawv = args ? json_obj_get(args, "raw") : NULL;
+    const json_t *posv = args ? json_obj_get(args, "posix") : NULL;
+    const char *s = (rawv && rawv->type == JSON_STRING && rawv->str_val) ? rawv->str_val : "";
+    int posix = !(posv && posv->type == JSON_BOOL && !posv->bool_val);
+    json_t *out = ve2_arr();
+    char tok[2048];
+    size_t tlen = 0;
+    int started = 0;
+    const char *p = s;
+    int fail = 0;
+    while (*p && !fail) {
+        char c = *p;
+        if (c == ' ' || c == 9 || c == 13 || c == 10) {
+            if (started) {
+                tok[tlen] = '\0';
+                json_append(out, ve2_js(tok));
+                tlen = 0; started = 0;
+            }
+            p++;
+            continue;
+        }
+        if (c == 92) {   /* backslash */
+            if (!p[1]) { fail = 1; break; }
+            if (posix) {
+                if (tlen < sizeof(tok) - 1) tok[tlen++] = p[1];
+            } else {
+                if (tlen < sizeof(tok) - 1) tok[tlen++] = 92;
+                if (tlen < sizeof(tok) - 1) tok[tlen++] = p[1];
+            }
+            started = 1;
+            p += 2;
+            continue;
+        }
+        if (c == '\'' || c == '"') {
+            char q = c;
+            started = 1;
+            if (!posix && tlen < sizeof(tok) - 1) tok[tlen++] = q;
+            p++;
+            int closed = 0;
+            while (*p) {
+                if (posix && q == '"' && *p == 92 && p[1]) {
+                    char nx = p[1];
+                    if (nx == '$' || nx == '`' || nx == '"' || nx == 92) {
+                        if (tlen < sizeof(tok) - 1) tok[tlen++] = nx;
+                        p += 2;
+                        continue;
+                    }
+                    if (nx == 10) { p += 2; continue; }
+                    if (tlen < sizeof(tok) - 1) tok[tlen++] = *p;
+                    p++;
+                    continue;
+                }
+                if (*p == q) { closed = 1; p++; break; }
+                if (tlen < sizeof(tok) - 1) tok[tlen++] = *p;
+                p++;
+            }
+            if (!posix && closed && tlen < sizeof(tok) - 1) tok[tlen++] = q;
+            if (!closed) fail = 1;
+            continue;
+        }
+        if (tlen < sizeof(tok) - 1) tok[tlen++] = c;
+        started = 1;
+        p++;
+    }
+    if (!fail && started) {
+        tok[tlen] = '\0';
+        json_append(out, ve2_js(tok));
+    }
+    if (fail) {
+        json_free(out);
+        json_t *r = ve2_obj();
+        json_set(r, "__raise__", ve2_js("ValueError"));
+        json_set(r, "msg", ve2_js("No closing quotation"));
+        return r;
+    }
+    return out;
+}
+
+/* Public entry: _split_shell_segments over a real shlex seam.
+ * Returns [{tokens:[...], following_operator:str|None}]. Caller frees. */
+json_t *ve_split_shell_segments(const char *command, bool posix) {
+    ve2_ctx c;
+    memset(&c, 0, sizeof(c));
+    c.seam = ve2_shlex_split_seam;
+    c.seam_ud = NULL;
+    json_t *r = ve2_split_shell_segments(&c, command, posix);
+    return r ? r : ve2_arr();
+}
+
 /* PoP: ve2_segment_status @ agent/verification_evidence.py:_segment_status */
 static json_t *ve2_segment_status(const json_t *segments, long match_index,
                                   long exit_code, const json_t *pipeline) {

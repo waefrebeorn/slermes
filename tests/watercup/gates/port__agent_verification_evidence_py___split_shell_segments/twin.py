@@ -17,7 +17,17 @@ class _Twin(TwinBase):
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
-        return str(self._fn(fx.get("command") or ""))
+        # Strengthened: pass the fixture command (and posix when
+        # present) instead of forcing "" for every input.
+        # command_hex carries byte-exact commands whose JSON
+        # encoding would desync wc_fast argv quoting.
+        if "command_hex" in fx:
+            cmd = bytes.fromhex(str(fx.get("command_hex"))).decode("utf-8")
+        else:
+            cmd = fx.get("command")
+        if "posix" in fx:
+            return str(self._fn(cmd, posix=bool(fx.get("posix"))))
+        return str(self._fn(cmd))
 
 
     def norm(self, c, result):

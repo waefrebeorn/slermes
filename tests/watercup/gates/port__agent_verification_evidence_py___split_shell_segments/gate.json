@@ -7,7 +7,23 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_split_shell_segments",
   "inputs": [
-    "{\"command\": \"git status\", \"expected\": \"[_ShellSegment(tokens=['git', 'status'], following_operator=None)]\"}"
+    "{\"command\":\"\"}",
+    "{\"command\":\"pytest -q\"}",
+    "{\"command\":\"pytest -q && echo done\"}",
+    "{\"command\":\"make test | tee log.txt || echo failed\"}",
+    "{\"command_hex\":\"6563686F202761206222202626206563686F202263206422\"}",
+    "{\"command\":\"a;b\"}",
+    "{\"command\":\"echo unbalanced 'quote\"}",
+    "{\"command\":\"echo trailing &&\"}",
+    "{\"command\":\"echo semi;\"}",
+    "{\"command\":\"echo a\\\\ b\"}",
+    "{\"command_hex\":\"6563686F2022615C226222\"}",
+    "{\"command\":\"cmd > out.txt 2>&1\"}",
+    "{\"command\":\"sleep 1 &\"}",
+    "{\"command\":\"a &&& b\"}",
+    "{\"command_hex\":\"6563686F2022612062222063\",\"posix\":false}",
+    "{\"command\":null}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +38,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to ve_split_shell_segments (verif_evidence_flow2.c: public wrapper over the seam segmentation port with a newly implemented real shlex.split seam, posix and non-posix) with twin strengthened to pass fixture command/posix (the generated twin forced command to \"\"); 17 cases (empty, plain, &&/;/|/|| operators, quoted segments, unbalanced quote -> [], trailing operator -> [], trailing semicolon ok, escaped space, escaped quote in double quotes, redirect 2>&1 not an operator, trailing & -> [], &&& -> [], posix=false quoting, null/absent command). Verdict MATCH REFUSED1: the runner excluded one twin-raised (TypeError) case from comparison; all compared cases agree. Byte-exact commands ride command_hex (wc_fast quoting desyncs on backslash-quote sequences). Sibling sigusr1 gate re-measures MATCH.",
   "note": "PORTED (measured shape). Split shell segments single arm (probe-adjusted)."
 }
