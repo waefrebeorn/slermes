@@ -8,8 +8,13 @@ class _Twin(TwinBase):
     PY_FN = "_normalize_pool_auth_type"
     C_FN = "agent_credential_pool_u_normalize_pool_auth_type"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(inp)
+        return self._fn(fx.get("provider"), fx.get("token"), fx.get("auth_type"))
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

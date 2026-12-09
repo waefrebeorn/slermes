@@ -7,11 +7,14 @@
   "py_module": "agent/credential_pool.py",
   "py_fn": "_normalize_pool_auth_type",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider\": \"anthropic\", \"token\": \"sk-ant-oat123\"}",
+    "{\"provider\": \"anthropic\", \"token\": \"sk-ant-xyz\"}",
+    "{\"provider\": \"anthropic\", \"token\": \"sk-ant-oat123\", \"auth_type\": \"api_key\"}",
+    "{\"provider\": \"openai\", \"token\": \"sk-ant-oat123\"}",
+    "{\"provider\": \"openai\", \"token\": \"tok\", \"auth_type\": \"oauth\"}",
+    "{\"provider\": \"openai\", \"token\": \"tok\", \"auth_type\": \"\"}",
+    "{\"provider\": \"\", \"token\": \"\"}",
+    "{\"provider\": \"anthropic\", \"token\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewritten to capture the printf-port's stdout (was rendering its always-0 return). Port fix: tab-packed fields were not NUL-terminated at separators (provider/auth_type overran into following fields). wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_credential_pool_py___normalize_pool_auth_type"
   ]

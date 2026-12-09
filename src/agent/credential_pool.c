@@ -17,14 +17,24 @@ int agent_credential_pool_u_normalize_pool_auth_type(const char *arg) {
     if (!arg || !*arg) { printf("api_key\n"); return 0; }
     const char *t1 = strchr(arg, '\t');
     const char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
-    const char *provider = arg;
-    const char *auth_type = t1 ? t1 + 1 : "";
-    const char *token = t2 ? t2 + 1 : "";
+    /* Copy fields into NUL-terminated buffers (the tab-packed
+     * arg slices are not terminated at the separators). */
+    char provider[512], auth_type[512], token[512];
+    {
+        size_t end1 = t1 ? (size_t)(t1 - arg) : strlen(arg);
+        size_t n = end1 < sizeof(provider) - 1 ? end1 : sizeof(provider) - 1;
+        memcpy(provider, arg, n); provider[n] = '\0';
+        const char *a = t1 ? t1 + 1 : arg + end1;
+        size_t aend = t2 ? (size_t)(t2 - a) : strlen(a);
+        n = aend < sizeof(auth_type) - 1 ? aend : sizeof(auth_type) - 1;
+        memcpy(auth_type, a, n); auth_type[n] = '\0';
+        snprintf(token, sizeof(token), "%s", t2 ? t2 + 1 : "");
+    }
     if (strcmp(provider, "anthropic") == 0 && strncmp(token, "sk-ant-oat", 10) == 0) {
         printf("oauth\n");
         return 0;
     }
-    if (auth_type && *auth_type && t2) printf("%s\n", auth_type);
+    if (auth_type[0]) printf("%s\n", auth_type);
     else printf("api_key\n");
     return 0;
 }
