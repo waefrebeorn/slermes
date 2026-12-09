@@ -34,8 +34,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_auxiliary_client_py___is_invalid_aux_response_error both point at agent/auxiliary_client.py:_is_invalid_aux_response_error. Only one claim per function may be counted, and real__agent_auxiliary_client_py___is_invalid_aux_response_error is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (restored 2026-12-08): _is_invalid_aux_response_error is a phantom — hasattr(agent.auxiliary_client, '_is_invalid_aux_response_error') is False and no def exists in agent/*.py. DEAD_PATH outranks DUPLICATE; keeper real__agent_auxiliary_client_py___is_invalid_aux_response_error is equally phantom/DEAD_PATH.",
   "previous_relabel_note": "phantom py_fn: agent/auxiliary_client.py does not expose _is_invalid_aux_response_error (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__agent_auxiliary_client_py___is_invalid_aux_response_error"
 }
