@@ -7,11 +7,20 @@
   "py_module": "acp_adapter/content.py",
   "py_fn": "_is_image_resource",
   "inputs": [
-    "hello",
-    "world",
+    "image/png",
+    "IMAGE/PNG",
+    " image/png ",
+    "image/png;charset=binary",
+    "text/plain",
+    "text/html; charset=utf-8",
+    "application/json",
+    "application/vnd.api+json",
+    "application/javascript",
+    "application/sql",
     "",
-    "test123",
-    "NULL"
+    "NULL",
+    "image",
+    "application/octet-stream"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,8 +45,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "STUB_GATE",
-  "relabel_note": "moved, not dead (verified 2026-12-08): _is_image_resource left acp_adapter/server.py in quarry e75ae38ff5 (extract content.py) and lives in acp_adapter/content.py; twin repointed there. DEAD_PATH label was verified wrong by quarry def search + split commit. Fixtures are still generator placeholders, so STUB_GATE until discriminating inputs land.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness already called the real port. Port fixes: faithful _mime_main (split ';', strip, lower) was missing (case/params/whitespace diverged); _is_text_resource NULL returned 1 (Python False) and used +json/+xml substring rules absent from Python's exact mime set. wc_fast MATCH, 14 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

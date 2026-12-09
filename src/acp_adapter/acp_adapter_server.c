@@ -32,18 +32,51 @@ void acps_resource_display_name(const char *uri, const char *name,
 }
 
 /* PoP: acps_is_text_resource @ acp_adapter/content.py:_is_text_resource */
+/* _mime_main(mime) = (mime or "").split(";", 1)[0].strip().lower() */
+static void acps_mime_main(const char *mime_type, char *out, size_t out_sz) {
+    size_t n = 0;
+    if (mime_type) {
+        const char *semi = strchr(mime_type, ';');
+        size_t len = semi ? (size_t)(semi - mime_type) : strlen(mime_type);
+        size_t start = 0;
+        while (start < len) {
+            unsigned char c = (unsigned char)mime_type[start];
+            if (c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12) start++;
+            else break;
+        }
+        while (len > start) {
+            unsigned char c = (unsigned char)mime_type[len - 1];
+            if (c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12) len--;
+            else break;
+        }
+        for (size_t i = start; i < len && n + 1 < out_sz; i++) {
+            unsigned char c = (unsigned char)mime_type[i];
+            if (c >= 'A' && c <= 'Z') c = (unsigned char)(c - 'A' + 'a');
+            out[n++] = (char)c;
+        }
+    }
+    out[n] = '\0';
+}
+
 int acps_is_text_resource(const char *mime_type) {
-    if (!mime_type) return 1; /* default text */
-    return strncmp(mime_type, "text/", 5) == 0
-        || strcmp(mime_type, "application/json") == 0
-        || strcmp(mime_type, "application/xml") == 0
-        || strstr(mime_type, "+json") != NULL
-        || strstr(mime_type, "+xml") != NULL;
+    static const char *TEXT_MIMES[] = {
+        "application/xml", "application/toml", "application/yaml",
+        "application/x-yaml", "application/typescript", "application/sql",
+        "application/json", "application/javascript", NULL
+    };
+    char mime[256];
+    acps_mime_main(mime_type, mime, sizeof(mime));
+    if (strncmp(mime, "text/", 5) == 0) return 1;
+    for (int i = 0; TEXT_MIMES[i]; i++)
+        if (strcmp(mime, TEXT_MIMES[i]) == 0) return 1;
+    return 0;
 }
 
 /* PoP: acps_is_image_resource @ acp_adapter/content.py:_is_image_resource */
 int acps_is_image_resource(const char *mime_type) {
-    return mime_type && strncmp(mime_type, "image/", 6) == 0;
+    char mime[256];
+    acps_mime_main(mime_type, mime, sizeof(mime));
+    return strncmp(mime, "image/", 6) == 0;
 }
 
 /* PoP: acps_guess_image_mime_from_path @ acp_adapter/server.py:_guess_image_mime_from_path */
