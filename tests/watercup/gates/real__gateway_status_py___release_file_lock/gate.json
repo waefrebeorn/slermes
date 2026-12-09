@@ -22,9 +22,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_status_py___release_file_lock"
   ],
-  "note": "PORTED (measured shape). File lock release win32 unlock call."
+  "note": "PORTED (measured shape). File lock release win32 unlock call.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

@@ -22,9 +22,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "cron_scheduler_py__try_register_running_job"
   ],
-  "note": "PORTED (measured shape). Try-register-running admission (seams primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Try-register-running admission (seams primed, probe-adjusted).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

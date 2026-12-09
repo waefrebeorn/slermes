@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_kanban_db_py___assert_not_delegated_child_mutation"
   ],
-  "note": "PORTED (measured shape). Delegated-child mutation fence (delegation seam primed)."
+  "note": "PORTED (measured shape). Delegated-child mutation fence (delegation seam primed).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

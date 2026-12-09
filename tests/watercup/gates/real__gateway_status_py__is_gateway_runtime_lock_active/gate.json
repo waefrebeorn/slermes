@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_status_py__is_gateway_runtime_lock_active"
   ],
-  "note": "PORTED (measured shape). Lock-active delegate to strict probe."
+  "note": "PORTED (measured shape). Lock-active delegate to strict probe.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

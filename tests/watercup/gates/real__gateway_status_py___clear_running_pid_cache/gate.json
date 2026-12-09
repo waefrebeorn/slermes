@@ -22,9 +22,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_status_py___clear_running_pid_cache"
   ],
-  "note": "PORTED (measured shape). Running-pid cache clear under lock."
+  "note": "PORTED (measured shape). Running-pid cache clear under lock.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

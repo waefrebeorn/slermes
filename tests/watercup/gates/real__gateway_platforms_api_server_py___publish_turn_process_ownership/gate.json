@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_platforms_api_server_py___publish_turn_process_ownership"
   ],
-  "note": "PORTED (measured shape). Epoch claim + baseline snapshot (registry seam fed)."
+  "note": "PORTED (measured shape). Epoch claim + baseline snapshot (registry seam fed).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

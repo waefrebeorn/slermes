@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_main_py___has_any_provider_configured"
   ],
-  "note": "PORTED (measured shape). Provider-configured env/model check (seams fed)."
+  "note": "PORTED (measured shape). Provider-configured env/model check (seams fed).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

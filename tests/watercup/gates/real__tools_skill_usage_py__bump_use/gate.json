@@ -22,9 +22,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "tools_skill_usage_py__bump_use"
   ],
-  "note": "PORTED (measured shape). Bump use emit delegation (seam primed)."
+  "note": "PORTED (measured shape). Bump use emit delegation (seam primed).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

@@ -22,9 +22,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "agent_conversation_loop_py___notify_context_engine_turn_complete"
   ],
-  "note": "PORTED (measured shape). Notify context engine turn complete no-engine arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Notify context engine turn complete no-engine arm (probe-adjusted).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

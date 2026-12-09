@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_status_py__record_start_and_check_storm"
   ],
-  "note": "PORTED (measured shape). Start-storm ledger window counting (clock seam)."
+  "note": "PORTED (measured shape). Start-storm ledger window counting (clock seam).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

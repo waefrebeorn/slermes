@@ -22,9 +22,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_gateway_py__systemd_start"
   ],
-  "note": "PORTED (measured shape). Systemd start flow call sequence (seams fed)."
+  "note": "PORTED (measured shape). Systemd start flow call sequence (seams fed).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

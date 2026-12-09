@@ -25,7 +25,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "measured": "NON-DISCRIMINATING",
-  "note": "PORTED (measured shape). External worker payload missing-file refusal."
+  "note": "PORTED (measured shape). External worker payload missing-file refusal.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

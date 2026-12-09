@@ -22,9 +22,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_kanban_db_py__store_attachment_bytes"
   ],
-  "note": "PORTED (measured shape). Attachment byte store over LIVE schema (dir seam primed)."
+  "note": "PORTED (measured shape). Attachment byte store over LIVE schema (dir seam primed).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

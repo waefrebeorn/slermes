@@ -26,6 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "note": "PORTED (measured core). Shared fixture home; harness ensures marker state."
+  "classification": "STUB_GATE",
+  "note": "PORTED (measured core). Shared fixture home; harness ensures marker state.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

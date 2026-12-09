@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_gateway_py__get_launchd_plist_path"
   ],
-  "note": "PORTED (measured shape). Launchd plist path (pwd/profile seams; label is LIVE interop identity)."
+  "note": "PORTED (measured shape). Launchd plist path (pwd/profile seams; label is LIVE interop identity).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

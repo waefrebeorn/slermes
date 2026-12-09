@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_main_py___prepare_agent_startup"
   ],
-  "note": "PORTED (measured shape). Agent startup bypass early-return + yolo env (seams fed)."
+  "note": "PORTED (measured shape). Agent startup bypass early-return + yolo env (seams fed).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

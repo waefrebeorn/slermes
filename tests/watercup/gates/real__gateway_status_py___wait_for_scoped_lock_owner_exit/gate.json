@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_status_py___wait_for_scoped_lock_owner_exit"
   ],
-  "note": "PORTED (measured shape). Scoped owner exit wait ladder (state seam)."
+  "note": "PORTED (measured shape). Scoped owner exit wait ladder (state seam).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

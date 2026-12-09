@@ -17,7 +17,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "inputs": [
     "/tmp/repo",
     "/tmp/my repo",
@@ -35,5 +35,5 @@
     "real__agent_coding_context_py___git_root"
   ],
   "previous_classification": "PORTED",
-  "relabel_note": "re-measured: all cups MATCH LIVE Python"
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

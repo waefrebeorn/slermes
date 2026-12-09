@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_gateway_py___run_systemctl"
   ],
-  "note": "PORTED (measured shape). systemctl run wrapper + unavailable translation."
+  "note": "PORTED (measured shape). systemctl run wrapper + unavailable translation.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

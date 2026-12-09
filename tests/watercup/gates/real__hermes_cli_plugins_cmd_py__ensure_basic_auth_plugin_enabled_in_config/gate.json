@@ -22,9 +22,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_plugins_cmd_py__ensure_basic_auth_plugin_enabled_in_config"
   ],
-  "note": "PORTED (measured shape). Ensure basic auth plugin enabled no-cfg arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Ensure basic auth plugin enabled no-cfg arm (probe-adjusted).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

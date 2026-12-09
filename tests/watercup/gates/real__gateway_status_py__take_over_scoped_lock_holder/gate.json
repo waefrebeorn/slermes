@@ -24,9 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_status_py__take_over_scoped_lock_holder"
   ],
-  "note": "PORTED (measured shape). Scoped holder takeover ladder (seams fed)."
+  "note": "PORTED (measured shape). Scoped holder takeover ladder (seams fed).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

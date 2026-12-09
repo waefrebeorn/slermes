@@ -24,6 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "note": "PORTED (measured shape). JSON status file reading incl. bare-pid legacy."
+  "classification": "STUB_GATE",
+  "note": "PORTED (measured shape). JSON status file reading incl. bare-pid legacy.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

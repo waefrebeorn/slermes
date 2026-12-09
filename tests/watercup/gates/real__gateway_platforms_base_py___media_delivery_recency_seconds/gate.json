@@ -26,6 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "note": "PORTED (measured shape). Policy seams fed; default 600 from _MEDIA_DELIVERY_TRUST_RECENT_DEFAULT_SECONDS."
+  "classification": "STUB_GATE",
+  "note": "PORTED (measured shape). Policy seams fed; default 600 from _MEDIA_DELIVERY_TRUST_RECENT_DEFAULT_SECONDS.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

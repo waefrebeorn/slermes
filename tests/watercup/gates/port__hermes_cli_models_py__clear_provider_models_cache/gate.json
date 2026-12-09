@@ -22,7 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "previous_classification": "STUB_GATE",
-  "note": "PORTED (measured shape). Clear provider models cache backoff arm (seam primed, probe-adjusted)."
+  "classification": "STUB_GATE",
+  "previous_classification": "PORTED",
+  "note": "PORTED (measured shape). Clear provider models cache backoff arm (seam primed, probe-adjusted).",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

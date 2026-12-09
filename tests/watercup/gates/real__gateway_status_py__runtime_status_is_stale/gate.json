@@ -24,9 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "gateway_status_py__runtime_status_is_stale"
   ],
-  "note": "PORTED (measured shape). Staleness via marker seam + non-dict guard."
+  "note": "PORTED (measured shape). Staleness via marker seam + non-dict guard.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

@@ -24,6 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "note": "PORTED (measured shape). Content budget length with per-image price (CHARS_PER_TOKEN=4 fed)."
+  "classification": "STUB_GATE",
+  "note": "PORTED (measured shape). Content budget length with per-image price (CHARS_PER_TOKEN=4 fed).",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }

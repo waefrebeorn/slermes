@@ -24,6 +24,7 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "relabel_note": "setter+getter pair; was a gap_sentinel, then a void-vs-None comparison"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured.",
+  "previous_classification": "PORTED"
 }

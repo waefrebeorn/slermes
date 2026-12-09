@@ -26,6 +26,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "PORTED",
-  "note": "PORTED (measured shape). Packed-refs lookup from git dir file."
+  "classification": "STUB_GATE",
+  "note": "PORTED (measured shape). Packed-refs lookup from git dir file.",
+  "previous_classification": "PORTED",
+  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
 }
