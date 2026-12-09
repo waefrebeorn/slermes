@@ -935,8 +935,14 @@ static void anthropic_free_response(provider_response_t *resp) {
 /* Port of Python anthropic_adapter.py:_is_oauth_token(). */
 bool is_oauth_token(const char *key) {
     if (!key || !*key) return false;
-    /* Regular Anthropic Console API keys — x-api-key auth, not OAuth */
+    /* Regular Anthropic Console API keys — x-api-key auth, not OAuth.
+     * Python excludes four families (api/usr/svc/admin); this port
+     * previously excluded only sk-ant-api, so usr/svc/admin keys
+     * classified as OAuth via the bare sk-ant- prefix below. */
     if (strncmp(key, "sk-ant-api", 10) == 0) return false;
+    if (strncmp(key, "sk-ant-usr", 10) == 0) return false;
+    if (strncmp(key, "sk-ant-svc", 10) == 0) return false;
+    if (strncmp(key, "sk-ant-admin", 12) == 0) return false;
     /* Anthropic-issued tokens (setup-tokens sk-ant-oat-*, managed keys) */
     if (strncmp(key, "sk-ant-", 7) == 0) return true;
     /* JWTs from Anthropic OAuth flow */

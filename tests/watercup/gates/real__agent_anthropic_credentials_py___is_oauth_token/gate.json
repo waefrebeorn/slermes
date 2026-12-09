@@ -7,7 +7,18 @@
   "py_module": "agent/anthropic_credentials.py",
   "py_fn": "_is_oauth_token",
   "inputs": [
-    "{\"key\": \"sk-ant-api-x\", \"expected\": \"False\"}"
+    "{}",
+    "{\"key\":\"sk-ant-oat-01\"}",
+    "{\"key\":\"sk-ant-usr-01\"}",
+    "{\"key\":\"sk-ant-svc-01\"}",
+    "{\"key\":\"sk-ant-admin-01\"}",
+    "{\"key\":\"sk-ant-api-01\"}",
+    "{\"key\":\"eyJhbGciOiJub25lIn0\"}",
+    "{\"key\":\"cc-token-123\"}",
+    "{\"key\":\"sk-ant-newfamily-1\"}",
+    "{\"key\":\"openssl-1\"}",
+    "{\"key\":\"\"}",
+    "{\"key\":\"sk-ant-admix\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +33,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to is_oauth_token (provider_anthropic.c) with twin key default mirrored; 12 cases (absent/empty -> twin default False, sk-ant-oat OAuth, usr/svc/admin/api Console families rejected, eyJ JWT, cc- token, unknown sk-ant- family still OAuth, unrelated prefix rejected, sk-ant-admix near-miss not excluded). Port fix: the provider port excluded only sk-ant-api; usr/svc/admin keys classified OAuth via the bare sk-ant- prefix. Sibling normalize_model_name and _is_bedrock_model_id gates re-measure MATCH after the fix.",
   "note": "PORTED (measured shape). Is oauth token api-key arm (probe-adjusted)."
 }

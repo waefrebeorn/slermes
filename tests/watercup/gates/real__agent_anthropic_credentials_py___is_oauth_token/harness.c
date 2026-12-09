@@ -1,18 +1,26 @@
-/* gate: _is_oauth_token */
+/* gate: _is_oauth_token
+ * Wired harness: calls is_oauth_token (provider_anthropic.c).
+ * The previous harness echoed the fixture expected field.
+ * Key resolution mirrors the twin: falsy/missing ->
+ * "sk-ant-api-x". Result renders Python True/False.
+ */
 #include <sys/stat.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
+#include "hermes_json.h"
+extern bool is_oauth_token(const char *key);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_is_oauth_token");
         char *err = NULL;
         json_t *fx = json_parse(argv[i], &err);
-        char pack[512];
-        snprintf(pack, sizeof(pack), "%s", (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) ? (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) : "");
-        WCUP_VALSTR(pack);
+        json_t *kv = fx ? json_obj_get(fx, "key") : NULL;
+        const char *key = (kv && kv->type == JSON_STRING && kv->str_val && kv->str_val[0]) ? kv->str_val : "sk-ant-api-x";
+        WCUP_VALSTR(is_oauth_token(key) ? "True" : "False");
         if (fx) json_free(fx);
         free(err);
         char cup[32];
