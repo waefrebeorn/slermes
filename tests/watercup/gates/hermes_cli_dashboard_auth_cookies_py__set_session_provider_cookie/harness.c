@@ -1,25 +1,30 @@
-/* gate: hermes_cli_dashboard_auth_cookies_py__set_session_provider_cookie — traced copy of hermes_cli_dashboard_auth_cook_set_session_provider_cookie */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int hermes_cli_dashboard_auth_cook_set_session_provider_cookie(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("hermes_cli_dashboard_auth_cook_set_session_provider_cookie");
-    int result = hermes_cli_dashboard_auth_cook_set_session_provider_cookie(input);
-    WCUP_VALINT(result);
+extern char *dac_set_session_provider_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("dac_set_session_provider_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = dac_set_session_provider_json(fx);
+    WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("hermes_cli_dashboard_auth_cook_set_session_provider_cookie");
+    WCUP_END("dac_set_session_provider_json");
+    free(r);
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s hermes_cli_dashboard_auth_cook_set_session_provider_cookie <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

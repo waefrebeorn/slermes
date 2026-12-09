@@ -785,3 +785,60 @@ int curses_single_select(const char *title, char **items, int item_count,
                      searchable ? true : false,
                      cancel_label ? cancel_label : "Cancel");
 }
+
+/* PoP: cu_format_radio_item_ansi_json @ hermes_cli/curses_ui.py:format_radio_item_ansi */
+/* fx = {"item": str | [[text, style], ...], "use_color": bool} */
+static const char *cu_ansi_for(const char *style) {
+    if (!style) return NULL;
+    if (strcmp(style, "yellow") == 0) return "\x1b[33m";
+    if (strcmp(style, "dim") == 0) return "\x1b[2m";
+    if (strcmp(style, "green") == 0) return "\x1b[32m";
+    if (strcmp(style, "red") == 0) return "\x1b[31m";
+    return NULL;
+}
+
+char *cu_format_radio_item_ansi_json(const json_t *fx) {
+    const json_t *item = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "item") : NULL;
+    if (!item || item->type == JSON_STRING)
+        return strdup(item && item->str_val ? item->str_val : "");
+    const json_t *uc = json_obj_get(fx, "use_color");
+    bool use_color = uc && uc->type == JSON_BOOL && uc->bool_val;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    if (item->type == JSON_ARRAY) {
+        for (size_t i = 0; i < item->c.count; i++) {
+            const json_t *seg = item->c.items[i];
+            const char *text = "";
+            const char *style = NULL;
+            if (seg && seg->type == JSON_ARRAY && seg->c.count >= 1) {
+                const json_t *tv = seg->c.items[0];
+                if (tv && tv->type == JSON_STRING && tv->str_val) text = tv->str_val;
+                if (seg->c.count >= 2) {
+                    const json_t *sv = seg->c.items[1];
+                    if (sv && sv->type == JSON_STRING) style = sv->str_val;
+                }
+            }
+            const char *code = style ? cu_ansi_for(style) : NULL;
+            const char *pieces[3];
+            int npieces = 0;
+            if (code && use_color) {
+                pieces[npieces++] = code;
+                pieces[npieces++] = text;
+                pieces[npieces++] = "\x1b[0m";
+            } else {
+                pieces[npieces++] = text;
+            }
+            for (int k = 0; k < npieces; k++) {
+                size_t l = strlen(pieces[k]);
+                if (len + l + 1 > cap) {
+                    cap = (len + l + 1) * 2 + 64;
+                    out = (char *)realloc(out, cap);
+                }
+                memcpy(out + len, pieces[k], l);
+                len += l;
+                out[len] = '\0';
+            }
+        }
+    }
+    return out ? out : strdup("");
+}

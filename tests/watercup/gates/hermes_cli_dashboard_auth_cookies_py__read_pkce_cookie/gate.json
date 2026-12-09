@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dashboard_auth_cook_read_pkce_cookie",
+  "c_fn": "dac_read_pkce_json",
   "py_module": "hermes_cli/dashboard_auth/cookies.py",
   "py_fn": "read_pkce_cookie",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"cookies\": {\"hermes_session_at\": \"at-1\", \"hermes_session_rt\": \"rt-1\", \"__Host-hermes_session_provider\": \"prov-host\", \"hermes_session_provider\": \"prov-bare\", \"hermes_sso_attempt\": \"sso-1\", \"__Secure-hermes_session_pkce\": \"pkce-1\"}, \"scheme\": \"http\"}",
+    "{\"cookies\": {\"hermes_session_at\": \"at-1\", \"hermes_session_rt\": \"rt-1\", \"__Host-hermes_session_provider\": \"prov-host\", \"hermes_session_provider\": \"prov-bare\", \"hermes_sso_attempt\": \"sso-1\", \"__Secure-hermes_session_pkce\": \"pkce-1\"}, \"scheme\": \"https\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cookie port dac_read_pkce_json. wc_fast MATCH, 2 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_cookies_py__read_pkce_cookie"
   ]

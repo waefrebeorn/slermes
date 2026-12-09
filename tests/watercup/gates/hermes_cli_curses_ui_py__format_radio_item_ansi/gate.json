@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_curses_ui_format_radio_item_ansi",
+  "c_fn": "cu_format_radio_item_ansi_json",
   "py_module": "hermes_cli/curses_ui.py",
   "py_fn": "format_radio_item_ansi",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"item\": \"plain string\", \"use_color\": true}",
+    "{\"item\": [[\"hello\", \"yellow\"]], \"use_color\": true}",
+    "{\"item\": [[\"hello\", \"yellow\"]], \"use_color\": false}",
+    "{\"item\": [[\"a\", \"green\"], [\"b\", \"dim\"], [\"c\", \"unknown\"]], \"use_color\": true}",
+    "{\"item\": [], \"use_color\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cu_format_radio_item_ansi_json (color seam as fixture). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_curses_ui_py__format_radio_item_ansi"
   ]

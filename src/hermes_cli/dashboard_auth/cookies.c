@@ -72,3 +72,143 @@ int hermes_cli_dashboard_auth_cook_read_sso_attempt_cookie(const char *arg) {
     printf("%s\n", arg);
     return 0;
 }
+
+/* ── Fixture-shaped cookie ports ───────────────────────────────────── */
+
+/* fx = {"cookies": {...}, "scheme": str, "prefix_header": str|null, "gateway": str} */
+static const char *dac_cookie_get(const json_t *fx, const char *name, bool *present) {
+    *present = false;
+    const json_t *cookies = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "cookies") : NULL;
+    if (!cookies || cookies->type != JSON_OBJECT) return NULL;
+    const json_t *v = json_obj_get(cookies, name);
+    if (!v || v->type != JSON_STRING) return NULL;
+    *present = true;
+    return v->str_val ? v->str_val : "";
+}
+
+static void dac_gateway_name(const json_t *fx, const char *bare, char *dst, size_t dstsz) {
+    const json_t *gv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "gateway") : NULL;
+    const char *gw = (gv && gv->type == JSON_STRING && gv->str_val) ? gv->str_val : "";
+    if (*gw) snprintf(dst, dstsz, "%s_%s", bare, gw);
+    else snprintf(dst, dstsz, "%s", bare);
+}
+
+static bool dac_is_https(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "scheme") : NULL;
+    return sv && sv->type == JSON_STRING && sv->str_val && strcmp(sv->str_val, "https") == 0;
+}
+
+static void dac_prefix_of(const json_t *fx, char *dst, size_t dstsz);
+
+static const char *dac_read_with_fallback(const json_t *fx, const char *bare_named,
+                                          char *namebuf, size_t namebufsz, bool *present) {
+    *present = false;
+    if (dac_is_https(fx)) {
+        char prefix[512];
+        dac_prefix_of(fx, prefix, sizeof(prefix));
+        if (*prefix) snprintf(namebuf, namebufsz, "__Secure-%s", bare_named);
+        else snprintf(namebuf, namebufsz, "__Host-%s", bare_named);
+        return dac_cookie_get(fx, namebuf, present);
+    }
+    static const char *const VARIANTS[] = {"__Host-", "__Secure-", "", NULL};
+    for (int i = 0; VARIANTS[i]; i++) {
+        snprintf(namebuf, namebufsz, "%s%s", VARIANTS[i], bare_named);
+        const char *v = dac_cookie_get(fx, namebuf, present);
+        if (*present) return v;
+    }
+    return NULL;
+}
+
+static void dac_normalise_prefix2(const char *raw, char *dst, size_t dstsz) {
+    dst[0] = '\0';
+    if (!raw) return;
+    const char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                       q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len == 0) return;
+    char pbuf[1024];
+    size_t pos = 0;
+    if (q[0] != '/') pbuf[pos++] = '/';
+    for (size_t i = 0; i < len && pos + 1 < sizeof(pbuf); i++) pbuf[pos++] = q[i];
+    pbuf[pos] = '\0';
+    while (pos > 0 && pbuf[pos - 1] == '/') pbuf[--pos] = '\0';
+    if (strstr(pbuf, "//") || strstr(pbuf, "..")) return;
+    for (size_t i = 0; pbuf[i]; i++) {
+        unsigned char c = (unsigned char)pbuf[i];
+        if (c == '"' || c == '\'' || c == '<' || c == '>' || c == ' ' ||
+            c == '\n' || c == '\r' || c == '\t' || c == 92) return;
+    }
+    if (strlen(pbuf) > 256) return;
+    snprintf(dst, dstsz, "%s", pbuf);
+}
+
+static void dac_prefix_of(const json_t *fx, char *dst, size_t dstsz) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "prefix_header") : NULL;
+    const char *hdr = (hv && hv->type == JSON_STRING) ? hv->str_val : NULL;
+    dac_normalise_prefix2(hdr, dst, dstsz);
+}
+
+static char *dac_render_one(const json_t *fx, const char *bare) {
+    char named[512];
+    dac_gateway_name(fx, bare, named, sizeof(named));
+    char namebuf[600];
+    bool present = false;
+    const char *v = dac_read_with_fallback(fx, named, namebuf, sizeof(namebuf), &present);
+    return strdup(present && v ? v : "null");
+}
+
+/* PoP: dac_read_session_cookies_json @ hermes_cli/dashboard_auth/cookies.py:read_session_cookies */
+char *dac_read_session_cookies_json(const json_t *fx) {
+    char *at = dac_render_one(fx, "hermes_session_at");
+    char *rt = dac_render_one(fx, "hermes_session_rt");
+    char *out = NULL;
+    asprintf(&out, "%s|%s", at, rt);
+    free(at);
+    free(rt);
+    return out;
+}
+
+/* PoP: dac_read_session_provider_json @ hermes_cli/dashboard_auth/cookies.py:read_session_provider */
+char *dac_read_session_provider_json(const json_t *fx) {
+    return dac_render_one(fx, "hermes_session_provider");
+}
+
+/* PoP: dac_read_sso_attempt_json @ hermes_cli/dashboard_auth/cookies.py:read_sso_attempt_cookie */
+char *dac_read_sso_attempt_json(const json_t *fx) {
+    return dac_render_one(fx, "hermes_sso_attempt");
+}
+
+/* PoP: dac_read_pkce_json @ hermes_cli/dashboard_auth/cookies.py:read_pkce_cookie */
+char *dac_read_pkce_json(const json_t *fx) {
+    return dac_render_one(fx, "hermes_session_pkce");
+}
+
+/* PoP: dac_set_session_provider_json @ hermes_cli/dashboard_auth/cookies.py:set_session_provider_cookie */
+/* fx = {"provider": str, "use_https": bool, "prefix": str, "gateway": str}
+ * Renders "<name>=<value>|2592000|httponly=True,samesite=lax,path=<p>[,secure=True]". */
+char *dac_set_session_provider_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider") : NULL;
+    const char *provider = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    if (!*provider) return strdup("null");
+    const json_t *uv = fx ? json_obj_get(fx, "use_https") : NULL;
+    bool use_https = uv && uv->type == JSON_BOOL && uv->bool_val;
+    const json_t *pfx = fx ? json_obj_get(fx, "prefix") : NULL;
+    const char *prefix = (pfx && pfx->type == JSON_STRING && pfx->str_val) ? pfx->str_val : "";
+    char named[512];
+    dac_gateway_name(fx, "hermes_session_provider", named, sizeof(named));
+    char resolved[600];
+    if (!use_https) snprintf(resolved, sizeof(resolved), "%s", named);
+    else if (*prefix) snprintf(resolved, sizeof(resolved), "__Secure-%s", named);
+    else snprintf(resolved, sizeof(resolved), "__Host-%s", named);
+    const char *path = *prefix ? prefix : "/";
+    char *out = NULL;
+    if (use_https)
+        asprintf(&out, "%s=%s|2592000|max_age=2592000,httponly=True,samesite=lax,path=%s,secure=True",
+                 resolved, provider, path);
+    else
+        asprintf(&out, "%s=%s|2592000|max_age=2592000,httponly=True,samesite=lax,path=%s",
+                 resolved, provider, path);
+    return out;
+}
