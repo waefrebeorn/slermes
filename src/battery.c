@@ -17,7 +17,7 @@
 #include <string.h>
 #include <time.h>
 
-#define BATTERY_CACHE_TTL_SECONDS 5
+#define BATTERY_CACHE_TTL_SECONDS 8 /* Python _CACHE_TTL_SECONDS = 8.0 */
 
 /* Cache of the last reading (mirrors Python's _cache (ts, status)). */
 static struct {
