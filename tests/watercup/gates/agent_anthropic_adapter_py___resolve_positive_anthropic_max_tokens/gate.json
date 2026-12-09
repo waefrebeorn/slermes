@@ -38,8 +38,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "UNMEASURED",
-  "relabel_note": "String-typed value predicate: the harness passes each input as a string, so the Python side receives a str and returns None for every value. Needs a typed-value fixture/twin; cannot be measured through the string harness. The C port returns a single value for the same reason.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): typed-value gate. Was UNMEASURED/NON-DISCRIMINATING: harness passed strings (Python isinstance rejects str -> None always) and declared the port const char* (it is int). Port changed int->double with Python semantics (isfinite gate, trunc toward zero, <=0 -> 0/None arm; INT_MAX clamp documented); duplicate definition in provider_endpoint_detect.c synced. Harness parses {\"v\": typed} fixtures, mirrors the bool/null/string exclusion at the typed boundary (a C double cannot see bool); twin call() passes the JSON value typed, NORM_NONE so None renders '0' like VALINT. 9 cases (100/0/-1/0.5/1.9/true/'100'/null/2.0). Sibling normalize_model_name re-measures MATCH.",
   "supersedes": [
     "port__agent_anthropic_adapter_py___resolve_positive_anthropic_max_tokens"
   ]
