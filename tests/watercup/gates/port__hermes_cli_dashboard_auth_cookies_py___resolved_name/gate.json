@@ -7,11 +7,12 @@
   "py_module": "hermes_cli/dashboard_auth/cookies.py",
   "py_fn": "_resolved_name",
   "inputs": [
-    "hello",
-    "world",
+    "sess",
+    "1",
     "",
-    "test123",
-    "NULL"
+    "pfx",
+    "1",
+    "z"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORT CORRECT AND VERIFIED BEHAVIOURALLY (24 cases, 0 mismatches) -- see tests/test_cookie_resolved_name_parity.py. The water-cup gate stays unmeasured because its harness emitted literal cups and never drove the function; the fix here is the gate, not the port.\n\nThe C matches LIVE Python exactly: not use_https -> bare; else __Secure- if prefix is non-empty, __Host- otherwise. Verified over 3 bare names (including a 40-char one) x https on/off x 4 prefixes, including prefixes that are not real cookie prefixes -- the argument is only tested for emptiness, which is why 'p' behaves like '__Host-'."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy calling the port with 0 args (BUILDFAIL). Rewired with walker parameter crossing modelled (bare/use_https/prefix from inputs[i], [i+1], [i+2]); fixtures cover bare, __Host- and __Secure- arms. wc_fast MATCH."
 }

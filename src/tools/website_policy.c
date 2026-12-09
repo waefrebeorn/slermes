@@ -28,10 +28,15 @@ void cli_tools_website_policy__normalize_host(const char *host, char *buf, size_
         if (buf && bufsize > 0) buf[0] = '\0';
         return;
     }
-    size_t len = strlen(host);
+    const char *beg = host;
+    const char *end = host + strlen(host);
+    /* Python: (host or "").strip().lower().rstrip(".") -- strip
+     * full Python whitespace (32,9,10,13,11,12) both ends first. */
+    while (beg < end && (*beg == 32 || *beg == 9 || *beg == 10 || *beg == 13 || *beg == 11 || *beg == 12)) beg++;
+    while (end > beg && (end[-1] == 32 || end[-1] == 9 || end[-1] == 10 || end[-1] == 13 || end[-1] == 11 || end[-1] == 12)) end--;
     size_t j = 0;
-    for (size_t i = 0; i < len && j < bufsize - 1; i++) {
-        buf[j++] = tolower((unsigned char)host[i]);
+    for (const char *p = beg; p < end && j < bufsize - 1; p++) {
+        buf[j++] = tolower((unsigned char)*p);
     }
     /* strip trailing dot */
     while (j > 0 && buf[j - 1] == '.') j--;

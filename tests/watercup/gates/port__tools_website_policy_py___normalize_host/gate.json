@@ -7,11 +7,12 @@
   "py_module": "tools/website_policy.py",
   "py_fn": "_normalize_host",
   "inputs": [
-    "hello",
-    "world",
+    "Example.COM.",
+    "  spaced.com  ",
+    "UPPER.example.COM..",
     "",
-    "test123",
-    "NULL"
+    "NULL",
+    "no-dot.example"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy calling the port with 0 args against a 3-arg decl (BUILDFAIL). Port fix: _normalize_host now strips Python whitespace both ends like (host or '').strip().lower().rstrip('.') (utils/url_safety._normalize_hostname, re-exported by website_policy). wc_fast MATCH, 6 fixtures."
 }
