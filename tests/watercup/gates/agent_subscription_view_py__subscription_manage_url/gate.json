@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_subscription_view_subscription_manage_url",
+  "c_fn": "sv_manage_url_json",
   "py_module": "agent/subscription_view.py",
   "py_fn": "subscription_manage_url",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"portal_url\": \"https://portal.nousresearch.com/account\", \"org_id\": \"org_1\", \"tier_id\": \"plus\"}",
+    "{\"portal_url\": \"https://portal.example.com/billing?foo=1&org_id=old&plan=zzz\", \"org_id\": \"org_2\"}",
+    "{\"portal_url\": \"https://portal.example.com/x?empty=&a=hello world\", \"tier_id\": \"ultra\"}",
+    "{\"portal_url\": \"ftp://x/y\", \"org_id\": \"o\"}",
+    "{\"portal_url\": \"\", \"org_id\": \"o\"}",
+    "{\"portal_url\": \"https://portal.example.com/x#frag\", \"org_id\": \"o1\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new sv_manage_url_json port. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__agent_subscription_view_py__subscription_manage_url"
   ]

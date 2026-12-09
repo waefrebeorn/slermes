@@ -1,6 +1,5 @@
-"""twin for cron/jobs.py:parse_duration (thin: shared runtime, cross-OS)."""
+"""twin for cron/jobs.py:parse_duration."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -8,8 +7,18 @@ class _Twin(TwinBase):
     PY_FN = "parse_duration"
     C_FN = "cronjobs_parse_duration"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("cron.jobs")
+        try:
+            return str(mod.parse_duration(fx.get("s")))
+        except ValueError as e:
+            return "exc:ValueError:%s" % e
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

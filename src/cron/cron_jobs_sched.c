@@ -52,7 +52,7 @@ int cronjobs_parse_duration(const char *s) {
     const char *p = stripped;
     long value = 0; int digits = 0;
     while (*p && isdigit((unsigned char)*p)) { value = value * 10 + (*p - '0'); p++; digits++; }
-    if (!digits) { free(stripped); return -1; }
+    if (!digits) value = 1; /* bare unit defaults to 1 ("hour" -> 60) */
     while (*p && isspace((unsigned char)*p)) p++;
     /* unit must be one of the accepted whole words */
     static const char *units[] = {

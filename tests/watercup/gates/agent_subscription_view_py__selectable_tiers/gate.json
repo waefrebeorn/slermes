@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_subscription_view_selectable_tiers",
+  "c_fn": "sv_selectable_tiers_json",
   "py_module": "agent/subscription_view.py",
   "py_fn": "selectable_tiers",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"state\": {\"tiers\": [{\"tier_id\": \"free\", \"tier_order\": 0}, {\"tier_id\": \"plus\", \"tier_order\": 1, \"is_current\": true}, {\"tier_id\": \"ultra\", \"tier_order\": 3}, {\"tier_id\": \"super\", \"tier_order\": 2}]}}",
+    "{\"state\": {\"tiers\": [{\"tier_id\": \"ultra\", \"tier_order\": 3}, {\"tier_id\": \"plus\", \"tier_order\": 1, \"is_enabled\": false}, {\"tier_id\": \"super\", \"tier_order\": 2}]}}",
+    "{\"state\": {\"tiers\": []}}",
+    "{\"state\": {\"tiers\": [{\"tier_id\": \"a\", \"tier_order\": 2}, {\"tier_id\": \"b\", \"tier_order\": 2}, {\"tier_id\": \"c\", \"tier_order\": 1}]}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new sv_selectable_tiers_json port. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__agent_subscription_view_py__selectable_tiers"
   ]
