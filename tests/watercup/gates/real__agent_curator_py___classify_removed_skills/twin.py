@@ -18,8 +18,15 @@ class _Twin(TwinBase):
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
         try:
-            r = self._fn([], [], set(), [])
-            return "%d|%d" % (len(r.get("consolidated") or []), len(r.get("pruned") or [])) if isinstance(r, dict) else str(r)
+            # Strengthened: the generated twin classified empty
+            # lists for every input. Pass fixture values and
+            # render entries, not just counts.
+            r = self._fn(fx.get("removed") or [], fx.get("added") or [],
+                         set(fx.get("after_names") or []), fx.get("tool_calls") or [])
+            cons = ";".join("%s>%s@%s" % (e.get("name"), e.get("into"), e.get("evidence"))
+                            for e in (r.get("consolidated") or []))
+            pruned = ",".join(str(e.get("name")) for e in (r.get("pruned") or []))
+            return "cons:%s|pruned:%s" % (cons, pruned)
         except Exception as exc:
             return "exc:%s" % type(exc).__name__
 

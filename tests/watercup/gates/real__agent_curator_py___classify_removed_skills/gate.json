@@ -7,7 +7,16 @@
   "py_module": "agent/curator.py",
   "py_fn": "_classify_removed_skills",
   "inputs": [
-    "{\"expected\": \"0|0\"}"
+    "{}",
+    "{\"removed\":[\"old-skill\"],\"added\":[],\"after_names\":[\"umbrella\"],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":{\"name\":\"umbrella\",\"action\":\"patch\",\"content\":\"merged old-skill docs\"}}]}",
+    "{\"removed\":[\"gone\"],\"added\":[],\"after_names\":[\"umbrella\"],\"tool_calls\":[]}",
+    "{\"removed\":[\"old\"],\"after_names\":[\"umbrella\"],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":{\"name\":\"old\",\"content\":\"old stuff\"}}]}",
+    "{\"removed\":[\"old\"],\"after_names\":[\"umbrella\"],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":{\"name\":\"other\",\"content\":\"old here\"}}]}",
+    "{\"removed\":[\"rawskill\"],\"after_names\":[\"umb\"],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":\"{not json rawskill text\"}]}",
+    "{\"removed\":[\"api-design\"],\"after_names\":[\"umb\"],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":{\"name\":\"umb\",\"action\":\"write_file\",\"file_path\":\"references/api-design.md\"}}]}",
+    "{\"removed\":[\"test\"],\"after_names\":[\"umb\"],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":{\"name\":\"umb\",\"content\":\"latest news\"}}]}",
+    "{\"removed\":[\"my_skill\"],\"after_names\":[\"umb\"],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":{\"name\":\"umb\",\"content\":\"see my-skill guide\"}}]}",
+    "{\"removed\":[\"arrskill\"],\"after_names\":[\"umb\"],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":\"[1, 2]\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to curator_classify_removed_skills_json (curator_ports.c, new JSON port; the pre-existing cur_classify_removed_skills stub returned empty lists) with twin strengthened to pass fixture arrays and render entries (the generated twin classified empty lists for every input); 10 cases (empty, content word-boundary consolidation, no calls, self-reference skipped, non-destination target skipped, malformed-args _raw fallback has no name so pruned, file_path whole-component match, word-boundary miss inside 'latest', hyphen/underscore needle variant, JSON-array string args parsed non-dict so skipped). Port bug found by measuring: json_len() returns 0 for objects, so dict-shaped arguments were misread as falsy and dropped to the _raw arm -- object emptiness now reads c.count (debug-driver verified). Unmeasured: JSON-string-encoded object arguments -- wc_fast's Windows quoting desyncs on fixtures containing escaped quotes (measured ARITY/cup-shift), so dict arguments carry that arm here; evidence strings over 80 chars truncate via %.80s on bytes (Python slices chars).",
   "supersedes": [
     "curator_classify_removed_skills"
   ],

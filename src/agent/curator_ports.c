@@ -340,6 +340,176 @@ char *cur_classify_removed_skills(const char *removed_json, const char *absorbed
     return strdup("{\"consolidated\": [], \"pruned\": []}");
 }
 
+/* PoP: cur_classify_removed_skills @ agent/curator.py:_classify_removed_skills
+ * JSON port: removed/added/after_names/tool_calls are json values
+ * (non-arrays read as empty). Mirrors Python: parsed skill_manage
+ * calls (dict args, JSON-string args, malformed string -> _raw
+ * fallback which has no name and so never counts), destinations
+ * = after_names | added, needles {name, -/_ variants}, evidence
+ * search in file_path (whole path component, -/_ normalised) then
+ * file_content/content/new_string/_raw (word-boundary substring).
+ * Caller frees the returned object. */
+static int crs_word_char(char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+           (c >= '0' && c <= '9') || c == '_';
+}
+
+static bool crs_word_boundary_contains(const char *hay, const char *needle) {
+    size_t nlen = strlen(needle);
+    if (nlen == 0) return false;
+    for (const char *p = hay; *p; p++) {
+        if (strncmp(p, needle, nlen) != 0) continue;
+        bool left_ok = (p == hay) || !crs_word_char(p[-1]);
+        bool right_ok = (p[nlen] == '\0') || !crs_word_char(p[nlen]);
+        if (left_ok && right_ok) return true;
+    }
+    return false;
+}
+
+static bool crs_needle_in_path(const char *needle, const char *path) {
+    char norm[256];
+    size_t ni = 0;
+    for (const char *p = needle; *p && ni < sizeof(norm) - 1; p++)
+        norm[ni++] = (*p == '-') ? '_' : *p;
+    norm[ni] = '\0';
+    char buf[1024];
+    snprintf(buf, sizeof(buf), "%s", path);
+    for (char *p = buf; *p; p++)
+        if (*p == 92) *p = '/';
+    char *save = NULL;
+    for (char *part = strtok_r(buf, "/", &save); part; part = strtok_r(NULL, "/", &save)) {
+        if (!*part) continue;
+        char *dot = strrchr(part, '.');
+        if (dot) *dot = '\0';
+        for (char *p = part; *p; p++)
+            if (*p == '-') *p = '_';
+        if (strcmp(part, norm) == 0) return true;
+    }
+    return false;
+}
+
+static bool crs_is_dest(const json_t *after_names, const json_t *added, const char *target) {
+    return json_arr_has(after_names, target) || json_arr_has(added, target);
+}
+
+json_t *curator_classify_removed_skills_json(const json_t *removed, const json_t *added,
+                                             const json_t *after_names, const json_t *tool_calls) {
+    json_t *out = json_object();
+    json_t *cons = json_array();
+    json_t *pruned = json_array();
+    if (!out || !cons || !pruned) { json_free(out); json_free(cons); json_free(pruned); return NULL; }
+    /* Parse skill_manage calls. */
+    json_t **parsed = NULL;
+    size_t n_parsed = 0, cap_parsed = 0;
+    if (tool_calls && tool_calls->type == JSON_ARRAY) {
+        for (size_t i = 0; i < json_len(tool_calls); i++) {
+            const json_t *tc = json_get(tool_calls, i);
+            if (!tc || tc->type != JSON_OBJECT) continue;
+            const json_t *nm = json_obj_get(tc, "name");
+            if (!nm || nm->type != JSON_STRING || !nm->str_val ||
+                strcmp(nm->str_val, "skill_manage") != 0) continue;
+            const json_t *raw = json_obj_get(tc, "arguments");
+            json_t *args = NULL;
+            bool raw_falsy = !raw || raw->type == JSON_NULL ||
+                (raw->type == JSON_STRING && (!raw->str_val || !raw->str_val[0])) ||
+                (raw->type == JSON_BOOL && !raw->bool_val) ||
+                (raw->type == JSON_NUMBER && raw->num_val == 0) ||
+                (raw->type == JSON_ARRAY && json_len(raw) == 0) ||
+                (raw->type == JSON_OBJECT && raw->c.count == 0);
+            if (raw_falsy) {
+                args = json_object();
+                json_set(args, "_raw", json_string(""));
+            } else if (raw->type == JSON_OBJECT) {
+                args = json_copy(raw);
+            } else if (raw->type == JSON_STRING) {
+                char *err = NULL;
+                json_t *doc = json_parse(raw->str_val, &err);
+                free(err);
+                if (doc && doc->type == JSON_OBJECT) {
+                    args = doc;
+                } else {
+                    json_free(doc);
+                    args = json_object();
+                    json_set(args, "_raw", json_string(raw->str_val));
+                }
+            } else {
+                continue;
+            }
+            if (!args) continue;
+            if (n_parsed == cap_parsed) {
+                cap_parsed = cap_parsed ? cap_parsed * 2 : 8;
+                parsed = realloc(parsed, cap_parsed * sizeof(json_t *));
+                if (!parsed) { json_free(args); break; }
+            }
+            parsed[n_parsed++] = args;
+        }
+    }
+    static const char *keys[5] = {"file_path", "file_content", "content", "new_string", "_raw"};
+    if (removed && removed->type == JSON_ARRAY) {
+        for (size_t ri = 0; ri < json_len(removed); ri++) {
+            const json_t *namev = json_get(removed, ri);
+            if (!namev || namev->type != JSON_STRING || !namev->str_val || !namev->str_val[0]) continue;
+            const char *name = namev->str_val;
+            char n_us[256], n_hy[256];
+            snprintf(n_us, sizeof(n_us), "%s", name);
+            snprintf(n_hy, sizeof(n_hy), "%s", name);
+            for (char *p = n_us; *p; p++) if (*p == '-') *p = '_';
+            for (char *p = n_hy; *p; p++) if (*p == '_') *p = '-';
+            const char *needles[3] = {name, n_us, n_hy};
+            bool placed = false;
+            for (size_t ci = 0; ci < n_parsed && !placed; ci++) {
+                const json_t *args = parsed[ci];
+                const json_t *targetv = json_obj_get(args, "name");
+                if (!targetv || targetv->type != JSON_STRING || !targetv->str_val ||
+                    !targetv->str_val[0]) continue;
+                const char *target = targetv->str_val;
+                if (strcmp(target, name) == 0) continue;
+                if (!crs_is_dest(after_names, added, target)) continue;
+                for (int ki = 0; ki < 5 && !placed; ki++) {
+                    const json_t *hayv = json_obj_get(args, keys[ki]);
+                    if (!hayv || hayv->type != JSON_STRING || !hayv->str_val) continue;
+                    const char *hay = hayv->str_val;
+                    bool hit = false;
+                    for (int ni2 = 0; ni2 < 3 && !hit; ni2++) {
+                        if (!needles[ni2][0]) continue;
+                        if (ki == 0) hit = crs_needle_in_path(needles[ni2], hay);
+                        else hit = crs_word_boundary_contains(hay, needles[ni2]);
+                    }
+                    if (!hit) continue;
+                    const json_t *act = json_obj_get(args, "action");
+                    char act_buf[128];
+                    if (!act) snprintf(act_buf, sizeof(act_buf), "?");
+                    else if (act->type == JSON_STRING) snprintf(act_buf, sizeof(act_buf), "%s", act->str_val ? act->str_val : "");
+                    else if (act->type == JSON_NULL) snprintf(act_buf, sizeof(act_buf), "None");
+                    else if (act->type == JSON_BOOL) snprintf(act_buf, sizeof(act_buf), "%s", act->bool_val ? "True" : "False");
+                    else if (act->type == JSON_NUMBER && act->num_val == (double)(long long)act->num_val)
+                        snprintf(act_buf, sizeof(act_buf), "%lld", (long long)act->num_val);
+                    else snprintf(act_buf, sizeof(act_buf), "%.17g", act->num_val);
+                    char ev[2048];
+                    snprintf(ev, sizeof(ev), "skill_manage action=%s on '%s' referenced '%s' in %.80s",
+                             act_buf, target, name, hay);
+                    json_t *entry = json_object();
+                    json_set(entry, "name", json_string(name));
+                    json_set(entry, "into", json_string(target));
+                    json_set(entry, "evidence", json_string(ev));
+                    json_append(cons, entry);
+                    placed = true;
+                }
+            }
+            if (!placed) {
+                json_t *entry = json_object();
+                json_set(entry, "name", json_string(name));
+                json_append(pruned, entry);
+            }
+        }
+    }
+    for (size_t i = 0; i < n_parsed; i++) json_free(parsed[i]);
+    free(parsed);
+    json_set(out, "consolidated", cons);
+    json_set(out, "pruned", pruned);
+    return out;
+}
+
 /* PoP: cur_parse_structured_summary @ agent/curator.py:_parse_structured_summary */
 char *cur_parse_structured_summary(const char *final_response) {
     /* Python: extract the fenced ```yaml block (consolidations/prunings),
