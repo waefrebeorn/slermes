@@ -1,22 +1,18 @@
 """twin for agent/context_compressor.py:_image_part_label."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_image_part_label"
-    C_FN = "gw_restart_pending_core"
+    C_FN = "cc_image_part_label"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return self._fn(fx.get("part") or {})
+        import json as _json
+        import sys as _sys
+        msg = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        return (getattr(mod.ContextCompressor, '_image_part_label', None) or getattr(mod, '_image_part_label'))(msg)
 
     def norm(self, c, result):
         c.valstr(result)

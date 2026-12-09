@@ -2808,7 +2808,19 @@ bool cc_tool_content_has_images(const json_t *content)
     if (!content) return false;
     if (content->type == JSON_OBJECT) {
         json_t *mm = json_obj_get(content, "_multimodal");
-        if (mm && mm->type == JSON_BOOL && mm->bool_val)
+        /* Python truthiness of the _multimodal flag. */
+        int truthy = 0;
+        if (mm) {
+            switch (mm->type) {
+            case JSON_BOOL: truthy = mm->bool_val ? 1 : 0; break;
+            case JSON_NUMBER: truthy = mm->num_val != 0.0; break;
+            case JSON_STRING: truthy = mm->str_val && mm->str_val[0] != '\0'; break;
+            case JSON_ARRAY: truthy = mm->c.count > 0; break;
+            case JSON_OBJECT: truthy = mm->c.count > 0; break;
+            default: truthy = 0; break;
+            }
+        }
+        if (truthy)
             return cc_content_has_images(json_obj_get(content, "content"));
     }
     return cc_content_has_images(content);

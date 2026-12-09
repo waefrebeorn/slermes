@@ -1,22 +1,18 @@
 """twin for agent/context_compressor.py:_content_has_images."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_content_has_images"
-    C_FN = "gw_restart_pending_core"
+    C_FN = "cc_content_has_images"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return "1" if self._fn(fx.get("content")) else "0"
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        return "true" if (getattr(mod.ContextCompressor, '_content_has_images', None) or getattr(mod, '_content_has_images'))(fx.get("content")) else "false"
 
     def norm(self, c, result):
         c.valstr(result)

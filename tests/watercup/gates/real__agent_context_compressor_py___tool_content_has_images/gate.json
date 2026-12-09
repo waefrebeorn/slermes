@@ -3,12 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_tool_content_has_images",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_tool_content_has_images",
   "inputs": [
-    "{\"content\": {\"_multimodal\": true, \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"x\"}}]}}",
-    "{\"content\": [{\"type\": \"text\", \"text\": \"hi\"}]}"
+    "{\"content\": {\"_multimodal\": true, \"content\": [{\"type\": \"image\"}]}}",
+    "{\"content\": {\"_multimodal\": 1, \"content\": [{\"type\": \"image\"}]}}",
+    "{\"content\": {\"content\": [{\"type\": \"image\"}]}}",
+    "{\"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"https://x\"}}]}",
+    "{\"content\": [{\"type\": \"text\", \"text\": \"hi\"}]}",
+    "{\"content\": \"plain\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -24,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Tool-result image detection with envelope unwrap.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): _multimodal truthiness fix (was bool-only); harness rewired to cc_tool_content_has_images. wc_fast MATCH, 6 fixtures."
 }
