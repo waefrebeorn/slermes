@@ -306,24 +306,6 @@ char **verify_canonical_tokens(const char *canonical, int *out_count) {
     return out;
 }
 
-/* PoP: verify_find_subsequence @ agent/verification_evidence.py:_find_subsequence */
-int verify_find_subsequence(char **tokens, int n, char **needle, int m) {
-    if (!tokens || !needle || m == 0 || m > n) return -1;
-    /* cleaned tokens */
-    char **ct = (char**)malloc(n*sizeof(char*));
-    for (int i = 0; i < n; i++) ct[i] = verify_clean_token(tokens[i]);
-    int found = -1;
-    for (int idx = 0; idx <= n - m; idx++) {
-        int ok = 1;
-        for (int k = 0; k < m; k++)
-            if (strcmp(ct[idx+k], needle[k]) != 0) { ok = 0; break; }
-        if (ok) { found = idx; break; }
-    }
-    for (int i = 0; i < n; i++) free(ct[i]);
-    free(ct);
-    return found;
-}
-
 /* PoP: verify_strip_command_prefix @ agent/verification_evidence.py:_strip_command_prefix
  * env assignments, command/time/noglob, and status-preserving
  * wrappers (timeout/nice/nohup/stdbuf) with their options and,

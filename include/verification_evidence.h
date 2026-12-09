@@ -80,9 +80,7 @@ char  *verify_clean_token(const char *token);
 /* Canonical tokens of a canonical command string (cleaned). Caller frees the
  * returned array (and each element). */
 char **verify_canonical_tokens(const char *canonical, int *out_count);
-/* First index where `needle` appears as a contiguous subsequence of `tokens`
- * (cleaned), or -1. */
-int    verify_find_subsequence(char **tokens, int n, char **needle, int m);
+
 /* Remove harmless command prefixes (env, VAR=, command/time/noglob). The
  * returned array aliases the input tokens (no copy); do not free it. */
 char **verify_strip_command_prefix(char **tokens, int n, int *out_n);

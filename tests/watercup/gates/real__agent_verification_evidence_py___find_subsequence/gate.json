@@ -27,6 +27,6 @@
     "src"
   ],
   "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/verification_evidence.py does not expose _find_subsequence (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "relabel_note": "DEAD_PATH confirmed 2026-12-08: hasattr(agent.verification_evidence, '_find_subsequence') is False and grep finds no such def anywhere in the quarry; Python inlines the comparison as a prefix check in _find_canonical_match. The dead C helper verify_find_subsequence (zero callers; its PoP comment claimed this phantom counterpart) was removed with its header decl. No verdict on this gate can measure parity; the behavior it gestured at is covered by the PORTED _find_canonical_match gate.",
   "previous_classification": "REAL_GAP"
 }
