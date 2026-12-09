@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "run_doctor",
-  "py_module": "hermes_cli/web_server.py",
+  "py_module": "hermes_cli/doctor.py",
   "py_fn": "run_doctor",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/web_server.py does not expose run_doctor (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn run_doctor import-verified in hermes_cli/doctor.py (was hermes_cli/web_server.py) Alternates: tools/computer_use/doctor.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/web_server.py"
 }

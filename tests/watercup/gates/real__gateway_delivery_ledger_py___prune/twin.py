@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/delivery_ledger.py"
+    PY_MODULE = "hermes_cli/dashboard_auth/refresh_singleflight.py"
     PY_FN = "_prune"
     C_FN = "gw_delivery_ledger_prune"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_safe_int",
-  "py_module": "agent/context_compressor.py",
+  "py_module": "agent/context_compressor_telemetry.py",
   "py_fn": "_safe_int",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/context_compressor.py does not expose _safe_int (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _safe_int import-verified in agent/context_compressor_telemetry.py (was agent/context_compressor.py) Alternates: agent/rate_limit_tracker.py, agent/credits_tracker.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "agent/context_compressor.py"
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_parse_bool",
-  "py_module": "tools/skills_sync_client.py",
+  "py_module": "plugins/platforms/teams/summary_writer.py",
   "py_fn": "_parse_bool",
   "inputs": [
     "hello",
@@ -26,9 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "previous_classification": "DEAD_PATH",
   "dead_python_path": "tools/skills_sync_client.py",
-  "relabel_note": "python module tools/skills_sync_client.py does not import, so _parse_bool can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _parse_bool import-verified in plugins/platforms/teams/summary_writer.py (was tools/skills_sync_client.py). Requeued for measurement.",
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
+  "previous_py_module": "tools/skills_sync_client.py"
 }

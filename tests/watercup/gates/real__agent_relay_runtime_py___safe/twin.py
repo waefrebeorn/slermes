@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"
+    PY_MODULE = "hermes_cli/config_route_guard.py"
     PY_FN = "_safe"
     C_FN = "_safe"
 

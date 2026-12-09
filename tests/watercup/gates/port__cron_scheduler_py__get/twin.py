@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
+    PY_MODULE = "agent/model_metadata_http.py"
     PY_FN = "get"
     C_FN = "get"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "gateway/session_llm_oneshot.py"
     PY_FN = "stop"
     C_FN = "yuanbao_stop"
 

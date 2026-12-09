@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "tools/session_search_tool.py"
     PY_FN = "_list_recent_sessions"
     C_FN = "_list_recent_sessions"
 

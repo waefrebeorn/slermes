@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "get_config",
-  "py_module": "hermes_cli/plugins.py",
+  "py_module": "plugins/kanban/dashboard/plugin_api.py",
   "py_fn": "get_config",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/plugins.py does not expose get_config (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn get_config import-verified in plugins/kanban/dashboard/plugin_api.py (was hermes_cli/plugins.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/plugins.py"
 }

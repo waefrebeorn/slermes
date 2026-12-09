@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "close",
-  "py_module": "tools/tts_tool.py",
+  "py_module": "tools/connectors/live.py",
   "py_fn": "close",
   "inputs": [
     "hello",
@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/tts_tool.py does not expose close (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn close import-verified in tools/connectors/live.py (was tools/tts_tool.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "previous_py_module": "tools/tts_tool.py"
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "hermes_cli/cli_modern_layout.py"
     PY_FN = "set_active"
     C_FN = "yb_set_active"
 

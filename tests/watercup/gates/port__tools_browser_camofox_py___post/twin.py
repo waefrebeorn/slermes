@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_camofox.py"
+    PY_MODULE = "gateway/relay/link.py"
     PY_FN = "_post"
     C_FN = "http_post"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_record",
-  "py_module": "cron/executions.py",
+  "py_module": "agent/prepared_compaction.py",
   "py_fn": "_record",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: cron/executions.py does not expose _record (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _record import-verified in agent/prepared_compaction.py (was cron/executions.py) Alternates: gateway/platforms/api_server_run_idempotency.py, hermes_cli/anon_challenge.py, hermes_cli/default_plugins.py, hermes_cli/gateway_migrate_backends_plan.py, hermes_cli/observability/shared_metrics_disabled.py, hermes_cli/observability/shared_metrics_harness.py, hermes_cli/update_receipt.py, tools/bot_desktop/sandbox_host.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "cron/executions.py"
 }

@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
+    PY_MODULE = "cron/scheduler_delivery.py"
     PY_FN = "_relay_fronted_delivery_platforms"
     C_FN = "sched_relay_fronted_delivery_platforms"
 

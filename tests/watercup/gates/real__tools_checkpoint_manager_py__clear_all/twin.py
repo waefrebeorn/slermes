@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/checkpoint_manager.py"
+    PY_MODULE = "agent/checkpoints/maintenance.py"
     PY_FN = "clear_all"
     C_FN = "clear_all"
 

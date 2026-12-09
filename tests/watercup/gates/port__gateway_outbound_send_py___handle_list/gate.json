@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_handle_list",
-  "py_module": "gateway/outbound/send.py",
+  "py_module": "tools/kanban_tools.py",
   "py_fn": "_handle_list",
   "inputs": [
     "hello",
@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/outbound/send.py does not expose _handle_list (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _handle_list import-verified in tools/kanban_tools.py (was gateway/outbound/send.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "previous_py_module": "gateway/outbound/send.py"
 }

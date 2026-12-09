@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/backend.py"
+    PY_MODULE = "gateway/session_command_sink.py"
     PY_FN = "capture"
     C_FN = "capture"
 

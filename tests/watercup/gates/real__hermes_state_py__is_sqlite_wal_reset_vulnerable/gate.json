@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_sqlite_wal_reset_vulnerable",
-  "py_module": "hermes_state.py",
+  "py_module": "hermes_cli/sqlite_runtime.py",
   "py_fn": "is_sqlite_wal_reset_vulnerable",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_state.py does not expose is_sqlite_wal_reset_vulnerable (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn is_sqlite_wal_reset_vulnerable import-verified in hermes_cli/sqlite_runtime.py (was hermes_state.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_state.py"
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_strip_quotes",
-  "py_module": "tools/terminal_tool.py",
+  "py_module": "tools/terminal_tool_guards.py",
   "py_fn": "_strip_quotes",
   "inputs": [
     "hello",
@@ -26,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/terminal_tool.py does not expose _strip_quotes (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _strip_quotes import-verified in tools/terminal_tool_guards.py (was tools/terminal_tool.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_terminal_tool_py___strip_quotes"
-  ]
+  ],
+  "previous_py_module": "tools/terminal_tool.py"
 }

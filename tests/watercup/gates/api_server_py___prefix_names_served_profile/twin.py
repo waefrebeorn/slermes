@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "api_server.py"
+    PY_MODULE = "gateway/platforms/api_server.py"
     PY_FN = "_prefix_names_served_profile"
     C_FN = "apisg_prefix_names_served_profile"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "sh_get_json",
-  "py_module": "tools/skills_hub.py",
+  "py_module": "tools/skills_hub_models.py",
   "py_fn": "_get_json",
   "inputs": [
     "hello",
@@ -33,7 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/skills_hub.py does not expose _get_json (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _get_json import-verified in tools/skills_hub_models.py (was tools/skills_hub.py) Alternates: agent/account_usage.py, hermes_cli/local_runtime/hf_browse.py, hermes_cli/models.py, hermes_cli/models_pricing.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "tools/skills_hub.py"
 }

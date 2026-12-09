@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "entries_for",
-  "py_module": "tools/memory_tool.py",
+  "py_module": "hermes_cli/config_provider_env.py",
   "py_fn": "_entries_for",
   "inputs": [
     "hello",
@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/memory_tool.py does not expose _entries_for (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _entries_for import-verified in hermes_cli/config_provider_env.py (was tools/memory_tool.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "previous_py_module": "tools/memory_tool.py"
 }

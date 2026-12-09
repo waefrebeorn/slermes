@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/banner.py"
+    PY_MODULE = "hermes_cli/source_check.py"
     PY_FN = "check_for_updates"
     C_FN = "banner_check_for_updates"
 

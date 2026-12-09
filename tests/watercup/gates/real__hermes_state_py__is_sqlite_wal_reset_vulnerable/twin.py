@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "hermes_cli/sqlite_runtime.py"
     PY_FN = "is_sqlite_wal_reset_vulnerable"
     C_FN = "is_sqlite_wal_reset_vulnerable"
 

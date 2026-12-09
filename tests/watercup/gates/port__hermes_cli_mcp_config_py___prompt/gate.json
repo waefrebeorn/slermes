@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "hcli_mcp_prompt",
-  "py_module": "hermes_cli/mcp_config.py",
+  "py_module": "hermes_cli/memory_setup.py",
   "py_fn": "_prompt",
   "inputs": [
     "hello",
@@ -44,7 +44,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/mcp_config.py does not expose _prompt (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _prompt import-verified in hermes_cli/memory_setup.py (was hermes_cli/mcp_config.py) Alternates: hermes_cli/proxy_cli.py, hermes_cli/uninstall.py, plugins/platforms/photon/cli.py, plugins/platforms/whatsapp_cloud/setup_wizard.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/mcp_config.py"
 }

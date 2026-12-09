@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/delivery_ledger.py"
+    PY_MODULE = "gateway/hosted_rooms.py"
     PY_FN = "_connect"
     C_FN = "gateway_delivery_ledger_u_connect"
 

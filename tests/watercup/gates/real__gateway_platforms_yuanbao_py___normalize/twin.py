@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "gateway/dead_targets.py"
     PY_FN = "_normalize"
     C_FN = "yb2_mw_normalize"
 

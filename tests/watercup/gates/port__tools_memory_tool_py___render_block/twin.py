@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/memory_tool.py"
+    PY_MODULE = "agent/markdown_tables.py"
     PY_FN = "_render_block"
     C_FN = "memt_render_block"
 

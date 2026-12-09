@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/browser_control_broker.py"
+    PY_MODULE = "tools/write_approval.py"
     PY_FN = "pending_count"
     C_FN = "bcb_broker_pending_count"
 

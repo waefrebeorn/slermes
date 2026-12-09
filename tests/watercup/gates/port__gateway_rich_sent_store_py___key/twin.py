@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/rich_sent_store.py"
+    PY_MODULE = "agent/account_usage_cache.py"
     PY_FN = "_key"
     C_FN = "gw_rich_sent_key"
 

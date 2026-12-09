@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/cua_backend.py"
+    PY_MODULE = "tools/approval_notify_lease.py"
     PY_FN = "run"
     C_FN = "cua_run"
 

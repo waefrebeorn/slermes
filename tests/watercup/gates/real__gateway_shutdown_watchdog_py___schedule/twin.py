@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/shutdown_watchdog.py"
+    PY_MODULE = "hermes_cli/plugin_cards.py"
     PY_FN = "_schedule"
     C_FN = "gateway_shutdown_watchdog_u_schedule"
 

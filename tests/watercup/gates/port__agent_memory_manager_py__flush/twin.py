@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/memory_manager.py"
+    PY_MODULE = "agent/outbound_webhooks.py"
     PY_FN = "flush"
     C_FN = "mgr_scrubber_flush"
 

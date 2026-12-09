@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "describe",
-  "py_module": "hermes_cli/proxy/adapters/base.py",
+  "py_module": "gateway/host_rendezvous.py",
   "py_fn": "describe",
   "inputs": [
     "hello",
@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (2026-12-08): describe is a phantom \u2014 hasattr(hermes_cli.proxy.adapters.base, 'describe') is False (verified by import during the UNMEASURED bulk triage).",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn describe import-verified in gateway/host_rendezvous.py (was hermes_cli/proxy/adapters/base.py) Alternates: tools/mcp/liveness.py. Requeued for measurement.",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/proxy/adapters/base.py"
 }

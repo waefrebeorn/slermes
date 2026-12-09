@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "gateway/restart_when_idle.py"
     PY_FN = "request_restart"
     C_FN = "request_restart"
 

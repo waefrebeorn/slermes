@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mixture_of_agents_tool.py"
+    PY_MODULE = "plugins/platforms/ntfy/adapter.py"
     PY_FN = "_build_auth_header"
     C_FN = "tools_mixture_of_agents_tool_u_build_auth_header"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_tokenize",
-  "py_module": "tools/tool_search.py",
+  "py_module": "tools/tool_search_catalog.py",
   "py_fn": "_tokenize",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/tool_search.py does not expose _tokenize (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _tokenize import-verified in tools/tool_search_catalog.py (was tools/tool_search.py) Alternates: agent/learning_graph.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "tools/tool_search.py"
 }

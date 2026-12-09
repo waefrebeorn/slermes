@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_fmt_usd",
-  "py_module": "agent/account_usage.py",
+  "py_module": "agent/account_usage_nous.py",
   "py_fn": "_fmt_usd",
   "inputs": [
     0.0,
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/account_usage.py does not expose _fmt_usd (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _fmt_usd import-verified in agent/account_usage_nous.py (was agent/account_usage.py) Alternates: agent/billing_usage.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "agent/account_usage.py"
 }

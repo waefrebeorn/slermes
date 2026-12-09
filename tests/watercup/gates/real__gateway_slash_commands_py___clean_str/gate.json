@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_clean_str",
-  "py_module": "gateway/slash_commands.py",
+  "py_module": "gateway/slash_commands_status.py",
   "py_fn": "_clean_str",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/slash_commands.py does not expose _clean_str (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _clean_str import-verified in gateway/slash_commands_status.py (was gateway/slash_commands.py) Alternates: tools/skills_tool_setup.py, agent/image_routing.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "gateway/slash_commands.py"
 }

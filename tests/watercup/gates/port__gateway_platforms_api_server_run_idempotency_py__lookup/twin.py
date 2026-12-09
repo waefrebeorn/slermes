@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server_run_idempotency.py"
+    PY_MODULE = "gateway/rich_sent_store.py"
     PY_FN = "lookup"
     C_FN = "lookup"
 

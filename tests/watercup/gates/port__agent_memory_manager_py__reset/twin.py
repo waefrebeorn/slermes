@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/memory_manager.py"
+    PY_MODULE = "agent/turn_tool_tally.py"
     PY_FN = "reset"
     C_FN = "mgr_scrubber_reset"
 

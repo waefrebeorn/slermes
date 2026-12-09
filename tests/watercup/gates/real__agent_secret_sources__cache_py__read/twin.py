@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/secret_sources/_cache.py"
+    PY_MODULE = "cron/dispatch_hold.py"
     PY_FN = "read"
     C_FN = "read"
 

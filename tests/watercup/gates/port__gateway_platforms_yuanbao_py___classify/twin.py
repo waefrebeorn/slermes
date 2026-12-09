@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "hermes_cli/auth_error_copy.py"
     PY_FN = "_classify"
     C_FN = "_classify"
 

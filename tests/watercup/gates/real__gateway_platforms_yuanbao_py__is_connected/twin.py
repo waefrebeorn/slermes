@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "plugins/platforms/a2a/__init__.py"
     PY_FN = "is_connected"
     C_FN = "yb2_is_connected"
 

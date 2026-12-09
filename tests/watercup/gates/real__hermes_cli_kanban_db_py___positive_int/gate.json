@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_positive_int",
-  "py_module": "hermes_cli/kanban_db.py",
+  "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "_positive_int",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/kanban_db.py does not expose _positive_int (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _positive_int import-verified in hermes_cli/kanban_db_dispatch.py (was hermes_cli/kanban_db.py) Alternates: agent/agent_init.py, cron/scheduler_script.py, gateway/hosted_room_discussion.py, gateway/hosted_room_peer.py, hermes_cli/kanban_diagnostics.py, hermes_cli/models_local.py, agent/model_metadata.py, agent/native_compaction.py, run_agent.py, tools/computer_use/cua_backend_parse.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/kanban_db.py"
 }

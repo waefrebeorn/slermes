@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "agent/pet/store.py"
     PY_FN = "_ensure_dir"
     C_FN = "skills_hub_ensure_dir"
 

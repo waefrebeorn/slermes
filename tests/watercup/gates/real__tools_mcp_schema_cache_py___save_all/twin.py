@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_schema_cache.py"
+    PY_MODULE = "tools/mcp/schema_cache.py"
     PY_FN = "_save_all"
     C_FN = "atomic_json_write"
 

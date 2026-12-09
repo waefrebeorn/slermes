@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/monitoring/emitter.py"
+    PY_MODULE = "agent/learning_mutations.py"
     PY_FN = "_dispatch"
     C_FN = "_dispatch"
 

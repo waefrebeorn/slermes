@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mgr_scrubber_flush",
-  "py_module": "agent/memory_manager.py",
+  "py_module": "agent/outbound_webhooks.py",
   "py_fn": "flush",
   "inputs": [
     "hello",
@@ -34,7 +34,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/memory_manager.py does not expose flush (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn flush import-verified in agent/outbound_webhooks.py (was agent/memory_manager.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "agent/memory_manager.py"
 }

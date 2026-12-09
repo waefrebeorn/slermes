@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/backend.py"
+    PY_MODULE = "tools/bot_desktop/runtime.py"
     PY_FN = "stop"
     C_FN = "stop"
 

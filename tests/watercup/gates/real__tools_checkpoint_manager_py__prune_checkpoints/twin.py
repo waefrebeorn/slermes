@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/checkpoint_manager.py"
+    PY_MODULE = "agent/checkpoints/maintenance.py"
     PY_FN = "prune_checkpoints"
     C_FN = "prune_checkpoints"
 

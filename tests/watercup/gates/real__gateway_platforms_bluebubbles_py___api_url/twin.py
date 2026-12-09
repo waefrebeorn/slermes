@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/bluebubbles.py"
+    PY_MODULE = "hermes_cli/telegram_managed_bot.py"
     PY_FN = "_api_url"
     C_FN = "bb_u_api_url"
 

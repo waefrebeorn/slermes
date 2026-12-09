@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "context_breakdown_tool_name",
-  "py_module": "agent/context_breakdown.py",
+  "py_module": "agent/memory_manager_tools.py",
   "py_fn": "_tool_name",
   "inputs": [
     "hello",
@@ -34,7 +34,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/context_breakdown.py does not expose _tool_name (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _tool_name import-verified in agent/memory_manager_tools.py (was agent/context_breakdown.py) Alternates: hermes_cli/observability/shared_metrics_harness.py, hermes_cli/prompt_size.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "agent/context_breakdown.py"
 }

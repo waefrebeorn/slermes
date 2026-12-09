@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/memory_tool.py"
+    PY_MODULE = "hermes_cli/auth.py"
     PY_FN = "_file_lock"
     C_FN = "memory_store_file_lock"
 

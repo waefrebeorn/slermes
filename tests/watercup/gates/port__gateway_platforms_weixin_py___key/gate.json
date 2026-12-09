@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "parse_aes_key",
-  "py_module": "gateway/platforms/weixin.py",
+  "py_module": "agent/account_usage_cache.py",
   "py_fn": "_key",
   "inputs": [
     "hello",
@@ -31,9 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "previous_classification": "PORTED",
+  "classification": "UNMEASURED",
+  "previous_classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/weixin.py",
-  "relabel_note": "python module gateway/platforms/weixin.py does not import, so _key can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _key import-verified in agent/account_usage_cache.py (was gateway/platforms/weixin.py) Alternates: agent/context_default_record.py, agent/shell_hooks.py, agent/vault_backends/unlock.py, cron/store_health.py, hermes_cli/gateway_migrate_backends_plan.py, hermes_cli/gateway_mutations.py, agent/image_token_cost.py, hermes_cli/sqlite_safe_read.py, hermes_cli/tools_config.py, hermes_cli/tui_worktree_resume.py, tools/connectors/live.py. Requeued for measurement.",
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
+  "previous_py_module": "gateway/platforms/weixin.py"
 }

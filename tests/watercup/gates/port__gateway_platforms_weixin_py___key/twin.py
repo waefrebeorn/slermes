@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "agent/account_usage_cache.py"
     PY_FN = "_key"
     C_FN = "parse_aes_key"
 

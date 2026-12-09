@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/profile_distribution.py"
+    PY_MODULE = "hermes_cli/dump.py"
     PY_FN = "_count_skills"
     C_FN = "hermes_cli_profile_distributio_u_count_skills"
 

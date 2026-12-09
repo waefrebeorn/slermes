@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/terminal_env_provider.py"
+    PY_MODULE = "plugins/platforms/a2a/__init__.py"
     PY_FN = "check_requirements"
     C_FN = "tep_check_requirements"
 

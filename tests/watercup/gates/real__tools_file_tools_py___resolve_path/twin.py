@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/file_tools.py"
+    PY_MODULE = "agent/context_references.py"
     PY_FN = "_resolve_path"
     C_FN = "_resolve_path"
 

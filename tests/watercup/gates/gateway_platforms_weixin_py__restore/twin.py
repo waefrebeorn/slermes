@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "gateway/local_viewer_events.py"
     PY_FN = "restore"
     C_FN = "wx2_restore"
 

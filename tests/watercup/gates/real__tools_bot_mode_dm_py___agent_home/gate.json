@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_agent_home",
-  "py_module": "tools/bot_mode_dm.py",
+  "py_module": "tools/message_agent_tool.py",
   "py_fn": "_agent_home",
   "inputs": [
     "hello",
@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "DEAD_PATH (2026-12-08): _agent_home is a phantom \u2014 hasattr(tools.bot_mode_dm, '_agent_home') is False (verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "DEAD_PATH",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _agent_home import-verified in tools/message_agent_tool.py (was tools/bot_mode_dm.py) Alternates: agent/system_prompt.py. Requeued for measurement.",
+  "previous_py_module": "tools/bot_mode_dm.py"
 }

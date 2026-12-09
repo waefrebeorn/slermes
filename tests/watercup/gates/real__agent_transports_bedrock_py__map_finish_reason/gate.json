@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "map_finish_reason",
-  "py_module": "agent/transports/bedrock.py",
+  "py_module": "agent/transports/types.py",
   "py_fn": "map_finish_reason",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/transports/bedrock.py does not expose map_finish_reason (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn map_finish_reason import-verified in agent/transports/types.py (was agent/transports/bedrock.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "agent/transports/bedrock.py"
 }

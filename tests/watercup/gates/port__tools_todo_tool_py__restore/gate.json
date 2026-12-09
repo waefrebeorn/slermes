@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "restore",
-  "py_module": "tools/todo_tool.py",
+  "py_module": "agent/lsp/deferred.py",
   "py_fn": "restore",
   "inputs": [
     "hello",
@@ -31,7 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (2026-12-08): restore is a phantom \u2014 hasattr(tools.todo_tool, 'restore') is False (verified by import during the UNMEASURED bulk triage).",
-  "previous_classification": "UNMEASURED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn restore import-verified in agent/lsp/deferred.py (was tools/todo_tool.py) Alternates: gateway/local_viewer_events.py, hermes_cli/gateway_migrate_backends_apply.py, hermes_cli/plugin_host_wire.py, hermes_cli/session_worktree.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "tools/todo_tool.py"
 }

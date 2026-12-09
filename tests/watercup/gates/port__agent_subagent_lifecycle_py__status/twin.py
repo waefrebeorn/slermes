@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/subagent_lifecycle.py"
+    PY_MODULE = "hermes_cli/gateway_windows.py"
     PY_FN = "status"
     C_FN = "status"
 

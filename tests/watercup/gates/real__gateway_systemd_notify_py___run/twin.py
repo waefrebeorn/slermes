@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/systemd_notify.py"
+    PY_MODULE = "gateway/session_shell.py"
     PY_FN = "_run"
     C_FN = "sd_n_run"
 

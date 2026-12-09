@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/browser_control_artifacts.py"
+    PY_MODULE = "gateway/hosted_room_work_records.py"
     PY_FN = "validate"
     C_FN = "validate"
 

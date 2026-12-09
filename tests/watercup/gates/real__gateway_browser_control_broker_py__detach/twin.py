@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/browser_control_broker.py"
+    PY_MODULE = "gateway/session_detached.py"
     PY_FN = "detach"
     C_FN = "bcb_broker_detach"
 

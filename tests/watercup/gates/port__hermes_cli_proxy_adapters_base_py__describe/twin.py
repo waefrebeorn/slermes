@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/proxy/adapters/base.py"
+    PY_MODULE = "gateway/host_rendezvous.py"
     PY_FN = "describe"
     C_FN = "describe"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_is_telegram_thread_not_found",
-  "py_module": "gateway/outbound/send.py",
+  "py_module": "plugins/platforms/telegram/standalone.py",
   "py_fn": "_is_telegram_thread_not_found",
   "inputs": [
     "hello",
@@ -26,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/outbound/send.py does not expose _is_telegram_thread_not_found (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _is_telegram_thread_not_found import-verified in plugins/platforms/telegram/standalone.py (was gateway/outbound/send.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_send_message_tool_py___is_telegram_thread_not_found"
-  ]
+  ],
+  "previous_py_module": "gateway/outbound/send.py"
 }

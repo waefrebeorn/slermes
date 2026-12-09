@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/vercel_auth.py"
+    PY_MODULE = "hermes_cli/macos_tcc_anchor.py"
     PY_FN = "_present"
     C_FN = "hermes_cli_vercel_auth_u_present"
 

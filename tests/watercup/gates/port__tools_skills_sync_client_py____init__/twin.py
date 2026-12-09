@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_sync_client.py"
+    PY_MODULE = "tools/approval_fetch_exec.py"
     PY_FN = "__init__"
     C_FN = "ssc_client_new"
 

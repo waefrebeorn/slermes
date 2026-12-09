@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
+    PY_MODULE = "gateway/platforms/docker_media_paths.py"
     PY_FN = "_default_docker_workspace_host_roots"
     C_FN = "_default_docker_workspace_host_roots"
 

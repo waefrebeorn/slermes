@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "send_message_parse_target_ref",
-  "py_module": "gateway/outbound/send.py",
+  "py_module": "gateway/outbound/targets.py",
   "py_fn": "_parse_target_ref",
   "inputs": [
     "hello",
@@ -30,10 +30,11 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/outbound/send.py does not expose _parse_target_ref (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _parse_target_ref import-verified in gateway/outbound/targets.py (was gateway/outbound/send.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "send_message_parse_target_ref"
-  ]
+  ],
+  "previous_py_module": "gateway/outbound/send.py"
 }

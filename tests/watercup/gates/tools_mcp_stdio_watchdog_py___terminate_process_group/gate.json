@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_mcp_stdio_watchdog_u_terminate_process_group",
-  "py_module": "tools/mcp_stdio_watchdog.py",
+  "py_module": "agent/verify/runner.py",
   "py_fn": "_terminate_process_group",
   "inputs": [
     "hello",
@@ -27,8 +27,9 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
   "dead_python_path": "tools/mcp_stdio_watchdog.py",
-  "relabel_note": "python module tools/mcp_stdio_watchdog.py does not import, so _terminate_process_group can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _terminate_process_group import-verified in agent/verify/runner.py (was tools/mcp_stdio_watchdog.py) Alternates: cron/scheduler_script.py. Requeued for measurement.",
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
+  "previous_py_module": "tools/mcp_stdio_watchdog.py"
 }

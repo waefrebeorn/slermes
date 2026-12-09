@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "dlg_load_config",
-  "py_module": "tools/delegate_tool.py",
+  "py_module": "tools/code_execution_tool.py",
   "py_fn": "_load_config",
   "inputs": [
     "hello",
@@ -34,7 +34,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/delegate_tool.py does not expose _load_config (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _load_config import-verified in tools/code_execution_tool.py (was tools/delegate_tool.py) Alternates: agent/subagents/config.py, agent/curator.py, agent/curator_backup.py, hermes_cli/web_routers/local_models.py, plugins/platforms/a2a/tools.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "tools/delegate_tool.py"
 }

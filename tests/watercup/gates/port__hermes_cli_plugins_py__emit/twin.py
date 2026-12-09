@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
+    PY_MODULE = "agent/monitoring/emitter.py"
     PY_FN = "emit"
     C_FN = "emit"
 

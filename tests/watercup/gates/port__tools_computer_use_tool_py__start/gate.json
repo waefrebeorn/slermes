@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "start",
-  "py_module": "tools/computer_use/tool.py",
+  "py_module": "tools/bot_desktop/runtime.py",
   "py_fn": "start",
   "inputs": [
     "hello",
@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/computer_use/tool.py does not expose start (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn start import-verified in tools/bot_desktop/runtime.py (was tools/computer_use/tool.py) Alternates: hermes_cli/gateway_side.py, hermes_cli/gateway_windows.py, agent/lsp/edit_check.py, agent/onboarding_record.py, tools/bot_desktop/sandbox_host.py, tools/connectors/mcp_oauth.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "previous_py_module": "tools/computer_use/tool.py"
 }

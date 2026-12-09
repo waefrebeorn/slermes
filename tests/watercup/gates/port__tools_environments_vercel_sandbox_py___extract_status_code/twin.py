@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/vercel_sandbox.py"
+    PY_MODULE = "agent/error_classifier.py"
     PY_FN = "_extract_status_code"
     C_FN = "ve_extract_status_code"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tirith_security.py"
+    PY_MODULE = "hermes_cli/kanban_db.py"
     PY_FN = "_env_int"
     C_FN = "_env_int"
 

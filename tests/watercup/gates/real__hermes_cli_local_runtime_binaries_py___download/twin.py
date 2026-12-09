@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/local_runtime/binaries.py"
+    PY_MODULE = "agent/pet/store.py"
     PY_FN = "_download"
     C_FN = "_download"
 

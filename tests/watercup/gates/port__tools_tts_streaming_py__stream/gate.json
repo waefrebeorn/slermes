@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "stream",
-  "py_module": "tools/tts_streaming.py",
+  "py_module": "agent/model_metadata_http.py",
   "py_fn": "stream",
   "inputs": [
     "hello",
@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (2026-12-08): stream is a phantom \u2014 hasattr(tools.tts_streaming, 'stream') is False (verified by import during the UNMEASURED bulk triage).",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn stream import-verified in agent/model_metadata_http.py (was tools/tts_streaming.py). Requeued for measurement.",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "tools/tts_streaming.py"
 }

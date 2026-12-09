@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/vercel_sandbox.py"
+    PY_MODULE = "hermes_cli/session_recap.py"
     PY_FN = "_coerce_text"
     C_FN = "ve_coerce_text"
 

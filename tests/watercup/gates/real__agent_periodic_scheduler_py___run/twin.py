@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/periodic_scheduler.py"
+    PY_MODULE = "agent/proxy_sources/iron_proxy.py"
     PY_FN = "_run"
     C_FN = "_run"
 

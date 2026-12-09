@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "tools/skill_manager_guards.py"
     PY_FN = "_is_path_redirect"
     C_FN = "skills_hub_is_path_redirect"
 

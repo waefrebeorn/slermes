@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/qqbot/chunked_upload.py"
+    PY_MODULE = "gateway/session_local_startup.py"
     PY_FN = "_prepare"
     C_FN = "gateway_platforms_qqbot_chunke_u_prepare"
 

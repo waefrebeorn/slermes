@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/heartbeat.py"
+    PY_MODULE = "hermes_cli/goals.py"
     PY_FN = "_meta_key"
     C_FN = "hb_meta_key"
 

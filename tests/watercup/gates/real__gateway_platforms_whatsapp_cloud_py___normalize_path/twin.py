@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/whatsapp_cloud.py"
+    PY_MODULE = "gateway/platforms/msgraph_webhook.py"
     PY_FN = "_normalize_path"
     C_FN = "_normalize_path"
 

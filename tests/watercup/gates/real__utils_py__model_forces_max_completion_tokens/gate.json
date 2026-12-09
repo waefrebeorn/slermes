@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "model_forces_max_completion_tokens",
-  "py_module": "utils/files.py",
+  "py_module": "agent/provider_route_hooks.py",
   "py_fn": "model_forces_max_completion_tokens",
   "inputs": [
     "hello",
@@ -26,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: utils/files.py does not expose model_forces_max_completion_tokens (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn model_forces_max_completion_tokens import-verified in agent/provider_route_hooks.py (was utils/files.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "utils_py__model_forces_max_completion_tokens"
-  ]
+  ],
+  "previous_py_module": "utils/files.py"
 }

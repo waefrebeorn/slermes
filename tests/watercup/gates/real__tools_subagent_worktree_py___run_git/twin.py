@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/subagent_worktree.py"
+    PY_MODULE = "agent/checkpoints/manager.py"
     PY_FN = "_run_git"
     C_FN = "_run_git"
 

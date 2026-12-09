@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/helpers.py"
+    PY_MODULE = "cron/delivery_queue.py"
     PY_FN = "enqueue"
     C_FN = "newline"
 

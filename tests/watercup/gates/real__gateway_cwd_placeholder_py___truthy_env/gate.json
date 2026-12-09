@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_truthy_env",
-  "py_module": "gateway/cwd_placeholder.py",
+  "py_module": "hermes_cli/gateway.py",
   "py_fn": "_truthy_env",
   "inputs": [
     "hello",
@@ -26,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/cwd_placeholder.py does not expose _truthy_env (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _truthy_env import-verified in hermes_cli/gateway.py (was gateway/cwd_placeholder.py) Alternates: plugins/platforms/line/adapter.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "gateway_cwd_placeholder_py___truthy_env"
-  ]
+  ],
+  "previous_py_module": "gateway/cwd_placeholder.py"
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "banner_git_stdout",
-  "py_module": "hermes_cli/banner.py",
+  "py_module": "hermes_cli/source_check.py",
   "py_fn": "_git_stdout",
   "inputs": [
     "hello",
@@ -33,7 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/banner.py does not expose _git_stdout (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _git_stdout import-verified in hermes_cli/source_check.py (was hermes_cli/banner.py) Alternates: hermes_cli/update_cmd_git.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/banner.py"
 }

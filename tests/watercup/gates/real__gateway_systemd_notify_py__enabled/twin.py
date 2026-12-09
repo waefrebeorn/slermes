@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/systemd_notify.py"
+    PY_MODULE = "agent/subagents/auto_resume.py"
     PY_FN = "enabled"
     C_FN = "sd_n_enabled"
 

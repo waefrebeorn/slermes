@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_init.py"
+    PY_MODULE = "agent/conversation_compression_checkpoint.py"
     PY_FN = "_refuse_checkpoint_required_on_codex_app_server"
     C_FN = "_refuse_checkpoint_required_on_codex_app_server"
 

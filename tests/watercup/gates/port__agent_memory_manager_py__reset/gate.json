@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mgr_scrubber_reset",
-  "py_module": "agent/memory_manager.py",
+  "py_module": "agent/turn_tool_tally.py",
   "py_fn": "reset",
   "inputs": [
     "hello",
@@ -31,7 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/memory_manager.py does not expose reset (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn reset import-verified in agent/turn_tool_tally.py (was agent/memory_manager.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "agent/memory_manager.py"
 }

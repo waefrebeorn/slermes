@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/transport.py"
+    PY_MODULE = "gateway/hosted_rooms_common.py"
     PY_FN = "connect"
     C_FN = "rtr_connect"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/whatsapp_cloud.py"
+    PY_MODULE = "plugins/platforms/ntfy/adapter.py"
     PY_FN = "_truncate_body"
     C_FN = "whatsapp_cloud_truncate_body"
 

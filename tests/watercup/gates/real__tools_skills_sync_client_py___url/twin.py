@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_sync_client.py"
+    PY_MODULE = "gateway/session_policy_credentials.py"
     PY_FN = "_url"
     C_FN = "ssc_client_url"
 

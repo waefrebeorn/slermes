@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "acp_adapter/content.py"
     PY_FN = "_extract_text"
     C_FN = "_extract_text"
 

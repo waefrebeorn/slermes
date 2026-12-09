@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "main",
-  "py_module": "tools/neutts_synth.py",
+  "py_module": "tools/bot_desktop/idle_watch.py",
   "py_fn": "main",
   "inputs": [
     "hello",
@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "DEAD_PATH (measured 2026-12-08): wc_fast verdict PY TARGET GONE; py_module tools/neutts_synth.py does not exist in the quarry (verified by file check + twin run). Python target absent; C port may exist but there is nothing to measure against."
+  "previous_classification": "DEAD_PATH",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn main import-verified in tools/bot_desktop/idle_watch.py (was tools/neutts_synth.py) Alternates: acp_adapter/entry.py, agent/transports/hermes_tools_mcp_server.py, cli.py, cron/scripts/classify_items.py, gateway/cgroup_cleanup.py, gateway/run.py, gateway/systemd_stop_mark.py, hermes_cli/_scan_venv_blockers.py, hermes_cli/_update_takeover.py, hermes_cli/container_boot.py, hermes_cli/default_plugins_ensure.py, hermes_cli/kanban_worker_client.py, hermes_cli/main.py, hermes_cli/plugin_host_child.py, agent/legacy_cli.py, agent/managed_worker.py, hermes_cli/post_update.py, hermes_cli/source_check.py, hermes_cli/source_completion.py, hermes_cli/stderr_timestamp.py, hermes_cli/uninstall.py, hermes_cli/update_completion.py, hermes_cli/update_finish.py, hermes_cli/update_restart_recovery.py, hermes_cli/update_serve_resume.py, hermes_cli/venv_sync.py, hermes_cli/windows_appinstaller_update.py, hermes_cli/windows_ssh_runtime.py, hermes_cli/windows_store_update.py, plugins/platforms/google_chat/oauth.py, plugins/web/ddgs/_search_worker.py, run_agent.py. Requeued for measurement.",
+  "previous_py_module": "tools/neutts_synth.py"
 }

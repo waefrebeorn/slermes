@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/managed_tool_gateway.py"
+    PY_MODULE = "plugins/platforms/photon/adapter.py"
     PY_FN = "_parse_timestamp"
     C_FN = "cli_tools_managed_tool_gateway__parse_timestamp"
 

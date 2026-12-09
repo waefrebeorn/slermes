@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/send_message_tool.py"
+    PY_MODULE = "gateway/outbound/targets.py"
     PY_FN = "_parse_target_ref"
     C_FN = "send_message_parse_target_ref"
 

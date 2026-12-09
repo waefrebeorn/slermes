@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/terminal_env_provider.py"
+    PY_MODULE = "hermes_cli/install_state.py"
     PY_FN = "probe"
     C_FN = "tep_probe"
 

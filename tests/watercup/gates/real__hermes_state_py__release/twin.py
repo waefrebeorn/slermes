@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "agent/completion_notices/awaiting.py"
     PY_FN = "release"
     C_FN = "release"
 

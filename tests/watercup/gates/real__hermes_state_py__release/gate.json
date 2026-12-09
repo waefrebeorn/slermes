@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "release",
-  "py_module": "hermes_state.py",
+  "py_module": "agent/completion_notices/awaiting.py",
   "py_fn": "release",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_state.py does not expose release (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn release import-verified in agent/completion_notices/awaiting.py (was hermes_state.py) Alternates: agent/subagents/resumable.py, gateway/local_desktop_ui.py, hermes_cli/gateway_migrate_backends_lock.py, tools/bot_desktop/install.py, tools/bot_desktop/lease.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_state.py"
 }

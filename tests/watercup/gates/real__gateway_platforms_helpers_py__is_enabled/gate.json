@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "is_enabled",
-  "py_module": "gateway/platforms/helpers.py",
+  "py_module": "agent/curator.py",
   "py_fn": "is_enabled",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/platforms/helpers.py does not expose is_enabled (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn is_enabled import-verified in agent/curator.py (was gateway/platforms/helpers.py) Alternates: agent/vault_backends/base.py, hermes_cli/mcp_catalog.py, agent/curator_backup.py, agent/monitoring/otlp_exporter.py, hermes_cli/terminal_breadcrumbs.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "gateway/platforms/helpers.py"
 }

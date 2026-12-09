@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/terminal_notify.py"
+    PY_MODULE = "gateway/systemd_notify.py"
     PY_FN = "notify"
     C_FN = "notify"
 

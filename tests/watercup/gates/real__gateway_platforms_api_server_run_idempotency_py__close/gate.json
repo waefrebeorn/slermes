@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "close",
-  "py_module": "gateway/platforms/api_server_run_idempotency.py",
+  "py_module": "tools/connectors/live.py",
   "py_fn": "close",
   "inputs": [
     "hello",
@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "DEAD_PATH (2026-12-08): close is a phantom \u2014 hasattr(gateway.platforms.api_server_run_idempotency, 'close') is False (verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "DEAD_PATH",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn close import-verified in tools/connectors/live.py (was gateway/platforms/api_server_run_idempotency.py). Requeued for measurement.",
+  "previous_py_module": "gateway/platforms/api_server_run_idempotency.py"
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "kbd_truncate",
-  "py_module": "hermes_cli/kanban_decompose.py",
+  "py_module": "hermes_cli/goals.py",
   "py_fn": "_truncate",
   "inputs": [
     "hello",
@@ -33,7 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/kanban_decompose.py does not expose _truncate (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _truncate import-verified in hermes_cli/goals.py (was hermes_cli/kanban_decompose.py) Alternates: hermes_cli/hooks.py, hermes_cli/kanban_specify.py, agent/kanban_turn_recovery.py, agent/oneshot.py, hermes_cli/session_recap.py, hermes_cli/skills_hub.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/kanban_decompose.py"
 }

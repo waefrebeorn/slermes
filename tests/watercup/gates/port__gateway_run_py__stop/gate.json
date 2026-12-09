@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "stop",
-  "py_module": "gateway/run.py",
+  "py_module": "gateway/session_llm_oneshot.py",
   "py_fn": "stop",
   "inputs": [
     "hello",
@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/run.py does not expose stop (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn stop import-verified in gateway/session_llm_oneshot.py (was gateway/run.py) Alternates: hermes_cli/gateway_windows.py, tools/bot_desktop/runtime.py, tools/bot_desktop/sandbox_host.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
+  "previous_py_module": "gateway/run.py"
 }

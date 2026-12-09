@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/thread_scoped_output.py"
+    PY_MODULE = "hermes_cli/gateway_connections_ssh.py"
     PY_FN = "_target"
     C_FN = "_target"
 

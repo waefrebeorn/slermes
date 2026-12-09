@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_initialize_schema",
-  "py_module": "gateway/delivery_ledger.py",
+  "py_module": "gateway/hosted_rooms.py",
   "py_fn": "_initialize_schema",
   "inputs": [
     "hello",
@@ -26,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/delivery_ledger.py does not expose _initialize_schema (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _initialize_schema import-verified in gateway/hosted_rooms.py (was gateway/delivery_ledger.py) Alternates: cron/delivery_queue.py, cron/executions.py, cron/incidents.py, cron/notepad.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
   "supersedes": [
     "gateway_delivery_ledger_py___initialize_schema"
-  ]
+  ],
+  "previous_py_module": "gateway/delivery_ledger.py"
 }

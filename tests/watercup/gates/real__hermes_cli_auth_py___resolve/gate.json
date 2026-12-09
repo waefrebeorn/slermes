@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "hermes_cli/gateway_service_owner.py",
   "py_fn": "_resolve",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/auth.py does not expose _resolve (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _resolve import-verified in hermes_cli/gateway_service_owner.py (was hermes_cli/auth.py) Alternates: agent/browser_registry.py, tools/project_tools.py, tools/self_repo_guard.py, agent/web_search_registry.py, gateway/plugin_cards.py, hermes_cli/journey.py, hermes_cli/observability/shared_metrics_busy.py, hermes_cli/plugins_registrars.py, hermes_cli/profile_model_seed.py, hermes_cli/projects_cmd.py, hermes_cli/web_routers/backend_migration.py, hermes_cli/webapp_relay_target.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/auth.py"
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/review_idle_queue.py"
+    PY_MODULE = "tools/write_approval.py"
     PY_FN = "pending_count"
     C_FN = "pending_count"
 

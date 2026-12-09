@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/async_delegation.py"
+    PY_MODULE = "tools/image_source.py"
     PY_FN = "_finalize"
     C_FN = "finalize"
 

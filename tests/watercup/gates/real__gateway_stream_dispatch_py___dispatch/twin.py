@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/stream_dispatch.py"
+    PY_MODULE = "gateway/session_prompt_hooks.py"
     PY_FN = "_dispatch"
     C_FN = "std_dispatch_inner"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platform_registry.py"
+    PY_MODULE = "agent/secret_sources/registry.py"
     PY_FN = "snapshot_registration"
     C_FN = "snapshot_registration"
 

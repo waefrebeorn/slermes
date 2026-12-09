@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/browser_control_artifacts.py"
+    PY_MODULE = "agent/onboarding_record.py"
     PY_FN = "load"
     C_FN = "load"
 

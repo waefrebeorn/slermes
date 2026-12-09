@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "(contract — no LIVE python twin; self-contained parity gate)"
+    PY_MODULE = "agent/subagents/resumable.py"
     PY_FN = "classify"
     C_FN = "classify"
 

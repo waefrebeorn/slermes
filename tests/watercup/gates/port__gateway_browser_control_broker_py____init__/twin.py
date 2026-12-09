@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/browser_control_broker.py"
+    PY_MODULE = "gateway/bot_loop_guard.py"
     PY_FN = "__init__"
     C_FN = "__init__"
 

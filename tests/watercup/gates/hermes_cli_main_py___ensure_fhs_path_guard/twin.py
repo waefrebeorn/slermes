@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/update_cmd_maint.py"
     PY_FN = "_ensure_fhs_path_guard"
     C_FN = "main_u_ensure_fhs_path_guard"
 

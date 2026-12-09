@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/transcription_provider.py"
+    PY_MODULE = "agent/monitoring/otlp_exporter.py"
     PY_FN = "is_available"
     C_FN = "tsp_is_available"
 

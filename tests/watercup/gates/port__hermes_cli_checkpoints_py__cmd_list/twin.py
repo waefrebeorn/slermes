@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/checkpoints.py"
+    PY_MODULE = "hermes_cli/plugins_cmd_listing.py"
     PY_FN = "cmd_list"
     C_FN = "hermes_cli_checkpoints_cmd_status"
 

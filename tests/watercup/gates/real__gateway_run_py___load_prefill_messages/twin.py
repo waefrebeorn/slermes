@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/run.py"
+    PY_MODULE = "cron/scheduler.py"
     PY_FN = "_load_prefill_messages"
     C_FN = "_load_prefill_messages"
 

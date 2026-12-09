@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/lazy_deps.py"
+    PY_MODULE = "agent/monitoring/otlp_exporter.py"
     PY_FN = "is_available"
     C_FN = "tools_lazy_deps_available"
 

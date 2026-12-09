@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_camofox.py"
+    PY_MODULE = "hermes_cli/web_build_limits.py"
     PY_FN = "_env_flag"
     C_FN = "_env_flag"
 

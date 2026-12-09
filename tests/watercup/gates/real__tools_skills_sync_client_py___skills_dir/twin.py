@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_sync_client.py"
+    PY_MODULE = "tools/skill_ledger.py"
     PY_FN = "_skills_dir"
     C_FN = "skills_dir"
 

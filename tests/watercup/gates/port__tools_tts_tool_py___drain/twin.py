@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/tts_tool.py"
+    PY_MODULE = "gateway/session_prompt_hooks.py"
     PY_FN = "_drain"
     C_FN = "_drain"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_download",
-  "py_module": "hermes_cli/local_runtime/binaries.py",
+  "py_module": "agent/pet/store.py",
   "py_fn": "_download",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/local_runtime/binaries.py does not expose _download (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _download import-verified in agent/pet/store.py (was hermes_cli/local_runtime/binaries.py) Alternates: tools/connectors/gateway/files.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/local_runtime/binaries.py"
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/microsoft_graph_client.py"
+    PY_MODULE = "plugins/image_gen/_common.py"
     PY_FN = "post_json"
     C_FN = "tools_microsoft_graph_client_post_json"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "gateway/kanban_watchers_notifier.py"
     PY_FN = "_payload"
     C_FN = "_payload"
 

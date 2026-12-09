@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "apisg_prefix_names_served_profile",
-  "py_module": "api_server.py",
+  "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_prefix_names_served_profile",
   "inputs": [
     "hello",
@@ -27,8 +27,9 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
   "dead_python_path": "api_server.py",
-  "relabel_note": "python module api_server.py does not import, so _prefix_names_served_profile can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _prefix_names_served_profile import-verified in gateway/platforms/api_server.py (was api_server.py). Requeued for measurement.",
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
+  "previous_py_module": "api_server.py"
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/todo_tool.py"
+    PY_MODULE = "hermes_cli/update_pause_record.py"
     PY_FN = "write"
     C_FN = "write"
 

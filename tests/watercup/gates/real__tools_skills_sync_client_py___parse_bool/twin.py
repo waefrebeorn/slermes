@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_sync_client.py"
+    PY_MODULE = "plugins/platforms/teams/summary_writer.py"
     PY_FN = "_parse_bool"
     C_FN = "unrecognized"
 

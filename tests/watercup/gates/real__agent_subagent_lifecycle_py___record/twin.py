@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/subagent_lifecycle.py"
+    PY_MODULE = "agent/prepared_compaction.py"
     PY_FN = "_record"
     C_FN = "_record"
 

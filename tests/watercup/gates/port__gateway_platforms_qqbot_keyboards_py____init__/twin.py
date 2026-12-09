@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/qqbot/keyboards.py"
+    PY_MODULE = "gateway/platforms/_shared.py"
     PY_FN = "__init__"
     C_FN = "qkb_init"
 

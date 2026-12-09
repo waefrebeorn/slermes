@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tsp_is_available",
-  "py_module": "agent/transcription_provider.py",
+  "py_module": "agent/monitoring/otlp_exporter.py",
   "py_fn": "is_available",
   "inputs": [
     "hello",
@@ -30,7 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/transcription_provider.py does not expose is_available (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn is_available import-verified in agent/monitoring/otlp_exporter.py (was agent/transcription_provider.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "agent/transcription_provider.py"
 }

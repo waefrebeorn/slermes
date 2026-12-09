@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/secret_sources/_cache.py"
+    PY_MODULE = "hermes_cli/update_pause_record.py"
     PY_FN = "write"
     C_FN = "scc_write"
 

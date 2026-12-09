@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/commands.py"
+    PY_MODULE = "cron/suggestions.py"
     PY_FN = "get_suggestion"
     C_FN = "get_suggestion"
 

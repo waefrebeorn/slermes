@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/media.py"
+    PY_MODULE = "agent/subagents/auto_resume.py"
     PY_FN = "enabled"
     C_FN = "relay_media_client_enabled"
 

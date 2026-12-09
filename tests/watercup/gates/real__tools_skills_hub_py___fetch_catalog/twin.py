@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "plugins/image_gen/openrouter/__init__.py"
     PY_FN = "_fetch_catalog"
     C_FN = "skills_hub_fetch_catalog"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "profiles_normalize_profile_name",
-  "py_module": "hermes_cli/plugins.py",
+  "py_module": "hermes_cli/main_desktop_apparmor.py",
   "py_fn": "profile_name",
   "inputs": [
     "hello",
@@ -30,7 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_cli/plugins.py does not expose profile_name (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn profile_name import-verified in hermes_cli/main_desktop_apparmor.py (was hermes_cli/plugins.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_cli/plugins.py"
 }

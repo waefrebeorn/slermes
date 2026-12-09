@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "mct_resolve_model",
-  "py_module": "tools/mcp_tool.py",
+  "py_module": "plugins/image_gen/deepinfra/__init__.py",
   "py_fn": "_resolve_model",
   "inputs": [
     "hello",
@@ -33,7 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/mcp_tool.py does not expose _resolve_model (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _resolve_model import-verified in plugins/image_gen/deepinfra/__init__.py (was tools/mcp_tool.py) Alternates: plugins/image_gen/krea/__init__.py, plugins/image_gen/meta-ai/__init__.py, plugins/image_gen/openai-codex/__init__.py, plugins/image_gen/openai/__init__.py, plugins/image_gen/xai/__init__.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "tools/mcp_tool.py"
 }

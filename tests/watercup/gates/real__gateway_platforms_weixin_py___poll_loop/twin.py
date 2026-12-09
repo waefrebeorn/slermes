@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "hermes_cli/kanban_ops.py"
     PY_FN = "_poll_loop"
     C_FN = "wx_u_poll_loop"
 

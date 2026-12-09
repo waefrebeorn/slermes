@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "agent/anthropic_thinking_replay.py"
     PY_FN = "_persist"
     C_FN = "wx2_persist"
 

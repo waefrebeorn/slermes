@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "agent/turn_tool_tally.py"
     PY_FN = "reset"
     C_FN = "hermes_cli_entry"
 

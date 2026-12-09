@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/async_delegation.py"
+    PY_MODULE = "agent/verification_evidence.py"
     PY_FN = "_transaction"
     C_FN = "adel_u_transaction"
 

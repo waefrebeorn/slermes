@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
+    PY_MODULE = "cron/scheduler_detached_worker.py"
     PY_FN = "_close_late_session_db_result"
     C_FN = "_close_late_session_db_result"
 

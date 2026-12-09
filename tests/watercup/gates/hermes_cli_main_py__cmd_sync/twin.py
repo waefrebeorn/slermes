@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/onepassword_secrets_cli.py"
     PY_FN = "cmd_sync"
     C_FN = "hermes_cli_main_cmd_sync"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/moa_config.py"
+    PY_MODULE = "hermes_cli/config_set_scalars.py"
     PY_FN = "_coerce_int"
     C_FN = "moa_coerce_int"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/file_sync.py"
+    PY_MODULE = "hermes_cli/update_pause_record.py"
     PY_FN = "sync"
     C_FN = "time"
 

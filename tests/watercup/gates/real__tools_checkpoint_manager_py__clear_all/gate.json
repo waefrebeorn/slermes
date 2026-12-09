@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "clear_all",
-  "py_module": "agent/checkpoints/manager.py",
+  "py_module": "agent/checkpoints/maintenance.py",
   "py_fn": "clear_all",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/checkpoints/manager.py does not expose clear_all (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn clear_all import-verified in agent/checkpoints/maintenance.py (was agent/checkpoints/manager.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "agent/checkpoints/manager.py"
 }

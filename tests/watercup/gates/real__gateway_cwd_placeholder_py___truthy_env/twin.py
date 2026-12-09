@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/cwd_placeholder.py"
+    PY_MODULE = "hermes_cli/gateway.py"
     PY_FN = "_truthy_env"
     C_FN = "gateway_cwd_placeholder_u_truthy_env"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/debug_helpers.py"
+    PY_MODULE = "tools/approval_parser_budget.py"
     PY_FN = "active"
     C_FN = "dbh_active"
 

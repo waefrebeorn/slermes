@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/streaming_tts_consumer.py"
+    PY_MODULE = "hermes_cli/session_worktree.py"
     PY_FN = "finish"
     C_FN = "finish"
 

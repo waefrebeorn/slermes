@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "__getattr__",
-  "py_module": "tools/browser_tool.py",
+  "py_module": "tools/connectors/__init__.py",
   "py_fn": "__getattr__",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/browser_tool.py does not expose __getattr__ (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn __getattr__ import-verified in tools/connectors/__init__.py (was tools/browser_tool.py) Alternates: agent/copilot_acp_client.py, tools/mcp/client.py, tools/skills_hub.py, cron/plugin_api.py, gateway/__init__.py, hermes_cli/__init__.py, hermes_cli/commands.py, hermes_cli/config.py, hermes_cli/local_runtime/__init__.py, hermes_cli/main.py, hermes_cli/secrets_cli.py. Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "tools/browser_tool.py"
 }

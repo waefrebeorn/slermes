@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/video_gen_provider.py"
+    PY_MODULE = "hermes_cli/config_defaults_env.py"
     PY_FN = "_base_url"
     C_FN = "_base_url"
 

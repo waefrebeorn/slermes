@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/periodic_scheduler.py"
+    PY_MODULE = "hermes_cli/main_dashboard.py"
     PY_FN = "_cancel"
     C_FN = "_cancel"
 

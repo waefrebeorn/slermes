@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/transport.py"
+    PY_MODULE = "hermes_cli/gateway_connections_ssh.py"
     PY_FN = "disconnect"
     C_FN = "rtr_disconnect"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_db",
-  "py_module": "gateway/session.py",
+  "py_module": "agent/subagents/auto_resume.py",
   "py_fn": "_db",
   "inputs": [
     "hello",
@@ -30,7 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/session.py does not expose _db (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _db import-verified in agent/subagents/auto_resume.py (was gateway/session.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "gateway/session.py"
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skills_hub.py"
+    PY_MODULE = "gateway/platform_activation.py"
     PY_FN = "_matches"
     C_FN = "skills_hub_matches"
 

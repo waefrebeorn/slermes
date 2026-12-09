@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/signal.py"
+    PY_MODULE = "gateway/platforms/_shared.py"
     PY_FN = "__init__"
     C_FN = "sgl_init"
 

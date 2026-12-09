@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
+    PY_MODULE = "agent/redact.py"
     PY_FN = "register_redaction_patterns"
     C_FN = "register_redaction_patterns"
 
