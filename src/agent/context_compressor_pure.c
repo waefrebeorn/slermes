@@ -1762,6 +1762,40 @@ long cc_ensure_last_user_message_in_tail(const json_t *messages, long cut_idx,
 }
 
 
+
+/* PoP: cc_snapshot_preflight_display_tokens @ agent/context_compressor.py:snapshot_preflight_display_tokens */
+long cc_snapshot_preflight_display_tokens(const json_t *state) {
+    if (!state || state->type != JSON_OBJECT) return 0;
+    const json_t *v = json_obj_get(state, "last_prompt_tokens");
+    return (v && v->type == JSON_NUMBER) ? (long)v->num_val : 0;
+}
+
+/* PoP: cc_rollback_interrupted_preflight_display_tokens @ agent/context_compressor.py:rollback_interrupted_preflight_display_tokens */
+void cc_rollback_interrupted_preflight_display_tokens(json_t *state, long snapshot) {
+    if (!state || state->type != JSON_OBJECT) return;
+    extern void cc_state_set_num(json_t *state, const char *key, double val);
+    const json_t *aw = json_obj_get(state, "awaiting_real_usage_after_compression");
+    int awaiting = 0;
+    if (aw) {
+        switch (aw->type) {
+        case JSON_BOOL: awaiting = aw->bool_val; break;
+        case JSON_NUMBER: awaiting = aw->num_val != 0.0; break;
+        case JSON_STRING: awaiting = aw->str_val && aw->str_val[0] != '\0'; break;
+        default: awaiting = 0; break;
+        }
+    }
+    if (awaiting && cc_snapshot_preflight_display_tokens(state) == -1) return;
+    cc_state_set_num(state, "last_prompt_tokens", (double)snapshot);
+}
+
+/* PoP: cc_maybe_seed_preflight_display_tokens @ agent/context_compressor.py:maybe_seed_preflight_display_tokens */
+void cc_maybe_seed_preflight_display_tokens(json_t *state, long preflight_tokens) {
+    if (!state || state->type != JSON_OBJECT) return;
+    extern void cc_state_set_num(json_t *state, const char *key, double val);
+    if (cc_snapshot_preflight_display_tokens(state) == 0 && preflight_tokens > 0)
+        cc_state_set_num(state, "last_prompt_tokens", (double)preflight_tokens);
+}
+
 /* PoP: cc_ground_historical_task_snapshot @ agent/context_compressor.py:_ground_historical_task_snapshot */
 /* Section spans use the same _HISTORICAL_TASK_SECTION_RE semantics as
  * cc_validate_summary_user_provenance: header at line start, whitespace

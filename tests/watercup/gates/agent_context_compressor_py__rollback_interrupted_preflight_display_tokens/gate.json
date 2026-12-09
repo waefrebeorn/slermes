@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ctxc_rollback_interrupted_preflight_display_tokens",
+  "c_fn": "cc_rollback_interrupted_preflight_display_tokens",
   "py_module": "agent/context_compressor.py",
   "py_fn": "ContextCompressor.rollback_interrupted_preflight_display_tokens",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"last_prompt_tokens\": 999, \"value\": 42}",
+    "{\"last_prompt_tokens\": -1, \"value\": 42, \"awaiting\": true}",
+    "{\"last_prompt_tokens\": -1, \"value\": 42}",
+    "{\"last_prompt_tokens\": 5, \"value\": 0, \"awaiting\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +26,7 @@
     "src"
   ],
   "py_fn_repaired_from": "rollback_interrupted_preflight_display_tokens",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_rollback_interrupted_preflight_display_tokens (awaiting/-1 fence). wc_fast MATCH, 4 fixtures."
 }
