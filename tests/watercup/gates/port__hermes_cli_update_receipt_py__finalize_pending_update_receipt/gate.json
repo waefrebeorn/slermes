@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/update_receipt.py",
   "py_fn": "finalize_pending_update_receipt",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{}",
+    "{\"exit_code\": 0}",
+    "{\"exit_code\": 2}",
+    "{\"exit_code\": 3}",
+    "{\"exit_code\": 1}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +34,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured BUILDFAIL: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): begin+finalize-pending arms (absent code -> success/no exit_code field, 0 -> success, 2 -> refused, 1/3 -> failed). Port fix: finalize_update_receipt single-level mkdir failed when <home>/logs was absent (Python mkdirs parents=True); now creates the parent first. partial/user_action arm unmeasured. wc_fast MATCH, 5 fixtures."
 }

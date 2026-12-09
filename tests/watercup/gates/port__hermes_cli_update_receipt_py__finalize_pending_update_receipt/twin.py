@@ -54,8 +54,42 @@ class _Twin(TwinBase):
     PY_FN = "finalize_pending_update_receipt"
     C_FN = "finalize_pending_update_receipt"
 
+    def call(self, inp, inputs, idx=0):
+        # Temp home; begin a receipt, then finalize-pending
+        # with the fixture exit_code (absent -> None). Render
+        # "<outcome>|<exit_code|absent>" from the persisted
+        # run file, or "null".
+        import json as _json
+        import os as _os
+        import sys as _sys
+        import tempfile
+        from pathlib import Path
+        fx = _json.loads(inp)
+        code = fx.get("exit_code")
+        home = tempfile.mkdtemp(prefix="wc_fin_")
+        old_home = _os.environ.get("HERMES_HOME")
+        old_shome = _os.environ.get("SLERMES_HOME")
+        _os.environ["HERMES_HOME"] = home
+        _os.environ.pop("SLERMES_HOME", None)
+        mod = _sys.modules.get("hermes_cli.update_receipt")
+        try:
+            mod.begin_update_receipt()
+            p = self._fn(code, "")
+            if p is None:
+                return "null"
+            data = _json.loads(Path(p).read_text(encoding="utf-8"))
+        finally:
+            if old_home is None:
+                _os.environ.pop("HERMES_HOME", None)
+            else:
+                _os.environ["HERMES_HOME"] = old_home
+            if old_shome is not None:
+                _os.environ["SLERMES_HOME"] = old_shome
+        ec = data.get("exit_code", "absent")
+        return "%s|%s" % (data.get("outcome", "?"), ec)
+
     def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

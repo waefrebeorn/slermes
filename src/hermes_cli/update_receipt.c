@@ -331,7 +331,16 @@ char *finalize_update_receipt(const char *outcome, json_t *fleet,
 
         char *directory = update_receipt_dir();
         if (!directory) break;
-        mkdir(directory, 0755); /* parents best-effort */
+        /* Python _receipt_dir mkdirs with parents=True; the
+         * single mkdir here failed when <home>/logs was absent. */
+        {
+            char parent[1400];
+            snprintf(parent, sizeof parent, "%s", directory);
+            char *slash = strrchr(parent, '/');
+            if (!slash) slash = strrchr(parent, 92);
+            if (slash) { *slash = '\0'; mkdir(parent, 0755); }
+        }
+        mkdir(directory, 0755);
         time_t t = time(NULL);
         struct tm tm;
         localtime_r(&t, &tm);
