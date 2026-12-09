@@ -1004,8 +1004,27 @@ int g_voice_mode = 0;
 /* JSON-escape a string into a fixed-size buffer (for safe JSON injection) */
 /* json_escape_arg is provided by cli_cmd_kanban.c (declared in cli_cmd_kanban.h). */
 
-
-
-
-
-
+/* PoP: cmd_is_interrupt_then_dispatch_json @ hermes_cli/commands.py:is_interrupt_then_dispatch */
+/* fx = {"name": str|null, "policies": {normalized_name: policy}} */
+bool cmd_is_interrupt_then_dispatch_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;
+    if (!nv || nv->type != JSON_STRING || !nv->str_val || !*nv->str_val) return false;
+    const char *q = nv->str_val;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    while (*q == '/') q++;
+    char norm[256];
+    size_t pos = 0;
+    for (; *q && pos + 1 < sizeof(norm); q++) {
+        unsigned char c = (unsigned char)*q;
+        if (c == '_') norm[pos++] = '-';
+        else norm[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && (norm[pos-1] == ' ' || norm[pos-1] == '\t' ||
+                        norm[pos-1] == '\n' || norm[pos-1] == '\r')) pos--;
+    norm[pos] = '\0';
+    const json_t *pol = fx ? json_obj_get(fx, "policies") : NULL;
+    if (!pol || pol->type != JSON_OBJECT) return false;
+    const json_t *pv = json_obj_get(pol, norm);
+    return pv && pv->type == JSON_STRING && pv->str_val &&
+           strcmp(pv->str_val, "interrupt_then_dispatch") == 0;
+}

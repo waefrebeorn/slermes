@@ -263,11 +263,13 @@ const char *provider_group_for_slug(const char *slug)
 /* PoP: config_is_ssh_remote_tilde_cwd @ hermes_cli/config.py:_is_ssh_remote_tilde_cwd */
 int config_is_ssh_remote_tilde_cwd(const char *backend, const char *cwd) {
     if (!backend || !cwd) return 0;
-    /* Check if backend is ssh */
+    /* Python: (backend or "").strip().lower() == "ssh" (exact, both ends) */
     const char *b = backend;
-    while (*b == ' ' || *b == '\t') b++;
-    if (strncasecmp(b, "ssh", 3) != 0) return 0;
-    /* Check if cwd is ~ or ~/... */
+    while (*b == ' ' || *b == '\t' || *b == '\n' || *b == 13) b++;
+    size_t bl = strlen(b);
+    while (bl > 0 && (b[bl-1] == ' ' || b[bl-1] == '\t' || b[bl-1] == '\n' || b[bl-1] == 13)) bl--;
+    if (!(bl == 3 && (b[0] == 's' || b[0] == 'S') && (b[1] == 's' || b[1] == 'S') &&
+          (b[2] == 'h' || b[2] == 'H'))) return 0;
     if (strcmp(cwd, "~") == 0) return 1;
     if (cwd[0] == '~' && cwd[1] == '/') return 1;
     return 0;

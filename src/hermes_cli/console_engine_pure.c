@@ -441,6 +441,7 @@ int console_engine_contains_shell_syntax(const char *line, const char *tokens_cs
     free(tmp);
     int found = 0;
     if (strstr(line, "$(") || strchr(line, '`')) found = 1;
+    if (!found && strpbrk(line, "|<>;")) found = 1;
     if (!found) {
         const char *shell_tokens[] = {"|", "||", "&", "&&", ";", ">", ">>", "<", "<<", "2>", "2>>"};
         for (size_t k = 0; k < sizeof(shell_tokens) / sizeof(shell_tokens[0]); k++) {

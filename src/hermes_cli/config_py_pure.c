@@ -3293,3 +3293,10 @@ const char *config_py_install_method_stamp(const char *text) {
         if (strcmp(buf, supported[i]) == 0) return supported[i];
     return NULL;
 }
+
+/* PoP: cfg_is_managed_json @ hermes_cli/config.py:is_managed */
+/* fx = {"system": str|null} (get_managed_system seam as fixture) */
+bool cfg_is_managed_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "system") : NULL;
+    return sv && sv->type == JSON_STRING;
+}

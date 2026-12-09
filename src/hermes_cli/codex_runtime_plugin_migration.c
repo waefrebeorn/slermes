@@ -281,3 +281,113 @@ int hermes_cli_codex_runtime_plugi_u_build_hermes_tools_mcp_entry(const char *ar
     printf("mcp entry: python -m agent.transports.hermes_tools_mcp_server (env: HERMES_HOME=%s, timeouts 30/600)%s\n", has_home ? "passthrough (tempdir-guarded)" : "inherit-at-runtime", t2 && t2[1] == '1' ? " — PYTHONPATH passthrough" : "");
     return 0;
 }
+
+/* PoP: crt_format_toml_value_json @ hermes_cli/codex_runtime_plugin_migration.py:_format_toml_value */
+/* Returns malloc'd TOML text, or NULL on ValueError (unsupported type). */
+static void crt_sb_puts(char **buf, size_t *len, size_t *cap, const char *s) {
+    size_t l = strlen(s);
+    if (*len + l + 1 > *cap) {
+        *cap = (*len + l + 1) * 2 + 64;
+        *buf = (char *)realloc(*buf, *cap);
+    }
+    memcpy(*buf + *len, s, l);
+    *len += l;
+    (*buf)[*len] = '\0';
+}
+static void crt_escape_into(char **buf, size_t *len, size_t *cap, const char *value) {
+    /* _TOML_ESCAPES order: backslash, quote, \b \t \n \f \r */
+    crt_sb_puts(buf, len, cap, "\"");
+    for (const unsigned char *q = (const unsigned char *)(value ? value : ""); *q; q++) {
+        if (*q == 92) crt_sb_puts(buf, len, cap, "\\\\");
+        else if (*q == '"') crt_sb_puts(buf, len, cap, "\\\"");
+        else if (*q == '\b') crt_sb_puts(buf, len, cap, "\\b");
+        else if (*q == '\t') crt_sb_puts(buf, len, cap, "\\t");
+        else if (*q == '\n') crt_sb_puts(buf, len, cap, "\\n");
+        else if (*q == '\f') crt_sb_puts(buf, len, cap, "\\f");
+        else if (*q == '\r') crt_sb_puts(buf, len, cap, "\\r");
+        else {
+            char one[2] = {(char)*q, '\0'};
+            crt_sb_puts(buf, len, cap, one);
+        }
+    }
+    crt_sb_puts(buf, len, cap, "\"");
+}
+static void crt_quote_key_into(char **buf, size_t *len, size_t *cap, const char *key) {
+    bool bare = key && *key;
+    if (bare) {
+        for (const unsigned char *q = (const unsigned char *)key; *q; q++) {
+            unsigned char c = *q;
+            bool ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                      (c >= '0' && c <= '9') || c == '-' || c == '_';
+            if (!ok) { bare = false; break; }
+        }
+    }
+    if (bare) { crt_sb_puts(buf, len, cap, key); return; }
+    crt_sb_puts(buf, len, cap, "\"");
+    for (const char *q = key ? key : ""; *q; q++) {
+        if (*q == 92) crt_sb_puts(buf, len, cap, "\\\\");
+        else if (*q == '"') crt_sb_puts(buf, len, cap, "\\\"");
+        else {
+            char one[2] = {*q, '\0'};
+            crt_sb_puts(buf, len, cap, one);
+        }
+    }
+    crt_sb_puts(buf, len, cap, "\"");
+}
+static bool crt_format_into(const json_t *v, char **buf, size_t *len, size_t *cap) {
+    if (!v) return false;
+    if (v->type == JSON_BOOL) {
+        crt_sb_puts(buf, len, cap, v->bool_val ? "true" : "false");
+        return true;
+    }
+    if (v->type == JSON_NUMBER) {
+        double x = v->num_val;
+        char tmp[64];
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18) {
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+        } else {
+            int prec;
+            for (prec = 15; prec <= 17; prec++) {
+                snprintf(tmp, sizeof(tmp), "%.*g", prec, x);
+                if (strtod(tmp, NULL) == x) break;
+            }
+        }
+        crt_sb_puts(buf, len, cap, tmp);
+        return true;
+    }
+    if (v->type == JSON_STRING) {
+        crt_escape_into(buf, len, cap, v->str_val ? v->str_val : "");
+        return true;
+    }
+    if (v->type == JSON_ARRAY) {
+        crt_sb_puts(buf, len, cap, "[");
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) crt_sb_puts(buf, len, cap, ", ");
+            if (!crt_format_into(v->c.items[i], buf, len, cap)) return false;
+        }
+        crt_sb_puts(buf, len, cap, "]");
+        return true;
+    }
+    if (v->type == JSON_OBJECT) {
+        if (v->c.count == 0) { crt_sb_puts(buf, len, cap, "{}"); return true; }
+        crt_sb_puts(buf, len, cap, "{ ");
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) crt_sb_puts(buf, len, cap, ", ");
+            crt_quote_key_into(buf, len, cap, v->c.keys ? v->c.keys[i] : "");
+            crt_sb_puts(buf, len, cap, " = ");
+            if (!crt_format_into(v->c.items[i], buf, len, cap)) return false;
+        }
+        crt_sb_puts(buf, len, cap, " }");
+        return true;
+    }
+    return false;
+}
+char *crt_format_toml_value_json(const json_t *v) {
+    char *buf = NULL;
+    size_t len = 0, cap = 0;
+    if (!crt_format_into(v, &buf, &len, &cap)) {
+        free(buf);
+        return NULL;
+    }
+    return buf;
+}

@@ -7,11 +7,16 @@
   "py_module": "hermes_cli/config.py",
   "py_fn": "_is_ssh_remote_tilde_cwd",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"backend\": \"ssh\", \"cwd\": \"~\"}",
+    "{\"backend\": \"ssh\", \"cwd\": \"~/work\"}",
+    "{\"backend\": \"SSH\", \"cwd\": \"~\"}",
+    "{\"backend\": \" ssh \", \"cwd\": \"~/x\"}",
+    "{\"backend\": \"sshevil\", \"cwd\": \"~\"}",
+    "{\"backend\": \"local\", \"cwd\": \"~\"}",
+    "{\"backend\": \"ssh\", \"cwd\": \"~user\"}",
+    "{\"backend\": \"ssh\", \"cwd\": \"/home/user\"}",
+    "{\"backend\": null, \"cwd\": \"~\"}",
+    "{\"backend\": \"ssh\", \"cwd\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +31,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): ssh port fixed to exact strip/lower equality. wc_fast MATCH REFUSED1, 10 fixtures.",
   "supersedes": [
     "port__hermes_cli_config_py___is_ssh_remote_tilde_cwd"
   ]

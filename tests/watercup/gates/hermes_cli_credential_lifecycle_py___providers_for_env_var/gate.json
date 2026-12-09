@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_credential_lifecycl_u_providers_for_env_var",
+  "c_fn": "cl_providers_for_env_var_json",
   "py_module": "hermes_cli/credential_lifecycle.py",
   "py_fn": "_providers_for_env_var",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"env_var\": \"OPENAI_API_KEY\", \"rows\": [[\"openai\", [\"OPENAI_API_KEY\"]], [\"anthropic\", [\"ANTHROPIC_API_KEY\"]]]}",
+    "{\"env_var\": \"MISSING\", \"rows\": [[\"openai\", [\"OPENAI_API_KEY\"]]]}",
+    "{\"env_var\": \"X\", \"rows\": [[\"a\", [\"X\"]], [\"b\", [\"Y\", \"X\"]]]}",
+    "{\"env_var\": \"X\", \"raises\": true}",
+    "{\"env_var\": \"X\", \"rows\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): fixture-pure cl_providers_for_env_var_json. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_credential_lifecycle_py___providers_for_env_var"
   ]

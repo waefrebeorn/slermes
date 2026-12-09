@@ -90,3 +90,40 @@ int hermes_cli_credential_lifecycl_remove_provider_env_credential(const char *ar
     printf("{\"ok\": true, \"key\": \"%s\", \"found\": %s}\n", arg, (t3 && t3[1] == '1') ? "true" : "false");
     return 0;
 }
+
+/* PoP: cl_providers_for_env_var_json @ hermes_cli/credential_lifecycle.py:_providers_for_env_var */
+/* fx = {"env_var": str, "rows": [[pid, [env_vars]], ...]|null, "raises": bool}
+ * Returns malloc'd comma-joined pids. */
+char *cl_providers_for_env_var_json(const json_t *fx) {
+    char *out = strdup("");
+    size_t len = 0;
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return out;
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env_var") : NULL;
+    const char *env_var = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+    const json_t *rows = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "rows") : NULL;
+    if (!rows || rows->type != JSON_ARRAY) return out;
+    for (size_t i = 0; i < rows->c.count; i++) {
+        const json_t *row = rows->c.items[i];
+        if (!row || row->type != JSON_ARRAY || row->c.count < 2) continue;
+        const json_t *pidv = row->c.items[0];
+        const json_t *vars = row->c.items[1];
+        if (!pidv || pidv->type != JSON_STRING || !pidv->str_val) continue;
+        bool hit = false;
+        if (vars && vars->type == JSON_ARRAY) {
+            for (size_t j = 0; j < vars->c.count; j++) {
+                const json_t *v = vars->c.items[j];
+                if (v && v->type == JSON_STRING && v->str_val &&
+                    strcmp(v->str_val, env_var) == 0) { hit = true; break; }
+            }
+        }
+        if (hit) {
+            char *joined = NULL;
+            asprintf(&joined, "%s%s%s", out, len ? "," : "", pidv->str_val);
+            free(out);
+            out = joined;
+            len = strlen(out);
+        }
+    }
+    return out;
+}

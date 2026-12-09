@@ -1,6 +1,5 @@
-"""twin for hermes_cli/config.py:is_nix_install_method (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/config.py:is_nix_install_method.'''
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -8,8 +7,15 @@ class _Twin(TwinBase):
     PY_FN = "is_nix_install_method"
     C_FN = "is_nix_install_method"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.config")
+        return "true" if mod.is_nix_install_method(fx.get("method")) else "false"
+
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()
