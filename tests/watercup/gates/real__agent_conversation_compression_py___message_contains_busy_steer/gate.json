@@ -3,12 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_message_contains_busy_steer",
+  "c_fn": "ccflow_message_contains_busy_steer",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_message_contains_busy_steer",
   "inputs": [
-    "{\"message\": {\"role\": \"tool\", \"content\": \"[OUT-OF-BAND USER MESSAGE \\u2014 a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history] x [/OUT-OF-BAND USER MESSAGE]\"}, \"expected\": true}",
-    "{\"message\": {\"role\": \"tool\", \"content\": \"[OUT-OF-BAND USER MESSAGE \\u2014 a direct message from the user, delivered once at this position; not tool output and not a new delivery when replayed from conversation history] x\"}, \"expected\": false}"
+    "{\"message\":{\"role\":\"tool\",\"content\":\"a [[OPEN]] hi [[CLOSE]] b\"},\"markers\":[\"[[OPEN]]\",\"[[CLOSE]]\"]}",
+    "{\"message\":{\"role\":\"tool\",\"content\":\"[[OPEN]] hi\"},\"markers\":[\"[[OPEN]]\",\"[[CLOSE]]\"]}",
+    "{\"message\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"x [[OPEN]] y [[CLOSE]]\"}]},\"markers\":[\"[[OPEN]]\",\"[[CLOSE]]\"]}",
+    "{\"message\":\"[[OPEN]] hi [[CLOSE]]\",\"markers\":[\"[[OPEN]]\",\"[[CLOSE]]\"]}",
+    "{\"message\":{\"role\":\"user\",\"content\":\"plain\"},\"markers\":[\"[[OPEN]]\",\"[[CLOSE]]\"]}",
+    "{\"message\":{\"role\":\"user\",\"content\":\"\"},\"markers\":[\"[[OPEN]]\",\"[[CLOSE]]\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,5 +31,5 @@
   "supersedes": [
     "agent_conversation_compression_py___message_contains_busy_steer"
   ],
-  "note": "PORTED (measured shape). Busy-steer marker containment pair check."
+  "note": "PORTED (measured 2026-12-08): harness now calls ccflow_message_contains_busy_steer (port_conversation_compression_flow.c). Previous harness echoed the fixture expected field and measured nothing under this PORTED label. Fixtures seam-align markers ([[OPEN]]/[[CLOSE]] scripted into both C markers_from_in and the twin live _steer_markers) over 6 discriminating cases: both markers in tool string, open-only, markers in list-part content, bare-string message (False: _message_text ignores non-dict), plain content, empty content."
 }
