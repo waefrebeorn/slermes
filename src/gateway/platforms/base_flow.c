@@ -4157,3 +4157,384 @@ json_t *gwb_send_exec_approval_prompt_default(const json_t *st, const json_t *pr
     json_set(out, "error", json_string("Not supported"));
     return out;
 }
+
+/* ── Fixture-shaped NO_PROXY ports (agent/proxy_bypass.py) ─────────── */
+
+static bool pb_is_digit_str(const char *s) {
+    if (!s || !*s) return false;
+    for (const char *q = s; *q; q++)
+        if (!(*q >= '0' && *q <= '9')) return false;
+    return true;
+}
+
+/* split_host_port: returns host (lowered, trailing dots stripped) in buf;
+ * *port_out = port or -1. */
+static void pb_split_host_port(char *hostbuf, size_t bufsz, long *port_out,
+                               const char *value) {
+    *port_out = -1;
+    char raw_s[1024];
+    const char *src = value ? value : "";
+    while (*src == ' ' || *src == '\t' || *src == '\n' || *src == '\r') src++;
+    size_t n = strlen(src);
+    while (n > 0 && (src[n-1] == ' ' || src[n-1] == '\t' || src[n-1] == '\n' || src[n-1] == '\r')) n--;
+    if (n >= sizeof(raw_s)) n = sizeof(raw_s) - 1;
+    memcpy(raw_s, src, n);
+    raw_s[n] = '\0';
+    const char *raw = raw_s;
+    char host[512];
+    host[0] = '\0';
+    const char *scheme_sep = strstr(raw, "://");
+    if (scheme_sep || strncmp(raw, "//", 2) == 0) {
+        const char *rest = scheme_sep ? scheme_sep + 3 : raw + 2;
+        /* strip userinfo */
+        const char *slash = rest;
+        while (*slash && *slash != '/' && *slash != '?' && *slash != '#') slash++;
+        const char *at = NULL;
+        for (const char *q = rest; q < slash; q++)
+            if (*q == '@') at = q;
+        const char *hp = at ? at + 1 : rest;
+        if (hp[0] == '[') {
+            const char *close = strchr(hp, ']');
+            if (!close || close > slash) {
+                snprintf(host, sizeof(host), "%s", "");
+            } else {
+                size_t hl = (size_t)(close - hp - 1);
+                if (hl >= sizeof(host)) hl = sizeof(host) - 1;
+                memcpy(host, hp + 1, hl);
+                host[hl] = '\0';
+                if (close[1] == ':' && close + 2 < slash) {
+                    char pb2[32];
+                    size_t pl = (size_t)(slash - (close + 2));
+                    if (pl >= sizeof(pb2)) pl = sizeof(pb2) - 1;
+                    memcpy(pb2, close + 2, pl);
+                    pb2[pl] = '\0';
+                    if (pb_is_digit_str(pb2)) {
+                        long pv = strtol(pb2, NULL, 10);
+                        if (pv <= 65535) *port_out = pv;
+                    }
+                }
+            }
+        } else {
+            const char *hend = hp;
+            while (hend < slash && *hend != ':') hend++;
+            size_t hl = (size_t)(hend - hp);
+            if (hl >= sizeof(host)) hl = sizeof(host) - 1;
+            memcpy(host, hp, hl);
+            host[hl] = '\0';
+            if (hend < slash && *hend == ':') {
+                char pb2[32];
+                size_t pl = (size_t)(slash - (hend + 1));
+                if (pl >= sizeof(pb2)) pl = sizeof(pb2) - 1;
+                memcpy(pb2, hend + 1, pl);
+                pb2[pl] = '\0';
+                if (pb_is_digit_str(pb2)) {
+                    long pv = strtol(pb2, NULL, 10);
+                    if (pv <= 65535) *port_out = pv;
+                }
+            }
+        }
+    } else if (raw[0] == '[' && strchr(raw, ']')) {
+        const char *close = strchr(raw, ']');
+        size_t hl = (size_t)(close - (raw + 1));
+        if (hl >= sizeof(host)) hl = sizeof(host) - 1;
+        memcpy(host, raw + 1, hl);
+        host[hl] = '\0';
+        const char *rest2 = close + 1;
+        if (rest2[0] == ':' && pb_is_digit_str(rest2 + 1))
+            *port_out = strtol(rest2 + 1, NULL, 10);
+    } else {
+        /* count ':' — 1 and trailing digits → host:port */
+        int ncolons = 0;
+        for (const char *q = raw; *q; q++)
+            if (*q == ':') ncolons++;
+        const char *colon = strrchr(raw, ':');
+        if (ncolons == 1 && colon && pb_is_digit_str(colon + 1)) {
+            size_t hl = (size_t)(colon - raw);
+            if (hl >= sizeof(host)) hl = sizeof(host) - 1;
+            memcpy(host, raw, hl);
+            host[hl] = '\0';
+            *port_out = strtol(colon + 1, NULL, 10);
+        } else {
+            /* raw.strip("[]") */
+            const char *h = raw;
+            while (*h == '[' || *h == ']') h++;
+            size_t hl = strlen(h);
+            while (hl > 0 && h[hl - 1] == ']') hl--;
+            if (hl >= sizeof(host)) hl = sizeof(host) - 1;
+            memcpy(host, h, hl);
+            host[hl] = '\0';
+        }
+    }
+    for (size_t i = 0; host[i]; i++)
+        if (host[i] >= 'A' && host[i] <= 'Z') host[i] = (char)(host[i] - 'A' + 'a');
+    size_t hl = strlen(host);
+    while (hl > 0 && host[hl - 1] == '.') host[--hl] = '\0';
+    snprintf(hostbuf, bufsz, "%s", host);
+}
+
+/* IPv4 strict parse (ipaddress rejects leading zeros) */
+static bool pb_parse_ipv4(const char *s, unsigned int *out) {
+    unsigned int parts[4];
+    const char *p = s;
+    for (int i = 0; i < 4; i++) {
+        if (!(*p >= '0' && *p <= '9')) return false;
+        if (p[0] == '0' && p[1] >= '0' && p[1] <= '9') return false;
+        unsigned int v = 0;
+        int digits = 0;
+        while (*p >= '0' && *p <= '9') {
+            v = v * 10 + (unsigned int)(*p - '0');
+            p++;
+            if (++digits > 3 || v > 255) return false;
+        }
+        parts[i] = v;
+        if (i < 3) {
+            if (*p != '.') return false;
+            p++;
+        }
+    }
+    if (*p) return false;
+    *out = (parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3];
+    return true;
+}
+
+static bool pb_parse_ipv6(const char *s, unsigned long long *hi, unsigned long long *lo) {
+    unsigned short groups[8];
+    for (int i = 0; i < 8; i++) groups[i] = 0;
+    /* handle ::ffff:a.b.c.d */
+    char buf[128];
+    snprintf(buf, sizeof(buf), "%s", s);
+    char *v4tail = strrchr(buf, ':');
+    unsigned int v4 = 0;
+    bool has_v4 = false;
+    if (v4tail && strchr(v4tail + 1, '.')) {
+        if (!pb_parse_ipv4(v4tail + 1, &v4)) return false;
+        has_v4 = true;
+        *v4tail = '\0';
+        if (buf[0] == '\0') return false;
+    }
+    int ngroups = 0;
+    bool compressed = false;
+    char *p = buf;
+    if (p[0] == ':') {
+        if (p[1] != ':') return false;
+        compressed = true;
+        p += 2;
+        if (!*p) {
+            *hi = 0; *lo = 0;
+            if (has_v4) { *lo = ((unsigned long long)(v4 >> 16) << 16) | (v4 & 0xffff); }
+            return true;
+        }
+    }
+    while (*p) {
+        char *endp = NULL;
+        long v = strtol(p, &endp, 16);
+        if (endp == p || v < 0 || v > 0xffff) return false;
+        if (ngroups >= 8) return false;
+        groups[ngroups++] = (unsigned short)v;
+        p = endp;
+        if (*p == ':') {
+            if (p[1] == ':') {
+                if (compressed) return false;
+                compressed = true;
+                p += 2;
+                if (!*p) break;
+                continue;
+            }
+            p++;
+            if (!*p) return false;
+        } else if (*p) {
+            return false;
+        }
+    }
+    int total = ngroups + (has_v4 ? 2 : 0);
+    if (compressed) {
+        if (total > 8) return false;
+    } else if (total != 8) {
+        return false;
+    }
+    unsigned short full[8];
+    int fi = 0;
+    /* rebuild with compression expansion */
+    {
+        char *pp = buf;
+        int gi = 0;
+        int comp_at = -1;
+        if (pp[0] == ':' && pp[1] == ':') { comp_at = 0; pp += 2; }
+        while (*pp) {
+            if (pp[0] == ':' && pp[1] == ':') { comp_at = gi; pp += 2; continue; }
+            char *ep2 = NULL;
+            long v = strtol(pp, &ep2, 16);
+            full[gi++] = (unsigned short)v;
+            pp = ep2;
+            if (*pp == ':') pp++;
+        }
+        if (has_v4) {
+            full[gi++] = (unsigned short)(v4 >> 16);
+            full[gi++] = (unsigned short)(v4 & 0xffff);
+        }
+        if (comp_at >= 0) {
+            int tail = gi - comp_at;
+            int zeros = 8 - gi;
+            unsigned short tmp[8];
+            for (int i = 0; i < 8; i++) tmp[i] = 0;
+            for (int i = 0; i < comp_at; i++) tmp[i] = full[i];
+            for (int i = 0; i < tail; i++) tmp[comp_at + zeros + i] = full[comp_at + i];
+            for (int i = 0; i < 8; i++) full[i] = tmp[i];
+        }
+        fi = gi;
+        (void)fi;
+    }
+    *hi = 0; *lo = 0;
+    for (int i = 0; i < 4; i++) *hi = (*hi << 16) | full[i];
+    for (int i = 4; i < 8; i++) *lo = (*lo << 16) | full[i];
+    return true;
+}
+
+static bool pb_entry_matches(const char *entry, const char *host, long port) {
+    /* token = str(entry).strip().lower() */
+    char token[1024];
+    const unsigned char *p = (const unsigned char *)(entry ? entry : "");
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    size_t n = strlen((const char *)p);
+    while (n > 0 && (p[n-1] == ' ' || p[n-1] == '\t' || p[n-1] == '\n' || p[n-1] == '\r')) n--;
+    if (n >= sizeof(token)) n = sizeof(token) - 1;
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = p[i];
+        token[i] = (char)((c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c);
+    }
+    token[n] = '\0';
+    if (!token[0]) return false;
+    if (strcmp(token, "*") == 0) return true;
+    char thost[512];
+    long tport = -1;
+    pb_split_host_port(thost, sizeof(thost), &tport, token);
+    if (!thost[0]) return false;
+    if (tport >= 0 && (port < 0 || tport != port)) return false;
+    /* CIDR or bare IP (v4) */
+    unsigned int hip4 = 0, tip4 = 0;
+    bool host_is_v4 = pb_parse_ipv4(host, &hip4);
+    char tcopy[600];
+    snprintf(tcopy, sizeof(tcopy), "%s", thost);
+    char *slash = strchr(tcopy, '/');
+    const char *tok_ip = tcopy;
+    long prefix = 32;
+    bool is_net = false;
+    if (slash) {
+        if (!pb_is_digit_str(slash + 1)) return false;
+        prefix = strtol(slash + 1, NULL, 10);
+        if (prefix < 0 || prefix > 32) return false;
+        *slash = '\0';
+        is_net = true;
+    }
+    if (pb_parse_ipv4(tok_ip, &tip4)) {
+        if (!host_is_v4) return false;
+        if (!is_net) return hip4 == tip4;
+        if (prefix == 0) return true;
+        unsigned int mask = 0xFFFFFFFFu << (32 - (unsigned int)prefix);
+        return (hip4 & mask) == (tip4 & mask);
+    }
+    if (slash) return false; /* CIDR with non-IP network → ip_network fails → suffix path? Python: network None → falls to suffix on token_host incl CIDR text */
+    /* IPv6 literal / CIDR (exact compare on expanded form) */
+    {
+        unsigned long long hhi = 0, hlo = 0, thi = 0, tlo = 0;
+        if (pb_parse_ipv6(host, &hhi, &hlo)) {
+            char t6[600];
+            long pfx6 = 128;
+            bool net6 = false;
+            snprintf(t6, sizeof(t6), "%s", thost);
+            char *s6 = strchr(t6 + 1, '/');
+            if (s6) {
+                if (!pb_is_digit_str(s6 + 1)) return false;
+                pfx6 = strtol(s6 + 1, NULL, 10);
+                if (pfx6 < 0 || pfx6 > 128) return false;
+                *s6 = '\0';
+                net6 = true;
+            }
+            if (pb_parse_ipv6(t6, &thi, &tlo)) {
+                if (!net6) return hhi == thi && hlo == tlo;
+                if (pfx6 <= 64) {
+                    unsigned long long mask = pfx6 == 0 ? 0ULL : (~0ULL << (64 - (unsigned int)pfx6));
+                    return (hhi & mask) == (thi & mask);
+                }
+                if (hhi != thi) return false;
+                unsigned long long mask = pfx6 == 64 ? ~0ULL : (~0ULL << (128 - (unsigned int)pfx6));
+                return (hlo & mask) == (tlo & mask);
+            }
+            return false;
+        }
+    }
+    /* suffix match */
+    const char *suffix = thost;
+    if (suffix[0] == '*') suffix++;
+    if (suffix[0] == '.') suffix++;
+    if (!suffix[0]) return false;
+    if (strcmp(host, suffix) == 0) return true;
+    size_t hl = strlen(host), sl = strlen(suffix);
+    return hl > sl && host[hl - sl - 1] == '.' && strcmp(host + hl - sl, suffix) == 0;
+}
+
+/* PoP: pb_should_bypass_proxy_json @ agent/proxy_bypass.py:should_bypass_proxy */
+/* fx = {"targets": str|[str], "no_proxy": str|null} */
+bool pb_should_bypass_proxy_json(const json_t *fx) {
+    const json_t *npv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "no_proxy") : NULL;
+    char npbuf[4096];
+    const char *npval = NULL;
+    if (npv && npv->type == JSON_STRING) {
+        npval = npv->str_val;
+    } else {
+        const char *a = getenv("NO_PROXY");
+        const char *b = getenv("no_proxy");
+        snprintf(npbuf, sizeof(npbuf), "%s,%s", a ? a : "", b ? b : "");
+        npval = npbuf;
+    }
+    /* entries: split [\s,]+ */
+    char entries[64][256];
+    int nentries = 0;
+    {
+        char copy[4096];
+        snprintf(copy, sizeof(copy), "%s", npval ? npval : "");
+        char *save = NULL;
+        for (char *tok = strtok_r(copy, " \t\n\r\f\v,", &save); tok && nentries < 64; tok = strtok_r(NULL, " \t\n\r\f\v,", &save))
+            snprintf(entries[nentries++], sizeof(entries[0]), "%s", tok);
+    }
+    if (nentries == 0) return false;
+    const json_t *targets = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "targets") : NULL;
+    if (!targets || targets->type == JSON_NULL) return false;
+    /* collect candidate strings */
+    char cands[32][1024];
+    int ncands = 0;
+    if (targets->type == JSON_STRING) {
+        snprintf(cands[ncands++], sizeof(cands[0]), "%s", targets->str_val ? targets->str_val : "");
+    } else if (targets->type == JSON_ARRAY) {
+        for (size_t i = 0; i < targets->c.count && ncands < 32; i++) {
+            json_t *e = targets->c.items[i];
+            if (!e || e->type != JSON_STRING) continue;
+            snprintf(cands[ncands++], sizeof(cands[0]), "%s", e->str_val ? e->str_val : "");
+        }
+    } else {
+        return false;
+    }
+    if (ncands == 0) return false;
+    /* Python: `if not entries or not target_hosts` — empty list/str is falsy */
+    if (targets->type == JSON_STRING && !(targets->str_val && targets->str_val[0])) return false;
+    if (targets->type == JSON_ARRAY && targets->c.count == 0) return false;
+    for (int i = 0; i < ncands; i++) {
+        char host[512];
+        long port = -1;
+        pb_split_host_port(host, sizeof(host), &port, cands[i]);
+        if (!host[0]) continue;
+        for (int e = 0; e < nentries; e++)
+            if (pb_entry_matches(entries[e], host, port)) return true;
+    }
+    return false;
+}
+
+/* PoP: pb_is_host_excluded_by_no_proxy_json @ agent/proxy_bypass.py:is_host_excluded_by_no_proxy */
+bool pb_is_host_excluded_by_no_proxy_json(const char *hostname, const char *no_proxy_value) {
+    json_t *fx = json_object();
+    json_set(fx, "targets", json_string(hostname ? hostname : ""));
+    if (no_proxy_value) json_set(fx, "no_proxy", json_string(no_proxy_value));
+    bool r = pb_should_bypass_proxy_json(fx);
+    json_free(fx);
+    return r;
+}

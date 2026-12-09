@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_host_excluded_by_no_proxy",
+  "c_fn": "pb_is_host_excluded_by_no_proxy_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "is_host_excluded_by_no_proxy",
   "inputs": [
-    "",
-    " ",
-    "\t",
-    "a"
+    "{\"hostname\": \"svc.local\", \"no_proxy\": \"local\"}",
+    "{\"hostname\": \"svc.local\", \"no_proxy\": \"other\"}",
+    "{\"hostname\": \"127.0.0.1\", \"no_proxy\": \"127.0.0.0/8\"}",
+    "{\"hostname\": \"::1\", \"no_proxy\": \"::1\"}",
+    "{\"hostname\": \"example.com.\", \"no_proxy\": \"example.com\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -25,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
-  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): pb_is_host_excluded_by_no_proxy_json wrapper port. wc_fast MATCH, 5 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one. Needs tailored fixtures before it can be counted."
 }

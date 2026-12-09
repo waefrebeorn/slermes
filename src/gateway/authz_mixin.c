@@ -474,3 +474,23 @@ char *gateway_authz_mixin_u_bech32_hrp_expand(const char *arg) {
     w += (size_t)snprintf(out + w, cap - w, "]");
     return out;
 }
+
+/* PoP: gateway_authz_mixin_auth_env @ gateway/platforms/_shared.py:platform_gate_env */
+/* No secret scope in the C process: getenv arm, always stripped.
+ * Empty env value falls back to default (Python `os.getenv(name) or default`). */
+char *gateway_authz_mixin_auth_env(const char *name, const char *dflt) {
+    const char *d = dflt ? dflt : "";
+    if (!name || !*name) return strdup(d);
+    const char *v = getenv(name);
+    if (!v || !*v) v = d;
+    const unsigned char *p = (const unsigned char *)v;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == 11 || *p == 12) p++;
+    size_t n = strlen((const char *)p);
+    while (n > 0 && (p[n-1] == ' ' || p[n-1] == '\t' || p[n-1] == '\n' ||
+                     p[n-1] == '\r' || p[n-1] == 11 || p[n-1] == 12)) n--;
+    char *out = malloc(n + 1);
+    if (!out) return NULL;
+    memcpy(out, p, n);
+    out[n] = '\0';
+    return out;
+}

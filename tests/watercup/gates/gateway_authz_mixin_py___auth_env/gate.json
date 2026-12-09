@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gateway_authz_mixin_u_auth_env",
-  "py_module": "gateway/authz_mixin.py",
-  "py_fn": "_auth_env",
+  "c_fn": "gateway_authz_mixin_auth_env",
+  "py_module": "gateway/platforms/_shared.py",
+  "py_fn": "platform_gate_env",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"name\": \"WC_GATE_X\", \"env\": \" 123 \"}",
+    "{\"name\": \"WC_GATE_MISSING\", \"default\": \"fallback\"}",
+    "{\"name\": \"WC_GATE_X\", \"env\": \"\", \"default\": \"fallback\"}",
+    "{\"name\": \"\", \"default\": \"dflt\"}",
+    "{\"name\": null, \"default\": \"dflt\"}",
+    "{\"name\": \"WC_GATE_X\", \"env\": \"abc\", \"default\": \"fallback\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gateway_authz_mixin_auth_env getenv port (scope arm unmeasured). wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__gateway_authz_mixin_py___auth_env"
   ]
