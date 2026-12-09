@@ -22,7 +22,14 @@ char *profile_for_base_url(void) { return strdup(""); }
 char *fill_empty_non_final_wire_payload(void) { return strdup("{}"); }
 
 /* PoP: session_id_for_heal_log @ agent/agent_runtime_helpers.py:_session_id_for_heal_log */
-char *session_id_for_heal_log(void) { return strdup(""); }
+/* Python: str(_session_context.session_id or "") with any failure
+ * reading as "". The C logger context is the same surface
+ * (hermes_log_set_context / hermes_log_session_id); its fixed
+ * 64-byte buffer truncates ids over 63 chars, unlike Python. */
+char *session_id_for_heal_log(void) {
+    const char *sid = hermes_log_session_id();
+    return strdup(sid ? sid : "");
+}
 
 /* PoP: heal_escalation_threshold @ agent/agent_runtime_helpers.py:_heal_escalation_threshold */
 /* Python: raw = config.agent.sanitizer_heal_escalation_threshold;

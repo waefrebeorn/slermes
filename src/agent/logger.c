@@ -205,6 +205,10 @@ void hermes_log_set_context(const char *session_id, const char *model,
     pthread_mutex_unlock(&g_log_lock);
 }
 
+const char *hermes_log_session_id(void) {
+    return g_ctx_session;
+}
+
 void hermes_log_shutdown(void) {
     pthread_mutex_lock(&g_log_lock);
     if (g_log_fp) { fclose(g_log_fp); g_log_fp = NULL; }

@@ -7,7 +7,12 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "_session_id_for_heal_log",
   "inputs": [
-    "{\"session_id\": \"sess9\", \"expected\": \"sess9\"}"
+    "{}",
+    "{\"session_id\":\"abc123\"}",
+    "{\"session_id\":\"\"}",
+    "{\"session_id\":null}",
+    "{\"session_id\":123}",
+    "{\"session_id\":\"sess-xyz-001\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to session_id_for_heal_log (agent_runtime_helpers_gaps.c) through the real logger session context (hermes_log_set_context per case, twin stub mirrored); 6 cases (absent -> sess9 twin default, explicit id, empty -> sess9, null -> sess9, numeric 123 -> \"123\", hyphenated id). Port fix: the gaps stub returned \"\" unconditionally; it now reads the logger context via a new hermes_log_session_id() getter (logger.c/hermes_logger.h). Caveats: the C context buffer is 64 bytes (ids over 63 chars truncate, unlike Python) and the import-failure -> \"\" arm is unmeasured (C has no import failure).",
   "note": "PORTED (measured shape). Session id for heal log primed context (seam primed)."
 }

@@ -76,6 +76,10 @@ void hermes_log_shutdown(void);
 void hermes_log_set_context(const char *session_id, const char *model,
                              const char *provider, int iteration);
 
+/* Current per-turn session id ("" when unset). Mirrors reading
+ * hermes_logging._session_context.session_id. */
+const char *hermes_log_session_id(void);
+
 #ifdef __cplusplus
 }
 #endif
