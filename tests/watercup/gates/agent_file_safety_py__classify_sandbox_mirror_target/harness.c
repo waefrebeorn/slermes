@@ -1,26 +1,33 @@
-/* gate: agent_file_safety_py__classify_sandbox_mirror_target — traced copy of fsf_classify_sandbox_mirror_target */
+/* gate: agent_file_safety_py__classify_sandbox_mirror_target (wired) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
+#include "hermes_file_safety.h"
 
-extern bool fsf_classify_sandbox_mirror_target(const char *input);
+extern sandbox_mirror_info_t *classify_sandbox_mirror_target(const char *path);
+extern void sandbox_mirror_info_free(sandbox_mirror_info_t *info);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("fsf_classify_sandbox_mirror_target");
-    bool result = fsf_classify_sandbox_mirror_target(input);
-    WCUP_VALSTR(result ? "true" : "false");
+static void run_one(const char *arg) {
+    WCUP_BEGIN("classify_sandbox_mirror_target");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    const json_t *pv = fx ? json_obj_get(fx, "path") : NULL;
+    const char *path = (pv && pv->type == JSON_STRING) ? pv->str_val : NULL;
+    sandbox_mirror_info_t *info = classify_sandbox_mirror_target(path);
+    WCUP_VALSTR(info ? (info->inner_path ? info->inner_path : "") : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("fsf_classify_sandbox_mirror_target");
+    WCUP_END("classify_sandbox_mirror_target");
+    sandbox_mirror_info_free(info);
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s fsf_classify_sandbox_mirror_target <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

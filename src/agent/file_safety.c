@@ -812,11 +812,11 @@ static int find_sandbox_mirror_segments(const char *resolved) {
     }
     nsegs++;
 
-    /* Look for "sandboxes" as a segment */
+    /* Look for "sandboxes" as a segment (segments are not NUL-terminated;
+     * compare by bounded length). */
     for (int i = 0; i < nsegs; i++) {
-        if (strncmp(segments[i], "sandboxes", 9) != 0)
-            continue;
-        if (segments[i][9] != '\0')
+        size_t seglen = strcspn(segments[i], "/");
+        if (seglen != 9 || strncmp(segments[i], "sandboxes", 9) != 0)
             continue;
 
         /* Need: sandboxes / <backend> / <task> / home / .hermes / <thing> */
@@ -824,16 +824,23 @@ static int find_sandbox_mirror_segments(const char *resolved) {
             continue;
 
         const char *home_seg = segments[i + 3];
-        if (strncmp(home_seg, "home", 4) != 0 || home_seg[4] != '\0')
+        if (strcspn(home_seg, "/") != 4 || strncmp(home_seg, "home", 4) != 0)
             continue;
 
         const char *hermes_seg = segments[i + 4];
-        if (strncmp(hermes_seg, ".hermes", 7) != 0 || hermes_seg[7] != '\0')
+        if (strcspn(hermes_seg, "/") != 7 || strncmp(hermes_seg, ".hermes", 7) != 0)
             continue;
 
         return i + 4;
     }
     return -1;
+}
+
+
+/* winlibs realpath() yields backslash separators; the mirror segment
+ * logic (and Python's as_posix rendering) works in '/' terms. */
+static void fs_norm_sep(char *p) {
+    for (; *p; p++) if (*p == 92) *p = '/';
 }
 
 /* Port of Python: classify_sandbox_mirror_target */
@@ -842,6 +849,7 @@ sandbox_mirror_info_t *classify_sandbox_mirror_target(const char *path) {
 
     char resolved[PATH_MAX];
     resolve_path(path, resolved, sizeof(resolved));
+    fs_norm_sep(resolved);
     if (!resolved[0]) return NULL;
 
     int inner_idx = find_sandbox_mirror_segments(resolved);
@@ -930,6 +938,8 @@ sandbox_mirror_info_t *classify_container_mirror_target(const char *path, const 
 
     char mirror[PATH_MAX];
     resolve_path(mirror_prefix, mirror, sizeof(mirror));
+    fs_norm_sep(resolved);
+    fs_norm_sep(mirror);
     if (!mirror[0]) return NULL;
 
     size_t mlen = strlen(mirror);
@@ -946,7 +956,10 @@ sandbox_mirror_info_t *classify_container_mirror_target(const char *path, const 
 
     const char *inner = resolved + mlen;
     if (*inner == '/') inner++;
-    info->inner_path = inner && *inner ? strdup(inner) : strdup("");
+    /* Path.relative_to(self).as_posix() == "." for equal paths */
+    info->inner_path = (!*inner && resolved[mlen] == '\0')
+                           ? strdup(".")
+                           : (inner && *inner ? strdup(inner) : strdup(""));
 
     return info;
 }
