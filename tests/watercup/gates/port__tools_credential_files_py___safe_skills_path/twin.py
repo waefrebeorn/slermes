@@ -90,6 +90,14 @@ class _Twin(TwinBase):
     PY_FN = "_safe_skills_path"
     C_FN = "cli_tools_credential_files__safe_skills_path"
 
+    def call(self, inp, inputs, idx=0):
+        # Windows Path.__str__ renders backslashes; the C port
+        # returns the input path verbatim (forward slashes).
+        # Same path, platform rendering -- normalize separators
+        # on the Python side (cf. bcd identity-segment norm).
+        r = super().call(inp, inputs, idx)
+        return r.replace(chr(92), "/") if isinstance(r, str) else r
+
     def norm(self, c, result):
         import inspect as _ic
         if _ic.iscoroutine(result):

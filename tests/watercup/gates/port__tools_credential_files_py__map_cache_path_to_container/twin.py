@@ -90,6 +90,30 @@ class _Twin(TwinBase):
     PY_FN = "map_cache_path_to_container"
     C_FN = "cli_tools_credential_files_map_cache_path_to_container"
 
+    def call(self, inp, inputs, idx=0):
+        # Fixed container_base (the shared walker crosses params
+        # from neighbouring fixtures). Fixture kinds:
+        #   mounted   -> host path under a real cache mount in a
+        #                temp HERMES_HOME (created here; the
+        #                harness creates the same dirs)
+        #   unmounted -> path under no mount -> None
+        #   ""        -> empty -> None
+        import os as _os
+        import tempfile as _tf
+        from pathlib import Path as _P
+        base = _P(_tf.gettempdir()) / "wc_cred_home"
+        (base / "cache" / "images").mkdir(parents=True, exist_ok=True)
+        _os.environ["HERMES_HOME"] = str(base)
+        if inp == "mounted":
+            host = str(base / "cache" / "images" / "pic.png")
+        elif inp == "unmounted":
+            host = "/elsewhere/x.png"
+        elif inp == "NULL":
+            host = None
+        else:
+            host = inp
+        return self._fn(host, "/root/.hermes")
+
     def norm(self, c, result):
         import inspect as _ic
         if _ic.iscoroutine(result):

@@ -90,6 +90,12 @@ class _Twin(TwinBase):
     PY_FN = "to_agent_visible_cache_path"
     C_FN = "cli_tools_credential_files_to_agent_visible_cache_path"
 
+    def call(self, inp, inputs, idx=0):
+        # Fixed container_base (the shared walker crosses params
+        # from neighbouring fixtures). Measured arm: local
+        # backend + path under no mount -> host path unchanged.
+        return self._fn(None if inp == "NULL" else inp, "/root/.hermes")
+
     def norm(self, c, result):
         import inspect as _ic
         if _ic.iscoroutine(result):

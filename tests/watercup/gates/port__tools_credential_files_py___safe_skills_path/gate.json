@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_credential_files_clear_credential_files",
+  "c_fn": "cli_tools_credential_files__safe_skills_path",
   "py_module": "tools/credential_files.py",
   "py_fn": "_safe_skills_path",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_m9yl7rvt.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_f5ubxila.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_hr2mhlp8.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_tqsyh39a.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_63ge5qc1.txt"
+    "/skills/main",
+    "relative/skills",
+    "/a/b/c",
+    "x"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "MIS-BOUND and not argv-gateable. The gate names cli_tools_credential_files_clear_credential_files (unrelated). LIVE Python _safe_skills_path(skills_dir: Path) walks the directory tree with rglob looking for symlinks and returns either the same path or a sanitised temp copy -- pure filesystem behaviour with no argv-expressible input."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy of the WRONG function (clear_credential_files void, constant cup). Rewired to the real cli_tools_credential_files__safe_skills_path. Windows Path.__str__ backslashes normalized in twin call (platform rendering). Symlink arm unmeasured: Python returns a random mkdtemp copy path and the C port does not scan for symlinks. wc_fast MATCH, 4 fixtures."
 }

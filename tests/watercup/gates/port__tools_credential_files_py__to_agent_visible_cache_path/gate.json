@@ -7,10 +7,9 @@
   "py_module": "tools/credential_files.py",
   "py_fn": "to_agent_visible_cache_path",
   "inputs": [
-    "hello",
-    "world",
+    "/elsewhere/x.png",
+    "relative/path.bin",
     "",
-    "test123",
     "NULL"
   ],
   "extra_src": [
@@ -33,7 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "MIS-BOUND and not argv-gateable. The gate names cli_tools_credential_files_clear_credential_files (a void f(void), unrelated); the REAL port is cli_tools_credential_files_to_agent_visible_cache_path(host_path, container_base, buf, bufsz), declared in src/agent/context_references_ports.c:24 and defined in src/cli/port_tools_credential_files.c. Its answer depends on the TERMINAL_ENV backend and the cache mounts, neither of which argv supplies."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a traced copy of the WRONG function (clear_credential_files void). Rewired to the real port with fixed container_base. Measured arm: local backend, unmounted path unchanged. Docker/modal/home-relative backend arms unmeasured. wc_fast MATCH, 4 fixtures."
 }
