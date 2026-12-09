@@ -3,15 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_bounded_response_read_streaming_error_body",
+  "c_fn": "bounded_error_body_join",
   "py_module": "agent/bounded_response.py",
   "py_fn": "read_streaming_error_body",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"chunks_hex\": [\"68656c6c6f20\", \"776f726c64\"]}",
+    "{\"chunks_hex\": []}",
+    "{\"chunks_hex\": [\"\", \"78\"]}",
+    "{\"chunks_hex\": [\"6162636465666768696a\"], \"max_bytes\": 4}",
+    "{\"chunks_hex\": [\"61626364\", \"65666768\"], \"max_bytes\": 4}",
+    "{\"chunks_hex\": [\"6162\", \"6364\"], \"max_bytes\": 10, \"raise_at\": 1}",
+    "{\"chunks_hex\": [\"6162\"], \"raise_at\": 0}",
+    "{\"chunks_hex\": [\"636166c3a9\"]}",
+    "{\"chunks_hex\": [\"61ff62\"]}",
+    "{\"chunks_hex\": [\"e282\"]}",
+    "{\"chunks_hex\": [\"e2824143\"]}",
+    "{\"chunks_hex\": [\"7879\"], \"max_bytes\": 0}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,9 +34,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new bounded_error_body_join (cap drain + utf-8 replace decode). wc_fast MATCH, 12 fixtures. Timeout arm unmeasured.",
   "supersedes": [
     "port__agent_bounded_response_py__read_streaming_error_body"
   ]

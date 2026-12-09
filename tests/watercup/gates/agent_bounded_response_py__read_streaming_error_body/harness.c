@@ -1,25 +1,29 @@
-/* gate: agent_bounded_response_py__read_streaming_error_body — traced copy of agent_bounded_response_read_streaming_error_body */
+/* gate: agent_bounded_response_py__read_streaming_error_body (wired) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int agent_bounded_response_read_streaming_error_body(const char *input);
+extern char *bounded_error_body_join(const json_t *fx);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("agent_bounded_response_read_streaming_error_body");
-    int result = agent_bounded_response_read_streaming_error_body(input);
-    WCUP_VALINT(result);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("bounded_error_body_join");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = bounded_error_body_join(fx);
+    WCUP_VALSTR(r ? r : "");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("agent_bounded_response_read_streaming_error_body");
+    WCUP_END("bounded_error_body_join");
+    free(r);
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s agent_bounded_response_read_streaming_error_body <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }
