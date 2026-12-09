@@ -619,3 +619,64 @@ void learning_mutations_clear_skill_cache(void) {
     const char *home = getenv("HERMES_HOME");
     clear_skills_system_prompt_cache(home ? home : "", 1);
 }
+
+/* PoP: lm_parse_memory_id_json @ agent/learning_mutations.py:_parse_memory_id */
+/* fx = {"node_id": str} → "source|index|fingerprint" or NULL+errbuf("ValueError:bad memory node id: '<repr>'") */
+char *lm_parse_memory_id_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "node_id") : NULL;
+    const char *node_id = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    char copy[900];
+    snprintf(copy, sizeof(copy), "%s", node_id);
+    char *parts[8];
+    size_t nparts = 0;
+    char *start = copy;
+    for (char *q = copy;; q++) {
+        if (*q == ':' || *q == '\0') {
+            bool last = (*q == '\0');
+            *q = '\0';
+            if (nparts < 8) parts[nparts++] = start;
+            if (last) break;
+            start = q + 1;
+        }
+    }
+    bool ok = (nparts == 3 || nparts == 4) && strcmp(parts[0], "memory") == 0 &&
+              (strcmp(parts[1], "memory") == 0 || strcmp(parts[1], "profile") == 0);
+    long idx = 0;
+    if (ok) {
+        /* int(parts[2]) — Python int(str) */
+        const char *q = parts[2];
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char clean[128];
+        size_t ci = 0;
+        bool bad = false;
+        for (size_t i = 0; i < len; i++) {
+            if (q[i] == '_') {
+                if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                    !(i + 1 < len && q[i+1] >= '0' && q[i+1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+        }
+        clean[ci] = '\0';
+        if (bad || ci == 0) ok = false;
+        else {
+            char *ep = NULL;
+            long v = strtol(clean, &ep, 10);
+            if (!ep || *ep != '\0' || ep == clean) ok = false;
+            else idx = v;
+        }
+    }
+    if (!ok) {
+        if (errbuf) {
+            /* repr(node_id): single-quoted (fixtures are plain ASCII) */
+            snprintf(errbuf, errsz, "ValueError:bad memory node id: '%s'", node_id);
+        }
+        return NULL;
+    }
+    char *out = NULL;
+    asprintf(&out, "%s|%ld|%s", parts[1], idx, nparts == 4 ? parts[3] : "");
+    return out;
+}

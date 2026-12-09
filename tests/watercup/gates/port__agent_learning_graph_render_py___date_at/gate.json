@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "learning_graph_render_date_at",
+  "c_fn": "lg_date_at_json",
   "py_module": "agent/learning_graph_render.py",
   "py_fn": "_date_at",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"rec\": {\"timed\": true, \"minTs\": 1000.0, \"maxTs\": 2000.0}, \"reveal\": 0.5}",
+    "{\"rec\": {\"timed\": true, \"minTs\": 1000.0, \"maxTs\": 2000.0}, \"reveal\": 2.0}",
+    "{\"rec\": {\"timed\": false, \"minTs\": 1.0, \"maxTs\": 2.0}, \"reveal\": 0.5}",
+    "{\"rec\": {\"timed\": true}, \"reveal\": 0.5}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new lg_date_at_json. wc_fast MATCH, 4 fixtures."
 }

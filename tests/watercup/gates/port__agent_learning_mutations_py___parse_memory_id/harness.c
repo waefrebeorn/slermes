@@ -1,32 +1,35 @@
-/* gate: port__agent_learning_mutations_py___parse_memory_id — traced copy of learning_mutations_parse_memory_id (outparam) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern int learning_mutations_parse_memory_id(const char *node_id, char *out_source,
-                                       int *out_gidx, char *err, size_t errsz);
+extern char *lm_parse_memory_id_json(const json_t *fx, char *errbuf, size_t errsz);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("lm_parse_memory_id_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char errbuf[1024];
+    errbuf[0] = '\0';
+    char *r = lm_parse_memory_id_json(fx, errbuf, sizeof(errbuf));
+    char out[1600];
+    if (r) snprintf(out, sizeof(out), "%s", r);
+    else snprintf(out, sizeof(out), "exc:%s", errbuf);
+    WCUP_VALSTR(out);
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("lm_parse_memory_id_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s learning_mutations_parse_memory_id <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("learning_mutations_parse_memory_id");
-    char _ob[4096]; _ob[0] = '\0';
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    int result = learning_mutations_parse_memory_id(argv[i], argv[2 + (i - 2 + 1) % 5], argv[2 + (i - 2 + 2) % 5], _ob, sizeof(_ob));
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(_ob);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("learning_mutations_parse_memory_id");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

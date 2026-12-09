@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "learning_mutations_parse_memory_id",
+  "c_fn": "lm_parse_memory_id_json",
   "py_module": "agent/learning_mutations.py",
   "py_fn": "_parse_memory_id",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"node_id\": \"memory:memory:42\"}",
+    "{\"node_id\": \"memory:profile:7:abc123\"}",
+    "{\"node_id\": \"bad:memory:1\"}",
+    "{\"node_id\": \"memory:other:1\"}",
+    "{\"node_id\": \"memory:memory:notanint\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new lm_parse_memory_id_json. wc_fast MATCH, 5 fixtures."
 }

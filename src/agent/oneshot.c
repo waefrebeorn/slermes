@@ -50,3 +50,32 @@ int agent_oneshot_run_oneshot(const char *arg) {
     printf("%s\n", tab ? tab + 1 : "");
     return 0;
 }
+
+/* PoP: os_truncate_json @ agent/oneshot.py:_truncate */
+/* fx = {"text": str|null, "limit": int} */
+char *os_truncate_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    const json_t *lv = fx ? json_obj_get(fx, "limit") : NULL;
+    long limit = (lv && lv->type == JSON_NUMBER) ? (long)lv->num_val : 0;
+    /* len(text) codepoints */
+    size_t cps = 0;
+    for (size_t i = 0; text[i]; i++)
+        if (((unsigned char)text[i] & 0xC0) != 0x80) cps++;
+    if (limit >= 0 && (long)cps <= limit) return strdup(text);
+    /* text[:limit] codepoints, then rstrip() Python whitespace */
+    size_t bytes = 0, seen = 0;
+    while (text[bytes] && seen < (size_t)(limit > 0 ? limit : 0)) {
+        unsigned char c = (unsigned char)text[bytes];
+        size_t step = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 :
+                      (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 1;
+        bytes += step;
+        seen++;
+    }
+    while (bytes > 0 && (text[bytes-1] == ' ' || text[bytes-1] == '\t' ||
+                          text[bytes-1] == '\n' || text[bytes-1] == '\r' ||
+                          text[bytes-1] == '\f' || text[bytes-1] == '\v')) bytes--;
+    char *out = NULL;
+    asprintf(&out, "%.*s\n\xe2\x80\xa6(truncated)", (int)bytes, text);
+    return out;
+}

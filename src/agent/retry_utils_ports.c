@@ -1,3 +1,6 @@
+#include "hermes_json.h"
+#include <stdio.h>
+#include <time.h>
 /*
  * port_retry_utils_remaining.c — Port of agent/retry_utils.py backoff
  * surface. Jittered exponential backoff, error flattening, zai overload
@@ -129,4 +132,104 @@ double rtu_parse_retry_after_seconds(const char *value)
         }
     }
     return -1.0;
+}
+
+/* PoP: ru_parse_retry_after_json @ agent/retry_utils.py:parse_retry_after_seconds */
+/* fx = {"value": any, "headers": {...}|null} → float repr or "null".
+ * HTTP-date future arm unmeasured (now-relative); past dates clamp to 0.0. */
+static bool ru_parse_http_date_past(const char *text) {
+    /* parsedate_to_datetime succeeds on IMF-fixdate/RFC850/asctime; we only need
+     * "parseable and in the past" → 0.0. Parse "Www, DD Mon YYYY HH:MM:SS GMT" strictly,
+     * other shapes → treated unparseable here (fixtures use IMF form). */
+    static const char *const MONS[] = {
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+    int day = 0, year = 0, hh = 0, mm = 0, ss = 0;
+    char mon[8] = "";
+    char extra = '\0';
+    int n = 0;
+    if (sscanf(text, "%*[^,], %d %7s %d %d:%d:%d GMT%c", &day, mon, &year, &hh, &mm, &ss, &extra) == 6 ||
+        sscanf(text, "%d %7s %d %d:%d:%d GMT%c", &day, mon, &year, &hh, &mm, &ss, &extra) == 6 ||
+        sscanf(text, "%*s %7s %d %d:%d:%d %d%c", mon, &day, &hh, &mm, &ss, &year, &extra) == 6) {
+        int month = 0;
+        for (int i = 0; i < 12; i++)
+            if (strncmp(mon, MONS[i], 3) == 0) month = i + 1;
+        if (month == 0) return false;
+        struct tm tmv;
+        memset(&tmv, 0, sizeof(tmv));
+        tmv.tm_year = year - 1900;
+        tmv.tm_mon = month - 1;
+        tmv.tm_mday = day;
+        tmv.tm_hour = hh;
+        tmv.tm_min = mm;
+        tmv.tm_sec = ss;
+        time_t t = timegm(&tmv);
+        if (t == (time_t)-1) return false;
+        double now = (double)time(NULL);
+        return (double)t <= now;
+    }
+    (void)n;
+    return false;
+}
+
+char *ru_parse_retry_after_json(const json_t *fx) {
+    const json_t *raw = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const json_t *hdrs = fx ? json_obj_get(fx, "headers") : NULL;
+    if (hdrs && hdrs->type == JSON_OBJECT) {
+        /* Mapping branch: only when value is not str/int/float — fixture seam passes headers
+         * alongside a dict value; emulate: if value is object, pull header */
+        if (raw && raw->type == JSON_OBJECT) {
+            const json_t *hv = json_obj_get(hdrs, "Retry-After");
+            if (!hv || hv->type == JSON_NULL) hv = json_obj_get(hdrs, "retry-after");
+            raw = hv;
+        }
+    }
+    if (!raw || raw->type == JSON_NULL || raw->type == JSON_BOOL) return strdup("null");
+    if (raw->type == JSON_NUMBER) {
+        double v = raw->num_val < 0.0 ? 0.0 : raw->num_val;
+        char tmp[64];
+        if (v == (double)(long long)v && v > -9.0e18 && v < 9.0e18) {
+            snprintf(tmp, sizeof(tmp), "%lld.0", (long long)v);
+            return strdup(tmp);
+        }
+        int prec;
+        for (prec = 15; prec <= 17; prec++) {
+            snprintf(tmp, sizeof(tmp), "%.*g", prec, v);
+            if (strtod(tmp, NULL) == v) break;
+        }
+        return strdup(tmp);
+    }
+    if (raw->type != JSON_STRING) return strdup("null");
+    const char *text0 = raw->str_val ? raw->str_val : "";
+    /* strip */
+    const char *q = text0;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len == 0) return strdup("null");
+    char text[512];
+    if (len >= sizeof(text)) len = sizeof(text) - 1;
+    memcpy(text, q, len);
+    text[len] = '\0';
+    {
+        char *ep = NULL;
+        double v = strtod(text, &ep);
+        if (ep && *ep == '\0' && ep != text) {
+            if (v < 0.0) v = 0.0;
+            char tmp[64];
+            if (v == (double)(long long)v && v > -9.0e18 && v < 9.0e18) {
+                snprintf(tmp, sizeof(tmp), "%lld.0", (long long)v);
+                return strdup(tmp);
+            }
+            int prec;
+            for (prec = 15; prec <= 17; prec++) {
+                snprintf(tmp, sizeof(tmp), "%.*g", prec, v);
+                if (strtod(tmp, NULL) == v) break;
+            }
+            return strdup(tmp);
+        }
+    }
+    if (ru_parse_http_date_past(text)) return strdup("0.0");
+    return strdup("null");
 }

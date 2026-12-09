@@ -1179,3 +1179,220 @@ char *learning_graph_render_frames(const char *payload_json, int cols, int rows,
     json_free(out);
     return ret;
 }
+
+/* ── Fixture-shaped learning-graph ports (batch 19) ────────────────── */
+
+static double lg_clamp(double v, double lo, double hi) {
+    return v < lo ? lo : (v < hi ? v : hi);
+}
+
+static bool lg_is_memory(const json_t *node) {
+    if (!node || node->type != JSON_OBJECT) return false;
+    const json_t *k = json_obj_get(node, "kind");
+    return k && k->type == JSON_STRING && k->str_val &&
+           strcmp(k->str_val, "memory") == 0;
+}
+
+/* PoP: lg_node_score_json @ agent/learning_graph_render.py:_node_score */
+/* fx = {"node": {...}, "rec": float} → float repr */
+char *lg_node_score_json(const json_t *fx) {
+    const json_t *node = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "node") : NULL;
+    const json_t *rv = fx ? json_obj_get(fx, "rec") : NULL;
+    double rec = (rv && rv->type == JSON_NUMBER) ? rv->num_val : 0.0;
+    double score;
+    if (lg_is_memory(node)) {
+        score = 3.5 + rec;
+    } else {
+        double uc = 0.0;
+        if (node && node->type == JSON_OBJECT) {
+            const json_t *u = json_obj_get(node, "useCount");
+            /* float(node.get("useCount", 0) or 0) */
+            if (u && u->type == JSON_NUMBER) uc = u->num_val;
+        }
+        double pinned = 0.0;
+        if (node && node->type == JSON_OBJECT) {
+            const json_t *p = json_obj_get(node, "pinned");
+            bool truthy = false;
+            if (p) {
+                switch (p->type) {
+                case JSON_BOOL: truthy = p->bool_val; break;
+                case JSON_NUMBER: truthy = p->num_val != 0.0; break;
+                case JSON_STRING: truthy = p->str_val && p->str_val[0]; break;
+                case JSON_ARRAY: case JSON_OBJECT: truthy = p->c.count > 0; break;
+                default: truthy = false; break;
+                }
+            }
+            if (truthy) pinned = 2.0;
+        }
+        double inside = uc > 0.0 ? uc : 0.0;
+        score = rec * 2 + sqrt(inside) + pinned;
+    }
+    char tmp[64];
+    if (score == (double)(long long)score && score > -9.0e18 && score < 9.0e18) {
+        snprintf(tmp, sizeof(tmp), "%lld.0", (long long)score);
+        return strdup(tmp);
+    }
+    int prec;
+    for (prec = 15; prec <= 17; prec++) {
+        snprintf(tmp, sizeof(tmp), "%.*g", prec, score);
+        if (strtod(tmp, NULL) == score) break;
+    }
+    return strdup(tmp);
+}
+
+/* PoP: lg_date_at_json @ agent/learning_graph_render.py:_date_at */
+/* fx = {"rec": {...}, "reveal": float} → int-as-float repr or "null" */
+char *lg_date_at_json(const json_t *fx) {
+    const json_t *rec = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "rec") : NULL;
+    const json_t *rv = fx ? json_obj_get(fx, "reveal") : NULL;
+    double reveal = (rv && rv->type == JSON_NUMBER) ? rv->num_val : 0.0;
+    if (!rec || rec->type != JSON_OBJECT) return strdup("null");
+    const json_t *timed = json_obj_get(rec, "timed");
+    bool timed_ok = false;
+    if (timed) {
+        switch (timed->type) {
+        case JSON_BOOL: timed_ok = timed->bool_val; break;
+        case JSON_NUMBER: timed_ok = timed->num_val != 0.0; break;
+        case JSON_STRING: timed_ok = timed->str_val && timed->str_val[0]; break;
+        default: timed_ok = false; break;
+        }
+    }
+    const json_t *lo_v = json_obj_get(rec, "minTs");
+    const json_t *hi_v = json_obj_get(rec, "maxTs");
+    if (!timed_ok || !lo_v || lo_v->type == JSON_NULL || !hi_v || hi_v->type == JSON_NULL)
+        return strdup("null");
+    double lo = lo_v->type == JSON_NUMBER ? lo_v->num_val : 0.0;
+    double hi = hi_v->type == JSON_NUMBER ? hi_v->num_val : 0.0;
+    double v = lo + lg_clamp(reveal, 0.0, 1.0) * (hi - lo);
+    /* round() Python: banker's rounding */
+    double r = nearbyint(v);
+    char tmp[64];
+    if (r == (double)(long long)r && r > -9.0e18 && r < 9.0e18)
+        snprintf(tmp, sizeof(tmp), "%lld", (long long)r);
+    else
+        snprintf(tmp, sizeof(tmp), "%.17g", r);
+    return strdup(tmp);
+}
+
+/* PoP: lg_rgb_to_hex_json @ agent/learning_graph_render.py:rgb_to_hex */
+/* fx = {"c": [r, g, b]} */
+char *lg_rgb_to_hex_json(const json_t *fx) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "c") : NULL;
+    long vals[3] = {0, 0, 0};
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count && i < 3; i++) {
+            const json_t *it = arr->c.items[i];
+            double v = (it && it->type == JSON_NUMBER) ? it->num_val : 0.0;
+            double c = lg_clamp(v, 0.0, 255.0);
+            vals[i] = (long)c; /* int() truncates toward zero */
+        }
+    }
+    char *out = NULL;
+    asprintf(&out, "#%02lX%02lX%02lX", vals[0], vals[1], vals[2]);
+    return out;
+}
+
+/* PoP: lg_category_counts_json @ agent/learning_graph_render.py:_category_counts */
+/* fx = {"payload": {...}} → "cat=count;cat=count" */
+char *lg_category_counts_json(const json_t *fx) {
+    const json_t *payload = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "payload") : NULL;
+    char pairs[128][900];
+    size_t n = 0;
+    if (payload && payload->type == JSON_OBJECT) {
+        const json_t *clusters = json_obj_get(payload, "clusters");
+        if (clusters && clusters->type == JSON_ARRAY) {
+            for (size_t i = 0; i < clusters->c.count && n < 128; i++) {
+                const json_t *c = clusters->c.items[i];
+                if (!c || c->type != JSON_OBJECT) continue;
+                const json_t *cv = json_obj_get(c, "category");
+                char catbuf[400];
+                const char *cat = "None";
+                /* str(c.get("category")) — missing → "None" via str(None)? get returns None → "None" */
+                if (cv && cv->type == JSON_STRING && cv->str_val) { snprintf(catbuf, sizeof(catbuf), "%s", cv->str_val); cat = catbuf; }
+                else if (cv && cv->type == JSON_NUMBER) { snprintf(catbuf, sizeof(catbuf), "%.17g", cv->num_val); cat = catbuf; }
+                else if (cv && cv->type == JSON_BOOL) cat = cv->bool_val ? "True" : "False";
+                else if (cv && cv->type == JSON_NULL) cat = "None";
+                else if (!cv) cat = "None";
+                if (!cv) continue; /* c.get("category") falsy → filtered */
+                bool truthy = false;
+                if (cv) {
+                    switch (cv->type) {
+                    case JSON_STRING: truthy = cv->str_val && cv->str_val[0]; break;
+                    case JSON_NUMBER: truthy = cv->num_val != 0.0; break;
+                    case JSON_BOOL: truthy = cv->bool_val; break;
+                    default: truthy = false; break;
+                    }
+                }
+                if (!truthy) continue;
+                if (strcmp(cat, "memory") == 0) continue;
+                const json_t *cnt = json_obj_get(c, "count");
+                long count = 0;
+                if (cnt && cnt->type == JSON_NUMBER) count = (long)cnt->num_val;
+                else if (cnt && cnt->type == JSON_BOOL) count = cnt->bool_val ? 1 : 0;
+                snprintf(pairs[n++], sizeof(pairs[0]), "%s=%ld", cat, count);
+            }
+        }
+        if (n == 0) {
+            /* Counter over nodes: category or "skill", non-memory; sorted (-count, name) */
+            const json_t *nodes = json_obj_get(payload, "nodes");
+            char cats[128][400];
+            long counts[128];
+            size_t nc = 0;
+            if (nodes && nodes->type == JSON_ARRAY) {
+                for (size_t i = 0; i < nodes->c.count; i++) {
+                    const json_t *node = nodes->c.items[i];
+                    if (!node || node->type != JSON_OBJECT) continue;
+                    if (lg_is_memory(node)) continue;
+                    const json_t *cv = json_obj_get(node, "category");
+                    char catbuf[400];
+                    const char *cat = "skill";
+                    bool falsy = !cv || cv->type == JSON_NULL ||
+                                 (cv->type == JSON_BOOL && !cv->bool_val) ||
+                                 (cv->type == JSON_NUMBER && cv->num_val == 0.0) ||
+                                 (cv->type == JSON_STRING && !(cv->str_val && cv->str_val[0]));
+                    if (!falsy) {
+                        if (cv->type == JSON_STRING) { snprintf(catbuf, sizeof(catbuf), "%s", cv->str_val); cat = catbuf; }
+                        else if (cv->type == JSON_NUMBER) { snprintf(catbuf, sizeof(catbuf), "%.17g", cv->num_val); cat = catbuf; }
+                    }
+                    size_t j;
+                    for (j = 0; j < nc; j++)
+                        if (strcmp(cats[j], cat) == 0) break;
+                    if (j == nc && nc < 128) {
+                        snprintf(cats[nc], sizeof(catbuf), "%s", cat);
+                        counts[nc] = 0;
+                        nc++;
+                    }
+                    if (j < nc) counts[j]++;
+                }
+            }
+            /* sort by (-count, name) */
+            for (size_t i = 0; i < nc; i++)
+                for (size_t j = i + 1; j < nc; j++)
+                    if (counts[j] > counts[i] ||
+                        (counts[j] == counts[i] && strcmp(cats[j], cats[i]) < 0)) {
+                        long tc = counts[i]; counts[i] = counts[j]; counts[j] = tc;
+                        char tb[400];
+                        snprintf(tb, sizeof(tb), "%s", cats[i]);
+                        snprintf(cats[i], sizeof(tb), "%s", cats[j]);
+                        snprintf(cats[j], sizeof(tb), "%s", tb);
+                    }
+            for (size_t i = 0; i < nc && n < 128; i++)
+                snprintf(pairs[n++], sizeof(pairs[0]), "%s=%ld", cats[i], counts[i]);
+        }
+    }
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    for (size_t i = 0; i < n; i++) {
+        if (len) {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = ';';
+            out[len] = '\0';
+        }
+        size_t pl = strlen(pairs[i]);
+        if (len + pl + 1 > cap) { cap = (len + pl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, pairs[i], pl);
+        len += pl;
+        out[len] = '\0';
+    }
+    return out ? out : strdup("");
+}

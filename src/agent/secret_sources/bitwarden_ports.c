@@ -1,3 +1,6 @@
+#include "hermes_json.h"
+#include <stdio.h>
+#include <time.h>
 /*
  * port_bitwarden_remaining.c — Port of agent/secret_sources/bitwarden.py.
  * bws binary management (find/download/verify), encrypted disk cache,
@@ -279,4 +282,19 @@ int bw_clear_caches(void) {
 int bw_reset_cache_for_tests(void) {
     printf("bitwarden test caches reset\n");
     return 0;
+}
+
+#include "crypto.h"
+/* PoP: bw_fingerprint_json @ agent/secret_sources/bitwarden.py:fingerprint */
+/* fx = {"material": str} → sha256 hex prefix 16 */
+char *bw_fingerprint_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "material") : NULL;
+    const char *material = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    unsigned char hash[CRYPTO_SHA256_LEN];
+    crypto_sha256((const unsigned char *)material, strlen(material), hash);
+    char out[17];
+    for (int i = 0; i < 8; i++)
+        snprintf(out + i * 2, 3, "%02x", hash[i]);
+    out[16] = '\0';
+    return strdup(out);
 }

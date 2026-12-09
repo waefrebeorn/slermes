@@ -1,15 +1,21 @@
-"""twin for agent/display.py:_trim_error (thin: shared runtime, cross-OS)."""
+'''twin for agent/display.py:_trim_error.'''
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/display.py"
     PY_FN = "_trim_error"
-    C_FN = "disp_trim_error"
+    C_FN = "disp_trim_error_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.display")
+        return mod._trim_error(fx.get("msg") or "")
 
     def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

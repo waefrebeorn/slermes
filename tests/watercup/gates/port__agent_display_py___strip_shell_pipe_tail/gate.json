@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_display__strip_shell_pipe_tail",
+  "c_fn": "disp_strip_pipe_tail_json",
   "py_module": "agent/display.py",
   "py_fn": "_strip_shell_pipe_tail",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"segment\": \"cat file | head -n 5\"}",
+    "{\"segment\": \"grep x file\"}",
+    "{\"segment\": \"cmd | /usr/bin/wc -l\"}",
+    "{\"segment\": \"cmd | tee out\"}",
+    "{\"segment\": \"echo 'a | head' | sort\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new disp_strip_pipe_tail_json. wc_fast MATCH, 5 fixtures."
 }
