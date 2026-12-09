@@ -273,3 +273,42 @@ bool cbt_is_dashboard_container_json(const json_t *fx) {
     }
     return start < n && strcmp(toks[start], "dashboard") == 0;
 }
+
+/* PoP: cbt_is_legacy_gateway_json @ hermes_cli/container_boot.py:_is_legacy_gateway_run_request */
+/* fx = {"argv": [str], "no_supervise": bool} */
+bool cbt_is_legacy_gateway_json(const json_t *fx) {
+    const json_t *argv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "argv") : NULL;
+    if (!argv || argv->type != JSON_ARRAY) return false;
+    const char *toks[64];
+    size_t n = argv->c.count < 64 ? argv->c.count : 64;
+    for (size_t i = 0; i < n; i++) {
+        const json_t *v = argv->c.items[i];
+        toks[i] = (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+    }
+    size_t start = 0;
+    size_t widx = (size_t)-1;
+    for (size_t i = 0; i < n; i++)
+        if (cbt_endswith(toks[i], "main-wrapper.sh")) { widx = i; break; }
+    if (widx != (size_t)-1) start = widx + 1;
+    else if (n > 0 && strcmp(cbt_basename(toks[0]), "init") == 0) start = 1;
+    if (start < n && cbt_endswith(toks[start], "entrypoint-dispatch.sh")) start++;
+    if (start < n && strcmp(cbt_basename(toks[start]), "hermes") == 0) start++;
+    if (start < n && cbt_python_name(cbt_basename(toks[start]))) {
+        size_t i = start + 1;
+        while (i < n && toks[i][0] == "-" && strcmp(toks[i], "-m") != 0) {
+            i += (strcmp(toks[i], "-W") == 0 || strcmp(toks[i], "-X") == 0) ? 2 : 1;
+        }
+        if (i + 1 < n && strcmp(toks[i], "-m") == 0 && strcmp(toks[i + 1], "hermes_cli.main") == 0) {
+            start = i + 2;
+        } else if (i < n) {
+            char norm[1024];
+            snprintf(norm, sizeof(norm), "%s", toks[i]);
+            for (char *q = norm; *q; q++) if (*q == 92) *q = '/';
+            if (cbt_endswith(norm, "hermes_cli/main.py")) start = i + 1;
+        }
+    }
+    const json_t *nv = fx ? json_obj_get(fx, "no_supervise") : NULL;
+    if (nv && nv->type == JSON_BOOL && nv->bool_val) return false;
+    return (n - start) >= 2 && strcmp(toks[start], "gateway") == 0 &&
+           strcmp(toks[start + 1], "run") == 0;
+}

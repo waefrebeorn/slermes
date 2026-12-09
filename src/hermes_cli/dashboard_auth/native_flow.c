@@ -160,3 +160,31 @@ int hermes_cli_dashboard_auth_nati_redeem_code(const char *arg) {
     printf("%s\n", t2 ? t2 + 1 : "{}");
     return 0;
 }
+
+#include "hash.h"
+/* PoP: da_s256_json @ hermes_cli/dashboard_auth/native_flow.py:_s256 */
+/* fx = {"verifier": str} → malloc'd base64url-no-pad string, or NULL on
+ * non-ASCII input (UnicodeEncodeError). */
+char *da_s256_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "verifier") : NULL;
+    const char *verifier = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : "";
+    for (const unsigned char *q = (const unsigned char *)verifier; *q; q++)
+        if (*q >= 0x80) return NULL;
+    unsigned char *digest = hash_sha256((const unsigned char *)verifier, strlen(verifier));
+    if (!digest) return NULL;
+    static const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    char *out = malloc(48);
+    size_t pos = 0;
+    for (int i = 0; i < 32; i += 3) {
+        unsigned int a = digest[i];
+        unsigned int b = (i + 1 < 32) ? digest[i + 1] : 0;
+        unsigned int c = (i + 2 < 32) ? digest[i + 2] : 0;
+        out[pos++] = B64[a >> 2];
+        out[pos++] = B64[((a & 3) << 4) | (b >> 4)];
+        if (i + 1 < 32) out[pos++] = B64[((b & 15) << 2) | (c >> 6)];
+        if (i + 2 < 32) out[pos++] = B64[c & 63];
+    }
+    out[pos] = '\0';
+    free(digest);
+    return out;
+}

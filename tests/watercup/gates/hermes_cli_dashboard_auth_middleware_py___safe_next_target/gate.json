@@ -3,15 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dashboard_auth_midd_u_safe_next_target",
+  "c_fn": "da_safe_next_target_json",
   "py_module": "hermes_cli/dashboard_auth/middleware.py",
   "py_fn": "_safe_next_target",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"path\": \"/sessions\", \"query\": \"a=1&b=2\"}",
+    "{\"path\": \"/sessions\"}",
+    "{\"path\": \"/login\"}",
+    "{\"path\": \"/api/users\"}",
+    "{\"path\": \"/api\"}",
+    "{\"path\": \"//evil.com\"}",
+    "{\"path\": \"https://evil.com\"}",
+    "{\"path\": \"/auth/callback\"}",
+    "{\"path\": \"/sessions\", \"prefix_header\": \"/hermes\"}",
+    "{\"path\": \"/sessions\", \"prefix_header\": \"hermes\"}",
+    "{\"path\": \"/sessions\", \"prefix_header\": \"/bad//prefix\"}",
+    "{\"path\": \"\"}",
+    "{\"path\": \"/deep link\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +34,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new da_safe_next_target_json. wc_fast MATCH, 13 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_middleware_py___safe_next_target"
   ]

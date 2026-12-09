@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dashboard_auth_nati_u_s256",
+  "c_fn": "da_s256_json",
   "py_module": "hermes_cli/dashboard_auth/native_flow.py",
   "py_fn": "_s256",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"verifier\": \"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk\"}",
+    "{\"verifier\": \"\"}",
+    "{\"verifier\": \"abc\"}",
+    "{\"verifier\": \"verifier-with-dashes_and_underscores-123\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new da_s256_json over libhash sha256. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_native_flow_py___s256"
   ]

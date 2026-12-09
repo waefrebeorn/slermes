@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_container_boot_u_is_legacy_gateway_run_request",
+  "c_fn": "cbt_is_legacy_gateway_json",
   "py_module": "hermes_cli/container_boot.py",
   "py_fn": "_is_legacy_gateway_run_request",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"argv\": [\"gateway\", \"run\"]}",
+    "{\"argv\": [\"gateway\", \"run\"], \"no_supervise\": true}",
+    "{\"argv\": [\"/usr/bin/main-wrapper.sh\", \"gateway\", \"run\"]}",
+    "{\"argv\": [\"dashboard\"]}",
+    "{\"argv\": [\"gateway\"]}",
+    "{\"argv\": [\"python3\", \"-m\", \"hermes_cli.main\", \"gateway\", \"run\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cbt_is_legacy_gateway_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_container_boot_py___is_legacy_gateway_run_request"
   ]

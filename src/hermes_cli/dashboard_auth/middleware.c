@@ -190,3 +190,149 @@ int hermes_cli_dashboard_auth_midd_u_attempt_refresh(const char *arg) {
     printf("session rotated: %s\n", t3 ? t3 + 1 : "");
     return 0;
 }
+
+/* PoP: da_extract_bearer @ hermes_cli/dashboard_auth/middleware.py:extract_bearer */
+/* fx = {"authorization": str|null} → malloc'd token ("" when absent) */
+char *da_extract_bearer(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "authorization") : NULL;
+    const char *auth = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : "";
+    const char *sp = strchr(auth, ' ');
+    if (!sp) return strdup("");
+    size_t scheme_len = (size_t)(sp - auth);
+    /* parts[0].strip().lower() == "bearer" */
+    const char *s0 = auth;
+    size_t e0 = scheme_len;
+    while (s0 < auth + e0 && (*s0 == ' ' || *s0 == '\t' || *s0 == '\n' || *s0 == '\r')) s0++;
+    while (e0 > (size_t)(s0 - auth) && (auth[e0-1] == ' ' || auth[e0-1] == '\t' ||
+                                        auth[e0-1] == '\n' || auth[e0-1] == '\r')) e0--;
+    size_t sl = e0 - (size_t)(s0 - auth);
+    if (sl != 6) return strdup("");
+    const char *want = "bearer";
+    for (size_t i = 0; i < 6; i++) {
+        char c = s0[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        if (c != want[i]) return strdup("");
+    }
+    const char *rest = sp + 1;
+    while (*rest == ' ' || *rest == '\t' || *rest == '\n' || *rest == '\r' ||
+           *rest == 11 || *rest == 12) rest++;
+    size_t rl = strlen(rest);
+    while (rl > 0 && (rest[rl-1] == ' ' || rest[rl-1] == '\t' || rest[rl-1] == '\n' ||
+                      rest[rl-1] == '\r' || rest[rl-1] == 11 || rest[rl-1] == 12)) rl--;
+    char *out = malloc(rl + 1);
+    memcpy(out, rest, rl);
+    out[rl] = '\0';
+    return out;
+}
+
+/* PoP: da_detect_https @ hermes_cli/dashboard_auth/cookies.py:detect_https */
+bool da_detect_https(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "scheme") : NULL;
+    return sv && sv->type == JSON_STRING && sv->str_val &&
+           strcmp(sv->str_val, "https") == 0;
+}
+
+/* PoP: da_access_token_max_age @ hermes_cli/dashboard_auth/request_utils.py:access_token_max_age */
+/* fx = {"expires_at": any, "now": float} */
+long da_access_token_max_age(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "expires_at") : NULL;
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "now") : NULL;
+    long exp = 0;
+    if (ev && ev->type == JSON_NUMBER) exp = (long)ev->num_val;
+    else if (ev && ev->type == JSON_STRING && ev->str_val) exp = strtol(ev->str_val, NULL, 10);
+    else if (ev && ev->type == JSON_BOOL) exp = ev->bool_val ? 1 : 0;
+    long now = 0;
+    if (nv && nv->type == JSON_NUMBER) now = (long)nv->num_val;
+    long age = exp - now;
+    return age < 60 ? 60 : age;
+}
+
+/* PoP: da_safe_next_target_json @ hermes_cli/dashboard_auth/middleware.py:_safe_next_target */
+/* fx = {"path": str, "query": str, "prefix_header": str|null} */
+static bool da_same_origin_path(const char *path) {
+    if (!path || path[0] != '/' || path[1] == '/') return false;
+    for (const unsigned char *q = (const unsigned char *)path; *q; q++)
+        if (*q == 92 || *q < 0x20 || *q == 0x7f) return false;
+    return true;
+}
+static bool da_safe_next_path(const char *path) {
+    if (!da_same_origin_path(path)) return false;
+    static const char *const DENY[] = {"/login", "/auth/", "/api/auth/", NULL};
+    for (int i = 0; DENY[i]; i++) {
+        size_t dl = strlen(DENY[i]);
+        if (strncmp(path, DENY[i], dl) == 0) return false;
+        if (strcmp(path, DENY[i]) == 0) return false;
+    }
+    if (strcmp(path, "/api") == 0 || strncmp(path, "/api/", 5) == 0) return false;
+    return true;
+}
+static void da_normalise_prefix(const char *raw, char *dst, size_t dstsz) {
+    dst[0] = '\0';
+    if (!raw) return;
+    const char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                       q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len == 0) return;
+    char pbuf[1024];
+    size_t pos = 0;
+    if (q[0] != '/') pbuf[pos++] = '/';
+    for (size_t i = 0; i < len && pos + 1 < sizeof(pbuf); i++) pbuf[pos++] = q[i];
+    pbuf[pos] = '\0';
+    while (pos > 0 && pbuf[pos - 1] == '/') pbuf[--pos] = '\0';
+    if (strstr(pbuf, "//") || strstr(pbuf, "..")) return;
+    for (size_t i = 0; pbuf[i]; i++) {
+        unsigned char c = (unsigned char)pbuf[i];
+        if (c == '"' || c == '\'' || c == '<' || c == '>' || c == ' ' ||
+            c == '\n' || c == '\r' || c == '\t' || c == 92) return;
+    }
+    if (strlen(pbuf) > 256) return;
+    snprintf(dst, dstsz, "%s", pbuf);
+}
+static void da_quote_into(char **buf, size_t *len, size_t *cap, const char *s) {
+    for (const unsigned char *q = (const unsigned char *)s; *q; q++) {
+        unsigned char c = *q;
+        bool safe = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                    (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-' || c == '~';
+        char tmp[8];
+        const char *piece;
+        if (safe) {
+            tmp[0] = (char)c;
+            tmp[1] = '\0';
+            piece = tmp;
+        } else {
+            snprintf(tmp, sizeof(tmp), "%%%02X", c);
+            piece = tmp;
+        }
+        size_t l = strlen(piece);
+        if (*len + l + 1 > *cap) {
+            *cap = (*len + l + 1) * 2 + 64;
+            *buf = (char *)realloc(*buf, *cap);
+        }
+        memcpy(*buf + *len, piece, l);
+        *len += l;
+        (*buf)[*len] = '\0';
+    }
+}
+char *da_safe_next_target_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "path") : NULL;
+    const char *path = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    if (!*path || !da_safe_next_path(path)) return strdup("");
+    const json_t *hv = fx ? json_obj_get(fx, "prefix_header") : NULL;
+    const char *hdr = (hv && hv->type == JSON_STRING) ? hv->str_val : NULL;
+    char prefix[512];
+    da_normalise_prefix(hdr, prefix, sizeof(prefix));
+    char full[2048];
+    if (*prefix) snprintf(full, sizeof(full), "%s%s", prefix, path);
+    else snprintf(full, sizeof(full), "%s", path);
+    const json_t *qv = fx ? json_obj_get(fx, "query") : NULL;
+    const char *query = (qv && qv->type == JSON_STRING && qv->str_val) ? qv->str_val : "";
+    char joined[2600];
+    if (*query) snprintf(joined, sizeof(joined), "%s?%s", full, query);
+    else snprintf(joined, sizeof(joined), "%s", full);
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    da_quote_into(&out, &len, &cap, joined);
+    return out ? out : strdup("");
+}

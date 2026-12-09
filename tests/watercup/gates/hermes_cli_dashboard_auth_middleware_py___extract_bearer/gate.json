@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dashboard_auth_midd_u_extract_bearer",
+  "c_fn": "da_extract_bearer",
   "py_module": "hermes_cli/dashboard_auth/middleware.py",
   "py_fn": "_extract_bearer",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"authorization\": \"Bearer abc-token\"}",
+    "{\"authorization\": \"bearer xyz\"}",
+    "{\"authorization\": \"BEARER  spaced  \"}",
+    "{\"authorization\": \"Basic abc\"}",
+    "{\"authorization\": \"Bearer\"}",
+    "{\"authorization\": \"\"}",
+    "{\"authorization\": null}",
+    "{\"authorization\": \"Bearer\\ttabbed\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new da_extract_bearer. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_middleware_py___extract_bearer"
   ]

@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_codex_models_u_read_default_model",
+  "c_fn": "cm_read_default_model",
   "py_module": "hermes_cli/codex_models.py",
   "py_fn": "_read_default_model",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text_hex\": \"6d6f64656c203d20226770742d352e362d736f6c220a\"}",
+    "{\"text_hex\": \"6d6f64656c3d22207370616365642d6d6f64656c20220a\"}",
+    "{\"text_hex\": \"6f74686572203d20310a\"}",
+    "{\"text_hex\": \"5b70726f66696c655d0a6d6f64656c203d20226e6573746564220a\"}",
+    "{\"exists\": false}",
+    "{\"text_hex\": \"6d6f64656c203d2022220a\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cm_read_default_model (basic-string TOML subset). wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_codex_models_py___read_default_model"
   ]

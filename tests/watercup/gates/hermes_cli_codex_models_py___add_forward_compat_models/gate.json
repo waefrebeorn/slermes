@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_codex_models_u_add_forward_compat_models",
+  "c_fn": "cm_add_forward_compat_json",
   "py_module": "hermes_cli/codex_models.py",
   "py_fn": "_add_forward_compat_models",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model_ids\": [\"gpt-5.6-sol\", \"gpt-5.4\"]}",
+    "{\"model_ids\": [\"gpt-5.6-luna\"]}",
+    "{\"model_ids\": [\"gpt-5.6-sol\", \"gpt-5.6-luna\"]}",
+    "{\"model_ids\": [\"gpt-6-sol\", \"gpt-5.6-sol\"]}",
+    "{\"model_ids\": [\"gpt-5.6-sol\", \"gpt-5.6-sol\"]}",
+    "{\"model_ids\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cm_add_forward_compat_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_codex_models_py___add_forward_compat_models"
   ]

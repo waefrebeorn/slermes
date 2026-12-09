@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_codex_models_u_read_cache_models",
+  "c_fn": "cm_read_cache_models",
   "py_module": "hermes_cli/codex_models.py",
   "py_fn": "_read_cache_models",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text_hex\": \"7b226d6f64656c73223a205b7b22736c7567223a2022622d6d6f64656c222c20227072696f72697479223a20327d2c207b22736c7567223a2022612d6d6f64656c222c20227072696f72697479223a20317d5d7d\"}",
+    "{\"text_hex\": \"7b226d6f64656c73223a205b7b22736c7567223a202268696464656e2d6f6e65222c20227669736962696c697479223a202268696465227d2c207b22736c7567223a202273686f776e227d5d7d\"}",
+    "{\"text_hex\": \"7b226d6f64656c73223a205b7b22736c7567223a20222064757020227d2c207b22736c7567223a2022647570227d2c207b22736c7567223a2022227d2c207b226e6f7065223a20317d5d7d\"}",
+    "{\"text_hex\": \"6e6f74206a736f6e\"}",
+    "{\"exists\": false}",
+    "{\"text_hex\": \"7b226f74686572223a205b5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cm_read_cache_models/cm_ranked_slugs_json (hex fixtures). wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_codex_models_py___read_cache_models"
   ]
