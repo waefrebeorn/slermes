@@ -7,11 +7,10 @@
   "py_module": "gateway/session_context.py",
   "py_fn": "set_session_vars",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"platform\": \"telegram\", \"chat_id\": \"123\", \"chat_name\": \"Home\", \"thread_id\": \"9\", \"user_id\": \"u1\", \"user_name\": \"Ann\", \"session_key\": \"agent:main:telegram:dm:123\"}",
+    "{\"platform\": \"discord\"}",
+    "{}",
+    "{\"platform\": \"web\", \"user_name\": \"Bo\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Both sides set session vars then read back the 7 fields the port models: Python get_session_env (contextvar-first), C getenv. Subset scope: the other 12 Python vars (source/chat_type/session_id/profile/actor...) have no C port fields and are unmeasured. 4 fixtures. wc_fast MATCH."
 }
