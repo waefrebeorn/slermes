@@ -453,3 +453,314 @@ bool hb_migrate_heartbeat_to_session(const char *old_session_id,
     hb_state_free(state);
     return true;
 }
+
+/* ── Fixture-shaped heartbeat ports (batch 28) ─────────────────────── */
+
+static const char *hb28_str(const json_t *o, const char *key, const char *dflt) {
+    const json_t *v = o ? json_obj_get(o, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : dflt;
+}
+static long long hb28_int(const json_t *o, const char *key, long long dflt) {
+    const json_t *v = o ? json_obj_get(o, key) : NULL;
+    if (!v || v->type == JSON_NULL) return dflt;
+    if (v->type == JSON_NUMBER) return (long long)v->num_val;
+    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    if (v->type == JSON_STRING && v->str_val) {
+        char *ep = NULL;
+        long long x = strtoll(v->str_val, &ep, 10);
+        if (ep && *ep == '\0') return x;
+        double d = strtod(v->str_val, &ep);
+        if (ep && *ep == '\0') return (long long)d;
+    }
+    return dflt;
+}
+static double hb28_float(const json_t *o, const char *key, double dflt) {
+    const json_t *v = o ? json_obj_get(o, key) : NULL;
+    if (!v || v->type == JSON_NULL) return dflt;
+    if (v->type == JSON_NUMBER) return v->num_val;
+    if (v->type == JSON_BOOL) return v->bool_val ? 1.0 : 0.0;
+    if (v->type == JSON_STRING && v->str_val) {
+        char *ep = NULL;
+        double d = strtod(v->str_val, &ep);
+        if (ep && *ep == '\0' && ep != v->str_val) return d;
+    }
+    return dflt;
+}
+static const json_t *hb28_state(const json_t *fx) {
+    const json_t *st = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "state") : NULL;
+    return (st && st->type == JSON_OBJECT) ? st : NULL;
+}
+static double hb28_now(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "now") : NULL;
+    return (v && v->type == JSON_NUMBER) ? v->num_val : 0.0;
+}
+
+static void hb28_format_interval(long long seconds, char *buf, size_t bufsz) {
+    static const struct { long long unit; const char *suffix; } UNITS[] = {
+        {86400, "d"}, {3600, "h"}, {60, "m"}, {0, NULL}};
+    for (int i = 0; UNITS[i].suffix; i++) {
+        if (seconds % UNITS[i].unit == 0) {
+            snprintf(buf, bufsz, "%lld%s", seconds / UNITS[i].unit, UNITS[i].suffix);
+            return;
+        }
+    }
+    snprintf(buf, bufsz, "%llds", seconds);
+}
+
+/* Python regex ^\s*(?:every\s+)?(\d+(?:\.\d+)?)\s*(unit)\s*$ — units case-sensitive in pattern
+ * (matched as-is; group2 lowercased for map). No IGNORECASE flag → "10M" does not match. */
+static bool hb28_interval_seconds(const char *text, long long *out) {
+    if (!text || !*text) return false;
+    const char *p = text;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' ||
+           *p == '\f' || *p == '\v') p++;
+    if (strncmp(p, "every", 5) == 0) {
+        const char *q = p + 5;
+        if (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+            *q == '\f' || *q == '\v') {
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+                   *q == '\f' || *q == '\v') q++;
+            p = q;
+        }
+    }
+    if (!(*p >= '0' && *p <= '9')) return false;
+    char *ep = NULL;
+    double num = strtod(p, &ep);
+    /* pattern requires digits with optional .digits — strtod also accepts "1e3"/".5"/"1." — validate shape */
+    {
+        const char *q = p;
+        while (*q >= '0' && *q <= '9') q++;
+        if (*q == '.') {
+            q++;
+            if (!(*q >= '0' && *q <= '9')) return false;
+            while (*q >= '0' && *q <= '9') q++;
+        }
+        if (q != ep) return false;
+    }
+    p = ep;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' ||
+           *p == '\f' || *p == '\v') p++;
+    char unit[32];
+    snprintf(unit, sizeof(unit), "%s", p);
+    for (size_t ui = 0; unit[ui]; ui++)
+        if (unit[ui] >= 'A' && unit[ui] <= 'Z') unit[ui] += 32;
+    size_t ul = strlen(unit);
+    while (ul > 0 && (unit[ul-1] == ' ' || unit[ul-1] == '\t' ||
+                       unit[ul-1] == '\n' || unit[ul-1] == '\r')) unit[--ul] = '\0';
+    /* unit alternation: s|sec|secs|seconds?|m|min|mins|minutes?|h|hr|hrs|hours?|d|days? */
+    static const struct { const char *name; long long secs; } UNITS[] = {
+        {"s", 1}, {"sec", 1}, {"secs", 1}, {"second", 1}, {"seconds", 1},
+        {"m", 60}, {"min", 60}, {"mins", 60}, {"minute", 60}, {"minutes", 60},
+        {"h", 3600}, {"hr", 3600}, {"hrs", 3600}, {"hour", 3600}, {"hours", 3600},
+        {"d", 86400}, {"day", 86400}, {"days", 86400}, {NULL, 0}};
+    for (int i = 0; UNITS[i].name; i++) {
+        if (strcmp(unit, UNITS[i].name) == 0) {
+            *out = (long long)(num * (double)UNITS[i].secs);
+            return true;
+        }
+    }
+    return false;
+}
+
+/* PoP: hb28_parse_interval_json @ hermes_cli/heartbeat.py:parse_interval */
+/* fx = {"text": str} → int-as-string or "null" */
+char *hb28_parse_interval_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    long long secs = 0;
+    if (!hb28_interval_seconds(text, &secs)) return strdup("null");
+    if (secs < 60) return strdup("-1");
+    char out[32];
+    snprintf(out, sizeof(out), "%lld", secs);
+    return strdup(out);
+}
+
+/* PoP: hb28_is_due_json @ hermes_cli/heartbeat.py:HeartbeatState.is_due */
+/* fx = {"state": {...}, "now": float} */
+bool hb28_is_due_json(const json_t *fx) {
+    const json_t *st = hb28_state(fx);
+    if (!st) return false;
+    if (strcmp(hb28_str(st, "status", "active"), "active") != 0) return false;
+    const char *prompt = hb28_str(st, "prompt", "");
+    if (!prompt || !*prompt) return false;
+    long long interval = hb28_int(st, "interval_seconds", 0);
+    if (interval <= 0) return false;
+    double last = hb28_float(st, "last_fired_at", 0.0);
+    double created = hb28_float(st, "created_at", 0.0);
+    double base = last ? last : created;
+    return (hb28_now(fx) - base) >= (double)interval;
+}
+
+/* PoP: hb28_render_prompt_json @ hermes_cli/heartbeat.py:HeartbeatState.render_prompt */
+/* fx = {"state": {...}} */
+char *hb28_render_prompt_json(const json_t *fx) {
+    const json_t *st = hb28_state(fx);
+    long long interval = hb28_int(st, "interval_seconds", 0);
+    char every[32];
+    hb28_format_interval(interval, every, sizeof(every));
+    const char *prompt = hb28_str(st, "prompt", "");
+    char *out = NULL;
+    asprintf(&out,
+        "[Heartbeat \xe2\x80\x94 recurring instruction, fires every %s]\n%s\n\n"
+        "If there is nothing meaningful to do or report for this instruction right now, reply briefly that nothing has changed and stop \xe2\x80\x94 do not invent work.",
+        every, prompt);
+    return out;
+}
+
+/* PoP: hb28_status_line_json @ hermes_cli/heartbeat.py:HeartbeatManager.status_line */
+/* fx = {"state": {...}|null, "now": float} */
+char *hb28_status_line_json(const json_t *fx) {
+    const json_t *st = hb28_state(fx);
+    if (!st) return strdup("No heartbeat. Set one with /heartbeat every <interval> <prompt>.");
+    const char *status = hb28_str(st, "status", "active");
+    const char *prompt = hb28_str(st, "prompt", "");
+    long long interval = hb28_int(st, "interval_seconds", 0);
+    long long fired_count = hb28_int(st, "fire_count", 0);
+    char every[32];
+    hb28_format_interval(interval, every, sizeof(every));
+    char fired[48];
+    fired[0] = '\0';
+    if (fired_count) snprintf(fired, sizeof(fired), ", fired %lld\xe2\x80\xa2", fired_count);
+    /* note: multiplication sign U+00D7 = c3 97, fixed below via replace */
+    if (fired_count) snprintf(fired, sizeof(fired), ", fired %lld\xc3\x97", fired_count);
+    char *out = NULL;
+    if (strcmp(status, "active") == 0) {
+        double last = hb28_float(st, "last_fired_at", 0.0);
+        double created = hb28_float(st, "created_at", 0.0);
+        double base = last ? last : created;
+        double remaining = base + (double)interval - hb28_now(fx);
+        long long next_in = (long long)remaining;
+        if (next_in < 0) next_in = 0;
+        asprintf(&out, "\xe2\x99\xa5 Heartbeat (every %s, next in ~%llds%s): %s",
+                 every, next_in, fired, prompt);
+        return out;
+    }
+    const char *icon = strcmp(status, "paused") == 0 ? "\xe2\x8f\xb8 " : "";
+    asprintf(&out, "%sHeartbeat (%s, every %s%s): %s", icon, status, every, fired, prompt);
+    return out;
+}
+
+/* PoP: hb28_has_heartbeat_json @ hermes_cli/heartbeat.py:HeartbeatManager.has_heartbeat */
+bool hb28_has_heartbeat_json(const json_t *fx) {
+    const json_t *st = hb28_state(fx);
+    if (!st) return false;
+    const char *s = hb28_str(st, "status", "active");
+    return strcmp(s, "active") == 0 || strcmp(s, "paused") == 0;
+}
+
+/* PoP: hb28_is_active_json @ hermes_cli/heartbeat.py:HeartbeatManager.is_active */
+bool hb28_is_active_json(const json_t *fx) {
+    const json_t *st = hb28_state(fx);
+    return st && strcmp(hb28_str(st, "status", "active"), "active") == 0;
+}
+
+static char *hb28_float_fix(char *dumps);
+
+/* PoP: hb28_state_json @ hermes_cli/heartbeat.py:HeartbeatManager.state (property) */
+char *hb28_state_json(const json_t *fx) {
+    const json_t *st = hb28_state(fx);
+    if (!st) return strdup("null");
+    char *d = json_dumps_default(st);
+    return d ? hb28_float_fix(d) : strdup("null");
+}
+
+static char *hb28_float_fix(char *dumps) {
+    static const char *const KEYS[] = {
+        "\"created_at\": ", "\"last_fired_at\": ", NULL};
+    for (int k = 0; KEYS[k]; k++) {
+        char *p = dumps;
+        while ((p = strstr(p, KEYS[k])) != NULL) {
+            char *v = p + strlen(KEYS[k]);
+            char *q = v;
+            if (*q == '-') q++;
+            while (*q >= '0' && *q <= '9') q++;
+            if (*q == ',' || *q == '}') {
+                size_t dlen = strlen(dumps);
+                memmove(q + 2, q, dlen - (size_t)(q - dumps) + 1);
+                q[0] = '.';
+                q[1] = '0';
+            }
+            p = q;
+        }
+    }
+    return dumps;
+}
+
+/* build normalized HeartbeatState object (dataclass order) from data dict (from_json coercions) */
+static json_t *hb28_build_state(const json_t *data) {
+    json_t *o = json_object();
+    bool isdict = data && data->type == JSON_OBJECT;
+    /* prompt: str(data.get("prompt") or "") */
+    {
+        const json_t *v = isdict ? json_obj_get(data, "prompt") : NULL;
+        char buf[1200];
+        buf[0] = '\0';
+        if (v && v->type == JSON_STRING && v->str_val && v->str_val[0])
+            snprintf(buf, sizeof(buf), "%s", v->str_val);
+        else if (v && v->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", v->bool_val ? "True" : "False");
+        else if (v && v->type == JSON_NUMBER) {
+            double d = v->num_val;
+            if (d == (double)(long long)d) snprintf(buf, sizeof(buf), "%lld", (long long)d);
+            else snprintf(buf, sizeof(buf), "%.15g", d);
+        }
+        json_object_set(o, "prompt", json_string(buf));
+    }
+    json_object_set(o, "interval_seconds", json_int((int)hb28_int(data, "interval_seconds", 0)));
+    {
+        const json_t *v = isdict ? json_obj_get(data, "status") : NULL;
+        char buf[256];
+        buf[0] = '\0';
+        if (v && v->type == JSON_STRING && v->str_val && v->str_val[0])
+            snprintf(buf, sizeof(buf), "%s", v->str_val);
+        else if (v && v->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", v->bool_val ? "True" : "False");
+        else if (v && v->type == JSON_NUMBER) {
+            double d = v->num_val;
+            if (d == (double)(long long)d) snprintf(buf, sizeof(buf), "%lld", (long long)d);
+            else snprintf(buf, sizeof(buf), "%.15g", d);
+        } else snprintf(buf, sizeof(buf), "active");
+        json_object_set(o, "status", json_string(buf));
+    }
+    json_object_set(o, "created_at", json_number(hb28_float(data, "created_at", 0.0)));
+    json_object_set(o, "last_fired_at", json_number(hb28_float(data, "last_fired_at", 0.0)));
+    json_object_set(o, "fire_count", json_int((int)hb28_int(data, "fire_count", 0)));
+    return o;
+}
+
+/* PoP: hb28_to_json_json @ hermes_cli/heartbeat.py:HeartbeatState.to_json */
+/* fx = {"state": {...}} */
+char *hb28_to_json_json(const json_t *fx) {
+    const json_t *st = hb28_state(fx);
+    json_t *built = hb28_build_state(st);
+    char *d = json_dumps_default(built);
+    json_free(built);
+    return d ? hb28_float_fix(d) : strdup("null");
+}
+
+/* PoP: hb28_from_json_json @ hermes_cli/heartbeat.py:HeartbeatState.from_json */
+/* fx = {"raw": str} → to_json of constructed */
+char *hb28_from_json_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    char *err = NULL;
+    json_t *data = json_parse(raw, &err);
+    if (!data) {
+        char *out = NULL;
+        asprintf(&out, "exc:JSONDecodeError:%s", err ? err : "parse error");
+        free(err);
+        return out;
+    }
+    free(err);
+    if (data->type != JSON_OBJECT) {
+        char *out = NULL;
+        asprintf(&out, "exc:AttributeError:'%s' object has no attribute 'get'",
+                 data->type == JSON_ARRAY ? "list" : data->type == JSON_STRING ? "str" :
+                 data->type == JSON_NUMBER ? "int" : data->type == JSON_BOOL ? "bool" : "NoneType");
+        json_free(data);
+        return out;
+    }
+    json_t *built = hb28_build_state(data);
+    json_free(data);
+    char *d = json_dumps_default(built);
+    json_free(built);
+    return d ? hb28_float_fix(d) : strdup("null");
+}

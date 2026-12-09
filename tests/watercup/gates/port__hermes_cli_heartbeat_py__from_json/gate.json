@@ -3,11 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hb_state_from_json",
+  "c_fn": "hb28_from_json_json",
   "py_module": "hermes_cli/heartbeat.py",
   "py_fn": "from_json",
   "inputs": [
-    "{\"expected\": \"p:600:paused:3|True:0:active\"}"
+    "{\"raw_hex\": \"7b2270726f6d7074223a2022636865636b20746865206275696c64222c2022696e74657276616c5f7365636f6e6473223a203630302c2022737461747573223a2022616374697665222c2022637265617465645f6174223a20313730303030303030302e302c20226c6173745f66697265645f6174223a20313730303030303530302e302c2022666972655f636f756e74223a20337d\"}",
+    "{\"raw_hex\": \"7b2270726f6d7074223a202278222c2022696e74657276616c5f7365636f6e6473223a2022333030222c2022666972655f636f756e74223a20322e397d\"}",
+    "{\"raw_hex\": \"7b2270726f6d7074223a2034327d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). From json arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new hb28_from_json_json (hex-wrapped). wc_fast MATCH, 3 fixtures.",
+  "note": "PORTED (measured shape). From json arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

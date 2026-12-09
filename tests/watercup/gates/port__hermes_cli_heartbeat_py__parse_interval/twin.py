@@ -1,30 +1,20 @@
-"""twin for hermes_cli/heartbeat.py:parse_interval."""
-import json
-import logging
-import os
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin for hermes_cli/heartbeat.py:parse_interval.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/heartbeat.py"
     PY_FN = "parse_interval"
-    C_FN = "parse_interval"
+    C_FN = "hb28_parse_interval_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        try:
-            f = self._mod.parse_interval
-            return "%s|%s|%s|%s|%s" % (f("10m"), f("every 2h"), f("30s"), f("bogus"), f("90 minutes"))
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+        import json as _json
+        import sys as _sys
+        import time as _time
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.heartbeat")
+        r = mod.parse_interval(fx.get("text") or "")
+        return "null" if r is None else str(r)
 
     def norm(self, c, result):
         c.valstr(result)
