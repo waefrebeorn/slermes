@@ -7,7 +7,17 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "_is_litellm_route",
   "inputs": [
-    "{\"provider_lower\": \"litellm-proxy\", \"base_url\": \"https://api.example.com\", \"expected\": \"True\"}"
+    "{}",
+    "{\"provider_lower\":\"litellm-proxy\",\"base_url\":\"https://api.example.com\"}",
+    "{\"provider_lower\":\"mylitellm\",\"base_url\":\"https://api.example.com\"}",
+    "{\"provider_lower\":\"openai\",\"base_url\":\"https://litellm.example.com/v1\"}",
+    "{\"provider_lower\":\"openai\",\"base_url\":\"https://api.example.com/litellm/path\"}",
+    "{\"provider_lower\":\"x/litellm\",\"base_url\":\"https://api.example.com\"}",
+    "{\"provider_lower\":\"LITELLM\",\"base_url\":\"https://api.example.com\"}",
+    "{\"provider_lower\":\"openai\",\"base_url\":\"https://api.example.com:8080\"}",
+    "{\"provider_lower\":\"a_litellm_b\",\"base_url\":\"https://api.example.com\"}",
+    "{\"provider_lower\":\"\",\"base_url\":\"\"}",
+    "{\"provider_lower\":\"openai\",\"base_url\":\"https://user@litellm.example.com/v1\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +32,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to agent_runtime_helpers__is_litellm_route (agent_runtime_helpers.c) with twin argument defaults mirrored; 11 cases (twin-default arm, hyphen token, substring-without-delimiter rejected, litellm host, litellm only in path rejected, slash token, uppercase rejected (case-sensitive token), host with port, underscore token, empty-strings twin-default arm, userinfo URL qualifying via host). Port fix: hostname extraction now drops userinfo (last @ before the first slash), matching Python urlparse hostname semantics.",
   "supersedes": [
     "agent_agent_runtime_helpers_py___is_litellm_route"
   ],

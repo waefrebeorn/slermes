@@ -359,6 +359,14 @@ bool agent_runtime_helpers__is_litellm_route(const char *provider_lower, const c
     if (base_url && *base_url) {
         const char *host = strstr(base_url, "://");
         host = host ? host + 3 : base_url;
+        /* Drop any userinfo: Python urlparse hostname ignores it, so
+         * https://user@litellm.example.com qualifies via the host. */
+        const char *hend = host;
+        while (*hend && *hend != '/') hend++;
+        const char *at = NULL;
+        for (const char *p = host; p < hend; p++)
+            if (*p == '@') at = p;
+        if (at) host = at + 1;
         char hbuf[512];
         const char *e = host;
         while (*e && *e != ':' && *e != '/') e++;
