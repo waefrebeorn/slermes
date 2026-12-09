@@ -476,6 +476,18 @@ void cmd_install(const char *identifier, int force, int enable, const char *ref)
         free(index_json);
     }
 
+    /* Python _announce_source: a bare name that is neither a
+     * catalog entry nor a URL/shorthand fails via _fail on
+     * stdout with exit 1, before URL resolution. */
+    if (!strchr(ident, '/') && !strstr(ident, "://") &&
+        strncmp(ident, "git@", 4) != 0) {
+        printf("Error: '%s' is not in the Hermes plugin catalog and is not a Git URL "
+               "or owner/repo shorthand. Browse entries with `hermes plugins search`.\n",
+               ident);
+        fflush(stdout);
+        exit(1);
+    }
+
     if (ref && *ref && !plugin_pack_is_exact_sha(ref)) {
         fprintf(stderr, "Error: --ref must be a full 40-character commit SHA.\n");
         exit(1);
