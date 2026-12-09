@@ -26,11 +26,14 @@ class _Twin(TwinBase):
         try:
             mod = self._mod
             d = Path(tempfile.mkdtemp(prefix="ve-count-"))
-            (d / "a").mkdir(parents=True)
-            (d / "a" / "SKILL.md").write_text("x", encoding="utf-8")
-            (d / "b").mkdir(parents=True)
-            (d / "b" / "SKILL.md").write_text("x", encoding="utf-8")
-            (d / "b" / "readme.txt").write_text("x", encoding="utf-8")
+            # Strengthened: the generated twin built one fixed
+            # tree for every input. Build the fixture tree.
+            for rel in (fx.get("files") or []):
+                if not isinstance(rel, str) or not rel:
+                    continue
+                p = d / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("x", encoding="utf-8")
             n = mod._count_skill_files(d)
             return "%d" % n
         except BaseException as exc:

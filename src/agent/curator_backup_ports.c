@@ -249,29 +249,108 @@ bool cub_is_enabled(const char *config_yaml) {
     return r;
 }
 
-/* PoP: cub_count_skill_files @ agent/curator_backup.py:_count_skill_files */
-long cub_count_skill_files(const char *base) {
-    /* Python: SKILL.md count under base. */
-    if (!base) return 0;
-    DIR *d = opendir(base);
+/* PoP: cub_count_skill_files @ agent/curator_backup.py:_count_skill_files
+ * Faithful rglob("SKILL.md") walk with is_excluded_skill_path
+ * filtering: any full-path component in EXCLUDED_SKILL_DIRS
+ * excludes; a support dir (references/templates/assets/scripts)
+ * at idx>0 whose prefix dir contains a SKILL.md excludes.
+ * Name match is ASCII case-insensitive (Windows ntpath fnmatch
+ * semantics; POSIX Python would be case-sensitive). Symlinked
+ * dirs are not followed (rglob default on this Python).
+ * OSError on the base walk yields 0 like Python's guard. */
+static const char *cub_excluded_dirs[] = {
+    ".git", ".github", ".hub", ".archive", ".curator_backups", ".locks",
+    ".hermes-dist", ".venv", "venv", "node_modules", "site-packages",
+    "__pycache__", ".tox", ".nox", ".pytest_cache", ".mypy_cache", ".ruff_cache"
+};
+
+static int cub_ascii_ieq(const char *a, const char *b) {
+    while (*a && *b) {
+        char ca = *a, cb = *b;
+        if (ca >= 'A' && ca <= 'Z') ca = (char)(ca - 'A' + 'a');
+        if (cb >= 'A' && cb <= 'Z') cb = (char)(cb - 'A' + 'a');
+        if (ca != cb) return 0;
+        a++; b++;
+    }
+    return *a == '\0' && *b == '\0';
+}
+
+static int cub_is_excluded_skill_path(const char *path) {
+    /* Split into components on '/' and backslash (92). */
+    char buf[1024];
+    snprintf(buf, sizeof(buf), "%s", path);
+    for (char *p = buf; *p; p++)
+        if (*p == 92) *p = '/';
+    /* Collect component spans. */
+    const char *parts[64];
+    size_t part_off[64];
+    int nparts = 0;
+    char *save = NULL;
+    /* strtok_r collapses separators; empty components (leading /)
+     * still count as a PurePath root part in Python, which only
+     * shifts idx values -- support check requires idx>0 anyway. */
+    for (char *tok = strtok_r(buf, "/", &save); tok && nparts < 64;
+         tok = strtok_r(NULL, "/", &save)) {
+        parts[nparts] = tok;
+        part_off[nparts] = (size_t)(tok - buf);
+        nparts++;
+    }
+    for (int i = 0; i < nparts; i++) {
+        for (size_t k = 0; k < sizeof(cub_excluded_dirs) / sizeof(cub_excluded_dirs[0]); k++)
+            if (strcmp(parts[i], cub_excluded_dirs[k]) == 0) return 1;
+    }
+    static const char *support_dirs[] = {"references", "templates", "assets", "scripts"};
+    for (int idx = 1; idx + 1 < nparts; idx++) {
+        int is_sup = 0;
+        for (size_t k = 0; k < 4; k++)
+            if (strcmp(parts[idx], support_dirs[k]) == 0) is_sup = 1;
+        if (!is_sup) continue;
+        /* prefix = path up to the end of parts[idx-1]; check
+         * <prefix>/SKILL.md exists. Rebuild from the original
+         * string (drive-relative reconstruction mirrors
+         * Path(*parts[:idx]) for our absolute fixture paths). */
+        char prefix[1024];
+        size_t plen = part_off[idx] + strlen(parts[idx - 1]);
+        if (plen >= sizeof(prefix)) plen = sizeof(prefix) - 1;
+        /* buf now has '/' separators and NULs between tokens;
+         * reconstruct by joining tokens with '/'. */
+        prefix[0] = '\0';
+        for (int j = 0; j < idx; j++) {
+            if (j > 0) strncat(prefix, "/", sizeof(prefix) - strlen(prefix) - 1);
+            strncat(prefix, parts[j], sizeof(prefix) - strlen(prefix) - 1);
+        }
+        char probe[1200];
+        snprintf(probe, sizeof(probe), "%s/SKILL.md", prefix);
+        struct stat st;
+        if (stat(probe, &st) == 0) return 1;
+        (void)plen;
+    }
+    return 0;
+}
+
+static long cub_count_walk(const char *dir) {
+    DIR *d = opendir(dir);
     if (!d) return 0;
     long count = 0;
     struct dirent *e;
     while ((e = readdir(d)) != NULL) {
-        if (e->d_name[0] == '.') continue;
+        if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) continue;
         char *sub = NULL;
-        asprintf(&sub, "%s/%s", base, e->d_name);
-        if (hermes_dirent_is_dir(base, e->d_name)) {
-            char *md = NULL;
-            asprintf(&md, "%s/SKILL.md", sub);
-            if (access(md, F_OK) == 0) count++;
-            else count += cub_count_skill_files(sub);
-            free(md);
+        if (asprintf(&sub, "%s/%s", dir, e->d_name) < 0) continue;
+        if (hermes_dirent_is_dir(dir, e->d_name)) {
+            count += cub_count_walk(sub);
+        } else if (cub_ascii_ieq(e->d_name, "SKILL.md")) {
+            if (!cub_is_excluded_skill_path(sub)) count++;
         }
         free(sub);
     }
     closedir(d);
     return count;
+}
+
+long cub_count_skill_files(const char *base) {
+    if (!base || !*base) return 0;
+    return cub_count_walk(base);
 }
 
 /* PoP: cub_write_manifest @ agent/curator_backup.py:_write_manifest */

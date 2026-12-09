@@ -7,7 +7,17 @@
   "py_module": "agent/curator_backup.py",
   "py_fn": "_count_skill_files",
   "inputs": [
-    "{\"expected\": \"2\"}"
+    "{}",
+    "{\"files\":[\"a/SKILL.md\",\"b/SKILL.md\",\"b/readme.txt\"]}",
+    "{\"files\":[\"node_modules/SKILL.md\",\"a/SKILL.md\"]}",
+    "{\"files\":[\".hidden/SKILL.md\"]}",
+    "{\"files\":[\"skill/SKILL.md\",\"skill/sub/SKILL.md\"]}",
+    "{\"files\":[\"skill/SKILL.md\",\"skill/references/SKILL.md\"]}",
+    "{\"files\":[\"references/SKILL.md\"]}",
+    "{\"files\":[\".git/SKILL.md\",\"a/SKILL.md\"]}",
+    "{\"files\":[\"SKILL.md\"]}",
+    "{\"files\":[\"a/scripts/SKILL.md\",\"a/SKILL.md\"]}",
+    "{\"files\":[\"a/skill.md\",\"b/Skill.Md\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to cub_count_skill_files (curator_backup_ports.c, rewritten) with twin strengthened to build the fixture tree (the generated twin built one fixed tree for every input); 11 cases (empty, basic count, node_modules excluded, dot-dir counted, nested SKILL.md counted, support-dir under skill root excluded, support-dir at tree root counted, .git excluded, root SKILL.md, scripts support excluded, case-insensitive name match in separate dirs). Port fixes vs the previous cub_count_skill_files: it skipped all dot-dirs, stopped recursing under a dir containing SKILL.md, and applied none of the EXCLUDED_SKILL_DIRS/support-dir filtering -- all now mirror is_excluded_skill_path (full-path components, support prefix probe). Unmeasured: symlinked dirs, unreadable subdirs.",
   "note": "PORTED (measured shape). Count skill files arm (probe-adjusted)."
 }
