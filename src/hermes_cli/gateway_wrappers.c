@@ -2101,6 +2101,24 @@ int cgw_u_platform_status(const char *arg) {
     return 0;
 }
 
+/* Value form of _platform_status (catalog + token arms; the
+ * registry-entry arm needs live objects and is covered by the
+ * traced cgw_u_platform_status above). Returns malloc'd status:
+ * catalog row -> "not installed · <badge>[ · cannot install here]";
+ * else token_var env presence -> configured / not configured. */
+char *cgw_platform_status(const char *catalog_badge, int catalog_blocked, const char *token_var) {
+    if (catalog_badge) {
+        const char *suffix = catalog_blocked ? " \302\267 cannot install here" : "";
+        char *out = (char*)malloc(strlen(catalog_badge) + 48);
+        if (!out) return NULL;
+        sprintf(out, "not installed \302\267 %s%s", catalog_badge, suffix);
+        return out;
+    }
+    if (!token_var || !*token_var) return strdup("not configured");
+    const char *v = getenv(token_var);
+    return strdup(v && *v ? "configured" : "not configured");
+}
+
 /* PoP: cgw_u_runtime_health_lines @ hermes_cli/gateway.py:_runtime_health_lines */
 int cgw_u_runtime_health_lines(const char *arg) {
     /* Python: stale-record detection. Arg =

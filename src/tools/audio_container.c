@@ -35,19 +35,22 @@ char *pca_sniff_container(const unsigned char *data, size_t len)
 {
     if (!data || len == 0) return NULL;
 
-    /* ftyp box: bytes 4-7 == "ftyp", brand at 8-11. */
-    if (len >= 12 && memcmp(data + 4, "ftyp", 4) == 0) {
-        /* mp4 audio brands are "m4a "/"m4b " (case-insensitive per the port;
-         * Python uses .lower() on data[8:12]). */
-        char brand[5];
-        memcpy(brand, data + 8, 4);
-        brand[0] = (char)tolower(brand[0]);
-        brand[1] = (char)tolower(brand[1]);
-        brand[2] = (char)tolower(brand[2]);
-        brand[3] = (char)tolower(brand[3]);
-        brand[4] = '\0';
-        if (strcmp(brand, "m4a ") == 0 || strcmp(brand, "m4b ") == 0)
-            return strdup("m4a");
+    /* ftyp box: bytes 4-7 == "ftyp", brand at 8-11. Python checks
+     * len>=8 for the ftyp arm (brand read only when len>=12, else
+     * generic mp4) -- the port previously required len>=12 for the
+     * whole arm, returning NULL for 8..11-byte ftyp prefixes. */
+    if (len >= 8 && memcmp(data + 4, "ftyp", 4) == 0) {
+        if (len >= 12) {
+            char brand[5];
+            memcpy(brand, data + 8, 4);
+            brand[0] = (char)tolower(brand[0]);
+            brand[1] = (char)tolower(brand[1]);
+            brand[2] = (char)tolower(brand[2]);
+            brand[3] = (char)tolower(brand[3]);
+            brand[4] = '\0';
+            if (strcmp(brand, "m4a ") == 0 || strcmp(brand, "m4b ") == 0)
+                return strdup("m4a");
+        }
         return strdup("mp4");
     }
     if (len >= 4 && memcmp(data, "OggS", 4) == 0)
