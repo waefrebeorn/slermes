@@ -33,8 +33,8 @@
   ],
   "hand_written": true,
   "notes": "Allowlist persistence, observed from disk: approve two hooks, revoke one, approve another. Both sides read back the (event|command) set they persisted. The port printed 'approval recorded' and stored nothing, so every restart lost every approval; the old gate hashed that print.",
-  "previous_classification": "DUPLICATE",
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist. Requeued for measurement.",
+  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness calls the real port (shk_record_approval/shk_revoke with persisted-state readback ladder); wc_fast MATCH. Was DUPLICATE with a missing keeper; Python target import-verified to exist.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port."
 }
