@@ -216,12 +216,12 @@ char *provider_label(const char *provider) {
        if normalized == "auto": return "Auto"
        normalized = normalize_provider(normalized)
        return _PROVIDER_LABELS.get(normalized, original or "OpenRouter") */
-    const char *orig = provider ? provider : "openrouter";
-    /* lowercase + trim original into a temp */
+    const char *orig = (provider && provider[0]) ? provider : "openrouter";
+    /* lowercase + trim original into a temp (numeric whitespace codes) */
     const char *p = orig;
-    while (*p == ' ' || *p == '\t') p++;
+    while (*p == 32 || *p == 9 || *p == 10 || *p == 13 || *p == 11 || *p == 12) p++;
     size_t n = strlen(p);
-    while (n > 0 && (p[n-1] == ' ' || p[n-1] == '\t')) n--;
+    while (n > 0 && (p[n-1] == 32 || p[n-1] == 9 || p[n-1] == 10 || p[n-1] == 13 || p[n-1] == 11 || p[n-1] == 12)) n--;
     char *low = malloc(n + 1);
     for (size_t i = 0; i < n; i++) low[i] = (char)(p[i] >= 'A' && p[i] <= 'Z' ? p[i] - 'A' + 'a' : p[i]);
     low[n] = '\0';
@@ -235,8 +235,16 @@ char *provider_label(const char *provider) {
         if (lbl) {
             result = strdup(lbl);
         } else {
-            /* fall back to original (or "OpenRouter") */
-            result = strdup(*orig ? orig : "OpenRouter");
+            /* fall back to the trimmed original (case preserved), or
+             * "OpenRouter" when the trimmed original is empty --
+             * Python: _PROVIDER_LABELS.get(norm, original or "OpenRouter") */
+            if (n == 0) {
+                result = strdup("OpenRouter");
+            } else {
+                result = malloc(n + 1);
+                memcpy(result, p, n);
+                result[n] = '\0';
+            }
         }
     }
     free(low);
