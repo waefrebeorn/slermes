@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/curses_ui.py",
   "py_fn": "_reconcile_cursor",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"filtered\": [10, 20, 30], \"cursor\": 20}",
+    "{\"filtered\": [10, 20, 30], \"cursor\": 99}",
+    "{\"filtered\": [], \"cursor\": 7}",
+    "{\"filtered\": [5], \"cursor\": 5}",
+    "{\"filtered\": [3, 1, 4], \"cursor\": 4}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured BUILDFAIL: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness referenced undefined _j0 (BUILDFAIL). Rewired with fixture-parsed filtered list; port was already faithful. 5 fixtures cover found/not-found/empty/singleton arms. wc_fast MATCH."
 }

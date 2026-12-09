@@ -90,9 +90,14 @@ class _Twin(TwinBase):
     PY_FN = "_reconcile_cursor"
     C_FN = "curses_reconcile_cursor"
 
+    def call(self, inp, inputs, idx=0):
+        # Fixture {"filtered": [...], "cursor": n}.
+        import json as _json
+        fx = _json.loads(inp)
+        return self._fn(fx.get("filtered") or [], int(fx.get("cursor") or 0))
+
     def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        c.valstr("%d,%d" % (result[0], result[1]))
 
 
 _t = _Twin()
