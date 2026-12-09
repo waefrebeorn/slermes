@@ -7,7 +7,16 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "_direct_native_anthropic_tool_cache_capability",
   "inputs": [
-    "{\"base_url\": \"https://api.anthropic.com\", \"api_mode\": \"anthropic_messages\", \"expected\": \"True\"}"
+    "{}",
+    "{\"base_url\":\"https://api.anthropic.com/v1\",\"api_mode\":\"anthropic_messages\"}",
+    "{\"base_url\":\"https://api.anthropic.com\",\"api_mode\":\"chat_completions\"}",
+    "{\"base_url\":\"https://openrouter.ai/api\",\"api_mode\":\"anthropic_messages\"}",
+    "{\"base_url\":\"https://API.ANTHROPIC.COM\",\"api_mode\":\"anthropic_messages\"}",
+    "{\"base_url\":\"https://api.anthropic.com.evil.com\",\"api_mode\":\"anthropic_messages\"}",
+    "{\"base_url\":\"https://user@api.anthropic.com\",\"api_mode\":\"anthropic_messages\"}",
+    "{\"base_url\":\"\",\"api_mode\":\"\"}",
+    "{\"base_url\":\"https://api.anthropic.com./v1\",\"api_mode\":\"anthropic_messages\"}",
+    "{\"base_url\":\"https://api.anthropic.com:443/v1\",\"api_mode\":\"anthropic_messages\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to direct_native_anthropic_tool_cache_capability (agent_runtime_pure.c) with twin argument defaults mirrored and provider/model overrides NULL as in the twin call; 10 cases (twin-default arm, anthropic host + anthropic_messages, wrong api_mode, foreign host, uppercase host, lookalike suffix host, userinfo host, empty-strings twin-default arm, trailing-dot host, explicit port). No port change needed: the ported hostname helper already lowercases and handles userinfo/port like Python urlparse.",
   "supersedes": [
     "agent_agent_runtime_helpers_py___direct_native_anthropic_tool_cache_capability"
   ],
