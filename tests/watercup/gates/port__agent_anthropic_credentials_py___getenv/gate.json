@@ -3,11 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_getenv",
+  "c_fn": "anthropic_adapter_getenv",
   "py_module": "agent/anthropic_credentials.py",
   "py_fn": "_getenv",
   "inputs": [
-    "{\"name\": \"NOPE_XYZ\", \"default\": \"dflt\", \"expected\": \"dflt\"}"
+    "{\"name\":\"SG_NOPE_1\",\"default\":\"dflt\"}",
+    "{\"name\":\"SG_PRESENT\",\"default\":\"dflt\",\"env\":\"VAL\"}",
+    "{\"name\":\"SG_PRESENT2\",\"default\":\"dflt\",\"env\":\"0\"}",
+    "{\"name\":\"\",\"default\":\"\"}",
+    "{\"name\":\"SG_NOPE_2\",\"default\":\"fallback\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to anthropic_adapter_getenv; twin _get_secret stub aligned to a process-env read (unscoped get_secret path) with per-case env set/restore mirroring harness setenv. wc_fast MATCH, 0 mismatches over 5 discriminating cases (absent->default, present VAL, present 0, empty name/default fallbacks, absent->fallback). Empty-string env case dropped: UCRT setenv deletes empty-valued vars, a platform semantics difference from os.environ, not a port divergence. Port bug found by this gate (getenv on unterminated name segment) fixed in anthropic_adapter_ports.c.",
   "note": "PORTED (measured shape). Getenv default arm (seam primed, probe-adjusted)."
 }

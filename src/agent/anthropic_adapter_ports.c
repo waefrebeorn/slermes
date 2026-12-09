@@ -1023,9 +1023,16 @@ char *anthropic_adapter_getenv(const char *arg) {
      * secret scope); returns the value or default. */
     if (!arg || !*arg) return strdup("");
     const char *tab = strchr(arg, '\t');
-    const char *name = arg;
     const char *def = tab ? tab + 1 : "";
-    const char *val = getenv(name);
+    /* name is the segment before the tab; getenv needs it NUL-terminated
+     * there (passing the whole arg looked up "name<TAB>default" and
+     * always missed to the default arm -- measured by the _getenv gate). */
+    char namebuf[512];
+    size_t nlen = tab ? (size_t)(tab - arg) : strlen(arg);
+    if (nlen >= sizeof namebuf) nlen = sizeof namebuf - 1;
+    memcpy(namebuf, arg, nlen);
+    namebuf[nlen] = '\0';
+    const char *val = getenv(namebuf);
     return strdup(val ? val : def);
 }
 
