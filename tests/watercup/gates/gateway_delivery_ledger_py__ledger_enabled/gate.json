@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gateway_delivery_ledger_ledger_enabled",
+  "c_fn": "dl_ledger_enabled_json",
   "py_module": "gateway/delivery_ledger.py",
   "py_fn": "ledger_enabled",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config\": {}}",
+    "{\"config\": {\"gateway\": {\"delivery_ledger\": false}}}",
+    "{\"config\": {\"gateway\": {\"delivery_ledger\": true}}}",
+    "{\"config\": {\"gateway\": {\"delivery_ledger\": \"false\"}}}",
+    "{\"config\": {\"gateway\": {\"delivery_ledger\": \" OFF \"}}}",
+    "{\"config\": {\"gateway\": {\"delivery_ledger\": \"yes\"}}}",
+    "{\"config\": {\"gateway\": {\"delivery_ledger\": 0}}}",
+    "{\"config\": {\"gateway\": null}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new dl_ledger_enabled_json port. wc_fast MATCH, 8 fixtures. load_config arm unmeasured.",
   "supersedes": [
     "port__gateway_delivery_ledger_py__ledger_enabled"
   ]

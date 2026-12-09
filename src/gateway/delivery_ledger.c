@@ -3,6 +3,7 @@
  */
 
 #include "hermes_json.h"
+#include <stdbool.h>
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -200,6 +201,39 @@ int gateway_delivery_ledger_ledger_enabled(const char *arg) {
     if (strcasecmp(p, "false") == 0 || strcmp(p, "0") == 0 || strcasecmp(p, "no") == 0 || strcasecmp(p, "off") == 0) { printf("0\n"); return 0; }
     printf("%s\n", (strcmp(p, "0") == 0) ? "0" : "1");
     return 0;
+}
+
+
+/* PoP: dl_ledger_enabled_json @ gateway/delivery_ledger.py:ledger_enabled */
+/* config = {"gateway": {"delivery_ledger": value}}; missing -> True.
+ * String values: strip/lower not in {"false","0","no","off"}; else bool(). */
+bool dl_ledger_enabled_json(const json_t *config) {
+    const json_t *gw = config && config->type == JSON_OBJECT ? json_obj_get(config, "gateway") : NULL;
+    const json_t *v = gw && gw->type == JSON_OBJECT ? json_obj_get(gw, "delivery_ledger") : NULL;
+    if (!v) return true;
+    if (v->type == JSON_STRING) {
+        char low[256];
+        const unsigned char *p = (const unsigned char *)(v->str_val ? v->str_val : "");
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == 11 || *p == 12) p++;
+        size_t n = strlen((const char *)p);
+        while (n > 0 && (p[n-1] == ' ' || p[n-1] == '\t' || p[n-1] == '\n' ||
+                         p[n-1] == '\r' || p[n-1] == 11 || p[n-1] == 12)) n--;
+        if (n >= sizeof(low)) n = sizeof(low) - 1;
+        for (size_t i = 0; i < n; i++) {
+            unsigned char c = p[i];
+            low[i] = (char)((c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c);
+        }
+        low[n] = '\0';
+        return !(strcmp(low, "false") == 0 || strcmp(low, "0") == 0 ||
+                 strcmp(low, "no") == 0 || strcmp(low, "off") == 0);
+    }
+    switch (v->type) {
+    case JSON_NULL: return false;
+    case JSON_BOOL: return v->bool_val;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+    default: return true;
+    }
 }
 
 /* PoP: gateway_delivery_ledger_debug_rows @ gateway/delivery_ledger.py:debug_rows */

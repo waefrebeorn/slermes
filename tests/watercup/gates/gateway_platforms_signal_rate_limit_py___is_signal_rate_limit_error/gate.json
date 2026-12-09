@@ -7,11 +7,14 @@
   "py_module": "plugins/platforms/signal/signal_rate_limit.py",
   "py_fn": "_is_signal_rate_limit_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"err\": {\"code\": -5, \"message\": \"boom\"}}",
+    "{\"err\": {\"code\": 200, \"message\": \"ok\"}}",
+    "{\"err\": {\"message\": \"HTTP 429 too many\"}}",
+    "{\"err\": {\"message\": \"RateLimitException: slow down\"}}",
+    "{\"err\": {\"message\": \"RetryLaterException in AttachmentInvalidException\"}}",
+    "{\"err\": {\"message\": \"all good\", \"data\": {\"note\": \"ratelimit inside data\"}}}",
+    "{\"err\": \"Retry after 5 seconds\"}",
+    "{\"err\": \"plain error\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,10 +29,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
   "dead_python_path": "gateway/platforms/signal_rate_limit.py",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
+  "relabel_note": "PORTED (measured 2026-12-08): is_signal port fixed to message-only search. wc_fast MATCH, 8 fixtures.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "port__gateway_platforms_signal_rate_limit_py___is_signal_rate_limit_error"

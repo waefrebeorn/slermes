@@ -8,6 +8,7 @@
 #include "hermes_core_types.h"
 #include "hermes_logger.h"
 #include "hermes_json.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -44,9 +45,21 @@ int cli_gateway_platforms_signal_rate_limit__extract_retry_after_seconds(const c
                 json_t *r = json_get(results, (int)k);
                 if (!r || r->type != JSON_OBJECT) continue;
                 json_t *ras = json_obj_get(r, "retryAfterSeconds");
-                if (ras && ras->type == JSON_NUMBER && ras->num_val > 0) {
-                    if (ras->num_val > best) best = ras->num_val;
+                if (!ras || ras->type == JSON_NULL) continue;
+                if (ras->type == JSON_BOOL) continue;
+                if ((ras->type == JSON_NUMBER && ras->num_val == 0) ||
+                    (ras->type == JSON_STRING && ras->str_val && !ras->str_val[0]))
+                    continue; /* Python truthiness filter on the raw value */
+                double v = -1.0;
+                if (ras->type == JSON_NUMBER) v = ras->num_val;
+                else if (ras->type == JSON_STRING && ras->str_val) {
+                    char *ep = NULL;
+                    double d = strtod(ras->str_val, &ep);
+                    if (ep != ras->str_val && ep && !*ep) v = d;
+                    /* HTTP-date form unmeasured */
                 }
+                if (v < 0) continue;
+                if (v > best) best = v;
             }
             if (best >= 0) {
                 json_free(doc);
@@ -124,11 +137,14 @@ int cli_gateway_platforms_signal_rate_limit__is_signal_rate_limit_error(const ch
     char *parse_err = NULL;
     json_t *doc = json_parse(err, &parse_err);
     if (parse_err) free(parse_err);
-    if (doc) {
+    char msgbuf[2048];
+    msgbuf[0] = '\0';
+    if (doc && doc->type == JSON_OBJECT) {
         json_t *c = json_obj_get(doc, "code");
         if (c && c->type == JSON_NUMBER) code = (long)c->num_val;
         const char *m = json_get_str(doc, "message", NULL);
-        if (m) message = m;
+        snprintf(msgbuf, sizeof(msgbuf), "%s", m ? m : "");
+        message = msgbuf;
     }
 
     if (code == -5) {            /* SIGNAL_RPC_ERROR_RATELIMIT = -5 (signal-cli v0.14.3+) */
@@ -136,11 +152,12 @@ int cli_gateway_platforms_signal_rate_limit__is_signal_rate_limit_error(const ch
         return 1;
     }
 
-    /* Case-insensitive substring match (Python str(err).lower()). */
+    /* Case-insensitive substring match over the message only
+     * (Python _error_message: dict -> err.get("message",""), else str(err)). */
     char low[2048];
     size_t i, n = 0;
-    for (i = 0; err[i] && n < sizeof(low) - 1; i++) {
-        char ch = err[i];
+    for (i = 0; message[i] && n < sizeof(low) - 1; i++) {
+        char ch = message[i];
         if (ch >= 'A' && ch <= 'Z') ch = ch - 'A' + 'a';
         low[n++] = ch;
     }
@@ -157,16 +174,17 @@ int cli_gateway_platforms_signal_rate_limit__is_signal_rate_limit_error(const ch
 /* PoP: if @ plugins/platforms/signal/signal_rate_limit.py:_format_wait */
 char* cli_gateway_platforms_signal_rate_limit__format_wait(int seconds, char *buf, size_t bufsz) {
     /*
-     * Format a wait duration as a human-readable string.
-     * Examples: "30s", "2m", "1h"
+     * Python _format_wait (en locale): s<90 -> "{round(s)}s";
+     * else "{max(1, round(s/60))} min". round() is banker's rounding.
      */
     if (!buf || bufsz == 0) return NULL;
-    if (seconds < 60) {
-        snprintf(buf, bufsz, "%ds", seconds);
-    } else if (seconds < 3600) {
-        snprintf(buf, bufsz, "%dm", seconds / 60);
+    double s = seconds < 0 ? 0.0 : (double)seconds;
+    if (s < 90) {
+        snprintf(buf, bufsz, "%llds", (long long)nearbyint(s));
     } else {
-        snprintf(buf, bufsz, "%dh", seconds / 3600);
+        long long mins = (long long)nearbyint(s / 60.0);
+        if (mins < 1) mins = 1;
+        snprintf(buf, bufsz, "%lld min", mins);
     }
     hermes_log(LOG_DEBUG, "signal_rl", "_format_wait: %d seconds -> %s", seconds, buf);
     return buf;

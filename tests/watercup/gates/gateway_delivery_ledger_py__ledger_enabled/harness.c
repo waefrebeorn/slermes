@@ -1,25 +1,29 @@
-/* gate: gateway_delivery_ledger_py__ledger_enabled — traced copy of gateway_delivery_ledger_ledger_enabled */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int gateway_delivery_ledger_ledger_enabled(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("gateway_delivery_ledger_ledger_enabled");
-    int result = gateway_delivery_ledger_ledger_enabled(input);
-    WCUP_VALINT(result);
+extern bool dl_ledger_enabled_json(const json_t *config);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("dl_ledger_enabled_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = dl_ledger_enabled_json(json_obj_get(fx, "config"));
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("gateway_delivery_ledger_ledger_enabled");
+    WCUP_END("dl_ledger_enabled_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s gateway_delivery_ledger_ledger_enabled <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }
