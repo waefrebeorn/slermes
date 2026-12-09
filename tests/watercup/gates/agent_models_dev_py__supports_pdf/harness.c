@@ -1,26 +1,30 @@
-/* gate: agent_models_dev_py__supports_pdf — traced copy of mdv_supports_pdf */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern bool mdv_supports_pdf(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("mdv_supports_pdf");
-    bool result = mdv_supports_pdf(input);
-    WCUP_VALSTR(result ? "true" : "false");
+extern bool models_dev_supports_pdf(json_t *entry);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("models_dev_supports_pdf");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    const json_t *entry = fx ? json_obj_get(fx, "entry") : NULL;
+    bool r = models_dev_supports_pdf((json_t *)entry);
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("mdv_supports_pdf");
+    WCUP_END("models_dev_supports_pdf");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s mdv_supports_pdf <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

@@ -1245,7 +1245,9 @@ char *provider_normalize_model_version(const char *model) {
 /* PoP: grok_supports_reasoning_effort @ agent/model_metadata.py:grok_supports_reasoning_effort */
 bool grok_supports_reasoning_effort(const char *model) {
     if (!model) return false;
+    while (*model == ' ' || *model == '	' || *model == 10 || *model == 13 || *model == 11 || *model == 12) model++;
     size_t len = strlen(model);
+    while (len > 0 && (model[len-1] == ' ' || model[len-1] == '	' || model[len-1] == 10 || model[len-1] == 13 || model[len-1] == 11 || model[len-1] == 12)) len--;
     char *lower = malloc(len + 1);
     if (!lower) return false;
     for (size_t i = 0; i < len; i++)
@@ -1256,7 +1258,7 @@ bool grok_supports_reasoning_effort(const char *model) {
     const char *slash = strrchr(lower, '/');
     if (slash) name = slash + 1;
     /* Check against known capable prefixes */
-    const char *prefixes[] = {"grok-3-mini", "grok-4.20-multi-agent", "grok-4.3", NULL};
+    const char *prefixes[] = {"grok-3-mini", "grok-4.20-multi-agent", "grok-4.3", "grok-4.5", "grok-4.6", NULL};
     bool result = false;
     for (int i = 0; prefixes[i]; i++) {
         if (strncmp(name, prefixes[i], strlen(prefixes[i])) == 0) {
@@ -3660,4 +3662,13 @@ bool model_name_suggests_grok_4_3(const char *model) {
             return true;
     }
     return false;
+}
+
+/* PoP: mm_get_next_probe_tier @ agent/model_metadata.py:get_next_probe_tier */
+/* Returns next lower tier or -1 (None). */
+long mm_get_next_probe_tier(long current_length) {
+    static const long TIERS[] = {256000, 128000, 64000, 32000, 16000, 8000};
+    for (size_t i = 0; i < 6; i++)
+        if (TIERS[i] < current_length) return TIERS[i];
+    return -1;
 }
