@@ -3,13 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_reasoning_details_text_chars",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_reasoning_details_text_chars",
   "inputs": [
-    "{\"value\": \"abc\"}",
-    "{\"value\": [{\"thinking\": \"xy\", \"text\": \"z\"}, \"w\", 5]}",
-    "{\"value\": {\"summary\": \"s1\", \"other\": \"ignored\"}}"
+    "{\"value\": \"plain thinking string\"}",
+    "{\"value\": [{\"type\": \"thinking\", \"thinking\": \"deep thought\"}]}",
+    "{\"value\": [{\"type\": \"thinking\", \"text\": \"some text\", \"summary\": \"sum\"}]}",
+    "{\"value\": {\"thinking\": \"single dict thought\"}}",
+    "{\"value\": [{\"type\": \"redacted_thinking\", \"data\": \"SEALEDBLOB\"}]}",
+    "{\"value\": null}",
+    "{\"value\": [\"raw\", {\"text\": \"part\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -25,11 +29,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "context_compressor_reasoning_details_text_chars"
   ],
   "note": "PORTED (measured shape). Reasoning-details text char counting.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): port rewritten key-filtered (thinking/text/summary only). wc_fast MATCH, 7 fixtures."
 }

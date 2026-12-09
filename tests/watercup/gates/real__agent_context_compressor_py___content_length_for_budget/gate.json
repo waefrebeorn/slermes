@@ -3,12 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_content_length_for_budget",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_content_length_for_budget",
   "inputs": [
-    "{\"content\": \"hello world\", \"image_cost\": 1000, \"image_chars\": 4000}",
-    "{\"content\": [{\"type\": \"text\", \"text\": \"hi\"}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"data:x\"}}], \"image_cost\": 1000, \"image_chars\": 4000}"
+    "{\"content\": \"hello world\"}",
+    "{\"content\": \"\"}",
+    "{\"content\": [{\"type\": \"text\", \"text\": \"abcd\"}, {\"type\": \"text\", \"text\": \"ef\"}]}",
+    "{\"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"https://x/y.png\"}}]}",
+    "{\"content\": 12345}",
+    "{\"content\": null}",
+    "{\"content\": [{\"type\": \"text\", \"text\": \"ab\"}, \"raw string part\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -24,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Content budget length with per-image price (CHARS_PER_TOKEN=4 fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cc_content_length_for_budget (dict-top-level repr-length divergence documented in port, unmeasured). wc_fast MATCH, 7 fixtures."
 }

@@ -3,13 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_get_tool_call_id_by_tc2",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_get_tool_call_id",
   "inputs": [
-    "{\"tool_call\": {\"call_id\": \" c1 \", \"id\": \"x1\"}}",
-    "{\"tool_call\": {\"id\": \"x2\"}}",
-    "{\"tool_call\": {}}"
+    "{\"call_id\": \"c1\", \"id\": \"x\"}",
+    "{\"id\": \"only-id\"}",
+    "{\"call_id\": \"\", \"id\": \"fallback\"}",
+    "{\"call_id\": \"  padded  \", \"id\": \"x\"}",
+    "{\"id\": \"  padded-id\\t\"}",
+    "{}",
+    "{\"call_id\": null, \"id\": \"n1\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -25,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Canonical call id with call_id>id precedence + strip.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_get_tool_call_id_by_tc2 stripped port. wc_fast MATCH, 7 fixtures."
 }

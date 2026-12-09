@@ -1,33 +1,19 @@
 """twin for agent/context_compressor.py:_content_length_for_budget."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_content_length_for_budget"
-    C_FN = "gw_restart_pending_core"
+    C_FN = "cc_content_length_for_budget"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub = types.ModuleType("agent.image_token_cost")
-        stub.current_image_token_cost = lambda: int(fx.get("image_cost") or 0)
-        saved = sys.modules.get("agent.image_token_cost")
-        try:
-            sys.modules["agent.image_token_cost"] = stub
-            return str(self._fn(fx.get("content")))
-        finally:
-            if saved is None:
-                sys.modules.pop("agent.image_token_cost", None)
-            else:
-                sys.modules["agent.image_token_cost"] = saved
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        fn = getattr(mod, "_content_length_for_budget", None) or getattr(mod.ContextCompressor, "_content_length_for_budget")
+        return str(fn(fx.get("content")))
 
     def norm(self, c, result):
         c.valstr(result)

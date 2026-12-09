@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_str_arg",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_str_arg",
   "inputs": [
-    "{\"args\": {\"a\": \"x\"}, \"key\": \"a\", \"default\": \"D\"}",
-    "{\"args\": {\"a\": 5}, \"key\": \"a\", \"default\": \"D\"}",
-    "{\"args\": {}, \"key\": \"missing\", \"default\": \"D\"}",
-    "{\"args\": {\"a\": null}, \"key\": \"a\", \"default\": \"D\"}"
+    "{\"args\": {\"a\": \"hello\"}, \"key\": \"a\"}",
+    "{\"args\": {\"a\": 42}, \"key\": \"a\"}",
+    "{\"args\": {\"a\": 1.5}, \"key\": \"a\"}",
+    "{\"args\": {\"a\": true}, \"key\": \"a\"}",
+    "{\"args\": {\"a\": false}, \"key\": \"a\"}",
+    "{\"args\": {\"a\": null}, \"key\": \"a\", \"default\": \"DEF\"}",
+    "{\"args\": {}, \"key\": \"missing\", \"default\": \"fallback\"}",
+    "{\"args\": {\"a\": [1, 2]}, \"key\": \"a\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -26,8 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Tool arg str coercion with default on None.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): port fixed (Python True/False, int-if-integral numbers, pystr containers). wc_fast MATCH, 8 fixtures."
 }

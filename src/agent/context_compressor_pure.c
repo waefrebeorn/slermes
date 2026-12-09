@@ -348,18 +348,118 @@ char *cc_str_arg(const json_t *args, const char *key, const char *def) {
     }
     if (v->type == JSON_NUMBER) {
         char buf[64];
-        snprintf(buf, sizeof(buf), "%g", v->num_val);
+        double d = v->num_val;
+        if (d == (double)(long long)d)
+            snprintf(buf, sizeof(buf), "%lld", (long long)d);
+        else
+            snprintf(buf, sizeof(buf), "%.15g", d);
         return strdup(buf);
     }
     if (v->type == JSON_BOOL) {
-        char buf[16];
-        snprintf(buf, sizeof(buf), "%s", v->bool_val ? "true" : "false");
-        return strdup(buf);
+        return strdup(v->bool_val ? "True" : "False");
     }
-    char *ser = json_serialize(v);
-    char *out = ser ? strdup(ser) : strdup("");
-    free(ser);
-    return out;
+    /* Python str() for containers: repr-style with ", " separators */
+    {
+        extern char *cc_py_str_value(const json_t *v);
+        char *out = cc_py_str_value(v);
+        return out ? out : strdup("");
+    }
+}
+
+
+/* Python str() rendering for JSON values (top-level string raw;
+ * nested strings repr-quoted). Used by cc_str_arg. */
+static void cc_pystr_append(char **buf, size_t *len, size_t *cap, const char *s) {
+    size_t l = strlen(s);
+    if (*len + l + 1 > *cap) {
+        size_t nc = (*len + l + 1) * 2 + 64;
+        char *nb = realloc(*buf, nc);
+        if (!nb) return;
+        *buf = nb;
+        *cap = nc;
+    }
+    memcpy(*buf + *len, s, l);
+    *len += l;
+    (*buf)[*len] = '\0';
+}
+
+static void cc_pystr_into(const json_t *v, char **buf, size_t *len, size_t *cap, int nested) {
+    if (!v || v->type == JSON_NULL) { cc_pystr_append(buf, len, cap, "None"); return; }
+    switch (v->type) {
+    case JSON_STRING: {
+        const char *s = v->str_val ? v->str_val : "";
+        if (!nested) { cc_pystr_append(buf, len, cap, s); return; }
+        int has_sq = strchr(s, '\'') != NULL;
+        int has_dq = strchr(s, '"') != NULL;
+        char q = (has_sq && !has_dq) ? '"' : '\'';
+        char tmp[2] = {q, '\0'};
+        cc_pystr_append(buf, len, cap, tmp);
+        for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+            unsigned char c = *p;
+            if (c == (unsigned char)q || c == '\\') {
+                char t2[3] = {'\\', (char)c, '\0'};
+                cc_pystr_append(buf, len, cap, t2);
+            } else if (c == '\n') cc_pystr_append(buf, len, cap, "\\n");
+            else if (c == 13) cc_pystr_append(buf, len, cap, "\\r");
+            else if (c == '\t') cc_pystr_append(buf, len, cap, "\\t");
+            else if (c < 0x20 || c == 0x7f) {
+                char t3[8];
+                snprintf(t3, sizeof(t3), "\\x%02x", c);
+                cc_pystr_append(buf, len, cap, t3);
+            } else {
+                char t4[2] = {(char)c, '\0'};
+                cc_pystr_append(buf, len, cap, t4);
+            }
+        }
+        cc_pystr_append(buf, len, cap, tmp);
+        return;
+    }
+    case JSON_BOOL:
+        cc_pystr_append(buf, len, cap, v->bool_val ? "True" : "False");
+        return;
+    case JSON_NUMBER: {
+        char tmp[40];
+        double d = v->num_val;
+        if (d == (double)(long long)d)
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)d);
+        else
+            snprintf(tmp, sizeof(tmp), "%.15g", d);
+        cc_pystr_append(buf, len, cap, tmp);
+        return;
+    }
+    case JSON_ARRAY: {
+        cc_pystr_append(buf, len, cap, "[");
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) cc_pystr_append(buf, len, cap, ", ");
+            cc_pystr_into(v->c.items[i], buf, len, cap, 1);
+        }
+        cc_pystr_append(buf, len, cap, "]");
+        return;
+    }
+    case JSON_OBJECT: {
+        cc_pystr_append(buf, len, cap, "{");
+        for (size_t i = 0; i < v->c.count; i++) {
+            const char *k = v->c.keys ? v->c.keys[i] : "";
+            if (i) cc_pystr_append(buf, len, cap, ", ");
+            json_t *keyv = json_string(k ? k : "");
+            cc_pystr_into(keyv, buf, len, cap, 1);
+            json_free(keyv);
+            cc_pystr_append(buf, len, cap, ": ");
+            cc_pystr_into(v->c.items[i], buf, len, cap, 1);
+        }
+        cc_pystr_append(buf, len, cap, "}");
+        return;
+    }
+    }
+}
+
+char *cc_py_str_value(const json_t *v) {
+    char *buf = malloc(64);
+    if (!buf) return NULL;
+    size_t len = 0, cap = 64;
+    buf[0] = '\0';
+    cc_pystr_into(v, &buf, &len, &cap, 0);
+    return buf;
 }
 
 /* ── _summarize_tool_result_unguarded ─────────────────────────────────── */
@@ -773,7 +873,30 @@ const char *cc_get_tool_call_id(const json_t *tool_call) {
 }
 
 /* PoP: cc_get_tool_call_id_by_tc @ agent/context_compressor.py:_get_tool_call_id */
+/* Returns a NEW stripped string: (call_id or id or "").strip().
+ * Caller frees. Falls back to a thread-local buffer when the
+ * borrowed id needs no strip copy -- no: always allocates. */
+char *cc_get_tool_call_id_by_tc2(const json_t *tc) {
+    const char *v = "";
+    if (tc && tc->type == JSON_OBJECT) {
+        v = json_get_str(tc, "call_id", "");
+        if (!v || !*v) v = json_get_str(tc, "id", "");
+    }
+    if (!v) v = "";
+    while (*v == ' ' || *v == '\t' || *v == '\n' || *v == 13 || *v == 11 || *v == 12) v++;
+    size_t len = strlen(v);
+    while (len > 0 && (v[len-1] == ' ' || v[len-1] == '\t' || v[len-1] == '\n' ||
+                      v[len-1] == 13 || v[len-1] == 11 || v[len-1] == 12))
+        len--;
+    char *out = malloc(len + 1);
+    if (!out) return NULL;
+    memcpy(out, v, len);
+    out[len] = '\0';
+    return out;
+}
+
 const char *cc_get_tool_call_id_by_tc(const json_t *tc) {
+    /* legacy borrowed-pointer wrapper (unstripped); prefer _by_tc2 */
     if (!tc || tc->type != JSON_OBJECT) return "";
     const char *v = json_get_str(tc, "call_id", "");
     if (v && *v) return v;
@@ -2058,40 +2181,29 @@ int cc_reasoning_details_text_chars(const json_t *value) {
     }
     if (value->type == JSON_NULL) return 0;
     int total = 0;
-    if (value->type == JSON_ARRAY) {
-        int n = (int)json_len(value);
-        for (int i = 0; i < n; i++) {
-            json_t *item = json_get(value, (size_t)i);
-            if (!item) continue;
-            if (item->type == JSON_STRING) {
-                total += (int)strlen(json_get_str(item, "", ""));
-            } else if (item->type == JSON_OBJECT) {
-                size_t cnt = item->c.count;
-                for (size_t k = 0; k < cnt; k++) {
-                    if (item->c.keys[k] && strcmp(item->c.keys[k], "thinking") == 0 &&
-                        item->c.items[k] && item->c.items[k]->type == JSON_STRING)
-                        total += (int)strlen(json_get_str(item->c.items[k], "", ""));
-                }
-                /* if no thinking key found in this dict, count all string fields */
-                if (total == 0) {
-                    for (size_t k = 0; k < cnt; k++) {
-                        if (item->c.items[k] && item->c.items[k]->type == JSON_STRING)
-                            total += (int)strlen(json_get_str(item->c.items[k], "", ""));
-                    }
-                }
+    static const char *KEYS[3] = {"thinking", "text", "summary"};
+    if (value->type == JSON_OBJECT) {
+        for (int k = 0; k < 3; k++) {
+            json_t *v = json_obj_get(value, KEYS[k]);
+            if (v && v->type == JSON_STRING)
+                total += (int)strlen(v->str_val ? v->str_val : "");
+        }
+        return total;
+    }
+    if (value->type != JSON_ARRAY) return 0;
+    int n = (int)json_len(value);
+    for (int i = 0; i < n; i++) {
+        json_t *item = json_get(value, (size_t)i);
+        if (!item) continue;
+        if (item->type == JSON_STRING) {
+            total += (int)strlen(json_get_str(item, "", ""));
+        } else if (item->type == JSON_OBJECT) {
+            for (int k = 0; k < 3; k++) {
+                json_t *v = json_obj_get(item, KEYS[k]);
+                if (v && v->type == JSON_STRING)
+                    total += (int)strlen(v->str_val ? v->str_val : "");
             }
         }
-    } else if (value->type == JSON_OBJECT) {
-        size_t cnt = value->c.count;
-        for (size_t k = 0; k < cnt; k++) {
-            if (value->c.keys[k] && strcmp(value->c.keys[k], "thinking") == 0 &&
-                value->c.items[k] && value->c.items[k]->type == JSON_STRING)
-                total += (int)strlen(json_get_str(value->c.items[k], "", ""));
-        }
-        if (total == 0)
-            for (size_t k = 0; k < cnt; k++)
-                if (value->c.items[k] && value->c.items[k]->type == JSON_STRING)
-                    total += (int)strlen(json_get_str(value->c.items[k], "", ""));
     }
     return total;
 }
