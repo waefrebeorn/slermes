@@ -1,43 +1,43 @@
-/* gate: format_size — traced C copy of src/tools/curator_backup.c::format_size.
- * Faithful port of LIVE Python hermes_cli/sizefmt.py::format_bytes.
- * WCUP_* records the SAME control structure LIVE takes, so the cup matches iff
- * the C port executes the identical branch ladder as LIVE Python.
- */
+/* gate: wired */
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <math.h>
+#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-static const char *format_size(unsigned long long bytes, char *buf, size_t bufsz) {
-    WCUP_BEGIN("format_size");
-    static const char *units[] = {"B", "KB", "MB", "GB", "TB", NULL};
-    double val = (double)bytes;
-    int u = 0;
-    if (val < 1024.0) {
-        WCUP_BRANCH(1);
-        snprintf(buf, bufsz, "%llu B", bytes);
-    } else {
-        WCUP_BRANCH(0);
-        while (units[u + 1] && val >= 1024.0) {
-            WCUP_BRANCH(1);   /* took another 1024 step */
-            val /= 1024.0; u++;
-        }
-        snprintf(buf, bufsz, "%.1f %s", val, units[u]);
+
+extern char *szf_format_bytes(const char *input);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("szf_format_bytes");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    const json_t *nv = fx ? json_obj_get(fx, "n") : NULL;
+    char nbuf[128];
+    const char *input = NULL;
+    if (nv && nv->type == JSON_STRING) input = nv->str_val;
+    else if (nv && nv->type == JSON_NUMBER) {
+        if (nv->num_val == (double)(long long)nv->num_val)
+            snprintf(nbuf, sizeof(nbuf), "%lld", (long long)nv->num_val);
+        else
+            snprintf(nbuf, sizeof(nbuf), "%.15g", nv->num_val);
+        input = nbuf;
+    } else if (nv && nv->type == JSON_BOOL) {
+        input = nv->bool_val ? "True" : "False";
     }
-    WCUP_VALSTR(buf);
+    char *r = szf_format_bytes(input);
+    WCUP_VALSTR(r ? r : "?");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("format_size");
-    return buf;
+    WCUP_END("szf_format_bytes");
+    free(r);
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s format_size <bytes>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        char buf[32];
-        format_size((unsigned long long)strtoull(argv[i], NULL, 10), buf, sizeof buf);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

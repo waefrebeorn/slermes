@@ -111,9 +111,10 @@ char *cl2_d(const char *s) {
 
 /* PoP: cl2_accent_hex @ hermes_cli/cli_render.py:_accent_hex */
 char *cl2_accent_hex(void) {
-    /* Python: active skin accent for legacy CLI lines. */
-    printf("accent color resolved from skin\n");
-    return strdup("#8888ff");
+    /* Python: active skin ui_accent, fallback "#FFBF00" on any failure.
+     * The C skin engine does not resolve skins here; the default-skin
+     * accent is the fallback color. */
+    return strdup("#FFBF00");
 }
 
 /* PoP: cl2_get_skill_commands @ cli.py:get_skill_commands */

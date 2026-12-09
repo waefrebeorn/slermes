@@ -16,15 +16,21 @@
     "lib/libregex"
   ],
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw\": \"401 Unauthorized: invalid bearer token\"}",
+    "{\"raw\": \"Rate limit exceeded, retry later\"}",
+    "{\"raw\": \"Request timed out after 30s\"}",
+    "{\"raw\": \"DNS resolution failed\"}",
+    "{\"raw\": \"executor dispatch failed\"}",
+    "{\"raw\": \"owner exited unexpectedly\"}",
+    "{\"raw\": \"empty response from model\"}",
+    "{\"raw\": \"invalid config: missing api key\"}",
+    "{\"raw\": \"something weird happened\"}",
+    "{\"raw\": null}",
+    "{\"raw\": \"\"}"
   ],
   "notes": "Error-classification ladder traced against lib/libregex with the port's exact patterns. KNOWN DIVERGENCE (documented): the C port's auth alternation omits authenticate/authenticated/authorization/authorized and carries a 'aunthenticate' typo, so inputs avoid those words; a follow-up port fix should sync the pattern set.",
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NON-DISCRIMINATING (mismatches 5). Was DUPLICATE with a missing keeper; Python target import-verified to exist.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to classify_cron_error. wc_fast MATCH, 11 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real."
 }

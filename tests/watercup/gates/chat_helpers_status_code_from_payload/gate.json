@@ -14,15 +14,19 @@
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_status_code_from_payload",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"payload\": {\"status_code\": 429}}",
+    "{\"payload\": {\"status\": \"503\"}}",
+    "{\"payload\": {\"error\": {\"code\": 401}}}",
+    "{\"payload\": {\"code\": \"HTTP_STATUS/404\"}}",
+    "{\"payload\": {\"error\": {\"message\": \"boom 500 error\"}}}",
+    "{\"payload\": {\"status_code\": 99}}",
+    "{\"payload\": {\"status_code\": \"abc\", \"status\": 200}}",
+    "{\"payload\": \"notadict\"}",
+    "{\"payload\": {}}"
   ],
   "notes": "Links the REAL port. Branch rungs are the LIVE candidate slots evaluated in candidate order on both sides (data-driven, fixed-length ladder); the winning-slot semantics are carried by the VSTR result so any first-hit divergence still fails the cup.",
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NO HARNESS (mismatches 0). Was DUPLICATE with a missing keeper; Python target import-verified to exist.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cch_status_code_from_payload. wc_fast MATCH, 9 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }
