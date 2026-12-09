@@ -20,13 +20,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #define MAX_PATH_LEN 1024
-#define PY_ROOT_DEFAULT "C:/Users/eman5/hermes-agent"
 
 static long g_ok, g_missing_file, g_missing_sym, g_foreign, g_markers;
 static int g_show = 12, g_by_file = 0;
-static const char *g_py_root = PY_ROOT_DEFAULT;
+static const char *g_py_root = NULL;
 
 /* ---- small helpers ---------------------------------------------------- */
 
@@ -170,6 +170,13 @@ int main(int argc, char **argv) {
         else if (strcmp(argv[i], "--py") == 0 && i + 1 < argc) g_py_root = argv[++i];
         else if (strcmp(argv[i], "--show") == 0 && i + 1 < argc) g_show = atoi(argv[++i]);
         else if (strcmp(argv[i], "--by-file") == 0) g_by_file = 1;
+    }
+    if (!g_py_root) {
+        const char *e = getenv("WATERCUP_QUARRY");
+        struct stat st;
+        if (e && *e) g_py_root = e;
+        else if (stat("../hermes-agent/hermes_cli", &st) == 0) g_py_root = "../hermes-agent";
+        else g_py_root = ".";
     }
     char src[MAX_PATH_LEN], lib[MAX_PATH_LEN];
     snprintf(src, sizeof src, "%s/src", root);

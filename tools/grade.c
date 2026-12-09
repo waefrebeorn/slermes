@@ -26,8 +26,7 @@
 #define MAXROWS 4096
 #define LINELEN 4096
 
-static const char *g_py_default =
-    "C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe";
+
 
 typedef struct { char name[256]; char badge[32]; } row_t;
 static row_t g_rows[MAXROWS];
@@ -114,7 +113,8 @@ static void first_raise(const char *path, char *out, size_t osz) {
 int main(int argc, char **argv) {
     const char *root = ".";
     const char *index = ".testbin/areas.tsv";
-    const char *py = g_py_default;
+    const char *py = getenv("WATERCUP_PYTHON");
+    if (!py || !*py) py = exists("../hermes-agent/.venv/Scripts/python.exe") ? "../hermes-agent/.venv/Scripts/python.exe" : "python";
     const char *only = NULL;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--root") && i + 1 < argc) root = argv[++i];

@@ -94,6 +94,11 @@ static void need(const json_t *o, const char *key, const char **dst) {
     *dst = (v && v->type == JSON_STRING) ? v->str_val : NULL;
 }
 
+static const char *quarry_path(void) {
+    const char *q = getenv("WATERCUP_QUARRY");
+    return (q && *q) ? q : "../hermes-agent";
+}
+
 static void check_pair(const char *id, const char *label, const char *repo,
                        const json_t *node) {
     if (!node || node->type != JSON_OBJECT) return;
@@ -205,9 +210,9 @@ int main(int argc, char **argv) {
 
         /* Verification: the dates above are only worth printing if they hold. */
         check_pair(id ? id : "?", "established", ".", est);
-        if (up) check_pair(id ? id : "?", "upstream", "C:/Users/eman5/hermes-agent", up);
+        if (up) check_pair(id ? id : "?", "upstream", quarry_path(), up);
         if (cu_node && cu_node->type == JSON_OBJECT && csha)
-            check_pair(id ? id : "?", "caught_up", "C:/Users/eman5/hermes-agent", cu_node);
+            check_pair(id ? id : "?", "caught_up", quarry_path(), cu_node);
         if (lag >= 0 && edate && udate) {
             int a = 0, b = 0;
             if (parse_date(udate, &a) && parse_date(edate, &b) && (b - a) != lag) {

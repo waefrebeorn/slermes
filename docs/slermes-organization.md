@@ -122,6 +122,24 @@ Report runner verdicts, never label totals, as progress.
   dead `slermes/` checkout path), MSYS bash probed via `MSYS_BASH`,
   `cmd_clean` walks `$BUILD` instead of a corpse repo, `cmd_build`
   derives `USERPROFILE` from `$HOME`.
+- Identity accessor flip + box-path purge (2026-12-08): the shared
+  `hermes_home_dir` (`src/util_str.c`) now resolves `SLERMES_HOME`,
+  then legacy `HERMES_HOME` (fallback only here), then `HOME/.slermes`
+  — proven by a scratch driver over all three env combinations, with
+  the four probe gates (`gateway_profile_arg`,
+  `models_cache_entry_valid`, `list_quick_snapshots`, curator
+  `is_enabled`) byte-identical in verdict before/after. The divergent
+  static copies in `curator.c` (x2), `curator_backup_ports.c` and
+  `media_cache.c` gained the missing `SLERMES_HOME` check (legacy
+  order kept: they are PoP ports mirroring the reference until their
+  gates are re-measured). Hardcoded `C:/Users/eman5` removed from
+  `build/winlibs-env.sh` (probe: env, then cygpath of HOME, then
+  `/c/Users/$USER`), `build/config.mk`, `build/test.mk` (`PY`:
+  `WATERCUP_PYTHON`, sibling venv probe), `tools/{grade,wc_nondet,
+  pop_targets,claims}.c` (`WATERCUP_PYTHON`/`WATERCUP_QUARRY`, sibling
+  probes), and `build/plugins.mk` now installs to `~/.slermes/`.
+  Fresh census (wc_census, 2026-12-08): 22,456 gates — 8,718 sentinel
+  (STUB_GATE), 13,737 wired, 2,930 unknown-symbol.
 
 ## 6. Post-parity improvements (harvest list — parity first)
 

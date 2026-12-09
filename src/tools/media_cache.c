@@ -42,6 +42,11 @@ static const char *get_hermes_home_dir(void) {
         snprintf(buf, sizeof(buf), "%s", home);
         return buf;
     }
+    home = getenv("SLERMES_HOME");
+    if (home && home[0]) {
+        snprintf(buf, sizeof(buf), "%s", home);
+        return buf;
+    }
     home = getenv("HOME");
     if (home && home[0]) {
         snprintf(buf, sizeof(buf), "%s/.hermes", home);

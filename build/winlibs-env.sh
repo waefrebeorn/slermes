@@ -71,5 +71,23 @@ export ORACLE_LIBDIR="C:/winlibs/extra-libs"
 # ccache refuses to run without USERPROFILE (it uses it for its config/cache
 # dir). The make invocation passes it as a variable, but every other consumer
 # (the build-health gate spawns `sh -c` directly) needs it in the environment.
-export USERPROFILE="C:/Users/eman5"
-export LOCALAPPDATA="C:/Users/eman5/AppData/Local"
+case "${USERPROFILE:-}" in
+    *msys64*|"")
+        _up="$(cygpath -m "$HOME" 2>/dev/null || printf %s "$HOME")"
+        case "$_up" in
+            *msys64*|"")
+                if [ -n "${USER:-}" ] && [ -d "/c/Users/$USER" ]; then
+                    _up="$(cygpath -m "/c/Users/$USER" 2>/dev/null)"
+                fi
+                ;;
+        esac
+        if [ -n "$_up" ]; then USERPROFILE="$_up"; export USERPROFILE; fi
+        unset _up
+        ;;
+esac
+case "${LOCALAPPDATA:-}" in
+    *msys64*|"")
+        LOCALAPPDATA="$USERPROFILE/AppData/Local"
+        export LOCALAPPDATA
+        ;;
+esac

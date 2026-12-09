@@ -31,6 +31,8 @@ static char *lowerdup(const char *s) {
 static const char *hermes_home_dir(void) {
     const char *h = getenv("HERMES_HOME");
     if (h && *h) return h;
+    h = getenv("SLERMES_HOME");
+    if (h && *h) return h;
     h = getenv("HOME");
     if (h && *h) return h;
     return ".";

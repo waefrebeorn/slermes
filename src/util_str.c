@@ -8,10 +8,14 @@
 
 void hermes_home_dir(char *out, size_t sz) {
     if (!out || sz == 0) return;
-    const char *h = getenv("HERMES_HOME");
+    /* Slermes identity first (docs/slermes-organization.md SS1): SLERMES_HOME,
+     * then the legacy HERMES_HOME as fallback in this one shared accessor,
+     * then HOME/.slermes. PoP ports that mirror the reference's env handling
+     * keep their own copies until their gates are re-measured. */
+    const char *h = getenv("SLERMES_HOME");
     if (h && h[0]) { snprintf(out, sz, "%s", h); return; }
-    h = getenv("SLERMES_HOME");
+    h = getenv("HERMES_HOME");
     if (h && h[0]) { snprintf(out, sz, "%s", h); return; }
     h = getenv("HOME");
-    snprintf(out, sz, "%s/.hermes", h ? h : ".");
+    snprintf(out, sz, "%s/.slermes", h ? h : ".");
 }

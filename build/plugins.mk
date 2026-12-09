@@ -1,5 +1,5 @@
 # ── Plugin Build Targets ──────────────────────────────────────────
-# Build example plugins as .so files and install to ~/.hermes/plugins/
+# Build example plugins as .so files and install to ~/.slermes/plugins/
 # Included by top-level Makefile
 
 .PHONY: plugins install-plugins
@@ -10,11 +10,11 @@ src/plugins/plugin_%.so: src/plugins/plugin_%.c include/hermes_plugin.h lib/libp
 	$(CC) -O2 -fPIC -shared -I include -I lib/libplugin -DSPOTIFY_PLUGIN_VERSION='"1.0.0"' -o $@ $< -ldl
 
 install-plugins: plugins
-	mkdir -p ~/.hermes/plugins
-	cp src/plugins/plugin_honcho.so ~/.hermes/plugins/
-	cp src/plugins/plugin_kanban.so ~/.hermes/plugins/
-	cp src/plugins/plugin_spotify.so ~/.hermes/plugins/
-	cp src/plugins/honcho-memory.yaml ~/.hermes/plugins/
-	cp src/plugins/kanban-board.yaml ~/.hermes/plugins/
-	cp src/plugins/spotify-control.yaml ~/.hermes/plugins/
-	@echo "Plugins installed to ~/.hermes/plugins/"
+	mkdir -p ~/.slermes/plugins
+	cp src/plugins/plugin_honcho.so ~/.slermes/plugins/
+	cp src/plugins/plugin_kanban.so ~/.slermes/plugins/
+	cp src/plugins/plugin_spotify.so ~/.slermes/plugins/
+	cp src/plugins/honcho-memory.yaml ~/.slermes/plugins/
+	cp src/plugins/kanban-board.yaml ~/.slermes/plugins/
+	cp src/plugins/spotify-control.yaml ~/.slermes/plugins/
+	@echo "Plugins installed to ~/.slermes/plugins/"

@@ -240,5 +240,5 @@ endif
 # ccache refuses to run without USERPROFILE. Exporting it from the shell is not
 # reliable here (make/native-tool env handling drops it), so force it for every
 # recipe make spawns.
-export USERPROFILE ?= C:/Users/eman5
-export LOCALAPPDATA ?= C:/Users/eman5/AppData/Local
+export USERPROFILE ?= $(shell cygpath -m "$(HOME)" 2>/dev/null || printf %s "$(HOME)")
+export LOCALAPPDATA ?= $(USERPROFILE)/AppData/Local

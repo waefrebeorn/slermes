@@ -11,9 +11,10 @@
 
 #include <stddef.h>
 
-/* Resolve the shared Hermes home directory.
- * Precedence: HERMES_HOME, then SLERMES_HOME, then HOME/.hermes,
- * then "./.hermes" if HOME is unset. Writes into out (sz bytes). */
+/* Resolve the shared Slermes home directory.
+ * Precedence: SLERMES_HOME, then legacy HERMES_HOME (fallback kept only in
+ * this shared accessor), then HOME/.slermes, then "./.slermes" if HOME is
+ * unset. Writes into out (sz bytes). */
 void hermes_home_dir(char *out, size_t sz);
 
 #endif /* HERMES_UTIL_STR_H */

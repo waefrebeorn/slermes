@@ -6,7 +6,7 @@
 
 # Interpreter for the small python gates. `python` on this box is a real 3.14 (the Hermes toolchain), and the venv is
 # preferred when present so a gate never depends on which python PATH happens to win.
-PY ?= $(firstword $(wildcard C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe) $(shell command -v python3 2>/dev/null) $(shell command -v python 2>/dev/null) python)
+PY ?= $(firstword $(WATERCUP_PYTHON) $(wildcard ../hermes-agent/.venv/Scripts/python.exe) $(shell command -v python3 2>/dev/null) $(shell command -v python 2>/dev/null) python)
 
 # --- Standalone C test recipes -------------------------------------------------
 # These were written for POSIX and could not run on this host: 66 of 67 compiled

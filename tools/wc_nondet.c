@@ -36,7 +36,7 @@
 #define MAXAREAS 8192
 
 static const char *g_repo = ".";
-static const char *g_python = "C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe";
+static const char *g_python = NULL;
 static int g_timeout_s = 120;
 
 static char *slurp(const char *path, size_t *out_len) {
@@ -223,6 +223,13 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--only") && i + 1 < argc) only = argv[++i];
         else if (!strcmp(argv[i], "--jobs")) { if (i + 1 < argc) i++; }   /* accepted, serial */
         else { fprintf(stderr, "usage: %s [--repo DIR] [--repeat N] [--limit N] [--offset N] [--only AREA]\n", argv[0]); return 2; }
+    }
+    if (!g_python) {
+        const char *e = getenv("WATERCUP_PYTHON");
+        struct stat st;
+        if (e && *e) g_python = e;
+        else if (stat("../hermes-agent/.venv/Scripts/python.exe", &st) == 0) g_python = "../hermes-agent/.venv/Scripts/python.exe";
+        else g_python = "python";
     }
     if (repeat < 2) repeat = 2;
 

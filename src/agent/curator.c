@@ -26,7 +26,8 @@
 /* Port of Python: _state_file */
 static void state_path(char *buf, size_t sz) {
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = getenv("HOME");
+    if (!home || !*home) home = getenv("SLERMES_HOME");
+    if (!home || !*home) home = getenv("HOME");
     if (!home) home = ".";
     snprintf(buf, sz, "%s/skills/.curator_state", home);
 }
@@ -35,7 +36,8 @@ static void state_path(char *buf, size_t sz) {
 
 static const char *get_hermes_home_dir(void) {
     const char *home = getenv("HERMES_HOME");
-    if (!home) home = getenv("HOME");
+    if (!home || !*home) home = getenv("SLERMES_HOME");
+    if (!home || !*home) home = getenv("HOME");
     if (!home) home = ".";
     return home;
 }
