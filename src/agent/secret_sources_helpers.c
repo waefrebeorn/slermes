@@ -268,3 +268,23 @@ char *op_protected_env_vars(const char *cfg_json) {
     printf("%s\n", token_env);
     return NULL;
 }
+
+/* PoP: ssb_is_valid_env_name @ agent/secret_sources/base.py:is_valid_env_name */
+/* Regex ^[A-Za-z_][A-Za-z0-9_]*$ via re.match: $ also matches before a
+ * single trailing newline. */
+bool ssb_is_valid_env_name(const char *name) {
+    if (!name || !name[0]) return false;
+    size_t n = strlen(name);
+    if (name[n - 1] == '\n') n--;
+    if (n == 0) return false;
+    unsigned char c0 = (unsigned char)name[0];
+    if (!((c0 >= 'A' && c0 <= 'Z') || (c0 >= 'a' && c0 <= 'z') || c0 == '_'))
+        return false;
+    for (size_t i = 1; i < n; i++) {
+        unsigned char c = (unsigned char)name[i];
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+              (c >= '0' && c <= '9') || c == '_'))
+            return false;
+    }
+    return true;
+}

@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "obd_is_seen",
+  "c_fn": "obd_is_seen_json",
   "py_module": "agent/onboarding.py",
   "py_fn": "is_seen",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config\": {\"onboarding\": {\"seen\": {\"flag1\": true}}}, \"flag\": \"flag1\"}",
+    "{\"config\": {\"onboarding\": {\"seen\": {\"flag1\": false}}}, \"flag\": \"flag1\"}",
+    "{\"config\": {\"onboarding\": {\"seen\": {\"flag1\": \"yes\"}}}, \"flag\": \"flag1\"}",
+    "{\"config\": {\"onboarding\": {\"seen\": {\"flag1\": 0}}}, \"flag\": \"flag1\"}",
+    "{\"config\": {\"onboarding\": {\"seen\": {}}}, \"flag\": \"flag1\"}",
+    "{\"config\": {}, \"flag\": \"flag1\"}",
+    "{\"config\": {\"onboarding\": {\"seen\": [1]}}, \"flag\": \"flag1\"}",
+    "{\"config\": {\"onboarding\": null}, \"flag\": \"flag1\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new obd_is_seen_json port. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_onboarding_py__is_seen"
   ]

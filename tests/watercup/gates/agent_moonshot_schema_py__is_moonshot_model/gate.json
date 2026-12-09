@@ -3,15 +3,25 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "msc_is_moonshot_model",
+  "c_fn": "is_moonshot_model",
   "py_module": "agent/moonshot_schema.py",
   "py_fn": "is_moonshot_model",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model\": \"kimi-k2.6\"}",
+    "{\"model\": \"moonshotai/Kimi-K2.6\"}",
+    "{\"model\": \"nous/moonshotai/kimi-k2.6\"}",
+    "{\"model\": \"gpt-4o\"}",
+    "{\"model\": \"k3\"}",
+    "{\"model\": \"k3.1\"}",
+    "{\"model\": \"k3-turbo\"}",
+    "{\"model\": \"kimi\"}",
+    "{\"model\": \"kimi2\"}",
+    "{\"model\": \" KIMI-K2 \"}",
+    "{\"model\": null}",
+    "{\"model\": \"\"}",
+    "{\"model\": \"provider/kimi-foo\"}",
+    "{\"model\": \"akimi-foo\"}",
+    "{\"model\": \"x/k3-pro\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +36,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): is_moonshot_model fixed (strip + k3 arms + kimi prefix). wc_fast MATCH, 15 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

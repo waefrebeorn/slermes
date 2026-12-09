@@ -109,3 +109,23 @@ int obd_mark_seen(const char *config_path, const char *flag) {
     free(tmp);
     return rc == 0 ? 0 : -1;
 }
+
+/* PoP: obd_is_seen_json @ agent/onboarding.py:is_seen */
+/* config = {"onboarding": {"seen": {"<flag>": value}}}; Python bool() truthiness. */
+bool obd_is_seen_json(const json_t *config, const char *flag) {
+    if (!config || config->type != JSON_OBJECT || !flag) return false;
+    const json_t *onb = json_obj_get(config, "onboarding");
+    if (!onb || onb->type != JSON_OBJECT) return false;
+    const json_t *seen = json_obj_get(onb, "seen");
+    if (!seen || seen->type != JSON_OBJECT) return false;
+    const json_t *v = json_obj_get(seen, flag);
+    if (!v) return false;
+    switch (v->type) {
+    case JSON_NULL: return false;
+    case JSON_BOOL: return v->bool_val;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
+    case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+    }
+    return false;
+}

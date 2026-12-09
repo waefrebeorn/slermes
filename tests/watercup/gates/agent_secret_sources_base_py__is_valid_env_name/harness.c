@@ -1,26 +1,34 @@
-/* gate: agent_secret_sources_base_py__is_valid_env_name — traced copy of is_valid_env_name */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <windows.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern bool is_valid_env_name(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("is_valid_env_name");
-    bool result = is_valid_env_name(input);
-    WCUP_VALSTR(result ? "true" : "false");
+extern bool ssb_is_valid_env_name(const char *name);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("ssb_is_valid_env_name");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    const json_t *nv = fx ? json_obj_get(fx, "name") : NULL;
+    const char *name = (nv && nv->type == JSON_STRING) ? nv->str_val : NULL;
+    bool r = ssb_is_valid_env_name(name);
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("is_valid_env_name");
+    WCUP_END("ssb_is_valid_env_name");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s is_valid_env_name <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

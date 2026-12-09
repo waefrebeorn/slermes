@@ -250,20 +250,31 @@ char *sanitize_moonshot_tools(const char *tools_json) {
  * path for "kimi-" prefix, or "moonshot" anywhere in the string. */
 bool is_moonshot_model(const char *model) {
     if (!model || !model[0]) return false;
-    /* Copy and lowercase for case-insensitive comparison */
-    char buf[256];
+    /* Python: bare = model.strip().lower() */
+    while (*model == ' ' || *model == '\t' || *model == '\n' || *model == 13 ||
+           *model == 11 || *model == 12)
+        model++;
     size_t len = strlen(model);
+    while (len > 0 && (model[len - 1] == ' ' || model[len - 1] == '\t' ||
+                       model[len - 1] == '\n' || model[len - 1] == 13 ||
+                       model[len - 1] == 11 || model[len - 1] == 12))
+        len--;
+    char buf[256];
     if (len >= sizeof(buf)) len = sizeof(buf) - 1;
     for (size_t i = 0; i < len; i++)
         buf[i] = (char)tolower((unsigned char)model[i]);
     buf[len] = '\0';
+    if (!buf[0]) return false;
     /* Last path segment */
     const char *tail = strrchr(buf, '/');
     tail = tail ? tail + 1 : buf;
     if (strncmp(tail, "kimi-", 5) == 0 || strcmp(tail, "kimi") == 0)
         return true;
-    /* Vendor-prefixed forms */
-    if (strstr(buf, "moonshot") || strstr(buf, "/kimi"))
+    if (strcmp(tail, "k3") == 0 || strncmp(tail, "k3.", 3) == 0 ||
+        strncmp(tail, "k3-", 3) == 0)
+        return true;
+    if (strstr(buf, "moonshot") || strstr(buf, "/kimi") ||
+        strncmp(buf, "kimi", 4) == 0)
         return true;
     return false;
 }

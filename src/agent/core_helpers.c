@@ -70,37 +70,72 @@ char *verif_utc_now(void)
 }
 
 /* PoP: skill_is_support_path @ agent/skill_utils.py:is_skill_support_path */
-/* True when path is <skill-root>/<references|templates|assets|scripts>/... */
+/* True when some component before the leaf (idx>0) is a support dir and
+ * SKILL.md exists at base/<parts[:idx]>/. base = root for relative paths
+ * with a root, else cwd-relative empty base. */
+bool skill_is_support_path_root(const char *path, const char *root)
+{
+    if (!path || !*path) return false;
+    static const char *dirs[] = {"references", "templates", "assets", "scripts"};
+    /* split into parts by '/' */
+    char buf[4096];
+    size_t plen = strlen(path);
+    if (plen >= sizeof(buf)) return false;
+    memcpy(buf, path, plen + 1);
+    const char *parts[128];
+    size_t partlen[128];
+    int nparts = 0;
+    char *p = buf;
+    while (*p && nparts < 128) {
+        while (*p == '/') p++;
+        if (!*p) break;
+        parts[nparts] = p;
+        char *slash = strchr(p, '/');
+        partlen[nparts] = slash ? (size_t)(slash - p) : strlen(p);
+        nparts++;
+        p = slash ? slash + 1 : p + strlen(p);
+    }
+    if (nparts < 2) return false;
+    bool absolute = path[0] == '/' || (path[0] && path[1] == ':');
+    const char *base = (!absolute && root) ? root : "";
+    for (int idx = 1; idx < nparts - 1; idx++) {
+        bool is_support = false;
+        for (size_t d = 0; d < 4; d++) {
+            if (partlen[idx] == strlen(dirs[d]) &&
+                strncmp(parts[idx], dirs[d], partlen[idx]) == 0) {
+                is_support = true;
+                break;
+            }
+        }
+        if (!is_support) continue;
+        char cand[4096];
+        size_t pos = 0;
+        if (base[0]) {
+            size_t bl = strlen(base);
+            if (bl >= sizeof(cand) - 16) continue;
+            memcpy(cand, base, bl);
+            pos = bl;
+            if (pos > 0 && cand[pos - 1] != '/') cand[pos++] = '/';
+        }
+        for (int k = 0; k < idx; k++) {
+            if (pos + partlen[k] + 1 >= sizeof(cand)) { pos = sizeof(cand); break; }
+            memcpy(cand + pos, parts[k], partlen[k]);
+            pos += partlen[k];
+            cand[pos++] = '/';
+        }
+        if (pos >= sizeof(cand)) continue;
+        const char *tail = "SKILL.md";
+        size_t tl = strlen(tail);
+        if (pos + tl + 1 > sizeof(cand)) continue;
+        memcpy(cand + pos, tail, tl + 1);
+        if (access(cand, 0) == 0) return true;
+    }
+    return false;
+}
+
 bool skill_is_support_path(const char *path)
 {
-    if (!path) return false;
-    static const char *dirs[] = {"references", "templates", "assets", "scripts"};
-    const char *slash = strrchr(path, '/');
-    if (!slash) return false;
-    /* parent dir must be one of the support dirs and contain SKILL.md */
-    char parent[2048];
-    size_t plen = (size_t)(slash - path);
-    if (plen == 0 || plen >= sizeof(parent)) return false;
-    memcpy(parent, path, plen);
-    parent[plen] = '\0';
-    const char *base = strrchr(parent, '/');
-    const char *dirname = base ? base + 1 : parent;
-    bool is_support = false;
-    for (size_t i = 0; i < 4; i++) {
-        if (strcmp(dirname, dirs[i]) == 0) { is_support = true; break; }
-    }
-    if (!is_support) return false;
-    /* grandparent must contain SKILL.md */
-    const char *gb = strrchr(parent, '/');
-    if (!gb) return false;
-    char gparent[2048];
-    size_t gplen = (size_t)(gb - parent);
-    if (gplen == 0 || gplen >= sizeof(gparent)) return false;
-    memcpy(gparent, parent, gplen);
-    gparent[gplen] = '\0';
-    char marker[2200];
-    snprintf(marker, sizeof(marker), "%s/SKILL.md", gparent);
-    return access(marker, F_OK) == 0;
+    return skill_is_support_path_root(path, NULL);
 }
 
 /* PoP: subview_is_admin @ agent/subscription_view.py:is_admin */
