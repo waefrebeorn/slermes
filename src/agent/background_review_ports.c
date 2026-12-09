@@ -566,24 +566,66 @@ json_t *background_review_task_config(const json_t *task_cfg)
     return out ? out : json_object();
 }
 
+/* Python int(str) parse for the budget string arm: surrounding
+ * whitespace, optional sign, digits with single underscores between
+ * digits; anything else fails (caller falls to the derived arm).
+ * Numeric whitespace codes only (patch tool mangles escapes). */
+static int brv_py_int_of_string(const char *s, long *out) {
+    while (*s == 32 || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+    int neg = 0;
+    if (*s == '+') s++;
+    else if (*s == '-') { neg = 1; s++; }
+    if (!(*s >= '0' && *s <= '9')) return 0;
+    long long val = 0;
+    int prev_digit = 0;
+    for (; *s; s++) {
+        if (*s == '_') {
+            if (!prev_digit) return 0;
+            if (!(s[1] >= '0' && s[1] <= '9')) return 0;
+            prev_digit = 0;
+            continue;
+        }
+        if (!(*s >= '0' && *s <= '9')) break;
+        val = val * 10 + (*s - '0');
+        if (val > 9000000000000LL) val = 9000000000000LL;
+        prev_digit = 1;
+    }
+    while (*s == 32 || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+    if (*s) return 0;
+    *out = neg ? -(long)val : (long)val;
+    return 1;
+}
+
 /* PoP: review_input_token_budget @ agent/background_review.py:review_input_token_budget
  * Aggregate input-token budget for one review fork (NULL = unlimited).
- * max_input_tokens <=0 disables the cap explicitly; unparseable falls back
- * to the 600000 default. Returns malloc'd int or NULL. Caller frees. */
-int *review_input_token_budget(const json_t *task_cfg)
+ * Python: budget = int(task["max_input_tokens"]) with any
+ * KeyError/TypeError/ValueError falling to the context-derived arm
+ * (75% of the fork context window capped at 600000, min 1; unknown
+ * window -> 120000 fallback); budget <= 0 -> None. context_length /
+ * has_context mirror review_agent.context_compressor.context_length
+ * (only a genuine int counts; bool/float/str do not). Caller frees. */
+int *review_input_token_budget(const json_t *task_cfg, long context_length, int has_context)
 {
     json_t *task = background_review_task_config(task_cfg);
-    long budget = BRV_REVIEW_MAX_INPUT_TOKENS_DEFAULT;
-    const json_t *raw = json_obj_get(task, "max_input_tokens");
-    if (raw) {
-        if (raw->type == JSON_NUMBER && raw->num_val == (double)(long long)raw->num_val)
-            budget = (long)raw->num_val;
-        else if (raw->type == JSON_STRING && raw->str_val) {
-            char *end = NULL;
-            long v = strtol(raw->str_val, &end, 10);
-            if (end && end != raw->str_val) budget = v;
-        } else if (raw->type != JSON_NULL) {
-            budget = BRV_REVIEW_MAX_INPUT_TOKENS_DEFAULT;
+    const json_t *raw = task ? json_obj_get(task, "max_input_tokens") : NULL;
+    long budget;
+    int have_budget = 0;
+    if (raw && raw->type == JSON_NUMBER) {
+        budget = (long)raw->num_val;
+        have_budget = 1;
+    } else if (raw && raw->type == JSON_BOOL) {
+        budget = raw->bool_val ? 1 : 0;
+        have_budget = 1;
+    } else if (raw && raw->type == JSON_STRING && raw->str_val) {
+        have_budget = brv_py_int_of_string(raw->str_val, &budget);
+    }
+    if (!have_budget) {
+        if (has_context && context_length > 0) {
+            long derived = (long)(context_length * 0.75);
+            if (derived < 1) derived = 1;
+            budget = derived > 600000L ? 600000L : derived;
+        } else {
+            budget = 120000L;
         }
     }
     json_free(task);

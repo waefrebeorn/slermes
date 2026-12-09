@@ -7,7 +7,21 @@
   "py_module": "agent/background_review.py",
   "py_fn": "_review_input_token_budget",
   "inputs": [
-    "{\"expected\": \"120000\"}"
+    "{}",
+    "{\"task_cfg\":{\"max_input_tokens\":5000}}",
+    "{\"task_cfg\":{\"max_input_tokens\":0}}",
+    "{\"task_cfg\":{\"max_input_tokens\":-3}}",
+    "{\"task_cfg\":{\"max_input_tokens\":\"42000\"}}",
+    "{\"task_cfg\":{\"max_input_tokens\":\"abc\"}}",
+    "{\"task_cfg\":{\"max_input_tokens\":5.9}}",
+    "{\"task_cfg\":{\"max_input_tokens\":true}}",
+    "{\"task_cfg\":{}}",
+    "{\"context_length\":200000}",
+    "{\"context_length\":1000000}",
+    "{\"context_length\":1}",
+    "{\"context_length\":true}",
+    "{\"task_cfg\":{\"max_input_tokens\":\"4.5\"}}",
+    "{\"task_cfg\":\"notdict\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +36,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to review_input_token_budget (background_review_ports.c) with twin strengthened to pass fixture task_cfg/context_length (the generated twin called _fn() argless, collapsing every input to the derived arm); 15 cases (absent -> derived fallback 120000, explicit int, 0/-3 -> None, numeric string, unparseable/missing/wrong-type -> derived, float truncates 5.9 -> 5, bool true -> 1, context-derived 75% (200000 -> 150000), cap at 600000, min 1, bool context excluded). Port fixes: int() semantics now exact (float trunc, bool 1/0, strict string parse instead of strtol partial) and the missing/invalid arm derives from context (75% capped 600000, fallback 120000) instead of the constant 600000 default. Unmeasured: float-typed context_length (Python isinstance(int) rejects it; libjson numbers carry no int/float distinction for the harness to mirror).",
   "note": "PORTED (measured shape). Review input token budget arm (probe-adjusted)."
 }
