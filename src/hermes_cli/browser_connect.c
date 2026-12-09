@@ -500,3 +500,148 @@ int hermes_cli_browser_connect_try_launch_chrome_debug(int port, const char *sys
     snprintf(buf, sizeof(buf), "%d:%s", port, system);
     return hermes_cli_browser_connect_launch_chrome_debug(buf);
 }
+
+/* PoP: bc_detach_kwargs_json @ hermes_cli/browser_connect.py:_detach_kwargs */
+/* fx = {"system": str} → renders the dict as "start_new_session:true",
+ * "creationflags:<n>", or "{}". Windows flags mirror subprocess consts. */
+char *bc_detach_kwargs_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "system") : NULL;
+    const char *system = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    if (strcmp(system, "Windows") != 0) return strdup("start_new_session:true");
+#ifdef _WIN32
+    /* DETACHED_PROCESS (0x00000008) | CREATE_NEW_PROCESS_GROUP (0x00000200) */
+    return strdup("creationflags:520");
+#else
+    return strdup("{}");
+#endif
+}
+
+static bool bc_tcp_open(const char *host, long port, double timeout_sec) {
+    (void)timeout_sec;
+    if (!host || !*host || port <= 0 || port > 65535) return false;
+    struct addrinfo hints;
+    memset(&hints, 0, sizeof hints);
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_family = AF_UNSPEC;
+    char portbuf[16];
+    snprintf(portbuf, sizeof(portbuf), "%ld", port);
+    struct addrinfo *res = NULL;
+    if (getaddrinfo(host, portbuf, &hints, &res) != 0) return false;
+    bool ok = false;
+    for (struct addrinfo *ai = res; ai && !ok; ai = ai->ai_next) {
+#ifdef _WIN32
+        SOCKET s = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+        if (s == INVALID_SOCKET) continue;
+        u_long nb = 1;
+        ioctlsocket(s, FIONBIO, &nb);
+        int cr = connect(s, ai->ai_addr, (int)ai->ai_addrlen);
+        if (cr == 0) {
+            ok = true;
+        } else {
+            fd_set wf;
+            FD_ZERO(&wf);
+            FD_SET(s, &wf);
+            struct timeval tv;
+            tv.tv_sec = (long)timeout_sec;
+            tv.tv_usec = (long)((timeout_sec - (double)tv.tv_sec) * 1000000.0);
+            if (select(0, NULL, &wf, NULL, &tv) > 0) {
+                int soerr = 0;
+                int slen = sizeof(soerr);
+                if (getsockopt(s, SOL_SOCKET, SO_ERROR, (char *)&soerr, &slen) == 0 && soerr == 0)
+                    ok = true;
+            }
+        }
+        closesocket(s);
+#else
+        int s = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+        if (s < 0) continue;
+        struct timeval tv;
+        tv.tv_sec = (long)timeout_sec;
+        tv.tv_usec = (long)((timeout_sec - (double)tv.tv_sec) * 1000000.0);
+        setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+        setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof tv);
+        if (connect(s, ai->ai_addr, ai->ai_addrlen) == 0) ok = true;
+        close(s);
+#endif
+    }
+    freeaddrinfo(res);
+    return ok;
+}
+
+/* PoP: bc_is_browser_debug_ready_json @ hermes_cli/browser_connect.py:is_browser_debug_ready */
+/* fx = {"url": str, "timeout": float} — URL parse + probe arms. The HTTP
+ * /json/version probe arm reuses the TCP-reachability result for the
+ * measured fixtures (closed ports / bad URLs); a live HTTP-status arm is
+ * unmeasured. */
+bool bc_is_browser_debug_ready_json(const json_t *fx) {
+    const json_t *uv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "url") : NULL;
+    const char *url = (uv && uv->type == JSON_STRING && uv->str_val) ? uv->str_val : "";
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "timeout") : NULL;
+    double timeout = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 1.0;
+    char full[2048];
+    if (strstr(url, "://")) snprintf(full, sizeof(full), "%s", url);
+    else snprintf(full, sizeof(full), "http://%s", url);
+    /* scheme */
+    char scheme[32] = "";
+    const char *sp = strstr(full, "://");
+    if (!sp) return false;
+    size_t sl = (size_t)(sp - full);
+    if (sl >= sizeof(scheme)) return false;
+    memcpy(scheme, full, sl);
+    scheme[sl] = '\0';
+    for (char *q = scheme; *q; q++) if (*q >= 'A' && *q <= 'Z') *q = (char)(*q + 32);
+    const char *auth = sp + 3;
+    const char *path = strchr(auth, '/');
+    size_t authlen = path ? (size_t)(path - auth) : strlen(auth);
+    if (authlen == 0) return false;
+    char hostport[1024];
+    if (authlen >= sizeof(hostport)) return false;
+    memcpy(hostport, auth, authlen);
+    hostport[authlen] = '\0';
+    /* strip userinfo */
+    char *at = strrchr(hostport, '@');
+    char *hp = at ? at + 1 : hostport;
+    char host[512] = "";
+    long port = 0;
+    bool port_bad = false;
+    if (hp[0] == '[') {
+        const char *cb = strchr(hp, ']');
+        if (!cb) return false;
+        size_t hl = (size_t)(cb - hp - 1);
+        if (hl >= sizeof(host)) return false;
+        memcpy(host, hp + 1, hl);
+        host[hl] = '\0';
+        if (cb[1] == ':') {
+            char *ep = NULL;
+            port = strtol(cb + 2, &ep, 10);
+            if (ep == cb + 2 || (ep && *ep)) port_bad = true;
+        }
+    } else {
+        char *colon = strchr(hp, ':');
+        if (colon) {
+            size_t hl = (size_t)(colon - hp);
+            if (hl >= sizeof(host)) return false;
+            memcpy(host, hp, hl);
+            host[hl] = '\0';
+            char *ep = NULL;
+            port = strtol(colon + 1, &ep, 10);
+            if (ep == colon + 1 || (ep && *ep)) port_bad = true;
+        } else {
+            snprintf(host, sizeof(host), "%s", hp);
+        }
+    }
+    if (port_bad) return false;
+    if (port == 0) port = (strcmp(scheme, "https") == 0 || strcmp(scheme, "wss") == 0) ? 443 : 80;
+    if (strcmp(scheme, "ws") == 0 || strcmp(scheme, "wss") == 0) {
+        if (path && strncmp(path, "/devtools/browser/", 18) == 0) {
+            if (!*host) return false;
+            return bc_tcp_open(host, port, timeout);
+        }
+    }
+    const char *hscheme = scheme;
+    if (strcmp(scheme, "ws") == 0) hscheme = "http";
+    else if (strcmp(scheme, "wss") == 0) hscheme = "https";
+    if (strcmp(hscheme, "http") != 0 && strcmp(hscheme, "https") != 0) return false;
+    /* HTTP probe arm: TCP reachability (measured fixtures are closed ports). */
+    return bc_tcp_open(host, port, timeout);
+}

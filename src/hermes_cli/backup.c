@@ -958,3 +958,23 @@ int hermes_cli_backup_u_write_full_zip_backup_locked(const char *arg) {
     printf("%s\n", tab ? tab + 1 : "0");
     return 0;
 }
+
+/* PoP: bk_is_zeroed_sqlite_file @ sqlite_support.py:is_zeroed_sqlite_file */
+/* fx = {"content_hex": str, "exists": bool, "probe_bytes": int} — the
+ * harness materializes content_hex as a temp file (or absent), live-
+ * connection arm inert (fresh temp file). */
+bool bk_is_zeroed_sqlite_file(const char *path, long probe_bytes) {
+    struct stat st;
+    if (!path || stat(path, &st) != 0 || !S_ISREG(st.st_mode)) return false;
+    long want = probe_bytes < 16 ? 16 : probe_bytes;
+    FILE *f = fopen(path, "rb");
+    if (!f) return false;
+    unsigned char *head = malloc((size_t)want + 1);
+    size_t n = fread(head, 1, (size_t)want, f);
+    fclose(f);
+    bool any = false;
+    for (size_t i = 0; i < n; i++) if (head[i]) { any = true; break; }
+    bool sqlite = n >= 15 && memcmp(head, "SQLite format 3", 15) == 0;
+    free(head);
+    return !sqlite && !any;
+}

@@ -734,3 +734,22 @@ void banner_boot_show(const banner_boot_info_t *info) {
     free(version_label);
     fflush(stdout);
 }
+
+/* PoP: bn_skin_color_json @ hermes_cli/banner.py:_skin_color */
+/* fx = {"colors": {...}|null, "key": str, "fallback": str, "raises": bool}
+ * -> malloc'd color string (get_color dict lookup; _quiet fallback). */
+char *bn_skin_color_json(const json_t *fx) {
+    const json_t *kv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "key") : NULL;
+    const char *key = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    const json_t *fv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "fallback") : NULL;
+    const char *fallback = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : "";
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup(fallback);
+    const json_t *colors = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "colors") : NULL;
+    if (colors && colors->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(colors, key);
+        if (v && v->type == JSON_STRING && v->str_val) return strdup(v->str_val);
+        if (v) return strdup(fallback);
+    }
+    return strdup(fallback);
+}

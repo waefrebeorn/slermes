@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_backup_is_zeroed_sqlite_file",
-  "py_module": "hermes_cli/backup.py",
+  "c_fn": "bk_is_zeroed_sqlite_file",
+  "py_module": "sqlite_support.py",
   "py_fn": "is_zeroed_sqlite_file",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"content_hex\": \"\", \"exists\": true}",
+    "{\"content_hex\": \"00000000000000000000\", \"exists\": true}",
+    "{\"content_hex\": \"53514c69746520666f726d6174203300\", \"exists\": true}",
+    "{\"content_hex\": \"616263\", \"exists\": true}",
+    "{\"content_hex\": \"\", \"exists\": false}",
+    "{\"content_hex\": \"0000000000000000000000000000000000000000000000000000000000000000000000000000000061\", \"exists\": true, \"probe_bytes\": 10}",
+    "{\"content_hex\": \"0000000000000000000000000000000000000000000000000000000000000000000000000000000061\", \"exists\": true, \"probe_bytes\": 100}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new bk_is_zeroed_sqlite_file; py_module corrected to sqlite_support.py. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_backup_py__is_zeroed_sqlite_file"
   ]
