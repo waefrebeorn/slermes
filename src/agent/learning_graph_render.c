@@ -168,9 +168,17 @@ char *learning_graph_render_date_at(const char *rec_json, double reveal) {
 /* PoP: learning_graph_render_bucket_total @ agent/learning_graph_render.py:total */
 int learning_graph_render_bucket_total(const char *bucket_json) {
     json_t *b = json_parse(bucket_json ? bucket_json : "{}", NULL);
-    int s = b ? (int)json_object_get_number(b, "skills", 0) : 0;
-    int m = b ? (int)json_object_get_number(b, "memories", 0) : 0;
-    if (b) json_free(b);
+    if (!b) return 0;
+    /* Python _ChartBucket.total == len(self.nodes) */
+    const json_t *nodes = json_object_get(b, "nodes");
+    if (nodes && nodes->type == JSON_ARRAY) {
+        int n = (int)nodes->c.count;
+        json_free(b);
+        return n;
+    }
+    int s = (int)json_object_get_number(b, "skills", 0);
+    int m = (int)json_object_get_number(b, "memories", 0);
+    json_free(b);
     return s + m;
 }
 

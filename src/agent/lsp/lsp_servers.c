@@ -23,6 +23,19 @@ char *lsp_file_ext_or_basename(const char *path) {
     if (!path || !*path) return strdup("");
     const char *base = strrchr(path, '/');
     base = base ? base + 1 : path;
+    /* compound extensions first (_COMPOUND_EXTS) */
+    {
+        size_t blen = strlen(base);
+        const char *comp = ".blade.php";
+        size_t clen = strlen(comp);
+        if (blen >= clen) {
+            const char *tail = base + blen - clen;
+            bool eq = true;
+            for (size_t i = 0; i < clen; i++)
+                if (tolower((unsigned char)tail[i]) != comp[i]) { eq = false; break; }
+            if (eq) return strdup(comp);
+        }
+    }
     const char *dot = strrchr(base, '.');
     if (dot && dot != base) {
         char *out = strdup(dot);
