@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_compaction_progress_status",
+  "c_fn": "cc_is_compaction_progress_status",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "is_compaction_progress_status",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\": \"Compacting conversation...\", \"marked\": true}",
+    "{\"text\": \"Compacting conversation...\", \"marked\": false}",
+    "{\"text\": \"   \", \"marked\": true}",
+    "{\"text\": \"\", \"marked\": true}",
+    "{\"text\": \"hello\", \"marked\": true}",
+    "{\"text\": null, \"marked\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +27,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cc_is_compaction_progress_status (marked-type semantics). wc_fast MATCH, 6 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

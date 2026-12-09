@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_credits_tracker_has_data",
+  "c_fn": "credits_has_data",
   "py_module": "agent/credits_tracker.py",
   "py_fn": "CreditsState.has_data",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"captured_at\": 1000.0}",
+    "{\"captured_at\": 0.0}",
+    "{\"captured_at\": -5.0}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +26,7 @@
     "src"
   ],
   "py_fn_repaired_from": "has_data",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new credits_has_data port. wc_fast MATCH, 4 fixtures."
 }

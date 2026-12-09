@@ -703,6 +703,12 @@ int agent_credits_tracker_has_data(const char *arg) {
     return strtod(arg, NULL) > 0;
 }
 
+
+/* PoP: credits_has_data @ agent/credits_tracker.py:has_data */
+bool credits_has_data(double captured_at) {
+    return captured_at > 0;
+}
+
 /* PoP: credits_age_seconds @ agent/credits_tracker.py:age_seconds */
 double credits_age_seconds(double captured_at, double now) {
     if (!(captured_at > 0)) return INFINITY;

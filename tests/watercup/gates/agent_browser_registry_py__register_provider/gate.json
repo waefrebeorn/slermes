@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "bsr_register_provider",
+  "c_fn": "bsr_register_decide",
   "py_module": "agent/browser_registry.py",
   "py_fn": "register_provider",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"cls_name\": \"BrowserProvider\", \"is_instance\": true, \"name\": \"browserbase\", \"label\": \"Browser\"}",
+    "{\"cls_name\": \"BrowserProvider\", \"type_name\": \"str\", \"is_instance\": false, \"name\": \"x\", \"label\": \"Browser\"}",
+    "{\"cls_name\": \"BrowserProvider\", \"is_instance\": true, \"name\": \"\", \"label\": \"Browser\"}",
+    "{\"cls_name\": \"BrowserProvider\", \"is_instance\": true, \"name\": \"firecrawl\", \"label\": \"Browser\", \"builtin_names\": [\"firecrawl\"]}",
+    "{\"cls_name\": \"BrowserProvider\", \"is_instance\": true, \"name\": \"firecrawl\", \"label\": \"Browser\", \"existing\": [\"firecrawl\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,8 +27,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new bsr_register_decide port. wc_fast MATCH, 5 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }
