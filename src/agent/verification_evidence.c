@@ -6,6 +6,7 @@
 #include "verification_evidence.h"
 #include "hermes_json.h"
 #include "hermes_util_str.h"
+#include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -1202,6 +1203,234 @@ bool verification_record_verify_run(const char *db_dir, const char *root,
  * classified evidence struct. */
 bool verify_insert_evidence(const char *db_dir, verification_evidence_t *ev) {
     return ve_insert_evidence(db_dir, ev);
+}
+
+/* Parse an events array record; caller owns. NULL when absent/invalid. */
+static bool ve_json_str_field(const char *json, const char *key, char *out, size_t outsz);
+static json_t *ve_load_array(db_t *db, const char *key) {
+    char *err = NULL;
+    char *raw = db_load(db, key, &err);
+    free(err);
+    if (!raw) return NULL;
+    json_t *j = json_parse(raw, &err);
+    free(err);
+    free(raw);
+    if (j && j->type != JSON_ARRAY) { json_free(j); return NULL; }
+    return j;
+}
+
+static bool ve_save_array(db_t *db, const char *key, json_t *arr) {
+    char *s = json_serialize(arr);
+    bool ok = s && db_save(db, key, s);
+    free(s);
+    return ok;
+}
+
+static const char *ve_event_created(const json_t *ev) {
+    const json_t *v = ev ? json_obj_get(ev, "created_at") : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* Mirror _prune_old_events over the libdb layout: per-key cap,
+ * state expiry, age expiry, global cap -- never dropping an
+ * event still referenced by a state (edited) record. Referenced
+ * event for a key = its newest array element while an edited
+ * record exists. */
+bool verify_prune_old_events(const char *db_dir, const char *session_id, const char *root) {
+    char *err = NULL;
+    db_t *db = db_open(db_dir, &err);
+    if (!db) { free(err); return false; }
+
+    char cutoff[64];
+    {
+        time_t now_t = time(NULL) - (time_t)VERIFY_MAX_EVIDENCE_AGE_DAYS * 86400;
+        struct tm tmv;
+        gmtime_r(&now_t, &tmv);
+        char base[32];
+        strftime(base, sizeof(base), "%Y-%m-%dT%H:%M:%S", &tmv);
+        snprintf(cutoff, sizeof(cutoff), "%s.000000+00:00", base);
+    }
+
+    /* Enumerate verify ledger files directly: libdb sanitizes
+     * ':' to '_' in file names (make_path), so db_list returns
+     * mangled keys ("verify_s_r") that no longer carry the
+     * logical prefix. File basenames round-trip through
+     * db_load/db_save/db_delete unchanged, so use them as keys. */
+    size_t nkeys = 0;
+    char **keys = NULL;
+    {
+        DIR *dir = opendir(db_dir);
+        if (dir) {
+            size_t capk = 64;
+            keys = (char**)calloc(capk, sizeof(char*));
+            struct dirent *ent;
+            while ((ent = readdir(dir)) != NULL) {
+                const char *name = ent->d_name;
+                size_t nl = strlen(name);
+                if (nl < 12) continue;
+                if (strcmp(name + nl - 5, ".json") != 0) continue;
+                if (nl > 10 && strcmp(name + nl - 10, ".meta.json") == 0) continue;
+                if (strncmp(name, "verify_", 7) != 0) continue;
+                if (nkeys == capk) {
+                    capk *= 2;
+                    keys = (char**)realloc(keys, capk * sizeof(char*));
+                }
+                keys[nkeys] = strndup(name, nl - 5);
+                nkeys++;
+            }
+            closedir(dir);
+        }
+    }
+
+    /* Rule 1: per-(session,root) cap, keep newest. */
+    {
+        char *k = db_key(session_id, root);
+        json_t *arr = ve_load_array(db, k);
+        if (arr) {
+            bool changed = false;
+            while (arr->c.count > VERIFY_MAX_EVENTS_PER_SESSION_ROOT) {
+                json_array_remove(arr, 0);
+                changed = true;
+            }
+            if (changed) ve_save_array(db, k, arr);
+            json_free(arr);
+        }
+        free(k);
+    }
+
+    /* Rule 2: expire state (edited) records, globally. */
+    for (size_t ki = 0; ki < nkeys; ki++) {
+        const char *key = keys[ki];
+        size_t kl = strlen(key);
+        if (kl < 14 || strcmp(key + kl - 7, "_edited") != 0) continue;
+        if (strncmp(key, "verify_", 7) != 0) continue;
+        char *raw = db_load(db, key, &err);
+        free(err); err = NULL;
+        if (!raw) continue;
+        json_t *rec = json_parse(raw, &err);
+        free(err); err = NULL;
+        char edit_ts[64] = "";
+        if (rec) ve_json_str_field(rec && rec->type == JSON_OBJECT ? raw : raw, "edited_at", edit_ts, sizeof(edit_ts));
+        bool del = (edit_ts[0] && strcmp(edit_ts, cutoff) < 0);
+        if (!del && !edit_ts[0]) {
+            char *base = (char*)malloc(kl - 7 + 1);
+            memcpy(base, key, kl - 7);
+            base[kl - 7] = '\0';
+            json_t *arr = ve_load_array(db, base);
+            if (arr && arr->c.count > 0) {
+                const char *ca = ve_event_created(arr->c.items[arr->c.count - 1]);
+                if (ca[0] && strcmp(ca, cutoff) < 0) del = true;
+            }
+            if (arr) json_free(arr);
+            free(base);
+        }
+        if (rec) json_free(rec);
+        free(raw);
+        if (del) db_delete(db, key);
+    }
+
+    /* Rule 3: age expiry, globally, protecting referenced events. */
+    for (size_t ki = 0; ki < nkeys; ki++) {
+        const char *key = keys[ki];
+        if (strncmp(key, "verify_", 7) != 0) continue;
+        size_t kl = strlen(key);
+        if (kl >= 7 && strcmp(key + kl - 7, "_edited") == 0) continue;
+        char *ek = (char*)malloc(kl + 9);
+        sprintf(ek, "%s:edited", key);
+        bool referenced = db_exists(db, ek);
+        free(ek);
+        json_t *arr = ve_load_array(db, key);
+        if (!arr) continue;
+        size_t orig_last = arr->c.count ? arr->c.count - 1 : 0;
+        bool changed = false;
+        for (size_t idx = arr->c.count; idx-- > 0;) {
+            const char *ca = ve_event_created(arr->c.items[idx]);
+            if (strcmp(ca, cutoff) < 0 && !(referenced && idx == orig_last)) {
+                json_array_remove(arr, idx);
+                changed = true;
+            }
+        }
+        if (changed) ve_save_array(db, key, arr);
+        json_free(arr);
+    }
+
+    /* Rule 4: global cap over unreferenced events. */
+    {
+        typedef struct { char *created; char *key; size_t idx; bool referenced; } ve_ent_t;
+        ve_ent_t *ents = NULL;
+        size_t nent = 0, capent = 0;
+        for (size_t ki = 0; ki < nkeys; ki++) {
+            const char *key = keys[ki];
+            if (strncmp(key, "verify_", 7) != 0) continue;
+            size_t kl = strlen(key);
+            if (kl >= 7 && strcmp(key + kl - 7, "_edited") == 0) continue;
+            char *ek = (char*)malloc(kl + 9);
+            sprintf(ek, "%s:edited", key);
+            bool referenced = db_exists(db, ek);
+            free(ek);
+            json_t *arr = ve_load_array(db, key);
+            if (!arr) continue;
+            for (size_t idx = 0; idx < arr->c.count; idx++) {
+                if (nent == capent) {
+                    capent = capent ? capent * 2 : 64;
+                    ents = (ve_ent_t*)realloc(ents, capent * sizeof(ve_ent_t));
+                }
+                ents[nent].created = xstrdup(ve_event_created(arr->c.items[idx]));
+                ents[nent].key = xstrdup(key);
+                ents[nent].idx = idx;
+                ents[nent].referenced = referenced && (idx == arr->c.count - 1);
+                nent++;
+            }
+            json_free(arr);
+        }
+        if (nent > VERIFY_MAX_TOTAL_UNREFERENCED_EVENTS) {
+            /* sort indices newest-first by created_at (insertion sort
+             * over pointers into ents; bounded work for gate-scale data,
+             * and the cap only triggers on very large ledgers) */
+            size_t *order = (size_t*)malloc(nent * sizeof(size_t));
+            for (size_t i = 0; i < nent; i++) order[i] = i;
+            for (size_t a = 1; a < nent; a++) {
+                size_t v = order[a];
+                size_t b = a;
+                while (b > 0 && strcmp(ents[order[b - 1]].created, ents[v].created) < 0) {
+                    order[b] = order[b - 1];
+                    b--;
+                }
+                order[b] = v;
+            }
+            bool *keep = (bool*)calloc(nent, sizeof(bool));
+            for (size_t i = 0; i < nent && i < VERIFY_MAX_TOTAL_UNREFERENCED_EVENTS; i++)
+                keep[order[i]] = true;
+            /* delete unreferenced + unkept, per key from the back */
+            for (size_t ki = 0; ki < nkeys; ki++) {
+                const char *key = keys[ki];
+                json_t *arr = ve_load_array(db, key);
+                if (!arr) continue;
+                bool changed = false;
+                for (size_t idx = arr->c.count; idx-- > 0;) {
+                    for (size_t e = 0; e < nent; e++) {
+                        if (strcmp(ents[e].key, key) == 0 && ents[e].idx == idx &&
+                            !ents[e].referenced && !keep[e]) {
+                            json_array_remove(arr, idx);
+                            changed = true;
+                            break;
+                        }
+                    }
+                }
+                if (changed) ve_save_array(db, key, arr);
+                json_free(arr);
+            }
+            free(keep);
+            free(order);
+        }
+        for (size_t e = 0; e < nent; e++) { free(ents[e].created); free(ents[e].key); }
+        free(ents);
+    }
+
+    for (size_t ki = 0; ki < nkeys; ki++) free(keys[ki]);
+    free(keys);
+    db_close(db);
+    return true;
 }
 
 bool verification_mark_edited(const char *db_dir, const char *session_id,

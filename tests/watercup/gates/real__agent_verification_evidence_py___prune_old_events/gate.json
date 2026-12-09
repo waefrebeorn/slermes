@@ -7,7 +7,11 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_prune_old_events",
   "inputs": [
-    "{\"expected\": \"1\"}"
+    "{\"gen\":{\"n\":105,\"status\":\"passed\",\"last_status\":\"failed\"}}",
+    "{\"keys\":[{\"sid\":\"s\",\"root\":\"r\",\"events\":[{\"at\":\"2020-01-01T00:00:00.000000+00:00\",\"status\":\"passed\"},{\"at\":\"2020-01-01T00:00:01.000000+00:00\",\"status\":\"failed\"},{\"at\":\"2026-12-08T00:00:00.000000+00:00\",\"status\":\"passed\"}]}]}",
+    "{\"keys\":[{\"sid\":\"s\",\"root\":\"r\",\"events\":[{\"at\":\"2020-01-01T00:00:00.000000+00:00\",\"status\":\"passed\"},{\"at\":\"2020-01-01T00:00:01.000000+00:00\",\"status\":\"failed\"}],\"state\":{\"last\":1,\"edited_at\":\"2026-12-08T00:00:00.000000+00:00\"}}]}",
+    "{\"keys\":[{\"sid\":\"s\",\"root\":\"r\",\"events\":[{\"at\":\"2026-12-08T00:00:00.000000+00:00\",\"status\":\"passed\"},{\"at\":\"2026-12-08T00:00:01.000000+00:00\",\"status\":\"failed\"}],\"state\":{\"last\":0,\"edited_at\":\"2020-01-01T00:00:00.000000+00:00\"}}]}",
+    "{\"keys\":[{\"sid\":\"s\",\"root\":\"r\",\"events\":[{\"at\":\"2026-12-08T00:00:00.000000+00:00\",\"status\":\"passed\"}]},{\"sid\":\"s2\",\"root\":\"r\",\"events\":[{\"at\":\"2020-01-01T00:00:00.000000+00:00\",\"status\":\"passed\"},{\"at\":\"2020-01-01T00:00:01.000000+00:00\",\"status\":\"failed\"}]}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): no C port existed; added verify_prune_old_events (verification_evidence.c) translating all four Python rules to the libdb layout (per-key cap 100, state expiry, age expiry protecting the referenced newest event, global cap 10000 unreferenced). Twin strengthened (generated twin seeded one fixed fresh row) to seed crafted SQL rows and render count|first|last|state-exists|total; harness seeds the equivalent libdb records. 5 cases (generated 105-cap, age expiry, referenced-old protected by fresh edit, stale-edit state expiry with fresh events kept, other-key age expiry). Port note: enumeration reads the directory directly because libdb make_path sanitizes ':' to '_' in file names, so db_list keys no longer carry the logical 'verify:' prefix. Rule 4 (global cap) implemented but unmeasured at gate scale. Sibling _insert_evidence re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_py___prune_old_events"
   ],
