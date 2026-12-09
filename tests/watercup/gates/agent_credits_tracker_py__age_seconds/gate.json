@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_credits_tracker_age_seconds",
+  "c_fn": "credits_age_seconds",
   "py_module": "agent/credits_tracker.py",
   "py_fn": "CreditsState.age_seconds",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"captured_at\": 0, \"now\": 1000.0}",
+    "{\"captured_at\": -5, \"now\": 1000.0}",
+    "{\"captured_at\": 500.0, \"now\": 1000.0}",
+    "{\"captured_at\": 500.25, \"now\": 1000.5}",
+    "{\"captured_at\": 1000.0, \"now\": 1000.0}",
+    "{\"captured_at\": 1500.0, \"now\": 1000.0}",
+    "{\"now\": 1000.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +29,7 @@
     "src"
   ],
   "py_fn_repaired_from": "age_seconds",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new credits_age_seconds port; twin patches time seam. wc_fast MATCH, 7 fixtures."
 }
