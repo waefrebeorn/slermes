@@ -7,7 +7,24 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_strip_command_prefix",
   "inputs": [
-    "{\"tokens\": [\"timeout\", \"5\", \"pytest\", \"-q\"], \"expected\": \"['pytest', '-q']\"}"
+    "{\"tokens\":[\"pytest\",\"-q\"]}",
+    "{\"tokens\":[\"env\",\"FOO=1\",\"pytest\"]}",
+    "{\"tokens\":[\"FOO=1\",\"BAR=2\",\"make\",\"test\"]}",
+    "{\"tokens\":[\"command\",\"time\",\"noglob\",\"ls\"]}",
+    "{\"tokens\":[\"timeout\",\"5\",\"pytest\"]}",
+    "{\"tokens\":[\"timeout\",\"--preserve-status\",\"5m\",\"pytest\",\"-q\"]}",
+    "{\"tokens\":[\"timeout\",\"-s\",\"KILL\",\"10\",\"pytest\"]}",
+    "{\"tokens\":[\"timeout\",\"--signal=KILL\",\"10\",\"pytest\"]}",
+    "{\"tokens\":[\"timeout\",\"--bad\",\"5\",\"pytest\"]}",
+    "{\"tokens\":[\"timeout\",\"pytest\"]}",
+    "{\"tokens\":[\"nice\",\"-n\",\"5\",\"pytest\"]}",
+    "{\"tokens\":[\"nice\",\"-n5\",\"pytest\"]}",
+    "{\"tokens\":[\"nohup\",\"pytest\"]}",
+    "{\"tokens\":[\"stdbuf\",\"-oL\",\"pytest\"]}",
+    "{\"tokens\":[\"timeout\",\"5\"]}",
+    "{\"tokens\":[\"env\"]}",
+    "{\"tokens\":[\"-x=1\",\"pytest\"]}",
+    "{\"tokens\":[\"time\",\"timeout\",\"3\",\"ls\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,11 +39,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "previous_classification": "PORTED",
   "superseded_by": "agent_verification_evidence_py___strip_command_prefix",
   "note": "PORTED (measured shape). Strip command prefix timeout arm (probe-adjusted).",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_strip_command_prefix (verification_evidence.c); the twin already passed fixture tokens, so harness/inputs changed (was expected-echo). 18 cases (plain, env + assignments, bare assignments, command/time/noglob chain, timeout duration, timeout flag option, valued option -s KILL, attached --signal=KILL, unknown option rejected, missing duration rejected, nice -n 5 / -n5 attached, nohup, stdbuf -oL attached, wrapper-only -> [], lone env -> [], dash assignment untouched, time+timeout chain). Port fix: wrapper skipping (timeout/nice/nohup/stdbuf with flag/valued/attached option widths and the timeout duration regex) was missing entirely. Sibling _is_temp_script_path re-measures MATCH. This commit also fixes verify_summarize_output strip semantics (both ends) ahead of its gate.",
   "supersedes": [
     "agent_verification_evidence_py___strip_command_prefix"
   ]

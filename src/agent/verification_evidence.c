@@ -324,14 +324,87 @@ int verify_find_subsequence(char **tokens, int n, char **needle, int m) {
     return found;
 }
 
-/* PoP: verify_strip_command_prefix @ agent/verification_evidence.py:_strip_command_prefix */
+/* PoP: verify_strip_command_prefix @ agent/verification_evidence.py:_strip_command_prefix
+ * env assignments, command/time/noglob, and status-preserving
+ * wrappers (timeout/nice/nohup/stdbuf) with their options and,
+ * for timeout, a duration argument. */
+static int ve_wrapper_width(const char *token, const char *const *flags, int nf,
+                            const char *const *valued, int nv) {
+    for (int k = 0; k < nf; k++)
+        if (strcmp(token, flags[k]) == 0) return 1;
+    for (int k = 0; k < nv; k++)
+        if (strcmp(token, valued[k]) == 0) return 2;
+    for (int k = 0; k < nv; k++) {
+        const char *v = valued[k];
+        if (v[0] == '-' && v[1] == '-') {
+            size_t vl = strlen(v);
+            if (strncmp(token, v, vl) == 0 && token[vl] == '=') return 1;
+        } else if (strncmp(token, v, strlen(v)) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int ve_is_duration(const char *t) {
+    const char *p = t;
+    int digits = 0;
+    while (*p >= '0' && *p <= '9') { p++; digits++; }
+    if (!digits) return 0;
+    if (*p == '.') {
+        p++;
+        int d2 = 0;
+        while (*p >= '0' && *p <= '9') { p++; d2++; }
+        if (!d2) return 0;
+    }
+    if (*p == 's' || *p == 'm' || *p == 'h' || *p == 'd') p++;
+    return *p == '\0';
+}
+
+/* Returns child index or -1 when the wrapper does not run a child. */
+static int ve_skip_wrapper(char **tokens, int n, int i) {
+    static const char *timeout_flags[] = {"-p", "--preserve-status", "-f", "--foreground", "-v", "--verbose"};
+    static const char *timeout_valued[] = {"-s", "--signal", "-k", "--kill-after"};
+    static const char *nice_valued[] = {"-n", "--adjustment"};
+    static const char *stdbuf_valued[] = {"-i", "-o", "-e", "--input", "--output", "--error"};
+    const char *const *flags = NULL;
+    const char *const *valued = NULL;
+    int nf = 0, nv = 0;
+    int is_timeout = strcmp(tokens[i], "timeout") == 0;
+    if (is_timeout) { flags = timeout_flags; nf = 6; valued = timeout_valued; nv = 4; }
+    else if (strcmp(tokens[i], "nice") == 0) { valued = nice_valued; nv = 2; }
+    else if (strcmp(tokens[i], "nohup") == 0) { }
+    else if (strcmp(tokens[i], "stdbuf") == 0) { valued = stdbuf_valued; nv = 6; }
+    else return -1;
+    i++;
+    while (i < n && tokens[i][0] == '-' && tokens[i][0] != '\0' && strcmp(tokens[i], "--") != 0) {
+        int w = ve_wrapper_width(tokens[i], flags, nf, valued, nv);
+        if (!w) return -1;
+        i += w;
+    }
+    if (i < n && strcmp(tokens[i], "--") == 0) i++;
+    if (is_timeout) {
+        if (i >= n || !ve_is_duration(tokens[i])) return -1;
+        i++;
+    }
+    return i;
+}
+
 char **verify_strip_command_prefix(char **tokens, int n, int *out_n) {
     int start = 0;
     if (n > 0 && strcmp(tokens[0], "env") == 0) start = 1;
     while (start < n && strchr(tokens[start], '=') && tokens[start][0] != '-') start++;
-    while (start < n && (strcmp(tokens[start], "command")==0 ||
-                         strcmp(tokens[start], "time")==0 ||
-                         strcmp(tokens[start], "noglob")==0)) start++;
+    while (start < n) {
+        if (strcmp(tokens[start], "command") == 0 ||
+            strcmp(tokens[start], "time") == 0 ||
+            strcmp(tokens[start], "noglob") == 0) {
+            start++;
+        } else {
+            int child = ve_skip_wrapper(tokens, n, start);
+            if (child < 0) break;
+            start = child;
+        }
+    }
     *out_n = n - start;
     return tokens + start;
 }
@@ -689,10 +762,12 @@ char **verify_find_ad_hoc_match(const char *command, const char *root, int *out_
 /* PoP: verify_summarize_output @ agent/verification_evidence.py:_summarize_output */
 char *verify_summarize_output(const char *output) {
     const char *text = output ? output : "";
-    /* strip trailing whitespace minimally */
+    /* Python: (output or "").strip() -- both ends, all whitespace. */
+    while (*text == ' ' || *text == 9 || *text == 10 || *text == 13 ||
+           *text == 11 || *text == 12) text++;
     size_t len = strlen(text);
-    /* trim trailing newlines/spaces */
-    while (len > 0 && (text[len-1]=='\n'||text[len-1]=='\r'||text[len-1]==' ')) len--;
+    while (len > 0 && (text[len-1] == ' ' || text[len-1] == 9 || text[len-1] == 10 ||
+                       text[len-1] == 13 || text[len-1] == 11 || text[len-1] == 12)) len--;
     if (len <= VERIFY_MAX_OUTPUT_SUMMARY_CHARS) {
         char *r = (char*)malloc(len+1);
         memcpy(r, text, len); r[len]='\0';
