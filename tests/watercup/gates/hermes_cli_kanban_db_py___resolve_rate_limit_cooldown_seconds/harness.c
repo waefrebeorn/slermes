@@ -1,25 +1,31 @@
-/* gate: hermes_cli_kanban_db_py___resolve_rate_limit_cooldown_seconds — traced copy of kanban_resolve_rate_limit_cooldown_seconds */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int kanban_resolve_rate_limit_cooldown_seconds(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("kanban_resolve_rate_limit_cooldown_seconds");
-    int result = kanban_resolve_rate_limit_cooldown_seconds(input);
-    WCUP_VALINT(result);
+extern long kb_env_int_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("kb_env_int_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    long r = kb_env_int_json(fx);
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%ld", r);
+    WCUP_VALSTR(buf);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("kanban_resolve_rate_limit_cooldown_seconds");
+    WCUP_END("kb_env_int_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s kanban_resolve_rate_limit_cooldown_seconds <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

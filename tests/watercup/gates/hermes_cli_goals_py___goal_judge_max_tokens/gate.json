@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "goal_judge_max_tokens_resolved",
+  "c_fn": "gl_judge_setting_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "_goal_judge_max_tokens",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"present\": true, \"value\": 8192, \"default\": 4096}",
+    "{\"present\": true, \"value\": 0, \"default\": 4096}",
+    "{\"present\": true, \"value\": -5, \"default\": 4096}",
+    "{\"present\": true, \"value\": \"2048\", \"default\": 4096}",
+    "{\"present\": true, \"value\": \"junk\", \"default\": 4096}",
+    "{\"present\": false, \"default\": 4096}",
+    "{\"present\": true, \"value\": 1500.9, \"default\": 4096}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -28,9 +30,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl_judge_setting_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_goals_py___goal_judge_max_tokens"
   ]

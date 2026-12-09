@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "field_index",
+  "c_fn": "gl_has_contract_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "has_contract",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"has_state\": true, \"contract\": {\"outcome\": \"ship it\"}}",
+    "{\"has_state\": true, \"contract\": {\"outcome\": \"  \"}}",
+    "{\"has_state\": true, \"contract\": null}",
+    "{\"has_state\": false, \"contract\": {\"outcome\": \"x\"}}",
+    "{\"has_state\": true, \"contract\": {}}",
+    "{\"has_state\": true, \"contract\": {\"verification\": \"tests pass\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl_has_contract_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_goals_py__has_contract"
   ]

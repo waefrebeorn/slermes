@@ -1031,3 +1031,131 @@ int hermes_cli_goals_u_state(const char *arg) {
     printf("%s\n", g_state);
     return 0;
 }
+
+/* ── Fixture-shaped goal ports ─────────────────────────────────────── */
+
+static bool gl_py_int(const json_t *v, long *out) {
+    if (!v || v->type == JSON_NULL) return false;
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1 : 0; return true; }
+    if (v->type == JSON_NUMBER) { *out = (long)v->num_val; return true; }
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *q = v->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        const char *e = q + strlen(q);
+        while (e > q && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r')) e--;
+        char clean[128];
+        size_t ci = 0;
+        bool bad = false;
+        for (const char *t = q; t < e; t++) {
+            if (*t == '_') {
+                if (t == q || !(t[-1] >= '0' && t[-1] <= '9') ||
+                    !(t + 1 < e && t[1] >= '0' && t[1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = *t;
+        }
+        clean[ci] = '\0';
+        if (bad || ci == 0) return false;
+        char *ep = NULL;
+        long val = strtol(clean, &ep, 10);
+        if (ep == clean || !ep || *ep) return false;
+        *out = val;
+        return true;
+    }
+    return false;
+}
+
+/* PoP: gl_judge_setting_json @ hermes_cli/goals.py:_goal_judge_setting (cast=int arm) */
+/* fx = {"present": bool, "value": any, "default": int} */
+long gl_judge_setting_json(const json_t *fx) {
+    const json_t *dv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "default") : NULL;
+    long dflt = (dv && dv->type == JSON_NUMBER) ? (long)dv->num_val : 0;
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "present") : NULL;
+    bool present = pv && pv->type == JSON_BOOL && pv->bool_val;
+    const json_t *v = present ? json_obj_get(fx, "value") : NULL;
+    if (!present) {
+        /* .get(key, default) → cast(default); default is int here */
+        v = dv;
+    }
+    long out = 0;
+    if (gl_py_int(v, &out) && out > 0) return out;
+    return dflt;
+}
+
+/* PoP: gl_session_waiting_json @ hermes_cli/goals.py:_session_waiting */
+/* fx = {"session_id": str|null, "waiting": bool, "raises": bool} */
+bool gl_session_waiting_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "session_id") : NULL;
+    const char *sid = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    if (!*sid) return false;
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return false;
+    const json_t *wv = json_obj_get(fx, "waiting");
+    return wv && wv->type == JSON_BOOL && wv->bool_val;
+}
+
+/* PoP: gl_has_contract_json @ hermes_cli/goals.py:GoalManager.has_contract */
+/* fx = {"has_state": bool, "contract": {...}|null} */
+bool gl_has_contract_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "has_state") : NULL;
+    if (!hv || hv->type != JSON_BOOL || !hv->bool_val) return false;
+    const json_t *c = json_obj_get(fx, "contract");
+    if (!c || c->type != JSON_OBJECT) return false;
+    static const char *const FIELDS[] = {"outcome", "verification", "constraints", "boundaries", "stop_when", NULL};
+    for (int i = 0; FIELDS[i]; i++) {
+        const json_t *v = json_obj_get(c, FIELDS[i]);
+        if (v && v->type == JSON_STRING && v->str_val) {
+            const char *q = v->str_val;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            if (*q) return true;
+        }
+    }
+    return false;
+}
+
+static char *gl_py_str_scalar(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    if (v->type == JSON_STRING) return strdup(v->str_val ? v->str_val : "");
+    if (v->type == JSON_BOOL) return strdup(v->bool_val ? "True" : "False");
+    if (v->type == JSON_NUMBER) {
+        double x = v->num_val;
+        char tmp[64];
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18) {
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+            return strdup(tmp);
+        }
+        int prec;
+        for (prec = 15; prec <= 17; prec++) {
+            snprintf(tmp, sizeof(tmp), "%.*g", prec, x);
+            if (strtod(tmp, NULL) == x) break;
+        }
+        return strdup(tmp);
+    }
+    return strdup("");
+}
+
+/* PoP: gl_render_subgoals_json @ hermes_cli/goals.py:GoalState.render_subgoals_block */
+/* fx = {"subgoals": [any]} */
+char *gl_render_subgoals_json(const json_t *fx) {
+    const json_t *subs = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "subgoals") : NULL;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    if (subs && subs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < subs->c.count; i++) {
+            char *t = gl_py_str_scalar(subs->c.items[i]);
+            char *piece = NULL;
+            asprintf(&piece, "%s- %zu. %s", i ? "\n" : "", i + 1, t);
+            free(t);
+            size_t l = strlen(piece);
+            if (len + l + 1 > cap) {
+                cap = (len + l + 1) * 2 + 64;
+                out = (char *)realloc(out, cap);
+            }
+            memcpy(out + len, piece, l);
+            len += l;
+            out[len] = '\0';
+            free(piece);
+        }
+    }
+    return out ? out : strdup("");
+}

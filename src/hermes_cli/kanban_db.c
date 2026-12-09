@@ -2310,3 +2310,35 @@ long kdb_purge_stale_done_notify_subs(sqlite3 *conn, long max_age_days)
     kdb_write_end(conn, deleted >= 0);
     return deleted;
 }
+
+/* PoP: kb_env_int_json @ hermes_cli/kanban_db.py:_env_int (minimum=0 arm) */
+/* fx = {"raw": str|null, "default": int} */
+long kb_env_int_json(const json_t *fx) {
+    const json_t *dv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "default") : NULL;
+    long dflt = (dv && dv->type == JSON_NUMBER) ? (long)dv->num_val : 0;
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    const char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                       q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len == 0) return dflt;
+    char clean[128];
+    size_t ci = 0;
+    bool bad = false;
+    for (size_t i = 0; i < len; i++) {
+        if (q[i] == '_') {
+            if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                !(i + 1 < len && q[i+1] >= '0' && q[i+1] <= '9')) bad = true;
+            continue;
+        }
+        if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+    }
+    clean[ci] = '\0';
+    if (bad || ci == 0) return dflt;
+    char *ep = NULL;
+    long val = strtol(clean, &ep, 10);
+    if (ep == clean || !ep || *ep) return dflt;
+    return val >= 0 ? val : dflt;
+}

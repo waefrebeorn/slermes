@@ -191,3 +191,54 @@ int hermes_cli_gateway_enroll_u_warn_if_secondary_multiplex_profile(const char *
             profiles_sep[1] ? profiles_sep + 1 : "?");
     return 1;
 }
+
+/* PoP: ge_resolve_connector_url_json @ hermes_cli/gateway_enroll.py:_resolve_connector_url */
+/* fx = {"override": str|null, "env_url": str|null, "config_url": str|null, "config_raises": bool} */
+char *ge_resolve_connector_url_json(const json_t *fx) {
+    const json_t *ov = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "override") : NULL;
+    const char *override = (ov && ov->type == JSON_STRING && ov->str_val) ? ov->str_val : "";
+    const json_t *ev = fx ? json_obj_get(fx, "env_url") : NULL;
+    const char *env_url = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+    const char *raw_src = *override ? override : env_url;
+    char raw[1200];
+    snprintf(raw, sizeof(raw), "%s", raw_src);
+    /* strip */
+    char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                       q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    q[len] = '\0';
+    if (!*q) {
+        const json_t *cr = fx ? json_obj_get(fx, "config_raises") : NULL;
+        if (!(cr && cr->type == JSON_BOOL && cr->bool_val)) {
+            const json_t *cv = fx ? json_obj_get(fx, "config_url") : NULL;
+            const char *cfg = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+            snprintf(raw, sizeof(raw), "%s", cfg);
+            q = raw;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            len = strlen(q);
+            while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                               q[len-1] == '\n' || q[len-1] == '\r')) len--;
+            q[len] = '\0';
+        }
+    }
+    if (!*q) return NULL;
+    char buf[1200];
+    snprintf(buf, sizeof(buf), "%s", q);
+    if (strncmp(buf, "ws://", 5) == 0) {
+        char tmp[1200];
+        snprintf(tmp, sizeof(tmp), "http://%s", buf + 5);
+        snprintf(buf, sizeof(buf), "%s", tmp);
+    } else if (strncmp(buf, "wss://", 6) == 0) {
+        char tmp[1200];
+        snprintf(tmp, sizeof(tmp), "https://%s", buf + 6);
+        snprintf(buf, sizeof(buf), "%s", tmp);
+    }
+    size_t bl = strlen(buf);
+    while (bl > 0 && buf[bl - 1] == '/') buf[--bl] = '\0';
+    /* removesuffix("/relay") — applied AFTER rstrip in Python: rstrip then
+     * suffix removal (no second rstrip). */
+    if (bl >= 6 && strcmp(buf + bl - 6, "/relay") == 0) buf[bl - 6] = '\0';
+    return strdup(buf);
+}

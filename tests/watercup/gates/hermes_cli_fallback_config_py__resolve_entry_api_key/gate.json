@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_fallback_config_resolve_entry_api_key",
+  "c_fn": "fc_resolve_entry_api_key_json",
   "py_module": "hermes_cli/fallback_config.py",
   "py_fn": "resolve_entry_api_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"entry\": {\"api_key\": \" inline-key \"}}",
+    "{\"entry\": {\"api_key\": \"\", \"key_env\": \"MY_KEY\"}, \"secrets\": {\"MY_KEY\": \"secret-val\"}}",
+    "{\"entry\": {\"key_env\": \"MY_KEY\"}, \"secrets\": {\"MY_KEY\": \"  spaced  \"}}",
+    "{\"entry\": {\"api_key_env\": \"OTHER\"}, \"secrets\": {\"OTHER\": \"v2\"}}",
+    "{\"entry\": {\"key_env\": \"MISSING\"}, \"secrets\": {}}",
+    "{\"entry\": {}}",
+    "{\"entry\": null}",
+    "{\"entry\": {\"api_key\": 123}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new fc_resolve_entry_api_key_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_fallback_config_py__resolve_entry_api_key"
   ]

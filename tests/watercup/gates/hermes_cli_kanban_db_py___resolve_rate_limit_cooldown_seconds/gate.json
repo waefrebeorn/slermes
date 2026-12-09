@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kanban_resolve_rate_limit_cooldown_seconds",
+  "c_fn": "kb_env_int_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_resolve_rate_limit_cooldown_seconds",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw\": \"120\", \"default\": 300}",
+    "{\"raw\": null, \"default\": 300}",
+    "{\"raw\": \"0\", \"default\": 300}",
+    "{\"raw\": \"1_5\", \"default\": 300}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -28,9 +27,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): kb_env_int_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_kanban_db_py___resolve_rate_limit_cooldown_seconds"
   ]

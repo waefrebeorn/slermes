@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "field_index",
+  "c_fn": "gl_render_subgoals_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "render_subgoals_block",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"subgoals\": [\"first\", \"second\"]}",
+    "{\"subgoals\": []}",
+    "{\"subgoals\": [\"only one\"]}",
+    "{\"subgoals\": [1, \"two\", null]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl_render_subgoals_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_goals_py__render_subgoals_block"
   ]

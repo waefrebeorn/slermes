@@ -192,3 +192,65 @@ int hermes_cli_fallback_config_resolve_entry_api_key(const char *arg) {
     printf("\n");
     return 0;
 }
+
+/* PoP: fc_resolve_entry_api_key_json @ hermes_cli/fallback_config.py:resolve_entry_api_key */
+/* fx = {"entry": {...}|null, "secrets": {name: value|null}} → malloc'd or NULL */
+static char *fc_str_or_empty(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return strdup("");
+    if (v->type == JSON_STRING) return strdup(v->str_val ? v->str_val : "");
+    if (v->type == JSON_BOOL) return strdup(v->bool_val ? "True" : "False");
+    if (v->type == JSON_NUMBER) {
+        char tmp[64];
+        double x = v->num_val;
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+        else
+            snprintf(tmp, sizeof(tmp), "%.17g", x);
+        return strdup(tmp);
+    }
+    return strdup("");
+}
+static char *fc_strip_dup(const char *s) {
+    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
+    size_t len = strlen(s);
+    while (len > 0 && (s[len-1] == ' ' || s[len-1] == '\t' ||
+                       s[len-1] == '\n' || s[len-1] == '\r')) len--;
+    char *out = malloc(len + 1);
+    memcpy(out, s, len);
+    out[len] = '\0';
+    return out;
+}
+char *fc_resolve_entry_api_key_json(const json_t *fx) {
+    const json_t *e = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entry") : NULL;
+    if (!e || e->type != JSON_OBJECT) return NULL;
+    char *raw = fc_str_or_empty(json_obj_get(e, "api_key"));
+    char *inline_key = fc_strip_dup(raw);
+    free(raw);
+    if (*inline_key) return inline_key;
+    free(inline_key);
+    char *ke_raw = fc_str_or_empty(json_obj_get(e, "key_env"));
+    char *ke = fc_strip_dup(ke_raw);
+    free(ke_raw);
+    if (!*ke) {
+        free(ke);
+        ke_raw = fc_str_or_empty(json_obj_get(e, "api_key_env"));
+        ke = fc_strip_dup(ke_raw);
+        free(ke_raw);
+    }
+    if (!*ke) {
+        free(ke);
+        return NULL;
+    }
+    const json_t *secrets = json_obj_get(fx, "secrets");
+    const json_t *sv = secrets && secrets->type == JSON_OBJECT ? json_obj_get(secrets, ke) : NULL;
+    free(ke);
+    char *sraw = fc_str_or_empty(sv);
+    char *out = fc_strip_dup(sraw);
+    free(sraw);
+    /* (get_secret(...) or "").strip() or None */
+    if (!*out) {
+        free(out);
+        return NULL;
+    }
+    return out;
+}

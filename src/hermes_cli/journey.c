@@ -275,3 +275,73 @@ char *hermes_cli_journey_u_ensure_contrast(const char *arg){
         if(_ec_ratio(cand,bg)>=minimum){ char o[8]; _ec_to_hex(cand,o,sizeof o); return strdup(o); } }
     char o[8]; _ec_to_hex(pole,o,sizeof o); return strdup(o);
 }
+
+/* PoP: jr_fade_json @ hermes_cli/journey.py:_fade */
+/* fx = {"base": str|null, "alpha": float, "bg": str} */
+static bool jr_hex_to_rgb(const char *s, long *r, long *g, long *b) {
+    *r = 255; *g = 215; *b = 0;
+    if (!s) return false;
+    const char *q = s;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    if (*q == '#') q++;
+    size_t sl = strlen(q);
+    char buf[16];
+    if (sl == 3 && sl + 1 < sizeof(buf)) {
+        buf[0] = q[0]; buf[1] = q[0];
+        buf[2] = q[1]; buf[3] = q[1];
+        buf[4] = q[2]; buf[5] = q[2];
+        buf[6] = '\0';
+        q = buf;
+        sl = 6;
+    }
+    if (sl < 6) return false;
+    char tmp[3];
+    char *ep = NULL;
+    tmp[0] = q[0]; tmp[1] = q[1]; tmp[2] = '\0';
+    long v0 = strtol(tmp, &ep, 16);
+    if (!ep || *ep) return false;
+    tmp[0] = q[2]; tmp[1] = q[3];
+    long v1 = strtol(tmp, &ep, 16);
+    if (!ep || *ep) return false;
+    tmp[0] = q[4]; tmp[1] = q[5];
+    long v2 = strtol(tmp, &ep, 16);
+    if (!ep || *ep) return false;
+    *r = v0; *g = v1; *b = v2;
+    return true;
+}
+static double jr_clamp(double v, double lo, double hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+static long jr_round_half_even(double x) {
+    /* Python round(): banker's rounding */
+    double fl = (double)(long long)x;
+    double frac = x - fl;
+    if (frac < 0.5) return (long)fl;
+    if (frac > 0.5) return (long)fl + 1;
+    /* exactly .5 (within fp) */
+    long base = (long)fl;
+    return (base % 2 == 0) ? base : base + 1;
+}
+char *jr_fade_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "base") : NULL;
+    const char *base = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : NULL;
+    if (!base || !*base) return NULL;
+    const json_t *av = json_obj_get(fx, "alpha");
+    double alpha = (av && av->type == JSON_NUMBER) ? av->num_val : 1.0;
+    if (alpha >= 0.999) return strdup(base);
+    const json_t *gv = json_obj_get(fx, "bg");
+    const char *bg = (gv && gv->type == JSON_STRING && gv->str_val) ? gv->str_val : "";
+    long br, bgc, bb, fr, fg, fb;
+    jr_hex_to_rgb(bg, &br, &bgc, &bb);
+    jr_hex_to_rgb(base, &fr, &fg, &fb);
+    double t = jr_clamp(alpha, 0.0, 1.0);
+    long cr = jr_round_half_even(br + (fr - br) * t);
+    long cg = jr_round_half_even(bgc + (fg - bgc) * t);
+    long cb = jr_round_half_even(bb + (fb - bb) * t);
+    cr = (long)jr_clamp((double)cr, 0, 255);
+    cg = (long)jr_clamp((double)cg, 0, 255);
+    cb = (long)jr_clamp((double)cb, 0, 255);
+    char *out = NULL;
+    asprintf(&out, "#%02lX%02lX%02lX", cr, cg, cb);
+    return out;
+}

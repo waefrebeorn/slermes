@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_journey_u_fade",
+  "c_fn": "jr_fade_json",
   "py_module": "hermes_cli/journey.py",
   "py_fn": "_fade",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"base\": \"#FF0000\", \"alpha\": 0.999, \"bg\": \"#000000\"}",
+    "{\"base\": \"#FF0000\", \"alpha\": 1.0, \"bg\": \"#000000\"}",
+    "{\"base\": \"#FF0000\", \"alpha\": 0.0, \"bg\": \"#102030\"}",
+    "{\"base\": \"#FF0000\", \"alpha\": 0.5, \"bg\": \"#000000\"}",
+    "{\"base\": \"#00FF00\", \"alpha\": 0.25, \"bg\": \"#FFFFFF\"}",
+    "{\"base\": null, \"alpha\": 0.5, \"bg\": \"#000000\"}",
+    "{\"base\": \"\", \"alpha\": 0.5, \"bg\": \"#000000\"}",
+    "{\"base\": \"#F00\", \"alpha\": 0.5, \"bg\": \"#000\"}",
+    "{\"base\": \"not-a-color\", \"alpha\": 0.5, \"bg\": \"#000000\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +30,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new jr_fade_json (banker rounding). wc_fast MATCH, 9 fixtures.",
   "supersedes": [
     "port__hermes_cli_journey_py___fade"
   ]

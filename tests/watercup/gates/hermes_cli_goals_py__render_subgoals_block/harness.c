@@ -1,25 +1,30 @@
-/* gate: hermes_cli_goals_py__render_subgoals_block — traced copy of field_index */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int field_index(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("field_index");
-    int result = field_index(input);
-    WCUP_VALINT(result);
+extern char *gl_render_subgoals_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("gl_render_subgoals_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = gl_render_subgoals_json(fx);
+    WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("field_index");
+    WCUP_END("gl_render_subgoals_json");
+    free(r);
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s field_index <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }
