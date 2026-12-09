@@ -30,8 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "STUB_GATE",
   "py_fn_repaired_from": "has_items",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "STORE NOW EXISTS, READER STILL UNVERIFIED. tools/todo_tool.c previously had no data path at all (_items NULL, _item_count 0, no setter in src/), so this function could only take its empty branch. todo_tool_set_items() now populates the store from JSON and todo_tool_items_json() exposes the order; _normalize_order is verified against LIVE Python (11/11). This reader has NOT been exercised against Python, so it stays unmeasured rather than assumed fixed by proximity."
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured NON-DISCRIMINATING during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin."
 }

@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
-  "previous_classification": "DEAD_PATH"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured NON-DISCRIMINATING during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin.",
+  "previous_classification": "UNMEASURED"
 }

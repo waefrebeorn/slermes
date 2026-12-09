@@ -30,12 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable"
   ],
-  "previous_classification": "DUPLICATE",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured GATE_DEFECT on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured FIXTURE UNFIT during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin.",
   "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
   "superseded_by": "hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable"
 }

@@ -23,9 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_main_py___parse_pe_machine"
   ],
-  "note": "UNMEASURED (documented): LIVE main imports retired hook from old_updater_main which always raises RetiredUpdaterHook; constant behavior cannot discriminate. Left unmeasured deliberately."
+  "note": "UNMEASURED (documented): LIVE main imports retired hook from old_updater_main which always raises RetiredUpdaterHook; constant behavior cannot discriminate. Left unmeasured deliberately.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured FIXTURE UNFIT during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin."
 }

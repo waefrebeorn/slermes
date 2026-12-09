@@ -22,6 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "PY TARGET GONE: hermes_cli/cli_commands_mixin.py has no _handle_subgoal_command in the live tree (wc_run verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted."
+  "classification": "STUB_GATE",
+  "note": "PY TARGET GONE: hermes_cli/cli_commands_mixin.py has no _handle_subgoal_command in the live tree (wc_run verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured FIXTURE UNFIT during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin."
 }

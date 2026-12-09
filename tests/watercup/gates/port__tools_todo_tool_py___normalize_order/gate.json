@@ -33,8 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
+  "classification": "STUB_GATE",
   "py_fn_repaired_from": "_normalize_order",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "STORE IMPLEMENTED AND _normalize_order VERIFIED BEHAVIOURALLY (11 cases, 0 mismatches) -- see tests/test_todo_normalize_order_parity.py. The water-cup gate stays unmeasured because its harness emitted literal cups.\n\nWhat was fixed: the store was never populated (_items NULL, _item_count 0, no setter anywhere), so this function could only ever take its empty branch; and TodoItem had no parent field, so Python's 'return items unchanged when any item has a parent' rule -- nested lists keep authored order because lifting a step tears a subtask from its siblings -- was inexpressible. Added todo_tool_set_items() (JSON in), todo_tool_items_json() (order out, for the test) and the field plus guard. The reorder arithmetic itself was already correct."
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured FIXTURE UNFIT during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin."
 }

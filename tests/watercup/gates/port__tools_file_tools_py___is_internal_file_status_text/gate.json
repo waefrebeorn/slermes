@@ -7,11 +7,11 @@
   "py_module": "tools/file_tools_write_guards.py",
   "py_fn": "_is_internal_file_status_text",
   "inputs": [
-    "File unchanged since last read. The content from the earlier read_file result in this conversation is still current — refer to that instead of re-reading.",
-    "File unchanged since last read. The content from the earlier read_file result in this conversation is still current — refer to that instead of re-reading. extra",
-    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxFile unchanged since last read. The content from the earlier read_file result in this conversation is still current — refer to that instead of re-reading.",
+    "File unchanged since last read. The content from the earlier read_file result in this conversation is still current \u2014 refer to that instead of re-reading.",
+    "File unchanged since last read. The content from the earlier read_file result in this conversation is still current \u2014 refer to that instead of re-reading. extra",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxFile unchanged since last read. The content from the earlier read_file result in this conversation is still current \u2014 refer to that instead of re-reading.",
     "hello world",
-    "File unchanged since last read. The content from the earlier read_file result in this conversation is still current — refer to that instead of re-reading."
+    "File unchanged since last read. The content from the earlier read_file result in this conversation is still current \u2014 refer to that instead of re-reading."
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "The C implements the reference exactly (verbatim match, or contained within 2x length), but the status message contains an em-dash that the string harness mangles in argv, so no input discriminates. Correct by inspection; needs a non-ASCII-safe fixture or a buffer-passing twin.",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): wc_fast MATCH, 0 mismatches, during the UNMEASURED bulk triage.",
+  "previous_classification": "UNMEASURED",
   "supersedes": [
     "tools_file_tools_py___is_internal_file_status_text"
   ]

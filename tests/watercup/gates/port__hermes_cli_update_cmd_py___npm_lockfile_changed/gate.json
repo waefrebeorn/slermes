@@ -32,12 +32,12 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_update_cmd_py___npm_lockfile_changed"
   ],
-  "previous_classification": "DUPLICATE",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NO_VERDICT on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured FIXTURE UNFIT during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin.",
   "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
   "superseded_by": "hermes_cli_update_cmd_py___npm_lockfile_changed"
 }

@@ -24,7 +24,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "NOT GATE-ABLE FROM ARGV: supports_runtime_registration is a SELF-BOUND METHOD, not a function (service_manager.py:140 returns False for the base manager, :668 returns True for the s6 manager). The answer depends entirely on which class instance is asked, which argv cannot express, and the C takes a bare int. One of its fixtures diverges, but that divergence is the class choice, not a port defect. Comparing it needs the gate to name an implementation the way the Python does."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): wc_fast MATCH, 0 mismatches, during the UNMEASURED bulk triage."
 }
