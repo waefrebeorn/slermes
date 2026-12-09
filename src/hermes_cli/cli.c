@@ -119,9 +119,10 @@ void cli_canonical_usage_free(cli_canonical_usage_t *u) {
 /* ── Reasoning-tag stripping (cli.py display surface) ───────────────── */
 
 static const char *CLI_REASONING_TAGS[] = {
-    "REASONING_SCRATCHPAD", "think", "thinking", "reasoning", "thought",
+    "think", "thinking", "reasoning", "thought", "REASONING_SCRATCHPAD",
+    "思考", "反思", "推理", "推敲", "mm:think",
 };
-#define CLI_N_REASONING_TAGS 5
+#define CLI_N_REASONING_TAGS 10
 
 static int cli_strcasestr_find(const char *hay, const char *needle,
                                size_t *out_at, size_t *out_len) {
@@ -137,11 +138,282 @@ static int cli_strcasestr_find(const char *hay, const char *needle,
     return 0;
 }
 
+/* Faithful _strip_reasoning_tags (cli_render.py): per-tag
+ * closed/unterminated/orphan passes in THINK_TAG_NAMES order,
+ * tool-call blocks with optional namespace prefixes, the
+ * boundary+name-gated <function name=...> pattern, stray
+ * closers, and the unterminated tool-call line patterns. */
+static int cli_ci_eq(const char *a, const char *b, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        if (tolower((unsigned char)a[i]) != tolower((unsigned char)b[i])) return 0;
+        if (a[i] == '\0') break;
+    }
+    return 1;
+}
+
+static int cli_wch(char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+           (c >= '0' && c <= '9') || c == '_';
+}
+
+static int cli_ws6(char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static const char *CLI_TOOL_TAGS2[] = {
+    "tool_call", "tool_calls", "tool_result", "function_call", "function_calls", "toolcall"
+};
+
+/* Parse "<" ["/"] [ns ":"] name at lt (lt[0]=='<'). Returns offset
+ * just past the matched name or -1. */
+static long cli_parse_tag(const char *lt, const char *const *names, int nnames, int *is_close) {
+    size_t i = 1;
+    *is_close = 0;
+    if (lt[i] == '/') { *is_close = 1; i++; }
+    size_t j = i;
+    while (cli_wch(lt[j]) || lt[j] == '.' || lt[j] == '-') j++;
+    if (j > i && lt[j] == ':') i = j + 1;
+    for (int k = 0; k < nnames; k++) {
+        size_t nl = strlen(names[k]);
+        if (cli_ci_eq(lt + i, names[k], nl) && !cli_wch(lt[i + nl]) == 0) { }
+        if (cli_ci_eq(lt + i, names[k], nl)) return (long)(i + nl);
+    }
+    return -1;
+}
+
+char *cli_strip_reasoning_tags(const char *text) {
+    if (!text) return strdup("");
+    char *cleaned = strdup(text);
+    if (!cleaned) return NULL;
+    /* 1. Reasoning tags, per-tag in THINK_TAG_NAMES order. */
+    for (int ti = 0; ti < CLI_N_REASONING_TAGS; ti++) {
+        const char *tag = CLI_REASONING_TAGS[ti];
+        char openpat[96], closepat[96];
+        snprintf(openpat, sizeof(openpat), "<%s>", tag);
+        snprintf(closepat, sizeof(closepat), "</%s>", tag);
+        for (;;) {
+            char *o = strcasestr(cleaned, openpat);
+            if (!o) break;
+            char *c = strcasestr(o + 1, closepat);
+            if (!c) break;
+            char *e = c + strlen(closepat);
+            while (cli_ws6(*e)) e++;
+            memmove(o, e, strlen(e) + 1);
+        }
+        {
+            char *o = strcasestr(cleaned, openpat);
+            if (o) *o = '\0';
+        }
+        for (;;) {
+            char *o = strcasestr(cleaned, closepat);
+            if (!o) break;
+            char *e = o + strlen(closepat);
+            while (cli_ws6(*e)) e++;
+            memmove(o, e, strlen(e) + 1);
+        }
+    }
+    /* 2. Tool-call blocks. */
+    for (int ti = 0; ti < 6; ti++) {
+        const char *tag = CLI_TOOL_TAGS2[ti];
+        const char *one[1] = {tag};
+        for (;;) {
+            char *scan = cleaned;
+            int removed = 0;
+            while (1) {
+                char *lt = strchr(scan, '<');
+                if (!lt) break;
+                int ic = 0;
+                long a = cli_parse_tag(lt, one, 1, &ic);
+                if (a < 0 || ic) { scan = lt + 1; continue; }
+                if (cli_wch(lt[a])) { scan = lt + 1; continue; }
+                char *gt = strchr(lt + a, '>');
+                if (!gt) break;
+                char *cs = gt + 1;
+                char *found = NULL;
+                size_t found_end = 0;
+                while (1) {
+                    char *cl = strchr(cs, '<');
+                    if (!cl) break;
+                    int ic2 = 0;
+                    long a2 = cli_parse_tag(cl, one, 1, &ic2);
+                    if (a2 >= 0 && ic2 && cl[a2] == '>') {
+                        found = cl;
+                        found_end = (size_t)(cl - cleaned) + (size_t)a2 + 1;
+                        break;
+                    }
+                    cs = cl + 1;
+                }
+                if (!found) break;
+                char *e = cleaned + found_end;
+                while (cli_ws6(*e)) e++;
+                memmove(lt, e, strlen(e) + 1);
+                removed = 1;
+                break;
+            }
+            if (!removed) break;
+        }
+    }
+    /* 3. Boundary+name-gated <function name="..."> blocks. */
+    for (;;) {
+        char *scan = cleaned;
+        int removed = 0;
+        while (1) {
+            char *lt = strcasestr(scan, "<function");
+            if (!lt) break;
+            size_t pos = (size_t)(lt - cleaned);
+            size_t q = pos;
+            while (q > 0 && (cleaned[q - 1] == ' ' || cleaned[q - 1] == 9)) q--;
+            int bok = (q == 0) || cleaned[q - 1] == 10 || cleaned[q - 1] == 13 ||
+                      cleaned[q - 1] == '.' || cleaned[q - 1] == '!' ||
+                      cleaned[q - 1] == '?' || cleaned[q - 1] == ':';
+            if (!bok || cli_wch(lt[9])) { scan = lt + 1; continue; }
+            char *gt = strchr(lt, '>');
+            if (!gt) break;
+            int has_name = 0;
+            for (char *p = lt + 8; p < gt; p++) {
+                if (!cli_wch(p[-1]) && cli_ci_eq(p, "name", 4)) {
+                    char *r = p + 4;
+                    while (cli_ws6(*r)) r++;
+                    if (*r == '=') { has_name = 1; break; }
+                }
+            }
+            if (!has_name) { scan = lt + 1; continue; }
+            char *cl = strcasestr(gt + 1, "</function>");
+            if (!cl) { scan = lt + 1; continue; }
+            char *e = cl + 11;
+            while (cli_ws6(*e)) e++;
+            memmove(cleaned + q, e, strlen(e) + 1);
+            removed = 1;
+            break;
+        }
+        if (!removed) break;
+    }
+    /* 4. Stray tool-call closers. */
+    {
+        static const char *stray_names[] = {
+            "tool_call", "tool_calls", "tool_result", "function_call",
+            "function_calls", "toolcall", "function"
+        };
+        for (;;) {
+            char *scan = cleaned;
+            int removed = 0;
+            while (1) {
+                char *lt = strchr(scan, '<');
+                if (!lt) break;
+                int ic = 0;
+                long a = cli_parse_tag(lt, stray_names, 7, &ic);
+                if (a >= 0 && ic && lt[a] == '>') {
+                    char *e = lt + a + 1;
+                    while (cli_ws6(*e)) e++;
+                    memmove(lt, e, strlen(e) + 1);
+                    removed = 1;
+                    break;
+                }
+                scan = lt + 1;
+            }
+            if (!removed) break;
+        }
+    }
+    /* 5a. Unterminated line-start tool-call open: drop to end. */
+    {
+        size_t len = strlen(cleaned);
+        size_t ls = 0;
+        while (ls <= len) {
+            size_t q = ls;
+            while (cleaned[q] == ' ' || cleaned[q] == 9) q++;
+            if (cleaned[q] == '<') {
+                int ic = 0;
+                long a = cli_parse_tag(cleaned + q, CLI_TOOL_TAGS2, 6, &ic);
+                if (a >= 0 && !ic && !cli_wch(cleaned[q + (size_t)a])) {
+                    if (strchr(cleaned + q + (size_t)a, '>')) {
+                        cleaned[(ls > 0 ? ls - 1 : 0)] = '\0';
+                        break;
+                    }
+                }
+            }
+            char *nl = strchr(cleaned + ls, '\n');
+            if (!nl) break;
+            ls = (size_t)(nl - cleaned) + 1;
+        }
+    }
+    /* 5b. Line-start arg_key/arg_value fragments: drop the line. */
+    {
+        size_t ls = 0;
+        for (;;) {
+            size_t len = strlen(cleaned);
+            if (ls >= len) break;
+            size_t q = ls;
+            while (cleaned[q] == ' ' || cleaned[q] == 9) q++;
+            size_t r = q;
+            while (cli_wch(cleaned[r]) || cleaned[r] == '.' ||
+                   cleaned[r] == ':' || cleaned[r] == '-') r++;
+            size_t r2 = r;
+            if (cleaned[r2] == '<') r2++;
+            if (cleaned[r2] == '/') r2++;
+            int hit = (cli_ci_eq(cleaned + r2, "arg_key", 7) && !cli_wch(cleaned[r2 + 7])) ||
+                      (cli_ci_eq(cleaned + r2, "arg_value", 9) && !cli_wch(cleaned[r2 + 9]));
+            if (hit) {
+                size_t e = r2;
+                while (cleaned[e] && cleaned[e] != '\n') e++;
+                size_t del = (ls > 0 ? ls - 1 : 0);
+                memmove(cleaned + del, cleaned + e, strlen(cleaned + e) + 1);
+                ls = del;
+                continue;
+            }
+            char *nl = strchr(cleaned + ls, '\n');
+            if (!nl) break;
+            ls = (size_t)(nl - cleaned) + 1;
+        }
+    }
+    /* 5c. Line-ending </arg_key|value> closer: drop the line. */
+    {
+        size_t ls = 0;
+        for (;;) {
+            size_t len = strlen(cleaned);
+            if (ls >= len) break;
+            size_t q = ls;
+            while (cleaned[q] && cleaned[q] != '\n' && cleaned[q] != '<') q++;
+            int matched = 0;
+            size_t mend = 0;
+            if (cleaned[q] == '<' && cleaned[q + 1] == '/') {
+                if (cli_ci_eq(cleaned + q + 2, "arg_key", 7) && cleaned[q + 9] == '>') {
+                    matched = 1; mend = q + 10;
+                } else if (cli_ci_eq(cleaned + q + 2, "arg_value", 9) && cleaned[q + 11] == '>') {
+                    matched = 1; mend = q + 12;
+                }
+            }
+            if (matched) {
+                size_t e = mend;
+                while (cleaned[e] == ' ' || cleaned[e] == 9 || cleaned[e] == 13) e++;
+                if (cleaned[e] == '\n' || cleaned[e] == '\0') {
+                    size_t del = (ls > 0 ? ls - 1 : 0);
+                    memmove(cleaned + del, cleaned + e, strlen(cleaned + e) + 1);
+                    ls = del;
+                    continue;
+                }
+            }
+            char *nl = strchr(cleaned + ls, '\n');
+            if (!nl) break;
+            ls = (size_t)(nl - cleaned) + 1;
+        }
+    }
+    /* Final .strip(). */
+    {
+        char *b = cleaned;
+        while (*b && cli_ws6(*b)) b++;
+        char *e = b + strlen(b);
+        while (e > b && cli_ws6(e[-1])) *--e = '\0';
+        char *result = strdup(b);
+        free(cleaned);
+        return result;
+    }
+}
+
 /* Remove every occurrence of a literal tag with surrounding < > from `text`
  * starting at scan position `from`; returns malloc'd new string. */
 /* Port of Python cli.py:_strip_reasoning_tags — removes closed reasoning
  * pairs, unterminated opens, orphan closes, and tool-call XML blocks. */
-char *cli_strip_reasoning_tags(const char *text) {
+static char *cli_strip_reasoning_tags_legacy(const char *text) {
     if (!text) return strdup("");
     size_t cap = strlen(text) + 16;
     char *cleaned = strdup(text);

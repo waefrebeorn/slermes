@@ -7,7 +7,18 @@
   "py_module": "hermes_cli/cli_render.py",
   "py_fn": "_assistant_copy_text",
   "inputs": [
-    "{\"expected\": \"visible text\"}"
+    "{\"content\":[{\"type\":\"text\",\"text\":\"visible <think>hidden</think>text\"}]}",
+    "{\"content\":\"a <think>secret\"}",
+    "{\"content\":\"a </think> b\"}",
+    "{\"content_hex\":\"78203C746F6F6C5F63616C6C3E7B2261223A317D3C2F746F6F6C5F63616C6C3E2079\"}",
+    "{\"content\":\"x <tool_call>unclosed\"}",
+    "{\"content_hex\":\"696E74726F0A3C746F6F6C5F63616C6C3E7B2261223A317D\"}",
+    "{\"content_hex\":\"6D656574203C66756E6374696F6E206E616D653D2266223E626F64793C2F66756E6374696F6E3E20656E64\"}",
+    "{\"content_hex\":\"2E203C66756E6374696F6E206E616D653D2266223E626F64793C2F66756E6374696F6E3E656E64\"}",
+    "{\"content\":\"x <ns:tool_call>a</ns:tool_call> y\"}",
+    "{\"content\":\"plain text\"}",
+    "{\"content\":[{\"type\":\"text\",\"text\":\"a<thinking>t</thinking>b\"}]}",
+    "{\"content\":\"keep </tool_call> tail\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +33,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to cli_assistant_copy_text (hermes_cli/cli.c) with twin strengthened to pass the fixture content (the generated twin rendered one fixed content); 12 cases (closed/unterminated/orphan reasoning tags, tool_call blocks incl. namespaced and mid-line-unterminated kept, line-start unterminated truncated, <function name=...> boundary arm stripped incl. the preceding space, no-boundary arm kept with stray closer removed, plain text, list content). Port rewrite of cli_strip_reasoning_tags: per-tag passes in THINK_TAG_NAMES order incl. CJK tags and mm:think, toolcall tag + namespace prefixes, boundary/name-gated function pattern, stray closers, and the unterminated line patterns; the previous port missed the toolcall tag/namespaces, ran pass-per-kind instead of per-tag, and had a memmove that corrupted the buffer on a failed boundary. Sibling _assistant_content_as_text re-measures MATCH.",
   "note": "PORTED (measured shape). Assistant copy text arm (probe-adjusted)."
 }
