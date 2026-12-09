@@ -7,7 +7,14 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_summarize_output",
   "inputs": [
-    "{\"output\": \"ok\", \"expected\": \"ok\"}"
+    "{\"output\":\"hello\"}",
+    "{\"output\":\"  padded  \"}",
+    "{\"output\":\"\"}",
+    "{\"output\":null}",
+    "{\"output_repeat\":{\"char\":\"a\",\"count\":2000}}",
+    "{\"output_repeat\":{\"char\":\"b\",\"count\":2001}}",
+    "{\"output_repeat\":{\"char\":\"x\",\"count\":3000}}",
+    "{\"output_repeat\":{\"char\":\"z\",\"count\":2100},\"pad\":true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_summarize_output (verification_evidence.c; strip-semantics fix landed in the _strip_command_prefix commit) with twin strengthened with output_repeat materialization for long outputs; 8 cases (short passthrough, both-ends strip, empty, null -> '', exactly 2000 chars passthrough, 2001 chars -> 1 omitted, 3000 chars -> 1000 omitted with head 666/tail 1334 split, padded 2100 chars stripped then truncated). Sibling _strip_command_prefix re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_py___summarize_output"
   ],
