@@ -34,8 +34,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _telegram_onboarding_error_message exists in hermes_cli/web_server_messaging.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness already wired to the real port (web_telegram_onboarding_error_message); wc_fast MATCH on the 5 generic fixtures. DEAD_PATH label was wrong (target import-verified in hermes_cli/web_server_messaging.py).",
+  "previous_classification": "UNMEASURED",
   "measured": "PY TARGET GONE"
 }

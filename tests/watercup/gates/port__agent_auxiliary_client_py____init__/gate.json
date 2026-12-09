@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies __init__ exists in agent/auxiliary_client.py. Requeued for measurement.",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict FIXTURE UNFIT (mismatches 0). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
   "note": "Disposition: gate py_fn is an unqualified dunder (no class encoded); LIVE resolution is class-ambiguous and the constant repr/init fields are not determinable from the gate. Not measurable as written.",
-  "previous_classification": "DEAD_PATH"
+  "previous_classification": "UNMEASURED"
 }
