@@ -7,7 +7,14 @@
   "py_module": "agent/curator.py",
   "py_fn": "_build_rename_summary",
   "inputs": [
-    "{\"expected\": \"empty\"}"
+    "{}",
+    "{\"before_names\":[\"a\",\"b\"],\"after_report\":[{\"name\":\"b\"},{\"name\":\"c\"}]}",
+    "{\"before_names\":[\"old\",\"umb\"],\"after_report\":[{\"name\":\"umb\"}],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":{\"name\":\"umb\",\"action\":\"patch\",\"content\":\"merged old docs\"}}]}",
+    "{\"before_names\":[\"old\",\"umb\"],\"after_report\":[{\"name\":\"umb\"}],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":{\"name\":\"old\",\"action\":\"delete\",\"absorbed_into\":\"umb\"}}]}",
+    "{\"before_names\":[\"old\",\"umb\"],\"after_report\":[{\"name\":\"umb\"}],\"tool_calls\":[{\"name\":\"skill_manage\",\"arguments\":{\"name\":\"old\",\"action\":\"delete\",\"absorbed_into\":\"\"}}]}",
+    "{\"before_names\":[\"s01\",\"s02\",\"s03\",\"s04\",\"s05\",\"s06\",\"s07\",\"s08\",\"s09\",\"s10\",\"s11\",\"s12\"],\"after_report\":[]}",
+    "{\"before_names\":[\"old\"],\"after_report\":[{\"name\":\"umb\"}],\"model_final\":\"```yaml\\nconsolidations:\\n  - from: old\\n    into: umb\\n    reason: because\\n```\"}",
+    "{\"before_names\":[\"a\"],\"after_report\":[{\"name\":\"a\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to curator_build_rename_summary_json (curator_ports.c, new chain port: set diffs, heuristic via curator_classify_removed_skills_json, absorbed_into declarations, reconciler arms, fenced-yaml model block via json_parse_yaml_real) with twin strengthened to pass fixture values (the generated twin passed empty inputs for every fixture); 8 cases (empty, no-evidence prune, heuristic consolidation + pin line, declared absorbed_into consolidation, declared prune via empty absorbed_into, 12-entry cap with overflow line, model YAML consolidation, no-removal empty). The 'hermes curator ...' lines are reference output reproduced byte-for-byte. Unmeasured: non-string names in before/after sets, model entries with missing fields (cleaning mirrors _entries), fence variants beyond ```yaml.",
   "note": "PORTED (measured shape). Build rename summary empty arm (probe-adjusted)."
 }

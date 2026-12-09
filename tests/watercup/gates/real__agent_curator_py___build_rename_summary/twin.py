@@ -18,8 +18,13 @@ class _Twin(TwinBase):
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
         try:
-            r = self._fn(before_names=set(), after_report=[], tool_calls=[], model_final="")
-            return "empty" if r == "" else str(r)[:40]
+            # Strengthened: the generated twin passed empty
+            # inputs for every fixture. Pass fixture values.
+            r = self._fn(before_names=set(fx.get("before_names") or []),
+                         after_report=fx.get("after_report") or [],
+                         tool_calls=fx.get("tool_calls") or [],
+                         model_final=fx.get("model_final") or "")
+            return r
         except Exception as exc:
             return "exc:%s" % type(exc).__name__
 

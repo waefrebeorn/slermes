@@ -510,6 +510,397 @@ json_t *curator_classify_removed_skills_json(const json_t *removed, const json_t
     return out;
 }
 
+/* PoP: _diff_and_classify + _build_rename_summary @ agent/curator.py
+ * JSON port: before_names/after_report/tool_calls are json values,
+ * model_final a string (or NULL). Mirrors Python: set diffs sorted,
+ * heuristic from curator_classify_removed_skills_json, absorbed_into
+ * declarations from delete calls (raw_fallback=False parsing), the
+ * reconciler arms in order (declared -> model -> audit -> prune),
+ * model block from the fenced ```yaml section parsed via libyaml.
+ * Returns the summary string (owned) or NULL on allocation failure.
+ * NOTE: the "hermes curator ..." lines are reference output text
+ * reproduced byte-for-byte for parity. */
+extern json_t *json_parse_yaml_real(const char *input);
+
+static int crs_ws(char c) {
+    return c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *crs_strip_dup(const char *s) {
+    while (*s && crs_ws(*s)) s++;
+    size_t n = strlen(s);
+    while (n > 0 && crs_ws(s[n - 1])) n--;
+    char *out = malloc(n + 1);
+    if (!out) return NULL;
+    memcpy(out, s, n);
+    out[n] = '\0';
+    return out;
+}
+
+static int crs_cmp_strp(const void *a, const void *b) {
+    return strcmp(*(char *const *)a, *(char *const *)b);
+}
+
+typedef struct { char **v; size_t n, cap; } crs_strvec;
+
+static bool crs_sv_push(crs_strvec *sv, char *owned) {
+    if (sv->n == sv->cap) {
+        size_t nc = sv->cap ? sv->cap * 2 : 8;
+        char **nv = realloc(sv->v, nc * sizeof(char *));
+        if (!nv) return false;
+        sv->v = nv; sv->cap = nc;
+    }
+    sv->v[sv->n++] = owned;
+    return true;
+}
+
+static bool crs_sv_has(const crs_strvec *sv, const char *s) {
+    for (size_t i = 0; i < sv->n; i++)
+        if (strcmp(sv->v[i], s) == 0) return true;
+    return false;
+}
+
+static void crs_sv_free(crs_strvec *sv) {
+    for (size_t i = 0; i < sv->n; i++) free(sv->v[i]);
+    free(sv->v);
+    sv->v = NULL; sv->n = sv->cap = 0;
+}
+
+/* Parse one skill_manage call (raw_fallback=False arm). Owned args or NULL. */
+static json_t *crs_parse_call_noraw(const json_t *tc) {
+    if (!tc || tc->type != JSON_OBJECT) return NULL;
+    const json_t *nm = json_obj_get(tc, "name");
+    if (!nm || nm->type != JSON_STRING || !nm->str_val ||
+        strcmp(nm->str_val, "skill_manage") != 0) return NULL;
+    const json_t *raw = json_obj_get(tc, "arguments");
+    bool raw_falsy = !raw || raw->type == JSON_NULL ||
+        (raw->type == JSON_STRING && (!raw->str_val || !raw->str_val[0])) ||
+        (raw->type == JSON_BOOL && !raw->bool_val) ||
+        (raw->type == JSON_NUMBER && raw->num_val == 0) ||
+        (raw->type == JSON_ARRAY && json_len(raw) == 0) ||
+        (raw->type == JSON_OBJECT && raw->c.count == 0);
+    if (raw_falsy) return NULL;   /* "" fails json.loads, no fallback */
+    if (raw->type == JSON_OBJECT) return json_copy(raw);
+    if (raw->type == JSON_STRING) {
+        char *err = NULL;
+        json_t *doc = json_parse(raw->str_val, &err);
+        free(err);
+        if (doc && doc->type == JSON_OBJECT) return doc;
+        json_free(doc);
+        return NULL;
+    }
+    return NULL;
+}
+
+static void crs_buf_append(char **buf, size_t *len, size_t *cap, const char *s) {
+    size_t sl = strlen(s);
+    if (*len + sl + 1 > *cap) {
+        size_t nc = (*len + sl + 1) * 2 + 64;
+        char *nb = realloc(*buf, nc);
+        if (!nb) return;
+        *buf = nb; *cap = nc;
+    }
+    memcpy(*buf + *len, s, sl);
+    *len += sl;
+    (*buf)[*len] = '\0';
+}
+
+char *curator_build_rename_summary_json(const json_t *before_names, const json_t *after_report,
+                                        const json_t *tool_calls, const char *model_final) {
+    static const char bullet[] = {(char)0xE2, (char)0x80, (char)0xA2, 0};
+    static const char arrow[] = {(char)0xE2, (char)0x86, (char)0x92, 0};
+    static const char emdash[] = {(char)0xE2, (char)0x80, (char)0x94, 0};
+    static const char ellip[] = {(char)0xE2, (char)0x80, (char)0xA6, 0};
+    char *result = NULL;
+    crs_strvec before = {0}, after = {0}, removed = {0}, added = {0};
+    crs_strvec decl_names = {0}, decl_intos = {0};
+    crs_strvec mc_from = {0}, mc_into = {0}, mp_names = {0};
+    json_t *heur = NULL;
+    char *yaml_block = NULL;
+    json_t *yaml_doc = NULL;
+
+    if (before_names && before_names->type == JSON_ARRAY) {
+        for (size_t i = 0; i < json_len(before_names); i++) {
+            const json_t *v = json_get(before_names, i);
+            if (v && v->type == JSON_STRING && v->str_val) {
+                if (!crs_sv_has(&before, v->str_val)) {
+                    char *d = strdup(v->str_val);
+                    if (!d || !crs_sv_push(&before, d)) { free(d); goto done; }
+                }
+            }
+        }
+    }
+    if (after_report && after_report->type == JSON_ARRAY) {
+        for (size_t i = 0; i < json_len(after_report); i++) {
+            const json_t *e = json_get(after_report, i);
+            if (!e || e->type != JSON_OBJECT) continue;
+            const json_t *nv = json_obj_get(e, "name");
+            if (!nv || nv->type != JSON_STRING || !nv->str_val) continue;
+            if (!crs_sv_has(&after, nv->str_val)) {
+                char *d = strdup(nv->str_val);
+                if (!d || !crs_sv_push(&after, d)) { free(d); goto done; }
+            }
+        }
+    }
+    {
+        bool any_removed = false;
+        for (size_t i = 0; i < before.n; i++)
+            if (!crs_sv_has(&after, before.v[i])) { any_removed = true; break; }
+        if (!any_removed) { result = strdup(""); goto done; }
+    }
+    for (size_t i = 0; i < before.n; i++) {
+        if (!crs_sv_has(&after, before.v[i])) {
+            char *d = strdup(before.v[i]);
+            if (!d || !crs_sv_push(&removed, d)) { free(d); goto done; }
+        }
+    }
+    for (size_t i = 0; i < after.n; i++) {
+        if (!crs_sv_has(&before, after.v[i])) {
+            char *d = strdup(after.v[i]);
+            if (!d || !crs_sv_push(&added, d)) { free(d); goto done; }
+        }
+    }
+    if (removed.n > 1) qsort(removed.v, removed.n, sizeof(char *), crs_cmp_strp);
+    if (added.n > 1) qsort(added.v, added.n, sizeof(char *), crs_cmp_strp);
+
+    /* Heuristic classification over the same arrays. */
+    {
+        json_t *rem_arr = json_array();
+        for (size_t i = 0; i < removed.n; i++) json_append(rem_arr, json_string(removed.v[i]));
+        json_t *after_arr = json_array();
+        json_t *added_arr = json_array();
+        for (size_t i = 0; i < after.n; i++) json_append(after_arr, json_string(after.v[i]));
+        for (size_t i = 0; i < added.n; i++) json_append(added_arr, json_string(added.v[i]));
+        heur = curator_classify_removed_skills_json(rem_arr, added_arr, after_arr, tool_calls);
+        json_free(rem_arr);
+        json_free(after_arr);
+        json_free(added_arr);
+        if (!heur) goto done;
+    }
+
+    /* absorbed_into declarations from delete calls. */
+    if (tool_calls && tool_calls->type == JSON_ARRAY) {
+        for (size_t i = 0; i < json_len(tool_calls); i++) {
+            json_t *args = crs_parse_call_noraw(json_get(tool_calls, i));
+            if (!args) continue;
+            const json_t *act = json_obj_get(args, "action");
+            const json_t *nm = json_obj_get(args, "name");
+            const json_t *into = json_obj_get(args, "absorbed_into");
+            if (act && act->type == JSON_STRING && act->str_val &&
+                strcmp(act->str_val, "delete") == 0 &&
+                nm && nm->type == JSON_STRING && nm->str_val &&
+                into && into->type == JSON_STRING && into->str_val) {
+                char *nkey = crs_strip_dup(nm->str_val);
+                char *ival = crs_strip_dup(into->str_val);
+                if (nkey && ival && nkey[0]) {
+                    size_t at = (size_t)-1;
+                    for (size_t k = 0; k < decl_names.n; k++)
+                        if (strcmp(decl_names.v[k], nkey) == 0) { at = k; break; }
+                    if (at != (size_t)-1) {
+                        free(decl_intos.v[at]);
+                        decl_intos.v[at] = ival;
+                        free(nkey);
+                    } else {
+                        if (!crs_sv_push(&decl_names, nkey)) { free(nkey); free(ival); }
+                        else if (!crs_sv_push(&decl_intos, ival)) { free(ival); }
+                    }
+                } else { free(nkey); free(ival); }
+            }
+            json_free(args);
+        }
+    }
+
+    /* Model block: fenced yaml section. */
+    if (model_final) {
+        const char *content = NULL;
+        for (const char *p = model_final; *p; p++) {
+            if (p[0] != '`' || p[1] != '`' || p[2] != '`') continue;
+            const char *q = p + 3;
+            if (*q == 'y' || *q == 'Y') q++;
+            if (*q == 'a' || *q == 'A') q++;
+            if (!((*q == 'm' || *q == 'M') && (q[1] == 'l' || q[1] == 'L'))) continue;
+            q += 2;
+            while (*q == ' ' || *q == 9 || *q == 13) q++;
+            if (*q != 10) continue;
+            content = q + 1;
+            break;
+        }
+        if (content) {
+            const char *end = strstr(content, "\n```");
+            if (end) {
+                size_t blen = (size_t)(end - content);
+                yaml_block = malloc(blen + 1);
+                if (yaml_block) {
+                    memcpy(yaml_block, content, blen);
+                    yaml_block[blen] = '\0';
+                    yaml_doc = json_parse_yaml_real(yaml_block);
+                }
+            }
+        }
+        if (yaml_doc && yaml_doc->type == JSON_OBJECT) {
+            const json_t *cons_list = json_obj_get(yaml_doc, "consolidations");
+            if (cons_list && cons_list->type == JSON_ARRAY) {
+                for (size_t i = 0; i < json_len(cons_list); i++) {
+                    const json_t *e = json_get(cons_list, i);
+                    if (!e || e->type != JSON_OBJECT) continue;
+                    const json_t *fv = json_obj_get(e, "from");
+                    const json_t *iv = json_obj_get(e, "into");
+                    char *fs = (fv && fv->type == JSON_STRING && fv->str_val) ? crs_strip_dup(fv->str_val) : NULL;
+                    char *is = (iv && iv->type == JSON_STRING && iv->str_val) ? crs_strip_dup(iv->str_val) : NULL;
+                    if (fs && is && fs[0] && is[0]) {
+                        size_t at = (size_t)-1;
+                        for (size_t k = 0; k < mc_from.n; k++)
+                            if (strcmp(mc_from.v[k], fs) == 0) { at = k; break; }
+                        if (at != (size_t)-1) { free(mc_into.v[at]); mc_into.v[at] = is; free(fs); }
+                        else {
+                            if (!crs_sv_push(&mc_from, fs)) free(fs);
+                            else if (!crs_sv_push(&mc_into, is)) free(is);
+                        }
+                    } else { free(fs); free(is); }
+                }
+            }
+            const json_t *prun_list = json_obj_get(yaml_doc, "prunings");
+            if (prun_list && prun_list->type == JSON_ARRAY) {
+                for (size_t i = 0; i < json_len(prun_list); i++) {
+                    const json_t *e = json_get(prun_list, i);
+                    if (!e || e->type != JSON_OBJECT) continue;
+                    const json_t *nv = json_obj_get(e, "name");
+                    if (!nv || nv->type != JSON_STRING || !nv->str_val) continue;
+                    char *ns = crs_strip_dup(nv->str_val);
+                    if (ns && ns[0]) {
+                        if (!crs_sv_has(&mp_names, ns)) {
+                            if (!crs_sv_push(&mp_names, ns)) free(ns);
+                        } else free(ns);
+                    } else free(ns);
+                }
+            }
+        }
+    }
+
+    /* Reconcile + render. */
+    {
+        crs_strvec cons_names = {0}, cons_intos = {0}, pruned_names = {0};
+        crs_strvec umbrellas = {0};
+        const json_t *heur_cons = heur ? json_obj_get(heur, "consolidated") : NULL;
+        for (size_t ri = 0; ri < removed.n; ri++) {
+            const char *name = removed.v[ri];
+            const char *dec_into = NULL;
+            bool has_dec = false;
+            for (size_t k = 0; k < decl_names.n; k++)
+                if (strcmp(decl_names.v[k], name) == 0) { has_dec = true; dec_into = decl_intos.v[k]; break; }
+            const char *mc_target = NULL;
+            for (size_t k = 0; k < mc_from.n; k++)
+                if (strcmp(mc_from.v[k], name) == 0) mc_target = mc_into.v[k];  /* dict comp: last wins */
+            bool has_mc = mc_target != NULL;
+            bool has_mp = crs_sv_has(&mp_names, name);
+            (void)has_mp;
+            const char *hc_into = NULL;
+            if (heur_cons && heur_cons->type == JSON_ARRAY) {
+                for (size_t k = 0; k < json_len(heur_cons); k++) {
+                    const json_t *e = json_get(heur_cons, k);
+                    const json_t *en = e ? json_obj_get(e, "name") : NULL;
+                    const json_t *ei = e ? json_obj_get(e, "into") : NULL;
+                    if (en && en->type == JSON_STRING && en->str_val &&
+                        ei && ei->type == JSON_STRING && ei->str_val &&
+                        strcmp(en->str_val, name) == 0) { hc_into = ei->str_val; break; }
+                }
+            }
+            bool in_dest = false;
+            if (has_dec && dec_into && dec_into[0] &&
+                (crs_sv_has(&after, dec_into) || crs_sv_has(&added, dec_into))) in_dest = true;
+            bool mc_in_dest = false;
+            if (has_mc && mc_target &&
+                (crs_sv_has(&after, mc_target) || crs_sv_has(&added, mc_target))) mc_in_dest = true;
+            const char *cons_into = NULL;
+            bool is_cons = false;
+            if (has_dec && dec_into && dec_into[0] && in_dest) { is_cons = true; cons_into = dec_into; }
+            else if (has_dec && dec_into && !dec_into[0]) { is_cons = false; }
+            else if (has_mc && mc_in_dest) { is_cons = true; cons_into = mc_target; }
+            else if (has_mc && hc_into) { is_cons = true; cons_into = hc_into; }
+            else if (has_mc) { is_cons = false; }
+            else if (hc_into) { is_cons = true; cons_into = hc_into; }
+            else { is_cons = false; }
+            if (is_cons) {
+                char *d1 = strdup(name);
+                char *d2 = strdup(cons_into);
+                if (d1 && d2) {
+                    crs_sv_push(&cons_names, d1);
+                    crs_sv_push(&cons_intos, d2);
+                    if (cons_into[0] && !crs_sv_has(&umbrellas, cons_into)) {
+                        char *d3 = strdup(cons_into);
+                        if (d3) crs_sv_push(&umbrellas, d3);
+                    }
+                } else { free(d1); free(d2); }
+            } else {
+                char *d1 = strdup(name);
+                if (d1) crs_sv_push(&pruned_names, d1);
+            }
+        }
+        size_t total = cons_names.n + pruned_names.n;
+        char *buf = NULL;
+        size_t blen = 0, bcap = 0;
+        char tmp[128];
+        crs_buf_append(&buf, &blen, &bcap, "archived ");
+        snprintf(tmp, sizeof(tmp), "%zu", total);
+        crs_buf_append(&buf, &blen, &bcap, tmp);
+        crs_buf_append(&buf, &blen, &bcap, " skill(s):");
+        size_t shown = 0;
+        for (size_t i = 0; i < cons_names.n && shown < 10; i++, shown++) {
+            crs_buf_append(&buf, &blen, &bcap, "\n  ");
+            crs_buf_append(&buf, &blen, &bcap, bullet);
+            crs_buf_append(&buf, &blen, &bcap, " ");
+            crs_buf_append(&buf, &blen, &bcap, cons_names.v[i]);
+            crs_buf_append(&buf, &blen, &bcap, " ");
+            crs_buf_append(&buf, &blen, &bcap, arrow);
+            crs_buf_append(&buf, &blen, &bcap, " ");
+            crs_buf_append(&buf, &blen, &bcap, cons_intos.v[i]);
+        }
+        for (size_t i = 0; i < pruned_names.n && shown < 10; i++, shown++) {
+            crs_buf_append(&buf, &blen, &bcap, "\n  ");
+            crs_buf_append(&buf, &blen, &bcap, bullet);
+            crs_buf_append(&buf, &blen, &bcap, " ");
+            crs_buf_append(&buf, &blen, &bcap, pruned_names.v[i]);
+            crs_buf_append(&buf, &blen, &bcap, " ");
+            crs_buf_append(&buf, &blen, &bcap, emdash);
+            crs_buf_append(&buf, &blen, &bcap, " pruned (stale)");
+        }
+        if (total > 10) {
+            crs_buf_append(&buf, &blen, &bcap, "\n  ");
+            crs_buf_append(&buf, &blen, &bcap, ellip);
+            crs_buf_append(&buf, &blen, &bcap, " and ");
+            snprintf(tmp, sizeof(tmp), "%zu", total - 10);
+            crs_buf_append(&buf, &blen, &bcap, tmp);
+            crs_buf_append(&buf, &blen, &bcap, " more");
+        }
+        crs_buf_append(&buf, &blen, &bcap, "\nfull report: hermes curator status");
+        if (umbrellas.n > 0) {
+            if (umbrellas.n > 1) qsort(umbrellas.v, umbrellas.n, sizeof(char *), crs_cmp_strp);
+            crs_buf_append(&buf, &blen, &bcap, "\nkeep an umbrella stable: hermes curator pin ");
+            crs_buf_append(&buf, &blen, &bcap, umbrellas.v[0]);
+        }
+        result = buf;
+        crs_sv_free(&cons_names);
+        crs_sv_free(&cons_intos);
+        crs_sv_free(&pruned_names);
+        crs_sv_free(&umbrellas);
+    }
+
+done:
+    json_free(heur);
+    json_free(yaml_doc);
+    free(yaml_block);
+    crs_sv_free(&before);
+    crs_sv_free(&after);
+    crs_sv_free(&removed);
+    crs_sv_free(&added);
+    crs_sv_free(&decl_names);
+    crs_sv_free(&decl_intos);
+    crs_sv_free(&mc_from);
+    crs_sv_free(&mc_into);
+    crs_sv_free(&mp_names);
+    return result;
+}
+
 /* PoP: cur_parse_structured_summary @ agent/curator.py:_parse_structured_summary */
 char *cur_parse_structured_summary(const char *final_response) {
     /* Python: extract the fenced ```yaml block (consolidations/prunings),
