@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <ctype.h>
 
-#define INTERRUPTED_PLACEHOLDER "[response interrupted]"
+#define INTERRUPTED_PLACEHOLDER "[interrupt: no assistant output for this turn]"
 
 /* ── helpers ──────────────────────────────────────────────────────────────── */
 

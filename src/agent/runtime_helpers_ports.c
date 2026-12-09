@@ -507,7 +507,7 @@ json_t *arh_repair_empty_non_final_messages(const json_t *messages)
         for (size_t i = 0; i < n; i++) json_append(copy, json_copy(json_get(messages, i)));
         return copy;
     }
-    static const char *INTERRUPTED_PLACEHOLDER = "[response interrupted]";
+    static const char *INTERRUPTED_PLACEHOLDER = "[interrupt: no assistant output for this turn]";
     json_t *repaired = json_array();
     size_t last_idx = n - 1;
     for (size_t idx = 0; idx < n; idx++) {

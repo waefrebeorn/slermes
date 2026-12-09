@@ -123,7 +123,7 @@ static void build_val(const json_t *arr, int healed, char *out, size_t outsz)
             if (r && r->type == JSON_STRING) role = r->str_val;
             json_t *ct = json_obj_get(m, "content");
             if (ct && ct->type == JSON_STRING &&
-                strcmp(ct->str_val, "[response interrupted]") == 0)
+                strcmp(ct->str_val, "[interrupt: no assistant output for this turn]") == 0)
                 wh = 1;
         }
         w += (size_t)snprintf(out + w, outsz - w, "%s%s:%d",
@@ -166,7 +166,7 @@ static void trace_one(const char *messages_json) {
                 continue;
             }
             WCUP_BRANCH(1);
-            json_set(msg, "content", json_string("[response interrupted]"));
+            json_set(msg, "content", json_string("[interrupt: no assistant output for this turn]"));
             healed++;
         }
         WCUP_BRANCH(healed > 0);                         /* B5 */
@@ -192,7 +192,7 @@ static void trace_one(const char *messages_json) {
                 if (m && m->type == JSON_OBJECT) {
                     json_t *ct = json_obj_get(m, "content");
                     if (ct && ct->type == JSON_STRING &&
-                        strcmp(ct->str_val, "[response interrupted]") == 0)
+                        strcmp(ct->str_val, "[interrupt: no assistant output for this turn]") == 0)
                         rheal++;
                 }
             }

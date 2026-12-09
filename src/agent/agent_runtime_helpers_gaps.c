@@ -7,6 +7,7 @@
 #include "hermes_json.h"
 #include "hermes_logger.h"
 #include "port_config_py_helpers.h"
+#include "agent_runtime_pure.h"
 #include <limits.h>
 
 /* ── agent/agent_runtime_helpers.py: 12 missing functions ── */
@@ -19,7 +20,19 @@ char *profile_for_base_url(void) { return strdup(""); }
 
 
 /* PoP: fill_empty_non_final_wire_payload @ agent/agent_runtime_helpers.py:fill_empty_non_final_wire_payload */
-char *fill_empty_non_final_wire_payload(void) { return strdup("{}"); }
+/* Python: final, non-dict, or role outside (user, assistant) -> False;
+ * a message with payload -> False; otherwise write the interrupted
+ * placeholder onto the (per-call copy) dict and return True. */
+bool fill_empty_non_final_wire_payload(json_t *msg, int is_final) {
+    if (is_final || !msg || msg->type != JSON_OBJECT) return false;
+    json_t *role = json_obj_get(msg, "role");
+    if (!role || role->type != JSON_STRING || !role->str_val ||
+        (strcmp(role->str_val, "user") != 0 && strcmp(role->str_val, "assistant") != 0))
+        return false;
+    if (msg_has_payload(msg)) return false;
+    json_set(msg, "content", json_string("[interrupt: no assistant output for this turn]"));
+    return true;
+}
 
 /* PoP: session_id_for_heal_log @ agent/agent_runtime_helpers.py:_session_id_for_heal_log */
 /* Python: str(_session_context.session_id or "") with any failure

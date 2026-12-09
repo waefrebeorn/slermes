@@ -7,7 +7,17 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "fill_empty_non_final_wire_payload",
   "inputs": [
-    "{\"msg\": {\"role\": \"user\", \"content\": \"\"}, \"expected\": \"True|True\"}"
+    "{}",
+    "{\"msg\":{\"role\":\"user\",\"content\":\"hello\"}}",
+    "{\"msg\":{\"role\":\"assistant\",\"content\":\"\"}}",
+    "{\"msg\":{\"role\":\"system\",\"content\":\"\"}}",
+    "{\"msg\":{\"role\":\"tool\",\"content\":\"\"}}",
+    "{\"msg\":{\"role\":\"user\",\"content\":\"   \"}}",
+    "{\"msg\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"hi\"}]}}",
+    "{\"msg\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"  \"}]}}",
+    "{\"msg\":{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"c1\"}]}}",
+    "{\"msg\":{\"content\":\"\"}}",
+    "{\"msg\":{\"role\":\"user\",\"reasoning_content\":\"thinking\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to fill_empty_non_final_wire_payload (agent_runtime_helpers_gaps.c, new port over msg_has_payload) rendering the twin r|bool(content) projection with is_final=false; 11 cases (absent -> twin-default fill, payload text rejected, empty assistant filled, system/tool roles rejected, whitespace-only filled, text-block payload rejected, blank text-block filled, tool_calls payload rejected, missing role rejected, reasoning_content payload rejected). Port fixes: implemented from the gaps stub (was constant \"{}\"); and INTERRUPTED_PLACEHOLDER in agent_message_payload.c + runtime_helpers_ports.c corrected from the legacy \"[response interrupted]\" to the live \"[interrupt: no assistant output for this turn]\" (the duplicate repair gate's traced harness updated to match; it remains MISMATCH on its own projection mismatch, pre-existing and superseded).",
   "note": "PORTED (measured shape). Fill empty non-final wire payload arm (probe-adjusted)."
 }
