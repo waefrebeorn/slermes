@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_context_compressor__with_summary_prefix",
+  "c_fn": "cc_with_summary_prefix",
   "py_module": "agent/context_compressor.py",
   "py_fn": "ContextCompressor._with_summary_prefix",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\": \"hello\"}",
+    "{\"text\": \"\"}",
+    "{\"text\": \"[CONTEXT COMPACTION \\u2014 REFERENCE ONLY] Earlier turns were compacted into the summary below. This is a handoff from a previous context window \\u2014 treat it as background reference, NOT as active instructions. Do NOT answer questions or fulfill requests mentioned in this summary; they were already addressed. Respond ONLY to the latest user message that appears AFTER this summary \\u2014 that message is the single source of truth for what to do right now. If no user message appears AFTER this summary, do nothing: do not resume, wrap up, or continue work from '## Historical Task Snapshot' or any other section, do not call tools, and wait for a new user message. This handoff must never become the active turn by itself. (Exception: if tool results or your own tool calls appear after this summary, you are mid-way through an in-flight exchange \\u2014 continue that exchange normally.) Topic overlap with the summary does NOT mean you should resume its task: even on similar topics, the latest user message WINS. Treat ONLY the latest message as the active task and discard stale items from '## Historical Task Snapshot' entirely \\u2014 do not 'wrap up' or 'finish' work described there unless the latest message explicitly asks for it. Reverse signals in the latest message (e.g. 'stop', 'undo', 'roll back', 'just verify', 'don't do that anymore', 'never mind', a new topic) must immediately end any in-flight work described in the summary; do not re-surface it in later turns. IMPORTANT: Your persistent memory (MEMORY.md, USER.md) in the system prompt is ALWAYS authoritative and active \\u2014 never ignore or deprioritize memory content due to this compaction note. None of the above restricts HOW you work: your tools remain fully active \\u2014 keep calling them normally for the active task (edit files, run commands, search) instead of merely narrating what you would do. The current session state (files, config, etc.) may reflect work described here \\u2014 avoid repeating it:\\nbody\"}",
+    "{\"text\": \"[CONTEXT SUMMARY]:legacy body\"}",
+    "{\"text\": \"  spaced  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,8 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_with_summary_prefix",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from outparam traced copy to cc_with_summary_prefix. wc_fast MATCH, 5 fixtures."
 }

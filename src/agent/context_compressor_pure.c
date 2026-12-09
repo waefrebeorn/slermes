@@ -723,12 +723,15 @@ char *cc_strip_summary_prefix(const char *summary) {
         while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
     }
     /* strip any known prefix (current/legacy/historical) */
-    const char *prefixes[CC_NUM_HISTORICAL_PREFIXES + 2];
+    const char *prefixes[CC_NUM_HISTORICAL_PREFIXES + 3];
     prefixes[0] = CC_SUMMARY_PREFIX;
     prefixes[1] = CC_LEGACY_SUMMARY_PREFIX;
     for (size_t i = 0; i < cc_num_historical_prefixes; i++)
         prefixes[2 + i] = cc_historical_summary_prefixes[i];
-    for (int i = 0; i < (int)(cc_num_historical_prefixes + 2); i++) {
+    /* _HANDOFF_MARKER_PREFIX: bare marker last (paraphrased echo) */
+    prefixes[2 + cc_num_historical_prefixes] =
+        "[CONTEXT COMPACTION \342\200\224 REFERENCE ONLY]";
+    for (int i = 0; i < (int)(cc_num_historical_prefixes + 3); i++) {
         size_t pl = strlen(prefixes[i]);
         if (strncmp(s, prefixes[i], pl) == 0) {
             s += pl;
