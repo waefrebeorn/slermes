@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kanban_severity_at_or_above",
+  "c_fn": "kd_severity_at_or_above_json",
   "py_module": "hermes_cli/kanban_diagnostics.py",
   "py_fn": "severity_at_or_above",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"severity\": \"error\", \"threshold\": \"warning\"}",
+    "{\"severity\": \"warning\", \"threshold\": \"error\"}",
+    "{\"severity\": \"critical\", \"threshold\": \"critical\"}",
+    "{\"severity\": \"warning\", \"threshold\": null}",
+    "{\"severity\": \"bogus\", \"threshold\": \"warning\"}",
+    "{\"severity\": \"error\", \"threshold\": \"bogus\"}",
+    "{\"severity\": null, \"threshold\": \"warning\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kd_severity_at_or_above_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_kanban_diagnostics_py__severity_at_or_above"
   ]

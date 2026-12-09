@@ -3,15 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "loops_parse_interval_token",
+  "c_fn": "lp_parse_interval_token_json",
   "py_module": "hermes_cli/loops.py",
   "py_fn": "parse_interval_token",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"token\": \"30s\"}",
+    "{\"token\": \"5m\"}",
+    "{\"token\": \"2h\"}",
+    "{\"token\": \"1h30m\"}",
+    "{\"token\": \"1h30m15s\"}",
+    "{\"token\": \"90sec\"}",
+    "{\"token\": \"1.5h\"}",
+    "{\"token\": \"10min\"}",
+    "{\"token\": \"30\"}",
+    "{\"token\": \"0s\"}",
+    "{\"token\": \"abc\"}",
+    "{\"token\": \" 5m \"}",
+    "{\"token\": \"2hours\"}",
+    "{\"token\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +35,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new lp_parse_interval_token_json. wc_fast MATCH, 14 fixtures.",
   "supersedes": [
     "port__hermes_cli_loops_py__parse_interval_token"
   ]

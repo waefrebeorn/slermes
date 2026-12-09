@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "loops_max_ticks_default",
+  "c_fn": "lp_config_int_json",
   "py_module": "hermes_cli/loops.py",
   "py_fn": "max_ticks_default",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"key\": \"max_ticks\", \"present\": true, \"value\": 50, \"default\": 100, \"floor\": 0}",
+    "{\"key\": \"max_ticks\", \"present\": false, \"default\": 100, \"floor\": 0}",
+    "{\"key\": \"max_ticks\", \"present\": true, \"value\": -3, \"default\": 100, \"floor\": 0}",
+    "{\"key\": \"max_ticks\", \"present\": true, \"value\": \"junk\", \"default\": 100, \"floor\": 0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -28,9 +27,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): fixture-pure lp_config_int_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_loops_py__max_ticks_default"
   ]

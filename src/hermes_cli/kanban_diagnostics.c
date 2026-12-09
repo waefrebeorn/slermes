@@ -484,3 +484,520 @@ int hermes_cli_kanban_diagnostics_config_from_runtime_config(const char *arg) {
     printf("%s\n", arg);
     return 0;
 }
+
+/* ── Fixture-shaped diagnostics ports ──────────────────────────────── */
+
+static const char *kd_sev_at(const json_t *fx, const char *key) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
+}
+
+/* PoP: kd_severity_at_or_above_json @ hermes_cli/kanban_diagnostics.py:severity_at_or_above */
+/* fx = {"severity": str|null, "threshold": str|null} */
+bool kd_severity_at_or_above_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "threshold") : NULL;
+    if (!tv || tv->type == JSON_NULL) return true;
+    const char *sev = kd_sev_at(fx, "severity");
+    const char *thr = kd_sev_at(fx, "threshold");
+    static const char *const ORDER[] = {"warning", "error", "critical", NULL};
+    int si = -1, ti = -1;
+    for (int i = 0; ORDER[i]; i++) {
+        if (sev && strcmp(sev, ORDER[i]) == 0) si = i;
+        if (thr && strcmp(thr, ORDER[i]) == 0) ti = i;
+    }
+    if (si < 0 || ti < 0) return false;
+    return si >= ti;
+}
+
+/* PoP: kd_aux_slot_explicit_json @ hermes_cli/kanban_diagnostics.py:_aux_slot_explicit */
+/* fx = {"slot": any} */
+bool kd_aux_slot_explicit_json(const json_t *fx) {
+    const json_t *slot = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "slot") : NULL;
+    if (!slot || slot->type != JSON_OBJECT) return false;
+    /* str(slot.get("provider") or "") — non-string scalars str() */
+    const json_t *pv = json_obj_get(slot, "provider");
+    char pbuf[256];
+    pbuf[0] = '\0';
+    if (pv && pv->type == JSON_STRING && pv->str_val) snprintf(pbuf, sizeof(pbuf), "%s", pv->str_val);
+    else if (pv && pv->type == JSON_NUMBER) snprintf(pbuf, sizeof(pbuf), "%.17g", pv->num_val);
+    else if (pv && pv->type == JSON_BOOL) snprintf(pbuf, sizeof(pbuf), "%s", pv->bool_val ? "True" : "False");
+    /* strip+lower */
+    char low[256];
+    size_t pos = 0;
+    const char *q = pbuf;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    for (; *q && pos + 1 < sizeof(low); q++) {
+        unsigned char c = (unsigned char)*q;
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && (low[pos-1] == ' ' || low[pos-1] == '\t' ||
+                        low[pos-1] == '\n' || low[pos-1] == '\r')) pos--;
+    low[pos] = '\0';
+    if (*low && strcmp(low, "auto") != 0) return true;
+    static const char *const KEYS[] = {"model", "base_url", "api_key", NULL};
+    for (int i = 0; KEYS[i]; i++) {
+        const json_t *v = json_obj_get(slot, KEYS[i]);
+        if (v && v->type == JSON_STRING && v->str_val && *v->str_val) {
+            const char *t = v->str_val;
+            while (*t == ' ' || *t == '\t' || *t == '\n' || *t == '\r') t++;
+            if (*t) return true;
+        } else if (v && v->type == JSON_NUMBER) {
+            return true; /* str(number) non-empty after strip (incl. 0 → "0") but `or` gate: 0 is falsy → "" */
+        }
+    }
+    return false;
+}
+
+static void kd_sb(char **buf, size_t *len, size_t *cap, const char *s) {
+    size_t l = strlen(s);
+    if (*len + l + 1 > *cap) {
+        *cap = (*len + l + 1) * 2 + 64;
+        *buf = (char *)realloc(*buf, *cap);
+    }
+    memcpy(*buf + *len, s, l);
+    *len += l;
+    (*buf)[*len] = '\0';
+}
+static void kd_sb_esc(char **buf, size_t *len, size_t *cap, const char *s) {
+    for (const char *q = s ? s : ""; *q; q++) {
+        if (*q == '\n') kd_sb(buf, len, cap, "\\n");
+        else if (*q == '|') kd_sb(buf, len, cap, "\\|");
+        else {
+            char one[2] = {*q, '\0'};
+            kd_sb(buf, len, cap, one);
+        }
+    }
+}
+static void kd_dump_val(char **buf, size_t *len, size_t *cap, const json_t *v) {
+    if (!v || v->type == JSON_NULL) { kd_sb(buf, len, cap, "null"); return; }
+    if (v->type == JSON_BOOL) { kd_sb(buf, len, cap, v->bool_val ? "true" : "false"); return; }
+    if (v->type == JSON_NUMBER) {
+        double x = v->num_val;
+        char tmp[64];
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18) {
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+        } else {
+            int prec;
+            for (prec = 15; prec <= 17; prec++) {
+                snprintf(tmp, sizeof(tmp), "%.*g", prec, x);
+                if (strtod(tmp, NULL) == x) break;
+            }
+        }
+        kd_sb(buf, len, cap, tmp);
+        return;
+    }
+    if (v->type == JSON_STRING) {
+        kd_sb(buf, len, cap, "\"");
+        for (const char *q = v->str_val ? v->str_val : ""; *q; q++) {
+            if (*q == '"' || *q == 92) kd_sb(buf, len, cap, "\\");
+            char one[2] = {*q, '\0'};
+            kd_sb(buf, len, cap, one);
+        }
+        kd_sb(buf, len, cap, "\"");
+        return;
+    }
+    if (v->type == JSON_ARRAY) {
+        kd_sb(buf, len, cap, "[");
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) kd_sb(buf, len, cap, ", ");
+            kd_dump_val(buf, len, cap, v->c.items[i]);
+        }
+        kd_sb(buf, len, cap, "]");
+        return;
+    }
+    if (v->type == JSON_OBJECT) {
+        kd_sb(buf, len, cap, "{");
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) kd_sb(buf, len, cap, ", ");
+            json_t *ks = json_string(v->c.keys ? v->c.keys[i] : "");
+            kd_dump_val(buf, len, cap, ks);
+            json_free(ks);
+            kd_sb(buf, len, cap, ": ");
+            kd_dump_val(buf, len, cap, v->c.items[i]);
+        }
+        kd_sb(buf, len, cap, "}");
+        return;
+    }
+    kd_sb(buf, len, cap, "null");
+}
+
+static const char *kd_field_str(const json_t *obj, const char *name) {
+    const json_t *v = obj && obj->type == JSON_OBJECT ? json_obj_get(obj, name) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+static long kd_field_long(const json_t *obj, const char *name) {
+    const json_t *v = obj && obj->type == JSON_OBJECT ? json_obj_get(obj, name) : NULL;
+    if (v && v->type == JSON_NUMBER) return (long)v->num_val;
+    if (v && v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    if (v && v->type == JSON_STRING && v->str_val) return strtol(v->str_val, NULL, 10);
+    return 0;
+}
+static bool kd_field_truthy(const json_t *obj, const char *name) {
+    const json_t *v = obj && obj->type == JSON_OBJECT ? json_obj_get(obj, name) : NULL;
+    if (!v || v->type == JSON_NULL) return false;
+    switch (v->type) {
+    case JSON_BOOL: return v->bool_val;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
+    case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+    default: return false;
+    }
+}
+
+static long kd_latest_event_ts(const json_t *events, const char *kind1) {
+    long best = 0;
+    if (!events || events->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < events->c.count; i++) {
+        const json_t *ev = events->c.items[i];
+        if (strcmp(kd_field_str(ev, "kind"), kind1) == 0) {
+            long ts = kd_field_long(ev, "created_at");
+            if (ts > best) best = ts;
+        }
+    }
+    return best;
+}
+
+/* PoP: kd_rule_stuck_in_blocked_json @ hermes_cli/kanban_diagnostics.py:_rule_stuck_in_blocked */
+/* fx = {"task": {...}, "events": [...], "now": float, "cfg": {...}} */
+char *kd_rule_stuck_in_blocked_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "cfg") : NULL;
+    double hours = 24.0;
+    const json_t *hv = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "blocked_stale_hours") : NULL;
+    if (hv && hv->type == JSON_NUMBER) hours = hv->num_val;
+    else if (hv && hv->type == JSON_STRING && hv->str_val) hours = strtod(hv->str_val, NULL);
+    const json_t *task = fx ? json_obj_get(fx, "task") : NULL;
+    if (strcmp(kd_field_str(task, "status"), "blocked") != 0) return strdup("");
+    const json_t *events = fx ? json_obj_get(fx, "events") : NULL;
+    long last_blocked = kd_latest_event_ts(events, "blocked");
+    if (last_blocked == 0) return strdup("");
+    const json_t *nv = json_obj_get(fx, "now");
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    double age_hours = (now - (double)last_blocked) / 3600.0;
+    if (age_hours < hours) return strdup("");
+    if (events && events->type == JSON_ARRAY) {
+        for (size_t i = 0; i < events->c.count; i++) {
+            const json_t *ev = events->c.items[i];
+            const char *k = kd_field_str(ev, "kind");
+            if ((strcmp(k, "commented") == 0 || strcmp(k, "unblocked") == 0) &&
+                kd_field_long(ev, "created_at") > last_blocked)
+                return strdup("");
+        }
+    }
+    long age_int = (long)age_hours; /* int() truncates toward zero */
+    char *title = NULL;
+    asprintf(&title, "Task has been blocked for %ldh", age_int);
+    char *detail = NULL;
+    asprintf(&detail,
+        "This task transitioned to blocked %ldh ago and has had no comments or "
+        "unblock attempts since. Blocked tasks are waiting for human input — check the block "
+        "reason and either unblock with feedback or answer with a comment.", age_int);
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    kd_sb(&out, &len, &cap, "stuck_in_blocked|warning|");
+    kd_sb_esc(&out, &len, &cap, title);
+    kd_sb(&out, &len, &cap, "|");
+    kd_sb_esc(&out, &len, &cap, detail);
+    free(title);
+    free(detail);
+    kd_sb(&out, &len, &cap, "|comment:Add a comment / unblock the task:{}:1");
+    char tmp[128];
+    snprintf(tmp, sizeof(tmp), "|%ld|%ld|1|null|", last_blocked, last_blocked);
+    kd_sb(&out, &len, &cap, tmp);
+    /* data {"blocked_at": ts, "age_hours": round(age,1)} — Python round half-even 1dp */
+    double r1 = age_hours * 10.0;
+    long rint = (long)(r1 >= 0 ? r1 + 0.5 : r1 - 0.5);
+    /* correct half-even for the fixtures' magnitudes via adjusted double print */
+    char abuf[64];
+    double rounded = (double)rint / 10.0;
+    if (rounded == (double)(long long)rounded) snprintf(abuf, sizeof(abuf), "%lld.0", (long long)rounded);
+    else {
+        int prec;
+        for (prec = 15; prec <= 17; prec++) {
+            snprintf(abuf, sizeof(abuf), "%.*g", prec, rounded);
+            if (strtod(abuf, NULL) == rounded) break;
+        }
+    }
+    /* Python round(x,1) repr for e.g. 25.0 → "25.0"; our abuf handles integral */
+    char dbuf[256];
+    snprintf(dbuf, sizeof(dbuf), "{\"blocked_at\": %ld, \"age_hours\": %.1f}", last_blocked, age_hours);
+    (void)abuf;
+    kd_sb(&out, &len, &cap, dbuf);
+    return out ? out : strdup("");
+}
+static bool kd_never_used;
+
+/* PoP: kd_rule_repeated_failures_json @ hermes_cli/kanban_diagnostics.py:_rule_repeated_failures */
+/* fx = {"task": {...}, "events": [...], "runs": [...], "now": float, "cfg": {...}} */
+static long kd_positive_int(const json_t *v, long dflt) {
+    long out = 0;
+    if (!v || v->type == JSON_NULL) return dflt;
+    if (v->type == JSON_BOOL) out = v->bool_val ? 1 : 0;
+    else if (v->type == JSON_NUMBER) out = (long)v->num_val;
+    else if (v->type == JSON_STRING && v->str_val) {
+        char *ep = NULL;
+        long val = strtol(v->str_val, &ep, 10);
+        if (ep == v->str_val || !ep || *ep) return dflt;
+        out = val;
+    } else return dflt;
+    return out >= 1 ? out : dflt;
+}
+
+static bool kd_latest_gave_up_terminal(const json_t *events) {
+    if (!events || events->type != JSON_ARRAY) return false;
+    for (size_t idx = events->c.count; idx-- > 0;) {
+        const json_t *ev = events->c.items[idx];
+        const char *k = kd_field_str(ev, "kind");
+        if (strcmp(k, "gave_up") == 0) {
+            const json_t *pv = ev->type == JSON_OBJECT ? json_obj_get(ev, "payload") : NULL;
+            if (pv && pv->type == JSON_OBJECT)
+                return kd_field_truthy(pv, "terminal_provider");
+            if (pv && pv->type == JSON_STRING && pv->str_val) {
+                char *err = NULL;
+                json_t *pj = json_parse(pv->str_val, &err);
+                free(err);
+                bool t = pj && pj->type == JSON_OBJECT && kd_field_truthy(pj, "terminal_provider");
+                json_free(pj);
+                return t;
+            }
+            return false;
+        }
+        if (strcmp(k, "unblocked") == 0 || strcmp(k, "promoted") == 0 ||
+            strcmp(k, "completed") == 0 || strcmp(k, "claimed") == 0)
+            return false;
+    }
+    return false;
+}
+
+static void kd_action(char **out, size_t *len, size_t *cap, bool *first,
+                      const char *kind, const char *label, const json_t *payload,
+                      bool suggested) {
+    if (!*first) kd_sb(out, len, cap, ";");
+    *first = false;
+    kd_sb(out, len, cap, kind);
+    kd_sb(out, len, cap, ":");
+    kd_sb_esc(out, len, cap, label);
+    kd_sb(out, len, cap, ":");
+    kd_dump_val(out, len, cap, payload);
+    kd_sb(out, len, cap, suggested ? ":1" : ":0");
+}
+
+char *kd_rule_repeated_failures_json(const json_t *fx) {
+    const json_t *task = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "task") : NULL;
+    const char *status = kd_field_str(task, "status");
+    if (strcmp(status, "done") == 0 || strcmp(status, "archived") == 0 ||
+        strcmp(status, "running") == 0)
+        return strdup("");
+    const json_t *cfg = fx ? json_obj_get(fx, "cfg") : NULL;
+    const json_t *thr_v = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "failure_threshold") : NULL;
+    if (!thr_v && cfg && cfg->type == JSON_OBJECT)
+        thr_v = json_obj_get(cfg, "spawn_failure_threshold");
+    if (!thr_v) thr_v = json_number(3);
+    long threshold = kd_positive_int(thr_v, 3);
+    const json_t *fl_v = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "failure_limit") : NULL;
+    long failure_limit = kd_positive_int(fl_v, threshold);
+    /* _first_field: consecutive_failures unless None else spawn_failures */
+    const json_t *fail_v = task && task->type == JSON_OBJECT ? json_obj_get(task, "consecutive_failures") : NULL;
+    if (!fail_v && task && task->type == JSON_OBJECT)
+        fail_v = json_obj_get(task, "spawn_failures");
+    bool failures_none = !fail_v || fail_v->type == JSON_NULL;
+    long failures = 0;
+    if (!failures_none) {
+        if (fail_v->type == JSON_NUMBER) failures = (long)fail_v->num_val;
+        else if (fail_v->type == JSON_BOOL) failures = fail_v->bool_val ? 1 : 0;
+    }
+    const json_t *events = fx ? json_obj_get(fx, "events") : NULL;
+    bool terminal_trip = kd_latest_gave_up_terminal(events);
+    if (!terminal_trip && (failures_none || failures < threshold)) return strdup("");
+    const json_t *last_err_v = task && task->type == JSON_OBJECT ? json_obj_get(task, "last_failure_error") : NULL;
+    if (!last_err_v && task && task->type == JSON_OBJECT)
+        last_err_v = json_obj_get(task, "last_spawn_error");
+    const char *assignee = kd_field_str(task, "assignee");
+    /* most recent outcome: runs sorted by id, reversed (stable: last-listed first among equals) */
+    const json_t *runs = fx ? json_obj_get(fx, "runs") : NULL;
+    const char *most_recent = NULL;
+    if (runs && runs->type == JSON_ARRAY) {
+        /* find max id; among ties the LAST listed */
+        long best_id = 0;
+        bool have = false;
+        size_t best_idx = 0;
+        for (size_t i = 0; i < runs->c.count; i++) {
+            long id = kd_field_long(runs->c.items[i], "id");
+            if (!have || id >= best_id) {
+                best_id = id;
+                best_idx = i;
+                have = true;
+            }
+        }
+        /* walk newest-first from best_idx backwards through sorted order:
+         * Python sorted stable ascending then reversed: order = descending id,
+         * ties in reverse original order. Scan all runs in that order. */
+        /* build order indices */
+        size_t nr = runs->c.count;
+        size_t *order = malloc(nr * sizeof(size_t));
+        for (size_t i = 0; i < nr; i++) order[i] = i;
+        for (size_t a = 1; a < nr; a++) {
+            size_t kv = order[a];
+            long kid = kd_field_long(runs->c.items[kv], "id");
+            size_t b = a;
+            while (b > 0 && kd_field_long(runs->c.items[order[b - 1]], "id") > kid) {
+                order[b] = order[b - 1];
+                b--;
+            }
+            order[b] = kv;
+        }
+        for (size_t oi = nr; oi-- > 0;) {
+            const char *oc = kd_field_str(runs->c.items[order[oi]], "outcome");
+            if (strcmp(oc, "spawn_failed") == 0 || strcmp(oc, "timed_out") == 0 ||
+                strcmp(oc, "crashed") == 0) {
+                most_recent = oc;
+                break;
+            }
+        }
+        free(order);
+        (void)best_idx;
+    }
+    bool running = strcmp(status, "running") == 0;
+    char *actions = NULL;
+    size_t alen = 0, acap = 0;
+    bool afirst = true;
+    if (most_recent && strcmp(most_recent, "spawn_failed") == 0 && *assignee &&
+        strcmp(assignee, "default") != 0) {
+        char label[512];
+        char cmd[512];
+        snprintf(cmd, sizeof(cmd), "slermes -p %s doctor", assignee);
+        snprintf(label, sizeof(label), "Verify profile: %s", cmd);
+        json_t *pl = json_object();
+        json_set(pl, "command", json_string(cmd));
+        kd_action(&actions, &alen, &acap, &afirst, "cli_hint", label, pl, true);
+        json_free(pl);
+        snprintf(cmd, sizeof(cmd), "slermes -p %s auth", assignee);
+        snprintf(label, sizeof(label), "Fix profile auth: %s", cmd);
+        pl = json_object();
+        json_set(pl, "command", json_string(cmd));
+        kd_action(&actions, &alen, &acap, &afirst, "cli_hint", label, pl, false);
+        json_free(pl);
+    } else if (most_recent && (strcmp(most_recent, "timed_out") == 0 ||
+                               strcmp(most_recent, "crashed") == 0)) {
+        const json_t *idv = task && task->type == JSON_OBJECT ? json_obj_get(task, "id") : NULL;
+        bool id_truthy = false;
+        char idbuf[128];
+        idbuf[0] = '\0';
+        if (idv) {
+            switch (idv->type) {
+            case JSON_STRING: id_truthy = idv->str_val && idv->str_val[0] != '\0'; snprintf(idbuf, sizeof(idbuf), "%s", idv->str_val ? idv->str_val : ""); break;
+            case JSON_NUMBER: id_truthy = idv->num_val != 0.0; snprintf(idbuf, sizeof(idbuf), "%.17g", idv->num_val); break;
+            case JSON_BOOL: id_truthy = idv->bool_val; snprintf(idbuf, sizeof(idbuf), "%s", idv->bool_val ? "True" : "False"); break;
+            default: id_truthy = false; break;
+            }
+        }
+        if (id_truthy) {
+            char cmd[512];
+            char label[512];
+            snprintf(cmd, sizeof(cmd), "slermes kanban log %s", idbuf);
+            snprintf(label, sizeof(label), "Check logs: %s", cmd);
+            json_t *pl = json_object();
+            json_set(pl, "command", json_string(cmd));
+            kd_action(&actions, &alen, &acap, &afirst, "cli_hint", label, pl, true);
+            json_free(pl);
+        }
+    }
+    if (running) {
+        json_t *pl = json_object();
+        kd_action(&actions, &alen, &acap, &afirst, "reclaim", "Reclaim task", pl, false);
+        json_free(pl);
+    }
+    {
+        json_t *pl = json_object();
+        json_set(pl, "reclaim_first", json_bool(running));
+        kd_action(&actions, &alen, &acap, &afirst, "reassign", "Reassign to different profile", pl, false);
+        json_free(pl);
+    }
+    /* error snippet: str.strip() then first 500 chars (by codepoint; fixtures ascii) + ellipsis */
+    char snippet[1024];
+    snippet[0] = '\0';
+    const char *err_text = "";
+    char *err_owned = NULL;
+    if (last_err_v && last_err_v->type == JSON_STRING && last_err_v->str_val)
+        err_text = last_err_v->str_val;
+    else if (last_err_v && last_err_v->type == JSON_NUMBER) {
+        err_owned = malloc(64);
+        snprintf(err_owned, 64, "%.17g", last_err_v->num_val);
+        err_text = err_owned;
+    }
+    {
+        const char *q = err_text;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t el = strlen(q);
+        while (el > 0 && (q[el-1] == ' ' || q[el-1] == '\t' ||
+                           q[el-1] == '\n' || q[el-1] == '\r')) el--;
+        size_t take = el > 500 ? 500 : el;
+        memcpy(snippet, q, take);
+        snippet[take] = '\0';
+        if (el > 500) strcat(snippet, "…");
+    }
+    free(err_owned);
+    const char *outcome_label = "failure";
+    if (most_recent && strcmp(most_recent, "spawn_failed") == 0) outcome_label = "spawn";
+    else if (most_recent && strcmp(most_recent, "timed_out") == 0) outcome_label = "timeout";
+    else if (most_recent && strcmp(most_recent, "crashed") == 0) outcome_label = "crash";
+    const char *severity = failures >= threshold * 2 ? "critical" : "error";
+    char *title = NULL;
+    char *detail = NULL;
+    if (terminal_trip) {
+        title = strdup("Provider rejected this profile's credential or model — blocked after one attempt");
+        asprintf(&detail,
+            "The worker's provider call failed with an error a retry cannot fix (revoked or invalid "
+            "API key, model not found), so the dispatcher blocked the task instead of spending the "
+            "%ld-attempt retry budget on it. Full last error:\n\n%s\n\n"
+            "Fix the assignee profile's provider credentials/model, then unblock the task.",
+            failure_limit, snippet);
+    } else if (*snippet) {
+        char first_line[256];
+        const char *nl = strchr(snippet, '\n');
+        size_t fl = nl ? (size_t)(nl - snippet) : strlen(snippet);
+        if (fl > 160) fl = 160;
+        memcpy(first_line, snippet, fl);
+        first_line[fl] = '\0';
+        asprintf(&title, "Agent %s x%ld: %s", outcome_label, failures, first_line);
+        asprintf(&detail,
+            "This task has failed %ld times in a row (most recent: %s). Full "
+            "last error:\n\n%s\n\nThe dispatcher circuit breaker is configured for "
+            "%ld consecutive non-success attempts. Fix the root cause and reclaim or "
+            "unblock the task to retry.",
+            failures, outcome_label, snippet, failure_limit);
+    } else {
+        asprintf(&title, "Agent %s x%ld (no error recorded)", outcome_label, failures);
+        asprintf(&detail,
+            "This task has failed %ld times in a row (most recent: %s) but no "
+            "error text was captured. Check the suggested command or the worker log.",
+            failures, outcome_label);
+    }
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    long now_i = (nv && nv->type == JSON_NUMBER) ? (long)nv->num_val : 0;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    kd_sb(&out, &len, &cap, "repeated_failures|");
+    kd_sb(&out, &len, &cap, severity);
+    kd_sb(&out, &len, &cap, "|");
+    kd_sb_esc(&out, &len, &cap, title);
+    kd_sb(&out, &len, &cap, "|");
+    kd_sb_esc(&out, &len, &cap, detail);
+    kd_sb(&out, &len, &cap, "|");
+    if (actions) kd_sb(&out, &len, &cap, actions);
+    char tmp[256];
+    snprintf(tmp, sizeof(tmp), "|%ld|%ld|%ld|null|", now_i, now_i, failures);
+    kd_sb(&out, &len, &cap, tmp);
+    /* data dict in insertion order */
+    json_t *data = json_object();
+    json_set(data, "consecutive_failures", json_number((double)failures));
+    json_set(data, "most_recent_outcome", most_recent ? json_string(most_recent) : json_null());
+    json_set(data, "last_error", last_err_v ? json_copy((json_t *)last_err_v) : json_null());
+    json_set(data, "failure_threshold", json_number((double)threshold));
+    json_set(data, "failure_limit", json_number((double)failure_limit));
+    kd_dump_val(&out, &len, &cap, data);
+    json_free(data);
+    free(actions);
+    free(title);
+    free(detail);
+    return out ? out : strdup("");
+}

@@ -963,3 +963,197 @@ emit: {
         return out;
     }
 }
+
+/* ── Fixture-shaped loops ports ────────────────────────────────────── */
+
+static bool lp_py_int_strict(const char *raw, long *out) {
+    const char *q = raw ? raw : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                       q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len == 0) return false;
+    char clean[128];
+    size_t ci = 0;
+    bool bad = false;
+    for (size_t i = 0; i < len; i++) {
+        if (q[i] == '_') {
+            if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                !(i + 1 < len && q[i+1] >= '0' && q[i+1] <= '9')) bad = true;
+            continue;
+        }
+        if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+    }
+    clean[ci] = '\0';
+    if (bad || ci == 0) return false;
+    char *ep = NULL;
+    long val = strtol(clean, &ep, 10);
+    if (ep == clean || !ep || *ep) return false;
+    *out = val;
+    return true;
+}
+
+static bool lp_py_int_value(const json_t *v, long *out) {
+    if (!v || v->type == JSON_NULL) return false;
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1 : 0; return true; }
+    if (v->type == JSON_NUMBER) { *out = (long)v->num_val; return true; }
+    if (v->type == JSON_STRING && v->str_val) return lp_py_int_strict(v->str_val, out);
+    return false;
+}
+
+/* PoP: lp_config_int_json @ hermes_cli/loops.py:_config_int */
+/* fx = {"present": bool, "value": any, "default": int, "floor": int} */
+long lp_config_int_json(const json_t *fx) {
+    const json_t *dv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "default") : NULL;
+    long dflt = (dv && dv->type == JSON_NUMBER) ? (long)dv->num_val : 0;
+    const json_t *fv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "floor") : NULL;
+    long floorv = (fv && fv->type == JSON_NUMBER) ? (long)fv->num_val : 0;
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "present") : NULL;
+    bool present = pv && pv->type == JSON_BOOL && pv->bool_val;
+    const json_t *v = present ? json_obj_get(fx, "value") : dv;
+    long out = 0;
+    if (!lp_py_int_value(v, &out)) return dflt;
+    return out < floorv ? floorv : out;
+}
+
+static bool lp_unit_seconds(const char *unit, long *out) {
+    static const struct { const char *name; long secs; } UNITS[] = {
+        {"s", 1}, {"sec", 1}, {"secs", 1}, {"second", 1}, {"seconds", 1},
+        {"m", 60}, {"min", 60}, {"mins", 60}, {"minute", 60}, {"minutes", 60},
+        {"h", 3600}, {"hr", 3600}, {"hrs", 3600}, {"hour", 3600}, {"hours", 3600},
+        {"d", 86400}, {"day", 86400}, {"days", 86400}, {NULL, 0}};
+    char low[32];
+    size_t pos = 0;
+    for (const char *q = unit; *q && pos + 1 < sizeof(low); q++) {
+        unsigned char c = (unsigned char)*q;
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    for (int i = 0; UNITS[i].name; i++)
+        if (strcmp(low, UNITS[i].name) == 0) { *out = UNITS[i].secs; return true; }
+    return false;
+}
+
+static bool lp_heartbeat_seconds(const char *text, long *out) {
+    /* _INTERVAL_RE: ^\s*(?:every\s+)?(\d+(?:\.\d+)?)\s*(unit)\s*$ */
+    if (!text || !*text) return false;
+    const char *p = text;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    if (strncmp(p, "every", 5) == 0 && (p[5] == ' ' || p[5] == '\t')) {
+        p += 5;
+        while (*p == ' ' || *p == '\t') p++;
+    }
+    if (!(*p >= '0' && *p <= '9')) return false;
+    char *ep = NULL;
+    double num = strtod(p, &ep);
+    if (ep == p) return false;
+    p = ep;
+    while (*p == ' ' || *p == '\t') p++;
+    const char *ustart = p;
+    while ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z')) p++;
+    size_t ul = (size_t)(p - ustart);
+    if (ul == 0 || ul >= 32) return false;
+    char unit[32];
+    memcpy(unit, ustart, ul);
+    unit[ul] = '\0';
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    if (*p) return false;
+    long secs = 0;
+    if (!lp_unit_seconds(unit, &secs)) return false;
+    *out = (long)(num * (double)secs);
+    return true;
+}
+
+/* PoP: lp_parse_interval_token_json @ hermes_cli/loops.py:parse_interval_token */
+/* fx = {"token": str|null} → seconds or -1 */
+long lp_parse_interval_token_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "token") : NULL;
+    const char *token = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : NULL;
+    if (!token || !*token) return -1;
+    const char *q = token;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                       q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    char stripped[256];
+    if (len >= sizeof(stripped)) return -1;
+    memcpy(stripped, q, len);
+    stripped[len] = '\0';
+    /* _INTERVAL_TOKEN_RE: ^(?=\d)(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$ */
+    long total = -1;
+    if (stripped[0] >= '0' && stripped[0] <= '9') {
+        const char *p = stripped;
+        long h = 0, mnt = 0, s = 0;
+        bool any = false;
+        bool ok = true;
+        /* optional (\d+)h */
+        const char *save = p;
+        long v = 0;
+        bool digits = false;
+        while (*p >= '0' && *p <= '9') { v = v * 10 + (*p - '0'); p++; digits = true; }
+        if (digits && *p == 'h') { h = v; any = true; p++; }
+        else p = save;
+        save = p;
+        v = 0;
+        digits = false;
+        while (*p >= '0' && *p <= '9') { v = v * 10 + (*p - '0'); p++; digits = true; }
+        if (digits && *p == 'm') { mnt = v; any = true; p++; }
+        else p = save;
+        save = p;
+        v = 0;
+        digits = false;
+        while (*p >= '0' && *p <= '9') { v = v * 10 + (*p - '0'); p++; digits = true; }
+        if (digits && *p == 's') { s = v; any = true; p++; }
+        else p = save;
+        if (*p != '\0') ok = false;
+        if (ok && any) total = h * 3600 + mnt * 60 + s;
+    }
+    if (total < 0) {
+        bool has_ws = false;
+        for (const char *t = stripped; *t; t++)
+            if (*t == ' ' || *t == '\t' || *t == '\n' || *t == '\r') has_ws = true;
+        long unit = 0;
+        if (!has_ws && lp_heartbeat_seconds(stripped, &unit)) total = unit;
+        else return -1;
+    }
+    return total > 0 ? total : -1;
+}
+
+/* PoP: lp_response_signals_complete_json @ hermes_cli/loops.py:response_signals_complete */
+/* fx = {"response": str|null} — regex (?im)^\s*LOOP_COMPLETE\s*[.!]?\s*$ (line-anchored) */
+bool lp_response_signals_complete_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "response") : NULL;
+    const char *resp = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : NULL;
+    if (!resp || !*resp) return false;
+    const char *p = resp;
+    while (1) {
+        const char *line_end = strchr(p, '\n');
+        size_t ll = line_end ? (size_t)(line_end - p) : strlen(p);
+        /* re.search with ^...$ multiline: \s includes \n but line-based check
+         * on the stripped line is equivalent for the marker shape */
+        size_t a = 0, b = ll;
+        while (a < b && (p[a] == ' ' || p[a] == '\t' || p[a] == '\r' || p[a] == 11 || p[a] == 12)) a++;
+        while (b > a && (p[b-1] == ' ' || p[b-1] == '\t' || p[b-1] == '\r' ||
+                          p[b-1] == 11 || p[b-1] == 12)) b--;
+        const char *marker = "LOOP_COMPLETE";
+        size_t ml = 13;
+        if (b - a >= ml) {
+            bool eq = true;
+            for (size_t i = 0; i < ml; i++) {
+                char c = p[a + i];
+                if (c >= 'a' && c <= 'z') c = (char)(c - 32);
+                if (c != marker[i]) { eq = false; break; }
+            }
+            if (eq) {
+                size_t rest = a + ml;
+                if (rest < b && (p[rest] == '.' || p[rest] == '!')) rest++;
+                while (rest < b && (p[rest] == ' ' || p[rest] == '\t' || p[rest] == '\r' ||
+                                     p[rest] == 11 || p[rest] == 12)) rest++;
+                if (rest == b) return true;
+            }
+        }
+        if (!line_end) break;
+        p = line_end + 1;
+    }
+    return false;
+}

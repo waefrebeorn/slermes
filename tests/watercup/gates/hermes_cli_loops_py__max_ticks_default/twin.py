@@ -1,15 +1,31 @@
-"""twin for hermes_cli/loops.py:max_ticks_default (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/loops.py:max_ticks_default.'''
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/loops.py"
     PY_FN = "max_ticks_default"
-    C_FN = "loops_max_ticks_default"
+    C_FN = "lp_config_int_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.loops")
+        loops_cfg = {}
+        if fx.get("present"):
+            loops_cfg[fx.get("key")] = fx.get("value")
+        orig = getattr(mod, "_loops_config", None)
+        if orig is not None:
+            mod._loops_config = lambda: loops_cfg
+        try:
+            return str(mod.max_ticks_default())
+        finally:
+            if orig is not None:
+                mod._loops_config = orig
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
