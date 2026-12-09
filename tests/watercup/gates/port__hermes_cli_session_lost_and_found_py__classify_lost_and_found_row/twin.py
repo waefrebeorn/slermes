@@ -50,16 +50,23 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/session_lost_and_found.py"
+    PY_MODULE = "persistence/sqlite/admin/_lost_and_found.py"
     PY_FN = "classify_lost_and_found_row"
     C_FN = "laf_classify_row"
 
+    def call(self, inp, inputs, idx=0):
+        # Fixture {"n": nfield, "cells": [...]}; the port takes
+        # (nfield, cells_json) and returns a JSON-encoded string
+        # ("null" or "\"messages\"" etc.).
+        import json as _json
+        fx = _json.loads(inp)
+        cells = fx.get("cells") or []
+        return self._fn(int(fx.get("n") or 0), tuple(cells))
+
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        # Render exactly like the port's JSON-encoded return.
+        import json as _json
+        c.valstr(_json.dumps(result))
 
 
 _t = _Twin()

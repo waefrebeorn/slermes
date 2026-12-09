@@ -7,11 +7,15 @@
   "py_module": "persistence/sqlite/admin/_lost_and_found.py",
   "py_fn": "classify_lost_and_found_row",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"n\": 14, \"cells\": [null, \"20260101_120000_ab12cd\", \"user\"]}",
+    "{\"n\": 14, \"cells\": [null, \"20260101_120000_ab12cd\", \"bogus\"]}",
+    "{\"n\": 18, \"cells\": [\"20260101_120000_ab12cd\", \"gpt-5\"]}",
+    "{\"n\": 18, \"cells\": [\"20260101_120000_ab12cd\", null]}",
+    "{\"n\": 20, \"cells\": [\"20260101_120000_ab12cd\", \"cli\"]}",
+    "{\"n\": 27, \"cells\": [\"20260101_120000_ab12cd\", 3, 0, \"telegram\"]}",
+    "{\"n\": 13, \"cells\": [\"20260101_120000_ab12cd\", \"cli\"]}",
+    "{\"n\": 14, \"cells\": [\"not-a-session\", \"cli\"]}",
+    "{\"n\": 14, \"cells\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,10 +37,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "session_lost_and_found_classify_row"
   ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured BUILDFAIL: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness passed raw strings to (int,json) params (BUILDFAIL); twin PY_MODULE pointed at nonexistent hermes_cli/session_lost_and_found.py. Port fix: sessions arm hardcoded widths {55,54,52,14}+>=30 with source only at index 1 -- now mirrors Python: any nfield>=14 with _session_source_index (index 1, or index 3 when cells[1:3] are None/int). 9 fixtures cover messages/model_usage/sessions(idx1+idx3)/null arms. wc_fast MATCH. Broader session-id shapes (is_known_session_id beyond the digit pattern) unmeasured."
 }

@@ -120,14 +120,23 @@ char *laf_classify_row(int nfield, const char *cells_json) {
                 free(result);
                 result = strdup("\"session_model_usage\"");
             }
-        } else if (nfield == 55 || nfield == 54 || nfield == 52 || nfield == 14) {
-            if (laf_looks_like_source(srcval)) {
+        } else if (nfield >= 14) {
+            /* Python: _session_source_index -- source at index 1,
+             * or at index 3 when cells[1:3] are None/int (runtime
+             * schema counters). Any width >= 14 qualifies. */
+            int have_src = laf_looks_like_source(srcval);
+            if (!have_src && n > 3) {
+                json_t *c2 = json_array_get(cells, 2);
+                json_t *c3 = json_array_get(cells, 3);
+                const char *s3 = (c3 && c3->type == JSON_STRING) ? c3->str_val : NULL;
+                int c1_ok = !c1 || c1->type == JSON_NULL || c1->type == JSON_NUMBER;
+                int c2_ok = !c2 || c2->type == JSON_NULL || c2->type == JSON_NUMBER;
+                if (c1_ok && c2_ok && laf_looks_like_source(s3)) have_src = 1;
+            }
+            if (have_src) {
                 free(result);
                 result = strdup("\"sessions\"");
             }
-        } else if (nfield >= 30 && laf_looks_like_source(srcval)) {
-            free(result);
-            result = strdup("\"sessions\"");
         }
     }
     json_free(cells);
