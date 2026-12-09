@@ -7,9 +7,14 @@
   "py_module": "agent/credential_pool.py",
   "py_fn": "label_from_token",
   "inputs": [
-    "{\"token\": \"eyJhbGciOiJub25lIn0.eyJlbWFpbCI6ICIgIGFAYi5jICJ9.sig\", \"fallback\": \"fb\", \"expected\": \"a@b.c\"}",
-    "{\"token\": \"eyJhbGciOiJub25lIn0.eyJwcmVmZXJyZWRfdXNlcm5hbWUiOiAidXNlcjEifQ.sig\", \"fallback\": \"fb\", \"expected\": \"user1\"}",
-    "{\"token\": \"not-a-jwt\", \"fallback\": \"fb\", \"expected\": \"fb\"}"
+    "{\"token\":\"eyJhbGciOiJub25lIn0.eyJlbWFpbCI6IiAgYUBiLmMgICJ9.sig\",\"fallback\":\"FB\"}",
+    "{\"token\":\"eyJhbGciOiJub25lIn0.eyJlbWFpbCI6IiAgIiwicHJlZmVycmVkX3VzZXJuYW1lIjoidXNlcjEifQ.sig\",\"fallback\":\"FB\"}",
+    "{\"token\":\"eyJhbGciOiJub25lIn0.eyJ1cG4iOiJ1cG5AeC5pbyJ9.sig\",\"fallback\":\"FB\"}",
+    "{\"token\":\"eyJhbGciOiJub25lIn0.e30.sig\",\"fallback\":\"FB\"}",
+    "{\"token\":\"eyJhbGciOiJub25lIn0.eyJlbWFpbCI6MTIzfQ.sig\",\"fallback\":\"FB\"}",
+    "{\"token\":\"not-a-jwt\",\"fallback\":\"FB\"}",
+    "{\"token\":\"a.b.c\",\"fallback\":\"FB\"}",
+    "{\"token\":\"\",\"fallback\":\"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -24,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to label_from_token (credential_pool_custom.c) over unsigned JWT fixtures; 8 discriminating cases (stripped email claim, blank email falling through to preferred_username, upn-only, empty claims, numeric email claim ignored, non-JWT token, bad-segment token, empty token/fallback twin-default arm).",
   "note": "PORTED (measured shape). JWT claim label extraction with fallback."
 }
