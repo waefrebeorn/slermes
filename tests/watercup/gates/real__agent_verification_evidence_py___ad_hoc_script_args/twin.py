@@ -17,7 +17,12 @@ class _Twin(TwinBase):
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
-        return str(self._fn(fx.get("tokens") or [], fx.get("root") or "."))
+        # Strengthened: "$SCRIPT" tokens materialize under the
+        # real tempdir (both runners share TMPDIR env), so the
+        # _is_temp_script_path arm is exercised for real.
+        script = os.path.join(tempfile.gettempdir(), fx.get("script_name") or "hermes-verify-x.py")
+        toks = [script if t == "$SCRIPT" else t for t in (fx.get("tokens") or [])]
+        return str(self._fn(toks, fx.get("root") or "."))
 
 
     def norm(self, c, result):

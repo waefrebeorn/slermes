@@ -7,7 +7,21 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_ad_hoc_script_args",
   "inputs": [
-    "{\"tokens\": [\"python3\", \"script.py\"], \"root\": \".\", \"expected\": \"None\"}"
+    "{\"tokens\":[\"$SCRIPT\"]}",
+    "{\"tokens\":[\"$SCRIPT\",\"--arg\"]}",
+    "{\"tokens\":[\"python3\",\"$SCRIPT\"]}",
+    "{\"tokens\":[\"python3.12\",\"-u\",\"$SCRIPT\",\"x\"]}",
+    "{\"tokens\":[\"/usr/bin/python3\",\"$SCRIPT\"]}",
+    "{\"tokens\":[\"python3.exe\",\"$SCRIPT\"]}",
+    "{\"tokens\":[\"/usr/bin/env\",\"python3\",\"$SCRIPT\"]}",
+    "{\"tokens\":[\"env\",\"python3\",\"$SCRIPT\"]}",
+    "{\"tokens\":[\"pytest\",\"-q\"]}",
+    "{\"tokens\":[\"python3\",\"-u\",\"other.py\"]}",
+    "{\"tokens\":[\"python3\",\"--\",\"$SCRIPT\"]}",
+    "{\"tokens\":[\"bash\",\"$SCRIPT\"],\"script_name\":\"other.sh\"}",
+    "{\"tokens\":[]}",
+    "{\"tokens\":[\"timeout\",\"5\",\"python3\",\"$SCRIPT\",\"a\"]}",
+    "{\"tokens\":[\"$SCRIPT\"],\"root\":\"/\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +36,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_ad_hoc_script_args (verification_evidence.c, rewritten) with twin strengthened to materialize $SCRIPT tokens under the real tempdir; 15 cases (bare script, script+args, python3/python3.12//usr/bin/python3/python3.exe interpreters, /usr/bin/env and env arms, pytest -> None, non-script positional -> None, -- separator, unprefixed script name -> None, empty tokens -> None, timeout prefix stripped first, root='/' exclusion via current-drive resolve). Port fixes: interpreter matching was bare strcmp against 7 names (now basename + .exe/.bat/.cmd strip + version-suffix grammar over the 8-interpreter set) and the env-with-path arm was missing; _is_under now borrows the cwd drive for root-relative bases like ntpath Path('/').resolve(). Sibling _kind_for_command re-measures MATCH.",
   "note": "PORTED (measured shape). Ad hoc script args plain None arm (probe-adjusted)."
 }

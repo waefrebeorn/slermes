@@ -589,6 +589,13 @@ static void ve_resolve_path(const char *path, char *out, size_t outsz) {
     if (work[0] && work[1] == ':') {
         drive[0] = work[0]; drive[1] = ':'; drive[2] = '\0';
         rest = work + 2;
+    } else if (work[0] == '/') {
+        /* ntpath: a root-relative path resolves on the current
+         * drive (Path("/").resolve() == cwd drive root). */
+        char cwd[512];
+        if (getcwd(cwd, sizeof(cwd)) && cwd[0] && cwd[1] == ':') {
+            drive[0] = cwd[0]; drive[1] = ':'; drive[2] = '\0';
+        }
     }
     /* split components */
     char buf[1024];
@@ -713,29 +720,80 @@ bool verify_is_temp_script_path(const char *token, const char *root) {
     return verify_is_under(token, ve_tempdir()) && !verify_is_under(token, root);
 }
 
+/* PoP: _is_interpreter_token @ agent/verification_evidence.py */
+static int ve_is_interpreter_token(const char *token) {
+    const char *name = token;
+    for (const char *p = token; *p; p++)
+        if (*p == '/' || *p == 92) name = p + 1;
+    char buf[256];
+    snprintf(buf, sizeof(buf), "%s", name);
+    size_t bl = strlen(buf);
+    static const char *sufs[] = {".exe", ".bat", ".cmd"};
+    for (int i = 0; i < 3; i++) {
+        size_t sl = strlen(sufs[i]);
+        if (bl >= sl) {
+            int eq = 1;
+            for (size_t k = 0; k < sl; k++) {
+                char a = buf[bl - sl + k];
+                if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+                if (a != sufs[i][k]) eq = 0;
+            }
+            if (eq) { buf[bl - sl] = '\0'; bl -= sl; break; }
+        }
+    }
+    static const char *names[] = {"python3", "python", "node", "bash", "ruby", "perl", "py", "sh"};
+    for (int i = 0; i < 8; i++) {
+        size_t nl = strlen(names[i]);
+        if (strncmp(buf, names[i], nl) != 0) continue;
+        const char *rest = buf + nl;
+        if (!*rest) return 1;
+        /* (?:[0-9]+(?:\.[0-9]+)*)?$ */
+        const char *p = rest;
+        int ok = 1;
+        int any = 0;
+        while (*p >= '0' && *p <= '9') { p++; any = 1; }
+        if (!any) continue;
+        while (*p == '.') {
+            p++;
+            int d2 = 0;
+            while (*p >= '0' && *p <= '9') { p++; d2++; }
+            if (!d2) { ok = 0; break; }
+        }
+        if (ok && *p == '\0') return 1;
+    }
+    return 0;
+}
+
 /* PoP: verify_ad_hoc_script_args @ agent/verification_evidence.py:_ad_hoc_script_args */
 char **verify_ad_hoc_script_args(char **tokens, int n, const char *root, int *out_n) {
     char **cand = verify_strip_command_prefix(tokens, n, &n);
-    if (n == 0) { *out_n = 0; return NULL; }
+    *out_n = 0;
+    if (n == 0) return NULL;
     if (verify_is_temp_script_path(cand[0], root)) {
         *out_n = n - 1;
         char **trail = (char**)malloc((n>1?n-1:1)*sizeof(char*));
         for (int i = 1; i < n; i++) trail[i-1] = xstrdup(cand[i]);
         return trail;
     }
-    const char *interps[] = {"python","python3","node","bash","sh","ruby","perl"};
-    bool is_interp = false;
-    for (int i = 0; i < 7; i++) if (strcmp(cand[0], interps[i])==0) { is_interp = true; break; }
-    if (is_interp) {
+    /* Path(command).name == "env" and next is an interpreter. */
+    {
+        const char *name = cand[0];
+        for (const char *p = cand[0]; *p; p++)
+            if (*p == '/' || *p == 92) name = p + 1;
+        if (strcmp(name, "env") == 0 && n > 1 && ve_is_interpreter_token(cand[1])) {
+            cand += 1;
+            n -= 1;
+        }
+    }
+    if (ve_is_interpreter_token(cand[0])) {
         for (int idx = 1; idx < n; idx++) {
-            if (strcmp(cand[idx], "--") == 0) continue;
             if (verify_is_temp_script_path(cand[idx], root)) {
                 *out_n = n - idx - 1;
                 char **trail = (char**)malloc((n-idx-1>0?n-idx-1:1)*sizeof(char*));
                 for (int i = idx+1; i < n; i++) trail[i-idx-1] = xstrdup(cand[i]);
                 return trail;
             }
-            if (cand[idx][0] != '-') return NULL;
+            if (strcmp(cand[idx], "--") != 0 && cand[idx][0] != '-') return NULL;
         }
     }
     *out_n = 0;
