@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies count_running_tasks_other_boards exists in hermes_cli/kanban_db_dispatch.py. Requeued for measurement.",
+  "previous_classification": "UNMEASURED",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_kanban_db_py__count_running_tasks_other_boards"

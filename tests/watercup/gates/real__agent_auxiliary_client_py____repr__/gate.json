@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "REAL_GAP",
   "note": "Disposition: gate py_fn is an unqualified dunder (no class encoded); LIVE resolution is class-ambiguous and the constant repr/init fields are not determinable from the gate. Not measurable as written.",
-  "previous_classification": "DEAD_PATH",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies __repr__ exists in agent/auxiliary_client.py. Requeued for measurement."
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn __repr__ has no symbol in _all_objects.a -- no C port exists yet."
 }

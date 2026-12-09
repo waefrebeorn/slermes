@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _probe_single_zai_endpoint exists in hermes_cli/auth_zai_kimi.py. Requeued for measurement.",
+  "previous_classification": "UNMEASURED",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
   "supersedes": [
     "port__hermes_cli_auth_py___probe_single_zai_endpoint"

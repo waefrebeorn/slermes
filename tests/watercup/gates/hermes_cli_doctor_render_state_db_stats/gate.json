@@ -14,9 +14,9 @@
     "NULL"
   ],
   "notes": "state.db stats renderer (doctor_helpers.c vs LIVE hermes_cli/doctor.py). The C port covers only the two info-line ladders; LIVE's FTS-table rung and oversize-warn rungs are excluded by input choice (small sizes, no fts_tables key). DOCUMENTED DIVERGENCE (excluded from inputs): holders=0 \u2014 LIVE appends a '0 process(es)' row bit and renders a second info line, while the C port requires holders>0 and stays silent; the water-cup correctly flags this as a real port gap worth fixing. Line TEXT also diverges (C raw byte counts vs LIVE _human_bytes + thousands separators), so only line KINDS are hashed.",
-  "previous_classification": "DEAD_PATH",
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _render_state_db_stats exists in hermes_cli/doctor_state.py. Requeued for measurement.",
+  "previous_classification": "UNMEASURED",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
   "previous_relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
   "supersedes": [
     "port__hermes_cli_doctor_py___render_state_db_stats"

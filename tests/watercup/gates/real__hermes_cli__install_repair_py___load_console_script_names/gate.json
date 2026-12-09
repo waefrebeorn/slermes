@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _load_console_script_names exists in hermes_cli/main_install_repair.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _load_console_script_names has no symbol in _all_objects.a -- no C port exists yet.",
+  "previous_classification": "UNMEASURED",
   "supersedes": [
     "hermes_cli_main_py___load_console_script_names",
     "real__hermes_cli_main_py___load_console_script_names"

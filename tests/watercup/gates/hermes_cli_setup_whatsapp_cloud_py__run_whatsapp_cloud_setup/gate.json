@@ -26,10 +26,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "UNMEASURED",
+  "previous_classification": "UNMEASURED",
+  "classification": "STUB_GATE",
   "dead_python_path": "hermes_cli/setup_whatsapp_cloud.py",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies run_whatsapp_cloud_setup exists in plugins/platforms/whatsapp_cloud/setup_wizard.py. Requeued for measurement.",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "port__hermes_cli_setup_whatsapp_cloud_py__run_whatsapp_cloud_setup"

@@ -23,12 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label was wrong -- import+hasattr verifies _yn exists in hermes_cli/proxy_cli.py. Requeued for measurement.",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
   "supersedes": [
     "hermes_cli_proxy_cli_py___yn",
     "port__hermes_cli_onepassword_secrets_cli_py___yn",
     "port__hermes_cli_proxy_cli_py___yn"
   ],
-  "previous_classification": "DEAD_PATH"
+  "previous_classification": "UNMEASURED"
 }
