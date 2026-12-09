@@ -7,11 +7,8 @@
   "py_module": "tools/code_execution_tool.py",
   "py_fn": "_rpc_poll_loop",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"kind\": \"exists\"}",
+    "{\"kind\": \"missing\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast NON-DISCRIMINATING. Python _rpc_poll_loop is an infinite remote-env poll loop (env.execute ls/cat) gated by stop_event; the C port code_exec_rpc_poll_loop(rpc_dir) is a single local directory scan with no stop/env seam. Only the preset-stop arm is reachable on both sides, and it is constant. Request dispatch unmeasurable through the port signature."
 }
