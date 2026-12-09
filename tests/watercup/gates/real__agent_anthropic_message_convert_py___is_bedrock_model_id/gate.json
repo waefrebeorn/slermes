@@ -23,5 +23,8 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Is bedrock model id arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Is bedrock model id arm (probe-adjusted).",
+  "supersedes": [
+    "agent_anthropic_adapter_py___is_bedrock_model_id"
+  ]
 }

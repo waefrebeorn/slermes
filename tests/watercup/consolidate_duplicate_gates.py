@@ -27,17 +27,28 @@ import json
 import os
 import sys
 
-GATES = os.environ.get("WATERCUP_GATES", r"C:\Users\eman5\slermes\tests\watercup\gates")
+GATES = os.environ.get("WATERCUP_GATES") or os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "gates")
 
 
 def choose_keeper(entries):
-    for name, d in entries:
+    # Standing rule (docs/slermes-organization.md SS4.3): batch classification
+    # writes skip superseded gates. A dir already marked DUPLICATE is never a
+    # keeper candidate -- counting it as one re-points live duplicates at a
+    # superseded dir and contradicts the recorded superseded_by. Measured
+    # 2026-12-08: the unfiltered rule picked a DUPLICATE-classified dir in 25
+    # groups. If every dir in the group is already DUPLICATE, there is no
+    # live keeper to choose and the group is left alone.
+    live = [(name, d) for name, d in entries if d.get("classification") != "DUPLICATE"]
+    if not live:
+        return None
+    for name, d in live:
         if d.get("classification") == "PORTED":
             return name
-    for name, _d in entries:
+    for name, _d in live:
         if name.startswith("real__"):
             return name
-    return sorted(name for name, _d in entries)[0]
+    return sorted(name for name, _d in live)[0]
 
 
 def main() -> int:
@@ -74,10 +85,18 @@ def main() -> int:
     marked = 0
     for _k, entries in dups.items():
         keeper = choose_keeper([(n, d) for n, d, _ in entries])
+        if keeper is None:
+            continue
         for name, d, path in entries:
             if name == keeper:
-                d["supersedes"] = sorted(n for n, _d, _p in entries if n != keeper)
-                json.dump(d, open(path, "w", encoding="utf-8"), indent=2)
+                # Write the keeper only when its supersedes list actually
+                # changes: an unconditional json.dump rewrites thousands of
+                # already-consistent keeper files (line-ending/format churn)
+                # on every apply.
+                new_sup = sorted(n for n, _d, _p in entries if n != keeper)
+                if d.get("supersedes") != new_sup:
+                    d["supersedes"] = new_sup
+                    json.dump(d, open(path, "w", encoding="utf-8"), indent=2)
                 continue
             if d.get("classification") == "DUPLICATE":
                 continue

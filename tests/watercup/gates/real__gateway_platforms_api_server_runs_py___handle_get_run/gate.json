@@ -26,5 +26,8 @@
   "note": "PORTED (measured shape). Handle get run ok arm, load+web seams patched (probe-adjusted).",
   "previous_classification": "PORTED",
   "superseded_by": "real__gateway_platforms_api_server_py___handle_get_run",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured MATCH on this harness, so it carries that tier. Partners are DUPLICATE of it."
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured MATCH on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "supersedes": [
+    "real__gateway_platforms_api_server_py___handle_get_run"
+  ]
 }

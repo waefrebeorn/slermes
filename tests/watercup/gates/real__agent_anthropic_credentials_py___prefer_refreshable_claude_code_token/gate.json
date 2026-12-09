@@ -23,5 +23,8 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Prefer refreshable token empty-env arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Prefer refreshable token empty-env arm (probe-adjusted).",
+  "supersedes": [
+    "agent_anthropic_adapter_py___prefer_refreshable_claude_code_token"
+  ]
 }

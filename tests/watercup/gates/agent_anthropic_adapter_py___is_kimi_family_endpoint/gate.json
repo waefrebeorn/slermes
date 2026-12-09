@@ -29,8 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "STUB_GATE",
-  "relabel_note": "moved, not dead (verified 2026-12-08): _is_kimi_family_endpoint left agent/anthropic_adapter.py in quarry 7cbffdd125 (adapter godfile split) and lives in agent/anthropic_endpoints.py; twin repointed there. DEAD_PATH label was verified wrong by quarry def search + split commit. Fixtures are still generator placeholders, so STUB_GATE until discriminating inputs land.",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_anthropic_endpoints_py___is_kimi_family_endpoint both point at agent/anthropic_endpoints.py:_is_kimi_family_endpoint. Only one claim per function may be counted, and real__agent_anthropic_endpoints_py___is_kimi_family_endpoint is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "moved, not dead (verified 2026-12-08): _is_kimi_family_endpoint left agent/anthropic_adapter.py in quarry 7cbffdd125 (adapter godfile split) and lives in agent/anthropic_endpoints.py; twin repointed there. DEAD_PATH label was verified wrong by quarry def search + split commit. Fixtures are still generator placeholders, so STUB_GATE until discriminating inputs land.",
+  "superseded_by": "real__agent_anthropic_endpoints_py___is_kimi_family_endpoint"
 }

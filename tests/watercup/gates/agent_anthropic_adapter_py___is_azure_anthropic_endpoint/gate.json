@@ -29,7 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "UNMEASURED",
-  "relabel_note": "Twin blind: it answered one cup for all inputs. The C implementation (antr_is_azure_anthropic_endpoint) checks services.ai.azure./openai.azure. and matches the reference host patterns by inspection, but it uses substring matching, so a lookalike host could over-match. Needs a twin call() override before it can be measured either way."
+  "previous_classification": "UNMEASURED",
+  "classification": "DUPLICATE",
+  "relabel_note": "duplicate binding: this directory and real__agent_anthropic_endpoints_py___is_azure_anthropic_endpoint both point at agent/anthropic_endpoints.py:_is_azure_anthropic_endpoint. Only one claim per function may be counted, and real__agent_anthropic_endpoints_py___is_azure_anthropic_endpoint is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_relabel_note": "Twin blind: it answered one cup for all inputs. The C implementation (antr_is_azure_anthropic_endpoint) checks services.ai.azure./openai.azure. and matches the reference host patterns by inspection, but it uses substring matching, so a lookalike host could over-match. Needs a twin call() override before it can be measured either way.",
+  "superseded_by": "real__agent_anthropic_endpoints_py___is_azure_anthropic_endpoint"
 }

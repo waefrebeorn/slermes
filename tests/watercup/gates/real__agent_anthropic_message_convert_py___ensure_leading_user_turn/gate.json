@@ -23,5 +23,8 @@
     "src"
   ],
   "classification": "PORTED",
-  "note": "PORTED (measured shape). Ensure leading user turn empty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Ensure leading user turn empty arm (probe-adjusted).",
+  "supersedes": [
+    "agent_anthropic_adapter_py___ensure_leading_user_turn"
+  ]
 }
