@@ -8,8 +8,26 @@ class _Twin(TwinBase):
     PY_FN = "_compression_block_reason"
     C_FN = "ctxc_u_compression_block_reason"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        import time as _time
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        obj = mod.ContextCompressor.__new__(mod.ContextCompressor)
+        now = _time.monotonic()
+        obj._summary_failure_cooldown_until = (
+            now + fx["cooldown_in"] if fx.get("cooldown_in") is not None else 0.0)
+        obj._structural_no_op_backoff_until = (
+            now + fx["structural_in"] if fx.get("structural_in") is not None else 0.0)
+        obj._ineffective_compression_count = fx.get("ineffective") or 0
+        obj._fallback_compression_streak = fx.get("fallback_streak") or 0
+        r = obj._compression_block_reason(
+            ignore_cooldown=bool(fx.get("ignore_cooldown")))
+        return r or ""
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
