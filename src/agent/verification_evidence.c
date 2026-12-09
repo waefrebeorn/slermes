@@ -467,46 +467,177 @@ verify_scope_t verify_scope_for_args(char **args, int n) {
     return VERIFY_SCOPE_FULL;
 }
 
-/* PoP: verify_is_under_temp_dir @ agent/verification_evidence.py:_is_under_temp_dir */
-bool verify_is_under_temp_dir(const char *token) {
-    if (!token || !token[0] || token[0] == '-') return false;
-    if (token[0] != '/') return false;  /* require absolute */
-    /* compare against TMPDIR / /tmp / /var/tmp */
-    const char *tmps[] = {slermes_tmp_fallback(), "/tmp", "/var/tmp", "/dev/shm"};
-    for (int i = 0; i < 4; i++) {
-        size_t tl = strlen(tmps[i]);
-        if (strncmp(token, tmps[i], tl) == 0 &&
-            (token[tl] == '\0' || token[tl] == '/'))
-            return true;
+/* Faithful _is_under (agent/verification_evidence.py): absolute
+ * token (after expanduser) equals or lies beneath base, both
+ * resolved (symlinks via realpath on the existing prefix,
+ * lexical . / .. normalization, ntpath case-insensitive
+ * compare). Relative base resolves against cwd like
+ * Path.resolve(). */
+static int ve_is_sep(char c) { return c == '/' || c == 92; }
+
+static void ve_expanduser(const char *path, char *out, size_t outsz) {
+    if (path[0] == '~' && (path[1] == '\0' || ve_is_sep(path[1]))) {
+        const char *home = getenv("HOME");
+        if (!home || !*home) home = getenv("USERPROFILE");
+        if (home && *home) {
+            snprintf(out, outsz, "%s%s", home, path + 1);
+            return;
+        }
     }
-    char *t = getenv("TMPDIR");
-    if (t && t[0]=='/') {
-        size_t tl = strlen(t);
-        if (strncmp(token, t, tl) == 0 && (token[tl]=='\0'||token[tl]=='/')) return true;
-    }
-    return false;
+    snprintf(out, outsz, "%s", path);
 }
-/* PoP: verify_is_under_root @ agent/verification_evidence.py:_is_under_root */
+
+static int ve_is_absolute_nt(const char *p) {
+    if (ve_is_sep(p[0])) return 1;
+    if (((p[0] >= 'A' && p[0] <= 'Z') || (p[0] >= 'a' && p[0] <= 'z')) &&
+        p[1] == ':' && ve_is_sep(p[2])) return 1;
+    return 0;
+}
+
+/* Resolve: expanduser already applied by caller. Lowercased
+ * normalized absolute string. Longest existing prefix goes
+ * through realpath(); the remainder is normalized lexically. */
+static void ve_resolve_path(const char *path, char *out, size_t outsz) {
+    char exp[1024];
+    ve_expanduser(path, exp, sizeof(exp));
+    char work[1024];
+    if (!ve_is_absolute_nt(exp)) {
+        char cwd[512];
+        if (!getcwd(cwd, sizeof(cwd))) cwd[0] = '\0';
+        snprintf(work, sizeof(work), "%s/%s", cwd, exp);
+    } else {
+        snprintf(work, sizeof(work), "%s", exp);
+    }
+    for (char *p = work; *p; p++)
+        if (*p == 92) *p = '/';
+    /* drive prefix */
+    char drive[4] = "";
+    const char *rest = work;
+    if (work[0] && work[1] == ':') {
+        drive[0] = work[0]; drive[1] = ':'; drive[2] = '\0';
+        rest = work + 2;
+    }
+    /* split components */
+    char buf[1024];
+    snprintf(buf, sizeof(buf), "%s", rest);
+    char *comps[128];
+    int ncomp = 0;
+    char *save = NULL;
+    for (char *tok = strtok_r(buf, "/", &save); tok && ncomp < 128;
+         tok = strtok_r(NULL, "/", &save))
+        comps[ncomp++] = tok;
+    /* find longest existing prefix via realpath */
+    char prefix[1024];
+    int exist_upto = -1;
+    char realbuf[1024];
+    realbuf[0] = '\0';
+    for (int kk = ncomp; kk >= 0; kk--) {
+        prefix[0] = '\0';
+        if (drive[0]) snprintf(prefix, sizeof(prefix), "%s/", drive);
+        else snprintf(prefix, sizeof(prefix), "/");
+        for (int j = 0; j < kk; j++) {
+            if (j) strncat(prefix, "/", sizeof(prefix) - strlen(prefix) - 1);
+            strncat(prefix, comps[j], sizeof(prefix) - strlen(prefix) - 1);
+        }
+        char *rp = realpath(prefix, NULL);
+        if (rp) {
+            snprintf(realbuf, sizeof(realbuf), "%s", rp);
+            free(rp);
+            exist_upto = kk;
+            break;
+        }
+    }
+    /* Components from the resolved prefix (lexically normalized
+     * already by realpath), then the lexical remainder. */
+    char stack[128][256];
+    int nstack = 0;
+    if (exist_upto >= 0) {
+        for (char *p = realbuf; *p; p++)
+            if (*p == 92) *p = '/';
+        const char *r = realbuf;
+        if (r[0] && r[1] == ':') r += 2;
+        char rbuf[1024];
+        snprintf(rbuf, sizeof(rbuf), "%s", r);
+        char *sv = NULL;
+        for (char *tok = strtok_r(rbuf, "/", &sv); tok && nstack < 128;
+             tok = strtok_r(NULL, "/", &sv)) {
+            snprintf(stack[nstack++], sizeof(stack[0]), "%s", tok);
+        }
+        for (int j = exist_upto; j < ncomp; j++) {
+            if (strcmp(comps[j], ".") == 0) continue;
+            if (strcmp(comps[j], "..") == 0) {
+                if (nstack > 0) nstack--;
+                continue;
+            }
+            if (nstack < 128) snprintf(stack[nstack++], sizeof(stack[0]), "%s", comps[j]);
+        }
+    } else {
+        for (int j = 0; j < ncomp; j++) {
+            if (strcmp(comps[j], ".") == 0) continue;
+            if (strcmp(comps[j], "..") == 0) {
+                if (nstack > 0) nstack--;
+                continue;
+            }
+            if (nstack < 128) snprintf(stack[nstack++], sizeof(stack[0]), "%s", comps[j]);
+        }
+    }
+    out[0] = '\0';
+    if (drive[0]) snprintf(out, outsz, "%s/", drive);
+    else snprintf(out, outsz, "/");
+    for (int j = 0; j < nstack; j++) {
+        if (j) strncat(out, "/", outsz - strlen(out) - 1);
+        strncat(out, stack[j], outsz - strlen(out) - 1);
+    }
+    for (char *p = out; *p; p++)
+        if (*p >= 'A' && *p <= 'Z') *p = (char)(*p - 'A' + 'a');
+}
+
+bool verify_is_under(const char *token, const char *base) {
+    if (!token || !base || !base[0]) return false;
+    char exp[1024];
+    ve_expanduser(token, exp, sizeof(exp));
+    if (!ve_is_absolute_nt(exp)) return false;
+    char rt[1024], rb[1024];
+    ve_resolve_path(token, rt, sizeof(rt));
+    ve_resolve_path(base, rb, sizeof(rb));
+    if (strcmp(rt, rb) == 0) return true;
+    size_t bl = strlen(rb);
+    return strncmp(rt, rb, bl) == 0 && (rb[bl - 1] == '/' || rt[bl] == '/');
+}
+
+static const char *ve_tempdir(void) {
+    const char *t = getenv("TMPDIR");
+    if (t && *t) return t;
+    t = getenv("TEMP");
+    if (t && *t) return t;
+    t = getenv("TMP");
+    if (t && *t) return t;
+    return "/tmp";
+}
+
+/* PoP: verify_is_under_temp_dir (legacy split name; Python unified into _is_under) */
+bool verify_is_under_temp_dir(const char *token) {
+    return verify_is_under(token, ve_tempdir());
+}
+/* PoP: verify_is_under_root @ agent/verification_evidence.py:_is_under (root arm) */
 
 bool verify_is_under_root(const char *token, const char *root) {
-    if (!token || !root || !root[0]) return false;
-    if (token[0] != '/') return false;
-    size_t rl = strlen(root);
-    if (strncmp(token, root, rl) == 0 && (token[rl]=='\0' || token[rl]=='/')) return true;
-    return false;
+    return verify_is_under(token, root);
 }
 
 /* PoP: verify_is_temp_script_path @ agent/verification_evidence.py:_is_temp_script_path */
 bool verify_is_temp_script_path(const char *token, const char *root) {
     if (!token || !token[0]) return false;
-    /* basename */
-    const char *slash = strrchr(token, '/');
-    const char *name = slash ? slash + 1 : token;
+    char exp[1024];
+    ve_expanduser(token, exp, sizeof(exp));
+    const char *name = exp;
+    for (const char *p = exp; *p; p++)
+        if (ve_is_sep(*p)) name = p + 1;
     bool prefixed = false;
     for (int i = 0; i < VERIFY_AD_HOC_PREFIX_COUNT; i++)
         if (strncmp(name, VERIFY_AD_HOC_PREFIXES[i], strlen(VERIFY_AD_HOC_PREFIXES[i])) == 0) { prefixed = true; break; }
     if (!prefixed) return false;
-    return verify_is_under_temp_dir(token) && !verify_is_under_root(token, root);
+    return verify_is_under(token, ve_tempdir()) && !verify_is_under(token, root);
 }
 
 /* PoP: verify_ad_hoc_script_args @ agent/verification_evidence.py:_ad_hoc_script_args */

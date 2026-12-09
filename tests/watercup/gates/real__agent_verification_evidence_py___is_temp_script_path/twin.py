@@ -18,7 +18,16 @@ class _Twin(TwinBase):
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
         tok = os.path.join(tempfile.gettempdir(), fx.get("name") or "hermes-verify-x.py")
-        return str(self._fn(tok, None))
+        # Strengthened: the generated twin always passed root=None.
+        # Exercise the root-exclusion arm via root kinds.
+        rk = fx.get("root")
+        if rk == "tempdir":
+            root = tempfile.gettempdir()
+        elif rk == "parent":
+            root = str(Path(tempfile.gettempdir()).parent)
+        else:
+            root = None
+        return str(self._fn(tok, root))
 
 
     def norm(self, c, result):

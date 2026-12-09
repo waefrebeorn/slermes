@@ -7,7 +7,14 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_is_temp_script_path",
   "inputs": [
-    "{\"name\": \"hermes-verify-x.py\", \"expected\": \"True\"}"
+    "{}",
+    "{\"name\":\"other.py\"}",
+    "{\"name\":\"hermes-verify-x.py\",\"root\":\"tempdir\"}",
+    "{\"name\":\"sub/hermes-verify-x.py\"}",
+    "{\"name\":\"../hermes-verify-x.py\"}",
+    "{\"root\":\"parent\"}",
+    "{\"name\":\"hermes-ad-hoc-y.py\"}",
+    "{\"name\":\"HERMES-VERIFY-X.PY\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_is_temp_script_path (verification_evidence.c, rewritten over a faithful _is_under: expanduser, ntpath absolute check, resolve via realpath on existing prefix + lexical normalization, case-insensitive compare, tempdir from the TMPDIR/TEMP/TMP env chain) with twin strengthened to exercise root kinds (the generated twin always passed root=None); 8 cases (default prefixed name, unprefixed name, root=tempdir exclusion, nested subdir, ../ escape rejected by resolve, root=parent exclusion, hermes-ad-hoc- prefix, uppercase prefix rejected). The old ports required POSIX '/' paths and hardcoded /tmp candidates, so they read False for every Windows temp path. Sibling _looks_like_target re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_py___is_temp_script_path"
   ],
