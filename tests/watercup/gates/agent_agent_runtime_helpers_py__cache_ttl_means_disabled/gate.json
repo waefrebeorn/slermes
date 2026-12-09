@@ -45,9 +45,8 @@
     "-luuid"
   ],
   "classification": "PORTED",
-  "relabel_note": "duplicate binding: this directory and real__agent_agent_runtime_helpers_py__cache_ttl_means_disabled both point at agent/agent_runtime_helpers.py:cache_ttl_means_disabled. Only one claim per function may be counted, and real__agent_agent_runtime_helpers_py__cache_ttl_means_disabled is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "PORTED (measured 2026-12-08): wc_fast MATCH this run. The previous superseded_by pointed at a keeper directory that does not exist (binder artifact); this dir is the measurement. Removed the stale pointer.",
   "previous_classification": "REAL_GAP",
   "previous_relabel_note": "measured: cup MISMATCH against live python on every fixture. The C exists but does not reproduce the reference behaviour -- diagnosed case by case before changing the body.",
-  "superseded_by": "real__agent_agent_runtime_helpers_py__cache_ttl_means_disabled",
   "note": "PORTED 10/10. Was classified DUPLICATE and carried the auto-generated strings. Its C entry takes the Python value's SHAPE explicitly -- cache_ttl_means_disabled(ttl_str, is_bool, bool_val) -- because three of the five disable synonyms are not strings at all (`ttl is False`, `ttl is None`, and str(ttl).lower() in off/false/disabled/no/none). A plain string fixture can only reach two of them, so the fixtures are TAGGED (kind: str/none/false/true/int) and each side decodes the same semantic value. Measured: \"5m\"/\"1h\" are valid (not a disable), \"2h\" and 300 are unknown and NOT a disable, \"off\"/\"NONE\"/\"FALSE\" are disables, None and False are disables, True is not."
 }
