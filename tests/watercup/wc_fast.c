@@ -53,8 +53,9 @@ typedef struct {
     char c_fn[96];
     char twin[MAX_PATH_LEN];
     char cls[32];
-    char inputs_json[8192];
-    char argv[MAX_INPUTS][512];
+    char *inputs_json;   /* heap: serialized inputs (pool of gate_t is static) */
+    char *argv[MAX_INPUTS];
+    char *argv_pool;     /* heap pool backing argv strings */
     char cup_label[128];   /* WCUP_BEGIN("...") from the harness: the cup seed */
     int  ninputs;
     int  refixtured;       /* inputs came from inputs_alt.json */
@@ -254,12 +255,26 @@ static bool cup_from_line(const char *line, char *cup, size_t cz) {
 static void json_to_argv(json_t *inputs, gate_t *g) {
     size_t n = json_len(inputs);
     g->ninputs = 0;
+    /* Heap pool backing the argv strings. Fixed 512-byte slots silently
+     * truncated long fixtures (measured: 30-message digest inputs reached
+     * harnesses as severed JSON and answered count:0 while twins answered
+     * correctly -- 6 mismatches on one gate). The pool lives for the
+     * process lifetime; wc_fast never unloads a gate. */
+    size_t need = 1;
+    for (size_t i = 0; i < n && i < MAX_INPUTS; i++) {
+        json_t *v = json_get(inputs, i);
+        if (v && v->type == JSON_STRING && v->str_val) need += strlen(v->str_val) + 1;
+        else need += 32;
+    }
+    g->argv_pool = (char *)malloc(need);
+    if (!g->argv_pool) return;
+    char *cursor = g->argv_pool;
     for (size_t i = 0; i < n && g->ninputs < MAX_INPUTS; i++) {
         json_t *v = json_get(inputs, i);
-        char *slot = g->argv[g->ninputs];
-        size_t sz = sizeof g->argv[0];
-        if (!v) snprintf(slot, sz, "%s", "");
-        else if (v->type == JSON_STRING) snprintf(slot, sz, "%s", v->str_val);
+        char tmp[64];
+        const char *src;
+        if (!v) src = "";
+        else if (v->type == JSON_STRING) src = v->str_val ? v->str_val : "";
         else if (v->type == JSON_BOOL) {
             /* A JSON bool is a boolean, not the word "True". The C harness parses
              * its argv with strtod/strtol, and BOTH give 0 for "True" and "False" --
@@ -267,18 +282,23 @@ static void json_to_argv(json_t *inputs, gate_t *g) {
              * received a real bool. That is why gates whose parameter is a bool
              * could never agree: measured on status.check_mark, where C answered
              * the false glyph for both inputs. */
-            snprintf(slot, sz, "%s", v->bool_val ? "1" : "0");
+            snprintf(tmp, sizeof tmp, "%s", v->bool_val ? "1" : "0");
+            src = tmp;
         }
         else if (v->type == JSON_NUMBER) {
             double d = v->num_val;
             /* Python's str(): an integral value prints without a fraction. */
             if (d == (double)(long long)d && d > -1e15 && d < 1e15)
-                snprintf(slot, sz, "%lld", (long long)d);
+                snprintf(tmp, sizeof tmp, "%lld", (long long)d);
             else
-                snprintf(slot, sz, "%.17g", d);
-        } else if (v->type == JSON_NULL) snprintf(slot, sz, "%s", "None");
-        else snprintf(slot, sz, "%s", "");
-        g->ninputs++;
+                snprintf(tmp, sizeof tmp, "%.17g", d);
+            src = tmp;
+        } else if (v->type == JSON_NULL) src = "None";
+        else src = "";
+        size_t len = strlen(src);
+        memcpy(cursor, src, len + 1);
+        g->argv[g->ninputs++] = cursor;
+        cursor += len + 1;
     }
 }
 
@@ -370,8 +390,7 @@ static bool load_gate(const char *name, gate_t *g) {
     }
     json_to_argv(inputs, g);
     char *ser = json_serialize(inputs);
-    snprintf(g->inputs_json, sizeof g->inputs_json, "%s", ser ? ser : "[]");
-    if (ser) free(ser);
+    g->inputs_json = ser ? ser : strdup("[]");
     read_cup_label(dir, g);
     if (g->refixtured) json_free((json_t *)inputs);
     json_free(root);

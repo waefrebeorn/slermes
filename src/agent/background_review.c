@@ -274,45 +274,63 @@ json_t *digest_history(const json_t *messages_snapshot, int tail) {
         if (!json_node_is_string(role)) continue;
 
         const char *role_str = json_node_get_string(role);
-        const char *text = msg_text(m);
-        if (!text || !*text) continue;
+        const char *raw_text = msg_text(m);
+        if (!raw_text) raw_text = "";
+        /* Python: text = _msg_text(m).replace(newline, " ") -- the
+         * replacement happens before the 300/200-char slices and
+         * applies per line, not to the joined digest. */
+        char textbuf[1024];
+        size_t tlen = strlen(raw_text);
+        if (tlen >= sizeof(textbuf)) tlen = sizeof(textbuf) - 1;
+        for (size_t k = 0; k < tlen; k++)
+            textbuf[k] = raw_text[k] == 10 ? ' ' : raw_text[k];
+        textbuf[tlen] = '\0';
+        const char *text = textbuf;
 
         char buffer[512];
         if (strcmp(role_str, "user") == 0) {
-            snprintf(buffer, sizeof(buffer), "USER: %.300s", text);
-            json_array_append(lines, json_string(buffer));
+            if (*text) {
+                snprintf(buffer, sizeof(buffer), "USER: %.300s", text);
+                json_array_append(lines, json_string(buffer));
+            }
         } else if (strcmp(role_str, "assistant") == 0) {
             json_t *tool_calls = json_object_get(m, "tool_calls");
             if (tool_calls && json_node_is_array(tool_calls) && json_array_count(tool_calls) > 0) {
-                /* Extract tool names */
+                /* Python names: (tc.function or {}).get("name", "?") per
+                 * dict tool call -- a missing function/name reads "?",
+                 * and the tools line is emitted even with empty text. */
                 char tools_buffer[1024];
                 size_t tpos = 0;
                 size_t tc_len = json_array_count(tool_calls);
+                int first_name = 1;
                 for (size_t j = 0; j < tc_len; j++) {
                     json_t *tc = json_array_get(tool_calls, j);
+                    if (!tc || !json_node_is_object(tc)) continue;
+                    const char *n = "?";
                     json_t *func = json_object_get(tc, "function");
                     if (func && json_node_is_object(func)) {
                         json_t *name = json_object_get(func, "name");
                         if (json_node_is_string(name)) {
-                            const char *n = json_node_get_string(name);
-                            if (tpos > 0) {
-                                if (tpos + 2 >= sizeof(tools_buffer)) break;
-                                tools_buffer[tpos++] = ',';
-                                tools_buffer[tpos++] = ' ';
-                            }
-                            size_t nlen = strlen(n);
-                            if (tpos + nlen >= sizeof(tools_buffer) - 1)
-                                nlen = sizeof(tools_buffer) - 1 - tpos;
-                            memcpy(tools_buffer + tpos, n, nlen);
-                            tpos += nlen;
+                            const char *s = json_node_get_string(name);
+                            if (s) n = s;
                         }
                     }
+                    if (!first_name && tpos + 2 < sizeof(tools_buffer)) {
+                        tools_buffer[tpos++] = ',';
+                        tools_buffer[tpos++] = ' ';
+                    }
+                    first_name = 0;
+                    size_t nlen = strlen(n);
+                    if (tpos + nlen >= sizeof(tools_buffer) - 1)
+                        nlen = sizeof(tools_buffer) - 1 - tpos;
+                    memcpy(tools_buffer + tpos, n, nlen);
+                    tpos += nlen;
                 }
                 tools_buffer[tpos] = '\0';
                 snprintf(buffer, sizeof(buffer), "ASSISTANT[tools: %s]", tools_buffer);
                 json_array_append(lines, json_string(buffer));
             }
-            if (text && *text) {
+            if (*text) {
                 snprintf(buffer, sizeof(buffer), "ASSISTANT: %.200s", text);
                 json_array_append(lines, json_string(buffer));
             }
