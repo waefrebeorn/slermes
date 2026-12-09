@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cpl_is_manual_source",
+  "c_fn": "cp_is_manual_source",
   "py_module": "agent/credential_pool.py",
   "py_fn": "_is_manual_source",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"source\": \"manual\"}",
+    "{\"source\": \"Manual\"}",
+    "{\"source\": \" manual \"}",
+    "{\"source\": \"manual:env\"}",
+    "{\"source\": \"manualx\"}",
+    "{\"source\": \"device_code\"}",
+    "{\"source\": \"\"}",
+    "{\"source\": null}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +30,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_credential_pool_py___is_manual_source both point at agent/credential_pool.py:_is_manual_source. Only one claim per function may be counted, and real__agent_credential_pool_py___is_manual_source is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "previous_classification": "DUPLICATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cp_is_manual_source port; wc_fast MATCH, 9 fixtures. Keeper over real__ twin.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "superseded_by": "real__agent_credential_pool_py___is_manual_source"
 }

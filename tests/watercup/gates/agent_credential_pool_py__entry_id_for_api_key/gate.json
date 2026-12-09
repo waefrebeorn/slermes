@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_credential_pool_entry_id_for_api_key",
+  "c_fn": "cp_entry_id_for_api_key",
   "py_module": "agent/credential_pool.py",
   "py_fn": "CredentialPool.entry_id_for_api_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"entries\": [{\"id\": \"a\", \"runtime_api_key\": \"k1\"}, {\"id\": \"b\", \"runtime_api_key\": \"k2\"}], \"current_id\": \"a\"}",
+    "{\"entries\": [{\"id\": \"a\", \"runtime_api_key\": \"k1\"}, {\"id\": \"b\", \"runtime_api_key\": \"k2\"}], \"current_id\": \"a\", \"hint_present\": true, \"hint\": \"k1\"}",
+    "{\"entries\": [{\"id\": \"a\", \"runtime_api_key\": \"k1\"}, {\"id\": \"b\", \"runtime_api_key\": \"k2\"}], \"current_id\": \"a\", \"hint_present\": true, \"hint\": \"k2\"}",
+    "{\"entries\": [{\"id\": \"a\", \"runtime_api_key\": \"k1\"}, {\"id\": \"b\", \"runtime_api_key\": \"k2\"}], \"hint_present\": true, \"hint\": \"k2\"}",
+    "{\"entries\": [{\"id\": \"a\", \"runtime_api_key\": \"k1\"}, {\"id\": \"b\", \"runtime_api_key\": \"k2\"}], \"hint_present\": true, \"hint\": \"nope\"}",
+    "{\"entries\": [{\"id\": \"a\", \"runtime_api_key\": \"k1\"}, {\"id\": \"b\", \"runtime_api_key\": \"k2\"}], \"current_id\": \"zz\", \"hint_present\": true, \"hint\": \"k1\"}",
+    "{\"entries\": [{\"id\": \"a\", \"runtime_api_key\": \"k\"}, {\"id\": \"b\", \"runtime_api_key\": \"k\"}], \"hint_present\": true, \"hint\": \"k\"}",
+    "{\"entries\": [{\"id\": \"a\", \"runtime_api_key\": \"k1\"}, {\"id\": \"b\", \"runtime_api_key\": \"k2\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,9 +30,9 @@
     "src"
   ],
   "py_fn_repaired_from": "entry_id_for_api_key",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cp_entry_id_for_api_key port; twin uses real pool method (access_token backing). wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_credential_pool_py__entry_id_for_api_key"
   ]

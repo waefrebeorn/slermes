@@ -1,25 +1,29 @@
-/* gate: agent_credential_pool_py__credential_pool_matches_provider — traced copy of agent_credential_pool_credential_pool_matches_provider */
+/* gate: agent_credential_pool_py__credential_pool_matches_provider (wired) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int agent_credential_pool_credential_pool_matches_provider(const char *input);
+extern bool cp_pool_matches_provider(const json_t *fx);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("agent_credential_pool_credential_pool_matches_provider");
-    int result = agent_credential_pool_credential_pool_matches_provider(input);
-    WCUP_VALINT(result);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cp_pool_matches_provider");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = cp_pool_matches_provider(fx);
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("agent_credential_pool_credential_pool_matches_provider");
+    WCUP_END("cp_pool_matches_provider");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s agent_credential_pool_credential_pool_matches_provider <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

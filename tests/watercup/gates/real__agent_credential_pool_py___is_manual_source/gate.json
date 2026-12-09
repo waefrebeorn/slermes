@@ -24,10 +24,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "DUPLICATE",
+  "relabel_note": "DUPLICATE (2026-12-08): plain gate measured MATCH with cp_is_manual_source port; this twin superseded.",
   "supersedes": [
     "agent_credential_pool_py___is_manual_source"
   ],
-  "note": "PORTED (measured shape). Manual source classification."
+  "note": "PORTED (measured shape). Manual source classification.",
+  "previous_classification": "STUB_GATE",
+  "superseded_by": "agent_credential_pool_py___is_manual_source"
 }

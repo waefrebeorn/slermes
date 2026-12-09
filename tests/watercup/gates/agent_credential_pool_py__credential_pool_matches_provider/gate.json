@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_credential_pool_credential_pool_matches_provider",
+  "c_fn": "cp_pool_matches_provider",
   "py_module": "agent/credential_pool.py",
   "py_fn": "credential_pool_matches_provider",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"pool\": \"openai\", \"pool_is_str\": true, \"provider\": \"openai\"}",
+    "{\"pool\": \"openai\", \"pool_is_str\": true, \"provider\": \"anthropic\"}",
+    "{\"pool\": \" OPENAI \", \"pool_is_str\": true, \"provider\": \"openai\"}",
+    "{\"pool\": \"\", \"pool_is_str\": true, \"provider\": \"openai\"}",
+    "{\"pool\": \"openai\", \"pool_is_str\": true, \"provider\": null}",
+    "{\"pool\": null, \"pool_is_str\": false, \"provider\": \"openai\"}",
+    "{\"pool\": \"custom:foo\", \"pool_is_str\": true, \"provider\": \"other\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cp_pool_matches_provider (non-custom + empty-URL arms). wc_fast MATCH, 7 fixtures. Config-backed custom arms unmeasured.",
   "supersedes": [
     "port__agent_credential_pool_py__credential_pool_matches_provider"
   ]
