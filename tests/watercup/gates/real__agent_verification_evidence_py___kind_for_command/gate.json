@@ -7,7 +7,21 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_kind_for_command",
   "inputs": [
-    "{\"canonical\": \"pytest -q\", \"expected\": \"test\"}"
+    "{\"canonical\":\"pytest -q\"}",
+    "{\"canonical\":\"eslint src\"}",
+    "{\"canonical\":\"ruff check .\"}",
+    "{\"canonical\":\"mypy pkg\"}",
+    "{\"canonical\":\"tsc --noEmit\"}",
+    "{\"canonical\":\"empty the bucket\"}",
+    "{\"canonical\":\"npm run build\"}",
+    "{\"canonical\":\"cargo fmt\"}",
+    "{\"canonical\":\"make format-check\"}",
+    "{\"canonical\":\"healthcheck\"}",
+    "{\"canonical\":\"test and check\"}",
+    "{\"canonical\":\"\"}",
+    "{\"canonical\":null}",
+    "{\"canonical\":\"BUILD\"}",
+    "{\"canonical\":\"lint and build\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +36,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_kind_for_command (verification_evidence.c, pre-existing faithful port); the twin already passed the fixture canonical, so harness/inputs changed (was expected-echo). 15 cases (pytest default, eslint/ruff lint precedence over check, mypy/tsc typecheck, 'ty' substring inside 'empty' -> typecheck, build, fmt/format precedence over check, healthcheck -> check, test+check -> test, empty/null -> test, uppercase BUILD lowered, lint-before-build ordering). Sibling _summarize_output re-measures MATCH. No port change needed.",
   "note": "PORTED (measured shape). Kind for command pytest arm (probe-adjusted)."
 }
