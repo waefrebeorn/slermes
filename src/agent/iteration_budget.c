@@ -66,3 +66,29 @@ long itb_remaining(const char *state_json) {
     long r = max_total - used;
     return r > 0 ? r : 0;
 }
+
+/* ── Fixture-shaped stateful ports (json state node) ───────────────── */
+
+#include "hermes_json.h"
+
+static long itb_state_get(const json_t *state, const char *key) {
+    const json_t *v = state && state->type == JSON_OBJECT ? json_obj_get(state, key) : NULL;
+    return (v && v->type == JSON_NUMBER) ? (long)v->num_val : 0;
+}
+
+/* PoP: itb_state_consume @ agent/iteration_budget.py:consume */
+bool itb_state_consume(json_t *state) {
+    long used = itb_state_get(state, "used");
+    long max_total = itb_state_get(state, "max_total");
+    if (used >= max_total) return false;
+    if (state && state->type == JSON_OBJECT)
+        json_set(state, "used", json_number((double)(used + 1)));
+    return true;
+}
+
+/* PoP: itb_state_refund @ agent/iteration_budget.py:refund */
+void itb_state_refund(json_t *state) {
+    long used = itb_state_get(state, "used");
+    if (used > 0 && state && state->type == JSON_OBJECT)
+        json_set(state, "used", json_number((double)(used - 1)));
+}

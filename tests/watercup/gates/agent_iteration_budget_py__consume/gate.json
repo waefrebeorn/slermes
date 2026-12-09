@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "itb_consume",
+  "c_fn": "itb_state_consume",
   "py_module": "agent/iteration_budget.py",
   "py_fn": "IterationBudget.consume",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"state\": {\"max_total\": 3, \"used\": 0}, \"ops\": [\"consume\"]}",
+    "{\"state\": {\"max_total\": 3, \"used\": 2}, \"ops\": [\"consume\", \"consume\"]}",
+    "{\"state\": {\"max_total\": 0, \"used\": 0}, \"ops\": [\"consume\"]}",
+    "{\"state\": {\"max_total\": 3, \"used\": 1}, \"ops\": [\"refund\"]}",
+    "{\"state\": {\"max_total\": 3, \"used\": 0}, \"ops\": [\"refund\"]}",
+    "{\"state\": {\"max_total\": 2, \"used\": 0}, \"ops\": [\"consume\", \"consume\", \"consume\", \"refund\", \"consume\"]}",
+    "{\"state\": {\"max_total\": 5, \"used\": 5}, \"ops\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +29,7 @@
     "src"
   ],
   "py_fn_repaired_from": "consume",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new itb_state_consume stateful port. wc_fast MATCH, 7 fixtures."
 }
