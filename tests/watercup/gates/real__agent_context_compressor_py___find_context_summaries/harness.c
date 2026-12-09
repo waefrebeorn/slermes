@@ -1,57 +1,74 @@
-/* gate: _find_context_summaries */
-#include <sys/stat.h>
+/* gate: find-context-summaries family (KIND baked per gate) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
-#include <strings.h>
-#include <ctype.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
-int main(int argc, char **argv) {
-    if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_find_context_summaries");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char pack[4096];
-        pack[0] = '\0';
-        {
-            json_t *msgs = json_obj_get(fx, "messages");
-            json_t *flags = json_obj_get(fx, "summary_flags");
-            long long n = (msgs && msgs->type == JSON_ARRAY) ? (long long)msgs->c.count : 0;
-            long long start = (long long)(json_obj_get(fx, "start") && json_obj_get(fx, "start")->type == JSON_NUMBER ? json_obj_get(fx, "start")->num_val : 0.0);
-            long long end = (long long)(json_obj_get(fx, "end") && json_obj_get(fx, "end")->type == JSON_NUMBER ? json_obj_get(fx, "end")->num_val : 0.0);
-            if (start < 0) start = 0;
-            if (start > n) start = n;
-            if (end < start) end = start;
-            if (end > n) end = n;
-            for (long long i = start; i < end; i++) {
-                int is_sum = 0;
-                if (flags && flags->type == JSON_ARRAY && (size_t)i < flags->c.count) {
-                    json_t *fv = flags->c.items[i];
-                    is_sum = fv && fv->type == JSON_BOOL && fv->bool_val;
-                }
-                if (!is_sum) continue;
-                json_t *m = msgs->c.items[i];
-                json_t *cv = (m && m->type == JSON_OBJECT) ? json_obj_get(m, "content") : NULL;
-                const char *text = (cv && cv->type == JSON_STRING) ? cv->str_val : "";
-                if (*pack) strncat(pack, ";", sizeof(pack) - strlen(pack) - 1);
-                char nb[32];
-                snprintf(nb, sizeof(nb), "%lld:", i);
-                strncat(pack, nb, sizeof(pack) - strlen(pack) - 1);
-                strncat(pack, text, sizeof(pack) - strlen(pack) - 1);
-            }
-            if (!*pack) snprintf(pack, sizeof(pack), "none");
+#include "hermes_json.h"
+
+extern int cc_find_context_summaries(const json_t *messages, int start, int end,
+                                     int *out_idx, char **out_bodies, int limit);
+
+#ifndef FIND_KIND
+#define FIND_KIND 0
+#endif
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc_find_context_summaries");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    const json_t *hx = fx ? json_obj_get(fx, "messages_hex") : NULL;
+    if (hx && hx->type == JSON_STRING && hx->str_val) {
+        const char *hh = hx->str_val;
+        size_t hl = strlen(hh);
+        char *bytes = malloc(hl / 2 + 1);
+        size_t bi = 0;
+        for (size_t i = 0; i + 1 < hl; i += 2) {
+            unsigned int v = 0;
+            sscanf(hh + i, "%2x", &v);
+            bytes[bi++] = (char)v;
         }
-        WCUP_VALSTR(pack);
+        bytes[bi] = '\0';
+        json_t *inner = json_parse(bytes, &err);
+        free(bytes);
         if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_find_context_summaries");
+        fx = inner;
     }
+    json_t *msgs = fx ? json_obj_get(fx, "messages") : NULL;
+    const json_t *sv = fx ? json_obj_get(fx, "start") : NULL;
+    const json_t *ev = fx ? json_obj_get(fx, "end") : NULL;
+    int start = (sv && sv->type == JSON_NUMBER) ? (int)sv->num_val : 0;
+    int end = (ev && ev->type == JSON_NUMBER) ? (int)ev->num_val : 0;
+    int idxs[64];
+    char *bodies[64];
+    memset(bodies, 0, sizeof(bodies));
+    int count = cc_find_context_summaries(msgs, start, end, idxs, bodies, 64);
+    static char pack[16384];
+    pack[0] = '\0';
+    if (FIND_KIND == 1) {
+        if (count > 0)
+            snprintf(pack, sizeof(pack), "%d|%s", idxs[count - 1], bodies[count - 1]);
+        else
+            snprintf(pack, sizeof(pack), "null|");
+    } else {
+        for (int i = 0; i < count; i++) {
+            char line[4096];
+            snprintf(line, sizeof(line), "%s%d:%s", i ? ";" : "", idxs[i],
+                     bodies[i] ? bodies[i] : "");
+            strncat(pack, line, sizeof(pack) - strlen(pack) - 1);
+        }
+    }
+    WCUP_VALSTR(pack);
+    for (int i = 0; i < count; i++) free(bodies[i]);
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("cc_find_context_summaries");
+    if (fx) json_free(fx);
+}
+
+int main(int argc, char **argv) {
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

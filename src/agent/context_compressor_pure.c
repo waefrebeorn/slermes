@@ -2113,6 +2113,57 @@ int *cc_blank_echo_indices_after(const json_t *messages, int user_idx, int *out_
 
 /* ── summary discovery / unwrap ─────────────────────────────────────────── */
 
+/* PoP: cc_strip_archive_list @ tools/results.py:strip_archive_list */
+/* Removes generated archive-list blocks:
+ * \n*<HEADING>(?:\n- [^\n]*cache/pruned/<name>)+(?=\n|$)
+ * then rstrips. No heading present -> unchanged copy. */
+char *cc_strip_archive_list(const char *summary) {
+    if (!summary) return strdup("");
+    static const char HEADING[] =
+        "Archived tool output (exact originals; read_file a path to recover one):";
+    if (!strstr(summary, HEADING)) return strdup(summary);
+    char *text = strdup(summary);
+    if (!text) return NULL;
+    for (;;) {
+        char *hit = strstr(text, HEADING);
+        if (!hit) break;
+        /* block must have >=1 "- ...cache/pruned/<name>" line */
+        const char *p = hit + strlen(HEADING);
+        int items = 0;
+        const char *block_end = NULL;
+        while (p[0] == '\n' && p[1] == '-') {
+            const char *eol = strchr(p + 1, '\n');
+            size_t linelen = eol ? (size_t)(eol - p) : strlen(p);
+            /* line must contain "cache/pruned/" + [A-Za-z0-9_.-]+ */
+            const char *seg = NULL;
+            for (size_t i = 0; i + 13 <= linelen; i++) {
+                if (strncmp(p + i, "cache/pruned/", 13) == 0) { seg = p + i + 13; break; }
+            }
+            if (!seg) break;
+            const char *q = seg;
+            while (*q && ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z') ||
+                          (*q >= '0' && *q <= '9') || *q == '_' || *q == '.' || *q == '-'))
+                q++;
+            if (q == seg) break;
+            items++;
+            block_end = eol ? eol : p + linelen;
+            if (!eol) break;
+            p = eol;
+        }
+        if (!items) break;
+        /* removal span: preceding newlines (\n*) through block_end */
+        char *start = hit;
+        while (start > text && start[-1] == '\n') start--;
+        size_t tail_len = strlen(block_end);
+        memmove(start, block_end, tail_len + 1);
+        /* continue scanning from removal point (recompute) */
+    }
+    /* rstrip */
+    size_t L = strlen(text);
+    while (L > 0 && cc_is_ws((unsigned char)text[L - 1])) text[--L] = '\0';
+    return text;
+}
+
 /* PoP: cc_find_context_summaries @ agent/context_compressor.py:_find_context_summaries */
 /* Fills out_idx[] (caller-sized >= end-start) and out_bodies[] (caller frees each).
  * Returns count of summaries found. */
@@ -2124,7 +2175,9 @@ int cc_find_context_summaries(const json_t *messages, int start, int end,
     for (int idx = start; idx < end && idx < n && count < limit; idx++) {
         json_t *msg = json_get(messages, (size_t)idx);
         if (!cc_is_context_summary_message(msg)) continue;
-        char *body = cc_strip_summary_prefix(cc_content_text_for_contains(json_obj_get(msg, "content")));
+        char *stripped = cc_strip_summary_prefix(cc_content_text_for_contains(json_obj_get(msg, "content")));
+        char *body = cc_strip_archive_list(stripped);
+        free(stripped);
         out_idx[count] = idx;
         out_bodies[count] = body;
         count++;

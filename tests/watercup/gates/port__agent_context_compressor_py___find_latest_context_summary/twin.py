@@ -1,27 +1,22 @@
 """twin for agent/context_compressor.py:_find_latest_context_summary."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_find_latest_context_summary"
-    C_FN = "gw_restart_pending_core"
+    C_FN = "cc_find_context_summaries"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.ContextCompressor):
-            pass
-        _Sub._find_context_summaries = classmethod(lambda cls, messages, start, end: [tuple(x) for x in (fx.get("summaries") or [])])
-        r = _Sub._find_latest_context_summary(list(fx.get("messages") or []), int(fx.get("start") or 0), int(fx.get("end") or 0))
-        return "%s|%s" % (r[0], r[1]) if r[0] is not None else "none"
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        if isinstance(fx, dict) and fx.get("messages_hex"):
+            fx = _json.loads(bytes.fromhex(fx["messages_hex"]).decode("utf-8"))
+        mod = _sys.modules.get("agent.context_compressor")
+        fn = getattr(mod.ContextCompressor, "_find_latest_context_summary")
+        r = fn(fx.get("messages") or [], fx.get("start") or 0, fx.get("end") or 0)
+        return ("%d|%s" % r) if r[0] is not None else "null|"
 
     def norm(self, c, result):
         c.valstr(result)
