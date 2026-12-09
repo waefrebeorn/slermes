@@ -1,26 +1,31 @@
-/* gate: agent_billing_view_py__is_admin — traced copy of biv_is_admin */
+/* gate: agent_billing_view_py__is_admin (wired) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern bool biv_is_admin(const char *input);
+extern bool biv_is_admin(const char *role);
 
-static void trace_one(const char *input) {
+static void run_one(const char *arg) {
     WCUP_BEGIN("biv_is_admin");
-    bool result = biv_is_admin(input);
-    WCUP_VALSTR(result ? "true" : "false");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    const json_t *rv = fx ? json_obj_get(fx, "role") : NULL;
+    const char *role = (rv && rv->type == JSON_STRING) ? rv->str_val : NULL;
+    bool r = biv_is_admin(role);
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
     WCUP_END("biv_is_admin");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s biv_is_admin <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

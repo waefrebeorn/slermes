@@ -1592,6 +1592,38 @@ bool is_stale_connection_error(void) {
     return handled_internally;
 }
 
+/* PoP: bedrock_is_stale_connection_error @ agent/bedrock_adapter.py:is_stale_connection_error */
+/* Fixture-shaped port: exc is {"type": "<module>.<Class>", "is_assertion":
+ * bool, "frames": ["<module>", ...]} (traceback f_globals __name__ list).
+ * True when the type is a botocore/urllib3 transport error class, or an
+ * AssertionError with any frame module starting urllib3./botocore./boto3. */
+bool bedrock_is_stale_connection_error(const json_t *exc) {
+    if (!exc || exc->type != JSON_OBJECT) return false;
+    static const char *const STALE_TYPES[] = {
+        "botocore.exceptions.ConnectionError",
+        "botocore.exceptions.HTTPClientError",
+        "urllib3.exceptions.ProtocolError",
+        "urllib3.exceptions.NewConnectionError",
+        "urllib3.exceptions.ConnectionError",
+        NULL,
+    };
+    const char *t = json_get_str(exc, "type", "");
+    for (int i = 0; STALE_TYPES[i]; i++)
+        if (strcmp(t, STALE_TYPES[i]) == 0) return true;
+    const json_t *ia = json_obj_get(exc, "is_assertion");
+    if (!ia || ia->type != JSON_BOOL || !ia->bool_val) return false;
+    const json_t *frames = json_obj_get(exc, "frames");
+    if (!frames || frames->type != JSON_ARRAY) return false;
+    static const char *const PREFIXES[] = {"urllib3.", "botocore.", "boto3.", NULL};
+    for (size_t i = 0; i < frames->c.count; i++) {
+        json_t *f = frames->c.items[i];
+        const char *m = (f && f->type == JSON_STRING && f->str_val) ? f->str_val : "";
+        for (int k = 0; PREFIXES[k]; k++)
+            if (strncmp(m, PREFIXES[k], strlen(PREFIXES[k])) == 0) return true;
+    }
+    return false;
+}
+
 /* PoP: bedrock_model_ids_or_none @ agent/bedrock_adapter.py:bedrock_model_ids_or_none */
 /* Port of Python bedrock_adapter.bedrock_model_ids_or_none().
  * Returns NULL — model discovery requires boto3/botocore.

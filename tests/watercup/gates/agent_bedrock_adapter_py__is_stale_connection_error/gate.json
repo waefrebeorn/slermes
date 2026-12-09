@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_bedrock_adapter_is_stale_connection_error",
+  "c_fn": "bedrock_is_stale_connection_error",
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "is_stale_connection_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"type\": \"botocore.exceptions.ConnectionError\"}",
+    "{\"type\": \"urllib3.exceptions.ProtocolError\"}",
+    "{\"type\": \"urllib3.exceptions.NewConnectionError\"}",
+    "{\"type\": \"ValueError\"}",
+    "{\"type\": \"RuntimeError\"}",
+    "{\"is_assertion\": true, \"frames\": [\"urllib3.connection\"]}",
+    "{\"is_assertion\": true, \"frames\": [\"botocore.httpsession\"]}",
+    "{\"is_assertion\": true, \"frames\": [\"myapp.main\"]}",
+    "{\"is_assertion\": false, \"frames\": [\"urllib3.connection\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,9 +31,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new bedrock_is_stale_connection_error fixture port; twin fabricates stale type set (botocore absent in venv) + exec-frame AssertionError. wc_fast MATCH, 9 fixtures. Multi-frame walk beyond first frame unmeasured.",
   "supersedes": [
     "port__agent_bedrock_adapter_py__is_stale_connection_error"
   ]
