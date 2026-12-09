@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "antr_write_claude_code_credentials",
-  "py_module": "agent/anthropic_adapter.py",
+  "py_module": "agent/anthropic_credentials.py",
   "py_fn": "_write_claude_code_credentials",
   "inputs": [
     "hello",
@@ -29,8 +29,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/anthropic_adapter.py does not expose _write_claude_code_credentials (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "moved, not dead (verified 2026-12-08): _write_claude_code_credentials left agent/anthropic_adapter.py in quarry 7cbffdd125 (adapter godfile split) and lives in agent/anthropic_credentials.py; twin repointed there. DEAD_PATH label was verified wrong by quarry def search + split commit. Fixtures are still generator placeholders, so STUB_GATE until discriminating inputs land.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

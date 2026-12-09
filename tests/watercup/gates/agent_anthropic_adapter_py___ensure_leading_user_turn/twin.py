@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/anthropic_adapter.py"
+    PY_MODULE = "agent/anthropic_message_convert.py"
     PY_FN = "_ensure_leading_user_turn"
     C_FN = "agent_anthropic_adapter_u_ensure_leading_user_turn"
 

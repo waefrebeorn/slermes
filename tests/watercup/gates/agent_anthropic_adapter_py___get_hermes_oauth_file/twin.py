@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/anthropic_adapter.py"
+    PY_MODULE = "agent/anthropic_credentials.py"
     PY_FN = "_get_hermes_oauth_file"
     C_FN = "agent_anthropic_adapter_u_get_hermes_oauth_file"
 

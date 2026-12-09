@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "acp_adapter/server.py"
+    PY_MODULE = "acp_adapter/content.py"
     PY_FN = "_is_image_resource"
     C_FN = "acps_is_image_resource"
 
