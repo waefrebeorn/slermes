@@ -1151,6 +1151,15 @@ bool verification_record_result(const char *db_dir, const char *command,
     bool ok = db_save(db, k, new_events);
     free(new_events);
     free(k);
+    if (ok) {
+        /* Mirror _insert_evidence's state upsert: recording evidence
+         * clears the edit stamp and the changed-paths set for this
+         * session/root (last_edit_at = NULL, changed_paths = []). */
+        char *ek = (char*)malloc(strlen(out->root) + strlen(out->session_id) + 32);
+        sprintf(ek, "verify:%s:%s:edited", out->session_id, out->root);
+        db_save(db, ek, "{\"edited_at\":null,\"changed_paths\":[]}");
+        free(ek);
+    }
     db_close(db);
     return ok;
 }

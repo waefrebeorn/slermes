@@ -7,7 +7,15 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "verification_status",
   "inputs": [
-    "{\"expected\": \"unverified:None\"}"
+    "{\"facts\":{\"root\":\"r\",\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"facts\":{\"root\":\"r\",\"verifyCommands\":[\"pytest -q\"]},\"seed\":[{\"op\":\"record\",\"command\":\"pytest -q\",\"exit_code\":0}]}",
+    "{\"facts\":{\"root\":\"r\",\"verifyCommands\":[\"pytest -q\"]},\"seed\":[{\"op\":\"record\",\"command\":\"pytest -q\",\"exit_code\":1}]}",
+    "{\"facts\":{\"root\":\"r\",\"verifyCommands\":[\"pytest -q\"]},\"seed\":[{\"op\":\"record\",\"command\":\"pytest -q\",\"exit_code\":0},{\"op\":\"mark\",\"paths\":[\"a.py\"]}]}",
+    "{\"facts\":{\"root\":\"r\",\"verifyCommands\":[\"pytest -q\"]},\"seed\":[{\"op\":\"mark\",\"paths\":[\"a.py\"]},{\"op\":\"record\",\"command\":\"pytest -q\",\"exit_code\":0}]}",
+    "{\"facts\":{\"root\":\"r\",\"verifyCommands\":[\"pytest -q\"]},\"seed\":[{\"op\":\"mark\",\"paths\":[\"b.py\",\"a.py\"]}]}",
+    "{\"facts\":{\"root\":\"r\",\"verifyCommands\":[\"pytest -q\"]},\"ledger\":false}",
+    "{\"facts\":null}",
+    "{\"facts\":{\"root\":\"r\",\"verifyCommands\":[\"pytest -q\"]},\"session_id\":\"s1\",\"seed\":[{\"op\":\"record\",\"command\":\"pytest -q\",\"exit_code\":0,\"session_id\":\"s1\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verification_status_json with the C record/mark ports seeding a fresh temp db_dir (mirroring the twin's stubs); twin strengthened (generated twin forced one empty query) to seed via record_terminal_result/mark_workspace_edited against a temp sqlite DB and render status|evidence-kind:status|changed_paths. 9 cases (empty unverified, recorded pass, recorded fail, pass-then-edit stale, edit-then-record passed with paths cleared, mark-only unverified with paths, ledger-off disabled, facts=None not_applicable, explicit session). Port fix: verification_record_result now clears the edited record on insert (Python _insert_evidence sets last_edit_at=NULL and changed_paths=[]; the port left stale edits alive forever). Unmeasured: shared workspace-verify fallback (_newest_workspace_verify, no C counterpart). Sibling mark gate re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_py__verification_status"
   ],
