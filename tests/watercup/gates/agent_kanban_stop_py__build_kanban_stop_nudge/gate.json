@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_kanban_stop_build_kanban_stop_nudge",
+  "c_fn": "ks_build_nudge_json",
   "py_module": "agent/kanban_stop.py",
   "py_fn": "build_kanban_stop_nudge",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"env_task\": \"t_42\", \"messages\": [], \"attempts\": 0}",
+    "{\"env_task\": \"t_42\", \"messages\": [], \"attempts\": 2}",
+    "{\"env_task\": \"t_42\", \"messages\": [], \"attempts\": 0, \"nudge_env\": \"off\"}",
+    "{\"env_task\": \"t_42\", \"messages\": [{\"role\": \"assistant\", \"tool_calls\": [{\"name\": \"kanban_complete\"}]}], \"attempts\": 0}",
+    "{\"task_id\": \"t_99\", \"messages\": [], \"attempts\": 1}",
+    "{\"messages\": [], \"attempts\": 0}",
+    "{\"env_task\": \"t_42\", \"messages\": [], \"attempts\": 0, \"max_attempts\": 5}",
+    "{\"env_task\": \"  t_42  \", \"messages\": [], \"attempts\": 0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ks_build_nudge_json port. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_kanban_stop_py__build_kanban_stop_nudge"
   ]

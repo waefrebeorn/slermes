@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_kanban_stop_session_called_kanban_terminal",
+  "c_fn": "ks_session_called_terminal",
   "py_module": "agent/kanban_stop.py",
   "py_fn": "session_called_kanban_terminal",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"messages\": []}",
+    "{\"messages\": null}",
+    "{\"messages\": [{\"role\": \"assistant\", \"tool_calls\": [{\"function\": {\"name\": \"kanban_complete\"}}]}]}",
+    "{\"messages\": [{\"role\": \"assistant\", \"tool_calls\": [{\"function\": {\"name\": \"read_file\"}}]}]}",
+    "{\"messages\": [{\"role\": \"tool\", \"name\": \"kanban_block\"}]}",
+    "{\"messages\": [{\"role\": \"user\", \"tool_calls\": [{\"name\": \"kanban_complete\"}]}]}",
+    "{\"messages\": [{\"role\": \"assistant\"}, {\"role\": \"tool\", \"name\": \"kanban_schedule\"}]}",
+    "{\"messages\": [{\"role\": \"assistant\", \"tool_calls\": [{\"name\": \"kanban_request_changes\"}]}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ks_session_called_terminal port. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "kanban_stop_session_called_kanban_terminal",
     "port__agent_kanban_stop_py__session_called_kanban_terminal"

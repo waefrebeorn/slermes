@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_kanban_stop_u_tool_call_name",
+  "c_fn": "ks_tool_call_name",
   "py_module": "agent/kanban_stop.py",
   "py_fn": "_tool_call_name",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"tc\": {\"function\": {\"name\": \"kanban_complete\"}}}",
+    "{\"tc\": {\"name\": \"kanban_block\"}}",
+    "{\"tc\": {\"function\": {\"name\": \"\"}, \"name\": \"fallback\"}}",
+    "{\"tc\": {\"function\": \"notadict\", \"name\": \"x\"}}",
+    "{\"tc\": {}}",
+    "{\"tc\": null}",
+    "{\"tc\": {\"name\": 123}}",
+    "{\"tc\": {\"name\": null}}"
   ],
   "extra_src": [],
   "cflags": [
@@ -24,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ks_tool_call_name dict-arm port. wc_fast MATCH, 8 fixtures. Object arm unmeasured.",
   "supersedes": [
     "port__agent_kanban_stop_py___tool_call_name"
   ]
