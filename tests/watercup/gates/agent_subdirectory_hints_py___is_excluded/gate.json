@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "subdir_hints_is_excluded",
+  "c_fn": "shi_is_excluded_json",
   "py_module": "agent/subdirectory_hints.py",
   "py_fn": "SubdirectoryHintTracker._is_excluded",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"path\": \"src/main.py\"}",
+    "{\"path\": \"vendor/lib/x.py\"}",
+    "{\"path\": \"a/b/.git/config\"}",
+    "{\"path\": \".venv/lib/python/x.py\"}",
+    "{\"path\": \"node_modules/pkg/index.js\"}",
+    "{\"path\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +28,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_is_excluded",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new shi_is_excluded_json port. wc_fast MATCH, 6 fixtures."
 }

@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "rtu_is_zai_coding_overload_error",
+  "c_fn": "is_zai_coding_overload_error",
   "py_module": "agent/retry_utils.py",
   "py_fn": "is_zai_coding_overload_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"base_url\": \"https://api.z.ai/api/coding/paas/v4/chat/completions\", \"model\": \"glm-5.2\", \"status_code\": 429, \"err_text\": \"error code 1305 temporarily overloaded\"}",
+    "{\"base_url\": \"https://api.z.ai/api/coding/paas/v4/chat/completions\", \"model\": \"glm-5.2\", \"status_code\": 429, \"err_text\": \"rate limit exceeded\"}",
+    "{\"base_url\": \"https://api.z.ai/api/coding/paas/v4/chat/completions\", \"model\": \"glm-5.2\", \"status_code\": 500, \"err_text\": \"1305 overloaded\"}",
+    "{\"base_url\": \"https://api.openai.com/v1\", \"model\": \"glm-5.2\", \"status_code\": 429, \"err_text\": \"1305\"}",
+    "{\"base_url\": \"https://api.z.ai/api/coding/paas/v4/chat/completions\", \"model\": \"gpt-4o\", \"status_code\": 429, \"err_text\": \"1305\"}",
+    "{\"base_url\": \"https://api.z.ai/api/coding/paas/v4/chat/completions\", \"model\": \"GLM-5.2-Turbo\", \"status_code\": 429, \"body\": {\"code\": 1305}}",
+    "{\"base_url\": null, \"model\": \"glm-5.2\", \"status_code\": 429, \"err_text\": \"1305\"}",
+    "{\"base_url\": \"https://api.z.ai/api/coding/paas/v4/chat/completions\", \"model\": null, \"status_code\": 429, \"err_text\": \"temporarily overloaded\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +29,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to is_zai_coding_overload_error with fabricated err struct. wc_fast MATCH, 8 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

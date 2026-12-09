@@ -286,3 +286,122 @@ int agent_subscription_view_dev_fixture_subscription_state(const char *arg) {
     printf("fixture subscription state: %s\n", tab ? tab + 1 : "?");
     return 0;
 }
+
+/* ── Fixture-shaped _coalesce/_dev_tiers ports ─────────────────────── */
+
+#include <math.h>
+
+static void sv_py_str_into(char *dst, size_t dstsz, const json_t *v, int nested) {
+    if (!v || v->type == JSON_NULL) { snprintf(dst, dstsz, "None"); return; }
+    if (v->type == JSON_BOOL) { snprintf(dst, dstsz, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        if (v->num_val == (double)(long long)v->num_val && fabs(v->num_val) < 9e15)
+            snprintf(dst, dstsz, "%lld", (long long)v->num_val);
+        else {
+            snprintf(dst, dstsz, "%.15g", v->num_val);
+            if (!strchr(dst, '.') && !strchr(dst, 'e') && !strchr(dst, 'E'))
+                strncat(dst, ".0", dstsz - strlen(dst) - 1);
+        }
+        return;
+    }
+    if (v->type == JSON_STRING) {
+        if (!nested) { snprintf(dst, dstsz, "%s", v->str_val ? v->str_val : ""); return; }
+        size_t pos = 0;
+        if (pos + 1 < dstsz) dst[pos++] = '\'';
+        for (const char *q = v->str_val ? v->str_val : ""; *q && pos + 4 < dstsz; q++) {
+            unsigned char c = (unsigned char)*q;
+            if (c == '\'') { dst[pos++] = '\\'; dst[pos++] = '\''; }
+            else if (c == '\\') { dst[pos++] = '\\'; dst[pos++] = '\\'; }
+            else if (c == '\n') { dst[pos++] = '\\'; dst[pos++] = 'n'; }
+            else dst[pos++] = (char)c;
+        }
+        if (pos + 1 < dstsz) dst[pos++] = '\'';
+        dst[pos] = '\0';
+        return;
+    }
+    if (v->type == JSON_ARRAY) {
+        size_t pos = 0;
+        dst[pos++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            char tmp[512];
+            sv_py_str_into(tmp, sizeof(tmp), v->c.items[i], 1);
+            if (i && pos + 2 < dstsz) { dst[pos++] = ','; dst[pos++] = ' '; }
+            size_t tl = strlen(tmp);
+            if (pos + tl >= dstsz) tl = dstsz - pos - 1;
+            memcpy(dst + pos, tmp, tl);
+            pos += tl;
+        }
+        if (pos + 1 < dstsz) dst[pos++] = ']';
+        dst[pos] = '\0';
+        return;
+    }
+    if (v->type == JSON_OBJECT) {
+        size_t pos = 0;
+        dst[pos++] = '{';
+        for (size_t i = 0; i < v->c.count; i++) {
+            const char *k = v->c.keys ? v->c.keys[i] : "";
+            char ktmp[256];
+            json_t *kj = json_string(k ? k : "");
+            sv_py_str_into(ktmp, sizeof(ktmp), kj, 1);
+            json_free(kj);
+            char vtmp[512];
+            sv_py_str_into(vtmp, sizeof(vtmp), v->c.items[i], 1);
+            if (i && pos + 2 < dstsz) { dst[pos++] = ','; dst[pos++] = ' '; }
+            char seg[768];
+            snprintf(seg, sizeof(seg), "%s: %s", ktmp, vtmp);
+            size_t tl = strlen(seg);
+            if (pos + tl >= dstsz) tl = dstsz - pos - 1;
+            memcpy(dst + pos, seg, tl);
+            pos += tl;
+        }
+        if (pos + 1 < dstsz) dst[pos++] = '}';
+        dst[pos] = '\0';
+        return;
+    }
+    dst[0] = '\0';
+}
+
+/* PoP: sv_coalesce_json @ agent/subscription_view.py:_coalesce */
+/* fx = {"vals": [...]} → Python str(first non-None) or "None". */
+char *sv_coalesce_json(const json_t *fx) {
+    const json_t *vals = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "vals") : NULL;
+    char buf[2048];
+    buf[0] = '\0';
+    bool found = false;
+    if (vals && vals->type == JSON_ARRAY) {
+        for (size_t i = 0; i < vals->c.count; i++) {
+            json_t *v = vals->c.items[i];
+            if (v && v->type != JSON_NULL) {
+                sv_py_str_into(buf, sizeof(buf), v, 0);
+                found = true;
+                break;
+            }
+        }
+    }
+    if (!found) snprintf(buf, sizeof(buf), "None");
+    return strdup(buf);
+}
+
+/* PoP: sv_dev_tiers_json @ agent/subscription_view.py:_dev_tiers */
+/* fx = {"current_id": str|null} → pack "id:name:order:dpm:mc:cur:en;..." */
+char *sv_dev_tiers_json(const json_t *fx) {
+    static const struct { const char *id, *name; long order; const char *dpm, *mc; } SPECS[] = {
+        {"free", "Free", 0, "0", "0"},
+        {"plus", "Plus", 1, "20", "1000"},
+        {"super", "Super", 2, "40", "3000"},
+        {"ultra", "Ultra", 3, "80", "7000"},
+    };
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "current_id") : NULL;
+    const char *cur = (cv && cv->type == JSON_STRING) ? cv->str_val : NULL;
+    char buf[1024];
+    buf[0] = '\0';
+    for (size_t i = 0; i < 4; i++) {
+        char seg[256];
+        bool is_cur = cur && strcmp(cur, SPECS[i].id) == 0;
+        snprintf(seg, sizeof(seg), "%s%s:%s:%ld:%s:%s:%s:%s",
+                 i ? ";" : "", SPECS[i].id, SPECS[i].name, SPECS[i].order,
+                 SPECS[i].dpm, SPECS[i].mc, is_cur ? "true" : "false", "true");
+        strncat(buf, seg, sizeof(buf) - strlen(buf) - 1);
+    }
+    return strdup(buf);
+}

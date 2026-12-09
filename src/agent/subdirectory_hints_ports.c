@@ -9,6 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
+#include "hermes_json.h"
+#include <stdbool.h>
 #include <ctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
@@ -148,4 +150,84 @@ char *shi_load_hints_for_directory(const char *path) {
         free(fp);
     }
     return out ? out : NULL;
+}
+
+/* ── Fixture-shaped excluded/valid ports ───────────────────────────── */
+
+#include <sys/stat.h>
+
+static const char *const SHI_EXCLUDED[] = {
+    ".Trash", ".archive", ".backups", ".cache", ".git", ".gradle", ".hg",
+    ".m2", ".mypy_cache", ".next", ".nox", ".npm", ".nuget", ".nuxt",
+    ".parcel-cache", ".pnpm-store", ".pytest_cache", ".ruff_cache",
+    ".svelte-kit", ".svn", ".tox", ".turbo", ".venv", ".yarn",
+    "__pycache__", "backup", "backups", "build", "coverage", "dist",
+    "dist-packages", "node_modules", "out", "site-packages", "target",
+    "third_party", "vendor", "venv", NULL,
+};
+
+/* Lexical relative parts of path under wd (both '/'-normalized absolute).
+ * Returns count or -1 when path is not under wd. Parts are pointers into
+ * scratch (not terminated). */
+static int shi_rel_parts(const char *path, const char *wd,
+                         const char **parts, size_t *lens, int maxparts) {
+    size_t wl = strlen(wd);
+    while (wl > 1 && wd[wl - 1] == '/') wl--;
+    if (strncmp(path, wd, wl) != 0) return -1;
+    const char *rest = path + wl;
+    if (*rest == '\0') return 0;
+    if (*rest != '/') return -1;
+    rest++;
+    int n = 0;
+    while (*rest && n < maxparts) {
+        const char *slash = strchr(rest, '/');
+        parts[n] = rest;
+        lens[n] = slash ? (size_t)(slash - rest) : strlen(rest);
+        n++;
+        rest = slash ? slash + 1 : rest + strlen(rest);
+    }
+    return n;
+}
+
+/* PoP: shi_is_excluded_json @ agent/subdirectory_hints.py:_is_excluded */
+bool shi_is_excluded_json(const char *path, const char *working_dir) {
+    if (!path || !working_dir) return true;
+    const char *parts[64];
+    size_t lens[64];
+    int n = shi_rel_parts(path, working_dir, parts, lens, 64);
+    if (n < 0) return true;
+    for (int i = 0; i < n; i++) {
+        for (int k = 0; SHI_EXCLUDED[k]; k++) {
+            if (lens[i] == strlen(SHI_EXCLUDED[k]) &&
+                strncmp(parts[i], SHI_EXCLUDED[k], lens[i]) == 0)
+                return true;
+        }
+    }
+    return false;
+}
+
+/* PoP: shi_is_valid_subdir_json @ agent/subdirectory_hints.py:_is_valid_subdir */
+/* fx = {"path": abs, "working_dir": abs, "loaded": [abs,...]}; is_dir is
+ * probed on the real filesystem (fixtures materialize dirs). */
+bool shi_is_valid_subdir_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "path") : NULL;
+    const json_t *wv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "working_dir") : NULL;
+    const char *path = (pv && pv->type == JSON_STRING) ? pv->str_val : NULL;
+    const char *wd = (wv && wv->type == JSON_STRING) ? wv->str_val : NULL;
+    if (!path || !wd) return false;
+    struct stat st;
+    if (stat(path, &st) != 0 || !S_ISDIR(st.st_mode)) return false;
+    const json_t *loaded = json_obj_get(fx, "loaded");
+    if (loaded && loaded->type == JSON_ARRAY) {
+        for (size_t i = 0; i < loaded->c.count; i++) {
+            json_t *e = loaded->c.items[i];
+            if (e && e->type == JSON_STRING && e->str_val &&
+                strcmp(e->str_val, path) == 0)
+                return false;
+        }
+    }
+    const char *parts[64];
+    size_t lens[64];
+    if (shi_rel_parts(path, wd, parts, lens, 64) < 0) return false;
+    return !shi_is_excluded_json(path, wd);
 }

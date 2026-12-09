@@ -1,15 +1,21 @@
-"""twin for agent/subscription_view.py:_coalesce (thin: shared runtime, cross-OS)."""
+"""twin for agent/subscription_view.py:_coalesce."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/subscription_view.py"
     PY_FN = "_coalesce"
-    C_FN = "agent_subscription_view_u_coalesce"
+    C_FN = "sv_coalesce_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.subscription_view")
+        return str(mod._coalesce(*(fx.get("vals") or [])))
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
