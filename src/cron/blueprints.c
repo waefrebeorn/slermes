@@ -16,6 +16,7 @@
 
 #include <unistd.h>
 #include <sys/stat.h>
+#include "hermes_json.h"
 
 #define BP_MAX_NAME 128
 #define BP_MAX_SCHED 64
@@ -299,39 +300,141 @@ int cli_tools_blueprints_create_blueprint_job(
     return 0;
 }
 
-/* PoP: cli_tools_blueprints_register_blueprint_suggestion @ cron/skill_blueprints.py:register_blueprint_suggestion */
-
-/* Port of Python tools/blueprints.py:register_blueprint_suggestion */
-/* Turn an installed blueprint into a pending Suggested Cron Job. */
+/* PoP: cli_tools_blueprints_register_blueprint_suggestion @ cron/skill_blueprints.py:register_blueprint_suggestion
+ * + cron/suggestions.py:add_suggestion semantics: store at
+ * <home>/cron/suggestions.json {"suggestions":[...]}, dedup on
+ * dedup_key across pending/dismissed/accepted, MAX_PENDING 5.
+ * Returns 0 with *registered_out 1/0; -1 on args/store failure
+ * (Python register returns None when skill_name is falsy). */
 int cli_tools_blueprints_register_blueprint_suggestion(
     const char *skill_name, const char *schedule, const char *deliver,
     int *registered_out)
 {
-    if (!skill_name || !schedule || !registered_out) return -1;
-
+    if (!registered_out) return -1;
     *registered_out = 0;
+    if (!skill_name || !*skill_name) return 0;
+    const char *sched = schedule ? schedule : "";
+    const char *del = deliver ? deliver : "";
+    char title[512], desc[1024], dedup[512];
+    snprintf(title, sizeof(title), "Schedule '%s'", skill_name);
+    if (del[0] && strcmp(del, "origin") != 0)
+        snprintf(desc, sizeof(desc),
+                 "The '%s' blueprint runs on schedule %s, delivering to %s.",
+                 skill_name, sched, del);
+    else
+        snprintf(desc, sizeof(desc),
+                 "The '%s' blueprint runs on schedule %s.", skill_name, sched);
+    snprintf(dedup, sizeof(dedup), "blueprint:%s:%s", skill_name, sched);
 
-    /* Real suggestion registration: append the blueprint as a pending suggested
-     * cron job in the blueprints suggestions store. */
     const char *home = slermes_home();
-    char dir[1024];
-    snprintf(dir, sizeof(dir), "%s/blueprints", home);
+    char dir[1024], path[1200];
+    snprintf(dir, sizeof(dir), "%s/cron", home);
     mkdir(dir, 0700);
-    char path[1024];
-    snprintf(path, sizeof(path), "%s/suggestions.jsonl", dir);
+    snprintf(path, sizeof(path), "%s/suggestions.json", dir);
 
-    FILE *f = fopen(path, "a");
-    if (!f) {
-        hermes_log(LOG_ERROR, "blueprints", "register_suggestion: cannot open %s", path);
-        return -1;
+    json_t *root = NULL;
+    json_t *list = NULL;
+    FILE *rf = fopen(path, "rb");
+    if (rf) {
+        char *content = NULL;
+        size_t cap = 0, len = 0, nr;
+        char chunk[4096];
+        while ((nr = fread(chunk, 1, sizeof(chunk), rf)) > 0) {
+            if (len + nr + 1 > cap) { cap = (len + nr + 1) * 2; content = realloc(content, cap); }
+            memcpy(content + len, chunk, nr);
+            len += nr;
+        }
+        fclose(rf);
+        if (content) {
+            content[len] = '\0';
+            char *err = NULL;
+            json_t *parsed = json_parse(content, &err);
+            free(err);
+            if (parsed && parsed->type == JSON_OBJECT) {
+                root = parsed;
+                list = json_obj_get(root, "suggestions");
+            } else if (parsed && parsed->type == JSON_ARRAY) {
+                root = json_object();
+                json_object_set(root, "suggestions", parsed);
+                list = parsed;
+            } else if (parsed) {
+                json_free(parsed);
+            }
+            free(content);
+        }
     }
-    fprintf(f, "{\"skill\":\"%s\",\"schedule\":\"%s\",\"deliver\":\"%s\"}\n",
-            skill_name, schedule, deliver ? deliver : "origin");
-    fclose(f);
+    if (!root) { root = json_object(); list = json_new_array(); json_object_set(root, "suggestions", list); }
+    if (!list || list->type != JSON_ARRAY) { list = json_new_array(); json_object_set(root, "suggestions", list); }
 
+    int pending = 0;
+    size_t n = json_len(list);
+    for (size_t i = 0; i < n; i++) {
+        json_t *e = json_get(list, i);
+        if (!e || e->type != JSON_OBJECT) continue;
+        const json_t *dk = json_obj_get(e, "dedup_key");
+        const json_t *st = json_obj_get(e, "status");
+        const char *sts = (st && st->type == JSON_STRING) ? st->str_val : NULL;
+        if (sts && strcmp(sts, "pending") == 0) pending++;
+        if (dk && dk->type == JSON_STRING && dk->str_val &&
+            strcmp(dk->str_val, dedup) == 0 && sts &&
+            (strcmp(sts, "pending") == 0 || strcmp(sts, "dismissed") == 0 ||
+             strcmp(sts, "accepted") == 0)) {
+            json_free(root);
+            return 0; /* duplicate: skipped, registered stays 0 */
+        }
+    }
+    if (pending >= 5) { json_free(root); return 0; }
+
+    /* record (id: 12 hex from time/pid/rand mix) */
+    char rid[16];
+    {
+        unsigned long mix = (unsigned long)time(NULL) * 2654435761ul ^
+                            (unsigned long)getpid() * 40503ul ^
+                            (unsigned long)rand() * 97ul;
+        snprintf(rid, sizeof(rid), "%012lx", mix & 0xfffffffffffful);
+    }
+    char tsbuf[64];
+    {
+        time_t t = time(NULL);
+        struct tm *tmv = localtime(&t);
+        if (tmv) strftime(tsbuf, sizeof(tsbuf), "%Y-%m-%dT%H:%M:%S", tmv);
+        else tsbuf[0] = '\0';
+    }
+    json_t *rec = json_object();
+    json_object_set(rec, "id", json_string(rid));
+    json_object_set(rec, "title", json_string(title));
+    json_object_set(rec, "description", json_string(desc));
+    json_object_set(rec, "source", json_string("blueprint"));
+    json_t *js = json_object();
+    json_object_set(js, "prompt", json_null());
+    json_object_set(js, "schedule", json_string(sched));
+    char nm[600];
+    snprintf(nm, sizeof(nm), "blueprint:%s", skill_name);
+    json_object_set(js, "name", json_string(nm));
+    json_object_set(js, "deliver", json_string(del[0] ? del : "origin"));
+    json_t *sk = json_new_array();
+    json_array_append(sk, json_string(skill_name));
+    json_object_set(js, "skills", sk);
+    json_object_set(js, "model", json_null());
+    json_object_set(js, "provider", json_null());
+    json_object_set(js, "enabled_toolsets", json_null());
+    json_object_set(js, "no_agent", json_bool(0));
+    json_object_set(rec, "job_spec", js);
+    json_object_set(rec, "dedup_key", json_string(dedup));
+    json_object_set(rec, "status", json_string("pending"));
+    json_object_set(rec, "created_at", json_string(tsbuf));
+    json_array_append(list, rec);
+    json_object_set(root, "updated_at", json_string(tsbuf));
+
+    char *ser = json_dumps(root, 0);
+    json_free(root);
+    if (!ser) return -1;
+    FILE *wf = fopen(path, "wb");
+    if (!wf) { free(ser); return -1; }
+    fputs(ser, wf);
+    fclose(wf);
+    free(ser);
     *registered_out = 1;
-    hermes_log(LOG_INFO, "blueprints", "register_suggestion: %s schedule=%s -> %s",
-               skill_name, schedule, path);
     return 0;
 }
 

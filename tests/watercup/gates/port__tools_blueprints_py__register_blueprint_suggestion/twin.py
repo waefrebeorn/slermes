@@ -86,17 +86,57 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/blueprints.py"
+    PY_MODULE = "cron/skill_blueprints.py"
     PY_FN = "register_blueprint_suggestion"
     C_FN = "cli_tools_blueprints_register_blueprint_suggestion"
 
+    def call(self, inp, inputs, idx=0):
+        # Temp HERMES_HOME with optional seeded suggestions
+        # store; real register_blueprint_suggestion runs
+        # add_suggestion for real. Projection excludes
+        # id/created_at/job_spec (nondeterministic /
+        # port-supplied fields), mirroring the harness.
+        import json as _json
+        import os as _os
+        import tempfile
+        from pathlib import Path as _P
+        fx = _json.loads(inp)
+        home = _P(tempfile.mkdtemp(prefix="wc_bp_"))
+        cdir = home / "cron"
+        cdir.mkdir(parents=True, exist_ok=True)
+        hx = fx.get("store_hex")
+        if hx:
+            (cdir / "suggestions.json").write_bytes(bytes.fromhex(hx))
+        old_home = _os.environ.get("HERMES_HOME")
+        old_shome = _os.environ.get("SLERMES_HOME")
+        _os.environ["HERMES_HOME"] = str(home)
+        _os.environ["SLERMES_HOME"] = str(home)
+        try:
+            spec = self._mod.BlueprintSpec(
+                skill_name=fx.get("skill") or "",
+                schedule=fx.get("schedule") or "",
+                deliver=fx.get("deliver") or "origin",
+                prompt="P",
+            )
+            return self._fn(spec)
+        finally:
+            if old_home is None:
+                _os.environ.pop("HERMES_HOME", None)
+            else:
+                _os.environ["HERMES_HOME"] = old_home
+            if old_shome is None:
+                _os.environ.pop("SLERMES_HOME", None)
+            else:
+                _os.environ["SLERMES_HOME"] = old_shome
+
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        if isinstance(result, dict):
+            c.valstr("%s|%s|%s|%s|%s" % (
+                result.get("title", ""), result.get("description", ""),
+                result.get("source", ""), result.get("dedup_key", ""),
+                result.get("status", "")))
+        else:
+            c.valstr("" if result is None else str(result))
 
 
 _t = _Twin()
