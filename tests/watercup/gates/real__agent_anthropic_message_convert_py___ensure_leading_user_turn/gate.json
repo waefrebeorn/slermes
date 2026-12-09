@@ -7,7 +7,16 @@
   "py_module": "agent/anthropic_message_convert.py",
   "py_fn": "_ensure_leading_user_turn",
   "inputs": [
-    "{\"result\": [], \"expected\": \"returned\"}"
+    "{\"result\":[]}",
+    "{\"result\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"hi\"}]}]}",
+    "{\"result\":[{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"sum\"}]}]}",
+    "{}",
+    "{\"result\":[{\"content\":[{\"type\":\"text\",\"text\":\"x\"}]}]}",
+    "{\"result\":\"abc\"}",
+    "{\"result\":[42]}",
+    "{\"result\":{\"a\":1}}",
+    "{\"result\":42}",
+    "{\"result\":[{\"role\":\"system\",\"content\":[{\"type\":\"text\",\"text\":\"sys\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"a2\"}]}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to amc_ensure_leading_user (anthropic_message_convert.c, exposed non-static for this gate); 10 cases rendering the mutated shape (n/roles/first-text): empty, already-user, assistant-first prepends the (empty) placeholder user turn, absent result, missing role prepends, multi-message prepend preserves order, plus string/[42]/dict/int inputs rendering the Python exception names (AttributeError/KeyError/TypeError -- harness-mirrored, the C port has no exception channel). Twin strengthened: it previously returned \"returned\" for every non-raising input, leaving the in-place mutation unmeasured; it now renders the same mutated-shape projection as the harness.",
   "note": "PORTED (measured shape). Ensure leading user turn empty arm (probe-adjusted).",
   "supersedes": [
     "agent_anthropic_adapter_py___ensure_leading_user_turn"

@@ -1869,7 +1869,7 @@ static json_t *amc_merge_roles(const json_t *result) {
 }
 
 /* _ensure_leading_user_turn */
-static void amc_ensure_leading_user(json_t *result) {
+void amc_ensure_leading_user(json_t *result) {
     if (json_len(result) == 0) return;
     if (strcmp(json_get_str(json_get(result, 0), "role", ""), "user") == 0) return;
     {
