@@ -30,11 +30,12 @@
     ""
   ],
   "notes": "True when row could plausibly be a markdown table row.",
-  "classification": "UNMEASURED",
-  "relabel_note": "measured: all cups MATCH LIVE Python on a re-run of previously unclassified gates",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): wc_fast MATCH, 0 mismatches (chunk-measured during UNMEASURED triage).",
   "supersedes": [
     "agent_markdown_tables_py__looks_like_table_row",
     "cli_py__looks_like_table_row"
   ],
-  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer."
+  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer.",
+  "previous_classification": "UNMEASURED"
 }

@@ -3,22 +3,22 @@
   "subsystem": "hermes_cli",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cgw_u_platform_status",
+  "c_fn": "cgw_platform_status",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_platform_status",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"token_var\":\"\"}",
+    "{\"token_var\":\"WCUP_PS_TOKEN\",\"env\":\"secret\"}",
+    "{\"token_var\":\"WCUP_PS_TOKEN\"}",
+    "{\"token_var\":\"WCUP_PS_TOKEN\",\"env\":\"\"}",
+    "{\"catalog\":{\"badge\":\"beta\",\"blocked\":false}}",
+    "{\"catalog\":{\"badge\":\"beta\",\"blocked\":true}}"
   ],
-  "notes": "Traced copy of gateway_wrappers.c::cgw_u_platform_status vs LIVE hermes_cli/gateway.py::_platform_status. Inputs encode <registry>\\t<state>\\t<result>; the twin builds synthetic platform dicts (registry entry with is_connected/check_fn, or token_var env) so the flags are derived from LIVE behavior. KNOWN DIVERGENCE (documented, avoided): the C wrapper only models the binary configured/not-configured outcomes — LIVE's whatsapp/signal/email/matrix/weixin token_var branches can also return 'configured + paired' / 'partially configured' / 'enabled, not paired'; inputs avoid those platform keys.",
+  "notes": "Traced copy of gateway_wrappers.c::cgw_u_platform_status vs LIVE hermes_cli/gateway.py::_platform_status. Inputs encode <registry>\\t<state>\\t<result>; the twin builds synthetic platform dicts (registry entry with is_connected/check_fn, or token_var env) so the flags are derived from LIVE behavior. KNOWN DIVERGENCE (documented, avoided): the C wrapper only models the binary configured/not-configured outcomes \u2014 LIVE's whatsapp/signal/email/matrix/weixin token_var branches can also return 'configured + paired' / 'partially configured' / 'enabled, not paired'; inputs avoid those platform keys.",
   "previous_classification": "UNMEASURED",
-  "classification": "UNMEASURED",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured GATE_DEFECT on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): was a traced-copy ladder over a fabricated argv encoding (registry/state/result flags) mirroring nothing in LIVE. Now calls the new value port cgw_platform_status (gateway_wrappers.c) for the catalog + token_var arms; twin passes a real platform dict (SimpleNamespace catalog row -> real _catalog_status; token_var env materialized per fixture). 6 fixtures. Registry-entry arm unmeasured (needs live objects). Keeper by measured PORTED; stale superseded_by removed.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__hermes_cli_gateway_py___platform_status",
   "supersedes": [
     "hermes_cli_gateway_py___platform_status"
   ]
