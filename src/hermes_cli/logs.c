@@ -416,12 +416,15 @@ void cli_logs_tail(const char *log_name, int num_lines, int follow,
     int n = 0;
     char **lines = cli_logs_read_tail(path, num_lines, has_filters, min_level, session,
                                       since_dt, comp_prefixes, ncomp, &n);
-    /* header */
+    /* header -- Python: filter_desc = " [label=value, ...]" */
     char desc[256] = {0}; int dp = 0;
-    if (min_level) dp += snprintf(desc + dp, sizeof(desc)-dp, "level>=%s", min_level);
-    if (session) dp += snprintf(desc + dp, sizeof(desc)-dp, "%s session=%s", dp?",":"", session);
-    if (component) dp += snprintf(desc + dp, sizeof(desc)-dp, "%s component=%s", dp?",":"", component);
-    if (since) dp += snprintf(desc + dp, sizeof(desc)-dp, "%s since=%s", dp?",":"", since);
+    int have_desc = min_level || session || component || since;
+    if (have_desc) dp += snprintf(desc + dp, sizeof(desc)-dp, " [");
+    if (min_level) dp += snprintf(desc + dp, sizeof(desc)-dp, "%slevel>=%s", dp > 2 ? ", " : "", min_level);
+    if (session) dp += snprintf(desc + dp, sizeof(desc)-dp, "%ssession=%s", dp > 2 ? ", " : "", session);
+    if (component) dp += snprintf(desc + dp, sizeof(desc)-dp, "%scomponent=%s", dp > 2 ? ", " : "", component);
+    if (since) dp += snprintf(desc + dp, sizeof(desc)-dp, "%ssince=%s", dp > 2 ? ", " : "", since);
+    if (have_desc) dp += snprintf(desc + dp, sizeof(desc)-dp, "]");
     if (follow)
         printf("--- %s/logs/%s%s (Ctrl+C to stop) ---\n", cli_logs_display_home(), filename, desc);
     else
