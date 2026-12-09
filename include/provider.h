@@ -360,7 +360,7 @@ bool is_azure_anthropic_endpoint(const char *base_url);
 json_t *anthropic_common_betas_for_base_url(const char *base_url, bool drop_context_1m_beta);
 /* Port of Python: is_bedrock_model_id */
 bool is_bedrock_model_id(const char *model_id);
-int  anthropic_resolve_positive_max_tokens(int value);
+int  anthropic_resolve_positive_max_tokens(double value);
 
 /* Port of Python anthropic_adapter.py:_resolve_anthropic_messages_max_tokens() */
 int  resolve_anthropic_messages_max_tokens(int requested, const char *model);

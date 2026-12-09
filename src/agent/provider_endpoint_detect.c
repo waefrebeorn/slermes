@@ -10,6 +10,7 @@
 #include "hermes_url_safety.h"
 #include "hermes_logger.h"
 #include "hermes_json.h"
+#include <math.h>
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
@@ -255,11 +256,15 @@ bool is_bedrock_model_id(const char *model_id) {
 }
 
 /* PoP: anthropic_resolve_positive_max_tokens @ agent/anthropic_adapter.py:_resolve_positive_anthropic_max_tokens */
-/* Port of Python anthropic_adapter.py:_resolve_positive_anthropic_max_tokens(). */
-int anthropic_resolve_positive_max_tokens(int value) {
-    if (value <= 0) return 0;
-    hermes_log(LOG_DEBUG, "anthropic", "resolve_positive_max_tokens(%d) = %d", value, value);
-    return value;
+/* Port of Python anthropic_adapter.py:_resolve_positive_anthropic_max_tokens().
+ * Duplicate definition of the provider_anthropic.c port (kept in
+ * sync; the linker binds one). */
+int anthropic_resolve_positive_max_tokens(double value) {
+    if (!isfinite(value)) return 0;
+    double t = trunc(value);
+    if (t <= 0.0) return 0;
+    if (t > 2147483647.0) return 2147483647;
+    return (int)t;
 }
 
 /* Port of Python anthropic_adapter.py:is_claude_code_token_valid().

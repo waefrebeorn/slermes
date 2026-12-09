@@ -53,6 +53,16 @@ class _Twin(TwinBase):
     PY_MODULE = "agent/anthropic_adapter.py"
     PY_FN = "_resolve_positive_anthropic_max_tokens"
     C_FN = "cli_agent_anthropic_adapter__resolve_positive_anthropic_max_tokens"
+    NORM_NONE = True
+
+    def call(self, inp, inputs, idx=0):
+        # Typed-value fixture {"v": <value>}: pass the JSON
+        # value with its Python type intact (the shared walker
+        # handed the raw text, so every input arrived as str
+        # and returned None -- NON-DISCRIMINATING).
+        import json as _json
+        fx = _json.loads(inp)
+        return self._fn(fx.get("v"))
 
     def norm(self, c, result):
         c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))

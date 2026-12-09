@@ -13,6 +13,7 @@
  */
 
 #include "libcrypto/crypto.h"
+#include <math.h>
 #include "hermes_auth.h"
 #include "hermes_core_types.h"
 #include "hermes_logger.h"
@@ -1215,11 +1216,18 @@ bool is_bedrock_model_id(const char *model_id) {
 }
 
 /* PoP: anthropic_resolve_positive_max_tokens @ agent/anthropic_adapter.py:_resolve_positive_anthropic_max_tokens */
-/* Port of Python anthropic_adapter.py:_resolve_positive_anthropic_max_tokens(). */
-int anthropic_resolve_positive_max_tokens(int value) {
-    if (value <= 0) return 0;
-    hermes_log(LOG_DEBUG, "anthropic", "resolve_positive_max_tokens(%d) = %d", value, value);
-    return value;
+/* Port of Python anthropic_adapter.py:_resolve_positive_anthropic_max_tokens().
+ * Double-in: non-finite or trunc-to-nonpositive yields 0 (the
+ * None arm; callers test == 0). Bool/string exclusion happens
+ * at the typed call boundary (the harness mirrors it) -- a C
+ * double cannot distinguish True from 1. Values above INT_MAX
+ * clamp (Python returns the big int; unrepresentable here). */
+int anthropic_resolve_positive_max_tokens(double value) {
+    if (!isfinite(value)) return 0;
+    double t = trunc(value);
+    if (t <= 0.0) return 0;
+    if (t > 2147483647.0) return 2147483647;
+    return (int)t;
 }
 
 /* Port of Python anthropic_adapter.py:_resolve_anthropic_messages_max_tokens().

@@ -7,11 +7,15 @@
   "py_module": "agent/anthropic_adapter.py",
   "py_fn": "_resolve_positive_anthropic_max_tokens",
   "inputs": [
-    "100",
-    "0",
-    "-1",
-    "0.5",
-    "true"
+    "{\"v\":100}",
+    "{\"v\":0}",
+    "{\"v\":-1}",
+    "{\"v\":0.5}",
+    "{\"v\":1.9}",
+    "{\"v\":true}",
+    "{\"v\":\"100\"}",
+    "{\"v\":null}",
+    "{\"v\":2.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
