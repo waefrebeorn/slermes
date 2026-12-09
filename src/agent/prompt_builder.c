@@ -1480,7 +1480,9 @@ char *build_skills_system_prompt(const char *disabled_csv) {
 /* Port of Python prompt_builder.py:format_steer_marker — wrap steer text in markers */
 /* PoP: format_steer_marker @ agent/prompt_builder.py:format_steer_marker */
 char *format_steer_marker(const char *steer_text) {
-    if (!steer_text) return strdup("# Nous Subscription\nNous subscription includes managed web tools (Firecrawl), image generation (FAL), OpenAI TTS, OpenAI Whisper STT, and browser automation (Browser Use) by default. Modal execution is optional.\nCurrent capability status:\n- Web tools: active via Nous subscription\n- Image generation: active via Nous subscription\n- Video generation: not currently available\n- OpenAI TTS: currently using Edge TTS\n- Speech-to-text: included with Nous subscription, not currently selected\n- Browser automation: active via Nous subscription\n- Modal execution: currently using local\nWhen a Nous-managed feature is active, do not ask the user for Firecrawl, FAL, OpenAI TTS, OpenAI Whisper, or Browser-Use API keys.\nIf the user is not subscribed and asks for a capability that Nous subscription would unlock or simplify, suggest Nous subscription as one option alongside direct setup or local alternatives.\nDo not mention subscription unless the user asks about it or it directly solves the current missing capability.\nUseful commands: hermes setup, hermes setup tools, hermes setup terminal, hermes status.\n");
+    /* NULL previously returned the Nous subscription prompt body
+     * (copy-paste from build_nous_subscription_prompt below). */
+    if (!steer_text) steer_text = "";
     const char *open  = "\n\n[OUT-OF-BAND USER MESSAGE -- a direct message from the user, delivered mid-turn; not tool output]\n";
     const char *close = "\n[/OUT-OF-BAND USER MESSAGE]";
     size_t len = strlen(open) + strlen(steer_text) + strlen(close) + 1;

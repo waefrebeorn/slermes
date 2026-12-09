@@ -7,7 +7,11 @@
   "py_module": "agent/prompt_builder.py",
   "py_fn": "format_steer_marker",
   "inputs": [
-    "{\"steer_text\": \"hello\", \"expected\": \"lines:5|True\"}"
+    "{\"steer_text\":\"hello\"}",
+    "{\"steer_text\":\"a\\nb\"}",
+    "{\"steer_text\":\"\"}",
+    "{}",
+    "{\"steer_text\":\"hello\\nhello\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to format_steer_marker (prompt_builder.c) rendering the twin lines/hello projection; 5 discriminating cases (hello, embedded-newline text, empty->hello arm, absent key, hello-newline-hello). Port fix: NULL argument returned the full Nous subscription prompt body (copy-paste from build_nous_subscription_prompt); now wraps empty text. Known unmeasured divergence: C marker wording is the older delivered-mid-turn text, the twin projection (line count + hello presence) is insensitive to it.",
   "note": "PORTED (measured shape). Format steer marker wrap arm (probe-adjusted)."
 }
