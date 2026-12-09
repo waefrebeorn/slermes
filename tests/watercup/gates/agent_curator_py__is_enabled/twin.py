@@ -8,8 +8,21 @@ class _Twin(TwinBase):
     PY_FN = "is_enabled"
     C_FN = "cur_is_enabled"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.curator")
+        cfg = fx.get("config") or {}
+        old = mod._load_config
+        mod._load_config = lambda: cfg
+        try:
+            return "true" if self._fn() else "false"
+        finally:
+            mod._load_config = old
+
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()

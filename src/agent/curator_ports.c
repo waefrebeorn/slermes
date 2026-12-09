@@ -147,12 +147,33 @@ int cur_set_paused(const char *hermes_home, bool paused) {
 }
 
 /* PoP: cur_is_paused @ agent/curator.py:is_paused */
+/* Python bool() of a JSON value. */
+static bool cur_py_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return false;
+    switch (v->type) {
+    case JSON_BOOL: return v->bool_val;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
+    case JSON_ARRAY: return json_array_size(v) > 0;
+    case JSON_OBJECT: return json_object_size(v) > 0;
+    }
+    return false;
+}
+
 bool cur_is_paused(const char *hermes_home) {
-    /* Python: state paused flag. */
+    /* Python: bool(load_state().get("paused")) */
     char *st = cur_load_state(hermes_home);
     if (!st) return false;
-    bool p = strstr(st, "\"paused\": true") != NULL;
+    char *err = NULL;
+    json_t *root = json_parse(st, &err);
+    free(err);
     free(st);
+    if (!root || root->type != JSON_OBJECT) {
+        if (root) json_free(root);
+        return false;
+    }
+    bool p = cur_py_truthy(json_obj_get(root, "paused"));
+    json_free(root);
     return p;
 }
 
@@ -183,13 +204,20 @@ char *cur_load_config(const char *config_yaml) {
 
 /* PoP: cur_is_enabled @ agent/curator.py:is_enabled */
 bool cur_is_enabled(const char *config_json) {
-    /* Python: default ON. */
+    /* Python: bool(_load_config().get("enabled", True)) -- any
+     * unreadable/non-dict config behaves as {} (default ON). */
     if (!config_json) return true;
-    const char *p = strstr(config_json, "\"enabled\"");
-    if (!p) return true;
-    const char *colon = strchr(p, ':');
-    if (!colon) return true;
-    return strstr(colon, "false") == NULL && strstr(colon, "False") == NULL;
+    char *err = NULL;
+    json_t *root = json_parse(config_json, &err);
+    free(err);
+    if (!root || root->type != JSON_OBJECT) {
+        if (root) json_free(root);
+        return true;
+    }
+    const json_t *v = json_obj_get(root, "enabled");
+    bool r = v ? cur_py_truthy(v) : true;
+    json_free(root);
+    return r;
 }
 
 /* PoP: cur_get_interval_hours @ agent/curator.py:get_interval_hours */
@@ -249,13 +277,18 @@ bool cur_get_prune_builtins(const char *config_json) {
 
 /* PoP: cur_get_consolidate @ agent/curator.py:get_consolidate */
 bool cur_get_consolidate(const char *config_json) {
-    /* Python: OFF by default. */
+    /* Python: bool(_load_config().get("consolidate", False)) */
     if (!config_json) return false;
-    const char *p = strstr(config_json, "consolidate");
-    if (!p) return false;
-    const char *colon = strchr(p, ':');
-    if (!colon) return false;
-    return strstr(colon, "true") != NULL;
+    char *err = NULL;
+    json_t *root = json_parse(config_json, &err);
+    free(err);
+    if (!root || root->type != JSON_OBJECT) {
+        if (root) json_free(root);
+        return false;
+    }
+    bool r = cur_py_truthy(json_obj_get(root, "consolidate"));
+    json_free(root);
+    return r;
 }
 
 /* PoP: cur_parse_iso @ agent/curator.py:_parse_iso */
