@@ -9,8 +9,124 @@
 
 /* ── agent/redact.py: 8 missing functions ── */
 
-/* PoP: key_has_strong_secret_keyword @ agent/redact.py:key_has_strong_secret_keyword */
-int key_has_strong_secret_keyword(const char *key) { return 0; }
+/* ── key_has_strong_secret_keyword: faithful port of redact.py _key_has_secret_keyword
+ * plus its helpers (_has_word_bounded_keyword / _has_password_keyword /
+ * _is_glued_credential_env and the _KEY_KEYWORD_RE / _PASSWORD_WORD_RE /
+ * _GLUED_CREDENTIAL_ENV_RE patterns), including the camelCase/acronym word-boundary
+ * scan and the leftmost non-overlapping alternation. */
+static int rd_ks_alpha(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
+static int rd_ks_upper(char c) { return c >= 'A' && c <= 'Z'; }
+static int rd_ks_lower(char c) { return c >= 'a' && c <= 'z'; }
+
+static int rd_ks_ieq_n(const char *a, const char *b, size_t n) {
+    for (size_t i = 0; i < n; i++)
+        if (rd_ks_lower(a[i]) != rd_ks_lower(b[i])) return 0;
+    return 1;
+}
+
+/* _is_word_start: edge, non-letter before, or camelCase/acronym boundary. */
+static int rd_ks_word_start(const char *s, size_t i) {
+    size_t n = strlen(s);
+    if (i == 0) return 1;
+    char prev = s[i - 1], cur = s[i];
+    if (!rd_ks_alpha(prev) || (rd_ks_upper(cur) && rd_ks_lower(prev))) return 1;
+    return rd_ks_upper(cur) && rd_ks_upper(prev) && i + 1 < n && rd_ks_lower(s[i + 1]);
+}
+
+/* _is_word_end, allow_plural=False (strict form). */
+static int rd_ks_word_end_strict(const char *s, size_t j) {
+    size_t n = strlen(s);
+    if (j >= n) return 1;
+    char cur = s[j], prev = (j > 0) ? s[j - 1] : '\0';
+    if (!rd_ks_alpha(cur) || (rd_ks_upper(cur) && rd_ks_lower(prev))) return 1;
+    return 0;
+}
+
+/* _is_word_end, allow_plural=True: one trailing s/S absorbed. */
+static int rd_ks_word_end(const char *s, size_t j) {
+    if (rd_ks_word_end_strict(s, j)) return 1;
+    size_t n = strlen(s);
+    if (j < n && (s[j] == 's' || s[j] == 'S')) return rd_ks_word_end_strict(s, j + 1);
+    return 0;
+}
+
+/* _has_word_bounded_keyword(key, _KEY_KEYWORD_RE). */
+static int rd_key_keyword_bounded(const char *key) {
+    static const char *prefixes[] = {"api", "auth", "access", "refresh", "session", "secret"};
+    static const char *suffixes[] = {"key", "token"};
+    static const char *bare[] = {"token", "secret", "passwd", "password", "pass", "pw", "credential", "auth", "key"};
+    size_t n = strlen(key);
+    size_t i = 0;
+    while (i < n) {
+        int matched = 0;
+        size_t mend = 0;
+        for (size_t p = 0; p < 6 && !matched; p++) {
+            size_t pl = strlen(prefixes[p]);
+            if (n - i < pl || !rd_ks_ieq_n(key + i, prefixes[p], pl)) continue;
+            size_t k = i + pl;
+            if (k < n && (key[k] == '_' || key[k] == ' ' || key[k] == '.' || key[k] == '-')) k++;
+            for (size_t s = 0; s < 2; s++) {
+                size_t sl = strlen(suffixes[s]);
+                if (n - k >= sl && rd_ks_ieq_n(key + k, suffixes[s], sl)) { mend = k + sl; matched = 1; break; }
+            }
+        }
+        if (matched) {
+            if (rd_ks_word_start(key, i) && rd_ks_word_end(key, mend)) return 1;
+            i = mend;
+            continue;
+        }
+        for (size_t b = 0; b < 9; b++) {
+            size_t bl = strlen(bare[b]);
+            if (n - i >= bl && rd_ks_ieq_n(key + i, bare[b], bl)) {
+                if (rd_ks_word_start(key, i) && rd_ks_word_end(key, i + bl)) return 1;
+                i += bl;
+                matched = 1;
+                break;
+            }
+        }
+        if (matched) continue;
+        i++;
+    }
+    return 0;
+}
+
+/* _has_password_keyword: "passwd|password" with word-END only (plural absorption). */
+static int rd_has_password_keyword(const char *key) {
+    static const char *words[] = {"passwd", "password"};
+    size_t n = strlen(key), i = 0;
+    while (i < n) {
+        int matched = 0;
+        size_t mend = 0;
+        for (size_t w = 0; w < 2; w++) {
+            size_t wl = strlen(words[w]);
+            if (n - i >= wl && rd_ks_ieq_n(key + i, words[w], wl)) { mend = i + wl; matched = 1; break; }
+        }
+        if (matched) {
+            if (rd_ks_word_end(key, mend)) return 1;
+            i = mend;
+            continue;
+        }
+        i++;
+    }
+    return 0;
+}
+
+/* _is_glued_credential_env: fullmatch PGPASSWORD|MYSQL_PWD|SSHPASS on key.strip("'\""). */
+static int rd_is_glued_credential_env(const char *key) {
+    while (*key && (*key == '\'' || *key == '"')) key++;
+    size_t n = strlen(key);
+    while (n > 0 && (key[n - 1] == '\'' || key[n - 1] == '"')) n--;
+    static const char *names[] = {"PGPASSWORD", "MYSQL_PWD", "SSHPASS"};
+    for (size_t i = 0; i < 3; i++)
+        if (strlen(names[i]) == n && rd_ks_ieq_n(key, names[i], n)) return 1;
+    return 0;
+}
+
+/* PoP: key_has_strong_secret_keyword @ agent/redact.py:_key_has_secret_keyword */
+int key_has_strong_secret_keyword(const char *key) {
+    if (!key) return 0;
+    return rd_key_keyword_bounded(key) || rd_has_password_keyword(key) || rd_is_glued_credential_env(key);
+}
 
 /* ── tail_revive3 revivals: agent/redact.py + redact_pattern_shape.py ──────
  * looks_like_opaque_credential: pure shape test; lengths count UTF-8
