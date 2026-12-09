@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_field",
-  "py_module": "agent/auxiliary_client.py",
+  "py_module": "agent/message_content.py",
   "py_fn": "_field",
   "inputs": [
     "hello",
@@ -26,9 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "DEAD_PATH",
   "previous_classification": "DEAD_PATH",
   "dead_python_path": "agent/message_content.py",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _field import-verified in agent/auxiliary_client.py (was agent/message_content.py) Alternates: agent/auxiliary_hooks.py, agent/codex_responses_adapter.py, cron/monitor.py, gateway/inbound_reply_context.py, gateway/session_policy_credentials.py, agent/moa_loop.py, agent/prompt_cache_clock.py. Requeued for measurement.",
-  "previous_py_module": "agent/message_content.py"
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
 }

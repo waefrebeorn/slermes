@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/session_worktree.py"
+    PY_MODULE = "agent/copilot_acp_client.py"
     PY_FN = "create"
     C_FN = "cac2_create"
 

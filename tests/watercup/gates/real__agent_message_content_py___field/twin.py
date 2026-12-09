@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
+    PY_MODULE = "agent/message_content.py"
     PY_FN = "_field"
     C_FN = "_field"
 

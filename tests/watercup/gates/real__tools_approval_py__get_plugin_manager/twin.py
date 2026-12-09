@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval_prompt.py"
+    PY_MODULE = "tools/approval.py"
     PY_FN = "get_plugin_manager"
     C_FN = "get_plugin_manager"
 

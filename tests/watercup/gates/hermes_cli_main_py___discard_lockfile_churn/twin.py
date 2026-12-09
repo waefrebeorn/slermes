@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd_git.py"
+    PY_MODULE = "hermes_cli/main.py"
     PY_FN = "_discard_lockfile_churn"
     C_FN = "main_u_discard_lockfile_churn"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/bot_desktop/install.py"
+    PY_MODULE = "tools/browser_supervisor.py"
     PY_FN = "_run"
     C_FN = "browser_supervisor_run"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_runtime_service.py"
+    PY_MODULE = "agent/iteration_budget.py"
     PY_FN = "remaining"
     C_FN = "itb_remaining"
 

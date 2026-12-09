@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/verification_evidence.py"
+    PY_MODULE = "gateway/hosted_room_replicas.py"
     PY_FN = "_ensure_schema"
     C_FN = "_ensure_schema"
 

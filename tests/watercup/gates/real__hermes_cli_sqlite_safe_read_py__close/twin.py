@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/connectors/live.py"
+    PY_MODULE = "hermes_cli/sqlite_safe_read.py"
     PY_FN = "close"
     C_FN = "close"
 

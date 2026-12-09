@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/dashboard_auth/ws_tickets.py"
+    PY_MODULE = "gateway/browser_control_broker.py"
     PY_FN = "mint_ticket"
     C_FN = "bcb_broker_mint_ticket"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/prepared_compaction.py"
+    PY_MODULE = "cron/executions.py"
     PY_FN = "_record"
     C_FN = "nous_rate_guard_record"
 

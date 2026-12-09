@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/prompt_cache_routes.py"
+    PY_MODULE = "gateway/dead_targets.py"
     PY_FN = "_load"
     C_FN = "dead_target_registry_load"
 

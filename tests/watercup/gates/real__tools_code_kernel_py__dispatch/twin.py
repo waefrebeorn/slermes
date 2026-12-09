@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/windows_ssh_runtime.py"
+    PY_MODULE = "tools/code_kernel.py"
     PY_FN = "dispatch"
     C_FN = "dispatch"
 

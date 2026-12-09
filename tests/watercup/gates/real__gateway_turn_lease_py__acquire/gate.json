@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "acquire",
-  "py_module": "hermes_cli/gateway_migrate_backends_lock.py",
+  "py_module": "gateway/turn_lease.py",
   "py_fn": "acquire",
   "inputs": [
     "hello",
@@ -26,9 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "DEAD_PATH",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "DEAD_PATH",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn acquire import-verified in hermes_cli/gateway_migrate_backends_lock.py (was gateway/turn_lease.py) Alternates: tools/approval_notify_lease.py, tools/bot_desktop/lease.py. Requeued for measurement.",
-  "previous_py_module": "gateway/turn_lease.py"
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
 }

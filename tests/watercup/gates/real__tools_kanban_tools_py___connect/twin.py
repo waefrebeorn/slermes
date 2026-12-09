@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/connectors/mcp.py"
+    PY_MODULE = "tools/kanban_tools.py"
     PY_FN = "_connect"
     C_FN = "tools_kanban_tools_u_connect"
 

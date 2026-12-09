@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/guest_handoff.py"
+    PY_MODULE = "gateway/relay/media.py"
     PY_FN = "_bearer"
     C_FN = "_bearer"
 

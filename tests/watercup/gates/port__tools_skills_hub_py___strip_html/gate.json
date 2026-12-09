@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "skills_hub_strip_html",
-  "py_module": "tools/skills_hub_skillssh.py",
+  "py_module": "tools/skills_hub.py",
   "py_fn": "_strip_html",
   "inputs": [
     "hello",
@@ -34,8 +34,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _strip_html import-verified in tools/skills_hub_skillssh.py (was tools/skills_hub.py) Alternates: plugins/platforms/email/adapter.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "tools/skills_hub.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

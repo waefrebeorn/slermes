@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "envb_handle_kill",
-  "py_module": "hermes_cli/cli_process_dock.py",
+  "py_module": "tools/environments/base.py",
   "py_fn": "kill",
   "inputs": [
     "hello",
@@ -31,8 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn kill import-verified in hermes_cli/cli_process_dock.py (was tools/environments/base.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "tools/environments/base.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

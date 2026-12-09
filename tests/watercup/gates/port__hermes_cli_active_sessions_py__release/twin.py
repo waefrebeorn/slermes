@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_migrate_backends_lock.py"
+    PY_MODULE = "hermes_cli/active_sessions.py"
     PY_FN = "release"
     C_FN = "kdb_init_lock_release"
 

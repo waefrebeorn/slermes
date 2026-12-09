@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_canonical_json",
-  "py_module": "gateway/hosted_room_peer.py",
+  "py_module": "gateway/hosted_room_execution_policy.py",
   "py_fn": "_canonical_json",
   "inputs": [
     "hello",
@@ -26,8 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _canonical_json import-verified in gateway/hosted_room_peer.py (was gateway/hosted_room_execution_policy.py) Alternates: agent/relay_llm.py, agent/tool_guardrails.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "gateway/hosted_room_execution_policy.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

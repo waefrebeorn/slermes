@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "memory_store_file_lock",
-  "py_module": "hermes_cli/auth.py",
+  "py_module": "tools/memory_tool.py",
   "py_fn": "_file_lock",
   "inputs": [
     "hello",
@@ -30,11 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _file_lock import-verified in hermes_cli/auth.py (was tools/memory_tool.py). Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_memory_tool_py___file_lock"
-  ],
-  "previous_py_module": "tools/memory_tool.py"
+  ]
 }

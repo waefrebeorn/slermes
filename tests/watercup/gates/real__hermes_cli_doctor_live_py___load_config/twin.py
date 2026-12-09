@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_routers/local_models.py"
+    PY_MODULE = "hermes_cli/doctor_live.py"
     PY_FN = "_load_config"
     C_FN = "_load_config"
 

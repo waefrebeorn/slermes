@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/shell_hooks.py"
+    PY_MODULE = "gateway/platforms/qqbot/adapter.py"
     PY_FN = "_entry_matches"
     C_FN = "qqbot_u_entry_matches"
 

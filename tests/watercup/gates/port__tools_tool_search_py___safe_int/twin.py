@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor_telemetry.py"
+    PY_MODULE = "tools/tool_search.py"
     PY_FN = "_safe_int"
     C_FN = "ts_safe_int"
 

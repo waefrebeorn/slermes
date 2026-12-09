@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/results.py"
+    PY_MODULE = "tools/skills_hub.py"
     PY_FN = "is_rate_limited"
     C_FN = "is_rate_limited"
 

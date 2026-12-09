@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session_ingress_burst.py"
+    PY_MODULE = "hermes_cli/plugins.py"
     PY_FN = "_track"
     C_FN = "_track"
 

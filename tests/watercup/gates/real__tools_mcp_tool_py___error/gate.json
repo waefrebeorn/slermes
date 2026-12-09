@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_error",
-  "py_module": "tools/memory_tool_store.py",
+  "py_module": "tools/mcp_tool.py",
   "py_fn": "_error",
   "inputs": [
     "hello",
@@ -26,8 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _error import-verified in tools/memory_tool_store.py (was tools/mcp_tool.py) Alternates: gateway/outbound/senders.py, hermes_cli/mcp_config.py, plugins/platforms/telegram/standalone.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "tools/mcp_tool.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

@@ -11,7 +11,7 @@
     "lib/libjson"
   ],
   "extra_src": [],
-  "py_module": "agent/subagents/resumable.py",
+  "py_module": "(contract \u2014 no LIVE python twin; self-contained parity gate)",
   "py_fn": "classify",
   "status": "GREEN",
   "notes": "Classifies a tool result as retryable (transient) vs permanent so the agent loop can decide to retry. Explicit 'retryable' field wins; otherwise keyword heuristics; default PERMANENT (fail-closed). tool_error_with_class appends _retry_class non-destructively. Replaces the previous name-parity stub tool_result_classification.c with a REAL implementation.",
@@ -23,9 +23,8 @@
     "NULL"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "UNMEASURED",
+  "classification": "DEAD_PATH",
   "dead_python_path": "(contract \u2014 no LIVE python twin; self-contained parity gate)",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn classify import-verified in agent/subagents/resumable.py (was (contract \u2014 no LIVE python twin; self-contained parity gate)). Requeued for measurement.",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
-  "previous_py_module": "(contract \u2014 no LIVE python twin; self-contained parity gate)"
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }

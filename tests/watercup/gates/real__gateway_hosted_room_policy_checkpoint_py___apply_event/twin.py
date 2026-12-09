@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/local_runtime/load_progress.py"
+    PY_MODULE = "gateway/hosted_room_policy_checkpoint.py"
     PY_FN = "_apply_event"
     C_FN = "_apply_event"
 

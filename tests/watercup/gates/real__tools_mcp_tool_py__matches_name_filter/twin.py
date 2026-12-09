@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp/schema.py"
+    PY_MODULE = "tools/mcp_tool.py"
     PY_FN = "matches_name_filter"
     C_FN = "first"
 

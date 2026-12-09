@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_handoff_reapable_backend_pids",
-  "py_module": "hermes_cli/old_updater_deps.py",
+  "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_handoff_reapable_backend_pids",
   "inputs": [
     0,
@@ -33,9 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _handoff_reapable_backend_pids import-verified in hermes_cli/old_updater_deps.py (was hermes_cli/update_cmd.py) Alternates: hermes_cli/update_cmd_windows.py. Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "previous_py_module": "hermes_cli/update_cmd.py"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

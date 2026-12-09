@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db_dispatch.py"
+    PY_MODULE = "hermes_cli/kanban_db.py"
     PY_FN = "enforce_max_runtime"
     C_FN = "kdb_enforce_max_runtime"
 

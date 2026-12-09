@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugin_host_profiles.py"
+    PY_MODULE = "hermes_cli/local_runtime/binaries.py"
     PY_FN = "_extract"
     C_FN = "_extract"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/battery.py"
+    PY_MODULE = "plugins/teams_pipeline/graph_auth.py"
     PY_FN = "clear_cache"
     C_FN = "token"
 

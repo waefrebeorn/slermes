@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/bot_desktop/runtime.py"
+    PY_MODULE = "gateway/memory_monitor.py"
     PY_FN = "is_running"
     C_FN = "is_alive"
 

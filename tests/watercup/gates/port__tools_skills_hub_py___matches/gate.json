@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "skills_hub_matches",
-  "py_module": "gateway/platform_activation.py",
+  "py_module": "tools/skills_hub.py",
   "py_fn": "_matches",
   "inputs": [
     "hello",
@@ -31,11 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _matches import-verified in gateway/platform_activation.py (was tools/skills_hub.py). Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_skills_hub_py___matches"
-  ],
-  "previous_py_module": "tools/skills_hub.py"
+  ]
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/cli_cron_lines.py"
+    PY_MODULE = "hermes_cli/oneshot.py"
     PY_FN = "_normalize_skills"
     C_FN = "_normalize_skills"
 

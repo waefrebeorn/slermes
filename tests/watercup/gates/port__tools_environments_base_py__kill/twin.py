@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/cli_process_dock.py"
+    PY_MODULE = "tools/environments/base.py"
     PY_FN = "kill"
     C_FN = "envb_handle_kill"
 

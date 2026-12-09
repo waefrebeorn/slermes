@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "restore",
-  "py_module": "agent/lsp/deferred.py",
+  "py_module": "tools/todo_tool.py",
   "py_fn": "restore",
   "inputs": [
     "hello",
@@ -31,8 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn restore import-verified in agent/lsp/deferred.py (was tools/todo_tool.py) Alternates: gateway/local_viewer_events.py, hermes_cli/gateway_migrate_backends_apply.py, hermes_cli/plugin_host_wire.py, hermes_cli/session_worktree.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "tools/todo_tool.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

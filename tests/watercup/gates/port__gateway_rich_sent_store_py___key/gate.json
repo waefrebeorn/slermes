@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gw_rich_sent_key",
-  "py_module": "agent/account_usage_cache.py",
+  "py_module": "gateway/rich_sent_store.py",
   "py_fn": "_key",
   "inputs": [
     "hello",
@@ -36,8 +36,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _key import-verified in agent/account_usage_cache.py (was gateway/rich_sent_store.py) Alternates: agent/context_default_record.py, agent/shell_hooks.py, agent/vault_backends/unlock.py, cron/store_health.py, hermes_cli/gateway_migrate_backends_plan.py, hermes_cli/gateway_mutations.py, agent/image_token_cost.py, hermes_cli/sqlite_safe_read.py, hermes_cli/tools_config.py, hermes_cli/tui_worktree_resume.py, tools/connectors/live.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "gateway/rich_sent_store.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

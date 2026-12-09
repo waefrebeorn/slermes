@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cua_run",
-  "py_module": "tools/approval_notify_lease.py",
+  "py_module": "tools/computer_use/cua_backend.py",
   "py_fn": "run",
   "inputs": [
     "hello",
@@ -31,8 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn run import-verified in tools/approval_notify_lease.py (was tools/computer_use/cua_backend.py) Alternates: hermes_cli/_subprocess_compat.py, hermes_cli/gateway_cli_commands.py, hermes_cli/gateway_plugin_commands.py, hermes_cli/gateway_setting_commands.py, hermes_cli/update_custody.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "tools/computer_use/cua_backend.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

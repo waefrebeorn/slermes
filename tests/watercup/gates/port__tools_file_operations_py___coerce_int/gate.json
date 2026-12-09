@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "fo_coerce_int",
-  "py_module": "tools/file_operations_common.py",
+  "py_module": "tools/file_operations.py",
   "py_fn": "_coerce_int",
   "inputs": [
     "hello",
@@ -30,8 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _coerce_int import-verified in tools/file_operations_common.py (was tools/file_operations.py) Alternates: tools/results.py, tools/video_generation_tool.py, gateway/config.py, hermes_cli/config_set_scalars.py, plugins/image_gen/openrouter/__init__.py, plugins/video_gen/xai/__init__.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "tools/file_operations.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

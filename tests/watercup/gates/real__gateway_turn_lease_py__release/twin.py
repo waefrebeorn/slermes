@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/local_desktop_ui.py"
+    PY_MODULE = "gateway/turn_lease.py"
     PY_FN = "release"
     C_FN = "tls_release"
 

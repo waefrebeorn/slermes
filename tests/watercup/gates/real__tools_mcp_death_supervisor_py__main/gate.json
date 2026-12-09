@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "main",
-  "py_module": "tools/bot_desktop/idle_watch.py",
+  "py_module": "tools/mcp_death_supervisor.py",
   "py_fn": "main",
   "inputs": [
     "hello",
@@ -26,10 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "DEAD_PATH",
   "previous_classification": "DEAD_PATH",
   "dead_python_path": "tools/mcp_death_supervisor.py",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn main import-verified in tools/bot_desktop/idle_watch.py (was tools/mcp_death_supervisor.py) Alternates: acp_adapter/entry.py, agent/transports/hermes_tools_mcp_server.py, cli.py, cron/scripts/classify_items.py, gateway/cgroup_cleanup.py, gateway/run.py, gateway/systemd_stop_mark.py, hermes_cli/_scan_venv_blockers.py, hermes_cli/_update_takeover.py, hermes_cli/container_boot.py, hermes_cli/default_plugins_ensure.py, hermes_cli/kanban_worker_client.py, hermes_cli/main.py, hermes_cli/plugin_host_child.py, agent/legacy_cli.py, agent/managed_worker.py, hermes_cli/post_update.py, hermes_cli/source_check.py, hermes_cli/source_completion.py, hermes_cli/stderr_timestamp.py, hermes_cli/uninstall.py, hermes_cli/update_completion.py, hermes_cli/update_finish.py, hermes_cli/update_restart_recovery.py, hermes_cli/update_serve_resume.py, hermes_cli/venv_sync.py, hermes_cli/windows_appinstaller_update.py, hermes_cli/windows_ssh_runtime.py, hermes_cli/windows_store_update.py, plugins/platforms/google_chat/oauth.py, plugins/web/ddgs/_search_worker.py, run_agent.py. Requeued for measurement.",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
-  "previous_py_module": "tools/mcp_death_supervisor.py"
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }

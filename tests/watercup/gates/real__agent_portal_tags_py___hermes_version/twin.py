@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
+    PY_MODULE = "agent/portal_tags.py"
     PY_FN = "_hermes_version"
     C_FN = "_hermes_version"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/verification_evidence.py"
+    PY_MODULE = "gateway/delivery_ledger.py"
     PY_FN = "_transaction"
     C_FN = "gateway_delivery_ledger_u_transaction"
 

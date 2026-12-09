@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/modal.py"
+    PY_MODULE = "tools/environments/singularity.py"
     PY_FN = "_load_snapshots"
     C_FN = "cli_tools_environments_singularity__load_snapshots"
 

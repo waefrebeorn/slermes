@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/transports/types.py"
+    PY_MODULE = "agent/transports/bedrock.py"
     PY_FN = "map_finish_reason"
     C_FN = "map_finish_reason"
 

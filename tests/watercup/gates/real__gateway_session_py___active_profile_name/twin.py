@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/secret_sources/registry.py"
+    PY_MODULE = "gateway/session.py"
     PY_FN = "_active_profile_name"
     C_FN = "active_profile_name"
 

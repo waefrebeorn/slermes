@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_tools_environments_modal_utils__result",
-  "py_module": "tools/environments/managed_modal.py",
+  "py_module": "tools/environments/modal_utils.py",
   "py_fn": "_result",
   "inputs": [
     "hello",
@@ -30,10 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "DEAD_PATH",
   "previous_classification": "DEAD_PATH",
   "dead_python_path": "tools/environments/modal_utils.py",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _result import-verified in tools/environments/managed_modal.py (was tools/environments/modal_utils.py) Alternates: tools/setup_beat_tool.py, gateway/session_bot.py, agent/deadline.py, plugins/hermes-achievements/dashboard/plugin_api.py, tools/clarify_tool.py, tools/connectors/display.py. Requeued for measurement.",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
-  "previous_py_module": "tools/environments/modal_utils.py"
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }

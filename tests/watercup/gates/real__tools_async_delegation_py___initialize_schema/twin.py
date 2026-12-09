@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cron/delivery_queue.py"
+    PY_MODULE = "tools/async_delegation.py"
     PY_FN = "_initialize_schema"
     C_FN = "adel_u_initialize_schema"
 

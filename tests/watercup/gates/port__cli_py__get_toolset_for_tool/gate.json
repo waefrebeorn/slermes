@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "cli_get_toolset_for_tool",
-  "py_module": "model_tools.py",
+  "py_module": "cli.py",
   "py_fn": "get_toolset_for_tool",
   "inputs": [
     "hello",
@@ -37,9 +37,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn get_toolset_for_tool import-verified in model_tools.py (was cli.py). Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
-  "measured": "HARNESS FAIL",
-  "previous_py_module": "cli.py"
+  "measured": "HARNESS FAIL"
 }

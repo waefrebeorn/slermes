@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/boot_bootstrap.py"
+    PY_MODULE = "tools/browser_lightpanda.py"
     PY_FN = "_write_record"
     C_FN = "_write_record"
 

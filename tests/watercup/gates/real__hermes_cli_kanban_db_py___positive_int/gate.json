@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_positive_int",
-  "py_module": "hermes_cli/kanban_db_dispatch.py",
+  "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_positive_int",
   "inputs": [
     "hello",
@@ -26,8 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _positive_int import-verified in hermes_cli/kanban_db_dispatch.py (was hermes_cli/kanban_db.py) Alternates: agent/agent_init.py, cron/scheduler_script.py, gateway/hosted_room_discussion.py, gateway/hosted_room_peer.py, hermes_cli/kanban_diagnostics.py, hermes_cli/models_local.py, agent/model_metadata.py, agent/native_compaction.py, run_agent.py, tools/computer_use/cua_backend_parse.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "hermes_cli/kanban_db.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

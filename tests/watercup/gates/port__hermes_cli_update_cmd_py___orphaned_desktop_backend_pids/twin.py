@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/old_updater_deps.py"
+    PY_MODULE = "hermes_cli/update_cmd.py"
     PY_FN = "_orphaned_desktop_backend_pids"
     C_FN = "update_orphaned_desktop_backend_pids"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/prompt_cache_lifecycle/tier.py"
+    PY_MODULE = "agent/relay_runtime.py"
     PY_FN = "_remember"
     C_FN = "_remember"
 

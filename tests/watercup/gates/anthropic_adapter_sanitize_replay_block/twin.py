@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/anthropic_message_convert.py"
+    PY_MODULE = "agent/anthropic_adapter.py"
     PY_FN = "_sanitize_replay_block"
     C_FN = "cli_agent_anthropic_adapter__sanitize_replay_block"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/turn_tool_tally.py"
+    PY_MODULE = "gateway/browser_control_broker.py"
     PY_FN = "reset"
     C_FN = "reset"
 

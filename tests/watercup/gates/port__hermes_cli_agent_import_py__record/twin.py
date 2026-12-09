@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/observability/shared_metrics_engagement.py"
+    PY_MODULE = "hermes_cli/agent_import.py"
     PY_FN = "record"
     C_FN = "record"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_connections_ssh.py"
+    PY_MODULE = "gateway/platforms/bluebubbles.py"
     PY_FN = "disconnect"
     C_FN = "bb_disconnect"
 

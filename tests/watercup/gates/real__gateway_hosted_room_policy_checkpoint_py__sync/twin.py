@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_pause_record.py"
+    PY_MODULE = "gateway/hosted_room_policy_checkpoint.py"
     PY_FN = "sync"
     C_FN = "sync"
 

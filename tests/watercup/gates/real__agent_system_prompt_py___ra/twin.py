@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
+    PY_MODULE = "agent/system_prompt.py"
     PY_FN = "_ra"
     C_FN = "_ra"
 

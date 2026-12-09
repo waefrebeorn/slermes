@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/pet/generate/imagegen.py"
+    PY_MODULE = "agent/video_gen_provider.py"
     PY_FN = "generate"
     C_FN = "generate"
 

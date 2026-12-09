@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
+    PY_MODULE = "hermes_cli/main.py"
     PY_FN = "_cmd_update_impl"
     C_FN = "main_u_cmd_update_impl"
 

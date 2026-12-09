@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "plugins/kanban/dashboard/plugin_api.py"
+    PY_MODULE = "tools/computer_use/cua_backend.py"
     PY_FN = "get_config"
     C_FN = "get_config"
 

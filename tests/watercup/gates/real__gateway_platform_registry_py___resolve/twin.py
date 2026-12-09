@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/plugin_cards.py"
+    PY_MODULE = "gateway/platform_registry.py"
     PY_FN = "_resolve"
     C_FN = "prg_resolve"
 

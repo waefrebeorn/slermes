@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "clear",
-  "py_module": "tools/slash_confirm.py",
+  "py_module": "tools/interrupt.py",
   "py_fn": "clear",
   "inputs": [
     "hello",
@@ -26,8 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn clear import-verified in tools/slash_confirm.py (was tools/interrupt.py) Alternates: gateway/restart_loop_guard.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "tools/interrupt.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

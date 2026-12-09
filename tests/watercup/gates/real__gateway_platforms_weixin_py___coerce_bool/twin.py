@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/config.py"
+    PY_MODULE = "gateway/platforms/weixin.py"
     PY_FN = "_coerce_bool"
     C_FN = "wx2_coerce_bool"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/managed_worker.py"
+    PY_MODULE = "gateway/platforms/yuanbao.py"
     PY_FN = "execute"
     C_FN = "execute"
 

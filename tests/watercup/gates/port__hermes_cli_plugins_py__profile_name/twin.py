@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main_desktop_apparmor.py"
+    PY_MODULE = "hermes_cli/plugins.py"
     PY_FN = "profile_name"
     C_FN = "profiles_normalize_profile_name"
 

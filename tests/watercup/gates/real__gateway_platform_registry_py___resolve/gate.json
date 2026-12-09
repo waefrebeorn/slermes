@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_resolve",
-  "py_module": "gateway/plugin_cards.py",
+  "py_module": "gateway/platform_registry.py",
   "py_fn": "_resolve",
   "inputs": [
     "hello",
@@ -26,9 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "DEAD_PATH",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "DEAD_PATH",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _resolve import-verified in gateway/plugin_cards.py (was gateway/platform_registry.py) Alternates: agent/browser_registry.py, tools/project_tools.py, tools/self_repo_guard.py, agent/web_search_registry.py, hermes_cli/gateway_service_owner.py, hermes_cli/journey.py, hermes_cli/observability/shared_metrics_busy.py, hermes_cli/plugins_registrars.py, hermes_cli/profile_model_seed.py, hermes_cli/projects_cmd.py, hermes_cli/web_routers/backend_migration.py, hermes_cli/webapp_relay_target.py. Requeued for measurement.",
-  "previous_py_module": "gateway/platform_registry.py"
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
 }

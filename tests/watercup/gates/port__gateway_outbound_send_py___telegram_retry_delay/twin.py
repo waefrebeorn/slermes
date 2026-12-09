@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "plugins/platforms/telegram/standalone.py"
+    PY_MODULE = "gateway/outbound/send.py"
     PY_FN = "_telegram_retry_delay"
     C_FN = "send_message_telegram_retry_delay"
 

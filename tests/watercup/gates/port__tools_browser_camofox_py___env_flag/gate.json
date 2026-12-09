@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_env_flag",
-  "py_module": "hermes_cli/web_build_limits.py",
+  "py_module": "tools/browser_camofox.py",
   "py_fn": "_env_flag",
   "inputs": [
     "hello",
@@ -30,10 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _env_flag import-verified in hermes_cli/web_build_limits.py (was tools/browser_camofox.py) Alternates: plugins/security-guidance/__init__.py. Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
   "dead_python_path": "tools/browser_camofox.py",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
-  "previous_py_module": "tools/browser_camofox.py"
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }

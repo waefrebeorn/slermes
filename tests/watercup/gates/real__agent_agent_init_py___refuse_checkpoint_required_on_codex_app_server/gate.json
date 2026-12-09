@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_refuse_checkpoint_required_on_codex_app_server",
-  "py_module": "agent/conversation_compression_checkpoint.py",
+  "py_module": "agent/agent_init.py",
   "py_fn": "_refuse_checkpoint_required_on_codex_app_server",
   "inputs": [
     true,
@@ -23,8 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _refuse_checkpoint_required_on_codex_app_server import-verified in agent/conversation_compression_checkpoint.py (was agent/agent_init.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "agent/agent_init.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

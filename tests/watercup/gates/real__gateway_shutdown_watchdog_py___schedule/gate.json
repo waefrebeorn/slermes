@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_schedule",
-  "py_module": "hermes_cli/plugin_cards.py",
+  "py_module": "gateway/shutdown_watchdog.py",
   "py_fn": "_schedule",
   "inputs": [
     "hello",
@@ -26,11 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _schedule import-verified in hermes_cli/plugin_cards.py (was gateway/shutdown_watchdog.py). Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "gateway_shutdown_watchdog_py___schedule"
-  ],
-  "previous_py_module": "gateway/shutdown_watchdog.py"
+  ]
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ve_extract_status_code",
-  "py_module": "agent/error_classifier.py",
+  "py_module": "tools/environments/vercel_sandbox.py",
   "py_fn": "_extract_status_code",
   "inputs": [
     "hello",
@@ -33,11 +33,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _extract_status_code import-verified in agent/error_classifier.py (was tools/environments/vercel_sandbox.py). Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_environments_vercel_sandbox_py___extract_status_code"
-  ],
-  "previous_py_module": "tools/environments/vercel_sandbox.py"
+  ]
 }

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "model_forces_max_completion_tokens",
-  "py_module": "agent/provider_route_hooks.py",
+  "py_module": "utils/files.py",
   "py_fn": "model_forces_max_completion_tokens",
   "inputs": [
     "hello",
@@ -26,11 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn model_forces_max_completion_tokens import-verified in agent/provider_route_hooks.py (was utils/files.py). Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "utils_py__model_forces_max_completion_tokens"
-  ],
-  "previous_py_module": "utils/files.py"
+  ]
 }

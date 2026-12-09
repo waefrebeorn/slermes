@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp/errors.py"
+    PY_MODULE = "tools/mcp_tool.py"
     PY_FN = "_unwrap_exception_group"
     C_FN = "mcp_unwrap_exception_group"
 

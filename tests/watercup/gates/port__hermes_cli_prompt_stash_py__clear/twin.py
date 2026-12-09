@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/restart_loop_guard.py"
+    PY_MODULE = "hermes_cli/prompt_stash.py"
     PY_FN = "clear"
     C_FN = "clear"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/outbound_webhooks.py"
+    PY_MODULE = "hermes_cli/main.py"
     PY_FN = "flush"
     C_FN = "main_tee_init"
 

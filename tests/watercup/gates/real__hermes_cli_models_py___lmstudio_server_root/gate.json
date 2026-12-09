@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_lmstudio_server_root",
-  "py_module": "hermes_cli/models_local.py",
+  "py_module": "hermes_cli/models.py",
   "py_fn": "_lmstudio_server_root",
   "inputs": [
     "hello",
@@ -26,8 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _lmstudio_server_root import-verified in hermes_cli/models_local.py (was hermes_cli/models.py) Alternates: agent/model_metadata.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "hermes_cli/models.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

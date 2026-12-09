@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/readiness.py"
+    PY_MODULE = "write_approval"
     PY_FN = "_check"
     C_FN = "approval_check"
 

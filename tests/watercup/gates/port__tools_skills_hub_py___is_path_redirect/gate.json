@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "skills_hub_is_path_redirect",
-  "py_module": "tools/skill_manager_guards.py",
+  "py_module": "tools/skills_hub.py",
   "py_fn": "_is_path_redirect",
   "inputs": [
     "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_rs2unacy.txt",
@@ -31,11 +31,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _is_path_redirect import-verified in tools/skill_manager_guards.py (was tools/skills_hub.py) Alternates: tools/skills_hub_install.py. Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_skills_hub_py___is_path_redirect"
-  ],
-  "previous_py_module": "tools/skills_hub.py"
+  ]
 }

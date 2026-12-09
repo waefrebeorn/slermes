@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session_ingress_burst.py"
+    PY_MODULE = "gateway/platforms/helpers.py"
     PY_FN = "_flush"
     C_FN = "phl_flush"
 

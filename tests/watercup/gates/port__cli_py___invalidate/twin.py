@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/callbacks.py"
+    PY_MODULE = "cli.py"
     PY_FN = "_invalidate"
     C_FN = "hcli_invalidate_min"
 

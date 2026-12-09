@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/slash_confirm.py"
+    PY_MODULE = "tools/interrupt.py"
     PY_FN = "clear"
     C_FN = "tools_interrupt_clear"
 

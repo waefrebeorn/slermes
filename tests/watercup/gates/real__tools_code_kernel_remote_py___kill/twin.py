@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/stop_processes.py"
+    PY_MODULE = "tools/code_kernel_remote.py"
     PY_FN = "_kill"
     C_FN = "_kill"
 

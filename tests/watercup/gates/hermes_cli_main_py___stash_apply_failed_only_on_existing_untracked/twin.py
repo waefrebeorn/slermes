@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd_stash.py"
+    PY_MODULE = "hermes_cli/main.py"
     PY_FN = "_stash_apply_failed_only_on_existing_untracked"
     C_FN = "main_u_stash_apply_failed_only_on_existing_untracked"
 

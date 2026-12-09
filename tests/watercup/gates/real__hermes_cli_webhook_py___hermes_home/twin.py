@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_windows.py"
+    PY_MODULE = "hermes_cli/webhook.py"
     PY_FN = "_hermes_home"
     C_FN = "_hermes_home"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_setup_service.py"
+    PY_MODULE = "hermes_cli/gateway.py"
     PY_FN = "ensure_gateway_service"
     C_FN = "ensure_gateway_service"
 

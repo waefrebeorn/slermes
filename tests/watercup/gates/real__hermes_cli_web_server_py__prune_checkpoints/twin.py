@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/checkpoints/maintenance.py"
+    PY_MODULE = "hermes_cli/web_server.py"
     PY_FN = "prune_checkpoints"
     C_FN = "prune_checkpoints"
 

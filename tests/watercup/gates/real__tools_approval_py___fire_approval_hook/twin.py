@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/approval_context.py"
+    PY_MODULE = "tools/approval.py"
     PY_FN = "_fire_approval_hook"
     C_FN = "hook"
 

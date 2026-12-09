@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session_managed_worker_log.py"
+    PY_MODULE = "tools/file_state.py"
     PY_FN = "_lock_for"
     C_FN = "tools_file_state_u_lock_for"
 

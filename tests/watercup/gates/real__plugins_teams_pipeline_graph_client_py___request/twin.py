@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session_connections.py"
+    PY_MODULE = "plugins/teams_pipeline/graph_client.py"
     PY_FN = "_request"
     C_FN = "tools_microsoft_graph_client_u_request"
 

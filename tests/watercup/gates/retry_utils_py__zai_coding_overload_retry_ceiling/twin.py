@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/retry_utils.py"
+    PY_MODULE = "retry_utils.py"
     PY_FN = "zai_coding_overload_retry_ceiling"
     C_FN = "zai_coding_overload_retry_ceiling"
 

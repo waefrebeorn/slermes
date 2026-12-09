@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/subagents/auto_resume.py"
+    PY_MODULE = "gateway/session.py"
     PY_FN = "_db"
     C_FN = "_db"
 

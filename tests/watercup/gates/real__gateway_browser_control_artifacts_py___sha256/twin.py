@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session_ingress_media.py"
+    PY_MODULE = "gateway/browser_control_artifacts.py"
     PY_FN = "_sha256"
     C_FN = "_sha256"
 

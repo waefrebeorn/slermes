@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/tool_guardrails.py"
+    PY_MODULE = "hermes_cli/local_runtime/binaries.py"
     PY_FN = "_sha256"
     C_FN = "_sha256"
 

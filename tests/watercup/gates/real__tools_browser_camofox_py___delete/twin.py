@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/sessions_cmd.py"
+    PY_MODULE = "tools/browser_camofox.py"
     PY_FN = "_delete"
     C_FN = "_delete"
 

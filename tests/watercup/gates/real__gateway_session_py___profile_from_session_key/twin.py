@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
+    PY_MODULE = "gateway/session.py"
     PY_FN = "_profile_from_session_key"
     C_FN = "_profile_from_session_key"
 

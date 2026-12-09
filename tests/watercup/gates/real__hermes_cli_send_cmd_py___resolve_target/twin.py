@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/file_safety.py"
+    PY_MODULE = "hermes_cli/send_cmd.py"
     PY_FN = "_resolve_target"
     C_FN = "resolve_target"
 

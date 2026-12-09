@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/goals.py"
+    PY_MODULE = "hermes_cli/kanban_decompose.py"
     PY_FN = "_truncate"
     C_FN = "kbd_truncate"
 

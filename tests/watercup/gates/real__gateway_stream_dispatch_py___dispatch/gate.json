@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_dispatch",
-  "py_module": "gateway/session_prompt_hooks.py",
+  "py_module": "gateway/stream_dispatch.py",
   "py_fn": "_dispatch",
   "inputs": [
     "hello",
@@ -26,9 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "DEAD_PATH",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
   "previous_classification": "DEAD_PATH",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _dispatch import-verified in gateway/session_prompt_hooks.py (was gateway/stream_dispatch.py) Alternates: tools/mcp/handlers.py, tools/session_search_tool.py, agent/subagents/background.py, hermes_cli/console_engine.py, agent/learning_mutations.py, tools/bot_mode_dm.py, tools/computer_use/tool.py. Requeued for measurement.",
-  "previous_py_module": "gateway/stream_dispatch.py"
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
 }

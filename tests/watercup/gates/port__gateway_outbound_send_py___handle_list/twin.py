@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/kanban_tools.py"
+    PY_MODULE = "gateway/outbound/send.py"
     PY_FN = "_handle_list"
     C_FN = "_handle_list"
 

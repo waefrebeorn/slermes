@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "toolsets.py"
+    PY_MODULE = "hermes_cli/toolset_validation.py"
     PY_FN = "validate_toolset"
     C_FN = "validate_toolset"
 

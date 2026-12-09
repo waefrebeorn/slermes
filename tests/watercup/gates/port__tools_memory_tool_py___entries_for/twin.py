@@ -86,7 +86,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config_provider_env.py"
+    PY_MODULE = "tools/memory_tool.py"
     PY_FN = "_entries_for"
     C_FN = "entries_for"
 

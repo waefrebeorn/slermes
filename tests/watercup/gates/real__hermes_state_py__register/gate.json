@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "register",
-  "py_module": "gateway/session_group_peers.py",
+  "py_module": "hermes_state.py",
   "py_fn": "register",
   "inputs": [
     "hello",
@@ -26,8 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn register import-verified in gateway/session_group_peers.py (was hermes_state.py) Alternates: tools/slash_confirm.py, hermes_cli/webapp_access.py, plugins/browser/browser_use/__init__.py, plugins/browser/browserbase/__init__.py, plugins/browser/firecrawl/__init__.py, plugins/computer_use/cua/__init__.py, plugins/cron_providers/chronos/__init__.py, plugins/dashboard_auth/basic/__init__.py, plugins/dashboard_auth/drain/__init__.py, plugins/dashboard_auth/nous/__init__.py, plugins/dashboard_auth/self_hosted/__init__.py, plugins/dashboard_auth/session_token/__init__.py, plugins/delegation/default/__init__.py, plugins/disk-cleanup/__init__.py, plugins/image_gen/deepinfra/__init__.py, plugins/image_gen/fal/__init__.py, plugins/image_gen/krea/__init__.py, plugins/image_gen/meta-ai/__init__.py, plugins/image_gen/openai-codex/__init__.py, plugins/image_gen/openai/__init__.py, plugins/image_gen/openrouter/__init__.py, plugins/image_gen/xai/__init__.py, plugins/platforms/a2a/__init__.py, plugins/platforms/bluebubbles/adapter.py, plugins/platforms/buzz/adapter.py, plugins/platforms/discord/adapter.py, plugins/platforms/email/adapter.py, plugins/platforms/google_chat/adapter.py, plugins/platforms/irc/adapter.py, plugins/platforms/line/adapter.py, plugins/platforms/matrix/adapter.py, plugins/platforms/mattermost/adapter.py, plugins/platforms/ntfy/adapter.py, plugins/platforms/photon/adapter.py, plugins/platforms/raft/adapter.py, plugins/platforms/signal/register.py, plugins/platforms/simplex/adapter.py, plugins/platforms/slack/adapter.py, plugins/platforms/sms/adapter.py, plugins/platforms/teams/adapter.py, plugins/platforms/telegram/adapter.py, plugins/platforms/whatsapp/adapter.py, plugins/platforms/whatsapp_cloud/adapter.py, plugins/security-guidance/__init__.py, plugins/video_gen/deepinfra/__init__.py, plugins/video_gen/fal/__init__.py, plugins/video_gen/openrouter/__init__.py, plugins/video_gen/xai/__init__.py, plugins/web/brave_free/__init__.py, plugins/web/ddgs/__init__.py, plugins/web/exa/__init__.py, plugins/web/firecrawl/__init__.py, plugins/web/keenable/__init__.py, plugins/web/openai_native/__init__.py, plugins/web/parallel/__init__.py, plugins/web/perplexity/__init__.py, plugins/web/searxng/__init__.py, plugins/web/tavily/__init__.py, plugins/web/xai/__init__.py, tools/clarify_gateway.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "hermes_state.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

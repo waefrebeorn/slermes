@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/lsp/edit_check.py"
+    PY_MODULE = "gateway/platforms/yuanbao.py"
     PY_FN = "start"
     C_FN = "yuanbao_start"
 

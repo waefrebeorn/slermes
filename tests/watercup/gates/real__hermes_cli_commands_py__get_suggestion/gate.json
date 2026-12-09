@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "get_suggestion",
-  "py_module": "cron/suggestions.py",
+  "py_module": "hermes_cli/commands.py",
   "py_fn": "get_suggestion",
   "inputs": [
     "hello",
@@ -26,11 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn get_suggestion import-verified in cron/suggestions.py (was hermes_cli/commands.py). Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "hermes_cli_commands_get_suggestion"
-  ],
-  "previous_py_module": "hermes_cli/commands.py"
+  ]
 }

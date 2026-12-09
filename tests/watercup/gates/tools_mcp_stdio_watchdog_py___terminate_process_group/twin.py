@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/verify/runner.py"
+    PY_MODULE = "tools/mcp_stdio_watchdog.py"
     PY_FN = "_terminate_process_group"
     C_FN = "tools_mcp_stdio_watchdog_u_terminate_process_group"
 

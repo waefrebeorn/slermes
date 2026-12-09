@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/lsp/deferred.py"
+    PY_MODULE = "tools/todo_tool.py"
     PY_FN = "restore"
     C_FN = "restore"
 

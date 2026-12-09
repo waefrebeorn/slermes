@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/environments/docker_ownership.py"
+    PY_MODULE = "tools/browser_lightpanda.py"
     PY_FN = "_record_path"
     C_FN = "_record_path"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/prompt_cache_routes.py"
+    PY_MODULE = "gateway/platforms/weixin.py"
     PY_FN = "_path"
     C_FN = "_path"
 

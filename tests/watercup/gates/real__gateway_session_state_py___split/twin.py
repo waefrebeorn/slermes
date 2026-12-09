@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session_commands.py"
+    PY_MODULE = "gateway/session_state.py"
     PY_FN = "_split"
     C_FN = "_split"
 

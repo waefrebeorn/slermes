@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/config_env.py"
+    PY_MODULE = "tools/voice_client_config.py"
     PY_FN = "_relay"
     C_FN = "_relay"
 

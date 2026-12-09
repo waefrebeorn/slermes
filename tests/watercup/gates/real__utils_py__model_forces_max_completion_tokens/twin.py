@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/provider_route_hooks.py"
+    PY_MODULE = "utils/files.py"
     PY_FN = "model_forces_max_completion_tokens"
     C_FN = "util_model_forces_max_completion_tokens"
 

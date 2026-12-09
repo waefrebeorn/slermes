@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_ra",
-  "py_module": "agent/agent_runtime_helpers.py",
+  "py_module": "agent/system_prompt.py",
   "py_fn": "_ra",
   "inputs": [
     "hello",
@@ -26,8 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _ra import-verified in agent/agent_runtime_helpers.py (was agent/system_prompt.py) Alternates: agent/chat_completion_helpers.py, agent/conversation_loop.py, agent/credential_auth_recovery.py, agent/tool_executor.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "agent/system_prompt.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

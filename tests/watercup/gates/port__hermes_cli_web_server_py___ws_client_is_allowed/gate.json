@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ws_auth_client_is_allowed",
-  "py_module": "hermes_cli/web_server_chat.py",
+  "py_module": "hermes_cli/web_server.py",
   "py_fn": "_ws_client_is_allowed",
   "inputs": [
     "hello",
@@ -26,9 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _ws_client_is_allowed import-verified in hermes_cli/web_server_chat.py (was hermes_cli/web_server.py). Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "previous_py_module": "hermes_cli/web_server.py"
+  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

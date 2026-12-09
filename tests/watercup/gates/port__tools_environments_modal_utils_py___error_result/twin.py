@@ -5,7 +5,7 @@ import json as _j
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/code_execution_tool.py"
+    PY_MODULE = "tools/environments/modal_utils.py"
     PY_FN = "_error_result"
     C_FN = "cli_tools_environments_modal_utils__error_result"
 

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
+    PY_MODULE = "gateway/scale_to_zero.py"
     PY_FN = "_platform_name"
     C_FN = "gateway_scale_to_zero__platform_name"
 

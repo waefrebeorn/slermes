@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_init_memory_provider.py"
+    PY_MODULE = "tools/tirith_security.py"
     PY_FN = "_warn_once"
     C_FN = "_warn_once"
 

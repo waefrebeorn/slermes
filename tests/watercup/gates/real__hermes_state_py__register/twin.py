@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/session_group_peers.py"
+    PY_MODULE = "hermes_state.py"
     PY_FN = "register"
     C_FN = "register"
 

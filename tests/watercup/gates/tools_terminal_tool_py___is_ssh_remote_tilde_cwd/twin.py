@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/config.py"
+    PY_MODULE = "tools/terminal_tool.py"
     PY_FN = "_is_ssh_remote_tilde_cwd"
     C_FN = "tt_u_is_ssh_remote_tilde_cwd"
 

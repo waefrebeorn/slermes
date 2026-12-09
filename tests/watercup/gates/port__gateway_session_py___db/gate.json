@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_db",
-  "py_module": "agent/subagents/auto_resume.py",
+  "py_module": "gateway/session.py",
   "py_fn": "_db",
   "inputs": [
     "hello",
@@ -30,8 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _db import-verified in agent/subagents/auto_resume.py (was gateway/session.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "gateway/session.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

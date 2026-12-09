@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "tools_file_state_u_lock_for",
-  "py_module": "gateway/session_managed_worker_log.py",
+  "py_module": "tools/file_state.py",
   "py_fn": "_lock_for",
   "inputs": [
     "hello",
@@ -30,11 +30,10 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _lock_for import-verified in gateway/session_managed_worker_log.py (was tools/file_state.py) Alternates: hermes_cli/ssh_workspace_fs.py. Requeued for measurement.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "tools_file_state_py___lock_for"
-  ],
-  "previous_py_module": "tools/file_state.py"
+  ]
 }

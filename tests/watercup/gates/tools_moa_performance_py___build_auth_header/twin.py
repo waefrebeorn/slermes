@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "plugins/platforms/ntfy/adapter.py"
+    PY_MODULE = "tools/moa_performance.py"
     PY_FN = "_build_auth_header"
     C_FN = "tools_moa_performance_u_build_auth_header"
 

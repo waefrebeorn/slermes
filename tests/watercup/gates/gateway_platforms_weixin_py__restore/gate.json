@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "wx2_restore",
-  "py_module": "gateway/local_viewer_events.py",
+  "py_module": "gateway/platforms/weixin.py",
   "py_fn": "restore",
   "inputs": [
     "hello",
@@ -27,12 +27,11 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "UNMEASURED",
+  "classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/weixin.py",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn restore import-verified in gateway/local_viewer_events.py (was gateway/platforms/weixin.py) Alternates: hermes_cli/gateway_migrate_backends_apply.py, hermes_cli/plugin_host_wire.py, agent/lsp/deferred.py, hermes_cli/session_worktree.py. Requeued for measurement.",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "port__gateway_platforms_weixin_py__restore"
-  ],
-  "previous_py_module": "gateway/platforms/weixin.py"
+  ]
 }

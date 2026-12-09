@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/__init__.py"
+    PY_MODULE = "gateway/platforms/__init__.py"
     PY_FN = "__getattr__"
     C_FN = "gw_platforms_getattr"
 

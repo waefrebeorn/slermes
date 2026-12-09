@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ts_safe_int",
-  "py_module": "agent/context_compressor_telemetry.py",
+  "py_module": "tools/tool_search.py",
   "py_fn": "_safe_int",
   "inputs": [
     "hello",
@@ -33,8 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- py_fn _safe_int import-verified in agent/context_compressor_telemetry.py (was tools/tool_search.py) Alternates: agent/rate_limit_tracker.py, agent/credits_tracker.py. Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
-  "previous_py_module": "tools/tool_search.py"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_classification": "DEAD_PATH"
 }

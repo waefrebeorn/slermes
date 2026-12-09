@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db_connect.py"
+    PY_MODULE = "hermes_cli/kanban_db.py"
     PY_FN = "connect_closing"
     C_FN = "kdb_connect_path"
 

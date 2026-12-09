@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway_connections_reach.py"
+    PY_MODULE = "agent/credential_pool.py"
     PY_FN = "resolve_target"
     C_FN = "resolve_target"
 

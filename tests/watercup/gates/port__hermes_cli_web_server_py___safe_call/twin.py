@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/voice.py"
+    PY_MODULE = "hermes_cli/web_server.py"
     PY_FN = "_safe_call"
     C_FN = "web_safe_call"
 
