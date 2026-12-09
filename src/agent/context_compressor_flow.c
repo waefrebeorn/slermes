@@ -1676,3 +1676,22 @@ json_t *cc_flow_get_active_compression_failure_cooldown(cc_flow_io_t *io,
     json_free(local_state);
     return out;
 }
+
+/* PoP: cc_flow_refresh_durable_guards @ agent/context_compressor.py:_refresh_durable_guards */
+/* Both refreshes are exception-swallowed (logger.debug in Python). */
+void cc_flow_refresh_durable_guards(cc_flow_io_t *io, json_t *state,
+                                    double now_mono, double now_wall) {
+    (void)now_mono;
+    (void)now_wall;
+    {
+        json_t *args = json_object();
+        json_set(args, "refresh", json_bool(true));
+        json_t *r = seam(io, "get_active_compression_failure_cooldown", args);
+        if (r) json_free(r);
+    }
+    {
+        json_t *args = json_object();
+        json_t *r = seam(io, "_load_ineffective_compression_count", args);
+        if (r) json_free(r);
+    }
+}

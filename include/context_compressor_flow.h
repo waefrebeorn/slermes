@@ -139,6 +139,9 @@ json_t *cc_flow_summary_placement(const json_t *compressed, const json_t *tail_m
 
 /* ── Summary failure / retry / fallback flows (seam-driven) ────────────── */
 /* _fallback_to_main_for_compression(e, reason, failed_model=None). Mutates state. */
+/* _refresh_durable_guards(). Mutates state via seams. */
+void cc_flow_refresh_durable_guards(cc_flow_io_t *io, json_t *state,
+                                    double now_mono, double now_wall);
 /* get_active_compression_failure_cooldown(refresh=False). Mutates state. */
 json_t *cc_flow_get_active_compression_failure_cooldown(cc_flow_io_t *io,
                                                        json_t *state,

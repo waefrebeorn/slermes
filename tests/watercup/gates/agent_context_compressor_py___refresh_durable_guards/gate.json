@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ctxc_u_refresh_durable_guards",
+  "c_fn": "cc_flow_refresh_durable_guards",
   "py_module": "agent/context_compressor.py",
   "py_fn": "ContextCompressor._refresh_durable_guards",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"store\": {\"cooldown_until\": 1893456000, \"remaining_seconds\": 120, \"error\": \"rate limited\"}, \"load_count\": 5}",
+    "{\"local_in\": 100, \"error\": \"boom\", \"ineffective\": 3, \"raise_load\": true}",
+    "{\"local_in\": 100, \"error\": \"boom\", \"raise_cooldown\": true, \"load_count\": 2}",
+    "{\"local_in\": 100, \"error\": \"boom\", \"ineffective\": 4, \"raise_cooldown\": true, \"raise_load\": true}",
+    "{\"store\": {\"cooldown_until\": 1893456000, \"remaining_seconds\": 60, \"error\": \"session hygiene compression timed out\"}, \"load_count\": 1}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +27,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_refresh_durable_guards",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_refresh_durable_guards (exception-swallowed refreshes; cooldown arm delegates to measured get_active port). wc_fast MATCH, 5 fixtures."
 }
