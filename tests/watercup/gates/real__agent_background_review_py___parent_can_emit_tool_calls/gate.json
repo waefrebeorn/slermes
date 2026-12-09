@@ -7,7 +7,14 @@
   "py_module": "agent/background_review.py",
   "py_fn": "_parent_can_emit_tool_calls",
   "inputs": [
-    "{\"expected\": \"True\"}"
+    "{}",
+    "{\"client\":{}}",
+    "{\"client\":{\"SUPPORTS_HERMES_TOOL_CALLS\":false}}",
+    "{\"client\":{\"SUPPORTS_HERMES_TOOL_CALLS\":true}}",
+    "{\"client\":{},\"client_class\":{\"SUPPORTS_HERMES_TOOL_CALLS\":false}}",
+    "{\"client\":{\"SUPPORTS_HERMES_TOOL_CALLS\":true},\"client_class\":{\"SUPPORTS_HERMES_TOOL_CALLS\":false}}",
+    "{\"client\":{\"SUPPORTS_HERMES_TOOL_CALLS\":null}}",
+    "{\"client\":{\"SUPPORTS_HERMES_TOOL_CALLS\":0}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to parent_can_emit_tool_calls (background_review_ports.c, new port) with twin strengthened to materialize client instance/class attrs from the fixture (the generated twin passed an empty namespace, collapsing every input to True); 8 cases (no client, empty client, instance false/true, class false, instance true wins over class false, instance null falls through, instance 0 -> False). Sibling task-config gate re-measures MATCH.",
   "note": "PORTED (measured shape). Parent can emit tool calls no-client arm (probe-adjusted)."
 }

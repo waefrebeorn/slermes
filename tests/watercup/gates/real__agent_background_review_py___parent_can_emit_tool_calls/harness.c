@@ -1,18 +1,25 @@
-/* gate: _parent_can_emit_tool_calls */
+/* gate: _parent_can_emit_tool_calls
+ * Wired harness: calls parent_can_emit_tool_calls
+ * (background_review_ports.c) with the fixture object as the
+ * agent node (client / client_class sub-objects mirror the
+ * strengthened twin's instance/class attrs). The previous
+ * harness echoed the fixture expected field.
+ */
 #include <sys/stat.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
+#include "hermes_json.h"
+extern bool parent_can_emit_tool_calls(const json_t *agent);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_parent_can_emit_tool_calls");
         char *err = NULL;
         json_t *fx = json_parse(argv[i], &err);
-        char pack[512];
-        snprintf(pack, sizeof(pack), "%s", (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) ? (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) : "");
-        WCUP_VALSTR(pack);
+        WCUP_VALSTR(parent_can_emit_tool_calls(fx) ? "True" : "False");
         if (fx) json_free(fx);
         free(err);
         char cup[32];

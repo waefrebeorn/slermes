@@ -782,6 +782,39 @@ char *classify_review_result(json_t *actions)
     return strdup("none");
 }
 
+static int brv_py_truthy(const json_t *v) {
+    if (!v) return 0;
+    switch (v->type) {
+        case JSON_NULL: return 0;
+        case JSON_BOOL: return v->bool_val ? 1 : 0;
+        case JSON_NUMBER: return v->num_val != 0;
+        case JSON_STRING: return (v->str_val && v->str_val[0]) ? 1 : 0;
+        default: return v->c.count > 0;
+    }
+}
+
+/* PoP: parent_can_emit_tool_calls @ agent/background_review.py:_parent_can_emit_tool_calls
+ * agent is a json object: agent.client (instance attrs) then
+ * agent.client_class (class attrs) are consulted for
+ * SUPPORTS_HERMES_TOOL_CALLS; the first non-null value wins
+ * (bool() truthiness); silence means capable (True). */
+bool parent_can_emit_tool_calls(const json_t *agent) {
+    if (!agent || agent->type != JSON_OBJECT) return true;
+    const json_t *client = json_obj_get(agent, "client");
+    if (client && client->type != JSON_NULL) {
+        if (client->type == JSON_OBJECT) {
+            const json_t *flag = json_obj_get(client, "SUPPORTS_HERMES_TOOL_CALLS");
+            if (flag && flag->type != JSON_NULL) return brv_py_truthy(flag) != 0;
+        }
+        const json_t *klass = json_obj_get(agent, "client_class");
+        if (klass && klass->type == JSON_OBJECT) {
+            const json_t *flag = json_obj_get(klass, "SUPPORTS_HERMES_TOOL_CALLS");
+            if (flag && flag->type != JSON_NULL) return brv_py_truthy(flag) != 0;
+        }
+    }
+    return true;
+}
+
 /* PoP: log_review_completion @ agent/background_review.py:log_review_completion
  * Emit a per-fork completion line so cost is visible where it is incurred. */
 void log_review_completion(const json_t *usage, const char *result)
