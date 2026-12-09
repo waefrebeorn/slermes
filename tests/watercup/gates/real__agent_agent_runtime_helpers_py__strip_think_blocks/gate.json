@@ -7,7 +7,22 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "strip_think_blocks",
   "inputs": [
-    "{\"content\": \"<think>secret</think>visible\", \"expected\": \"visible\"}"
+    "{\"content\":\"<think>secret</think>visible\"}",
+    "{\"content\":\"before<reasoning>hidden</reasoning>after\"}",
+    "{\"content\":\"keep <tool_call>DATA</tool_call>tail\"}",
+    "{\"content\":\"visible\\n<think>never closed\"}",
+    "{\"content\":\"text</think>  \\nafter\"}",
+    "{\"content\":\"say <function name='f'>body</function> done\"}",
+    "{\"content\":\"<function name='f'>body</function>done\"}",
+    "{\"content\":\"<THINK>upper</THINK>ok\"}",
+    "{}",
+    "{\"content\":\"plain text no tags\"}",
+    "{\"content\":\"<mm:think>ns</mm:think>ok\"}",
+    "{\"content\":\"hi\\n<tool_call>DATA\"}",
+    "{\"content\":\"hi\\n<arg_key>k</arg_key>\\ntail\"}",
+    "{\"content\":\"hi\\nwait</arg_value>  \\ntail\"}",
+    "{\"content\":\"mention <tool_call> inline\"}",
+    "{\"content\":\"hi\\n<ns:tool_call>DATA\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +37,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to strip_think_blocks (agent_message_sanitize.c); 16 discriminating cases (closed think/reasoning/mm:think blocks, uppercase tags, tool_call block, unterminated reasoning at line boundary, orphan closer with trailing whitespace, boundary+name-gated <function> kept mid-sentence but stripped at start, twin-default arm, plain text, unterminated tool-call/arg-fragment arms of the final Python pass, inline tool_call mention surviving). Port fixes: STRIP_OPEN[0] was the unmatchable literal \" thinking\" instead of \"<think>\", so closed think blocks never matched pass 1; and the final _UNTERMINATED_TOOL_CALL_PATTERN pass (3 alternatives) was missing entirely -- implemented as Pass 5.",
   "note": "PORTED (measured shape). Strip think blocks closed-tag arm (probe-adjusted)."
 }

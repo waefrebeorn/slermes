@@ -30,7 +30,7 @@
 /* Tag definitions — must match think_scrubber.c */
 #define STRIP_TAG_COUNT 10
 static const char *STRIP_OPEN[] = {
-    " thinking", "<thinking>", "<reasoning>", "<thought>", "<REASONING_SCRATCHPAD>",
+    "<think>", "<thinking>", "<reasoning>", "<thought>", "<REASONING_SCRATCHPAD>",
     /* LIVE Python (agent/think_scrubber.py::THINK_TAG_NAMES) has TEN names; the C had five. Missing were
      * the CJK reasoning tags and the mm: namespace, so reasoning blocks from Chinese-language models and
      * mm:think survived scrubbing and reached the model as visible text. Kept in Python's order.
@@ -191,6 +191,108 @@ static char *strip_stray_toolcall_closers(const char *in) {
         out[o++] = in[i++];
     }
     out[o] = '\0';
+    return out;
+}
+
+/* Python _UNTERMINATED_TOOL_CALL_PATTERN (runs last in Python):
+ *     (?:^|\n)[ \t]*<NS?(tool names)\b[^>]*>.*$
+ *     | (?:^|\n)[ \t]*[\w.:-]*</?arg_(key|value)\b[^\n]*
+ *     | (?:^|\n)[^\n<]*</arg_(key|value)>[ \t\r]*(?=\n|$)
+ * Alt 1 consumes to end of string; alt 2 to end of line; alt 3 through
+ * the closer and trailing spaces, keeping the lookahead newline. In
+ * every alt the newline anchoring the match is inside the match and is
+ * dropped. Numeric codes only below (patch tool mangles escapes). */
+static int stc_is_word(int c) {
+    return isalnum((unsigned char)c) || c == '_';
+}
+
+static int stc_match_ci(const char *s, size_t len, size_t pos, const char *word) {
+    size_t wl = strlen(word);
+    if (pos + wl > len) return 0;
+    for (size_t j = 0; j < wl; j++)
+        if (tolower((unsigned char)s[pos + j]) != tolower((unsigned char)word[j])) return 0;
+    return 1;
+}
+
+static char *strip_unterminated_toolcalls(const char *in) {
+    static const char *names[] = { "tool_call", "tool_calls", "tool_result",
+                                   "function_call", "function_calls", "toolcall", NULL };
+    size_t len = strlen(in);
+    char *out = (char *)malloc(len + 1);
+    if (!out) return NULL;
+    size_t o = 0, i = 0;
+    while (i < len) {
+        int line_start = (i == 0) || (in[i - 1] == 10);
+        if (line_start) {
+            size_t q = i;
+            while (q < len && (in[q] == 32 || in[q] == 9)) q++;
+            /* Alt 1: line-start tool-call open tag, unterminated. */
+            int alt1 = 0;
+            if (q < len && in[q] == '<') {
+                size_t r = q + 1, ns_end = r, cand = r;
+                while (ns_end < len && (isalnum((unsigned char)in[ns_end]) ||
+                       in[ns_end] == '_' || in[ns_end] == '.' || in[ns_end] == '-')) ns_end++;
+                if (ns_end < len && in[ns_end] == ':') cand = ns_end + 1;
+                for (int t = 0; names[t] && !alt1; t++) {
+                    size_t nl = strlen(names[t]);
+                    if (stc_match_ci(in, len, cand, names[t])) {
+                        size_t after = cand + nl;
+                        if (after >= len || !stc_is_word((unsigned char)in[after])) {
+                            size_t gt = after;
+                            while (gt < len && in[gt] != '>') gt++;
+                            if (gt < len) alt1 = 1;
+                        }
+                    }
+                }
+            }
+            if (alt1) {
+                if (o > 0 && out[o - 1] == 10) o--;
+                out[o] = 0;
+                return out;
+            }
+            /* Alt 2: line-start arg fragment, to end of line. */
+            int alt2 = 0;
+            {
+                size_t r = q;
+                while (r < len && (isalnum((unsigned char)in[r]) || in[r] == '_' ||
+                       in[r] == '.' || in[r] == ':' || in[r] == '-')) r++;
+                if (r < len && in[r] == '<') {
+                    size_t s = r + 1;
+                    if (s < len && in[s] == '/') s++;
+                    size_t kw = 0;
+                    if (stc_match_ci(in, len, s, "arg_key")) kw = 7;
+                    else if (stc_match_ci(in, len, s, "arg_value")) kw = 9;
+                    if (kw && (s + kw >= len || !stc_is_word((unsigned char)in[s + kw]))) alt2 = 1;
+                }
+                if (alt2) {
+                    if (o > 0 && out[o - 1] == 10) o--;
+                    size_t e = r;
+                    while (e < len && in[e] != 10) e++;
+                    i = e;
+                    continue;
+                }
+            }
+            /* Alt 3: prose then closer, trailing spaces consumed. */
+            {
+                size_t s = i;
+                while (s < len && in[s] != 10 && in[s] != '<') s++;
+                size_t kw = 0;
+                if (stc_match_ci(in, len, s, "</arg_key>")) kw = 7;
+                else if (stc_match_ci(in, len, s, "</arg_value>")) kw = 9;
+                if (kw) {
+                    size_t t = s + kw + 3;
+                    while (t < len && (in[t] == 32 || in[t] == 9 || in[t] == 13)) t++;
+                    if (t >= len || in[t] == 10) {
+                        if (o > 0 && out[o - 1] == 10) o--;
+                        i = t;
+                        continue;
+                    }
+                }
+            }
+        }
+        out[o++] = in[i++];
+    }
+    out[o] = 0;
     return out;
 }
 
@@ -375,6 +477,12 @@ char *strip_think_blocks(const char *text) {
         char *shrunk = (char *)realloc(out4, (size_t)out4_pos + 1);
         if (!shrunk) { free(out4); return NULL; }
         out = shrunk;
+    }
+
+    /* Pass 5: Unterminated tool-call fragments (Python runs this last). */
+    {
+        char *clean = strip_unterminated_toolcalls(out);
+        if (clean) { free(out); out = clean; }
     }
 
     return out;
