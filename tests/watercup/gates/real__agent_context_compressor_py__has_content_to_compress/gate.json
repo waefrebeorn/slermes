@@ -23,6 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "note": "PORTED (measured shape). Content-to-compress boundary comparison (seams primed)."
+  "classification": "DUPLICATE",
+  "note": "PORTED (measured shape). Content-to-compress boundary comparison (seams primed).",
+  "previous_classification": "PORTED",
+  "superseded_by": "agent_context_compressor_py__has_content_to_compress",
+  "relabel_note": "DUPLICATE (2026-12-08): harness was traced inline logic with bogus extern \u2014 fake PORTED. Canonical (measured STUB_GATE): agent_context_compressor_py__has_content_to_compress."
 }
