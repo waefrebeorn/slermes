@@ -1198,6 +1198,12 @@ bool verification_record_verify_run(const char *db_dir, const char *root,
     return ve_insert_evidence(db_dir, out);
 }
 
+/* Exported insert (mirrors _insert_evidence) for an already
+ * classified evidence struct. */
+bool verify_insert_evidence(const char *db_dir, verification_evidence_t *ev) {
+    return ve_insert_evidence(db_dir, ev);
+}
+
 bool verification_mark_edited(const char *db_dir, const char *session_id,
                               const char *cwd, const char **paths, int npaths,
                               const char *root) {

@@ -141,6 +141,8 @@ bool verification_record_verify_run(const char *db_dir, const char *root,
                                     const char *command, const char *scope,
                                     const char *output,
                                     verification_evidence_t *out);
+/* Insert an already-classified evidence struct (mirrors _insert_evidence). */
+bool verify_insert_evidence(const char *db_dir, verification_evidence_t *ev);
 /* Mark verification evidence stale after a successful file edit. */
 bool verification_mark_edited(const char *db_dir, const char *session_id,
                               const char *cwd, const char **paths, int npaths,

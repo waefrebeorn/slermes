@@ -18,13 +18,36 @@ class _Twin(TwinBase):
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
-        conn = sqlite3.connect(":memory:")
-        self._mod._ensure_schema(conn)
-        self._mod._connect = lambda: conn
-        ev_cls = vars(self._mod).get("VerificationEvidence")
-        ev = ev_cls(command="pytest -q", canonical_command="pytest", kind="test", scope="full", status="passed", exit_code=0, cwd=".", root="r", session_id="s", output_summary="")
-        r = self._fn(ev)
-        return "%s:%s:%s" % (r.get("status"), r.get("kind"), r.get("id"))
+        try:
+            # Strengthened: the generated twin forced one fixed
+            # evidence object for every input. Construct the
+            # VerificationEvidence from the fixture, stub
+            # _db_path to a fresh temp sqlite DB, insert, and
+            # render the evidence projection (id/created_at are
+            # store-specific and excluded).
+            import tempfile
+            from pathlib import Path as _P
+            tmp = tempfile.mkdtemp(prefix="wc_ins_")
+            self._mod._db_path = lambda: _P(tmp) / "verification_evidence.db"
+            ev_cls = vars(self._mod)["VerificationEvidence"]
+            ev = ev_cls(
+                command=fx.get("command") or "",
+                canonical_command=fx.get("canonical_command") or "",
+                kind=fx.get("kind") or "test",
+                scope=fx.get("scope") or "full",
+                status=fx.get("status") or "passed",
+                exit_code=int(fx.get("exit_code") or 0),
+                cwd=fx.get("cwd") or ".",
+                root=fx.get("root") or "r",
+                session_id=fx.get("session_id") or "default",
+                output_summary=fx.get("output_summary") or "",
+            )
+            r = self._fn(ev)
+            return "%s|%s|%s|%s|%s|%s" % (r.get("kind"), r.get("scope"),
+                                          r.get("status"), r.get("exit_code"),
+                                          r.get("session_id"), r.get("canonical_command"))
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
 
 
     def norm(self, c, result):

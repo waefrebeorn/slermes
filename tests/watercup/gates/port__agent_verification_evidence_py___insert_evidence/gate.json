@@ -7,7 +7,10 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_insert_evidence",
   "inputs": [
-    "{\"expected\": \"passed:test:1\"}"
+    "{\"command\":\"pytest -q\",\"canonical_command\":\"pytest -q\",\"kind\":\"test\",\"scope\":\"full\",\"status\":\"passed\",\"exit_code\":0,\"cwd\":\".\",\"root\":\"r\",\"session_id\":\"s\"}",
+    "{\"command\":\"hermes verify\",\"canonical_command\":\"hermes verify\",\"kind\":\"verify\",\"scope\":\"full\",\"status\":\"passed\",\"exit_code\":0,\"cwd\":\".\",\"root\":\"r\",\"session_id\":\"s\"}",
+    "{\"command\":\"ruff check .\",\"canonical_command\":\"ruff check .\",\"kind\":\"lint\",\"scope\":\"targeted\",\"status\":\"failed\",\"exit_code\":2,\"cwd\":\".\",\"root\":\"r\",\"session_id\":\"s1\"}",
+    "{\"command\":\"make build\",\"canonical_command\":\"make build\",\"kind\":\"build\",\"scope\":\"full\",\"status\":\"passed\",\"exit_code\":0,\"cwd\":\".\",\"root\":\"r2\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +25,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness fabricates a verification_evidence_t from the fixture (mirroring the twin's VerificationEvidence construction) and calls the new exported verify_insert_evidence (verification_evidence.c, wrapper over ve_insert_evidence) in a fresh temp db_dir; twin strengthened (generated twin forced one fixed evidence object, rendering store-specific id) to stub _db_path to a temp sqlite DB and render the evidence projection. 4 cases (test/passed, verify kind, lint targeted failed exit 2, build with default session). Row id/created_at are store-specific and excluded. Sibling record_verify_run re-measures MATCH.",
   "note": "PORTED (measured shape). Insert evidence pass arm, in-memory sqlite seam (probe-adjusted)."
 }
