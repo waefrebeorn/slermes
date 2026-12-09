@@ -26,7 +26,15 @@ class _Twin(TwinBase):
         try:
             mod = self._mod
             from datetime import datetime as _dt, timezone as _tz
-            a = mod._utc_id(_dt(2026, 5, 1, 13, 5, 42, tzinfo=_tz.utc))
+            # Strengthened: the generated twin passed one fixed
+            # datetime for every input. Parse the fixture ISO
+            # string instead (absent -> the original fixed dt).
+            raw = fx.get("now")
+            if isinstance(raw, str) and raw:
+                now = _dt.fromisoformat(raw)
+            else:
+                now = _dt(2026, 5, 1, 13, 5, 42, tzinfo=_tz.utc)
+            a = mod._utc_id(now)
             return a
         except BaseException as exc:
             return "exc:%s" % type(exc).__name__

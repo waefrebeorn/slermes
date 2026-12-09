@@ -7,7 +7,12 @@
   "py_module": "agent/curator_backup.py",
   "py_fn": "_utc_id",
   "inputs": [
-    "{\"expected\": \"2026-05-01T13-05-42Z\"}"
+    "{}",
+    "{\"now\":\"2026-05-01T13:05:42+00:00\"}",
+    "{\"now\":\"2026-05-01T13:05:42\"}",
+    "{\"now\":\"2026-05-01T13:05:42.123456+00:00\"}",
+    "{\"now\":\"2026-05-01T13:05:42+02:00\"}",
+    "{\"now\":\"2026-05-01T13:05:42Z\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to cub_utc_id (curator_backup_ports.c) with twin strengthened to parse the fixture ISO string (the generated twin passed one fixed datetime for every input); 6 cases (absent -> fixed-dt default, +00:00 suffix stripped, naive datetime, fractional seconds dropped, +02:00 offset colon dashed, Z suffix normalized through isoformat). Port fix: cub_utc_id previously only dashed colons -- it now mirrors Python (drop fraction via microsecond=0 semantics, strip trailing +00:00, dash colons, append Z). Sibling memory-metadata gate re-measures MATCH.",
   "note": "PORTED (measured shape). Utc id arm (probe-adjusted)."
 }

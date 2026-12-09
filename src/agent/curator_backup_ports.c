@@ -93,13 +93,23 @@ char *cub_backup_cron_jobs_into(const char *dest) {
 
 /* PoP: cub_utc_id @ agent/curator_backup.py:_utc_id */
 char *cub_utc_id(const char *now_iso) {
-    /* Python: 2026-05-01T13-05-42Z filesystem-safe. */
+    /* Python: (now.replace(microsecond=0)).isoformat()
+     *   .removesuffix("+00:00").replace(":", "-") + "Z"
+     * now_iso is an isoformat() string: drop any fractional part,
+     * strip a trailing +00:00, dash every colon, append Z. */
     if (now_iso) {
         char *out = strdup(now_iso);
         if (!out) return NULL;
+        char *dot = strchr(out, '.');
+        if (dot) *dot = '\0';
+        size_t len = strlen(out);
+        if (len >= 6 && strcmp(out + len - 6, "+00:00") == 0) out[len - 6] = '\0';
         for (char *p = out; *p; p++)
             if (*p == ':') *p = '-';
-        return out;
+        char *res = NULL;
+        if (asprintf(&res, "%sZ", out) < 0) res = NULL;
+        free(out);
+        return res;
     }
     time_t t = time(NULL);
     struct tm g;
