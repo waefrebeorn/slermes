@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/banner.py",
   "py_fn": "load_banner_snapshot",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"kind\": \"absent\"}",
+    "{\"kind\": \"invalid\"}",
+    "{\"kind\": \"wrongfp\"}",
+    "{\"kind\": \"match\"}",
+    "{\"kind\": \"badshape\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -38,7 +38,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): port was a stub always returning null; now faithful (utf-8-sig read, dict/shape/fingerprint/enabled_toolsets validation; port signature has no enabled_toolsets param so it mirrors Python default None->[]). Fixtures materialize temp homes; match/badshape compute each side's own fingerprint over identical home files. wc_fast MATCH, 5 fixtures (absent/invalid/wrongfp/match/badshape). Non-default enabled_toolsets arm unmeasurable through port signature."
 }

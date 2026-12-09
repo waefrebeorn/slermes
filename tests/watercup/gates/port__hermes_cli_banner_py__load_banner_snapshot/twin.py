@@ -90,9 +90,63 @@ class _Twin(TwinBase):
     PY_FN = "load_banner_snapshot"
     C_FN = "banner_load_snapshot"
 
+    def call(self, inp, inputs, idx=0):
+        # Materialize temp home per kind; for match/badshape
+        # compute the fingerprint with the module's own
+        # banner_snapshot_fingerprint over the same home files.
+        # Render "null" or "blob|<tools count>".
+        import json as _json
+        import os as _os
+        import sys as _sys
+        import tempfile
+        fx = _json.loads(inp)
+        kind = fx.get("kind") or ""
+        home = tempfile.mkdtemp(prefix="wc_snap_")
+        cache = _os.path.join(home, "cache")
+        _os.makedirs(cache, exist_ok=True)
+        old_home = _os.environ.get("HERMES_HOME")
+        old_shome = _os.environ.get("SLERMES_HOME")
+        _os.environ["HERMES_HOME"] = home
+        _os.environ.pop("SLERMES_HOME", None)
+        snap = _os.path.join(cache, "banner_snapshot.json")
+        mod = _sys.modules.get("hermes_cli.banner")
+        try:
+            if kind == "invalid":
+                with open(snap, "w", encoding="utf-8") as fh:
+                    fh.write("not json")
+            elif kind == "wrongfp":
+                blob = {"fingerprint": "deadbeef", "enabled_toolsets": [],
+                        "tools": [], "toolset_map": {}, "availability": {},
+                        "skills_by_category": {}}
+                with open(snap, "w", encoding="utf-8") as fh:
+                    _json.dump(blob, fh)
+            elif kind in ("match", "badshape"):
+                with open(_os.path.join(home, "config.yaml"), "w", encoding="utf-8") as fh:
+                    fh.write("model: x\n")
+                with open(_os.path.join(home, ".env"), "w", encoding="utf-8") as fh:
+                    fh.write("A=1\n")
+                fp = mod.banner_snapshot_fingerprint()
+                blob = {"fingerprint": fp, "enabled_toolsets": [],
+                        "toolset_map": {}, "availability": {},
+                        "skills_by_category": {}}
+                if kind == "match":
+                    blob["tools"] = [{"function": {"name": "ping"}}]
+                with open(snap, "w", encoding="utf-8") as fh:
+                    _json.dump(blob, fh)
+            r = self._fn(None)
+        finally:
+            if old_home is None:
+                _os.environ.pop("HERMES_HOME", None)
+            else:
+                _os.environ["HERMES_HOME"] = old_home
+            if old_shome is not None:
+                _os.environ["SLERMES_HOME"] = old_shome
+        if r is None:
+            return "null"
+        return "blob|%d" % len(r.get("tools") or [])
+
     def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        c.valstr(result)
 
 
 _t = _Twin()

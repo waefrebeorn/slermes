@@ -435,7 +435,57 @@ void banner_snapshot_fingerprint(char *out_fp, size_t out_sz) {
 
 /* PoP: banner_load_snapshot @ hermes_cli/banner.py:load_banner_snapshot */
 void banner_load_snapshot(char *out_json, size_t out_sz) {
+    /* Python: blob = json.loads(snapshot_path.read_text(utf-8-sig))
+     * via _quiet (any failure -> None); not a dict -> None;
+     * fingerprint mismatch / enabled_toolsets != sorted(arg or [])
+     * / tools not a list / toolset_map|availability|
+     * skills_by_category not dicts -> None; else the blob.
+     * This port's signature has no enabled_toolsets param, so it
+     * mirrors the Python default (None -> []). */
     snprintf(out_json, out_sz, "null");
+    char *path_s = banner_snapshot_path();
+    if (!path_s) return;
+    FILE *fh = fopen(path_s, "rb");
+    if (!fh) { free(path_s); return; }
+    char *text = malloc(1 << 20);
+    if (!text) { fclose(fh); free(path_s); return; }
+    size_t nr = fread(text, 1, (1 << 20) - 1, fh);
+    text[nr] = '\0';
+    fclose(fh);
+    free(path_s);
+    const unsigned char *tp = (const unsigned char *)text;
+    char *base = text;
+    if (nr >= 3 && tp[0] == 0xEF && tp[1] == 0xBB && tp[2] == 0xBF) text += 3;
+    char *err = NULL;
+    json_t *blob = json_parse(text, &err);
+    free(err);
+    if (!blob || !json_is_object(blob)) {
+        if (blob) json_free(blob);
+        free(base);
+        return;
+    }
+    char fp[65];
+    banner_snapshot_fingerprint(fp, sizeof(fp));
+    const char *bfp = json_string_value(json_obj_get(blob, "fingerprint"));
+    const json_t *ets = json_obj_get(blob, "enabled_toolsets");
+    const json_t *tools = json_obj_get(blob, "tools");
+    int shape_ok = json_is_array(tools);
+    const char *dkeys[3] = { "toolset_map", "availability", "skills_by_category" };
+    for (int k = 0; k < 3; k++)
+        if (!json_is_object(json_obj_get(blob, dkeys[k]))) shape_ok = 0;
+    int ets_ok = ets && json_is_array(ets) && json_array_size(ets) == 0;
+    if (!fp[0] || !bfp || strcmp(bfp, fp) != 0 || !ets_ok || !shape_ok) {
+        json_free(blob);
+        free(base);
+        return;
+    }
+    char *ser = json_serialize(blob);
+    if (ser) {
+        snprintf(out_json, out_sz, "%s", ser);
+        free(ser);
+    }
+    json_free(blob);
+    free(base);
 }
 
 /* PoP: banner_save_snapshot @ hermes_cli/banner.py:save_banner_snapshot */
