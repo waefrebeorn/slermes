@@ -8,8 +8,42 @@ class _Twin(TwinBase):
     PY_FN = "_automatic_compression_blocked_locally"
     C_FN = "ctxc_u_automatic_compression_blocked_locally"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        import time as _time
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        obj = mod.ContextCompressor.__new__(mod.ContextCompressor)
+        now = _time.monotonic()
+        wall = _time.time()
+        obj._summary_failure_cooldown_until = (
+            now + fx["cooldown_in"] if fx.get("cooldown_in") is not None else 0.0)
+        obj._structural_no_op_backoff_until = (
+            now + fx["structural_in"] if fx.get("structural_in") is not None else 0.0)
+        obj._ineffective_compression_count = fx.get("ineffective") or 0
+        obj._fallback_compression_streak = 0
+        obj._anti_thrash_recovery_deadline = (
+            wall + fx["deadline_in"] if fx.get("deadline_in") is not None else 0.0)
+        obj.quiet_mode = True
+
+        def _set_deadline(d):
+            obj._anti_thrash_recovery_deadline = d
+
+        def _record_verdict(count):
+            obj._ineffective_compression_count = count
+
+        obj._set_anti_thrash_recovery_deadline = _set_deadline
+        obj._record_ineffective_compression_verdict = _record_verdict
+        blocked = obj._automatic_compression_blocked_locally(
+            ignore_cooldown=bool(fx.get("ignore_cooldown")))
+        dl = obj._anti_thrash_recovery_deadline
+        cat = "0" if dl == 0.0 else ("armed" if dl > _time.time() else "past")
+        return "%s|%s|%s" % ("true" if blocked else "false", cat,
+                             obj._ineffective_compression_count)
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
