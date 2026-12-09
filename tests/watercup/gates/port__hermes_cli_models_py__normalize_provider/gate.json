@@ -7,7 +7,14 @@
   "py_module": "hermes_cli/models.py",
   "py_fn": "normalize_provider",
   "inputs": [
-    "{\"provider\": \" GLM \", \"expected\": \"zai\"}"
+    "{\"provider\":null}",
+    "{\"provider\":\"\"}",
+    "{\"provider\":\" GLM \"}",
+    "{\"provider\":\"Google\"}",
+    "{\"provider\":\"foo bar\"}",
+    "{\"provider\":\"auto\"}",
+    "{\"provider\":\"Custom-X\"}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -25,7 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to normalize_provider (provider_meta.c); 8 discriminating cases (null, empty, GLM alias, Google alias, internal-space passthrough, auto, custom passthrough, absent-key GLM default arm). Port fixes: empty string now maps to openrouter like Python (provider or openrouter), and trim/lower no longer truncates at internal whitespace (full Python strip set).",
   "note": "PORTED (measured shape). Normalize provider alias arm (probe-adjusted)."
 }

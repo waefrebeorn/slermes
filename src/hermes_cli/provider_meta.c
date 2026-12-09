@@ -190,19 +190,21 @@ static const provider_group_def_t *group_for_member(const char *slug) {
 /* ── Public API ────────────────────────────────────────────────────── */
 
 const char *normalize_provider(const char *provider) {
-    /* Python: (provider or "openrouter").strip().lower(); alias.get(norm, norm) */
+    /* Python: (provider or "openrouter").strip().lower(); alias.get(norm, norm).
+     * Whitespace tests use numeric codes (32 space, 9 tab, 10 LF, 13 CR,
+     * 11 VT, 12 FF) to match Python str.strip() without escape literals. */
     static char buf[128];
-    const char *p = provider ? provider : "openrouter";
-    /* "auto" passes through unchanged (lowercased) */
-    if (strcasecmp(p, "auto") == 0) return "auto";
-    /* lowercase + trim into buf */
-    while (*p == ' ' || *p == '\t') p++;
+    const char *p = (provider && provider[0]) ? provider : "openrouter";
+    while (*p == 32 || *p == 9 || *p == 10 || *p == 13 || *p == 11 || *p == 12) p++;
+    size_t n = strlen(p);
+    while (n > 0 && (p[n-1] == 32 || p[n-1] == 9 || p[n-1] == 10 || p[n-1] == 13 || p[n-1] == 11 || p[n-1] == 12)) n--;
     size_t j = 0;
-    while (p[j] && p[j] != ' ' && p[j] != '\t' && j < sizeof(buf) - 1) {
+    while (j < n && j < sizeof(buf) - 1) {
         buf[j] = (char)(p[j] >= 'A' && p[j] <= 'Z' ? p[j] - 'A' + 'a' : p[j]);
         j++;
     }
     buf[j] = '\0';
+    if (strcmp(buf, "auto") == 0) return "auto";
     const char *canon = alias_for(buf);
     return canon ? canon : buf;
 }
