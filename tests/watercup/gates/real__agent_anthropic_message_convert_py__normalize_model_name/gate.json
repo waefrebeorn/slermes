@@ -7,7 +7,14 @@
   "py_module": "agent/anthropic_message_convert.py",
   "py_fn": "normalize_model_name",
   "inputs": [
-    "{\"model\": \"claude-opus-4.6\", \"expected\": \"claude-opus-4-6\"}"
+    "{\"model\":\"claude-opus-4.6\"}",
+    "{\"model\":\"anthropic/claude-opus-4.6\"}",
+    "{\"model\":\"anthropic/anthropic/claude-opus-4.6\"}",
+    "{\"model\":\"gpt-5.4\"}",
+    "{\"model\":\"us.anthropic.claude-3-5-sonnet-20241022-v2:0\"}",
+    "{\"model\":\"ANTHROPIC/Claude-Opus-4.6\"}",
+    "{\"model\":\"\"}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to normalize_model_name (provider_anthropic.c, preserve_dots=false like the twin); 8 discriminating cases (claude dots, anthropic/ strip, double prefix, non-Claude dots kept, bedrock region id kept, uppercase prefix strip, empty and absent model arms). Port fixes: is_bedrock_model_id now implements Python region-prefix table case-insensitively (was case-sensitive anthropic.claude- plus an invented bedrock+anthropic substring heuristic), and dot conversion also accepts a remaining anthropic/ prefix as Python does.",
   "note": "PORTED (measured shape). Normalize model name claude-dots arm (probe-adjusted)."
 }

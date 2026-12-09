@@ -1190,10 +1190,21 @@ json_t *anthropic_common_betas_for_base_url(const char *base_url, bool drop_cont
 /* Port of Python anthropic_adapter.py:_is_bedrock_model_id(). */
 bool is_bedrock_model_id(const char *model_id) {
     if (!model_id || !*model_id) return false;
-    /* Bedrock model IDs: anthropic.claude-* */
-    if (strncmp(model_id, "anthropic.claude-", 17) == 0) return true;
-    /* Also check for common Bedrock ARN format */
-    if (strstr(model_id, "bedrock") && strstr(model_id, "anthropic")) return true;
+    /* Python: model.lower().startswith(_BEDROCK_REGION_PREFIXES +
+     * ("anthropic.",)) with prefixes global./us./eu./apac./ap./au./jp./
+     * ca./sa./me./af. Previous checks were case-sensitive and required
+     * "anthropic.claude-", missing region-prefixed and uppercase ids. */
+    static const char *const prefixes[] = {
+        "global.", "us.", "eu.", "apac.", "ap.", "au.", "jp.", "ca.", "sa.", "me.", "af.", "anthropic."
+    };
+    size_t n = strlen(model_id);
+    char low[64];
+    if (n >= sizeof low) n = sizeof low - 1;
+    for (size_t i = 0; i < n; i++) low[i] = (model_id[i] >= 'A' && model_id[i] <= 'Z') ? (char)(model_id[i] + 32) : model_id[i];
+    low[n] = '\0';
+    for (size_t i = 0; i < sizeof prefixes / sizeof prefixes[0]; i++) {
+        if (strncmp(low, prefixes[i], strlen(prefixes[i])) == 0) return true;
+    }
     return false;
 }
 
@@ -1249,8 +1260,10 @@ char *normalize_model_name(const char *model, bool preserve_dots) {
         if (is_bedrock_model_id(buf))
             return strdup(buf);
 
-        /* Only convert dots to hyphens for Claude models */
-        if (strncmp(lower_buf, "claude-", 7) == 0) {
+        /* Only convert dots to hyphens for Claude models (Python also
+         * accepts a remaining "anthropic/" prefix, e.g. double-prefixed
+         * input after the single strip above). */
+        if (strncmp(lower_buf, "claude-", 7) == 0 || strncmp(lower_buf, "anthropic/", 10) == 0) {
             for (size_t i = 0; buf[i]; i++) {
                 if (buf[i] == '.') buf[i] = '-';
             }
