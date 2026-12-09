@@ -260,3 +260,54 @@ int hermes_cli_telegram_managed_bo_auto_setup_telegram_bot_result(const char *ar
     printf("  ✓ Bot created successfully! %s\n", t3 ? t3 + 1 : "");
     return 0;
 }
+
+/* ── Fixture-shaped telegram managed-bot ports ─────────────────────── */
+
+/* PoP: tmb_api_url_json @ hermes_cli/telegram_managed_bot.py:_api_url */
+/* fx = {"api_url": str|null, "env": str|null} */
+char *tmb_api_url_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "api_url") : NULL;
+    const json_t *ev = fx ? json_obj_get(fx, "env") : NULL;
+    const char *chosen = NULL;
+    if (av && av->type == JSON_STRING && av->str_val && av->str_val[0]) chosen = av->str_val;
+    else if (ev && ev->type == JSON_STRING && ev->str_val && ev->str_val[0]) chosen = ev->str_val;
+    else chosen = getenv("TELEGRAM_ONBOARDING_URL");
+    if (!chosen || !*chosen) chosen = "https://setup.hermes-agent.nousresearch.com";
+    size_t len = strlen(chosen);
+    while (len > 0 && chosen[len-1] == '/') len--;
+    char *out = malloc(len + 1);
+    memcpy(out, chosen, len);
+    out[len] = '\0';
+    return out;
+}
+
+/* PoP: tmb_parse_owner_json @ hermes_cli/telegram_managed_bot.py:_parse_owner_user_id */
+/* fx = {"value": any} → int render or "null" (ASCII decimal only; unicode Nd unmeasured) */
+char *tmb_parse_owner_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v || v->type == JSON_BOOL) return strdup("null");
+    if (v->type == JSON_NUMBER) {
+        if (v->num_val == (double)(long long)v->num_val && v->num_val > 0) {
+            char tmp[64];
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)v->num_val);
+            return strdup(tmp);
+        }
+        return strdup("null");
+    }
+    if (v->type == JSON_STRING && v->str_val && v->str_val[0]) {
+        const char *q = v->str_val;
+        bool dec = true;
+        for (size_t i = 0; q[i]; i++)
+            if (!(q[i] >= '0' && q[i] <= '9')) { dec = false; break; }
+        if (dec) {
+            /* int(value) — leading zeros fine; >0 required */
+            long parsed = strtol(q, NULL, 10);
+            if (parsed > 0) {
+                char tmp[64];
+                snprintf(tmp, sizeof(tmp), "%ld", parsed);
+                return strdup(tmp);
+            }
+        }
+    }
+    return strdup("null");
+}

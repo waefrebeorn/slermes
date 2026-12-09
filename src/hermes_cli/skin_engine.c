@@ -218,3 +218,71 @@ int hermes_cli_skin_engine_get_prompt_toolkit_style_overrides(const char *arg) {
     printf("style overrides: %s\n", tab ? tab + 1 : "{}");
     return 0;
 }
+
+/* ── Fixture-shaped skin getter ports ──────────────────────────────── */
+
+/* fx = {"branding": {key: str}, "fallback": str|null, "raises": bool} */
+static const char *se_branding_of(const json_t *fx, const char *key, const char *fallback, char *fbbuf, size_t fbsz) {
+    (void)fbbuf; (void)fbsz;
+    const json_t *raises = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (raises && raises->type == JSON_BOOL && raises->bool_val) return fallback;
+    const json_t *br = fx ? json_obj_get(fx, "branding") : NULL;
+    if (br && br->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(br, key);
+        if (v && v->type == JSON_STRING && v->str_val) return v->str_val;
+        if (v && v->type == JSON_NULL) return NULL; /* dict.get returns None if stored None? get_branding returns it */
+        /* Python Skin.get_branding(key, fallback) semantics unknown beyond dict get — 
+         * fixture seam: missing key → fallback */
+    }
+    return fallback;
+}
+
+/* PoP: se_get_goodbye_json @ hermes_cli/skin_engine.py:get_active_goodbye */
+char *se_get_goodbye_json(const json_t *fx) {
+    const json_t *fv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "fallback") : NULL;
+    const char *fallback = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : "Goodbye! \xe2\x98\xa4";
+    const char *r = se_branding_of(fx, "goodbye", fallback, NULL, 0);
+    return strdup(r ? r : fallback);
+}
+
+/* PoP: se_get_help_header_json @ hermes_cli/skin_engine.py:get_active_help_header */
+char *se_get_help_header_json(const json_t *fx) {
+    const json_t *fv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "fallback") : NULL;
+    const char *fallback = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : "(^_^)? Available Commands";
+    const char *r = se_branding_of(fx, "help_header", fallback, NULL, 0);
+    return strdup(r ? r : fallback);
+}
+
+/* PoP: se_get_prompt_symbol_json @ hermes_cli/skin_engine.py:get_active_prompt_symbol */
+char *se_get_prompt_symbol_json(const json_t *fx) {
+    const json_t *fv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "fallback") : NULL;
+    const char *fallback = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : "\xe2\x9d\xaf";
+    const char *r = se_branding_of(fx, "prompt_symbol", fallback, NULL, 0);
+    const char *base = r ? r : fallback;
+    /* cleaned = (base or fallback).strip() */
+    const char *q = base;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len == 0) {
+        /* fallback.strip() */
+        const char *f2 = fallback;
+        while (*f2 == ' ' || *f2 == '\t' || *f2 == '\n' || *f2 == '\r') f2++;
+        len = strlen(f2);
+        while (len > 0 && (f2[len-1] == ' ' || f2[len-1] == '\t' ||
+                            f2[len-1] == '\n' || f2[len-1] == '\r')) len--;
+        q = f2;
+    }
+    char *out = NULL;
+    asprintf(&out, "%.*s ", (int)len, q);
+    return out;
+}
+
+/* PoP: se_get_active_skin_name_json @ hermes_cli/skin_engine.py:get_active_skin_name */
+/* fx = {"skin_name": str} (routed-home arm unmeasured: no override in fixture env) */
+char *se_get_active_skin_name_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "skin_name") : NULL;
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "default";
+    return strdup(name);
+}

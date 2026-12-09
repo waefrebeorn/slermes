@@ -72,3 +72,64 @@ int hermes_cli_sqlite_runtime_probe_sqlite_runtime(const char *arg) {
     printf("%s\n", tab ? tab + 1 : "");
     return 0;
 }
+
+/* PoP: sqr_version_tuple_json @ hermes_cli/sqlite_runtime.py:_version_tuple */
+/* fx = {"parts": [...]} → "a.b.c" or NULL+errbuf("ValueError:<msg>"/"TypeError:<msg>") */
+char *sqr_version_tuple_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "parts") : NULL;
+    long vals[3] = {0, 0, 0};
+    size_t n = 0;
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count; i++) {
+            const json_t *part = arr->c.items[i];
+            long v = 0;
+            bool ok = false;
+            if (part && part->type == JSON_NUMBER) { v = (long)part->num_val; ok = true; }
+            else if (part && part->type == JSON_BOOL) { v = part->bool_val ? 1 : 0; ok = true; }
+            else if (part && part->type == JSON_STRING && part->str_val) {
+                const char *q = part->str_val;
+                while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+                size_t len = strlen(q);
+                while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                                    q[len-1] == '\n' || q[len-1] == '\r')) len--;
+                char clean[128];
+                size_t ci = 0;
+                bool bad = false;
+                for (size_t k = 0; k < len; k++) {
+                    if (q[k] == '_') {
+                        if (k == 0 || !(q[k-1] >= '0' && q[k-1] <= '9') ||
+                            !(k + 1 < len && q[k+1] >= '0' && q[k+1] <= '9')) bad = true;
+                        continue;
+                    }
+                    if (ci + 1 < sizeof(clean)) clean[ci++] = q[k];
+                }
+                clean[ci] = '\0';
+                if (!bad && ci > 0) {
+                    char *ep = NULL;
+                    long parsed = strtol(clean, &ep, 10);
+                    if (ep && *ep == '\0' && ep != clean) { v = parsed; ok = true; }
+                    else if (errbuf) snprintf(errbuf, errsz, "ValueError:invalid literal for int() with base 10: '%s'", part->str_val);
+                } else if (errbuf) {
+                    snprintf(errbuf, errsz, "ValueError:invalid literal for int() with base 10: '%s'", part->str_val);
+                }
+            }
+            if (!ok) {
+                if (errbuf && !errbuf[0]) {
+                    const char *tn = !part || part->type == JSON_NULL ? "NoneType"
+                                   : part->type == JSON_ARRAY ? "list"
+                                   : part->type == JSON_OBJECT ? "dict" : "float";
+                    if (part && part->type == JSON_NUMBER)
+                        snprintf(errbuf, errsz, "ValueError:invalid literal for int() with base 10: '%.17g'", part->num_val);
+                    else
+                        snprintf(errbuf, errsz, "TypeError:int() argument must be a string, a bytes-like object or a real number, not '%s'", tn);
+                }
+                return NULL;
+            }
+            if (n < 3) vals[n] = v;
+            n++;
+        }
+    }
+    char *out = NULL;
+    asprintf(&out, "%ld.%ld.%ld", vals[0], vals[1], vals[2]);
+    return out;
+}

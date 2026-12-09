@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_telegram_managed_bo_u_parse_owner_user_id",
+  "c_fn": "tmb_parse_owner_json",
   "py_module": "hermes_cli/telegram_managed_bot.py",
   "py_fn": "_parse_owner_user_id",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": 123}",
+    "{\"value\": \"456\"}",
+    "{\"value\": \"007\"}",
+    "{\"value\": 0}",
+    "{\"value\": -1}",
+    "{\"value\": true}",
+    "{\"value\": \"abc\"}",
+    "{\"value\": null}",
+    "{\"value\": \"12a\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +30,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new tmb_parse_owner_json (ASCII decimal; unicode Nd unmeasured). wc_fast MATCH, 9 fixtures.",
   "supersedes": [
     "port__hermes_cli_telegram_managed_bot_py___parse_owner_user_id"
   ]

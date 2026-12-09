@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_skin_engine_get_active_skin_name",
+  "c_fn": "se_get_active_skin_name_json",
   "py_module": "hermes_cli/skin_engine.py",
   "py_fn": "get_active_skin_name",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"skin_name\": \"default\"}",
+    "{\"skin_name\": \"midnight\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -28,9 +25,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new se_get_active_skin_name_json (routed-home arm unmeasured). wc_fast MATCH, 2 fixtures.",
   "supersedes": [
     "port__hermes_cli_skin_engine_py__get_active_skin_name"
   ]

@@ -5,6 +5,7 @@
 #include "hermes_json.h"
 #include "hermes_logger.h"
 #include <stdio.h>
+#include <windows.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -49,4 +50,20 @@ int hermes_cli_stdio_u_augment_path_with_known_tools(const char *arg) {
     if (!state || !prepended) { printf("no PATH augmentation (POSIX or dirs missing)\n"); return 0; }
     printf("PATH prepended with %s known tool dir(s) (git, venv Scripts, WinGet Links)\n", t2 ? t2 + 1 : "0");
     return 0;
+}
+
+/* PoP: std_default_editor_json @ hermes_cli/stdio.py:_default_windows_editor */
+/* Real SearchPath probe (no fixture seam): fx ignored. */
+char *std_default_editor_json(const json_t *fx) {
+    (void)fx;
+    char sysdir[1024];
+    DWORD n = GetSystemDirectoryA(sysdir, (DWORD)sizeof(sysdir));
+    if (n > 0 && n < sizeof(sysdir)) {
+        char candidate[1200];
+        snprintf(candidate, sizeof(candidate), "%s\\notepad.exe", sysdir);
+        DWORD attr = GetFileAttributesA(candidate);
+        if (attr != INVALID_FILE_ATTRIBUTES && !(attr & FILE_ATTRIBUTE_DIRECTORY))
+            return strdup("notepad");
+    }
+    return strdup("");
 }
