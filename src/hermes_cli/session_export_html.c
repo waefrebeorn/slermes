@@ -83,3 +83,48 @@ int hermes_cli_session_export_html_generate_html_export(const char *arg) {
     json_free(session);
     return 0;
 }
+
+/* PoP: seh_escape_html_json @ hermes_cli/session_export_html.py:_escape_html */
+/* fx = {"text": any} — str(text) then entity replacements */
+char *seh_escape_html_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    char buf[2048];
+    const char *src = "";
+    char numbuf[64];
+    if (!v || v->type == JSON_NULL) src = "None";
+    else if (v->type == JSON_STRING) src = v->str_val ? v->str_val : "";
+    else if (v->type == JSON_BOOL) src = v->bool_val ? "True" : "False";
+    else if (v->type == JSON_NUMBER) {
+        double x = v->num_val;
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+            snprintf(numbuf, sizeof(numbuf), "%lld", (long long)x);
+        else
+            snprintf(numbuf, sizeof(numbuf), "%.17g", x);
+        src = numbuf;
+    } else return strdup("");
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    const char *repls[][2] = {{"&", "&amp;"}, {"<", "&lt;"}, {">", "&gt;"}, {"\"", "&quot;"}, {"'", "&#39;"}, {NULL, NULL}};
+    /* sequential replaces: easiest faithful = walk once mapping each char (order-safe since & first) */
+    (void)repls;
+    for (const char *q = src; *q; q++) {
+        const char *rep = NULL;
+        char single[2] = {*q, '\0'};
+        switch (*q) {
+        case '&': rep = "&amp;"; break;
+        case '<': rep = "&lt;"; break;
+        case '>': rep = "&gt;"; break;
+        case '"': rep = "&quot;"; break;
+        case '\'': rep = "&#39;"; break;
+        default: rep = single; break;
+        }
+        size_t rl = strlen(rep);
+        if (len + rl + 1 > cap) { cap = (len + rl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, rep, rl);
+        len += rl;
+    }
+    if (!out) return strdup("");
+    out[len] = '\0';
+    (void)buf;
+    return out;
+}

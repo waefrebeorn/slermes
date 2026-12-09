@@ -1,25 +1,30 @@
-/* gate: hermes_cli_session_filters_py__parse_duration_seconds — traced copy of hermes_cli_session_filters_parse_duration_seconds */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int hermes_cli_session_filters_parse_duration_seconds(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("hermes_cli_session_filters_parse_duration_seconds");
-    int result = hermes_cli_session_filters_parse_duration_seconds(input);
-    WCUP_VALINT(result);
+extern char *sf_parse_duration_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("sf_parse_duration_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = sf_parse_duration_json(fx);
+    WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("hermes_cli_session_filters_parse_duration_seconds");
+    WCUP_END("sf_parse_duration_json");
+    free(r);
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s hermes_cli_session_filters_parse_duration_seconds <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

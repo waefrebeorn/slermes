@@ -222,3 +222,114 @@ int hermes_cli_skills_hub_u_print_skills_help(const char *arg) {
     printf("  list-modified/diff/reset/publish/snapshot/tap\n");
     return 0;
 }
+
+/* ── Fixture-shaped skills-hub ports ───────────────────────────────── */
+
+/* PoP: sh_display_source_json @ hermes_cli/skills_hub.py:_display_source */
+/* fx = {"source": str, "extra": dict|null} */
+char *sh_display_source_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "source") : NULL;
+    const char *source = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    if (strcmp(source, "github") == 0) {
+        const json_t *extra = fx ? json_obj_get(fx, "extra") : NULL;
+        if (extra && extra->type == JSON_OBJECT) {
+            const json_t *pv = json_obj_get(extra, "provider");
+            bool truthy = false;
+            if (pv) {
+                switch (pv->type) {
+                case JSON_STRING: truthy = pv->str_val && pv->str_val[0]; break;
+                case JSON_NUMBER: truthy = pv->num_val != 0.0; break;
+                case JSON_BOOL: truthy = pv->bool_val; break;
+                case JSON_ARRAY: case JSON_OBJECT: truthy = pv->c.count > 0; break;
+                default: truthy = false; break;
+                }
+            }
+            if (truthy) {
+                if (pv->type == JSON_STRING) return strdup(pv->str_val);
+                if (pv->type == JSON_NUMBER) {
+                    char tmp[64];
+                    snprintf(tmp, sizeof(tmp), "%.17g", pv->num_val);
+                    return strdup(tmp);
+                }
+                if (pv->type == JSON_BOOL) return strdup("True");
+            }
+        }
+    }
+    return strdup(source);
+}
+
+/* PoP: sh_format_extra_meta_json @ hermes_cli/skills_hub.py:_format_extra_metadata_lines */
+/* fx = {"extra": {...}} → lines joined "\n" */
+char *sh_format_extra_meta_json(const json_t *fx) {
+    const json_t *extra = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "extra") : NULL;
+    static const struct { const char *key; const char *label; } LABELS[] = {
+        {"repo_url", "Repo"}, {"detail_url", "Detail Page"}, {"index_url", "Index"},
+        {"endpoint", "Endpoint"}, {"install_command", "Install Command"},
+        {"installs", "Installs"}, {"weekly_installs", "Weekly Installs"}, {NULL, NULL}};
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    #define SH_APPEND(s_) do { size_t _l = strlen(s_); if (len + _l + 1 > cap) { cap = (len + _l + 1) * 2 + 64; out = (char *)realloc(out, cap); } memcpy(out + len, s_, _l); len += _l; out[len] = 0; } while (0)
+    if (extra && extra->type == JSON_OBJECT) {
+        for (int li = 0; LABELS[li].key; li++) {
+            const json_t *v = json_obj_get(extra, LABELS[li].key);
+            bool show = false;
+            if (v && v->type != JSON_NULL) {
+                if (strcmp(LABELS[li].key, "installs") == 0) show = true;
+                else {
+                    switch (v->type) {
+                    case JSON_STRING: show = v->str_val && v->str_val[0]; break;
+                    case JSON_NUMBER: show = v->num_val != 0.0; break;
+                    case JSON_BOOL: show = v->bool_val; break;
+                    case JSON_ARRAY: case JSON_OBJECT: show = v->c.count > 0; break;
+                    default: show = false; break;
+                    }
+                }
+            }
+            if (!show) continue;
+            char vbuf[900];
+            if (v->type == JSON_STRING) snprintf(vbuf, sizeof(vbuf), "%s", v->str_val ? v->str_val : "");
+            else if (v->type == JSON_NUMBER) {
+                double x = v->num_val;
+                if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+                    snprintf(vbuf, sizeof(vbuf), "%lld", (long long)x);
+                else
+                    snprintf(vbuf, sizeof(vbuf), "%.17g", x);
+            } else if (v->type == JSON_BOOL) snprintf(vbuf, sizeof(vbuf), "%s", v->bool_val ? "True" : "False");
+            else snprintf(vbuf, sizeof(vbuf), "");
+            if (len) SH_APPEND("\n");
+            char seg[1400];
+            snprintf(seg, sizeof(seg), "[bold]%s:[/] %s", LABELS[li].label, vbuf);
+            SH_APPEND(seg);
+        }
+        const json_t *sec = json_obj_get(extra, "security_audits");
+        if (sec && sec->type == JSON_OBJECT && sec->c.count > 0) {
+            /* sorted by name */
+            size_t n = sec->c.count;
+            size_t idxs[64];
+            size_t nn = n < 64 ? n : 64;
+            for (size_t i = 0; i < nn; i++) idxs[i] = i;
+            for (size_t i = 0; i < nn; i++)
+                for (size_t j = i + 1; j < nn; j++)
+                    if (strcmp(sec->c.keys[idxs[j]], sec->c.keys[idxs[i]]) < 0) {
+                        size_t t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t;
+                    }
+            if (len) SH_APPEND("\n");
+            SH_APPEND("[bold]Security:[/] ");
+            for (size_t i = 0; i < nn; i++) {
+                if (i) SH_APPEND(", ");
+                const char *nm = sec->c.keys[idxs[i]] ? sec->c.keys[idxs[i]] : "";
+                const json_t *st = sec->c.items[idxs[i]];
+                char sbuf[700];
+                if (st && st->type == JSON_STRING) snprintf(sbuf, sizeof(sbuf), "%s", st->str_val ? st->str_val : "");
+                else if (st && st->type == JSON_NUMBER) snprintf(sbuf, sizeof(sbuf), "%.17g", st->num_val);
+                else if (st && st->type == JSON_BOOL) snprintf(sbuf, sizeof(sbuf), "%s", st->bool_val ? "True" : "False");
+                else snprintf(sbuf, sizeof(sbuf), "");
+                char seg[1400];
+                snprintf(seg, sizeof(seg), "%s=%s", nm, sbuf);
+                SH_APPEND(seg);
+            }
+        }
+    }
+    return out ? out : strdup("");
+    #undef SH_APPEND
+}

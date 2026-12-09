@@ -18,3 +18,21 @@ int hermes_cli_setup_hidden_env_is_setup_hidden_env(const char *arg) {
     printf("1\n");
     return 0;
 }
+
+/* PoP: she_is_hidden_json @ hermes_cli/setup_hidden_env.py:is_setup_hidden_env */
+/* fx = {"name": str} */
+bool she_is_hidden_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    static const char *const SUFFIXES[] = {
+        "_HOME_CHANNEL", "_HOME_CHANNEL_NAME", "_HOME_CHANNEL_THREAD_ID",
+        "_HOME_ADDRESS", "_ALLOW_ALL_USERS", "_REPLY_TO_MODE", "_REPLY_MODE",
+        "_REQUIRE_MENTION", "_AUTO_THREAD", "_FREE_RESPONSE_CHANNELS",
+        "_FREE_RESPONSE_ROOMS", "_ALLOWED_CHANNELS", "_PROXY", NULL};
+    size_t nl = strlen(name);
+    for (int i = 0; SUFFIXES[i]; i++) {
+        size_t sl = strlen(SUFFIXES[i]);
+        if (nl >= sl && strcmp(name + nl - sl, SUFFIXES[i]) == 0) return true;
+    }
+    return false;
+}

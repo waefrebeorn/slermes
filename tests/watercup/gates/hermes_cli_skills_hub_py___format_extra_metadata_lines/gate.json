@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_skills_hub_u_format_extra_metadata_lines",
+  "c_fn": "sh_format_extra_meta_json",
   "py_module": "hermes_cli/skills_hub.py",
   "py_fn": "_format_extra_metadata_lines",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"extra\": {\"repo_url\": \"https://x/r\"}}",
+    "{\"extra\": {\"installs\": 0}}",
+    "{\"extra\": {\"installs\": 42, \"weekly_installs\": 3}}",
+    "{\"extra\": {\"security_audits\": {\"b\": \"fail\", \"a\": \"ok\"}}}",
+    "{\"extra\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new sh_format_extra_meta_json. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_skills_hub_py___format_extra_metadata_lines"
   ]

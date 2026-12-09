@@ -3,15 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_session_filters_parse_duration_seconds",
+  "c_fn": "sf_parse_duration_json",
   "py_module": "hermes_cli/session_filters.py",
   "py_fn": "parse_duration_seconds",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"90\"}",
+    "{\"value\": \"5h\"}",
+    "{\"value\": \"30m\"}",
+    "{\"value\": \"2d\"}",
+    "{\"value\": \"1w\"}",
+    "{\"value\": \"45s\"}",
+    "{\"value\": \"1.5h\"}",
+    "{\"value\": \"junk\"}",
+    "{\"value\": \"\"}",
+    "{\"value\": \"10x\"}",
+    "{\"value\": \" 3 days \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +32,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new sf_parse_duration_json. wc_fast MATCH, 11 fixtures.",
   "supersedes": [
     "port__hermes_cli_session_filters_py__parse_duration_seconds"
   ]

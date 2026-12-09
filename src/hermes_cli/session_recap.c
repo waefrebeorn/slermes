@@ -579,3 +579,65 @@ int hermes_cli_session_recap_u_iter_assistant_tool_calls(const char *arg) {
     json_free(msgs);
     return 0;
 }
+
+/* PoP: sr_iter_tool_calls_json @ hermes_cli/session_recap.py:_iter_assistant_tool_calls */
+/* fx = {"messages": [...]} → "name:argsdumps;name:argsdumps" (args JSON-compact via dumps twin) */
+char *sr_iter_tool_calls_json(const json_t *fx) {
+    const json_t *msgs = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "messages") : NULL;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    if (!msgs || msgs->type != JSON_ARRAY) return strdup("");
+    for (size_t mi = 0; mi < msgs->c.count; mi++) {
+        const json_t *msg = msgs->c.items[mi];
+        if (!msg || msg->type != JSON_OBJECT) continue;
+        const json_t *role = json_obj_get(msg, "role");
+        if (!(role && role->type == JSON_STRING && role->str_val &&
+              strcmp(role->str_val, "assistant") == 0)) continue;
+        const json_t *tcs = json_obj_get(msg, "tool_calls");
+        if (!tcs || tcs->type == JSON_NULL) continue;
+        if (tcs->type != JSON_ARRAY) continue;
+        for (size_t ti = 0; ti < tcs->c.count; ti++) {
+            const json_t *tc = tcs->c.items[ti];
+            if (!tc || tc->type != JSON_OBJECT) continue;
+            const json_t *fn = json_obj_get(tc, "function");
+            if (!fn || fn->type != JSON_OBJECT) continue;
+            const json_t *nm = json_obj_get(fn, "name");
+            char namebuf[512];
+            const char *name = "";
+            if (nm && nm->type == JSON_STRING && nm->str_val && nm->str_val[0]) name = nm->str_val;
+            else if (nm && nm->type == JSON_NUMBER) { snprintf(namebuf, sizeof(namebuf), "%.17g", nm->num_val); name = namebuf; }
+            else if (nm && nm->type == JSON_BOOL) name = nm->bool_val ? "True" : "False";
+            if (!*name) continue;
+            const json_t *raw_args = json_obj_get(fn, "arguments");
+            const json_t *args = NULL;
+            json_t *parsed = NULL;
+            char *args_str = NULL;
+            if (raw_args && raw_args->type == JSON_STRING && raw_args->str_val && raw_args->str_val[0]) {
+                char *e = NULL;
+                parsed = json_parse(raw_args->str_val, &e);
+                free(e);
+                if (parsed && parsed->type == JSON_OBJECT && parsed != raw_args) args = parsed;
+            } else if (raw_args && raw_args->type == JSON_OBJECT) {
+                args = raw_args;
+            }
+            if (args) {
+                char *d = json_dumps_default(args);
+                args_str = d;
+            } else {
+                args_str = strdup("{}");
+            }
+            size_t need = strlen(name) + 1 + strlen(args_str) + 2;
+            if (len + need + 1 > cap) { cap = (len + need + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+            if (len) out[len++] = ';';
+            size_t nl = strlen(name);
+            memcpy(out + len, name, nl); len += nl;
+            out[len++] = ':';
+            size_t al = strlen(args_str);
+            memcpy(out + len, args_str, al); len += al;
+            out[len] = '\0';
+            free(args_str);
+            if (parsed) json_free(parsed);
+        }
+    }
+    return out ? out : strdup("");
+}

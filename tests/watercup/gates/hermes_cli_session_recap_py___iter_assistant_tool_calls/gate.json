@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_session_recap_u_iter_assistant_tool_calls",
+  "c_fn": "sr_iter_tool_calls_json",
   "py_module": "hermes_cli/session_recap.py",
   "py_fn": "_iter_assistant_tool_calls",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"messages_hex\": \"5b7b22726f6c65223a2022617373697374616e74222c2022746f6f6c5f63616c6c73223a205b7b2266756e6374696f6e223a207b226e616d65223a20227765625f736561726368222c2022617267756d656e7473223a20227b5c22715c223a205c22785c227d227d7d5d7d5d\"}",
+    "{\"messages_hex\": \"5b7b22726f6c65223a202275736572222c2022746f6f6c5f63616c6c73223a205b7b2266756e6374696f6e223a207b226e616d65223a202278222c2022617267756d656e7473223a207b7d7d7d5d7d2c207b22726f6c65223a2022617373697374616e74222c2022746f6f6c5f63616c6c73223a205b7b2266756e6374696f6e223a207b226e616d65223a20227465726d222c2022617267756d656e7473223a207b22636d64223a20226c73227d7d7d5d7d5d\"}",
+    "{\"messages_hex\": \"5b7b22726f6c65223a2022617373697374616e74222c2022746f6f6c5f63616c6c73223a205b7b2266756e6374696f6e223a207b226e616d65223a2022626164222c2022617267756d656e7473223a20226e6f742d6a736f6e227d7d5d7d5d\"}",
+    "{\"messages_hex\": \"5b5d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new sr_iter_tool_calls_json. wc_fast MATCH, 4 fixtures (hex-wrapped).",
   "supersedes": [
     "port__hermes_cli_session_recap_py___iter_assistant_tool_calls"
   ]
