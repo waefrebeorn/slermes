@@ -17,7 +17,12 @@ class _Twin(TwinBase):
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
-        return str(self._fn(fx.get("canonical") or ""))
+        # Strengthened: pass the fixture canonical directly
+        # (absent/null -> Python TypeError from shlex.split);
+        # canonical_hex carries byte-exact commands.
+        if "canonical_hex" in fx:
+            return str(self._fn(bytes.fromhex(str(fx.get("canonical_hex"))).decode("utf-8")))
+        return str(self._fn(fx.get("canonical")))
 
 
     def norm(self, c, result):

@@ -173,18 +173,121 @@ char *verify_clean_token(const char *token) {
     return s;
 }
 
-/* PoP: verify_canonical_tokens @ agent/verification_evidence.py:_canonical_tokens */
+/* Faithful CPython shlex.split(posix=True) for _canonical_tokens:
+ * whitespace split, backslash escapes outside quotes, single
+ * quotes literal, double quotes with backslash special only
+ * before $ ` " \ newline. NULL (out_n=0) on ValueError paths
+ * (unbalanced quote, trailing backslash). No comments. */
+static char **ve_shlex_posix_tokens(const char *s, int *out_n) {
+    char **toks = NULL;
+    int cap = 0, n = 0;
+    char *buf = (char *)malloc(strlen(s) + 1);
+    if (!buf) { *out_n = 0; return NULL; }
+    size_t bi = 0;
+    int started = 0;
+    const char *p = s;
+    int fail = 0;
+#define VE_PUSH_TOK() do { \
+        if (n >= cap) { int nc_ = cap ? cap * 2 : 8; \
+            char **g_ = (char **)realloc(toks, (size_t)nc_ * sizeof(char *)); \
+            if (!g_) { fail = 1; break; } toks = g_; cap = nc_; } \
+        buf[bi] = '\0'; toks[n++] = xstrdup(buf); bi = 0; started = 0; } while (0)
+    while (*p && !fail) {
+        char c = *p;
+        if (c == ' ' || c == 9 || c == 13 || c == 10) {
+            if (started) VE_PUSH_TOK();
+            p++;
+            continue;
+        }
+        if (c == 92) {
+            if (!p[1]) { fail = 1; break; }
+            buf[bi++] = p[1];
+            started = 1;
+            p += 2;
+            continue;
+        }
+        if (c == '\'') {
+            started = 1;
+            p++;
+            int closed = 0;
+            while (*p) {
+                if (*p == '\'') { closed = 1; p++; break; }
+                buf[bi++] = *p++;
+            }
+            if (!closed) fail = 1;
+            continue;
+        }
+        if (c == '"') {
+            started = 1;
+            p++;
+            int closed = 0;
+            while (*p) {
+                if (*p == 92 && p[1]) {
+                    char nx = p[1];
+                    if (nx == '$' || nx == '`' || nx == '"' || nx == 92) {
+                        buf[bi++] = nx;
+                        p += 2;
+                        continue;
+                    }
+                    if (nx == 10) { p += 2; continue; }
+                    buf[bi++] = *p++;
+                    continue;
+                }
+                if (*p == '"') { closed = 1; p++; break; }
+                buf[bi++] = *p++;
+            }
+            if (!closed) fail = 1;
+            continue;
+        }
+        buf[bi++] = c;
+        started = 1;
+        p++;
+    }
+    if (!fail && started) VE_PUSH_TOK();
+#undef VE_PUSH_TOK
+    free(buf);
+    if (fail) {
+        for (int i = 0; i < n; i++) free(toks[i]);
+        free(toks);
+        *out_n = 0;
+        return NULL;
+    }
+    *out_n = n;
+    return toks;
+}
+
+/* PoP: verify_canonical_tokens @ agent/verification_evidence.py:_canonical_tokens
+ * Python: [re.sub(r"^(?:\./)+", "", t.strip()) for t in shlex.split(canonical) if t]
+ * ValueError (unbalanced) -> []. The `if t` filter sees the RAW
+ * token; a token cleaning to "" is kept. */
 char **verify_canonical_tokens(const char *canonical, int *out_count) {
-    int n; char **raw = shell_tokenize(canonical, &n);
+    *out_count = 0;
+    if (!canonical) return NULL;
+    int n;
+    char **raw = ve_shlex_posix_tokens(canonical, &n);
+    if (!raw) return NULL;   /* ValueError -> [] */
     char **out = NULL;
     int m = 0;
     for (int i = 0; i < n; i++) {
         if (raw[i][0] == '\0') continue;
-        char *ct = verify_clean_token(raw[i]);
-        if (!ct) continue;
+        /* t.strip() then remove leading ./ groups */
+        const char *t = raw[i];
+        while (*t == ' ' || *t == 9 || *t == 10 || *t == 13 || *t == 11 || *t == 12) t++;
+        size_t len = strlen(t);
+        while (len > 0 && (t[len-1] == ' ' || t[len-1] == 9 || t[len-1] == 10 ||
+                           t[len-1] == 13 || t[len-1] == 11 || t[len-1] == 12)) len--;
+        while (len >= 2 && t[0] == '.' && t[1] == '/') { t += 2; len -= 2; }
+        char *ct = (char *)malloc(len + 1);
+        if (!ct) {
+            for (int k = 0; k < m; k++) free(out[k]);
+            free(out);
+            free_tokens(raw, n);
+            *out_count = 0;
+            return NULL;
+        }
+        memcpy(ct, t, len);
+        ct[len] = '\0';
         {
-            /* cppcheck memleakOnRealloc: failed resize lost `out` and then wrote through NULL, leaking
-             * the cleaned tokens already collected plus this one and the raw list. */
             char **grown = (char **)realloc(out, (size_t)(m + 1) * sizeof(char *));
             if (!grown) {
                 free(ct);

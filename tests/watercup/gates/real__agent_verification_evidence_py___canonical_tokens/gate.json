@@ -7,7 +7,18 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_canonical_tokens",
   "inputs": [
-    "{\"canonical\": \"./pytest -q\", \"expected\": \"['pytest', '-q']\"}"
+    "{\"canonical\":\"pytest -q\"}",
+    "{\"canonical\":\"./pytest ./-q\"}",
+    "{\"canonical\":\"././x.py y\"}",
+    "{\"canonical\":\"\"}",
+    "{\"canonical_hex\":\"6563686F202761206227202263206422\"}",
+    "{\"canonical\":\"echo 'unterminated\"}",
+    "{\"canonical_hex\":\"6563686F2022615C6E6222\"}",
+    "{\"canonical\":\"'  spaced  '\"}",
+    "{\"canonical\":\"./\"}",
+    "{\"canonical\":\"a\\\\ b\"}",
+    "{\"canonical\":null}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +33,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_canonical_tokens (verification_evidence.c, rewritten over a faithful CPython shlex.split(posix=True) tokenizer) with twin strengthened to pass the fixture canonical directly (canonical_hex for byte-exact commands); 12 cases (plain, ./ stripping incl. repeated groups, empty, quoted segments, unbalanced quote -> [], backslash-n kept inside double quotes, quoted-space token stripped then kept, bare ./ cleaning to '' kept, escaped space, null/absent -> [] via shlex.split(None) reading runner stdin EOF). Port fixes vs the previous shell_tokenize-based port: unbalanced quotes/trailing backslash now yield [] (ValueError arm) instead of partial tokens, double-quote backslash kept unless before $ ` \" \\ newline, strip() precedes ./ removal, and the `if t` filter sees raw tokens. Sibling _split_shell_segments re-measures MATCH REFUSED1.",
   "supersedes": [
     "agent_verification_evidence_py___canonical_tokens"
   ],
