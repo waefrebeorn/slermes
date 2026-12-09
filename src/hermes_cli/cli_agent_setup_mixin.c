@@ -81,3 +81,75 @@ int hermes_cli_cli_agent_setup_mix_u_offer_first_run_setup(const char *arg) {
     printf("1 (provider configured; CLI state resynced from config)\n");
     return 0;
 }
+
+/* PoP: asm_runtime_credentials_ready_json @ hermes_cli/cli_agent_setup_mixin.py:_runtime_credentials_ready */
+/* fx = {"runtime": any, "raises": bool, "api_key_callable": bool} */
+static bool asm_host_matches(const char *base_url, const char *domain) {
+    if (!base_url || !*base_url) return false;
+    const char *p = base_url;
+    const char *sep = strstr(p, "://");
+    if (sep) p = sep + 3;
+    const char *end = p;
+    while (*end && *end != '/' && *end != '?' && *end != '#') end++;
+    /* strip userinfo */
+    const char *host_start = p;
+    for (const char *q = p; q < end; q++) if (*q == '@') host_start = q + 1;
+    char host[512];
+    size_t hl = 0;
+    if (host_start < end && *host_start == '[') {
+        const char *cb = NULL;
+        for (const char *q = host_start; q < end; q++) if (*q == ']') cb = q;
+        if (!cb) return false;
+        for (const char *q = host_start + 1; q < cb && hl + 1 < sizeof(host); q++)
+            host[hl++] = (char)tolower((unsigned char)*q);
+    } else {
+        for (const char *q = host_start; q < end && *q != ':' && hl + 1 < sizeof(host); q++)
+            host[hl++] = (char)tolower((unsigned char)*q);
+    }
+    host[hl] = '\0';
+    char dom[256];
+    snprintf(dom, sizeof(dom), "%s", domain ? domain : "");
+    size_t dl = strlen(dom);
+    while (dl > 0 && dom[dl - 1] == '.') dom[--dl] = '\0';
+    /* strip domain whitespace (strip() in Python) */
+    char *d0 = dom;
+    while (*d0 == ' ' || *d0 == '\t') d0++;
+    size_t dlen = strlen(d0);
+    while (dlen > 0 && (d0[dlen-1] == ' ' || d0[dlen-1] == '\t')) d0[--dlen] = '\0';
+    for (char *q = d0; *q; q++) *q = (char)tolower((unsigned char)*q);
+    if (!*host || !*d0) return false;
+    if (strcmp(host, d0) == 0) return true;
+    size_t hlen2 = strlen(host), dlen2 = strlen(d0);
+    return hlen2 > dlen2 + 1 && host[hlen2 - dlen2 - 1] == '.' &&
+           strcmp(host + hlen2 - dlen2, d0) == 0;
+}
+
+static bool asm_truthy_str(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return false;
+    switch (v->type) {
+    case JSON_BOOL: return v->bool_val;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
+    case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+    default: return false;
+    }
+}
+
+bool asm_runtime_credentials_ready_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return false;
+    const json_t *runtime = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "runtime") : NULL;
+    if (!runtime || runtime->type != JSON_OBJECT) return false;
+    const json_t *api_key = json_obj_get(runtime, "api_key");
+    const json_t *base_url = json_obj_get(runtime, "base_url");
+    const char *bu = (base_url && base_url->type == JSON_STRING && base_url->str_val)
+                     ? base_url->str_val : NULL;
+    const json_t *cv = json_obj_get(fx, "api_key_callable");
+    bool callable = cv && cv->type == JSON_BOOL && cv->bool_val;
+    if (callable || (api_key && api_key->type == JSON_STRING && api_key->str_val && *api_key->str_val)) {
+        return asm_truthy_str(base_url);
+    }
+    /* _keyless_custom_base */
+    if (!bu || !*bu) return false;
+    return !asm_host_matches(bu, "openrouter.ai");
+}

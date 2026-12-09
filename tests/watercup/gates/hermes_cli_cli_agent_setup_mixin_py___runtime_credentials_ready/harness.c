@@ -1,25 +1,29 @@
-/* gate: hermes_cli_cli_agent_setup_mixin_py___runtime_credentials_ready — traced copy of hermes_cli_cli_agent_setup_mix_u_runtime_credentials_ready */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int hermes_cli_cli_agent_setup_mix_u_runtime_credentials_ready(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("hermes_cli_cli_agent_setup_mix_u_runtime_credentials_ready");
-    int result = hermes_cli_cli_agent_setup_mix_u_runtime_credentials_ready(input);
-    WCUP_VALINT(result);
+extern bool asm_runtime_credentials_ready_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("asm_runtime_credentials_ready_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = asm_runtime_credentials_ready_json(fx);
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("hermes_cli_cli_agent_setup_mix_u_runtime_credentials_ready");
+    WCUP_END("asm_runtime_credentials_ready_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s hermes_cli_cli_agent_setup_mix_u_runtime_credentials_ready <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

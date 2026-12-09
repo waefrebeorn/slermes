@@ -63,3 +63,25 @@ int hermes_cli_checkpoints_cmd_status(int argc, char **argv) {
     printf("Checkpoint status: no store backend linked in this build.\n");
     return 0;
 }
+
+/* PoP: ck_confirm_json @ hermes_cli/checkpoints.py:_confirm */
+/* fx = {"answer": str|null, "eof": bool} — input() seam as fixture data.
+ * EOF arm prints a newline in Python (unmeasured side effect). */
+bool ck_confirm_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "eof") : NULL;
+    if (ev && ev->type == JSON_BOOL && ev->bool_val) return false;
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "answer") : NULL;
+    if (!av || av->type != JSON_STRING || !av->str_val) return false;
+    const char *q = av->str_val;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    char low[64];
+    size_t pos = 0;
+    for (const char *t = q; *t && pos + 1 < sizeof(low); t++) {
+        unsigned char c = (unsigned char)*t;
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && (low[pos-1] == ' ' || low[pos-1] == '\t' ||
+                       low[pos-1] == '\n' || low[pos-1] == '\r')) pos--;
+    low[pos] = '\0';
+    return strcmp(low, "y") == 0 || strcmp(low, "yes") == 0;
+}
