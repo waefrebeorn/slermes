@@ -139,6 +139,11 @@ json_t *cc_flow_summary_placement(const json_t *compressed, const json_t *tail_m
 
 /* ── Summary failure / retry / fallback flows (seam-driven) ────────────── */
 /* _fallback_to_main_for_compression(e, reason, failed_model=None). Mutates state. */
+/* bind_session_state(session_db, session_id, persistence=None). Mutates state. */
+void cc_flow_bind_session_state(cc_flow_io_t *io, json_t *state,
+                                const json_t *session_db,
+                                const char *session_id,
+                                const json_t *persistence);
 void cc_flow_fallback_to_main_for_compression(cc_flow_io_t *io, json_t *state,
                                               const cc_flow_exc_t *e, const char *reason,
                                               const char *failed_model);

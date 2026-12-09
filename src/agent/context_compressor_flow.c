@@ -1538,3 +1538,62 @@ json_t *cc_flow_compress(cc_flow_io_t *io, json_t *state,
     json_free(canonical_messages); json_free(committed); json_free(compressed);
     return result;
 }
+/* PoP: cc_flow_bind_session_state @ agent/context_compressor.py:bind_session_state */
+/* session_db/persistence are borrowed json values (NULL = Python None).
+ * _session_db identity is node-pointer equality (Python `is`). Durable
+ * loads + discard + prune-rearm reset go through io seams. */
+void cc_flow_bind_session_state(cc_flow_io_t *io, json_t *state,
+                                const json_t *session_db,
+                                const char *session_id,
+                                const json_t *persistence) {
+    if (!state || state->type != JSON_OBJECT) return;
+    const char *sid = session_id ? session_id : "";
+    json_t *prepared = cc_state_get(state, "prepared_compaction");
+    const char *cur_sid = cc_state_str(state, "_session_id", "");
+    if (prepared && prepared->type != JSON_NULL && strcmp(sid, cur_sid) != 0) {
+        json_t *args = json_object();
+        json_set(args, "reason", json_string("session rebind"));
+        json_t *r = seam(io, "_prepared_discard", args);
+        if (r) json_free(r);
+    }
+    const json_t *eff_persistence = persistence;
+    if (!eff_persistence && session_db) {
+        /* Python `is` identity: same json node only. */
+        json_t *cur_db = cc_state_get(state, "_session_db");
+        if (cur_db == session_db)
+            eff_persistence = cc_state_get(state, "_persistence");
+    }
+    cc_state_set(state, "_session_db",
+                 session_db ? json_copy(session_db) : json_null());
+    cc_state_set(state, "_persistence",
+                 eff_persistence ? json_copy(eff_persistence) : json_null());
+    cc_state_set_str(state, "_session_id", sid);
+    cc_state_set_num(state, "_summary_failure_cooldown_until", 0.0);
+    cc_state_set_bool(state, "_cooldown_persist_failed", false);
+    cc_state_set_null(state, "_last_summary_error");
+    cc_state_set_num(state, "_consecutive_timeout_failures", 0.0);
+    cc_state_set_num(state, "_consecutive_truncation_failures", 0.0);
+    cc_state_set_num(state, "_fallback_compression_streak", 0.0);
+    cc_state_set_num(state, "_consecutive_overload_aborts", 0.0);
+    cc_state_set_num(state, "_ineffective_compression_count", 0.0);
+    cc_state_set_num(state, "_prellm_skip_count", 0.0);
+    cc_state_set_num(state, "_anti_thrash_recovery_deadline", 0.0);
+    cc_state_set_num(state, "_structural_no_op_backoff_until", 0.0);
+    cc_state_set_num(state, "_fallback_probe_at", 0.0);
+    static const char *const LOADS[] = {
+        "_reset_proactive_prune_rearm",
+        "get_active_compression_failure_cooldown",
+        "_load_fallback_compression_streak",
+        "_load_ineffective_compression_count",
+        "_load_anti_thrash_recovery_deadline",
+        "_load_fallback_probe_at",
+        "_load_consecutive_overload_aborts",
+        "_load_proactive_prune_rearm_tokens",
+        NULL,
+    };
+    for (int i = 0; LOADS[i]; i++) {
+        json_t *args = json_object();
+        json_t *r = seam(io, LOADS[i], args);
+        if (r) json_free(r);
+    }
+}
