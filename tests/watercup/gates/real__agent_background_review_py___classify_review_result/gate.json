@@ -7,7 +7,17 @@
   "py_module": "agent/background_review.py",
   "py_fn": "_classify_review_result",
   "inputs": [
-    "{\"actions\": [], \"expected\": \"none\"}"
+    "{}",
+    "{\"actions\":[\"Skill saved: foo\"]}",
+    "{\"actions\":[\"Memory updated\"]}",
+    "{\"actions\":[\"User profile: prefers dark\"]}",
+    "{\"actions\":[\"Skill one\",\"Memory two\"]}",
+    "{\"actions\":[\"Skipped: no skill worth saving\"]}",
+    "{\"actions\":[\"  Skill leading spaces\"]}",
+    "{\"actions\":[\"skill lowercase\"]}",
+    "{\"actions\":[\"MEMORY upper\"]}",
+    "{\"actions\":[]}",
+    "{\"actions\":[\"Skillful typing\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to classify_review_result (background_review_ports.c) with twin actions default mirrored; 11 cases (absent/empty -> none, Skill prefix, Memory prefix, User profile prefix, skill+memory combined, free-text mention stays none (prefix-based), leading spaces, lowercase, uppercase, Skillful prefix-not-word). No port change needed. Unmeasured: the 📝-prefixed form (port handles the emoji bytes) and non-English i18n label prefixes (twin sandbox locale labels coincide with the English prefixes here).",
   "note": "PORTED (measured shape). Classify review result empty arm (probe-adjusted)."
 }
