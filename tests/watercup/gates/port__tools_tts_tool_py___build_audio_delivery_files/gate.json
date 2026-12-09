@@ -7,11 +7,9 @@
   "py_module": "tools/tts_tool.py",
   "py_fn": "_build_audio_delivery_files",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"kind\": \"empty\"}",
+    "{\"kind\": \"single\"}",
+    "{\"kind\": \"oversize\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +31,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast PORT BLIND, 3 mismatches. C port tts_build_audio_delivery_files(out,sz) is a stub returning {\"files\":[]} and takes no (audio_paths, output_path, profile) parameters, so no fixture can reach it; twin discriminates (empty->ValueError, single->1 file, oversize->ValueError). Re-measurable once the port gains a real signature."
 }

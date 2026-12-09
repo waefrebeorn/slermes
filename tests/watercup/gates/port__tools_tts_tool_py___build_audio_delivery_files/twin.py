@@ -90,9 +90,37 @@ class _Twin(TwinBase):
     PY_FN = "_build_audio_delivery_files"
     C_FN = "tts_build_audio_delivery_files"
 
+    def call(self, inp, inputs, idx=0):
+        # Materialize temp audio files per kind; render
+        # exc:<Type> or "<count>|<combined>|<basenames>".
+        import json as _json
+        import sys as _sys
+        import tempfile
+        from pathlib import Path
+        fx = _json.loads(inp)
+        kind = fx.get("kind") or ""
+        d = Path(tempfile.mkdtemp(prefix="wc_tts_"))
+        paths = []
+        if kind == "single":
+            p = d / "chunk0.mp3"
+            p.write_bytes(b"x" * 10)
+            paths = [str(p)]
+        elif kind == "oversize":
+            p = d / "chunk0.mp3"
+            p.write_bytes(b"x" * 2000)
+            paths = [str(p)]
+        mod = _sys.modules.get("speech.synthesis.delivery")
+        profile = mod.AudioDeliveryProfile(platform="telegram", max_file_bytes=1000)
+        out_path = str(d / "out.mp3")
+        try:
+            final, combined = self._fn(paths, out_path, profile)
+        except Exception as exc:
+            return "exc:%s" % type(exc).__name__
+        names = ",".join(Path(p).name for p in final)
+        return "%d|%s|%s" % (len(final), combined, names)
+
     def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        c.valstr(result)
 
 
 _t = _Twin()
