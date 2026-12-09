@@ -990,6 +990,7 @@ void verification_classify(const char *command, const char *cwd,
     char *canonical = NULL;
     char **trailing = NULL; int trailing_n = 0;
     bool is_ad_hoc = false;
+    int match_status = exit_code;
 
     verify_match_t *m = verify_find_canonical_match(command, verify_commands, nvc, exit_code, 1);
     if (!m && nvc == 0) {
@@ -1003,6 +1004,7 @@ void verification_classify(const char *command, const char *cwd,
     } else if (m) {
         canonical = m->canonical;
         trailing = m->trailing; trailing_n = m->trailing_n;
+        if (m->has_status) match_status = m->status;
         free(m);
     }
     if (!canonical) return;
@@ -1012,7 +1014,7 @@ void verification_classify(const char *command, const char *cwd,
     snprintf(out->canonical_command, sizeof(out->canonical_command), "%s", canonical);
     out->kind = is_ad_hoc ? VERIFY_KIND_AD_HOC : verify_kind_for_command(canonical);
     out->scope = is_ad_hoc ? VERIFY_SCOPE_TARGETED : verify_scope_for_args(trailing, trailing_n);
-    out->status = (exit_code == 0) ? VERIFY_STATUS_PASSED : VERIFY_STATUS_FAILED;
+    out->status = (match_status == 0) ? VERIFY_STATUS_PASSED : VERIFY_STATUS_FAILED;
     out->exit_code = exit_code;
     snprintf(out->cwd, sizeof(out->cwd), "%s", cwd ? cwd : ".");
     snprintf(out->root, sizeof(out->root), "%s", root ? root : (cwd ? cwd : "."));

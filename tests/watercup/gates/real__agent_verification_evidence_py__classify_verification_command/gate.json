@@ -7,7 +7,14 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "classify_verification_command",
   "inputs": [
-    "{\"command\": \"\", \"expected\": \"None\"}"
+    "{\"command\":\"pytest -q\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"pytest -q\",\"exit_code\":1,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"pytest -q tests/test_x.py\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"echo hi\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"pytest -q\",\"exit_code\":0,\"facts\":null}",
+    "{\"command\":\"\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"true && pytest -q\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"pytest -q | tail -5\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verification_classify; twin strengthened to stub _project_facts with fixture facts (the generated twin called cwd='.' whose live facts are None in the sandbox, so every case answered None) and render kind|scope|status|canonical. 8 cases (pass/fail exit, targeted trailing arg, no-match None, facts=None None, empty command None, &&-chain attributed pass, pipeline-leading unattributed None). Port fix: evidence status now comes from the canonical match's segment status (m->status) instead of the shell exit_code, mirroring _classify_in_workspace's use of match[2]. Unmeasured: pipeline_status/PIPESTATUS arm (no C parameter yet), ad-hoc temp-script arm (path-resolution dependent), output_summary rendering. Sibling _find_canonical_match re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_py__classify_verification_command"
   ],
