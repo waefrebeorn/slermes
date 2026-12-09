@@ -7,11 +7,17 @@
   "py_module": "tools/todo_tool.py",
   "py_fn": "TodoStore._validate",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"id\": \"t1\", \"content\": \"do thing\", \"status\": \"IN_PROGRESS\"}",
+    "{\"content\": \"no id here\"}",
+    "{\"id\": \"  x  \", \"content\": \"  padded  \", \"status\": \"bogus\", \"parent\": \"p1\"}",
+    "{\"id\": \"a\", \"content\": \"self parent\", \"parent\": \"a\"}",
+    "{\"id\": \"nully\", \"content\": null}",
+    "{\"id\": \"empty\", \"content\": \"   \"}",
+    "{\"id\": 7, \"content\": 42}",
+    "[\"not\", \"a\", \"dict\"]",
+    "\"just a string\"",
+    "null",
+    "{\"id\": \"p\", \"content\": \"kid\", \"parent\": 0}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,8 +39,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_validate",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "IMPLEMENTED AND VERIFIED BEHAVIOURALLY (16 cases, 0 mismatches) -- see tests/test_todo_cap_validate_parity.py. THIS FUNCTION DID NOT EXIST in the C. Transcribed Python: non-dict -> placeholder; id strip() or '?'; EMPTY content is a ValueError (not a default); status strip().lower() with unknown -> pending; content passed through _cap_content; parent stripped and kept only when non-empty AND != the item's own id -- a self-parent would otherwise be its own child in the render tree. libjson rejects bare scalars, so the non-dict branch is decided on the first significant byte."
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): port was an echo stub (printed + returned input). Implemented TodoStore._validate faithfully: Python str() coercion of id/content/status (explicit null -> \"None\"), strip, empty-content ValueError (NULL -> ERROR:ValueError in harness), status whitelist, _cap_content 4000-char cap with marker, parent rules (falsy/self excluded). Twin renders compact JSON to match the port serializer. 11 fixtures. wc_fast MATCH REFUSED1 (the empty-content raise case is refused by the runner)."
 }

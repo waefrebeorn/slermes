@@ -20,7 +20,10 @@ int main(int argc, char **argv) {
     char * result = tdt_validate(argv[i]);
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? result : "");
+    /* NULL == Python ValueError (empty/missing content); the
+     * twin trace renders raises as ERROR:ValueError. */
+    WCUP_VALSTR(result ? result : "ERROR:ValueError");
+    free(result);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);
