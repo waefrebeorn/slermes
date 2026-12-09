@@ -235,17 +235,32 @@ char *cub_load_config(const char *config_path) {
 
 /* PoP: cub_is_enabled @ agent/curator_backup.py:is_enabled */
 bool cub_is_enabled(const char *config_yaml) {
-    /* Python: default ON. */
+    /* Python: bool(_load_config().get("enabled", True)) where
+     * _load_config is the curator.backup section dict; any
+     * unreadable config behaves as {} (default ON). The port's
+     * text seam now carries the section as JSON. */
     if (!config_yaml) return true;
-    const char *p = strstr(config_yaml, "curator_backup");
-    if (!p) return true;
-    const char *colon = strchr(p, ':');
-    if (!colon) return true;
-    const char *v = colon + 1;
-    while (*v == ' ' || *v == '\t') v++;
-    char *l = lowerdup(v);
-    bool r = l && (strcmp(l, "false") == 0 || strcmp(l, "0") == 0 || strcmp(l, "off") == 0) ? false : true;
-    free(l);
+    char *err = NULL;
+    json_t *root = json_parse(config_yaml, &err);
+    free(err);
+    if (!root || root->type != JSON_OBJECT) {
+        if (root) json_free(root);
+        return true;
+    }
+    const json_t *v = json_obj_get(root, "enabled");
+    bool r = true;
+    if (v) {
+        switch (v->type) {
+        case JSON_BOOL: r = v->bool_val; break;
+        case JSON_NUMBER: r = v->num_val != 0.0; break;
+        case JSON_STRING: r = v->str_val && v->str_val[0] != '\0'; break;
+        case JSON_NULL: r = false; break;
+        case JSON_ARRAY: r = json_array_size(v) > 0; break;
+        case JSON_OBJECT: r = json_object_size(v) > 0; break;
+        default: r = true; break;
+        }
+    }
+    json_free(root);
     return r;
 }
 
