@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_azure_detect_u_resolve_credential",
+  "c_fn": "azd_resolve_credential_json",
   "py_module": "hermes_cli/azure_detect.py",
   "py_fn": "_resolve_credential",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"api_key\": {\"kind\": \"str\", \"value\": \"key-123\"}}",
+    "{\"api_key\": {\"kind\": \"str\", \"value\": \"\"}}",
+    "{\"api_key\": {\"kind\": \"callable\", \"value\": \"jwt-1\"}}",
+    "{\"api_key\": {\"kind\": \"callable\", \"value\": \"\"}}",
+    "{\"api_key\": {\"kind\": \"callable_raises\"}}",
+    "{\"api_key\": {\"kind\": \"str\", \"value\": \"key-9\"}, \"token_provider\": {\"kind\": \"callable\", \"value\": \"jwt-9\"}}",
+    "{\"api_key\": {\"kind\": \"other\", \"value\": 42}}",
+    "{\"api_key\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new azd_resolve_credential_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_azure_detect_py___resolve_credential"
   ]

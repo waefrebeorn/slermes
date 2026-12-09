@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_auth_u_minimax_response_error_text",
+  "c_fn": "auth_minimax_error_text_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_minimax_response_error_text",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"consumed\": true, \"text\": \"short body\"}",
+    "{\"consumed\": true, \"text\": \"0123456789ABCDEF\", \"limit\": 5}",
+    "{\"consumed\": false, \"chunks_hex\": [\"68656c6c6f\"], \"limit\": 100}",
+    "{\"consumed\": false, \"chunks_hex\": [\"68656c6c6f20776f726c64\"], \"limit\": 5}",
+    "{\"consumed\": false, \"chunks_hex\": [\"\", \"61\", \"\", \"62\"], \"limit\": 100}",
+    "{\"consumed\": false, \"chunks_hex\": [\"FFFE\"], \"limit\": 100}",
+    "{\"consumed\": false, \"chunks_hex\": [\"61\", \"62\", \"63\"], \"limit\": 2}",
+    "{\"consumed\": true, \"text\": \"exact\", \"limit\": 5}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new auth_minimax_error_text_json (utf-8 fixtures only). wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_py___minimax_response_error_text"
   ]

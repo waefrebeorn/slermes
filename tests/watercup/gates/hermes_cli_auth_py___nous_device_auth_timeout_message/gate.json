@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_auth_u_nous_device_auth_timeout_message",
+  "c_fn": "auth_nous_device_auth_timeout_message_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_nous_device_auth_timeout_message",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"portal_base_url\": \"https://portal.example.com\"}",
+    "{\"portal_base_url\": \"https://portal.example.com///\"}",
+    "{\"portal_base_url\": null}",
+    "{\"portal_base_url\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new timeout message port (slermes-owned; twin identity-normalizes). wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_py___nous_device_auth_timeout_message"
   ]

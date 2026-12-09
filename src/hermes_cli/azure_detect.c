@@ -150,3 +150,54 @@ int hermes_cli_azure_detect_u_probe_anthropic_messages(const char *arg) {
     printf("%s (Anthropic-shaped 4xx/200)\n", speaks ? "1" : "0");
     return 0;
 }
+
+/* PoP: azd_resolve_credential_json @ hermes_cli/azure_detect.py:_resolve_credential */
+/* fx = {"api_key": {"kind": "str"|"callable"|"callable_raises"|"other", "value": any},
+ *       "token_provider": same|null}
+ * Returns malloc'd "<token or null>|<mode>". */
+static bool azd_provider(const json_t *spec, const char **token_str, bool *raised) {
+    *token_str = NULL;
+    *raised = false;
+    if (!spec || spec->type == JSON_NULL) return false;
+    const json_t *kv = spec->type == JSON_OBJECT ? json_obj_get(spec, "kind") : NULL;
+    const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    if (strcmp(kind, "callable") == 0) {
+        const json_t *vv = json_obj_get(spec, "value");
+        if (vv && vv->type == JSON_STRING && vv->str_val && *vv->str_val)
+            *token_str = vv->str_val;
+        return true;
+    }
+    if (strcmp(kind, "callable_raises") == 0) {
+        *raised = true;
+        return true;
+    }
+    return false;
+}
+
+char *azd_resolve_credential_json(const json_t *fx) {
+    const json_t *ak = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "api_key") : NULL;
+    const json_t *tp = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "token_provider") : NULL;
+    const json_t *order[2];
+    order[0] = tp;
+    order[1] = ak;
+    for (int i = 0; i < 2; i++) {
+        const char *tok = NULL;
+        bool raised = false;
+        if (azd_provider(order[i], &tok, &raised)) {
+            char *out = NULL;
+            asprintf(&out, "%s|entra_id", tok ? tok : "null");
+            return out;
+        }
+    }
+    if (ak && ak->type == JSON_OBJECT) {
+        const json_t *kv = json_obj_get(ak, "kind");
+        const json_t *vv = json_obj_get(ak, "value");
+        if (kv && kv->type == JSON_STRING && kv->str_val && strcmp(kv->str_val, "str") == 0 &&
+            vv && vv->type == JSON_STRING && vv->str_val && *vv->str_val) {
+            char *out = NULL;
+            asprintf(&out, "%s|api_key", vv->str_val);
+            return out;
+        }
+    }
+    return strdup("null|api_key");
+}

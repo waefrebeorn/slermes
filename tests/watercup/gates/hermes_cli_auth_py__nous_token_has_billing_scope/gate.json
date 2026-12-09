@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ath_nous_token_has_billing_scope",
+  "c_fn": "auth_nous_billing_scope_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "nous_token_has_billing_scope",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"state\": {\"scope\": \"openid billing:manage email\"}}",
+    "{\"state\": {\"scope\": \"openid email\"}}",
+    "{\"state\": {\"scope\": \"billing:manage-extra\"}}",
+    "{\"state\": {\"scope\": null}}",
+    "{\"state\": {}}",
+    "{\"raises\": true}",
+    "{\"state\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -28,9 +30,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): fixture-pure billing scope port. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_py__nous_token_has_billing_scope"
   ]

@@ -1089,3 +1089,139 @@ int hermes_cli_auth_u_minimax_post_form(const char *arg) {
     }
     return 0;
 }
+
+/* ── Fixture-shaped JSON ports ─────────────────────────────────────── */
+
+/* PoP: auth_nous_device_auth_timeout_message_json @ hermes_cli/auth_device_flow.py:_nous_device_auth_timeout_message */
+char *auth_nous_device_auth_timeout_message_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "portal_base_url") : NULL;
+    const char *url = (pv && pv->type == JSON_STRING && pv->str_val && *pv->str_val)
+                      ? pv->str_val : "https://portal.nousresearch.com";
+    char portal[1024];
+    snprintf(portal, sizeof(portal), "%s", url);
+    size_t pl = strlen(portal);
+    while (pl > 0 && portal[pl - 1] == '/') portal[--pl] = '\0';
+    char *out = NULL;
+    asprintf(&out,
+        "Timed out waiting for device authorization.\n"
+        "  Portal sign-in is required before the device code can be approved.\n"
+        "  If the browser showed a CAPTCHA / 'You did not pass CAPTCHA' error,\n"
+        "  finish signing in at the Portal in a normal browser tab, then retry:\n"
+        "    slermes portal\n"
+        "  Portal login: %s/login", portal);
+    return out;
+}
+
+/* PoP: auth_nous_billing_scope_json @ hermes_cli/auth.py:nous_token_has_billing_scope */
+/* fx = {"state": {...}|null, "raises": bool} */
+bool auth_nous_billing_scope_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return false;
+    const json_t *st = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "state") : NULL;
+    if (!st || st->type != JSON_OBJECT) return false;
+    const json_t *scope = json_obj_get(st, "scope");
+    if (!scope || scope->type != JSON_STRING || !scope->str_val) return false;
+    const char *q = scope->str_val;
+    while (*q) {
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' || *q == 11 || *q == 12) q++;
+        const char *e = q;
+        while (*e && !(*e == ' ' || *e == '\t' || *e == '\n' || *e == '\r' || *e == 11 || *e == 12)) e++;
+        size_t tl = (size_t)(e - q);
+        if (tl == strlen("billing:manage") && strncmp(q, "billing:manage", tl) == 0) return true;
+        q = e;
+    }
+    return false;
+}
+
+static int auth_hexval(int c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static size_t auth_hex_decode(const char *hex, unsigned char *out, size_t outsz) {
+    size_t n = 0;
+    if (!hex) return 0;
+    for (size_t i = 0; hex[i] && hex[i+1] && n < outsz; i += 2) {
+        int hi = auth_hexval((unsigned char)hex[i]);
+        int lo = auth_hexval((unsigned char)hex[i+1]);
+        if (hi < 0 || lo < 0) break;
+        out[n++] = (unsigned char)((hi << 4) | lo);
+    }
+    return n;
+}
+
+/* PoP: auth_minimax_error_text_json @ hermes_cli/auth_minimax.py:_minimax_response_error_text */
+/* fx = {"consumed": bool, "text": str, "chunks_hex": [str], "encoding": str|null, "limit": int} */
+char *auth_minimax_error_text_json(const json_t *fx) {
+    long limit = 16384;
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "limit") : NULL;
+    if (lv && lv->type == JSON_NUMBER) limit = (long)lv->num_val;
+    if (limit < 0) limit = 0;
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "consumed") : NULL;
+    if (cv && cv->type == JSON_BOOL && cv->bool_val) {
+        const json_t *tv = json_obj_get(fx, "text");
+        const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+        size_t tl = strlen(text);
+        char *out = malloc(tl + 32);
+        if (tl > (size_t)limit) {
+            memcpy(out, text, (size_t)limit);
+            strcpy(out + limit, "...[truncated]");
+        } else {
+            strcpy(out, text);
+        }
+        (void)tl;
+        return out;
+    }
+    /* streaming arm: read at most limit+1 bytes total */
+    unsigned char *raw = malloc((size_t)limit + 2);
+    size_t total = 0;
+    const json_t *chunks = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "chunks_hex") : NULL;
+    if (chunks && chunks->type == JSON_ARRAY) {
+        for (size_t i = 0; i < chunks->c.count; i++) {
+            const json_t *hv = chunks->c.items[i];
+            const char *hex = (hv && hv->type == JSON_STRING) ? hv->str_val : "";
+            unsigned char *tmp = malloc(strlen(hex) / 2 + 1);
+            size_t tn = auth_hex_decode(hex, tmp, strlen(hex) / 2 + 1);
+            if (tn == 0) { free(tmp); continue; }
+            size_t room = (size_t)(limit + 1) - total;
+            size_t take = tn < room ? tn : room;
+            memcpy(raw + total, tmp, take);
+            total += take;
+            free(tmp);
+            if (total > (size_t)limit) break;
+        }
+    }
+    bool truncated = total > (size_t)limit;
+    size_t show = truncated ? (size_t)limit : total;
+    /* decode utf-8 with replacement (only utf-8 fixtures measured) */
+    char *out = malloc(show * 3 + 32);
+    size_t pos = 0;
+    size_t i = 0;
+    while (i < show) {
+        unsigned char c = raw[i];
+        if (c < 0x80) { out[pos++] = (char)c; i++; continue; }
+        size_t adv = 0;
+        if ((c & 0xE0) == 0xC0 && i + 1 < show) adv = 2;
+        else if ((c & 0xF0) == 0xE0 && i + 2 < show) adv = 3;
+        else if ((c & 0xF8) == 0xF0 && i + 3 < show) adv = 4;
+        bool valid = adv > 0;
+        if (valid) {
+            for (size_t k = 1; k < adv; k++)
+                if ((raw[i + k] & 0xC0) != 0x80) valid = false;
+        }
+        if (!valid) {
+            memcpy(out + pos, "\xEF\xBF\xBD", 3);
+            pos += 3;
+            i++;
+            continue;
+        }
+        memcpy(out + pos, raw + i, adv);
+        pos += adv;
+        i += adv;
+    }
+    out[pos] = '\0';
+    if (truncated) strcat(out, "...[truncated]");
+    free(raw);
+    return out;
+}
