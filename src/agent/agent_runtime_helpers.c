@@ -288,14 +288,20 @@ int agent_runtime_helpers_reapply_reasoning_echo_for_provider(const char *arg) {
 
 /* PoP: agent_agent_runtime_helpers_cache_ttl_means_disabled @ agent/agent_runtime_helpers.py:cache_ttl_means_disabled */
 bool agent_runtime_helpers_cache_ttl_means_disabled(const char *ttl) {
-    if (!ttl || !*ttl) return true;
+    /* Python: valid tiers -> False; None/False -> True; otherwise
+     * str(ttl).lower() in ("off","false","disabled","no","none").
+     * Empty string therefore reads False (not a disable). */
+    if (!ttl) return true;
     if (strcmp(ttl, "5m") == 0 || strcmp(ttl, "1h") == 0) return false;
-    if (strcmp(ttl, "false") == 0 || strcmp(ttl, "off") == 0 ||
-        strcmp(ttl, "disabled") == 0 || strcmp(ttl, "no") == 0 ||
-        strcmp(ttl, "none") == 0 || strcmp(ttl, "False") == 0 ||
-        strcmp(ttl, "None") == 0)
-        return true;
-    return false;
+    char low[32];
+    size_t n = strlen(ttl);
+    if (n >= sizeof(low)) return false;
+    for (size_t i = 0; i < n; i++)
+        low[i] = (char)tolower((unsigned char)ttl[i]);
+    low[n] = 0;
+    return strcmp(low, "false") == 0 || strcmp(low, "off") == 0 ||
+           strcmp(low, "disabled") == 0 || strcmp(low, "no") == 0 ||
+           strcmp(low, "none") == 0;
 }
 
 /* PoP: agent_runtime_helpers__raw_cache_ttl_from_config @ agent/agent_runtime_helpers.py:_raw_cache_ttl_from_config */
@@ -306,8 +312,15 @@ char *agent_runtime_helpers__raw_cache_ttl_from_config(void) {
     if (!cfg) return strdup("auto");
     json_t *pc = json_object_get(cfg, "prompt_caching");
     json_t *ttl = pc ? json_object_get(pc, "cache_ttl") : NULL;
-    char *result = ttl && json_type(ttl) == JSON_STRING
-        ? strdup(json_string_value(ttl)) : strdup("auto");
+    char *result;
+    if (ttl && json_type(ttl) == JSON_STRING)
+        result = strdup(json_string_value(ttl));
+    else if (ttl && ttl->type == JSON_BOOL && !ttl->bool_val)
+        /* Python raw value False means disabled downstream
+         * (str(False).lower() == "false"); preserve that signal. */
+        result = strdup("false");
+    else
+        result = strdup("auto");
     /* pc is borrowed from cfg (json_object_get does not transfer
      * ownership); freeing it corrupts the heap. */
     json_free(cfg);

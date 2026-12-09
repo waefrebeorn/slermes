@@ -7,7 +7,19 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "prompt_caching_disabled_from_config",
   "inputs": [
-    "{\"config\": {\"prompt_caching\": {\"cache_ttl\": \"off\"}}, \"expected\": \"True\"}"
+    "{}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"5m\"}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"1h\"}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"off\"}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"OFF\"}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"\"}}}",
+    "{\"config\":{\"prompt_caching\":{}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":false}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":123}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"none\"}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"no\"}}}",
+    "{\"config\":{}}",
+    "{\"config\":{\"other\":1}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to agent_runtime_helpers_prompt_caching_disabled_from_config through the real config loader (temp SLERMES_HOME per case, twin defaults mirrored); 13 cases (twin-default off, valid tiers 5m/1h, off/OFF, empty string -> False, missing cache_ttl -> False, boolean false -> True, numeric ttl -> False, none/no -> True, empty-config twin-default arm, unrelated keys -> False). Port fixes: cache_ttl_means_disabled now lowercases before comparing (Python str(ttl).lower()) instead of a partial case list, and empty string reads False as in Python (was True); raw ttl loader maps JSON false to \"false\" so the disable signal survives the string-typed port. The sibling configured_cache_ttl gate re-measures MATCH after these changes.",
   "note": "PORTED (measured shape). Prompt caching disabled from config off arm (seam primed, probe-adjusted)."
 }
