@@ -23,6 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "note": "PORTED (measured shape). Orphaned tool-result removal (classifier seam)."
+  "classification": "DUPLICATE",
+  "note": "PORTED (measured shape). Orphaned tool-result removal (classifier seam).",
+  "previous_classification": "PORTED",
+  "superseded_by": "agent_context_compressor_sanitize_tool_pairs",
+  "relabel_note": "DUPLICATE (2026-12-08): harness was traced inline logic with bogus extern \u2014 fake PORTED. Canonical measured: agent_context_compressor_sanitize_tool_pairs."
 }

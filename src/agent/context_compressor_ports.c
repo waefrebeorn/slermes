@@ -660,6 +660,73 @@ static int cc_stp_str_in(char **set, size_t n, const char *s) {
     return 0;
 }
 
+/* PoP: cc_sanitize_tool_pairs @ agent/context_compressor.py:_sanitize_tool_pairs */
+/* Composes classify_tool_call_orphans (agent_runtime_helpers_gaps.c):
+ * drop orphaned tool results (expanded tool_call_id variants disjoint
+ * from surviving ids), then strip orphaned tool_calls whose variants
+ * miss result_ids -- except the trailing in-flight assistant turn.
+ * Variant expansion mirrors _expand_tool_id_variants (strip, whole,
+ * '|'-split). Returns serialized sanitized array. */
+
+extern json_t *classify_tool_call_orphans(const json_t *messages);
+
+static int cc_stp_ws(int c) {
+    return c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+/* expanded variants of one raw id value into buf (max 16) */
+static int cc_stp_expand_value(const json_t *v, char (*buf)[128], int max) {
+    if (!v || v->type != JSON_STRING || !v->str_val) return 0;
+    const char *s = v->str_val;
+    size_t len = strlen(s);
+    int n = 0;
+    const char *part = s;
+    for (size_t i = 0; i <= len; i++) {
+        if (i == len || s[i] == '|') {
+            const char *b = part, *e = s + i;
+            while (b < e && cc_stp_ws((unsigned char)*b)) b++;
+            while (e > b && cc_stp_ws((unsigned char)e[-1])) e--;
+            size_t ln = (size_t)(e - b);
+            if (ln > 0 && ln < 128 && n < max) {
+                memcpy(buf[n], b, ln);
+                buf[n][ln] = '\0';
+                n++;
+            }
+            part = s + i + 1;
+        }
+    }
+    /* whole stripped value first (Python adds whole before splits;
+     * order irrelevant for set membership) */
+    return n;
+}
+
+static int cc_stp_variants_of_tc(const json_t *tc, char (*buf)[128], int max) {
+    if (!tc || tc->type != JSON_OBJECT) return 0;
+    int n = 0;
+    n += cc_stp_expand_value(json_obj_get(tc, "call_id"), buf + n, max - n);
+    n += cc_stp_expand_value(json_obj_get(tc, "id"), buf + n, max - n);
+    n += cc_stp_expand_value(
+        json_obj_get(tc, "response_item_id"), buf + n, max - n);
+    return n;
+}
+
+static int cc_stp_in_set(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        json_t *it = arr->c.items[i];
+        if (it && it->type == JSON_STRING && it->str_val &&
+            strcmp(it->str_val, s) == 0)
+            return 1;
+    }
+    return 0;
+}
+
+static int cc_stp_intersects(const json_t *arr, char (*buf)[128], int n) {
+    for (int i = 0; i < n; i++)
+        if (cc_stp_in_set(arr, buf[i])) return 1;
+    return 0;
+}
+
 char *cc_sanitize_tool_pairs(const char *messages_json) {
     if (!messages_json) return strdup("[]");
     json_t *msgs = json_parse(messages_json, NULL);
@@ -667,63 +734,29 @@ char *cc_sanitize_tool_pairs(const char *messages_json) {
         if (msgs) json_free(msgs);
         return strdup("[]");
     }
+    json_t *cls = classify_tool_call_orphans(msgs);
+    json_t *surviving = json_get(cls, 0);
+    json_t *result_ids = json_get(cls, 1);
+    json_t *missing = json_get(cls, 3);
 
-    /* 1. surviving assistant tool_call ids */
-    char **surviving = calloc(msgs->c.count * 8 + 8, sizeof(char *));
-    size_t nsurv = 0;
-    for (size_t i = 0; i < msgs->c.count; i++) {
-        json_t *m = msgs->c.items[i];
-        if (!m || m->type != JSON_OBJECT || !cc_stp_role(m) ||
-            strcmp(cc_stp_role(m), "assistant") != 0) continue;
-        json_t *tcs = json_obj_get(m, "tool_calls");
-        if (!tcs || tcs->type != JSON_ARRAY || tcs->c.count == 0) continue;
-        for (size_t j = 0; j < tcs->c.count; j++) {
-            char *cid = cc_stp_tc_id(json_get(tcs, j));
-            if (cid[0]) surviving[nsurv++] = cid;
-            else free(cid);
-        }
-    }
-
-    /* 2. result ids */
-    char **results = calloc(msgs->c.count + 1, sizeof(char *));
-    size_t nres = 0;
-    for (size_t i = 0; i < msgs->c.count; i++) {
+    /* drop orphaned tool results */
+    for (long i = (long)msgs->c.count - 1; i >= 0; i--) {
         json_t *m = msgs->c.items[i];
         if (!m || m->type != JSON_OBJECT) continue;
         const char *role = cc_stp_role(m);
         if (!role || strcmp(role, "tool") != 0) continue;
-        const char *cid = json_get_str(m, "tool_call_id", "");
-        if (cid && cid[0]) results[nres++] = strdup(cid);
-    }
-
-    /* 3. remove orphaned results */
-    size_t n_orphaned = 0;
-    for (size_t i = 0; i < nres; i++)
-        if (!cc_stp_str_in(surviving, nsurv, results[i])) n_orphaned++;
-    if (n_orphaned > 0) {
-        for (long i = (long)msgs->c.count - 1; i >= 0; i--) {
-            json_t *m = msgs->c.items[i];
-            if (!m || m->type != JSON_OBJECT) continue;
-            const char *role = cc_stp_role(m);
-            if (!role || strcmp(role, "tool") != 0) continue;
-            const char *cid = json_get_str(m, "tool_call_id", "");
-            if (cid && cc_stp_str_in(results, nres, cid) &&
-                !cc_stp_str_in(surviving, nsurv, cid)) {
-                json_free(m);
-                memmove(&msgs->c.items[i], &msgs->c.items[i + 1],
-                        (msgs->c.count - (size_t)i - 1) * sizeof(json_t *));
-                msgs->c.count--;
-            }
+        char buf[16][128];
+        int n = cc_stp_expand_value(json_obj_get(m, "tool_call_id"), buf, 16);
+        if (n > 0 && !cc_stp_intersects(surviving, buf, n)) {
+            json_free(m);
+            memmove(&msgs->c.items[i], &msgs->c.items[i + 1],
+                    (msgs->c.count - (size_t)i - 1) * sizeof(json_t *));
+            msgs->c.count--;
         }
     }
 
-    /* 4. strip orphaned tool_calls */
-    size_t n_missing = 0;
-    for (size_t i = 0; i < nsurv; i++)
-        if (!cc_stp_str_in(results, nres, surviving[i])) n_missing++;
-    long stripped_msgs = 0;
-    if (n_missing > 0) {
-        /* trailing in-flight protection */
+    /* strip orphaned tool_calls */
+    if (missing && missing->type == JSON_ARRAY && missing->c.count > 0) {
         long idx = (long)msgs->c.count - 1;
         while (idx >= 0) {
             json_t *m = msgs->c.items[idx];
@@ -747,22 +780,27 @@ char *cc_sanitize_tool_pairs(const char *messages_json) {
             if (!tcs || tcs->type != JSON_ARRAY || tcs->c.count == 0) continue;
             json_t *kept = json_array();
             for (size_t j = 0; j < tcs->c.count; j++) {
-                char *cid = cc_stp_tc_id(json_get(tcs, j));
-                int miss = cc_stp_str_in(surviving, nsurv, cid) &&
-                           !cc_stp_str_in(results, nres, cid);
-                free(cid);
-                if (!miss) json_append(kept, json_copy(json_get(tcs, j)));
+                char buf[16][128];
+                int n = cc_stp_variants_of_tc(json_get(tcs, j), buf, 16);
+                if (cc_stp_intersects(result_ids, buf, n))
+                    json_append(kept, json_copy(json_get(tcs, j)));
             }
             if (json_len(kept) != json_len(tcs)) {
-                stripped_msgs++;
                 if (json_len(kept) > 0) {
                     json_set(m, "tool_calls", kept);
                 } else {
                     json_free(kept);
                     json_obj_del(m, "tool_calls");
-                    const char *content = json_get_str(m, "content", NULL);
-                    if (!content || !content[0] ||
-                        strspn(content, " \t\n\r") == strlen(content))
+                    json_t *content = json_obj_get(m, "content");
+                    int blank = 0;
+                    if (!content || content->type == JSON_NULL) blank = 1;
+                    else if (content->type == JSON_STRING) {
+                        const char *cs = content->str_val ? content->str_val : "";
+                        blank = strspn(cs, " \t\n\r\v\f") == strlen(cs);
+                    } else if (content->type == JSON_ARRAY &&
+                               content->c.count == 0)
+                        blank = 1;
+                    if (blank)
                         json_set(m, "content", json_string("(tool call removed)"));
                 }
             } else {
@@ -771,11 +809,7 @@ char *cc_sanitize_tool_pairs(const char *messages_json) {
         }
     }
 
-    for (size_t i = 0; i < nsurv; i++) free(surviving[i]);
-    for (size_t i = 0; i < nres; i++) free(results[i]);
-    free(surviving);
-    free(results);
-
+    json_free(cls);
     char *out = json_serialize(msgs);
     json_free(msgs);
     return out ? out : strdup("[]");
