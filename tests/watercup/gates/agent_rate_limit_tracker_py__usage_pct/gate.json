@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_rate_limit_tracker_usage_pct",
+  "c_fn": "rt_usage_pct_json",
   "py_module": "agent/rate_limit_tracker.py",
   "py_fn": "RateLimitBucket.usage_pct",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"bucket\": {\"limit\": 60, \"remaining\": 30, \"reset_seconds\": 0.0, \"captured_at\": 1000.0}}",
+    "{\"bucket\": {\"limit\": 0, \"remaining\": 0, \"reset_seconds\": 0.0, \"captured_at\": 1000.0}}",
+    "{\"bucket\": {\"limit\": 100, \"remaining\": 150, \"reset_seconds\": 0.0, \"captured_at\": 1000.0}}",
+    "{\"bucket\": {\"limit\": 3, \"remaining\": 1, \"reset_seconds\": 0.0, \"captured_at\": 1000.0}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,9 +26,9 @@
     "src"
   ],
   "py_fn_repaired_from": "usage_pct",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new rt_usage_pct_json port. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__agent_rate_limit_tracker_py__usage_pct"
   ]

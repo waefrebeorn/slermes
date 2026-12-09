@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_rate_limit_tracker_u_bucket_line",
+  "c_fn": "rt_bucket_line_json",
   "py_module": "agent/rate_limit_tracker.py",
   "py_fn": "_bucket_line",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"label\": \"Requests/min\", \"bucket\": {\"limit\": 0, \"remaining\": 0, \"reset_seconds\": 0.0, \"captured_at\": 1000.0}, \"now\": 1000.0}",
+    "{\"label\": \"Requests/min\", \"bucket\": {\"limit\": 60, \"remaining\": 30, \"reset_seconds\": 30, \"captured_at\": 1000.0}, \"now\": 1000.0}",
+    "{\"label\": \"Tokens/min\", \"bucket\": {\"limit\": 100000, \"remaining\": 250000, \"reset_seconds\": 45, \"captured_at\": 1000.0}, \"now\": 1000.0}",
+    "{\"label\": \"Tokens/hr\", \"bucket\": {\"limit\": 8000000, \"remaining\": 0, \"reset_seconds\": 3600, \"captured_at\": 1000.0}, \"now\": 1000.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new rt_bucket_line_json port. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__agent_rate_limit_tracker_py___bucket_line"
   ]

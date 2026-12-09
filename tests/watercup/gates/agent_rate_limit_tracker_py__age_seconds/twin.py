@@ -1,15 +1,27 @@
-"""twin for agent/rate_limit_tracker.py:age_seconds (thin: shared runtime, cross-OS)."""
+"""twin for agent/rate_limit_tracker.py:age_seconds."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/rate_limit_tracker.py"
     PY_FN = "age_seconds"
-    C_FN = "agent_rate_limit_tracker_age_seconds"
+    C_FN = "rt_age_seconds_json"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        import types as _t
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.rate_limit_tracker")
+        st = mod.RateLimitState(captured_at=fx.get("captured_at") or 0.0)
+        old = mod.time
+        mod.time = _t.SimpleNamespace(time=lambda: fx.get("now") or 0.0)
+        try:
+            return repr(float(st.age_seconds))
+        finally:
+            mod.time = old
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

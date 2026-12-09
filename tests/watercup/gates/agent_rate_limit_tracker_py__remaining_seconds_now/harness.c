@@ -1,25 +1,29 @@
-/* gate: agent_rate_limit_tracker_py__remaining_seconds_now — traced copy of agent_rate_limit_tracker_remaining_seconds_now */
+/* gate: rate_limit_tracker (wired) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include <math.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int agent_rate_limit_tracker_remaining_seconds_now(const char *input);
-
-static void trace_one(const char *input) {
-    WCUP_BEGIN("agent_rate_limit_tracker_remaining_seconds_now");
-    int result = agent_rate_limit_tracker_remaining_seconds_now(input);
-    WCUP_VALINT(result);
+extern double rt_remaining_seconds_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("rt_remaining_seconds_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    double r = rt_remaining_seconds_json(fx);
+    char buf[64]; if (isinf(r)) snprintf(buf, sizeof(buf), "inf"); else { for (int prec = 15; prec <= 17; prec++) { snprintf(buf, sizeof(buf), "%.*g", prec, r); if (strtod(buf, NULL) == r) break; } if (!strchr(buf, '.') && !strchr(buf, 'e') && !strchr(buf, 'E')) strncat(buf, ".0", sizeof(buf) - strlen(buf) - 1); } WCUP_VALSTR(buf);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("agent_rate_limit_tracker_remaining_seconds_now");
+    WCUP_END("rt_remaining_seconds_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s agent_rate_limit_tracker_remaining_seconds_now <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_rate_limit_tracker_format_rate_limit_compact",
+  "c_fn": "rt_format_compact_json",
   "py_module": "agent/rate_limit_tracker.py",
   "py_fn": "format_rate_limit_compact",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"state\": {\"captured_at\": 0.0}, \"now\": 1000.0}",
+    "{\"state\": {\"captured_at\": 1000.0, \"requests_min\": {\"limit\": 60, \"remaining\": 59, \"reset_seconds\": 0.0, \"captured_at\": 1000.0}}, \"now\": 1000.0}",
+    "{\"state\": {\"captured_at\": 1000.0, \"requests_min\": {\"limit\": 60, \"remaining\": 59, \"reset_seconds\": 0.0, \"captured_at\": 1000.0}, \"requests_hour\": {\"limit\": 3600, \"remaining\": 3000, \"reset_seconds\": 1800, \"captured_at\": 1000.0}, \"tokens_min\": {\"limit\": 100000, \"remaining\": 50000, \"reset_seconds\": 0.0, \"captured_at\": 1000.0}, \"tokens_hour\": {\"limit\": 8000000, \"remaining\": 7999856, \"reset_seconds\": 3600, \"captured_at\": 1000.0}}, \"now\": 1000.0}",
+    "{\"state\": {\"captured_at\": 1000.0, \"tokens_hour\": {\"limit\": 100, \"remaining\": 5, \"reset_seconds\": 61, \"captured_at\": 1000.0}}, \"now\": 1000.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new rt_format_compact_json port. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__agent_rate_limit_tracker_py__format_rate_limit_compact"
   ]

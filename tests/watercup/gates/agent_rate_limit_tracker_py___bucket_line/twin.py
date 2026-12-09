@@ -1,15 +1,31 @@
-"""twin for agent/rate_limit_tracker.py:_bucket_line (thin: shared runtime, cross-OS)."""
+"""twin for agent/rate_limit_tracker.py:_bucket_line."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/rate_limit_tracker.py"
     PY_FN = "_bucket_line"
-    C_FN = "agent_rate_limit_tracker_u_bucket_line"
+    C_FN = "rt_bucket_line_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        import types as _t
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.rate_limit_tracker")
+        bfx = fx.get("bucket") or {}
+        b = mod.RateLimitBucket(limit=bfx.get("limit") or 0, remaining=bfx.get("remaining") or 0,
+                                reset_seconds=bfx.get("reset_seconds") or 0.0,
+                                captured_at=bfx.get("captured_at") or 0.0)
+        old = mod.time
+        mod.time = _t.SimpleNamespace(time=lambda: fx.get("now") or 0.0)
+        try:
+            return mod._bucket_line(fx.get("label") or "", b)
+        finally:
+            mod.time = old
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

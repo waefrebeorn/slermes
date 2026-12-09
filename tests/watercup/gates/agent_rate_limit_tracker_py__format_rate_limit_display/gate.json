@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_rate_limit_tracker_format_rate_limit_display",
+  "c_fn": "rt_format_display_json",
   "py_module": "agent/rate_limit_tracker.py",
   "py_fn": "format_rate_limit_display",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"state\": {\"captured_at\": 0.0}, \"now\": 1000.0}",
+    "{\"state\": {\"captured_at\": 999.0, \"provider\": \"openai\", \"requests_min\": {\"limit\": 60, \"remaining\": 30, \"reset_seconds\": 30, \"captured_at\": 1000.0}}, \"now\": 1000.0}",
+    "{\"state\": {\"captured_at\": 900.0, \"requests_hour\": {\"limit\": 3600, \"remaining\": 3500, \"reset_seconds\": 3000, \"captured_at\": 1000.0}}, \"now\": 1000.0}",
+    "{\"state\": {\"captured_at\": 1000.0, \"requests_min\": {\"limit\": 100, \"remaining\": 10, \"reset_seconds\": 45, \"captured_at\": 1000.0}, \"tokens_min\": {\"limit\": 1000, \"remaining\": 100, \"reset_seconds\": 20, \"captured_at\": 1000.0}}, \"now\": 1000.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new rt_format_display_json port. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__agent_rate_limit_tracker_py__format_rate_limit_display"
   ]

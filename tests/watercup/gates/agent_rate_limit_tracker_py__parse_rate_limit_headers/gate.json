@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_rate_limit_tracker_parse_rate_limit_headers",
+  "c_fn": "rt_parse_headers_json",
   "py_module": "agent/rate_limit_tracker.py",
   "py_fn": "parse_rate_limit_headers",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"headers\": {\"x-ratelimit-limit-requests\": \"60\", \"x-ratelimit-remaining-requests\": \"59\", \"x-ratelimit-reset-requests\": \"12\"}, \"now\": 1000.0}",
+    "{\"headers\": {\"X-RateLimit-Limit-Tokens\": \"100000\", \"x-ratelimit-remaining-tokens-1h\": \"999\", \"x-ratelimit-reset-tokens-1h\": \"3600.5\"}, \"now\": 1000.0, \"provider\": \"openai\"}",
+    "{\"headers\": {\"content-type\": \"application/json\"}, \"now\": 1000.0}",
+    "{\"headers\": {}, \"now\": 1000.0}",
+    "{\"headers\": {\"x-ratelimit-limit-requests\": \"abc\", \"x-ratelimit-remaining-requests\": \"10\"}, \"now\": 1000.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new rt_parse_headers_json port. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__agent_rate_limit_tracker_py__parse_rate_limit_headers"
   ]
