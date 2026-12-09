@@ -7,7 +7,18 @@
   "py_module": "agent/anthropic_message_convert.py",
   "py_fn": "_is_bedrock_model_id",
   "inputs": [
-    "{\"model\": \"anthropic.claude-x\", \"expected\": \"True\"}"
+    "{}",
+    "{\"model\":\"us.anthropic.claude-3-5-sonnet-20241022-v2:0\"}",
+    "{\"model\":\"global.anthropic.claude-opus-4-6\"}",
+    "{\"model\":\"claude-opus-4-6\"}",
+    "{\"model\":\"EU.ANTHROPIC.CLAUDE-X\"}",
+    "{\"model\":\"apac.anthropic.claude-x\"}",
+    "{\"model\":\"xx.anthropic.claude-x\"}",
+    "{\"model\":\"my-anthropic-claude\"}",
+    "{\"model\":\"anthropic.claude-x\"}",
+    "{\"model\":\"\"}",
+    "{\"model\":\"anthropic/claude-opus-4-6\"}",
+    "{\"model\":\"au.anthropic.claude-haiku\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +33,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to is_bedrock_model_id (provider_anthropic.c, prefix-table port fixed under the normalize_model_name gate) with twin model default mirrored; 12 cases (absent/empty -> twin default True, us./global./apac./au. region prefixes, uppercase prefix, bare anthropic. prefix, slash imprint rejected, unknown xx. prefix rejected, substring-only mention rejected). No port change needed this round.",
   "note": "PORTED (measured shape). Is bedrock model id arm (probe-adjusted).",
   "supersedes": [
     "agent_anthropic_adapter_py___is_bedrock_model_id"
