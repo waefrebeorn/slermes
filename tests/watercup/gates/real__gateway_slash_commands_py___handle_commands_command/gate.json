@@ -26,6 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
   "note": "UNMEASURED (PY TARGET GONE): no _handle_commands_command def exists in LIVE gateway/slash_commands.py (grep of all _handle_*_command defs shows none). Kept, not deleted; cannot be measured until LIVE gains the target."
 }

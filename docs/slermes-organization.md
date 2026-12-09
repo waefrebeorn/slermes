@@ -140,6 +140,18 @@ Report runner verdicts, never label totals, as progress.
   probes), and `build/plugins.mk` now installs to `~/.slermes/`.
   Fresh census (wc_census, 2026-12-08): 22,456 gates — 8,718 sentinel
   (STUB_GATE), 13,737 wired, 2,930 unknown-symbol.
+- Fake-echo harness purge (2026-12-08): 3,264 gate harnesses share
+  one generated template — parse the fixture, echo its `expected`
+  field as the cup, call no port (sole extern is boilerplate).
+  Sampled gates MATCH under wc_fast by construction (the fixture
+  author's recorded answer compared to live Python; the C port is
+  never exercised). 3,255 of them were labelled PORTED. All 3,260
+  pure-template PORTED/UNMEASURED gates reclassified STUB_GATE with
+  the fingerprint in `relabel_note` (3 not-pure + 1 DUPLICATE
+  skipped, named in the commit). Rewiring a gate to its port and
+  measuring a discriminating verdict is what restores PORTED —
+  see should_probe_ollama_vision / inchannel_seed_allowed /
+  target_mirror_eligible / the conversation-compression pair.
 
 ## 6. Post-parity improvements (harvest list — parity first)
 
