@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ws_sessions_message_count",
-  "py_module": "hermes_state.py",
+  "py_module": "persistence/sqlite/conversation/_store/messages.py",
   "py_fn": "message_count",
   "inputs": [
     "hello",
@@ -26,11 +26,12 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: hermes_state.py does not expose message_count (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names persistence/sqlite/conversation/_store/messages.py:message_count and import+hasattr verifies it exists there (was labeled hermes_state.py). Requeued for measurement.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_state_py__message_count"
-  ]
+  ],
+  "previous_py_module": "hermes_state.py"
 }

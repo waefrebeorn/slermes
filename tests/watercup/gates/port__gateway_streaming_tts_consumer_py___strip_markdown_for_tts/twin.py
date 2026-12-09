@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/streaming_tts_consumer.py"
+    PY_MODULE = "tools/tts_text_normalize.py"
     PY_FN = "_strip_markdown_for_tts"
     C_FN = "stts_strip_markdown_for_tts"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "main",
-  "py_module": "tools/mcp_death_supervisor.py",
+  "py_module": "cli.py",
   "py_fn": "main",
   "inputs": [
     "hello",
@@ -26,9 +26,10 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
   "previous_classification": "DEAD_PATH",
   "dead_python_path": "tools/mcp_death_supervisor.py",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names cli.py:main and import+hasattr verifies it exists there (was labeled tools/mcp_death_supervisor.py). Requeued for measurement.",
+  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
+  "previous_py_module": "tools/mcp_death_supervisor.py"
 }

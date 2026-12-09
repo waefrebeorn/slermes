@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_hermes_root",
-  "py_module": "tools/bot_mode_dm.py",
+  "py_module": "tools/bot_mode_probe.py",
   "py_fn": "_hermes_root",
   "inputs": [
     "hello",
@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
-  "previous_classification": "DEAD_PATH"
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names tools/bot_mode_probe.py:_hermes_root and import+hasattr verifies it exists there (was labeled tools/bot_mode_dm.py). Requeued for measurement.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "tools/bot_mode_dm.py"
 }

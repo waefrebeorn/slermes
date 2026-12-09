@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/computer_use/tool.py"
+    PY_MODULE = "agent/monitoring/otlp_exporter.py"
     PY_FN = "is_available"
     C_FN = "is_available"
 

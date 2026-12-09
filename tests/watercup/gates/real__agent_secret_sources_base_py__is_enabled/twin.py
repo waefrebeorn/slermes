@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/secret_sources/base.py"
+    PY_MODULE = "agent/monitoring/otlp_exporter.py"
     PY_FN = "is_enabled"
     C_FN = "command_source_enabled"
 

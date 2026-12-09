@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "agent/plugin_stream_hooks.py"
     PY_FN = "_worker"
     C_FN = "yb_u_worker"
 

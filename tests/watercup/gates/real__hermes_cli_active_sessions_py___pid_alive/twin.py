@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/active_sessions.py"
+    PY_MODULE = "hermes_cli/update_lock.py"
     PY_FN = "_pid_alive"
     C_FN = "_pid_alive"
 

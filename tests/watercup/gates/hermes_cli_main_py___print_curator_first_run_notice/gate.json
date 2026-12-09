@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "main_u_print_curator_first_run_notice",
-  "py_module": "hermes_cli/main.py",
+  "py_module": "hermes_cli/update_cmd_maint.py",
   "py_fn": "_print_curator_first_run_notice",
   "inputs": [
     "hello",
@@ -27,7 +27,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real."
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names hermes_cli/update_cmd_maint.py:_print_curator_first_run_notice and import+hasattr verifies it exists there (was labeled hermes_cli/main.py). Requeued for measurement.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
+  "previous_py_module": "hermes_cli/main.py"
 }

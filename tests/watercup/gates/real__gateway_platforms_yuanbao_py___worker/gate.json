@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "_worker",
-  "py_module": "gateway/platforms/yuanbao.py",
+  "py_module": "agent/plugin_stream_hooks.py",
   "py_fn": "_worker",
   "inputs": [
     "hello",
@@ -26,12 +26,13 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
+  "classification": "UNMEASURED",
   "previous_classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/yuanbao.py",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names agent/plugin_stream_hooks.py:_worker and import+hasattr verifies it exists there (was labeled gateway/platforms/yuanbao.py). Requeued for measurement.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "gateway_platforms_yuanbao_py___worker"
-  ]
+  ],
+  "previous_py_module": "gateway/platforms/yuanbao.py"
 }

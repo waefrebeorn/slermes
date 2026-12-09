@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/update_cmd_git.py"
     PY_FN = "_mark_skip_upstream_prompt"
     C_FN = "main_u_mark_skip_upstream_prompt"
 

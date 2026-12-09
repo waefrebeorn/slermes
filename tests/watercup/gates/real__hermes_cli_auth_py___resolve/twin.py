@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
+    PY_MODULE = "tools/self_repo_guard.py"
     PY_FN = "_resolve"
     C_FN = "_resolve"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "ensure_gateway_service",
-  "py_module": "hermes_cli/gateway.py",
+  "py_module": "hermes_cli/gateway_setup_service.py",
   "py_fn": "ensure_gateway_service",
   "inputs": [
     "hello",
@@ -27,10 +27,11 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names hermes_cli/gateway_setup_service.py:ensure_gateway_service and import+hasattr verifies it exists there (was labeled hermes_cli/gateway.py). Requeued for measurement.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_gateway_py__ensure_gateway_service"
-  ]
+  ],
+  "previous_py_module": "hermes_cli/gateway.py"
 }

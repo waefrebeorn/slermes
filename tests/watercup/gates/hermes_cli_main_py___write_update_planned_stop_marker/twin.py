@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
+    PY_MODULE = "hermes_cli/update_cmd_windows.py"
     PY_FN = "_write_update_planned_stop_marker"
     C_FN = "main_u_write_update_planned_stop_marker"
 

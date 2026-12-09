@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/conversation/_store/search.py"
     PY_FN = "_trigram_eligible_tokens"
     C_FN = "hermes_state_trigram_eligible_tokens"
 

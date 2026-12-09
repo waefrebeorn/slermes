@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/secret_sources/bitwarden.py"
+    PY_MODULE = "tools/environments/file_sync.py"
     PY_FN = "_sha256_file"
     C_FN = "_sha256_file"
 

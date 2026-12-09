@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/helpers.py"
+    PY_MODULE = "agent/monitoring/otlp_exporter.py"
     PY_FN = "is_enabled"
     C_FN = "phl_is_enabled"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "send_message_parse_target_ref",
-  "py_module": "gateway/outbound/send.py",
+  "py_module": "gateway/outbound/targets.py",
   "py_fn": "_parse_target_ref",
   "inputs": [
     "hello",
@@ -30,10 +30,11 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "classification": "UNMEASURED",
+  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names gateway/outbound/targets.py:_parse_target_ref and import+hasattr verifies it exists there (was labeled gateway/outbound/send.py). Requeued for measurement.",
   "previous_classification": "DEAD_PATH",
   "supersedes": [
     "send_message_parse_target_ref"
-  ]
+  ],
+  "previous_py_module": "gateway/outbound/send.py"
 }

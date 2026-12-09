@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_death_supervisor.py"
+    PY_MODULE = "cli.py"
     PY_FN = "main"
     C_FN = "main"
 

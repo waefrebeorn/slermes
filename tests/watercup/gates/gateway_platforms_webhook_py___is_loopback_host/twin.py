@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway.platforms.webhook.py"
+    PY_MODULE = "gateway/platforms/webhook.py"
     PY_FN = "_is_loopback_host"
     C_FN = "is_loopback_host"
 
