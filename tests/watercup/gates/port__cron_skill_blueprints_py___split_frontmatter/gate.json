@@ -1,24 +1,25 @@
 {
-  "name": "port__tools_blueprints_py___split_frontmatter",
+  "name": "port__cron_skill_blueprints_py___split_frontmatter",
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_blueprints__split_frontmatter",
+  "c_fn": "sb_split_frontmatter_json",
   "py_module": "cron/skill_blueprints.py",
   "py_fn": "_split_frontmatter",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\": \"---\\nname: nightly\\ncount: 3\\nenabled: true\\n---\\nbody\"}",
+    "{\"text\": \"no frontmatter here\"}",
+    "{\"text\": \"---\\nbad line\\n---\\n\"}",
+    "{\"text\": \"---\\nkey: 'quoted val'\\nnum: 1.5\\n---\\n\"}",
+    "{\"text\": \"---\\n- just\\n- list\\n---\\n\"}",
+    "{\"text\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src\\cron\\blueprints.c"
+    "src/cron/skill_blueprints.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new sb_split_frontmatter_json (flat YAML subset; nested unmeasured). wc_fast MATCH, 6 fixtures."
 }

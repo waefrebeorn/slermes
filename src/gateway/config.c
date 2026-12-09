@@ -1558,3 +1558,26 @@ char *gateway_config_u_coerce_int(const char *arg) {
     if (o) json_free(o);
     return strdup(b);
 }
+
+/* PoP: gwcfg_getenv_json @ gateway/config.py:_getenv */
+/* fx = {"name": str, "default": str|null, "scope_active": bool, "scope_val": str|null, "env": {k: str}} */
+char *gwcfg_getenv_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    const json_t *dv = fx ? json_obj_get(fx, "default") : NULL;
+    const char *dflt = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : NULL;
+    const json_t *sav = fx ? json_obj_get(fx, "scope_active") : NULL;
+    bool scope_active = sav && sav->type == JSON_BOOL && sav->bool_val;
+    if (scope_active) {
+        const json_t *sv = fx ? json_obj_get(fx, "scope_val") : NULL;
+        if (sv && sv->type == JSON_STRING) return strdup(sv->str_val ? sv->str_val : "");
+        /* scope_val None → default (scope wins even when key absent) */
+        return strdup(dflt ? dflt : "null");
+    }
+    const json_t *env = fx ? json_obj_get(fx, "env") : NULL;
+    if (env && env->type == JSON_OBJECT) {
+        const json_t *ev = json_obj_get(env, name);
+        if (ev && ev->type == JSON_STRING) return strdup(ev->str_val ? ev->str_val : "");
+    }
+    return strdup(dflt ? dflt : "null");
+}

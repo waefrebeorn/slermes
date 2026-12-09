@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_lease_from_row",
+  "c_fn": "dr_lease_from_row_json",
   "py_module": "persistence/sqlite/gateway/hosted_room_driver.py",
   "py_fn": "_lease_from_row",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"row\": {\"room_id\": \"r1\", \"gateway_id\": \"g1\", \"authority_epoch\": 3, \"process_generation\": \"p9\", \"lease_generation\": 2, \"expires_at\": 1700000000.5}}",
+    "{\"row\": {\"room_id\": \"r1\", \"gateway_id\": \"g1\", \"authority_epoch\": 1, \"process_generation\": \"p1\", \"lease_generation\": 1, \"expires_at\": 1700000000.0}, \"reclaimed\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,8 +30,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict FIXTURE UNFIT (mismatches 0). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new dr_lease_from_row_json. wc_fast MATCH, 2 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

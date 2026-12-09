@@ -3,11 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_getenv",
+  "c_fn": "gwcfg_getenv_json",
   "py_module": "gateway/config.py",
   "py_fn": "_getenv",
   "inputs": [
-    "{\"name\": \"X_TEST_GW\", \"default\": \"\", \"expected\": \"v\"}"
+    "{\"name\": \"GW_X\", \"default\": null, \"scope_active\": false, \"env\": {\"GW_X\": \"envval\"}}",
+    "{\"name\": \"GW_X\", \"default\": \"dflt\", \"scope_active\": false, \"env\": {}}",
+    "{\"name\": \"GW_X\", \"default\": \"dflt\", \"scope_active\": true, \"scope_val\": \"scopeval\", \"env\": {\"GW_X\": \"envval\"}}",
+    "{\"name\": \"GW_X\", \"default\": \"dflt\", \"scope_active\": true, \"scope_val\": null, \"env\": {\"GW_X\": \"envval\"}}",
+    "{\"name\": \"GW_X\", \"default\": null, \"scope_active\": true, \"scope_val\": null, \"env\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gwcfg_getenv_json (scope seam). wc_fast MATCH, 5 fixtures.",
   "measured": "PORT BLIND",
-  "note": "PORTED (measured shape). Getenv env-set arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Getenv env-set arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

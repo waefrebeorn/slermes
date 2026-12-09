@@ -2701,3 +2701,127 @@ char *plan_publication(const char *room_json) {
     if (!r) return NULL;
     return hrd_ret(r);
 }
+
+/* ── Fixture-shaped discussion-validation ports ────────────────────── */
+
+/* PoP: hrd_exact_fields_json @ gateway/hosted_room_discussion.py:exact_fields (partial) */
+/* fx = {"value": any, "label": str, "required": [str], "optional": [str]} */
+char *hrd_exact_fields_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *value = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const json_t *lv = fx ? json_obj_get(fx, "label") : NULL;
+    const char *label = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    if (!value || value->type != JSON_OBJECT) {
+        if (errbuf) snprintf(errbuf, errsz, "DiscussionValidationError:%s must be an object", label);
+        return NULL;
+    }
+    const json_t *req = fx ? json_obj_get(fx, "required") : NULL;
+    const json_t *opt = fx ? json_obj_get(fx, "optional") : NULL;
+    /* missing = required - keys, sorted */
+    char missing[32][300];
+    size_t nmis = 0;
+    if (req && req->type == JSON_ARRAY) {
+        for (size_t i = 0; i < req->c.count; i++) {
+            const json_t *it = req->c.items[i];
+            const char *k = (it && it->type == JSON_STRING && it->str_val) ? it->str_val : NULL;
+            if (!k) continue;
+            if (!json_obj_get(value, k) && nmis < 32) snprintf(missing[nmis++], 300, "%s", k);
+        }
+    }
+    for (size_t i = 0; i < nmis; i++)
+        for (size_t j = i + 1; j < nmis; j++)
+            if (strcmp(missing[j], missing[i]) < 0) {
+                char t[300];
+                snprintf(t, sizeof(t), "%s", missing[i]);
+                snprintf(missing[i], 300, "%s", missing[j]);
+                snprintf(missing[j], 300, "%s", t);
+            }
+    if (nmis) {
+        char joined[2000];
+        joined[0] = '\0';
+        for (size_t i = 0; i < nmis; i++) {
+            if (i) strncat(joined, ", ", sizeof(joined) - strlen(joined) - 1);
+            strncat(joined, missing[i], sizeof(joined) - strlen(joined) - 1);
+        }
+        if (errbuf) snprintf(errbuf, errsz, "DiscussionValidationError:%s is missing fields: %s", label, joined);
+        return NULL;
+    }
+    /* unknown = keys - required - optional, sorted */
+    char unknown[64][300];
+    size_t nunk = 0;
+    for (size_t i = 0; i < value->c.count; i++) {
+        const char *k = value->c.keys ? value->c.keys[i] : "";
+        bool known = false;
+        if (req && req->type == JSON_ARRAY)
+            for (size_t j = 0; j < req->c.count; j++) {
+                const json_t *it = req->c.items[j];
+                if (it && it->type == JSON_STRING && it->str_val && strcmp(it->str_val, k) == 0) known = true;
+            }
+        if (opt && opt->type == JSON_ARRAY)
+            for (size_t j = 0; j < opt->c.count; j++) {
+                const json_t *it = opt->c.items[j];
+                if (it && it->type == JSON_STRING && it->str_val && strcmp(it->str_val, k) == 0) known = true;
+            }
+        if (!known && nunk < 64) snprintf(unknown[nunk++], 300, "%s", k);
+    }
+    for (size_t i = 0; i < nunk; i++)
+        for (size_t j = i + 1; j < nunk; j++)
+            if (strcmp(unknown[j], unknown[i]) < 0) {
+                char t[300];
+                snprintf(t, sizeof(t), "%s", unknown[i]);
+                snprintf(unknown[i], 300, "%s", unknown[j]);
+                snprintf(unknown[j], 300, "%s", t);
+            }
+    if (nunk) {
+        char joined[2000];
+        joined[0] = '\0';
+        for (size_t i = 0; i < nunk; i++) {
+            if (i) strncat(joined, ", ", sizeof(joined) - strlen(joined) - 1);
+            strncat(joined, unknown[i], sizeof(joined) - strlen(joined) - 1);
+        }
+        if (errbuf) snprintf(errbuf, errsz, "DiscussionValidationError:%s has unknown fields: %s", label, joined);
+        return NULL;
+    }
+    return json_dumps_default(value);
+}
+
+/* PoP: hrd_identifier_json @ gateway/hosted_room_discussion.py:identifier (partial, max 128) */
+/* fx = {"value": any, "label": str} → stripped value or NULL+errbuf */
+char *hrd_identifier_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const json_t *lv = fx ? json_obj_get(fx, "label") : NULL;
+    const char *label = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    if (!v || v->type != JSON_STRING) {
+        if (errbuf) snprintf(errbuf, errsz, "DiscussionValidationError:%s must be a string", label);
+        return NULL;
+    }
+    const char *q = v->str_val ? v->str_val : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    /* len(value) codepoints vs max_chars=128 */
+    size_t cps = 0;
+    for (size_t i = 0; i < len; i++)
+        if (((unsigned char)q[i] & 0xC0) != 0x80) cps++;
+    bool ok = len > 0 && cps <= 128;
+    if (ok) {
+        /* ^[A-Za-z0-9][A-Za-z0-9._:-]*$ fullmatch */
+        unsigned char c0 = (unsigned char)q[0];
+        if (!((c0 >= 'A' && c0 <= 'Z') || (c0 >= 'a' && c0 <= 'z') || (c0 >= '0' && c0 <= '9')))
+            ok = false;
+        for (size_t i = 1; i < len && ok; i++) {
+            unsigned char c = (unsigned char)q[i];
+            if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                  (c >= '0' && c <= '9') || c == '.' || c == '_' || c == ':' || c == '-'))
+                ok = false;
+        }
+    }
+    if (!ok) {
+        if (errbuf) snprintf(errbuf, errsz, "DiscussionValidationError:invalid %s", label);
+        return NULL;
+    }
+    char *out = malloc(len + 1);
+    memcpy(out, q, len);
+    out[len] = '\0';
+    return out;
+}

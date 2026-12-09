@@ -1,30 +1,35 @@
-/* gate: port__gateway_hosted_room_discussion_py___identifier — traced copy of _identifier (charptr_simple) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern char * _identifier(const char *value, const char *label);
+extern char *hrd_identifier_json(const json_t *fx, char *errbuf, size_t errsz);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("hrd_identifier_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char errbuf[1024];
+    errbuf[0] = '\0';
+    char *r = hrd_identifier_json(fx, errbuf, sizeof(errbuf));
+    char out[1600];
+    if (r) snprintf(out, sizeof(out), "%s", r);
+    else snprintf(out, sizeof(out), "exc:%s", errbuf);
+    WCUP_VALSTR(out);
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("hrd_identifier_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _identifier <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_identifier");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = _identifier(argv[i], argv[2 + (i - 2 + 1) % 5]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? result : "");
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_identifier");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

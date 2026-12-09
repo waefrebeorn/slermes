@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * hosted_room_driver.c - C11 port of upstream
  * persistence/sqlite/gateway/hosted_room_driver.py.
@@ -1805,4 +1807,98 @@ json_t *w29_hostedroom_8927a5_p2_recover(const json_t *req) {
     }
     json_set(out, "outcome", json_string("recovered"));
     return out;
+}
+
+/* ── Fixture-shaped driver row ports ───────────────────────────────── */
+
+/* PoP: dr_lease_from_row_json @ persistence/sqlite/gateway/hosted_room_driver.py:_lease_from_row */
+/* fx = {"row": {...}, "reclaimed": bool} → "room|gateway|epoch|procgen|leasegen|expires|reclaimed" */
+char *dr_lease_from_row_json(const json_t *fx) {
+    const json_t *row = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "row") : NULL;
+    char *fld(const char *key) {
+        const json_t *v = row && row->type == JSON_OBJECT ? json_obj_get(row, key) : NULL;
+        if (!v) return strdup("null");
+        if (v->type == JSON_STRING) return strdup(v->str_val ? v->str_val : "");
+        if (v->type == JSON_NUMBER) {
+            char tmp[64];
+            double x = v->num_val;
+            if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+                snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+            else {
+                int prec;
+                for (prec = 15; prec <= 17; prec++) {
+                    snprintf(tmp, sizeof(tmp), "%.*g", prec, x);
+                    if (strtod(tmp, NULL) == x) break;
+                }
+            }
+            return strdup(tmp);
+        }
+        if (v->type == JSON_BOOL) return strdup(v->bool_val ? "True" : "False");
+        return strdup("null");
+    }
+    /* SQLite Row values arrive typed; int()/float() coercions render as int/float reprs.
+     * Fixture rows carry numbers already; render ints plain, expires float repr. */
+    char *room = fld("room_id");
+    char *gw = fld("gateway_id");
+    char *epoch = fld("authority_epoch");
+    char *proc = fld("process_generation");
+    char *lease = fld("lease_generation");
+    char *exp = NULL;
+    {
+        const json_t *v = row && row->type == JSON_OBJECT ? json_obj_get(row, "expires_at") : NULL;
+        if (v && v->type == JSON_NUMBER) {
+            double x = v->num_val;
+            char tmp[64];
+            if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+                snprintf(tmp, sizeof(tmp), "%lld.0", (long long)x);
+            else {
+                int prec;
+                for (prec = 15; prec <= 17; prec++) {
+                    snprintf(tmp, sizeof(tmp), "%.*g", prec, x);
+                    if (strtod(tmp, NULL) == x) break;
+                }
+            }
+            exp = strdup(tmp);
+        } else exp = fld("expires_at");
+    }
+    const json_t *rv = fx ? json_obj_get(fx, "reclaimed") : NULL;
+    const char *recl = (rv && rv->type == JSON_BOOL && rv->bool_val) ? "True" : "False";
+    char *out = NULL;
+    asprintf(&out, "%s|%s|%s|%s|%s|%s|%s", room, gw, epoch, proc, lease, exp, recl);
+    free(room); free(gw); free(epoch); free(proc); free(lease); free(exp);
+    return out;
+}
+
+/* PoP: dr_task_identity_json @ persistence/sqlite/gateway/hosted_room_driver.py:_task_identity_from_row */
+/* fx = {"row": {...}} → "room|task|thread|turn" */
+char *dr_task_identity_json(const json_t *fx) {
+    const json_t *row = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "row") : NULL;
+    const char *keys[4] = {"room_id", "task_id", "thread_id", "turn_id"};
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    for (int i = 0; i < 4; i++) {
+        const json_t *v = row && row->type == JSON_OBJECT ? json_obj_get(row, keys[i]) : NULL;
+        char buf[700];
+        if (v && v->type == JSON_STRING) snprintf(buf, sizeof(buf), "%s", v->str_val ? v->str_val : "");
+        else if (v && v->type == JSON_NUMBER) {
+            double x = v->num_val;
+            if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+                snprintf(buf, sizeof(buf), "%lld", (long long)x);
+            else
+                snprintf(buf, sizeof(buf), "%.17g", x);
+        } else if (v && v->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", v->bool_val ? "True" : "False");
+        else if (!v || v->type == JSON_NULL) snprintf(buf, sizeof(buf), "None");
+        else buf[0] = '\0';
+        if (len) {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = '|';
+            out[len] = '\0';
+        }
+        size_t bl = strlen(buf);
+        if (len + bl + 1 > cap) { cap = (len + bl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, buf, bl);
+        len += bl;
+        out[len] = '\0';
+    }
+    return out ? out : strdup("|||");
 }

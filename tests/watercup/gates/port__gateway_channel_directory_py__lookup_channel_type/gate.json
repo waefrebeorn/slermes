@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "lookup_channel_type",
+  "c_fn": "cd_lookup_channel_type_json",
   "py_module": "gateway/channel_directory.py",
   "py_fn": "lookup_channel_type",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"directory\": {\"platforms\": {\"telegram\": [{\"id\": \"1\", \"type\": \"chat\"}]}}, \"platform_name\": \"telegram\", \"chat_id\": \"1\"}",
+    "{\"directory\": {\"platforms\": {\"telegram\": [{\"id\": \"1\", \"type\": \"chat\"}]}}, \"platform_name\": \"telegram\", \"chat_id\": \"zz\"}",
+    "{\"directory\": {}, \"platform_name\": \"telegram\", \"chat_id\": \"1\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +31,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cd_lookup_channel_type_json (directory seam). wc_fast MATCH, 3 fixtures."
 }

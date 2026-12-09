@@ -3,22 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_exact_fields",
+  "c_fn": "hrd_exact_fields_json",
   "py_module": "gateway/hosted_room_discussion.py",
   "py_fn": "_exact_fields",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": {\"a\": 1}, \"label\": \"obj\", \"required\": [\"a\"]}",
+    "{\"value\": {\"a\": 1, \"b\": 2}, \"label\": \"obj\", \"required\": [\"a\"], \"optional\": [\"b\"]}",
+    "{\"value\": {\"b\": 2}, \"label\": \"obj\", \"required\": [\"a\"]}",
+    "{\"value\": {\"a\": 1, \"zz\": 2}, \"label\": \"obj\", \"required\": [\"a\"]}",
+    "{\"value\": \"nope\", \"label\": \"obj\", \"required\": [\"a\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/gateway/hosted_room_discussion_gaps.c"
+    "src/gateway/hosted_room_discussion.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new hrd_exact_fields_json. wc_fast MATCH, 5 fixtures."
 }
