@@ -1761,6 +1761,102 @@ long cc_ensure_last_user_message_in_tail(const json_t *messages, long cut_idx,
     return adjusted;
 }
 
+
+/* PoP: cc_ground_historical_task_snapshot @ agent/context_compressor.py:_ground_historical_task_snapshot */
+/* Section spans use the same _HISTORICAL_TASK_SECTION_RE semantics as
+ * cc_validate_summary_user_provenance: header at line start, whitespace
+ * run containing a newline, lazy body to next "^## " line or EOS.
+ * Returns a NEW string. Caller frees. */
+static const char *cc_section_span(const char *text, const char *from,
+                                   const char **end_out) {
+    static const char *const HEADS[2] = {"## Historical Task Snapshot",
+                                         "## Active Task"};
+    for (const char *p = from; *p; p++) {
+        if (p != text && p[-1] != '\n') continue;
+        for (int h = 0; h < 2; h++) {
+            size_t hl = strlen(HEADS[h]);
+            if (strncmp(p, HEADS[h], hl) != 0) continue;
+            const char *q = p + hl;
+            int saw_nl = 0;
+            while (*q && cc_is_ws((unsigned char)*q)) {
+                if (*q == '\n') saw_nl = 1;
+                q++;
+            }
+            if (!saw_nl) continue;
+            const char *end = q;
+            while (*end) {
+                const char *nl = strchr(end, '\n');
+                if (!nl) { end += strlen(end); break; }
+                if (strncmp(nl + 1, "## ", 3) == 0) { end = nl + 1; break; }
+                end = nl + 1;
+            }
+            *end_out = end;
+            return p;
+        }
+    }
+    return NULL;
+}
+
+char *cc_ground_historical_task_snapshot(const char *summary,
+                                         const json_t *messages) {
+    if (!summary) summary = "";
+    char *snapshot = cc_latest_user_task_snapshot(messages);
+    if (!snapshot) return strdup(summary);
+    char *body = cc_strip_summary_prefix(summary);
+    static const char HEADING[] = "## Historical Task Snapshot";
+    size_t rlen = strlen(HEADING) + 1 + strlen(snapshot) + 2;
+    char *replacement = malloc(rlen + 1);
+    if (!replacement) { free(snapshot); free(body); return strdup(summary); }
+    snprintf(replacement, rlen + 1, "%s\n%s\n\n", HEADING, snapshot);
+    free(snapshot);
+    const char *end = NULL;
+    const char *first = cc_section_span(body, body, &end);
+    char *result;
+    if (!first) {
+        size_t need = strlen(replacement) + strlen(body) + 1;
+        result = malloc(need);
+        if (result) snprintf(result, need, "%s%s", replacement, body);
+    } else {
+        /* replace first section with replacement, drop later ones */
+        size_t cap = strlen(body) + strlen(replacement) + 1;
+        result = malloc(cap);
+        if (result) {
+            size_t off = 0;
+            const char *cursor = body;
+            int seen = 0;
+            result[0] = '\0';
+            for (;;) {
+                const char *mstart = cc_section_span(body, cursor, &end);
+                if (!mstart) {
+                    size_t tail = strlen(cursor);
+                    memcpy(result + off, cursor, tail);
+                    off += tail;
+                    result[off] = '\0';
+                    break;
+                }
+                size_t pre = (size_t)(mstart - cursor);
+                memcpy(result + off, cursor, pre);
+                off += pre;
+                if (!seen) {
+                    size_t rl = strlen(replacement);
+                    memcpy(result + off, replacement, rl);
+                    off += rl;
+                    seen = 1;
+                }
+                result[off] = '\0';
+                cursor = end;
+                if (!*cursor) break;
+            }
+        }
+    }
+    free(replacement);
+    free(body);
+    if (!result) return strdup(summary);
+    char *stripped = cc_strip_dup(result);
+    free(result);
+    return stripped;
+}
+
 /* PoP: cc_ensure_last_n_user_messages_in_tail @ agent/context_compressor.py:_ensure_last_n_user_messages_in_tail */
 long cc_ensure_last_n_user_messages_in_tail(const json_t *messages, long cut_idx,
                                             long head_end, long n) {

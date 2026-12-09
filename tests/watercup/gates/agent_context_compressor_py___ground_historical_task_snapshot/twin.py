@@ -1,15 +1,22 @@
-"""twin for agent/context_compressor.py:_ground_historical_task_snapshot (thin: shared runtime, cross-OS)."""
+"""twin for agent/context_compressor.py:_ground_historical_task_snapshot."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_ground_historical_task_snapshot"
-    C_FN = "ctxc_u_ground_historical_task_snapshot"
+    C_FN = "cc_ground_historical_task_snapshot"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        fn = getattr(mod, "_ground_historical_task_snapshot", None) or getattr(mod.ContextCompressor, "_ground_historical_task_snapshot")
+        return fn(fx.get("summary") or "", fx.get("messages") or [])
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
