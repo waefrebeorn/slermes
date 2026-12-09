@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cpl_entry_needs_refresh",
+  "c_fn": "cp_entry_needs_refresh",
   "py_module": "agent/credential_pool.py",
   "py_fn": "CredentialPool._entry_needs_refresh",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider\": \"anthropic\", \"expiring\": true, \"entry\": {\"auth_type\": \"api_key\"}}",
+    "{\"provider\": \"anthropic\", \"expiring\": true, \"entry\": {\"auth_type\": \"oauth\"}}",
+    "{\"provider\": \"anthropic\", \"expiring\": false, \"entry\": {\"auth_type\": \"oauth\"}}",
+    "{\"provider\": \"nous\", \"expiring\": true, \"entry\": {\"auth_type\": \"oauth\"}}",
+    "{\"provider\": \"nous\", \"hook\": true, \"expiring\": true, \"entry\": {\"auth_type\": \"oauth\"}}",
+    "{\"provider\": \"openai-codex\", \"expiring\": true, \"entry\": {\"auth_type\": \"oauth\", \"access_token\": \"tok\"}}",
+    "{\"provider\": \"openai-codex\", \"expiring\": false, \"entry\": {\"auth_type\": \"oauth\", \"access_token\": \"tok\"}}",
+    "{\"provider\": \"xai-oauth\", \"expiring\": true, \"entry\": {\"auth_type\": \"oauth\", \"access_token\": \"tok\"}}",
+    "{\"provider\": \"xai-oauth\", \"expiring\": false, \"entry\": {\"auth_type\": \"oauth\", \"access_token\": \"tok\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +31,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_entry_needs_refresh",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cp_entry_needs_refresh flow port with scripted io seams (fixture provider/hook/expiring). wc_fast MATCH, 9 fixtures."
 }
