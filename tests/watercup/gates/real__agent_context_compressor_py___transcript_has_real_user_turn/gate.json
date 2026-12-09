@@ -3,12 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_transcript_has_real_user_turn",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_transcript_has_real_user_turn",
   "inputs": [
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"hi\"}], \"synthetic_flags\": [false]}",
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"x\"}], \"synthetic_flags\": [true]}"
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"human turn\"}]}",
+    "{\"messages\": [{\"role\": \"assistant\", \"content\": \"x\"}]}",
+    "{\"messages\": []}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"Continue from the compressed conversation context above. This marker exists because no human user turn was available.\"}]}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"Continue from the compressed conversation context above. This marker exists because no human user turn was available.\"}, {\"role\": \"user\", \"content\": \"second is real\"}]}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"\"}, {\"role\": \"user\", \"content\": \"summary\", \"_compressed_summary\": true}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -24,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Real-user-turn presence scan.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to cc_transcript_has_real_user_turn. wc_fast MATCH, 6 fixtures."
 }

@@ -3,12 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_is_blank_user_turn",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_is_blank_user_turn",
   "inputs": [
-    "{\"message\": {\"role\": \"user\", \"content\": \"\"}, \"is_blank\": true}",
-    "{\"message\": {\"role\": \"user\", \"content\": \"hi\"}, \"is_blank\": false}"
+    "{\"role\": \"user\", \"content\": \"real text\"}",
+    "{\"role\": \"user\", \"content\": \"\"}",
+    "{\"role\": \"user\", \"content\": \"   \\n\\t  \"}",
+    "{\"role\": \"assistant\", \"content\": \"\"}",
+    "{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"  \"}]}",
+    "{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"hi\"}]}",
+    "{\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": \"https://x\"}}]}",
+    "{\"role\": \"user\", \"content\": [{\"type\": \"text\"}]}",
+    "{\"role\": \"user\", \"content\": null}",
+    "{\"role\": \"user\", \"content\": \"summary body\", \"_compressed_summary\": true}",
+    "{\"role\": \"user\", \"content\": [\"   \", {\"type\": \"input_text\", \"text\": \"\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -24,11 +33,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "context_compressor_is_blank_user_turn"
   ],
   "note": "PORTED (measured shape). Delegate to session_rules blank-turn test.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): blank port rewritten faithful (strip-semantics, part rules). wc_fast MATCH, 11 fixtures. Paraphrased summary arm unmeasured."
 }

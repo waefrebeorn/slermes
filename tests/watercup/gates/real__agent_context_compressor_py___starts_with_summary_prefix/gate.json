@@ -24,8 +24,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "DUPLICATE",
   "note": "PORTED (measured shape). Delegate to session_rules prefix test.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "DUPLICATE (2026-12-08): template harness never called a port; canonical keeper agent_context_compressor_py___starts_with_summary_prefix already PORTED.",
+  "superseded_by": "agent_context_compressor_py___starts_with_summary_prefix"
 }

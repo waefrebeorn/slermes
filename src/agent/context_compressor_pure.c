@@ -1541,32 +1541,36 @@ int cc_is_context_summary_message(const json_t *message) {
 /* ── user-turn predicates ───────────────────────────────────────────────── */
 
 /* PoP: cc_is_blank_user_turn @ agent/context_compressor.py:_is_blank_user_turn */
+static int cc_all_ws(const char *s) {
+    if (!s) return 1;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++)
+        if (!cc_is_ws(*p)) return 0;
+    return 1;
+}
+
 int cc_is_blank_user_turn(const json_t *message) {
     if (!message || message->type != JSON_OBJECT) return 0;
     if (strcmp(json_get_str(message, "role", ""), "user") != 0) return 0;
-    if (cc_has_compressed_summary_metadata(message)) return 0;
+    if (cc_is_context_summary_message(message)) return 0;
     json_t *content = json_obj_get(message, "content");
-    if (cc_is_context_summary_content(content)) return 0;
-    if (content == NULL || (content->type == JSON_STRING && strlen(content->str_val) == 0))
-        return 1;
+    if (!content || content->type == JSON_NULL) return 1;
+    if (content->type == JSON_STRING) return cc_all_ws(content->str_val);
     if (content->type != JSON_ARRAY) return 0;
-    if (json_len(content) == 0) return 1;
     int n = (int)json_len(content);
     for (int i = 0; i < n; i++) {
         json_t *part = json_get(content, (size_t)i);
+        int blank_part = 0;
         if (part && part->type == JSON_STRING) {
-            if (strlen(part->str_val) > 0) return 0;
-            continue;
-        }
-        if (part && part->type == JSON_OBJECT) {
+            blank_part = cc_all_ws(part->str_val);
+        } else if (part && part->type == JSON_OBJECT) {
             const char *t = json_get_str(part, "type", "");
             if (strcmp(t, "text") == 0 || strcmp(t, "input_text") == 0) {
-                const char *txt = json_get_str(part, "text", "");
-                if (strlen(txt) > 0) return 0;
-                continue;
+                json_t *txt = json_obj_get(part, "text");
+                blank_part = txt && txt->type == JSON_STRING &&
+                             cc_all_ws(txt->str_val);
             }
         }
-        return 0; /* image/audio/unknown structured block = user input */
+        if (!blank_part) return 0;
     }
     return 1;
 }
@@ -1628,8 +1632,23 @@ int cc_is_synthetic_compression_user_turn(const json_t *message) {
 int cc_is_actionable_user_turn(const json_t *message) {
     if (!message || message->type != JSON_OBJECT) return 0;
     if (strcmp(json_get_str(message, "role", ""), "user") != 0) return 0;
-    if (cc_has_compressed_summary_metadata(message)) return 0;
-    if (cc_is_context_summary_content(json_obj_get(message, "content"))) return 0;
+    /* display_kind rows are scaffolding unless /steer (STEER_DISPLAY_KIND) */
+    json_t *dk = json_obj_get(message, "display_kind");
+    int dk_truthy = 0;
+    if (dk) {
+        switch (dk->type) {
+        case JSON_BOOL: dk_truthy = dk->bool_val; break;
+        case JSON_NUMBER: dk_truthy = dk->num_val != 0.0; break;
+        case JSON_STRING: dk_truthy = dk->str_val && dk->str_val[0] != '\0'; break;
+        case JSON_ARRAY: dk_truthy = dk->c.count > 0; break;
+        case JSON_OBJECT: dk_truthy = dk->c.count > 0; break;
+        default: dk_truthy = 0; break;
+        }
+    }
+    int is_steer = dk && dk->type == JSON_STRING && dk->str_val &&
+                   strcmp(dk->str_val, "steer") == 0;
+    if ((dk_truthy && !is_steer) || cc_is_context_summary_message(message))
+        return 0;
     return !cc_is_blank_user_turn(message);
 }
 
