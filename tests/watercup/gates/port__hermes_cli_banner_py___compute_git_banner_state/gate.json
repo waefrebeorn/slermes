@@ -38,7 +38,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "PORTED",
-  "relabel_note": "NOT ARGV-GATEABLE: banner_compute_git_banner_state(out_json, out_sz) shells out to git for the current branch/dirty state, and LIVE Python inspects the same repository. The answer depends on the live worktree, not on an argument.\n\nIts previous PORTED claim was false: the harness did not compile (BUILD FAIL) and its cups "
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast NON-DISCRIMINATING. Port signature banner_compute_git_banner_state(out,sz) has no repo_dir param (Python _compute_git_banner_state(repo_dir=None) does), and each side resolves its own running-code checkout (Python: quarry via project_root_str with live git; C: exe dir/build dir -> baked env SHA or null). No fixture can make the sides observe the same repo through these signatures."
 }

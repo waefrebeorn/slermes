@@ -90,9 +90,34 @@ class _Twin(TwinBase):
     PY_FN = "_compute_git_banner_state"
     C_FN = "banner_compute_git_banner_state"
 
+    def call(self, inp, inputs, idx=0):
+        # Temp HERMES_HOME (no hermes-agent checkout there);
+        # render compact JSON like the C out-buffer.
+        import json as _json
+        import os as _os
+        import tempfile
+        home = tempfile.mkdtemp(prefix="wc_banner_")
+        old_home = _os.environ.get("HERMES_HOME")
+        old_shome = _os.environ.get("SLERMES_HOME")
+        old_sha = _os.environ.get("HERMES_BUILD_SHA")
+        _os.environ["HERMES_HOME"] = home
+        _os.environ.pop("SLERMES_HOME", None)
+        _os.environ.pop("HERMES_BUILD_SHA", None)
+        try:
+            r = self._fn(None)
+        finally:
+            if old_home is None:
+                _os.environ.pop("HERMES_HOME", None)
+            else:
+                _os.environ["HERMES_HOME"] = old_home
+            if old_shome is not None:
+                _os.environ["SLERMES_HOME"] = old_shome
+            if old_sha is not None:
+                _os.environ["HERMES_BUILD_SHA"] = old_sha
+        return _json.dumps(r, separators=(",", ":"))
+
     def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        c.valstr(result)
 
 
 _t = _Twin()
