@@ -13,14 +13,17 @@ int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s browser_supervisor_install_dialog_bridge <input>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("browser_supervisor_install_dialog_bridge");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    browser_supervisor_install_dialog_bridge();
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR("void");
+    /* Fixture is a JSON string session id; pass its content
+     * (strip quotes crudely -- ids in fixtures are plain). */
+    const char *sid = argv[i];
+    char sidbuf[256];
+    size_t sl = strlen(sid);
+    if (sl >= 2 && sid[0] == '"' && sid[sl - 1] == '"') {
+        snprintf(sidbuf, sizeof(sidbuf), "%.*s", (int)(sl - 2), sid + 1);
+        sid = sidbuf;
+    }
+    browser_supervisor_install_dialog_bridge(sid);
+    WCUP_VALSTR("returned");
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

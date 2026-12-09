@@ -7,11 +7,9 @@
   "py_module": "browser/supervisor_dialogs.py",
   "py_fn": "_install_dialog_bridge",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "\"abc\"",
+    "\"0123456789abcdefghij\"",
+    "\"\""
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
-  "previous_classification": "DEAD_PATH"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast PORT BLIND, 3 mismatches. Python _install_dialog_bridge is an async DialogSupervisionMixin method issuing 3 _cdp_quiet calls (AddScript/Fetch.enable/Runtime.evaluate with sid truncated to 16 chars); twin records them with a fake CDP and discriminates. C port browser_supervisor_install_dialog_bridge is log-only (no CDP seam calls). Re-measurable once the port drives the CDP seam.",
+  "previous_classification": "UNMEASURED"
 }
