@@ -471,37 +471,153 @@ char ***verify_equivalent_needles(char **needle, int m, int *out_count, int **ou
     return out;
 }
 
-/* PoP: verify_find_canonical_match @ agent/verification_evidence.py:_find_canonical_match */
-verify_match_t *verify_find_canonical_match(const char *command,
-                                            char **canonical_commands, int nc) {
-    int seg_count; int *seg_lens;
-    char ***segs = verify_split_segments(command, &seg_count, &seg_lens);
-    if (!segs) return NULL;
-    verify_match_t *result = NULL;
-    for (int ci = 0; ci < nc && !result; ci++) {
-        int nl; char **needle = verify_canonical_tokens(canonical_commands[ci], &nl);
-        if (!needle || nl == 0) { free_tokens(needle, nl); continue; }
-        for (int si = 0; si < seg_count && !result; si++) {
-            int cand_n; char **cand = verify_strip_command_prefix(segs[si], seg_lens[si], &cand_n);
-            int eq_count; int *eq_lens;
-            char ***eqs = verify_equivalent_needles(needle, nl, &eq_count, &eq_lens);
-            for (int ei = 0; ei < eq_count && !result; ei++) {
-                int el = eq_lens[ei];
-                if (cand_n >= el && verify_find_subsequence(cand, cand_n, eqs[ei], el) == 0) {
-                    result = (verify_match_t*)malloc(sizeof(verify_match_t));
-                    result->canonical = xstrdup(canonical_commands[ci]);
-                    int trail = cand_n - el;
-                    result->trailing = (char**)malloc((trail>0?trail:1)*sizeof(char*));
-                    result->trailing_n = trail;
-                    for (int t = 0; t < trail; t++) result->trailing[t] = xstrdup(cand[el + t]);
+/* PoP: _normalize_tokens + _find_canonical_match @ agent/verification_evidence.py */
+extern json_t *ve_split_shell_segments(const char *command, bool posix);
+extern bool ve_segment_status_pub(const json_t *segments, long match_index, long exit_code, long *out);
+static int ve_is_interpreter_token(const char *token);
+
+static char *ve_interpreter_family(const char *token) {
+    if (!ve_is_interpreter_token(token)) return NULL;
+    const char *name = token;
+    for (const char *p = token; *p; p++)
+        if (*p == '/' || *p == 92) name = p + 1;
+    while (name[0] == '.' && name[1] == '/') name += 2;
+    char buf[256];
+    snprintf(buf, sizeof(buf), "%s", name);
+    size_t bl = strlen(buf);
+    static const char *sufs[] = {".exe", ".bat", ".cmd"};
+    for (int i = 0; i < 3; i++) {
+        size_t sl = strlen(sufs[i]);
+        if (bl >= sl) {
+            int eq = 1;
+            for (size_t k = 0; k < sl; k++) {
+                char a = buf[bl - sl + k];
+                if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+                if (a != sufs[i][k]) eq = 0;
+            }
+            if (eq) { buf[bl - sl] = '\0'; bl -= sl; break; }
+        }
+    }
+    while (bl > 0 && ((buf[bl-1] >= '0' && buf[bl-1] <= '9') || buf[bl-1] == '.'))
+        buf[--bl] = '\0';
+    return xstrdup(strcmp(buf, "py") == 0 ? "python" : buf);
+}
+
+static int ve_is_harmless_flag(const char *t) {
+    if (!t || t[0] != '-' || !t[1]) return 0;
+    const char *p = t + 1;
+    const char *q = p;
+    while (*q && strchr("IBuEsSOd", *q)) q++;
+    if (q > p && *q == '\0') return 1;
+    if (p[0] == '3') {
+        const char *r = p + 1;
+        if (*r == '\0') return 1;
+        if (*r == '.') {
+            r++;
+            int d = 0;
+            while (*r >= '0' && *r <= '9') { r++; d++; }
+            if (d && *r == '\0') return 1;
+        }
+        return 0;
+    }
+    if (p[0] == 'W' || p[0] == 'X') return 1;
+    return 0;
+}
+
+static char **ve_normalize_tokens(char **tokens, int n, int *out_n) {
+    char **out = malloc((size_t)(n > 0 ? n : 1) * sizeof(char *));
+    int m = 0;
+    int i = 0;
+    while (i < n) {
+        char *fam = ve_interpreter_family(tokens[i]);
+        if (fam) {
+            int is_py = strcmp(fam, "python") == 0;
+            out[m++] = fam;
+            i++;
+            if (is_py) {
+                while (i < n && ve_is_harmless_flag(tokens[i])) {
+                    i += (strcmp(tokens[i], "-W") == 0 || strcmp(tokens[i], "-X") == 0) ? 2 : 1;
                 }
             }
-            for (int ei = 0; ei < eq_count; ei++) free_tokens(eqs[ei], eq_lens[ei]);
-            free(eqs); free(eq_lens);
+        } else {
+            const char *t = tokens[i];
+            while (t[0] == '.' && t[1] == '/') t += 2;
+            out[m++] = xstrdup(t);
+            i++;
         }
+    }
+    *out_n = m;
+    return out;
+}
+
+verify_match_t *verify_find_canonical_match(const char *command,
+                                            char **canonical_commands, int nc,
+                                            int exit_code, int attributed) {
+    json_t *segs = ve_split_shell_segments(command ? command : "", true);
+    if (!segs || segs->type != JSON_ARRAY) { json_free(segs); return NULL; }
+    size_t nseg = json_len(segs);
+    verify_match_t *result = NULL;
+    for (int ci = 0; ci < nc && !result; ci++) {
+        int nl;
+        char **needle = verify_canonical_tokens(canonical_commands[ci], &nl);
+        if (!needle || nl == 0) { free_tokens(needle, nl); continue; }
+        int eq_count; int *eq_lens;
+        char ***eqs = verify_equivalent_needles(needle, nl, &eq_count, &eq_lens);
+        for (size_t si = 0; si < nseg && !result; si++) {
+            const json_t *seg = json_get(segs, si);
+            const json_t *toks = seg ? json_obj_get(seg, "tokens") : NULL;
+            int tn0 = (toks && toks->type == JSON_ARRAY) ? (int)json_len(toks) : 0;
+            char **cand0 = NULL;
+            if (tn0 > 0) {
+                cand0 = malloc((size_t)tn0 * sizeof(char *));
+                if (!cand0) break;
+                for (int t = 0; t < tn0; t++) {
+                    const json_t *tv = json_get(toks, t);
+                    const char *ts = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+                    size_t ln = strlen(ts) + 1;
+                    cand0[t] = malloc(ln);
+                    if (cand0[t]) memcpy(cand0[t], ts, ln);
+                }
+            }
+            int sn;
+            char **stripped = verify_strip_command_prefix(cand0, tn0, &sn);
+            int nn;
+            char **norm = ve_normalize_tokens(stripped, sn, &nn);
+            long st = 0;
+            int has_status = ve_segment_status_pub(segs, (long)si, exit_code, &st);
+            if (has_status || !attributed) {
+                for (int ei = 0; ei < eq_count && !result; ei++) {
+                    int en;
+                    char **cand_eq = ve_normalize_tokens(eqs[ei], eq_lens[ei], &en);
+                    int match = (nn >= en);
+                    for (int t = 0; match && t < en; t++)
+                        if (strcmp(norm[t], cand_eq[t]) != 0) match = 0;
+                    if (match) {
+                        result = (verify_match_t*)calloc(1, sizeof(verify_match_t));
+                        result->canonical = xstrdup(canonical_commands[ci]);
+                        int trail = nn - en;
+                        result->trailing = malloc((size_t)(trail > 0 ? trail : 1) * sizeof(char *));
+                        result->trailing_n = trail;
+                        for (int t = 0; t < trail; t++) result->trailing[t] = xstrdup(norm[en + t]);
+                        result->status = (int)st;
+                        result->has_status = has_status;
+                    }
+                    for (int t = 0; t < en; t++) free(cand_eq[t]);
+                    free(cand_eq);
+                }
+            }
+            for (int t = 0; t < nn; t++) free(norm[t]);
+            free(norm);
+            if (cand0) {
+                for (int t = 0; t < tn0; t++) free(cand0[t]);
+                free(cand0);
+            }
+        }
+        for (int ei = 0; ei < eq_count; ei++) free_tokens(eqs[ei], eq_lens[ei]);
+        free(eqs); free(eq_lens);
         free_tokens(needle, nl);
     }
-    verify_free_segments(segs, seg_count, seg_lens);
+    json_free(segs);
     return result;
 }
 
@@ -893,7 +1009,7 @@ void verification_classify(const char *command, const char *cwd,
     char **trailing = NULL; int trailing_n = 0;
     bool is_ad_hoc = false;
 
-    verify_match_t *m = verify_find_canonical_match(command, verify_commands, nvc);
+    verify_match_t *m = verify_find_canonical_match(command, verify_commands, nvc, exit_code, 1);
     if (!m && nvc == 0) {
         int an;
         char **am = verify_find_ad_hoc_match(command, root, exit_code, &an);

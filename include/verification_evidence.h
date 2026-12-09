@@ -91,9 +91,10 @@ char **verify_strip_command_prefix(char **tokens, int n, int *out_n);
 char ***verify_equivalent_needles(char **needle, int m, int *out_count, int **out_lens);
 /* Find (canonical, trailing_args) for the first matching canonical command.
  * Returns a malloc'd struct (caller frees) or NULL. */
-typedef struct { char *canonical; char **trailing; int trailing_n; } verify_match_t;
+typedef struct { char *canonical; char **trailing; int trailing_n; int status; int has_status; } verify_match_t;
 verify_match_t *verify_find_canonical_match(const char *command,
-                                            char **canonical_commands, int nc);
+                                            char **canonical_commands, int nc,
+                                            int exit_code, int attributed);
 /* Derive the verification kind from a canonical command string. */
 verify_kind_t verify_kind_for_command(const char *canonical);
 /* Does an argument look like a test/file target? */
