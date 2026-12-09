@@ -41,6 +41,37 @@ import time as _time
 if not hasattr(_time, "tzset"):
     _time.tzset = lambda: None
 
+# hermes_bootstrap (imported by agent modules) resolves Path.home() at import
+# time and sys.exit(1)s when no home resolves. In a stripped-env twin server
+# that kills every gate whose module graph touches it -- surfacing far away
+# as TWIN ERROR SystemExit: 1, or PY TARGET GONE once an earlier gate in the
+# chunk happened to set HOME itself. When Path.home() cannot resolve, fall
+# back to the sandbox home the caller already chose (SLERMES_HOME /
+# HERMES_HOME) as USERPROFILE/HOME. Same recording-the-difference pattern as
+# the tzset shim above.
+try:
+    Path.home()
+except Exception:
+    _sandbox_home = os.environ.get("SLERMES_HOME") or os.environ.get("HERMES_HOME")
+    if _sandbox_home:
+        os.environ.setdefault("USERPROFILE", _sandbox_home)
+        os.environ.setdefault("HOME", _sandbox_home)
+
+# Same import-time trap, next layer: hermes_bootstrap's activate_dependencies
+# reads the COMMITTED environment selection from <HERMES_HOME>/installs/<key>.
+# The twin sandbox home accumulates a half-repaired installs/ tree (bootstrap
+# repair attempts during twin imports), after which every module touching
+# hermes_bootstrap exits SystemExit(1) on a phantom venv -- chunk-state
+# dependent, so the same gate flips between answers run to run. Upstream's
+# own contract for "a launcher prepared this interpreter" is
+# HERMES_INSTALL_STATE_DIR: with it named, start-up repairs nothing and
+# selects no recorded environment (pm.environments.named_install_state_dir).
+# The twin interpreter IS the quarry venv the runner named, so name the
+# sandbox as its install state when the caller did not.
+_sandbox_home = os.environ.get("SLERMES_HOME") or os.environ.get("HERMES_HOME")
+if _sandbox_home and not os.environ.get("HERMES_INSTALL_STATE_DIR"):
+    os.environ["HERMES_INSTALL_STATE_DIR"] = str(Path(_sandbox_home).resolve())
+
 
 def load_live(py_module: str):
     """Load a quarry module inside its real package context.

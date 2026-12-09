@@ -5,7 +5,7 @@ rules instead of inlining box-specific paths. Resolution order for the live
 quarry (the Hermes Python tree the C ports are verified against):
 
   1. WATERCUP_QUARRY env var (explicit override, any OS)
-  2. <repo>/.hermes/quarry-path or ~/.hermes/quarry-path (one-line file)
+  2. <repo>/.slermes/quarry-path or ~/.slermes/quarry-path (legacy .hermes fallback)
   3. git config slermes.quarry (repo-local, then global)
   4. sibling directory 'hermes-agent' containing agent/ + gateway/
   5. any sibling of the repo containing agent/ + gateway/ (name-agnostic)
@@ -28,7 +28,18 @@ def _is_quarry(p: Path) -> bool:
 
 
 def _from_config_file() -> Path | None:
-    for base in (REPO / ".hermes", Path.home() / ".hermes"):
+    # Slermes identity first (.slermes), legacy .hermes as fallback. The home
+    # bases are built lazily inside the try: Path.home() RAISES RuntimeError
+    # when neither HOME nor USERPROFILE resolves (stripped-env twin servers),
+    # and evaluating it in the loop tuple killed quarry resolution for every
+    # gate in the chunk -- surfacing as PY TARGET GONE / TWIN ERROR far from
+    # the cause. No determinable home just means this rule cannot apply.
+    bases = [REPO / ".slermes", REPO / ".hermes"]
+    try:
+        bases += [Path.home() / ".slermes", Path.home() / ".hermes"]
+    except Exception:
+        pass
+    for base in bases:
         f = base / "quarry-path"
         try:
             if f.is_file():
@@ -81,7 +92,7 @@ def quarry_root() -> Path:
         return parent  # legacy: quarry packages sat directly in the parent
     raise RuntimeError(
         "watercup: cannot locate the live quarry (need a tree with agent/ + "
-        "gateway/). Set WATERCUP_QUARRY, write .hermes/quarry-path, or "
+        "gateway/). Set WATERCUP_QUARRY, write .slermes/quarry-path, or "
         "git config slermes.quarry <path>."
     )
 

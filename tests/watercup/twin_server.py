@@ -39,7 +39,7 @@ if not os.environ.get("WATERCUP_REAL_HERMES_HOME"):
     os.environ["HERMES_HOME"] = home
 os.environ.setdefault("WATERCUP_NO_BROWSER", "1")
 
-for p in (REPO, HERE, os.path.join(os.environ.get("HERMES_QUARRY", r"C:\Users\eman5\hermes-agent"))):
+for p in (REPO, HERE, os.environ.get("HERMES_QUARRY") or os.path.join(REPO, "..", "hermes-agent")):
     if p and p not in sys.path:
         sys.path.insert(0, p)
 
