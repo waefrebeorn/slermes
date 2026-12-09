@@ -1796,6 +1796,176 @@ void cc_maybe_seed_preflight_display_tokens(json_t *state, long preflight_tokens
         cc_state_set_num(state, "last_prompt_tokens", (double)preflight_tokens);
 }
 
+
+/* PoP: cc_init_compressor_state @ agent/context_compressor.py:__init__ */
+/* Constructor state construction on a json_t state object from an
+ * args object. Provider-scoped threshold keys are NOT ranked here
+ * (bare longest-substring keys only, via cc_resolve_model_threshold);
+ * the session-compaction reset delegates to the flow port. */
+extern void cc_flow_reset_session_compaction_state(void *io, json_t *state);
+
+static const char *cc_init_str(const json_t *args, const char *key) {
+    const json_t *v = args ? json_obj_get(args, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static double cc_init_num(const json_t *args, const char *key, double def) {
+    const json_t *v = args ? json_obj_get(args, key) : NULL;
+    return (v && v->type == JSON_NUMBER) ? v->num_val : def;
+}
+
+static int cc_init_int_or(const json_t *args, const char *key, long dflt) {
+    const json_t *v = args ? json_obj_get(args, key) : NULL;
+    if (!v || v->type == JSON_NULL) return (int)dflt;
+    if (v->type == JSON_BOOL) return v->bool_val ? (int)dflt : 0;
+    if (v->type == JSON_NUMBER) {
+        if (v->num_val == 0.0) return (int)dflt;
+        return (int)v->num_val;
+    }
+    if (v->type == JSON_STRING) {
+        long c = cc_coerce_threshold_tokens_cap(v);
+        return c > 0 ? (int)c : (int)dflt;
+    }
+    return (int)dflt;
+}
+
+void cc_init_compressor_state(json_t *state, const json_t *args) {
+    if (!state || state->type != JSON_OBJECT) return;
+    extern void cc_state_set_num(json_t *state, const char *key, double val);
+    extern void cc_state_set_null(json_t *state, const char *key);
+    const char *model = cc_init_str(args, "model");
+    json_set(state, "model", json_string(model));
+    json_set(state, "base_url", json_string(cc_init_str(args, "base_url")));
+    json_set(state, "api_key", json_string(cc_init_str(args, "api_key")));
+    json_set(state, "provider", json_string(cc_init_str(args, "provider")));
+    json_set(state, "api_mode", json_string(cc_init_str(args, "api_mode")));
+    const char *tm = cc_init_str(args, "tail_mode");
+    json_set(state, "tail_mode",
+             json_string(strcmp(tm, "legacy") == 0 ? "legacy" : "lean"));
+    const json_t *cp = args ? json_obj_get(args, "custom_providers") : NULL;
+    json_set(state, "custom_providers",
+             (cp && cp->type != JSON_NULL) ? json_copy(cp) : json_null());
+    const json_t *mt = args ? json_obj_get(args, "model_thresholds") : NULL;
+    json_t *mt_copy = (mt && mt->type == JSON_OBJECT) ? json_copy(mt) : json_object();
+    json_set(state, "model_thresholds", mt_copy);
+    double threshold_percent = cc_init_num(args, "threshold_percent", 0.5);
+    cc_state_set_num(state, "_config_threshold_percent", threshold_percent);
+    double base_threshold = threshold_percent;
+    if (mt_copy->c.count > 0 && model[0]) {
+        const char **keys = malloc(sizeof(char *) * mt_copy->c.count);
+        double *vals = malloc(sizeof(double) * mt_copy->c.count);
+        if (keys && vals) {
+            for (size_t i = 0; i < mt_copy->c.count; i++) {
+                keys[i] = mt_copy->c.keys[i];
+                json_t *vv = mt_copy->c.items[i];
+                vals[i] = (vv && vv->type == JSON_NUMBER) ? vv->num_val : 0.0;
+            }
+            base_threshold = cc_resolve_model_threshold(
+                model, (const char *const *)keys, vals,
+                (int)mt_copy->c.count, threshold_percent);
+        }
+        free(keys);
+        free(vals);
+    }
+    cc_state_set_num(state, "_base_threshold_percent", base_threshold);
+    cc_state_set_num(state, "threshold_percent", base_threshold);
+    {
+        const json_t *capv = args ? json_obj_get(args, "threshold_tokens_cap") : NULL;
+        long cap = cc_coerce_threshold_tokens_cap(capv);
+        if (cap > 0) cc_state_set_num(state, "threshold_tokens_cap", (double)cap);
+        else cc_state_set_null(state, "threshold_tokens_cap");
+    }
+    cc_state_set_null(state, "_aux_context_ceiling");
+    cc_state_set_num(state, "protect_first_n",
+                     (double)cc_init_int_or(args, "protect_first_n", 3));
+    cc_state_set_num(state, "protect_last_n",
+                     (double)cc_init_int_or(args, "protect_last_n", 20));
+    cc_state_set_num(state, "proactive_prune_tokens",
+                     (double)cc_init_int_or(args, "proactive_prune_tokens", 0));
+    {
+        long v = cc_init_int_or(args, "proactive_prune_min_result_chars", 8000);
+        cc_state_set_num(state, "proactive_prune_min_result_chars",
+                         (double)(v > 200 ? v : 200));
+    }
+    {
+        /* Python: max(0, int(proactive_prune_min_reclaim_tokens or 0)) with
+         * parameter default 4096 (explicit 0 stays 0). */
+        const json_t *rv = args ? json_obj_get(args, "proactive_prune_min_reclaim_tokens") : NULL;
+        long v;
+        if (!rv) v = 4096;
+        else if (rv->type == JSON_NUMBER) v = (long)rv->num_val;
+        else if (rv->type == JSON_STRING) {
+            long c = cc_coerce_threshold_tokens_cap(rv);
+            v = c > 0 ? c : 0;
+        } else v = 0;
+        cc_state_set_num(state, "proactive_prune_min_reclaim_tokens",
+                         (double)(v > 0 ? v : 0));
+    }
+    cc_state_set_num(state, "_proactive_prune_rearm_tokens", 0.0);
+    cc_state_set_num(state, "_proactive_prune_cold_credit", 0.0);
+    cc_state_set_null(state, "_last_reclaim_block_warn");
+    cc_state_set_num(state, "min_tail_user_messages",
+                     (double)cc_init_int_or(args, "min_tail_user_messages", 1));
+    {
+        double r = cc_init_num(args, "summary_target_ratio", 0.20);
+        if (r < 0.10) r = 0.10;
+        if (r > 0.80) r = 0.80;
+        cc_state_set_num(state, "summary_target_ratio", r);
+    }
+    const json_t *qv = args ? json_obj_get(args, "quiet_mode") : NULL;
+    int quiet = (qv && qv->type == JSON_BOOL && qv->bool_val) ? 1 : 0;
+    json_set(state, "quiet_mode", json_bool(quiet ? true : false));
+    {
+        const json_t *mv = args ? json_obj_get(args, "max_tokens") : NULL;
+        long mtok = cc_coerce_threshold_tokens_cap(mv);
+        if (mtok > 0) cc_state_set_num(state, "max_tokens", (double)mtok);
+        else cc_state_set_null(state, "max_tokens");
+    }
+    const json_t *av = args ? json_obj_get(args, "abort_on_summary_failure") : NULL;
+    json_set(state, "abort_on_summary_failure",
+             json_bool(av && av->type == JSON_BOOL && av->bool_val));
+    json_set(state, "_micro_compact_enabled", json_bool(false));
+    cc_state_set_num(state, "_micro_compact_cursor", 0.0);
+    json_set(state, "_micro_compact_rolling_summary", json_string(""));
+    cc_state_set_num(state, "_micro_compact_consecutive_failures", 0.0);
+    cc_state_set_num(state, "_micro_compact_last_failure_cursor", -1.0);
+    cc_state_set_num(state, "_micro_compact_defrag_threshold_tokens", 2000.0);
+    json_set(state, "_flush_scan_cursor_invalidated", json_bool(false));
+    cc_state_set_num(state, "_micro_compact_passes", 0.0);
+    cc_state_set_num(state, "_micro_compact_tokens_saved_total", 0.0);
+    cc_state_set_num(state, "_micro_compact_turns_since_pass", 0.0);
+    cc_state_set_num(state, "_micro_compact_every_n_turns", 1.0);
+    const json_t *ccl = args ? json_obj_get(args, "config_context_length") : NULL;
+    json_set(state, "_config_context_length",
+             (ccl && ccl->type == JSON_NUMBER) ? json_copy(ccl) : json_null());
+    cc_state_set_num(state, "_configured_threshold_percent", base_threshold);
+    cc_state_set_null(state, "_resolved_context_length");
+    cc_state_set_null(state, "_threshold_tokens");
+    cc_state_set_null(state, "_tail_token_budget");
+    cc_state_set_null(state, "_max_summary_tokens");
+    cc_state_set_num(state, "compression_count", 0.0);
+    json_set(state, "_log_init_summary", json_bool(quiet ? false : true));
+    json_set(state, "_context_probed", json_bool(false));
+    cc_state_set_num(state, "last_prompt_tokens", 0.0);
+    cc_state_set_num(state, "last_completion_tokens", 0.0);
+    cc_state_set_num(state, "last_real_prompt_tokens", 0.0);
+    cc_state_set_num(state, "last_compression_rough_tokens", 0.0);
+    json_set(state, "awaiting_real_usage_after_compression", json_bool(false));
+    json_set(state, "_provider_omits_usage", json_bool(false));
+    json_set(state, "summary_model",
+             json_string(cc_init_str(args, "summary_model_override")));
+    cc_state_set_null(state, "_session_db");
+    cc_state_set_null(state, "_persistence");
+    json_set(state, "_session_id", json_string(""));
+    cc_flow_reset_session_compaction_state(NULL, state);
+    json_set(state, "_last_summary_auth_failure", json_bool(false));
+    json_set(state, "_last_summary_network_failure", json_bool(false));
+    json_set(state, "_last_summary_truncated_failure", json_bool(false));
+    json_set(state, "_last_summary_empty_content_failure", json_bool(false));
+    json_set(state, "_last_summary_overload_failure", json_bool(false));
+}
+
+
 /* PoP: cc_ground_historical_task_snapshot @ agent/context_compressor.py:_ground_historical_task_snapshot */
 /* Section spans use the same _HISTORICAL_TASK_SECTION_RE semantics as
  * cc_validate_summary_user_provenance: header at line start, whitespace

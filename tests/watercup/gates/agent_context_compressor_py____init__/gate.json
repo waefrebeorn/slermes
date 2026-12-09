@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc_init",
+  "c_fn": "cc_init_compressor_state",
   "py_module": "agent/context_compressor.py",
   "py_fn": "ContextCompressor.__init__",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model\": \"gpt-5\"}",
+    "{\"model\": \"m\", \"threshold_percent\": 0.7, \"quiet_mode\": true}",
+    "{\"model\": \"m\", \"tail_mode\": \"legacy\", \"summary_target_ratio\": 0.05}",
+    "{\"model\": \"m\", \"tail_mode\": \"bogus\", \"summary_target_ratio\": 0.95}",
+    "{\"model\": \"claude-x\", \"model_thresholds\": {\"claude\": 0.85, \"x\": 0.3}}",
+    "{\"model\": \"m\", \"threshold_tokens_cap\": 5000, \"max_tokens\": 2000}",
+    "{\"model\": \"m\", \"threshold_tokens_cap\": \"abc\", \"max_tokens\": -5}",
+    "{\"model\": \"m\", \"proactive_prune_tokens\": 100, \"proactive_prune_min_result_chars\": 50, \"proactive_prune_min_reclaim_tokens\": -2, \"protect_first_n\": 5}",
+    "{\"model\": \"m\", \"summary_model_override\": \"aux-1\", \"abort_on_summary_failure\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,9 +31,9 @@
     "src"
   ],
   "py_fn_repaired_from": "__init__",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_init_compressor_state ctor port. wc_fast MATCH, 9 fixtures. Provider-scoped threshold keys unmeasured (bare-key ranking only).",
   "supersedes": [
     "port__agent_context_compressor_py____init__"
   ]
