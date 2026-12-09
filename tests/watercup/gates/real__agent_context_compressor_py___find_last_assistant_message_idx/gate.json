@@ -3,12 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_pure_find_last_assistant_message_idx",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_find_last_assistant_message_idx",
   "inputs": [
-    "{\"messages\": [{\"role\": \"assistant\", \"content\": \"first\"}, {\"role\": \"assistant\", \"content\": \"  \"}, {\"role\": \"assistant\", \"content\": \"last\"}], \"head_end\": 0}",
-    "{\"messages\": [{\"role\": \"assistant\", \"content\": \"keep\", \"summary\": true}, {\"role\": \"assistant\", \"content\": \"\"}], \"head_end\": 0}"
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"head_end\": 0}",
+    "{\"messages\": [{\"role\": \"assistant\", \"content\": \"first reply\"}, {\"role\": \"assistant\", \"content\": \"\"}], \"head_end\": 0}",
+    "{\"messages\": [{\"role\": \"assistant\", \"content\": \"\"}, {\"role\": \"assistant\", \"content\": \"second\"}], \"head_end\": 0}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"x\"}], \"head_end\": 0}",
+    "{\"messages\": [{\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"parts reply\"}]}, {\"role\": \"assistant\", \"content\": \"\"}], \"head_end\": 0}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"head_end\": 4}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -24,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Last text-bearing assistant with summary skip + fallback.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_pure_find_last_assistant_message_idx (text-bearing preferred, summary skip). wc_fast MATCH, 6 fixtures."
 }

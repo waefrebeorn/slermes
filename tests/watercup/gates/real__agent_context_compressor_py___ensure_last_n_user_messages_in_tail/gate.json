@@ -3,13 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_ensure_last_n_user_messages_in_tail",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_ensure_last_n_user_messages_in_tail",
   "inputs": [
-    "{\"messages\": [], \"cut_idx\": 10, \"head_end\": 0, \"n\": 2, \"user_indices\": [8, 5, 2], \"single_result\": 0}",
-    "{\"messages\": [], \"cut_idx\": 10, \"head_end\": 0, \"n\": 1, \"user_indices\": [8], \"single_result\": 8}",
-    "{\"messages\": [], \"cut_idx\": 3, \"head_end\": 0, \"n\": 2, \"user_indices\": [8, 5], \"single_result\": 0}"
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"cut_idx\": 6, \"head_end\": 0, \"n\": 2}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"cut_idx\": 4, \"head_end\": 0, \"n\": 2}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"cut_idx\": 6, \"head_end\": 0, \"n\": 1}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"cut_idx\": 6, \"head_end\": 3, \"n\": 3}",
+    "{\"messages\": [{\"role\": \"assistant\", \"content\": \"only assistant\"}], \"cut_idx\": 1, \"head_end\": 0, \"n\": 2}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"first task\"}, {\"role\": \"assistant\", \"content\": \"reply one\"}, {\"role\": \"user\", \"content\": \"second task\"}, {\"role\": \"assistant\", \"content\": \"reply two\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c1\", \"content\": \"res\"}, {\"role\": \"user\", \"content\": \"third task\"}], \"cut_idx\": 2, \"head_end\": 0, \"n\": 2}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -25,8 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "DUPLICATE",
   "note": "PORTED (measured shape). Last-N user tail anchoring (n<=1 delegates).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "DUPLICATE (2026-12-08): same wiring/fixtures as plain keeper agent_context_compressor_py___ensure_last_n_user_messages_in_tail (measured MATCH).",
+  "superseded_by": "agent_context_compressor_py___ensure_last_n_user_messages_in_tail"
 }

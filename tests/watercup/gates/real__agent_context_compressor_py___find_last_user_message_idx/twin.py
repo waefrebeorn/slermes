@@ -1,29 +1,21 @@
 """twin for agent/context_compressor.py:_find_last_user_message_idx."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_find_last_user_message_idx"
-    C_FN = "gw_restart_pending_core"
+    C_FN = "cc_pure_find_last_user_message_idx"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.ContextCompressor):
-            pass
-        R = object.__new__(_Sub)
-        flags = list(fx.get("real_flags") or [])
-        R._is_real_user_turn = staticmethod(lambda m: bool(flags[m.get("i")]) if isinstance(m, dict) and m.get("i") is not None else False)
-        msgs = [{"i": i} for i in range(len(flags))]
-        return str(R._find_last_user_message_idx(msgs, int(fx.get("head_end") or 0)))
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        obj = mod.ContextCompressor.__new__(mod.ContextCompressor)
+        obj.quiet_mode = True
+        fn = getattr(obj, "_find_last_user_message_idx", None) or getattr(mod, "_find_last_user_message_idx")
+        return str(fn(fx.get("messages") or [], fx.get("head_end") or 0))
 
     def norm(self, c, result):
         c.valstr(result)

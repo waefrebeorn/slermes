@@ -1695,6 +1695,97 @@ int cc_transcript_has_real_user_turn(const json_t *messages) {
     return 0;
 }
 
+/* PoP: cc_is_real_user_turn @ session_rules.turns:_is_real_user_turn */
+int cc_is_real_user_turn(const json_t *message) {
+    return cc_is_actionable_user_turn(message) &&
+           !cc_is_synthetic_compression_user_turn(message);
+}
+
+/* PoP: cc_find_last_user_message_idx @ agent/context_compressor.py:_find_last_user_message_idx */
+long cc_pure_find_last_user_message_idx(const json_t *messages, long head_end) {
+    if (!messages || messages->type != JSON_ARRAY) return -1;
+    long n = (long)json_len(messages);
+    for (long i = n - 1; i >= head_end && i >= 0; i--) {
+        json_t *msg = json_get(messages, (size_t)i);
+        if (msg && cc_is_real_user_turn(msg)) return i;
+    }
+    return -1;
+}
+
+/* PoP: cc_find_last_assistant_message_idx @ agent/context_compressor.py:_find_last_assistant_message_idx */
+long cc_pure_find_last_assistant_message_idx(const json_t *messages, long head_end) {
+    if (!messages || messages->type != JSON_ARRAY) return -1;
+    long n = (long)json_len(messages);
+    long last_any = -1;
+    for (long i = n - 1; i >= head_end && i >= 0; i--) {
+        json_t *msg = json_get(messages, (size_t)i);
+        if (!msg || msg->type != JSON_OBJECT) continue;
+        const json_t *role = json_obj_get(msg, "role");
+        if (!role || role->type != JSON_STRING ||
+            strcmp(role->str_val, "assistant") != 0)
+            continue;
+        if (cc_is_context_summary_message(msg)) continue;
+        if (last_any < 0) last_any = i;
+        json_t *content = json_obj_get(msg, "content");
+        int text_bearing = 0;
+        if (content && content->type == JSON_STRING) {
+            text_bearing = !cc_all_ws(content->str_val);
+        } else if (content && content->type == JSON_ARRAY) {
+            for (size_t k = 0; k < content->c.count && !text_bearing; k++) {
+                json_t *part = content->c.items[k];
+                if (!part || part->type != JSON_OBJECT) continue;
+                json_t *t = json_obj_get(part, "text");
+                if (!t || t->type != JSON_STRING || !t->str_val || !t->str_val[0])
+                    t = json_obj_get(part, "content");
+                if (t && t->type == JSON_STRING && !cc_all_ws(t->str_val))
+                    text_bearing = 1;
+            }
+        }
+        if (text_bearing) return i;
+    }
+    return last_any;
+}
+
+extern long cc_micro_find_turn_pair_end(json_t *messages, long user_idx);
+
+/* PoP: cc_ensure_last_user_message_in_tail @ agent/context_compressor.py:_ensure_last_user_message_in_tail */
+long cc_ensure_last_user_message_in_tail(const json_t *messages, long cut_idx,
+                                         long head_end) {
+    long last_user_idx = cc_pure_find_last_user_message_idx(messages, head_end);
+    if (last_user_idx < 0 || last_user_idx >= cut_idx) return cut_idx;
+    long adjusted = last_user_idx > head_end + 1 ? last_user_idx : head_end + 1;
+    if (adjusted > last_user_idx) {
+        long pair_end = cc_micro_find_turn_pair_end((json_t *)messages, last_user_idx);
+        return pair_end > head_end + 1 ? pair_end : head_end + 1;
+    }
+    return adjusted;
+}
+
+/* PoP: cc_ensure_last_n_user_messages_in_tail @ agent/context_compressor.py:_ensure_last_n_user_messages_in_tail */
+long cc_ensure_last_n_user_messages_in_tail(const json_t *messages, long cut_idx,
+                                            long head_end, long n) {
+    if (n <= 1) return cc_ensure_last_user_message_in_tail(messages, cut_idx, head_end);
+    if (!messages || messages->type != JSON_ARRAY) return cut_idx;
+    long total = (long)json_len(messages);
+    long *indices = malloc(sizeof(long) * (size_t)(total > 0 ? total : 1));
+    if (!indices) return cut_idx;
+    long count = 0;
+    for (long i = total - 1; i >= head_end && i >= 0; i--) {
+        json_t *msg = json_get(messages, (size_t)i);
+        if (msg && cc_is_real_user_turn(msg)) indices[count++] = i;
+    }
+    long result;
+    if (count == 0) {
+        result = cut_idx;
+    } else {
+        long pick = indices[n < count ? n - 1 : count - 1];
+        if (pick >= cut_idx) result = cut_idx;
+        else result = pick > head_end + 1 ? pick : head_end + 1;
+    }
+    free(indices);
+    return result;
+}
+
 /* PoP: cc_blank_echo_indices_after @ agent/context_compressor.py:_blank_echo_indices_after */
 /* Returns a malloc'd int array of removable indices; *out_count set. Caller frees.
  * Returns NULL when no removable run. */

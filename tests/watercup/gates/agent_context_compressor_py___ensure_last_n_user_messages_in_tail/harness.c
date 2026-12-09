@@ -1,25 +1,36 @@
-/* gate: agent_context_compressor_py___ensure_last_n_user_messages_in_tail — traced copy of ctxc_u_ensure_last_n_user_messages_in_tail */
+/* gate: wired cc_ensure_last_n_user_messages_in_tail */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int ctxc_u_ensure_last_n_user_messages_in_tail(const char *input);
+extern long cc_ensure_last_n_user_messages_in_tail(const json_t *messages, long cut_idx, long head_end, long n);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("ctxc_u_ensure_last_n_user_messages_in_tail");
-    int result = ctxc_u_ensure_last_n_user_messages_in_tail(input);
-    WCUP_VALINT(result);
+static long fx_long(const json_t *fx, const char *key) {
+    const json_t *v = fx ? json_obj_get(fx, key) : NULL;
+    return (v && v->type == JSON_NUMBER) ? (long)v->num_val : 0;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc_ensure_last_n_user_messages_in_tail");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    json_t *msgs = fx ? json_obj_get(fx, "messages") : NULL;
+    long r = cc_ensure_last_n_user_messages_in_tail(msgs, fx_long(fx, "cut_idx"), fx_long(fx, "head_end"), fx_long(fx, "n"));
+    char buf[32];
+    snprintf(buf, sizeof(buf), "%ld", r);
+    WCUP_VALSTR(buf);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("ctxc_u_ensure_last_n_user_messages_in_tail");
+    WCUP_END("cc_ensure_last_n_user_messages_in_tail");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s ctxc_u_ensure_last_n_user_messages_in_tail <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

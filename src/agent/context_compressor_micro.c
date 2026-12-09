@@ -970,6 +970,10 @@ static long cc_micro_compact_find_turn_pair_end(json_t *messages, long user_idx)
     return idx;
 }
 
+long cc_micro_find_turn_pair_end(json_t *messages, long user_idx) {
+    return cc_micro_compact_find_turn_pair_end(messages, user_idx);
+}
+
 /* ── _find_tail_cut_by_tokens ────────────────────────────────────────── */
 /* PoP: cc_micro_compact_find_tail_cut_by_tokens @ agent/context_compressor.py:_find_tail_cut_by_tokens */
 static long cc_micro_compact_find_tail_cut_by_tokens(cc_micro_compact_state_t *st,
