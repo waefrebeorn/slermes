@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_config_env_line_defines_key",
+  "c_fn": "cfg25_env_line_defines_json",
   "py_module": "hermes_cli/config.py",
   "py_fn": "_env_line_defines_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"line\": \"FOO=bar\", \"key\": \"FOO\"}",
+    "{\"line\": \"export FOO=bar\", \"key\": \"FOO\"}",
+    "{\"line\": \"FOO = bar\", \"key\": \"FOO\"}",
+    "{\"line\": \"FOO=bar\", \"key\": \"foo\"}",
+    "{\"line\": \"FOO=bar\", \"key\": \"foo\", \"is_windows\": false}",
+    "{\"line\": \"# FOO=bar\", \"key\": \"FOO\"}",
+    "{\"line\": \"NOEQUALS\", \"key\": \"NOEQUALS\"}",
+    "{\"line\": \"  padded=1\", \"key\": \"padded\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +33,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cfg25_env_line_defines_json (is_windows seam). wc_fast MATCH, 8 fixtures."
 }

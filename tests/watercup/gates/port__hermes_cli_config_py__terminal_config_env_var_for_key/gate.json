@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_config_terminal_config_env_var_for_key",
+  "c_fn": "cfg25_terminal_env_var_json",
   "py_module": "hermes_cli/config.py",
   "py_fn": "terminal_config_env_var_for_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"key\": \"terminal.cwd\", \"map\": {\"cwd\": \"TERMINAL_CWD\"}}",
+    "{\"key\": \"terminal.unknown\", \"map\": {\"cwd\": \"TERMINAL_CWD\"}}",
+    "{\"key\": \"model.provider\", \"map\": {\"cwd\": \"TERMINAL_CWD\"}}",
+    "{\"key\": \"terminal.\", \"map\": {\"\": \"EMPTY\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cfg25_terminal_env_var_json (map seam). wc_fast MATCH, 4 fixtures."
 }

@@ -3,11 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_split_line",
+  "c_fn": "ce25_split_line_json",
   "py_module": "hermes_cli/console_engine.py",
   "py_fn": "_split_line",
   "inputs": [
-    "{\"line\": \"echo hi there\", \"expected\": \"echo|hi|there\"}"
+    "{\"line_hex\": \"76657273696f6e\"}",
+    "{\"line_hex\": \"6261642022756e636c6f736564\"}",
+    "{\"line_hex\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Split line arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ce25_split_line_json (delegates spc shlex). wc_fast MATCH, 3 fixtures.",
+  "note": "PORTED (measured shape). Split line arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

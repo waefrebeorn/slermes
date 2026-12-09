@@ -85,3 +85,57 @@ bool ck_confirm_json(const json_t *fx) {
     low[pos] = '\0';
     return strcmp(low, "y") == 0 || strcmp(low, "yes") == 0;
 }
+
+/* ── Fixture-shaped checkpoint ports (batch 25) ────────────────────── */
+
+/* PoP: ck_fmt_age_json @ hermes_cli/checkpoints.py:_fmt_age */
+/* fx = {"ts": any, "now": float} */
+char *ck_fmt_age_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ts") : NULL;
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    double ts = 0;
+    bool ok = false;
+    if (tv && tv->type == JSON_NUMBER) { ts = tv->num_val; ok = true; }
+    else if (tv && tv->type == JSON_BOOL) { ts = tv->bool_val ? 1.0 : 0.0; ok = true; }
+    else if (tv && tv->type == JSON_STRING && tv->str_val) {
+        char *ep = NULL;
+        ts = strtod(tv->str_val, &ep);
+        /* Python float() accepts full string (ws ok, underscores? float("1_0")=10.0) */
+        if (ep && *ep == '\0' && ep != tv->str_val) ok = true;
+        else {
+            /* underscore form: strip underscores between digits */
+            char clean[256];
+            size_t ci = 0;
+            const char *q = tv->str_val;
+            bool bad = false;
+            size_t ql = strlen(q);
+            for (size_t i = 0; i < ql; i++) {
+                if (q[i] == '_') {
+                    if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                        !(i + 1 < ql && q[i+1] >= '0' && q[i+1] <= '9')) bad = true;
+                    continue;
+                }
+                if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+            }
+            clean[ci] = '\0';
+            if (!bad && ci > 0) {
+                char *ep2 = NULL;
+                double v2 = strtod(clean, &ep2);
+                if (ep2 && *ep2 == '\0' && ep2 != clean) { ts = v2; ok = true; }
+            }
+        }
+    }
+    if (!ok) {
+        /* em dash U+2014 */
+        return strdup("\xe2\x80\x94");
+    }
+    double age = now - ts;
+    if (age < 0) return strdup("now");
+    char out[64];
+    if (age < 60) snprintf(out, sizeof(out), "%ds ago", (int)(age / 1));
+    else if (age < 3600) snprintf(out, sizeof(out), "%dm ago", (int)(age / 60));
+    else if (age < 86400) snprintf(out, sizeof(out), "%dh ago", (int)(age / 3600));
+    else snprintf(out, sizeof(out), "%dd ago", (int)(age / 86400));
+    return strdup(out);
+}

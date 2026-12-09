@@ -1,38 +1,30 @@
-/* gate: port__hermes_cli_curses_ui_py___parse_csi_numbers — traced copy of curses_ui_parse_csi_numbers (json_ret) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
-#include "json.h"
-typedef json_t json_node_t;
-extern void json_free(json_t *);
-extern char *json_serialize(const json_t *);
-extern json_t *json_parse(const char *, char **);
+#include "hermes_json.h"
 
 
-extern json_t * curses_ui_parse_csi_numbers(const char *raw);
+extern char *cu25_parse_csi_numbers_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cu25_parse_csi_numbers_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = cu25_parse_csi_numbers_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("cu25_parse_csi_numbers_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s curses_ui_parse_csi_numbers <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("curses_ui_parse_csi_numbers");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    json_t * result = curses_ui_parse_csi_numbers(argv[i]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char *_js = result ? json_serialize(result) : NULL;
-    WCUP_VALSTR(_js ? _js : "null");
-    if (result) json_free(result);
-    if (_js) free(_js);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("curses_ui_parse_csi_numbers");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

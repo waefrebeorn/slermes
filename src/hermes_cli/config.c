@@ -3083,3 +3083,266 @@ char *cfg_normalize_extra_headers_json(const json_t *fx) {
     }
     return out ? out : strdup("");
 }
+
+/* ── Fixture-shaped config env ports (batch 25) ────────────────────── */
+
+static void cfg25_strip_into(const char *s, char *buf, size_t bufsz) {
+    const char *q = s ? s : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                        q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+    if (len >= bufsz) len = bufsz - 1;
+    memcpy(buf, q, len);
+    buf[len] = '\0';
+}
+
+/* decode one UTF-8 codepoint at p; returns bytes consumed */
+static int cfg25_decode_cp(const unsigned char *p, unsigned long *cp) {
+    unsigned char c = p[0];
+    if (c < 0x80) { *cp = c; return 1; }
+    if ((c & 0xE0) == 0xC0 && (p[1] & 0xC0) == 0x80) {
+        *cp = ((c & 0x1F) << 6) | (p[1] & 0x3F); return 2;
+    }
+    if ((c & 0xF0) == 0xE0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80) {
+        *cp = ((c & 0x0F) << 12) | ((p[1] & 0x3F) << 6) | (p[2] & 0x3F); return 3;
+    }
+    if ((c & 0xF8) == 0xF0 && (p[1] & 0xC0) == 0x80 && (p[2] & 0xC0) == 0x80 &&
+        (p[3] & 0xC0) == 0x80) {
+        *cp = ((c & 0x07) << 18) | ((p[1] & 0x3F) << 12) |
+              ((p[2] & 0x3F) << 6) | (p[3] & 0x3F); return 4;
+    }
+    *cp = c;
+    return 1;
+}
+
+/* PoP: cfg25_check_non_ascii_json @ hermes_cli/config.py:_check_non_ascii_credential */
+/* fx = {"key": str, "value": str} → sanitized + "|" + stderr warning text (print adds trailing \n) */
+char *cfg25_check_non_ascii_json(const json_t *fx) {
+    const json_t *kv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "key") : NULL;
+    const json_t *vv = fx ? json_obj_get(fx, "value") : NULL;
+    const char *key = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    const char *value = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : "";
+    /* ascii? */
+    bool ascii = true;
+    for (const unsigned char *p = (const unsigned char *)value; *p; p++)
+        if (*p >= 0x80) { ascii = false; break; }
+    if (ascii) {
+        char *out = NULL;
+        asprintf(&out, "%s|", value);
+        return out;
+    }
+    /* sanitized: drop bytes >= 0x80 (encode ascii ignore) */
+    char *san = malloc(strlen(value) + 1);
+    size_t sp = 0;
+    for (size_t i = 0; value[i]; i++)
+        if ((unsigned char)value[i] < 0x80) san[sp++] = value[i];
+    san[sp] = '\0';
+    /* bad chars list (first 5) with python repr of printable char */
+    char bad[4096];
+    bad[0] = '\0';
+    size_t bp = 0;
+    int shown = 0;
+    long total_bad = 0;
+    long idx = 0;
+    const unsigned char *p = (const unsigned char *)value;
+    while (*p) {
+        unsigned long cp = 0;
+        int n = cfg25_decode_cp(p, &cp);
+        if (cp > 127) {
+            total_bad++;
+            if (shown < 5) {
+                /* repr: printable non-ascii passes through; else \uXXXX */
+                bool printable = !(cp < 0x20 || (cp >= 0x7F && cp < 0xA0));
+                if (printable) {
+                    bp += (size_t)snprintf(bad + bp, sizeof(bad) - bp,
+                        "%s    position %ld: '", shown ? "\n" : "", idx);
+                    memcpy(bad + bp, p, (size_t)n);
+                    bp += (size_t)n;
+                    bad[bp] = '\0';
+                } else if (cp <= 0xFFFF) {
+                    bp += (size_t)snprintf(bad + bp, sizeof(bad) - bp,
+                        "%s    position %ld: '\\u%04lx'", shown ? "\n" : "", idx, cp);
+                } else {
+                    bp += (size_t)snprintf(bad + bp, sizeof(bad) - bp,
+                        "%s    position %ld: '\\U%08lx'", shown ? "\n" : "", idx, cp);
+                }
+                bp += (size_t)snprintf(bad + bp, sizeof(bad) - bp, "' (U+%04lX)", cp);
+                shown++;
+            }
+        }
+        p += n;
+        idx++;
+    }
+    char *out = NULL;
+    asprintf(&out,
+        "%s|\n"
+        "  Warning: %s contains non-ASCII characters that will break API requests.\n"
+        "  This usually happens when copy-pasting from a PDF, rich-text editor,\n"
+        "  or web page that substitutes lookalike Unicode glyphs for ASCII letters.\n"
+        "\n"
+        "%s"
+        "%s"
+        "\n\n"
+        "  The non-ASCII characters have been stripped automatically.\n"
+        "  If authentication fails, re-copy the key from the provider's dashboard.\n"
+        "\n",
+        san, key, bad, total_bad > 5 ? "\n  ... and more" : "");
+    free(san);
+    return out;
+}
+
+/* PoP: cfg25_env_line_defines_json @ hermes_cli/config.py:_env_line_defines_key */
+/* fx = {"line": str, "key": str, "is_windows": bool|null} */
+bool cfg25_env_line_defines_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "line") : NULL;
+    const json_t *kv = fx ? json_obj_get(fx, "key") : NULL;
+    const char *line = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    const char *key = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    bool is_windows = true;
+    const json_t *wv = fx ? json_obj_get(fx, "is_windows") : NULL;
+    if (wv && wv->type == JSON_BOOL) is_windows = wv->bool_val;
+    char stripped[1200];
+    cfg25_strip_into(line, stripped, sizeof(stripped));
+    char *s = stripped;
+    if (strncmp(s, "export ", 7) == 0) {
+        s += 7;
+        while (*s == ' ' || *s == '\t') s++;
+    }
+    char *eq = strchr(s, '=');
+    if (!eq) return false;
+    char assigned[600];
+    size_t alen = (size_t)(eq - s);
+    if (alen >= sizeof(assigned)) alen = sizeof(assigned) - 1;
+    memcpy(assigned, s, alen);
+    assigned[alen] = '\0';
+    char akey[600];
+    cfg25_strip_into(assigned, akey, sizeof(akey));
+    char kbuf[600];
+    snprintf(kbuf, sizeof(kbuf), "%s", key);
+    if (is_windows) {
+        for (size_t i = 0; akey[i]; i++)
+            if (akey[i] >= 'a' && akey[i] <= 'z') akey[i] -= 32;
+        for (size_t i = 0; kbuf[i]; i++)
+            if (kbuf[i] >= 'a' && kbuf[i] <= 'z') kbuf[i] -= 32;
+    }
+    return strcmp(akey, kbuf) == 0;
+}
+
+/* PoP: cfg25_quote_env_value_json @ hermes_cli/config.py:_quote_env_value */
+/* fx = {"value": str} */
+char *cfg25_quote_env_value_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const char *value = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : "";
+    if (!*value) return strdup(value);
+    bool need = false;
+    for (size_t i = 0; value[i]; i++) {
+        char c = value[i];
+        if (c == '#' || c == '"' || c == '\'' || c == ' ' || c == '\t' ||
+            c == '\n' || c == '\r' || c == '\f' || c == '\v') need = true;
+    }
+    if (!need) return strdup(value);
+    size_t cap = strlen(value) * 2 + 3;
+    char *out = malloc(cap);
+    size_t pos = 0;
+    out[pos++] = '"';
+    for (size_t i = 0; value[i]; i++) {
+        if (value[i] == '\\') { out[pos++] = '\\'; out[pos++] = '\\'; }
+        else if (value[i] == '"') { out[pos++] = '\\'; out[pos++] = '"'; }
+        else out[pos++] = value[i];
+    }
+    out[pos++] = '"';
+    out[pos] = '\0';
+    return out;
+}
+
+/* PoP: cfg25_sanitize_env_lines_json @ hermes_cli/config.py:_sanitize_env_lines */
+/* fx = {"lines": [str]} → lines joined each + "\n" */
+char *cfg25_sanitize_env_lines_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "lines") : NULL;
+    size_t cap = 8192, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    if (lv && lv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < lv->c.count; i++) {
+            const json_t *it = lv->c.items[i];
+            const char *line = (it && it->type == JSON_STRING && it->str_val) ? it->str_val : "";
+            char raw[1200];
+            snprintf(raw, sizeof(raw), "%s", line);
+            size_t rl = strlen(raw);
+            while (rl > 0 && (raw[rl-1] == '\r' || raw[rl-1] == '\n')) raw[--rl] = '\0';
+            char stripped[1200];
+            cfg25_strip_into(raw, stripped, sizeof(stripped));
+            const char *chunk = raw;
+            if (stripped[0] && stripped[0] != '#') chunk = stripped;
+            size_t cl = strlen(chunk) + 1;
+            if (len + cl + 1 > cap) {
+                cap = (len + cl + 1) * 2 + 64;
+                out = (char *)realloc(out, cap);
+            }
+            memcpy(out + len, chunk, strlen(chunk));
+            len += strlen(chunk);
+            out[len++] = '\n';
+            out[len] = '\0';
+        }
+    }
+    return out;
+}
+
+/* PoP: cfg25_terminal_env_value_json @ hermes_cli/config.py:_terminal_env_value */
+/* fx = {"value": any} */
+static void cfg25_py_str_into(const json_t *v, char *buf, size_t bufsz);
+static void cfg25_py_str_into(const json_t *v, char *buf, size_t bufsz) {
+    if (!v || v->type == JSON_NULL) { snprintf(buf, bufsz, "None"); return; }
+    if (v->type == JSON_BOOL) { snprintf(buf, bufsz, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d == (double)(long long)d && d < 9.0e18 && d > -9.0e18)
+            snprintf(buf, bufsz, "%lld", (long long)d);
+        else {
+            snprintf(buf, bufsz, "%.15g", d);
+            if (!strchr(buf, '.') && !strchr(buf, 'e') && !strchr(buf, 'E') &&
+                !strstr(buf, "inf") && !strstr(buf, "nan")) {
+                size_t l = strlen(buf);
+                /* %.15g already shortest-rounded; python repr may need .0 → check roundtrip */
+                char chk[64];
+                snprintf(chk, sizeof(chk), "%.17g", d);
+                if (strcmp(chk, buf) != 0) snprintf(buf, bufsz, "%s", chk);
+                if (!strchr(buf, '.') && !strchr(buf, 'e') && !strchr(buf, 'E')) {
+                    size_t l2 = strlen(buf);
+                    if (l2 + 2 < bufsz) { buf[l2] = '.'; buf[l2+1] = '0'; buf[l2+2] = '\0'; }
+                }
+            }
+        }
+        return;
+    }
+    if (v->type == JSON_STRING) { snprintf(buf, bufsz, "%s", v->str_val ? v->str_val : ""); return; }
+    snprintf(buf, bufsz, "");
+}
+
+char *cfg25_terminal_env_value_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v) return strdup("None");
+    if (v->type == JSON_ARRAY || v->type == JSON_OBJECT) {
+        char *d = json_dumps_default(v);
+        return d ? d : strdup("");
+    }
+    char buf[1200];
+    cfg25_py_str_into(v, buf, sizeof(buf));
+    return strdup(buf);
+}
+
+/* PoP: cfg25_terminal_env_var_json @ hermes_cli/config.py:terminal_config_env_var_for_key */
+/* fx = {"key": str, "map": {suffix: env}} */
+char *cfg25_terminal_env_var_json(const json_t *fx) {
+    const json_t *kv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "key") : NULL;
+    const char *key = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    if (strncmp(key, "terminal.", 9) != 0) return strdup("null");
+    const json_t *map = fx ? json_obj_get(fx, "map") : NULL;
+    if (map && map->type == JSON_OBJECT) {
+        const json_t *nv = json_obj_get(map, key + 9);
+        if (nv && nv->type == JSON_STRING && nv->str_val) return strdup(nv->str_val);
+    }
+    return strdup("null");
+}

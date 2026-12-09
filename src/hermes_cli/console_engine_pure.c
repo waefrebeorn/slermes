@@ -2188,3 +2188,249 @@ int coe_apply_confirmed_defaults(ce_ns_t *args, char **err) {
         ce_ns_set(args, "yes", "true");
     return 0;
 }
+
+/* ── Fixture-shaped console ports (batch 25) ───────────────────────── */
+
+/* PoP: ce25_clean_summary_json @ hermes_cli/console_engine.py:_clean_summary */
+/* fx = {"text": str|null, "suppress": bool} */
+char *ce25_clean_summary_json(const json_t *fx) {
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *sv = json_obj_get(fx, "suppress");
+        if (sv && sv->type == JSON_BOOL && sv->bool_val) return strdup("");
+    }
+    const json_t *tv = fx ? json_obj_get(fx, "text") : NULL;
+    if (!tv || tv->type == JSON_NULL) return strdup("");
+    if (tv->type != JSON_STRING || !tv->str_val) {
+        /* str(text) for scalars */
+        char buf[256];
+        if (tv->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", tv->bool_val ? "True" : "False");
+        else if (tv->type == JSON_NUMBER) {
+            double d = tv->num_val;
+            if (d == (double)(long long)d) snprintf(buf, sizeof(buf), "%lld", (long long)d);
+            else snprintf(buf, sizeof(buf), "%.15g", d);
+        } else snprintf(buf, sizeof(buf), "");
+        return strdup(buf);
+    }
+    const char *text = tv->str_val;
+    if (!*text) return strdup("");
+    /* " ".join(text.split()) — collapse ws runs, trim */
+    char out[2400];
+    size_t pos = 0;
+    bool last_was_space = true;
+    for (size_t i = 0; text[i] && pos + 1 < sizeof(out); i++) {
+        unsigned char c = (unsigned char)text[i];
+        bool ws = c == ' ' || c == '\t' || c == '\n' || c == '\r' ||
+                  c == '\f' || c == '\v';
+        if (ws) {
+            if (!last_was_space) { out[pos++] = ' '; last_was_space = true; }
+        } else {
+            out[pos++] = (char)c;
+            last_was_space = false;
+        }
+    }
+    /* rstrip trailing single space if ended in ws run (join produces no trailing) */
+    while (pos > 0 && out[pos-1] == ' ') out[--pos] = '\0';
+    out[pos] = '\0';
+    if (strncmp(out, "Run `hermes ", 12) == 0) return strdup("");
+    return strdup(out);
+}
+
+/* PoP: ce25_expect_no_args_json @ hermes_cli/console_engine.py:_expect_no_args */
+/* fx = {"args": [str], "usage": str} → "ok" or "exc:ConsoleCommandError:Usage: ..." */
+char *ce25_expect_no_args_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "args") : NULL;
+    const json_t *uv = fx ? json_obj_get(fx, "usage") : NULL;
+    const char *usage = (uv && uv->type == JSON_STRING && uv->str_val) ? uv->str_val : "";
+    if (av && av->type == JSON_ARRAY && av->c.count > 0) {
+        char *out = NULL;
+        asprintf(&out, "exc:ConsoleCommandError:Usage: %s", usage);
+        return out;
+    }
+    return strdup("ok");
+}
+
+/* split_command_line port lives in _subprocess_compat.c (spc_ prefix) */
+extern char *spc_split_command_line_json(const json_t *fx, char *errbuf, size_t errsz);
+
+/* PoP: ce25_split_line_json @ hermes_cli/console_engine.py:_split_line */
+/* fx = {"line": str} */
+char *ce25_split_line_json(const json_t *fx) {
+    char errbuf[512];
+    errbuf[0] = '\0';
+    char *r = spc_split_command_line_json(fx, errbuf, sizeof(errbuf));
+    if (r) return r;
+    /* errbuf is "ValueError:msg" or bare msg (from our port exc prefixing) */
+    const char *msg = errbuf;
+    if (strncmp(msg, "ValueError:", 11) == 0) msg += 11;
+    char *out = NULL;
+    asprintf(&out, "exc:ConsoleCommandError:Could not parse command: %s", msg);
+    return out;
+}
+
+/* strip ANSI CSI sequences (subset of _ANSI_ESCAPE_RE) */
+static void ce25_strip_ansi_into(const char *in, char *out, size_t outsz) {
+    size_t pos = 0;
+    const unsigned char *p = (const unsigned char *)(in ? in : "");
+    while (*p && pos + 1 < outsz) {
+        if (*p == 0x1B) {
+            const unsigned char *q = p + 1;
+            if (*q == '[') {
+                q++;
+                while (*q && !(*q >= 0x40 && *q <= 0x7E)) q++;
+                if (*q) q++;
+                p = q;
+                continue;
+            }
+            if (*q == ']' || *q == 'P' || *q == 'X' || *q == '^' || *q == '_') {
+                q++;
+                while (*q && *q != 0x07 && !(*q == 0x1B && q[1] == '\\')) q++;
+                if (*q == 0x07) q++;
+                else if (*q == 0x1B && q[1] == '\\') q += 2;
+                p = q;
+                continue;
+            }
+            /* two-char escape */
+            p = q + (*q ? 1 : 0);
+            continue;
+        }
+        out[pos++] = (char)*p++;
+    }
+    out[pos] = '\0';
+}
+
+static bool ce25_line_blank_stripped(const char *line) {
+    char buf[2400];
+    ce25_strip_ansi_into(line, buf, sizeof(buf));
+    for (size_t i = 0; buf[i]; i++) {
+        char c = buf[i];
+        if (c != ' ' && c != '\t' && c != '\n' && c != '\r' && c != '\f' && c != '\v')
+            return false;
+    }
+    return true;
+}
+
+static bool ce25_is_footer_rule(const char *line) {
+    char buf[2400];
+    ce25_strip_ansi_into(line, buf, sizeof(buf));
+    /* stripped = .strip() */
+    char st[2400];
+    const char *q = buf;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len >= sizeof(st)) len = sizeof(st) - 1;
+    memcpy(st, q, len);
+    st[len] = '\0';
+    if (len < 8) return false;
+    /* replace U+2500 (e2 94 80) with '-' */
+    for (size_t i = 0; st[i]; i++) {
+        if ((unsigned char)st[i] == 0xE2 && (unsigned char)st[i+1] == 0x94 &&
+            (unsigned char)st[i+2] == 0x80) {
+            st[i] = '-';
+            memmove(st + i + 1, st + i + 3, strlen(st + i + 3) + 1);
+        }
+    }
+    for (size_t i = 0; st[i]; i++)
+        if (st[i] != '-') return false;
+    return true;
+}
+
+/* PoP: ce25_strip_footer_json @ hermes_cli/console_engine.py:_strip_console_status_footer */
+/* fx = {"text": str} */
+char *ce25_strip_footer_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    /* splitlines */
+    char *lines[256];
+    size_t nlines = 0;
+    char *copy = strdup(text);
+    char *p = copy;
+    while (nlines < 256) {
+        char *eol = p;
+        while (*eol && *eol != '\n' && *eol != '\r') eol++;
+        size_t ll = (size_t)(eol - p);
+        char *ln = malloc(ll + 1);
+        memcpy(ln, p, ll);
+        ln[ll] = '\0';
+        lines[nlines++] = ln;
+        if (!*eol) break;
+        if (*eol == '\r' && eol[1] == '\n') eol++;
+        p = eol + 1;
+        if (!*p) break;
+    }
+    /* _drop_trailing_blank */
+    while (nlines > 0 && ce25_line_blank_stripped(lines[nlines-1])) {
+        free(lines[--nlines]);
+    }
+    char *result = NULL;
+    if (nlines < 2) {
+        /* text.rstrip() — note: original text, not lines join */
+        size_t l = strlen(text);
+        while (l > 0 && (text[l-1] == ' ' || text[l-1] == '\t' || text[l-1] == '\n' ||
+                          text[l-1] == '\r' || text[l-1] == '\f' || text[l-1] == '\v')) l--;
+        result = malloc(l + 1);
+        memcpy(result, text, l);
+        result[l] = '\0';
+    } else {
+        char last_buf[2400], prev_buf[2400];
+        ce25_strip_ansi_into(lines[nlines-1], last_buf, sizeof(last_buf));
+        ce25_strip_ansi_into(lines[nlines-2], prev_buf, sizeof(prev_buf));
+        /* .strip() both */
+        char last_st[2400], prev_st[2400];
+        {
+            const char *q = last_buf;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t len = strlen(q);
+            while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                                q[len-1] == '\n' || q[len-1] == '\r')) len--;
+            memcpy(last_st, q, len); last_st[len] = '\0';
+        }
+        {
+            const char *q = prev_buf;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t len = strlen(q);
+            while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                                q[len-1] == '\n' || q[len-1] == '\r')) len--;
+            memcpy(prev_st, q, len); prev_st[len] = '\0';
+        }
+        bool foot = strncmp(prev_st, "Run 'hermes doctor'", 19) == 0 &&
+                    strncmp(last_st, "Run 'hermes setup'", 18) == 0;
+        if (!foot) {
+            size_t l = strlen(text);
+            while (l > 0 && (text[l-1] == ' ' || text[l-1] == '\t' || text[l-1] == '\n' ||
+                              text[l-1] == '\r' || text[l-1] == '\f' || text[l-1] == '\v')) l--;
+            result = malloc(l + 1);
+            memcpy(result, text, l);
+            result[l] = '\0';
+        } else {
+            free(lines[--nlines]);
+            free(lines[--nlines]);
+            while (nlines > 0 && ce25_line_blank_stripped(lines[nlines-1]))
+                free(lines[--nlines]);
+            if (nlines > 0 && ce25_is_footer_rule(lines[nlines-1]))
+                free(lines[--nlines]);
+            /* "\n".join(lines).rstrip() */
+            size_t cap = 8192, len = 0;
+            char *joined = malloc(cap);
+            joined[0] = '\0';
+            for (size_t i = 0; i < nlines; i++) {
+                size_t ll = strlen(lines[i]);
+                if (len + ll + 2 > cap) {
+                    cap = (len + ll + 2) * 2 + 64;
+                    joined = (char *)realloc(joined, cap);
+                }
+                if (i) joined[len++] = '\n';
+                memcpy(joined + len, lines[i], ll);
+                len += ll;
+                joined[len] = '\0';
+            }
+            while (len > 0 && (joined[len-1] == ' ' || joined[len-1] == '\t' ||
+                                joined[len-1] == '\n' || joined[len-1] == '\r')) joined[--len] = '\0';
+            result = joined;
+        }
+    }
+    for (size_t i = 0; i < nlines; i++) free(lines[i]);
+    free(copy);
+    return result;
+}

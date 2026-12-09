@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_config_quote_env_value",
+  "c_fn": "cfg25_quote_env_value_json",
   "py_module": "hermes_cli/config.py",
   "py_fn": "_quote_env_value",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value_hex\": \"706c61696e\"}",
+    "{\"value_hex\": \"\"}",
+    "{\"value_hex\": \"686173207370616365\"}",
+    "{\"value_hex\": \"6861736823696e73696465\"}",
+    "{\"value_hex\": \"71756f227465\"}",
+    "{\"value_hex\": \"6261636b5c736c6173682378\"}",
+    "{\"value_hex\": \"69742773\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +32,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cfg25_quote_env_value_json (hex-wrapped). wc_fast MATCH, 7 fixtures."
 }

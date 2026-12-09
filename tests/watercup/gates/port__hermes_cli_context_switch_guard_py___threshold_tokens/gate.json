@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "compute_threshold_tokens",
+  "c_fn": "csg25_threshold_tokens_json",
   "py_module": "hermes_cli/context_switch_guard.py",
   "py_fn": "_threshold_tokens",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"preview\": 123456, \"context_length\": 100000}",
+    "{\"preview\": null, \"threshold_percent\": 0.5, \"context_length\": 100000}",
+    "{\"preview\": null, \"threshold_percent\": 0.5, \"context_length\": 10000}",
+    "{\"preview\": null, \"threshold_percent\": null, \"context_length\": 200000}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured TWIN BLIND -- the twin answered one cup for every input (shared walker handed raw text where the fn needs real arguments). Needs a constructing twin + tailored fixtures before it can be counted."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new csg25_threshold_tokens_json (preview seam; floor 64000). wc_fast MATCH, 4 fixtures."
 }

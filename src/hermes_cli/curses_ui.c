@@ -842,3 +842,196 @@ char *cu_format_radio_item_ansi_json(const json_t *fx) {
     }
     return out ? out : strdup("");
 }
+
+/* ── Fixture-shaped curses ports (batch 25) ────────────────────────── */
+
+static bool cu25_is_boundary(const char *orig, size_t idx) {
+    if (idx == 0) return true;
+    unsigned char prev = (unsigned char)orig[idx - 1];
+    unsigned char cur = (unsigned char)orig[idx];
+    if (prev == '_' || prev == '-' || prev == '/' || prev == ' ' || prev == '.')
+        return true;
+    bool prev_lower = (prev >= 'a' && prev <= 'z');
+    bool cur_upper = (cur >= 'A' && cur <= 'Z');
+    return prev_lower && cur_upper;
+}
+
+static bool cu25_token_score(const char *orig, const char *lower,
+                              const char *token, double *out) {
+    double score = 0.0;
+    long prev = -1;
+    size_t positions[256];
+    size_t npos = 0;
+    size_t llen = strlen(lower);
+    for (size_t ti = 0; token[ti]; ti++) {
+        char ch = token[ti];
+        long idx = -1;
+        for (size_t i = (size_t)(prev + 1); i < llen; i++) {
+            if (lower[i] == ch) { idx = (long)i; break; }
+        }
+        if (idx < 0) return false;
+        if (npos < 256) positions[npos++] = (size_t)idx;
+        score += 1;
+        if (prev >= 0 && idx == prev + 1) score += 5;
+        else if (prev >= 0) {
+            long gap = idx - prev - 1;
+            score -= (double)(gap < 3 ? gap : 3);
+        }
+        if (cu25_is_boundary(orig, (size_t)idx)) score += 3;
+        if (idx == 0) score += 5;
+        prev = idx;
+    }
+    if (npos > 0 && positions[0] == 0 && positions[npos-1] == npos - 1)
+        score += 8;
+    if (strcmp(lower, token) == 0) score += 20;
+    *out = score - (double)llen * 0.01;
+    return true;
+}
+
+/* PoP: cu25_fuzzy_score_json @ hermes_cli/curses_ui.py:_fuzzy_score */
+/* fx = {"label": str, "query": str} → repr float or "null" */
+char *cu25_fuzzy_score_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "label") : NULL;
+    const json_t *qv = fx ? json_obj_get(fx, "query") : NULL;
+    const char *label = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    const char *query = (qv && qv->type == JSON_STRING && qv->str_val) ? qv->str_val : "";
+    char lower[1200];
+    snprintf(lower, sizeof(lower), "%s", label);
+    for (size_t i = 0; lower[i]; i++)
+        if (lower[i] >= 'A' && lower[i] <= 'Z') lower[i] += 32;
+    char ql[1200];
+    snprintf(ql, sizeof(ql), "%s", query);
+    for (size_t i = 0; ql[i]; i++)
+        if (ql[i] >= 'A' && ql[i] <= 'Z') ql[i] += 32;
+    double sum = 0.0;
+    bool any_token = false;
+    /* split query on whitespace (str.split()) */
+    const char *p = ql;
+    while (*p) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' ||
+               *p == '\f' || *p == '\v') p++;
+        if (!*p) break;
+        char tok[512];
+        size_t tp = 0;
+        while (*p && *p != ' ' && *p != '\t' && *p != '\n' && *p != '\r' &&
+               *p != '\f' && *p != '\v') {
+            if (tp + 1 < sizeof(tok)) tok[tp++] = *p;
+            p++;
+        }
+        tok[tp] = '\0';
+        double s = 0;
+        if (!cu25_token_score(label, lower, tok, &s)) return strdup("null");
+        sum += s;
+        any_token = true;
+    }
+    if (!any_token) return strdup("0");
+    char out[64];
+    /* Python repr(float): shortest roundtrip; integral floats print "N.0" */
+    snprintf(out, sizeof(out), "%.17g", sum);
+    /* try %.15g roundtrip shortest */
+    {
+        char cand[64];
+        for (int prec = 1; prec <= 17; prec++) {
+            snprintf(cand, sizeof(cand), "%.*g", prec, sum);
+            if (strtod(cand, NULL) == sum) break;
+        }
+        snprintf(out, sizeof(out), "%s", cand);
+    }
+    if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E') &&
+        !strstr(out, "inf") && !strstr(out, "nan")) {
+        size_t l = strlen(out);
+        if (l + 2 < sizeof(out)) { out[l] = '.'; out[l+1] = '0'; out[l+2] = '\0'; }
+    }
+    return strdup(out);
+}
+
+/* Python int(str) parse (underscores ok) → bool */
+static bool cu25_py_int(const char *s, long long *out) {
+    const char *q = s;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                        q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+    if (len == 0) return false;
+    char clean[256];
+    size_t ci = 0;
+    bool bad = false;
+    for (size_t i = 0; i < len; i++) {
+        if (q[i] == '_') {
+            if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                !(i + 1 < len && q[i+1] >= '0' && q[i+1] <= '9')) bad = true;
+            continue;
+        }
+        if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+    }
+    clean[ci] = '\0';
+    if (bad || ci == 0) return false;
+    char *ep = NULL;
+    long long v = strtoll(clean, &ep, 10);
+    if (!ep || *ep != '\0' || ep == clean) return false;
+    *out = v;
+    return true;
+}
+
+/* PoP: cu25_parse_csi_numbers_json @ hermes_cli/curses_ui.py:_parse_csi_numbers */
+/* fx = {"raw": str} → csv ints */
+char *cu25_parse_csi_numbers_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    char *out = malloc(1024);
+    size_t pos = 0;
+    out[0] = '\0';
+    bool first = true;
+    const char *p = raw;
+    for (;;) {
+        const char *semi = strchr(p, ';');
+        size_t plen = semi ? (size_t)(semi - p) : strlen(p);
+        char part[512];
+        if (plen >= sizeof(part)) plen = sizeof(part) - 1;
+        memcpy(part, p, plen);
+        part[plen] = '\0';
+        char *colon = strchr(part, ':');
+        if (colon) *colon = '\0';
+        long long v = 0;
+        if (!cu25_py_int(part, &v)) v = 0;
+        char num[32];
+        snprintf(num, sizeof(num), "%lld", v);
+        size_t nl = strlen(num);
+        if (pos + nl + 2 > 1024) break;
+        if (!first) out[pos++] = ',';
+        memcpy(out + pos, num, nl);
+        pos += nl;
+        out[pos] = '\0';
+        first = false;
+        if (!semi) break;
+        p = semi + 1;
+    }
+    return out;
+}
+
+/* PoP: cu25_parse_int_json @ hermes_cli/curses_ui.py:_parse_int */
+/* fx = {"value": str|int, "default": int} */
+char *cu25_parse_int_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const json_t *dv = fx ? json_obj_get(fx, "default") : NULL;
+    long long dflt = (dv && dv->type == JSON_NUMBER) ? (long long)dv->num_val : 0;
+    long long v = dflt;
+    bool ok = false;
+    if (vv && vv->type == JSON_NUMBER) {
+        /* int(float) truncates toward zero; int(bool) handled below */
+        v = (long long)vv->num_val;
+        ok = true;
+    } else if (vv && vv->type == JSON_BOOL) {
+        v = vv->bool_val ? 1 : 0;
+        ok = true;
+    } else if (vv && vv->type == JSON_STRING && vv->str_val) {
+        ok = cu25_py_int(vv->str_val, &v);
+    }
+    /* Python int() on str raises ValueError only; on None TypeError propagates —
+     * fixtures avoid null. */
+    if (!ok) v = dflt;
+    char out[32];
+    snprintf(out, sizeof(out), "%lld", v);
+    return strdup(out);
+}

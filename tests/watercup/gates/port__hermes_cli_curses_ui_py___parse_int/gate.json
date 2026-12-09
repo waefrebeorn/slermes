@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "curses_ui_parse_int",
+  "c_fn": "cu25_parse_int_json",
   "py_module": "hermes_cli/curses_ui.py",
   "py_fn": "_parse_int",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"42\"}",
+    "{\"value\": \"  -7 \"}",
+    "{\"value\": \"junk\"}",
+    "{\"value\": \"junk\", \"default\": 9}",
+    "{\"value\": \"1_0\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cu25_parse_int_json. wc_fast MATCH, 5 fixtures."
 }

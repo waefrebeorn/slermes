@@ -193,3 +193,37 @@ void enrich_model_switch_warnings_for_gateway(void* ctx, void* result, void* run
     context_switch_guard_enrich_model_switch_warnings_for_gateway(
         (json_t*)result, runner, (const char*)session_key, source, (json_t*)custom_providers, load_gateway_config);
 }
+
+/* ── Fixture-shaped context-switch ports (batch 25) ────────────────── */
+
+/* PoP: csg25_threshold_tokens_json @ hermes_cli/context_switch_guard.py:_threshold_tokens */
+/* fx = {"preview": int|null, "threshold_percent": float, "context_length": int} → int-as-string */
+char *csg25_threshold_tokens_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "preview") : NULL;
+    const json_t *cv = fx ? json_obj_get(fx, "context_length") : NULL;
+    long long ctx = (cv && cv->type == JSON_NUMBER) ? (long long)cv->num_val : 0;
+    char out[64];
+    if (pv && pv->type == JSON_NUMBER) {
+        snprintf(out, sizeof(out), "%lld", (long long)pv->num_val);
+        return strdup(out);
+    }
+    const json_t *tv = fx ? json_obj_get(fx, "threshold_percent") : NULL;
+    double pct = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 0.5;
+    long long v = (long long)((double)ctx * pct);
+    if (v < 64000) v = 64000;
+    snprintf(out, sizeof(out), "%lld", v);
+    return strdup(out);
+}
+
+/* PoP: csg25_append_warning_json @ hermes_cli/context_switch_guard.py:_append_warning */
+/* fx = {"warning_message": str|null, "text": str} */
+char *csg25_append_warning_json(const json_t *fx) {
+    const json_t *wv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "warning_message") : NULL;
+    const json_t *tv = fx ? json_obj_get(fx, "text") : NULL;
+    const char *cur = (wv && wv->type == JSON_STRING && wv->str_val) ? wv->str_val : "";
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    char *out = NULL;
+    if (*cur) asprintf(&out, "%s | %s", cur, text);
+    else out = strdup(text);
+    return out;
+}

@@ -1,20 +1,21 @@
-"""twin for hermes_cli/curses_ui.py:_parse_csi_numbers (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/curses_ui.py:_parse_csi_numbers.'''
 from watercup_twin_runtime import TwinBase
-import json as _j
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/curses_ui.py"
     PY_FN = "_parse_csi_numbers"
-    C_FN = "curses_ui_parse_csi_numbers"
+    C_FN = "cu25_parse_csi_numbers_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.curses_ui")
+        return ",".join(str(x) for x in mod._parse_csi_numbers(fx.get("raw") or ""))
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(_j.dumps(result, sort_keys=True, separators=(",", ":")) if result is not None else "null")
+        c.valstr(result)
 
 
 _t = _Twin()

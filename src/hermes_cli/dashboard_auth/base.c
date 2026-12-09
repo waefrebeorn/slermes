@@ -72,3 +72,30 @@ int hermes_cli_dashboard_auth_base_assert_protocol_compliance(const char *arg) {
     fprintf(stderr, "provider missing: %s\n", t1 ? t1 + 1 : "?");
     return 1;
 }
+
+/* ── Fixture-shaped JWKS classify port (batch 25) ──────────────────── */
+
+/* PoP: dab25_classify_jwks_json @ hermes_cli/dashboard_auth/base.py:classify_jwks_lookup_error */
+/* fx = {"exc_type": str, "message": str, "repr": str}
+ * exc_type ∈ connection|decode|jwkset|jwkclient_kid|jwkclient_other|invalid_token|other
+ * → "ProviderError:<msg>" or "InvalidCodeError:<msg>" */
+char *dab25_classify_jwks_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "exc_type") : NULL;
+    const json_t *mv = fx ? json_obj_get(fx, "message") : NULL;
+    const json_t *rv = fx ? json_obj_get(fx, "repr") : NULL;
+    const char *etype = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    const char *msg = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    const char *repr = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    char *out = NULL;
+    if (strcmp(etype, "connection") == 0) {
+        asprintf(&out, "ProviderError:JWKS lookup failed: %s", msg);
+    } else if (strcmp(etype, "decode") == 0 || strcmp(etype, "jwkset") == 0 ||
+               strcmp(etype, "jwkclient_kid") == 0 || strcmp(etype, "invalid_token") == 0) {
+        asprintf(&out, "InvalidCodeError:token not verifiable by this provider: %s", msg);
+    } else if (strcmp(etype, "jwkclient_other") == 0) {
+        asprintf(&out, "ProviderError:JWKS lookup failed: %s", msg);
+    } else {
+        asprintf(&out, "ProviderError:JWKS lookup failed: %s", repr);
+    }
+    return out;
+}

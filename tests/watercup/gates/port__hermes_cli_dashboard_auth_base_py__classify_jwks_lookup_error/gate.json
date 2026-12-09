@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "classify_jwks_lookup_error",
+  "c_fn": "dab25_classify_jwks_json",
   "py_module": "hermes_cli/dashboard_auth/base.py",
   "py_fn": "classify_jwks_lookup_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"exc_type\": \"connection\", \"message\": \"cannot connect\"}",
+    "{\"exc_type\": \"decode\", \"message\": \"not a jwt\"}",
+    "{\"exc_type\": \"jwkset\", \"message\": \"no keys\"}",
+    "{\"exc_type\": \"jwkclient_kid\", \"message\": \"Unable to find a signing key that matches: abc\"}",
+    "{\"exc_type\": \"jwkclient_other\", \"message\": \"fetch failed\"}",
+    "{\"exc_type\": \"invalid_token\", \"message\": \"bad sig\"}",
+    "{\"exc_type\": \"other\", \"message\": \"weird\", \"repr\": \"RuntimeError('weird')\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new dab25_classify_jwks_json (exc_type seam). wc_fast MATCH, 7 fixtures."
 }

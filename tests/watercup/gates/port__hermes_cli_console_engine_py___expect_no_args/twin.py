@@ -1,30 +1,22 @@
-"""twin for hermes_cli/console_engine.py:_expect_no_args."""
-import contextlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/console_engine.py:_expect_no_args.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/console_engine.py"
     PY_FN = "_expect_no_args"
-    C_FN = "_expect_no_args"
+    C_FN = "ce25_expect_no_args_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.console_engine")
         try:
-            r = self._fn(fx.get("args") or [], fx.get("usage") or "status")
-            return "returned" if r is None else "value"
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+            mod._expect_no_args(fx.get("args") or [], fx.get("usage") or "")
+            return "ok"
+        except Exception as e:
+            return "exc:%s:%s" % (type(e).__name__, e)
 
     def norm(self, c, result):
         c.valstr(result)
