@@ -32,11 +32,34 @@
  */
 /* PoP: looks_like_telegram_private_chat_id @ gateway/delivery.py:looks_like_telegram_private_chat_id */
 bool looks_like_telegram_private_chat_id(const char *chat_id) {
-    if (!chat_id || !*chat_id) return false;
-    char *end = NULL;
-    long val = strtol(chat_id, &end, 10);
-    (void)val;
-    return (end && *end == '\0' && val > 0);
+    if (!chat_id) return false;
+    /* Python int(str): strip ws, optional sign, digits with single
+     * underscores between digits. */
+    const unsigned char *p = (const unsigned char *)chat_id;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == 13 || *p == 11 || *p == 12) p++;
+    int neg = 0;
+    if (*p == '+' || *p == '-') { neg = (*p == '-'); p++; }
+    if (!(*p >= '0' && *p <= '9')) return false;
+    long val = 0;
+    int prev_digit = 0;
+    for (; *p; p++) {
+        if (*p >= '0' && *p <= '9') {
+            val = val * 10 + (*p - '0');
+            prev_digit = 1;
+        } else if (*p == '_') {
+            if (!prev_digit) return false;
+            if (!(p[1] >= '0' && p[1] <= '9')) return false;
+            prev_digit = 0;
+        } else if (*p == ' ' || *p == '\t' || *p == '\n' || *p == 13 || *p == 11 || *p == 12) {
+            break;
+        } else {
+            return false;
+        }
+    }
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == 13 || *p == 11 || *p == 12) p++;
+    if (*p) return false;
+    if (neg) val = -val;
+    return val > 0;
 }
 
 

@@ -1097,13 +1097,15 @@ void reset_failed_attempts(pairing_store_t *st, const char *platform, double now
 /* PoP: looks_like_request_id @ gateway/pairing.py:looks_like_request_id */
 bool looks_like_request_id(const char *value) {
     if (!value) return false;
-    /* request ids are 16 hex chars (secrets.token_hex(8)) */
+    /* Python: str(value or "").strip(); len == 16 and all hex */
     const char *p = value;
-    while (*p == ' ' || *p == '\t') p++;
-    size_t L = 0; const char *s = p; while (s[L] && s[L] != ' ' && s[L] != '\t') L++;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == 13 || *p == 11 || *p == 12) p++;
+    size_t L = strlen(p);
+    while (L > 0 && (p[L-1] == ' ' || p[L-1] == '\t' || p[L-1] == '\n' ||
+                     p[L-1] == 13 || p[L-1] == 11 || p[L-1] == 12)) L--;
     if (L != 16) return false;
     for (size_t i = 0; i < 16; i++) {
-        char c = s[i];
+        char c = p[i];
         if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) return false;
     }
     return true;

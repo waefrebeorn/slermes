@@ -7,11 +7,18 @@
   "py_module": "gateway/delivery.py",
   "py_fn": "looks_like_telegram_private_chat_id",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"12345\"}",
+    "{\"value\": \"-100123\"}",
+    "{\"value\": \"0\"}",
+    "{\"value\": \" 42 \"}",
+    "{\"value\": \"+7\"}",
+    "{\"value\": \"abc\"}",
+    "{\"value\": null}",
+    "{\"value\": \"\"}",
+    "{\"value\": \"1_0\"}",
+    "{\"value\": \"1__0\"}",
+    "{\"value\": 999}",
+    "{\"value\": \"12.5\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +33,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): looks_like_telegram_private_chat_id rewritten to Python int() grammar. wc_fast MATCH, 12 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }
