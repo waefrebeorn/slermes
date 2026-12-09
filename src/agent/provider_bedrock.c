@@ -852,10 +852,23 @@ bool has_aws_credentials(void) {
  * Reads AWS_REGION or AWS_DEFAULT_REGION, falls back to "us-east-1".
  * Note: unlike Python, does NOT fall back to boto3 session config. */
 const char *resolve_bedrock_region(void) {
-    const char *v = getenv("AWS_REGION");
-    if (v && v[0]) return v;
-    v = getenv("AWS_DEFAULT_REGION");
-    if (v && v[0]) return v;
+    /* Python strips each candidate (env.get(...).strip()); a value that
+     * is whitespace-only falls through to the next source. Numeric
+     * whitespace codes avoid escape literals. */
+    static char buf[256];
+    const char *vars[] = { "AWS_REGION", "AWS_DEFAULT_REGION" };
+    for (size_t i = 0; i < 2; i++) {
+        const char *v = getenv(vars[i]);
+        if (!v) continue;
+        while (*v == 32 || *v == 9 || *v == 10 || *v == 13 || *v == 11 || *v == 12) v++;
+        size_t n = strlen(v);
+        while (n > 0 && (v[n-1] == 32 || v[n-1] == 9 || v[n-1] == 10 || v[n-1] == 13 || v[n-1] == 11 || v[n-1] == 12)) n--;
+        if (n == 0) continue;
+        if (n >= sizeof buf) n = sizeof buf - 1;
+        memcpy(buf, v, n);
+        buf[n] = '\0';
+        return buf;
+    }
     return "us-east-1";
 }
 
