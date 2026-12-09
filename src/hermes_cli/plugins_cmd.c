@@ -1688,25 +1688,30 @@ static void p_yaml_emit(FILE *f, const json_t *v, int indent) {
         fputc('\n', f);
         for (size_t i = 0; i < json_len((json_t *)v); i++) {
             const json_t *item = json_get((json_t *)v, i);
-            for (int s = 0; s < indent - 2; s++) fputc(' ', f);
+            for (int s = 0; s < indent; s++) fputc(' ', f);
             fputs("- ", f);
             if (item && item->type == JSON_OBJECT) {
                 for (size_t k = 0; k < json_object_size(item); k++) {
                     const json_t *iv = json_object_get_at(item, k);
                     if (k > 0) {
                         fputc('\n', f);
-                        for (int s = 0; s < indent; s++) fputc(' ', f);
+                        for (int s = 0; s < indent + 2; s++) fputc(' ', f);
                     }
                     fprintf(f, "%s: ", json_object_get_key_at(item, k));
                     if (iv && iv->type == JSON_STRING)
-                        fprintf(f, "%s\n", iv->str_val);
-                    else if (iv && iv->type == JSON_NUMBER)
-                        p_yaml_emit_scalar(f, iv);
-                    else if (iv && iv->type == JSON_BOOL)
-                        fprintf(f, "%s\n", iv->bool_val ? "true" : "false");
+                        fputs(iv->str_val, f);
+                    else if (iv && iv->type == JSON_NUMBER) {
+                        double d = iv->num_val;
+                        if (d == (double)(long long)d)
+                            fprintf(f, "%lld", (long long)d);
+                        else
+                            fprintf(f, "%g", d);
+                    } else if (iv && iv->type == JSON_BOOL)
+                        fputs(iv->bool_val ? "true" : "false", f);
                     else
                         p_yaml_emit(f, iv, indent + 2);
                 }
+                fputc('\n', f);
             } else {
                 p_yaml_emit_scalar(f, item);
             }
@@ -1727,6 +1732,11 @@ void cmd_pack_export(int enabled_only, const char *name) {
     p_get_name_set("enabled", &enabled);
 
     DIR *d = opendir(plugins_dir);
+    if (!d) {
+        /* Python _plugins_dir() creates the directory. */
+        mkdir(plugins_dir, 0755);
+        d = opendir(plugins_dir);
+    }
     if (!d) {
         fprintf(stderr, "Error: Could not export pack: no plugins directory.\n");
         exit(1);
@@ -1784,16 +1794,28 @@ void cmd_pack_export(int enabled_only, const char *name) {
         }
         if (!base[0] || !plugin_pack_is_exact_sha(revision)) {
             char wmsg[1024];
+            /* Python warning text uses an em dash (U+2014). */
             snprintf(wmsg, sizeof wmsg,
                      "%s: no Git provenance (local-only or pre-metadata "
-                     "install) - listed as a comment, not installable from "
-                     "this pack.", pid);
+                     "install) %c%c%c listed as a comment, not installable from "
+                     "this pack.", pid, 0xE2, 0x80, 0x94);
             json_append(warnings, json_string(wmsg));
             continue;
         }
         json_t *entry = json_object();
         json_set(entry, "repo", json_string(base));
-        json_set(entry, "ref", json_string(revision));
+        {
+            /* Python entry ref is revision.lower(). */
+            char *low = strdup(revision);
+            if (low) {
+                for (char *q = low; *q; q++)
+                    if (*q >= 'A' && *q <= 'F') *q = (char)(*q - 'A' + 'a');
+                json_set(entry, "ref", json_string(low));
+                free(low);
+            } else {
+                json_set(entry, "ref", json_string(revision));
+            }
+        }
         if (subdir[0]) json_set(entry, "subdir", json_string(subdir));
         json_append(entries_arr, entry);
 
@@ -1829,7 +1851,13 @@ void cmd_pack_export(int enabled_only, const char *name) {
 
     for (size_t i = 0; i < json_len(warnings); i++)
         fprintf(stderr, "Warning: %s\n",
-                p_json_str(json_get(warnings, i), "", ""));
+                json_string_value(json_get(warnings, i)) ? json_string_value(json_get(warnings, i)) : "");
+
+    /* Python prepends "# WARNING (not exported): <w>" comment
+     * lines to the YAML text as well. */
+    for (size_t i = 0; i < json_len(warnings); i++)
+        printf("# WARNING (not exported): %s\n",
+               json_string_value(json_get(warnings, i)) ? json_string_value(json_get(warnings, i)) : "");
 
     printf("name: %s\n", name && *name ? name : "my-hermes-pack");
     printf("description: Exported by `hermes plugins pack export`.\n");

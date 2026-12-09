@@ -54,8 +54,56 @@ class _Twin(TwinBase):
     PY_FN = "cmd_pack_export"
     C_FN = "cmd_pack_export"
 
+    def call(self, inp, inputs, idx=0):
+        # Materialize temp home per kind; render merged
+        # stderr(warnings)+stdout(YAML) like the harness's
+        # dup2-merged child capture.
+        import io as _io
+        import json as _json
+        import os as _os
+        import tempfile
+        from contextlib import redirect_stderr, redirect_stdout
+        from pathlib import Path
+        fx = _json.loads(inp)
+        kind = fx.get("kind") or ""
+        home = Path(tempfile.mkdtemp(prefix="wc_pack_"))
+        old_home = _os.environ.get("HERMES_HOME")
+        old_shome = _os.environ.get("SLERMES_HOME")
+        old_cols = _os.environ.get("COLUMNS")
+        _os.environ["HERMES_HOME"] = str(home)
+        _os.environ.pop("SLERMES_HOME", None)
+        _os.environ["COLUMNS"] = "100000"
+        if kind in ("local", "provenance"):
+            (home / "plugins" / "localplug").mkdir(parents=True)
+            if kind == "provenance":
+                (home / "plugins" / "gitplug").mkdir(parents=True)
+                (home / "plugins" / ".install-metadata.json").write_text(
+                    _json.dumps({"gitplug": {
+                        "source": "https://github.com/owner/repo.git",
+                        "revision": "ABCDEF0123456789ABCDEF0123456789ABCDEF01"}}),
+                    encoding="utf-8")
+        out, err = _io.StringIO(), _io.StringIO()
+        code = 0
+        try:
+            with redirect_stdout(out), redirect_stderr(err):
+                self._fn(enabled_only=False, name="my-hermes-pack")
+        except SystemExit as exc:
+            code = exc.code if isinstance(exc.code, int) else 1
+        finally:
+            if old_home is None:
+                _os.environ.pop("HERMES_HOME", None)
+            else:
+                _os.environ["HERMES_HOME"] = old_home
+            if old_shome is not None:
+                _os.environ["SLERMES_HOME"] = old_shome
+            if old_cols is None:
+                _os.environ.pop("COLUMNS", None)
+            else:
+                _os.environ["COLUMNS"] = old_cols
+        return "exit:%d|%s%s" % (code, err.getvalue(), out.getvalue())
+
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()

@@ -7,11 +7,9 @@
   "py_module": "hermes_cli/plugin_packs.py",
   "py_fn": "cmd_pack_export",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"kind\": \"empty\"}",
+    "{\"kind\": \"local\"}",
+    "{\"kind\": \"provenance\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): empty/local-only/provenance exports. Port fixes: create plugins dir like Python _plugins_dir (was exit-1); em-dash in warning text (was hyphen); prepend '# WARNING (not exported):' YAML comments; lowercase entry ref; p_yaml_emit seq indent/blank-line fixes (PyYAML shape); warning strings read via json_string_value (were empty via p_json_str). enabled_only and config-seed arms unmeasured. wc_fast MATCH, 3 fixtures."
 }
