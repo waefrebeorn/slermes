@@ -54,8 +54,40 @@ class _Twin(TwinBase):
     PY_FN = "cmd_list"
     C_FN = "cmd_list"
 
+    def call(self, inp, inputs, idx=0):
+        # Empty-after-filter arm: temp HERMES_HOME (no user
+        # plugins), no_bundled=True; capture stdout (rich
+        # console markup strips when not a tty).
+        import io as _io
+        import json as _json
+        import os as _os
+        import tempfile
+        import types as _types
+        from contextlib import redirect_stdout
+        fx = _json.loads(inp)
+        home = tempfile.mkdtemp(prefix="wc_cmdlist_")
+        old_home = _os.environ.get("HERMES_HOME")
+        old_shome = _os.environ.get("SLERMES_HOME")
+        _os.environ["HERMES_HOME"] = home
+        _os.environ.pop("SLERMES_HOME", None)
+        args = _types.SimpleNamespace(
+            json=bool(fx.get("json")), plain=bool(fx.get("plain")),
+            no_bundled=True, enabled=False)
+        buf = _io.StringIO()
+        try:
+            with redirect_stdout(buf):
+                self._fn(args)
+        finally:
+            if old_home is None:
+                _os.environ.pop("HERMES_HOME", None)
+            else:
+                _os.environ["HERMES_HOME"] = old_home
+            if old_shome is not None:
+                _os.environ["SLERMES_HOME"] = old_shome
+        return buf.getvalue()
+
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result)
 
 
 _t = _Twin()

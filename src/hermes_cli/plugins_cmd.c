@@ -827,8 +827,10 @@ void cmd_list(int opt_json, int opt_plain, int opt_no_bundled_or_user,
     }
 
     if (nr == 0) {
+        /* Python: json -> "[]"; plain -> prints nothing (loop over
+         * zero rows); default -> matched-filters message. */
         if (opt_json) printf("[]\n");
-        else printf("No plugins matched the selected filters.\n");
+        else if (!opt_plain) printf("No plugins matched the selected filters.\n");
         goto done;
     }
 

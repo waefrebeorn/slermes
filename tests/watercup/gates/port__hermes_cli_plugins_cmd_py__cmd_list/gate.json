@@ -7,11 +7,9 @@
   "py_module": "hermes_cli/plugins_cmd.py",
   "py_fn": "cmd_list",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"json\": false, \"plain\": false}",
+    "{\"json\": true, \"plain\": false}",
+    "{\"json\": false, \"plain\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -19,8 +17,7 @@
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
     "src/hermes_cli/plugins_cmd.c",
-    "src/hermes_cli/plugins_cmd_wrappers.c",
-    "src/hermes_cli/plugin_packs_pure.c"
+    "src/hermes_cli/plugins_cmd_wrappers.c"
   ],
   "cflags": [
     "-I",
@@ -35,8 +32,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): empty-after-filter arm only. Harness was a 0-arg traced copy (BUILDFAIL) and gate.json extra_src listed a nonexistent src/hermes_cli/plugin_packs_pure.c (pruned). Port fix: plain+zero-rows printed the matched-filters message; Python loops over zero rows and prints nothing. Non-empty listing (rich table/plain rows with provenance annotations) unmeasured. wc_fast MATCH, 3 fixtures (default/json/plain with no_bundled).",
   "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_list function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted."
 }

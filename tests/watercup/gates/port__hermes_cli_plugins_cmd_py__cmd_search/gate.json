@@ -35,8 +35,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (verified 2026-12-08): hasattr(hermes_cli.plugins_cmd, 'cmd_search') is False (import-verified); the module exports cmd_list/install/remove/toggle/capabilities/update/enable/disable but no cmd_search. PY TARGET GONE.",
+  "previous_classification": "UNMEASURED",
   "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_search function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted."
 }
