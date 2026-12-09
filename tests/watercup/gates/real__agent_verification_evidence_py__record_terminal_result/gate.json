@@ -7,7 +7,14 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "record_terminal_result",
   "inputs": [
-    "{\"expected\": \"None\"}"
+    "{\"command\":\"pytest -q\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"pytest -q\",\"exit_code\":1,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"pytest -q tests/test_x.py\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"echo hi\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"pytest -q\",\"exit_code\":0,\"facts\":null}",
+    "{\"command\":\"\",\"exit_code\":0,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"pytest -q\",\"exit_code\":0,\"ledger\":false,\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}",
+    "{\"command\":\"pytest -q\",\"exit_code\":0,\"session_id\":\"s1\",\"facts\":{\"verifyCommands\":[\"pytest -q\"]}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verification_record_result in a fresh temp db_dir per case; twin strengthened (generated twin called with an empty command, always None) to stub _ledger_enabled/_project_facts/_db_path (fresh temp sqlite) and render kind|scope|status|exit_code|session_id|canonical_command from the returned evidence dict. 8 cases (pass, fail, targeted, non-evidence None, facts=None None, empty command None, ledger-disabled None, explicit session). Unmeasured: pipeline_status arm, unattributed-run memory side effect, DB row-level contents (sqlite vs libdb-JSON stores are not compared; only the returned evidence projection). Sibling classify gate re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_py__record_terminal_result"
   ],
