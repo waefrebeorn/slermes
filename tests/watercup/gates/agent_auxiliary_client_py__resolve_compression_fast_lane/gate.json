@@ -7,11 +7,16 @@
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "resolve_compression_fast_lane",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"actual_provider\": \"openrouter\", \"actual_model\": \"model-x\", \"requested_provider\": \"openrouter\", \"requested_model\": \"model-x\", \"config\": {\"provider\": \"anthropic\", \"model\": \"other\", \"reasoning_effort\": \"none\"}}",
+    "{\"actual_provider\": \"openrouter\", \"actual_model\": \"model-x\", \"requested_provider\": \"openrouter\", \"requested_model\": \"model-x\", \"config\": {\"reasoning_effort\": \"low\"}}",
+    "{\"actual_provider\": \"anthropic\", \"actual_model\": \"model-x\", \"requested_provider\": \"openrouter\", \"requested_model\": \"model-x\", \"config\": {\"reasoning_effort\": \"none\"}}",
+    "{\"actual_provider\": \"openrouter\", \"actual_model\": \"model-y\", \"requested_provider\": \"openrouter\", \"requested_model\": \"model-x\", \"config\": {\"reasoning_effort\": \"none\"}}",
+    "{\"actual_provider\": \"openrouter\", \"actual_model\": \"cfg-model\", \"config\": {\"provider\": \"openrouter\", \"model\": \"cfg-model\", \"reasoning_effort\": \"none\"}}",
+    "{\"actual_provider\": \"openrouter\", \"actual_model\": \"model-x\", \"requested_provider\": \"auto\", \"requested_model\": \"model-x\", \"config\": {\"reasoning_effort\": \"none\"}}",
+    "{\"actual_provider\": \"codex\", \"actual_model\": \"model-x\", \"requested_provider\": \"openai-codex\", \"requested_model\": \"model-x\", \"config\": {\"reasoning_effort\": \"none\"}}",
+    "{\"actual_provider\": \"custom:myprov\", \"actual_model\": \"model-x\", \"requested_provider\": \"myprov\", \"requested_model\": \"model-x\", \"config\": {\"reasoning_effort\": \"none\"}}",
+    "{\"actual_provider\": \"fallback_providers[0](openrouter)\", \"actual_model\": \"model-x\", \"requested_provider\": \"openrouter\", \"requested_model\": \"model-x\", \"config\": {\"reasoning_effort\": \"none\"}}",
+    "{\"actual_provider\": \"openrouter\", \"actual_model\": null, \"requested_provider\": \"openrouter\", \"requested_model\": \"model-x\", \"config\": {\"reasoning_effort\": \"none\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,9 +32,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewritten to the port's seam signature, mirroring _fallback_provider_from_label + _normalize_aux_provider (custom:/codex arms; alias-table and main-provider arms unmeasured) and _fast_lane_config_fields (non_reasoning via reasoning_effort none). wc_fast MATCH, 10 fixtures.",
   "supersedes": [
     "port__agent_auxiliary_client_py__resolve_compression_fast_lane"
   ]
