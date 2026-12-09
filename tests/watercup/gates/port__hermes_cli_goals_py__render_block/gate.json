@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "render_block",
+  "c_fn": "gl27_contract_render_block_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "render_block",
   "inputs": [
-    "{}"
+    "{\"contract\": {\"outcome\": \"widgets shipped\", \"verification\": \"tests pass\", \"constraints\": \"\", \"boundaries\": \"\", \"stop_when\": \"\"}}",
+    "{\"contract\": {\"outcome\": \"\", \"verification\": \"\", \"constraints\": \"\", \"boundaries\": \"\", \"stop_when\": \"\"}}",
+    "{\"contract\": {\"outcome\": \"  padded outcome  \", \"stop_when\": \"blocked hard\"}}",
+    "{\"contract\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Render block empty-contract arm.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl27_contract_render_block_json (GoalContract). wc_fast MATCH, 4 fixtures."
 }

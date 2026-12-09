@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "from_dict",
+  "c_fn": "gl27_contract_from_dict_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "from_dict",
   "inputs": [
-    "{\"data\": null, \"expected\": \"empty\"}"
+    "{\"data\": {\"outcome\": \"widgets shipped\", \"verification\": \"tests pass\", \"constraints\": \"\", \"boundaries\": \"\", \"stop_when\": \"\"}}",
+    "{\"data\": null}",
+    "{\"data\": {\"outcome\": \"  spaced  \", \"verification\": 42, \"extra\": \"ignored\"}}",
+    "{\"data\": \"notadict\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). From dict non-dict empty arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl27_contract_from_dict_json (GoalContract). wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). From dict non-dict empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

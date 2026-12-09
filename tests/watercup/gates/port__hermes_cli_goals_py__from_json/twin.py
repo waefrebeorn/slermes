@@ -1,26 +1,22 @@
-"""twin for hermes_cli/goals.py:from_json."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/goals.py:GoalState.from_json.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/goals.py"
-    PY_FN = "from_json"
-    C_FN = "from_json"
+    PY_FN = "GoalState.from_json"
+    C_FN = "gl27_from_json_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod).get("GoalState")
-        if cls is None:
-            return "noclass"
-        r = cls.from_json(fx.get("raw") or "{\"goal\": \"g1\", \"status\": \"active\"}")
-        return "%s|%s" % (getattr(r, "goal", "?"), getattr(r, "status", "?"))
+        import json as _json
+        import sys as _sys
+        import time as _time
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.goals")
+        try:
+            return mod.GoalState.from_json(bytes.fromhex(fx["raw_hex"]).decode("utf-8") if "raw_hex" in fx else (fx.get("raw") or "")).to_json()
+        except Exception as e:
+            return "exc:%s:%s" % (type(e).__name__, e)
 
     def norm(self, c, result):
         c.valstr(result)

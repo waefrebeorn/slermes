@@ -3,11 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "state",
+  "c_fn": "gl27_state_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "state",
   "inputs": [
-    "{}"
+    "{\"state\": null}",
+    "{\"state\": {\"goal\": \"ship the thing\", \"status\": \"active\", \"turns_used\": 3, \"max_turns\": 20, \"created_at\": 1700000000.0, \"last_turn_at\": 1700000100.0, \"last_verdict\": \"continue\", \"last_reason\": \"keep going\", \"paused_reason\": null, \"consecutive_parse_failures\": 1, \"consecutive_transport_failures\": 0, \"subgoals\": [\"first criterion\", \"second criterion\"], \"waiting_on_pid\": null, \"waiting_on_session\": null, \"waiting_until\": 0.0, \"waiting_on_delegations\": 0, \"waiting_reason\": null, \"waiting_since\": 0.0, \"contract\": {\"outcome\": \"widgets shipped\", \"verification\": \"tests pass\", \"constraints\": \"\", \"boundaries\": \"\", \"stop_when\": \"\"}, \"gates\": [{\"command\": \"make test\", \"timeout_seconds\": 300, \"max_retries\": 3, \"attempts\": 1, \"last_exit_code\": 0, \"last_output_tail\": \"ok\"}]}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). State property identity arm (owner located, probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl27_state_json (float .0 fix). wc_fast MATCH, 2 fixtures."
 }

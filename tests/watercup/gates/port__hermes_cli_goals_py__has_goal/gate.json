@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "has_goal",
+  "c_fn": "gl27_has_goal_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "has_goal",
   "inputs": [
-    "{\"expected\": \"False\"}"
+    "{\"state\": {\"goal\": \"ship the thing\", \"status\": \"active\", \"turns_used\": 3, \"max_turns\": 20, \"created_at\": 1700000000.0, \"last_turn_at\": 1700000100.0, \"last_verdict\": \"continue\", \"last_reason\": \"keep going\", \"paused_reason\": null, \"consecutive_parse_failures\": 1, \"consecutive_transport_failures\": 0, \"subgoals\": [\"first criterion\", \"second criterion\"], \"waiting_on_pid\": null, \"waiting_on_session\": null, \"waiting_until\": 0.0, \"waiting_on_delegations\": 0, \"waiting_reason\": null, \"waiting_since\": 0.0, \"contract\": {\"outcome\": \"widgets shipped\", \"verification\": \"tests pass\", \"constraints\": \"\", \"boundaries\": \"\", \"stop_when\": \"\"}, \"gates\": [{\"command\": \"make test\", \"timeout_seconds\": 300, \"max_retries\": 3, \"attempts\": 1, \"last_exit_code\": 0, \"last_output_tail\": \"ok\"}]}}",
+    "{\"state\": {\"goal\": \"ship the thing\", \"status\": \"paused\", \"turns_used\": 3, \"max_turns\": 20, \"created_at\": 1700000000.0, \"last_turn_at\": 1700000100.0, \"last_verdict\": \"continue\", \"last_reason\": \"keep going\", \"paused_reason\": null, \"consecutive_parse_failures\": 1, \"consecutive_transport_failures\": 0, \"subgoals\": [\"first criterion\", \"second criterion\"], \"waiting_on_pid\": null, \"waiting_on_session\": null, \"waiting_until\": 0.0, \"waiting_on_delegations\": 0, \"waiting_reason\": null, \"waiting_since\": 0.0, \"contract\": {\"outcome\": \"widgets shipped\", \"verification\": \"tests pass\", \"constraints\": \"\", \"boundaries\": \"\", \"stop_when\": \"\"}, \"gates\": [{\"command\": \"make test\", \"timeout_seconds\": 300, \"max_retries\": 3, \"attempts\": 1, \"last_exit_code\": 0, \"last_output_tail\": \"ok\"}]}}",
+    "{\"state\": {\"goal\": \"ship the thing\", \"status\": \"done\", \"turns_used\": 3, \"max_turns\": 20, \"created_at\": 1700000000.0, \"last_turn_at\": 1700000100.0, \"last_verdict\": \"continue\", \"last_reason\": \"keep going\", \"paused_reason\": null, \"consecutive_parse_failures\": 1, \"consecutive_transport_failures\": 0, \"subgoals\": [\"first criterion\", \"second criterion\"], \"waiting_on_pid\": null, \"waiting_on_session\": null, \"waiting_until\": 0.0, \"waiting_on_delegations\": 0, \"waiting_reason\": null, \"waiting_since\": 0.0, \"contract\": {\"outcome\": \"widgets shipped\", \"verification\": \"tests pass\", \"constraints\": \"\", \"boundaries\": \"\", \"stop_when\": \"\"}, \"gates\": [{\"command\": \"make test\", \"timeout_seconds\": 300, \"max_retries\": 3, \"attempts\": 1, \"last_exit_code\": 0, \"last_output_tail\": \"ok\"}]}}",
+    "{\"state\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Has goal no-state arm (owner located)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl27_has_goal_json. wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Has goal no-state arm (owner located).",
+  "previous_classification": "STUB_GATE"
 }

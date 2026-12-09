@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_pid_alive",
+  "c_fn": "gl27_pid_alive_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "_pid_alive",
   "inputs": [
-    "{\"pid\": 0}"
+    "{\"pid\": 4242, \"exists\": true}",
+    "{\"pid\": 4242, \"exists\": false}",
+    "{\"pid\": 0, \"exists\": true}",
+    "{\"pid\": -5, \"exists\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Pid alive zero-pid False arm.",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-08): new gl27_pid_alive_json (exists seam). wc_fast MATCH, 4 fixtures."
 }

@@ -1,26 +1,19 @@
-"""twin for hermes_cli/goals.py:from_dict."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/goals.py:GoalContract.from_dict.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/goals.py"
-    PY_FN = "from_dict"
-    C_FN = "from_dict"
+    PY_FN = "GoalContract.from_dict"
+    C_FN = "gl27_contract_from_dict_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = vars(self._mod).get("GoalContract") or vars(self._mod).get("GoalGate")
-        if cls is None:
-            return "noclass"
-        r = cls.from_dict(fx.get("data"))
-        return "empty" if r.render_block() == "" else "value:%s" % type(r).__name__
+        import json as _json
+        import sys as _sys
+        import time as _time
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.goals")
+        return _json.dumps(mod.GoalContract.from_dict(fx.get("data")).to_dict())
 
     def norm(self, c, result):
         c.valstr(result)
