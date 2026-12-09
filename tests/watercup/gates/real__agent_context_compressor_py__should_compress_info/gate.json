@@ -23,9 +23,12 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
+  "classification": "DUPLICATE",
   "supersedes": [
     "cc_should_compress_guards"
   ],
-  "note": "PORTED (measured shape). Should-compress-info reason propagation (seams primed)."
+  "note": "PORTED (measured shape). Should-compress-info reason propagation (seams primed).",
+  "previous_classification": "PORTED",
+  "superseded_by": "agent_context_compressor_py__should_compress_info",
+  "relabel_note": "DUPLICATE (2026-12-08): harness was traced inline logic with bogus extern \u2014 fake PORTED. Canonical: agent_context_compressor_py__should_compress_info."
 }

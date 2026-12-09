@@ -23,6 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "PORTED",
-  "note": "PORTED (measured shape). Should-compress delegation over threshold/blocked seams."
+  "classification": "DUPLICATE",
+  "note": "PORTED (measured shape). Should-compress delegation over threshold/blocked seams.",
+  "previous_classification": "PORTED",
+  "superseded_by": "agent_context_compressor_py__should_compress",
+  "relabel_note": "DUPLICATE (2026-12-08): harness was a traced inline reimplementation (tokens>=threshold && !blocked from fixture fields; bogus extern) \u2014 fake PORTED. Canonical measurement now in agent_context_compressor_py__should_compress."
 }
