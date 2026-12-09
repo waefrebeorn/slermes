@@ -54,19 +54,40 @@ char *lspc_uri_to_path(const char *uri) {
 }
 
 /* PoP: lspc_end_position @ agent/lsp/client.py:_end_position */
+static int lspc_is_line_break(const unsigned char *p, size_t *adv);
+static size_t lspc_utf16_units(const unsigned char *p, size_t len);
 char *lspc_end_position(const char *text) {
-    /* Python: LSP Position at end of text. */
-    if (!text) return strdup("{\"line\": 0, \"character\": 0}");
-    long lines = 0;
-    long last_len = 0;
-    const char *p = text;
-    while (*p) {
-        if (*p == '\n') { lines++; last_len = 0; }
-        else last_len++;
-        p++;
+    /* Python: LSP Position at end of text (splitlines, UTF-16 units). */
+    if (!text || !*text) return strdup("{\"line\": 0, \"character\": 0}");
+    size_t len = strlen(text);
+    const unsigned char *p = (const unsigned char *)text;
+    long nlines = 0;
+    size_t last = 0;
+    size_t i = 0;
+    bool trailing = false;
+    while (i < len) {
+        size_t adv;
+        if (lspc_is_line_break(p + i, &adv)) {
+            if (p[i] == '\r' && i + 1 < len && p[i+1] == '\n') adv = 2;
+            nlines++;
+            last = i + adv;
+            trailing = (last == len);
+            i += adv;
+            continue;
+        }
+        trailing = false;
+        i++;
+    }
+    long line, ch;
+    if (trailing) {
+        line = nlines;
+        ch = 0;
+    } else {
+        line = nlines;
+        ch = (long)lspc_utf16_units(p + last, len - last);
     }
     char *out = NULL;
-    asprintf(&out, "{\"line\": %ld, \"character\": %ld}", lines, last_len);
+    asprintf(&out, "{\"line\": %ld, \"character\": %ld}", line, ch);
     return out;
 }
 
@@ -344,4 +365,100 @@ char *lspc_diagnostic_key(const char *diagnostic_json) {
     if (!diagnostic_json) return strdup("");
     printf("diagnostic key computed\n");
     return strdup(diagnostic_json);
+}
+
+/* ── Fixture-shaped pure ports ─────────────────────────────────────── */
+
+/* PoP: lspc_end_position @ agent/lsp/client.py:_end_position */
+/* Writes "line:character" (UTF-16 code units) into buf. */
+static int lspc_is_line_break(const unsigned char *p, size_t *adv) {
+    if (p[0] == '\n' || p[0] == '\r' || p[0] == 11 || p[0] == 12 ||
+        p[0] == 28 || p[0] == 29 || p[0] == 30) {
+        *adv = 1;
+        return 1;
+    }
+    if (p[0] == 0xC2 && p[1] == 0x85) { *adv = 2; return 1; }
+    if (p[0] == 0xE2 && p[1] == 0x80 && (p[2] == 0xA8 || p[2] == 0xA9)) { *adv = 3; return 1; }
+    *adv = 1;
+    return 0;
+}
+
+static size_t lspc_utf16_units(const unsigned char *p, size_t len) {
+    size_t units = 0, i = 0;
+    while (i < len) {
+        unsigned char c = p[i];
+        unsigned long cp;
+        size_t adv;
+        if (c < 0x80) { cp = c; adv = 1; }
+        else if ((c & 0xE0) == 0xC0 && i + 1 < len) { cp = ((c & 0x1F) << 6) | (p[i+1] & 0x3F); adv = 2; }
+        else if ((c & 0xF0) == 0xE0 && i + 2 < len) { cp = ((c & 0x0F) << 12) | ((p[i+1] & 0x3F) << 6) | (p[i+2] & 0x3F); adv = 3; }
+        else if ((c & 0xF8) == 0xF0 && i + 3 < len) { cp = ((c & 0x07) << 18) | ((p[i+1] & 0x3F) << 12) | ((p[i+2] & 0x3F) << 6) | (p[i+3] & 0x3F); adv = 4; }
+        else { cp = c; adv = 1; }
+        units += (cp > 0xFFFF) ? 2 : 1;
+        i += adv;
+    }
+    return units;
+}
+
+/* PoP: lspc_file_uri @ agent/lsp/client.py:file_uri */
+/* fx-shaped: (path, cwd) both strings; returns malloc'd URI. */
+char *lspc_file_uri(const char *path, const char *cwd) {
+    char joined[2048];
+    const char *pp = path ? path : "";
+    bool rooted = (pp[0] == '/' || pp[0] == 92 ||
+                   (pp[0] && pp[1] == ':' && (pp[2] == '/' || pp[2] == 92)));
+    if (rooted || !cwd || !*cwd) {
+        snprintf(joined, sizeof(joined), "%s", pp);
+    } else {
+        snprintf(joined, sizeof(joined), "%s/%s", cwd, pp);
+    }
+    /* ntpath normpath: split on / and \, resolve . and .. */
+    char norm[2048];
+    char *parts[256];
+    int np = 0;
+    char drive[4] = "";
+    size_t start = 0;
+    if (strlen(joined) >= 2 && joined[1] == ':') {
+        drive[0] = joined[0]; drive[1] = ':'; drive[2] = '\0';
+        start = 2;
+    }
+    char work[2048];
+    snprintf(work, sizeof(work), "%s", joined + start);
+    for (char *q = work; *q; q++) if (*q == 92) *q = '/';
+    char *tok = strtok(work, "/");
+    while (tok) {
+        if (strcmp(tok, ".") == 0) {
+            /* skip */
+        } else if (strcmp(tok, "..") == 0) {
+            if (np > 0) np--;
+        } else if (np < 256) {
+            parts[np++] = tok;
+        }
+        tok = strtok(NULL, "/");
+    }
+    norm[0] = '\0';
+   {
+        char *w = norm;
+        if (drive[0]) w += snprintf(w, sizeof(norm) - (size_t)(w - norm), "%s", drive);
+        for (int i = 0; i < np; i++) w += snprintf(w, sizeof(norm) - (size_t)(w - norm), "/%s", parts[i]);
+        if (np == 0 && !drive[0]) snprintf(norm, sizeof(norm), "/");
+    }
+    /* abs_path: ensure leading / */
+    char absbuf[2200];
+    if (norm[0] == '/') snprintf(absbuf, sizeof(absbuf), "%s", norm);
+    else snprintf(absbuf, sizeof(absbuf), "/%s", norm);
+    /* quote(abs_path, safe="/:") */
+    char *out = malloc(strlen(absbuf) * 3 + 16);
+    char *w = out;
+    w += sprintf(w, "file://");
+    for (const unsigned char *q = (const unsigned char *)absbuf; *q; q++) {
+        unsigned char c = *q;
+        bool safe = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                    (c >= '0' && c <= '9') || c == '/' || c == ':' ||
+                    c == '_' || c == '.' || c == '-' || c == '~';
+        if (safe) *w++ = (char)c;
+        else w += sprintf(w, "%%%02X", c);
+    }
+    *w = '\0';
+    return out;
 }

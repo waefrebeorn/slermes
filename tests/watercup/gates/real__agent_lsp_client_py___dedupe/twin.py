@@ -1,24 +1,19 @@
 """twin for agent/lsp/client.py:_dedupe."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/lsp/client.py"
     PY_FN = "_dedupe"
-    C_FN = "_dedupe"
+    C_FN = "w23_client_785ca6_dedupe"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn([{"message": "a"}], [{"message": "a"}])
-        return "count:%d" % len(r) if isinstance(r, list) else str(r)
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.lsp.client")
+        r = mod._dedupe(*(fx.get("lists") or []))
+        return ";".join(str(d.get("message") or "") for d in r)
 
     def norm(self, c, result):
         c.valstr(result)

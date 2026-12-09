@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_dedupe",
+  "c_fn": "w23_client_785ca6_dedupe",
   "py_module": "agent/lsp/client.py",
   "py_fn": "_dedupe",
   "inputs": [
-    "{\"expected\": \"count:1\"}"
+    "{\"lists\": [[{\"severity\": 1, \"code\": \"E1\", \"source\": \"pyright\", \"message\": \" boom \", \"range\": {\"start\": {\"line\": 2, \"character\": 3}, \"end\": {\"line\": 2, \"character\": 9}}}, {\"severity\": 1, \"code\": \"E1\", \"source\": \"pyright\", \"message\": \" boom \", \"range\": {\"start\": {\"line\": 2, \"character\": 3}, \"end\": {\"line\": 2, \"character\": 9}}}], [{\"message\": \"other\"}]]}",
+    "{\"lists\": [[{\"message\": \"a\"}, {\"message\": \"a\"}], [{\"message\": \"b\"}]]}",
+    "{\"lists\": [[], []]}",
+    "{\"lists\": [[{\"message\": \"x\", \"range\": {\"start\": {\"line\": 1, \"character\": 0}, \"end\": {\"line\": 1, \"character\": 2}}}, {\"message\": \"x\", \"range\": {\"start\": {\"line\": 5, \"character\": 0}, \"end\": {\"line\": 5, \"character\": 2}}}]]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Dedupe duplicate arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to w23 dedupe port. wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Dedupe duplicate arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

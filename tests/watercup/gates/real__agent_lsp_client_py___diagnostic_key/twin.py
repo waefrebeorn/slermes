@@ -1,24 +1,18 @@
 """twin for agent/lsp/client.py:_diagnostic_key."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/lsp/client.py"
     PY_FN = "_diagnostic_key"
-    C_FN = "_diagnostic_key"
+    C_FN = "w23_client_785ca6_diagnostic_key"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("diag") or {"message": " m "})
-        return "parts:%d" % len(str(r).split("\x00"))
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.lsp.client")
+        return mod._diagnostic_key(fx.get("d") or {}).replace(chr(0), chr(92) + "0")
 
     def norm(self, c, result):
         c.valstr(result)

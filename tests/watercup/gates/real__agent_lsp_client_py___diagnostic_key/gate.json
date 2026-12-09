@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_diagnostic_key",
+  "c_fn": "w23_client_785ca6_diagnostic_key",
   "py_module": "agent/lsp/client.py",
   "py_fn": "_diagnostic_key",
   "inputs": [
-    "{\"diag\": {\"message\": \" m \"}, \"expected\": \"parts:5\"}"
+    "{\"d\": {\"severity\": 1, \"code\": \"E1\", \"source\": \"pyright\", \"message\": \" boom \", \"range\": {\"start\": {\"line\": 2, \"character\": 3}, \"end\": {\"line\": 2, \"character\": 9}}}}",
+    "{\"d\": {}}",
+    "{\"d\": {\"message\": \"x\", \"code\": null, \"severity\": 0}}",
+    "{\"d\": {\"message\": \"y\", \"range\": {\"start\": {\"line\": 1}}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Diagnostic key parts-count arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to w23 diagnostic_key port. wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Diagnostic key parts-count arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
