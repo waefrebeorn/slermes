@@ -305,8 +305,11 @@ void auth_error_free(auth_error_t *e) {
 }
 
 bool auth_is_rate_limited_error(const auth_error_t *e) {
-    if (!e) return false;
-    return (strcmp(e->code, "codex_rate_limited")==0) && !e->relogin_required;
+    if (!e || !e->code) return false;
+    /* Python: code in (CODEX_RATE_LIMITED_CODE, MODEL_RATE_LIMITED_CODE)
+     * and not relogin_required. Model code was missing here. */
+    return (strcmp(e->code, "codex_rate_limited") == 0 ||
+            strcmp(e->code, "model_rate_limited") == 0) && !e->relogin_required;
 }
 
 char *auth_format_error(const auth_error_t *e) {

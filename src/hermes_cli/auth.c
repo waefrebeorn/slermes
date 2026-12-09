@@ -282,6 +282,7 @@ bool step_up_nous_billing_scope(bool open_browser, float timeout_seconds)
  * =========================================================================== */
 
 #define CODEX_RATE_LIMITED_CODE "codex_rate_limited"
+#define MODEL_RATE_LIMITED_CODE "model_rate_limited"
 
 typedef struct {
     const char *code;          /* e.g. "subscription_required", "429", ... */
@@ -295,8 +296,12 @@ typedef struct {
 int is_rate_limited_auth_error(const auth_error_t *error)
 {
     if (!error) return 0;
+    /* Python: isinstance AuthError and not relogin_required and
+     * code in (CODEX_RATE_LIMITED_CODE, MODEL_RATE_LIMITED_CODE).
+     * The previous "429" literal check matched neither constant. */
     return (error->code != NULL) && (error->relogin_required == 0) &&
-           (strcmp(error->code, "429") == 0);
+           (strcmp(error->code, CODEX_RATE_LIMITED_CODE) == 0 ||
+            strcmp(error->code, MODEL_RATE_LIMITED_CODE) == 0);
 }
 
 /*

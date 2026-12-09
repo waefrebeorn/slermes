@@ -3,11 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_rate_limited_auth_error",
+  "c_fn": "auth_is_rate_limited_error",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "is_rate_limited_auth_error",
   "inputs": [
-    "{\"error_text\": \"HTTP 429 rate limited\", \"expected\": \"True\"}"
+    "{\"kind\":\"auth\",\"code\":\"codex_rate_limited\",\"relogin_required\":false}",
+    "{\"kind\":\"auth\",\"code\":\"model_rate_limited\",\"relogin_required\":false}",
+    "{\"kind\":\"auth\",\"code\":\"codex_rate_limited\",\"relogin_required\":true}",
+    "{\"kind\":\"auth\",\"code\":\"invalid_grant\",\"relogin_required\":false}",
+    "{\"kind\":\"auth\",\"code\":\"429\",\"relogin_required\":false}",
+    "{\"kind\":\"generic\"}",
+    "{\"kind\":\"auth\",\"code\":null,\"relogin_required\":false}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to auth_is_rate_limited_error (auth_helpers.c); twin builds real AuthError/generic objects per fixture. wc_fast MATCH, 0 mismatches over 7 discriminating cases (codex/model rate-limited codes, relogin_required, invalid_grant, literal 429, generic exception, null code). Fixes both C implementations to Python semantics (code in CODEX/MODEL_RATE_LIMITED_CODE and not relogin): auth.c checked literal \"429\" (matched neither constant), auth_helpers.c lacked the model code and NULL-guarded code.",
   "note": "PORTED (measured shape). Is rate-limited auth error classifier (probe-adjusted)."
 }
