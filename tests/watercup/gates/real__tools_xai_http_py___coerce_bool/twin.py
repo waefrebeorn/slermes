@@ -50,12 +50,18 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/xai_http.py"
+    PY_MODULE = "tools/video_generation_tool.py"
     PY_FN = "_coerce_bool"
-    C_FN = "tools_xai_coerce_bool"
+    C_FN = "video_generation_tool_coerce_bool"
+
+    def call(self, inp, inputs, idx=0):
+        # Fixture is a JSON value (bool/number/string/null);
+        # fn moved: tools/xai_http.py no longer exists.
+        import json as _json
+        return self._fn(_json.loads(inp))
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(str(result))
 
 
 _t = _Twin()

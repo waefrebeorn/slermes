@@ -86,13 +86,19 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/xai_video_tools.py"
+    PY_MODULE = "tools/video_generation_tool.py"
     PY_FN = "_coerce_int"
-    C_FN = "tools_xai_video_coerce_int"
+    C_FN = "video_generation_tool_coerce_int"
+
+    def call(self, inp, inputs, idx=0):
+        # Fixture is a JSON value (bool/number/string/null);
+        # fn moved: tools/xai_video_tools.py no longer exists.
+        import json as _json
+        return self._fn(_json.loads(inp))
 
     def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        # int(True)==1 projection (the C port returns the int).
+        c.valstr(str(int(result)) if isinstance(result, bool) else str(result))
 
 
 _t = _Twin()

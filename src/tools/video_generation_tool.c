@@ -379,6 +379,11 @@ int tools_video_generation_tool_u_handle_video_generate(const char *arg) {
 int video_generation_tool_coerce_int(const json_t *value, int *out)
 {
     if (!value || value->type == JSON_NULL) return 0;
+    if (value->type == JSON_BOOL) {
+        /* Python int(True)==1, int(False)==0. */
+        if (out) *out = value->bool_val ? 1 : 0;
+        return 1;
+    }
     if (value->type == JSON_NUMBER) {
         /* Python int(value) truncates floats toward zero. */
         if (out) *out = (int)value->num_val;
@@ -386,10 +391,28 @@ int video_generation_tool_coerce_int(const json_t *value, int *out)
     }
     if (value->type == JSON_STRING && value->str_val) {
         const char *s = value->str_val;
-        if (!*s) return 0; /* "" → None */
+        if (!*s) return 0; /* "" -> None */
+        /* Python int(): [ws] [sign] digits (single "_" between
+         * digits allowed) [ws]. Validate on a cleaned copy. */
+        char clean[128];
+        size_t ci = 0;
+        int prev_digit = 0, bad = 0;
+        for (const char *p = s; *p; p++) {
+            unsigned char c = (unsigned char)*p;
+            if (c == '_') {
+                if (!prev_digit || !(p[1] >= '0' && p[1] <= '9')) bad = 1;
+                prev_digit = 0;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = (char)c;
+            prev_digit = (c >= '0' && c <= '9');
+        }
+        clean[ci] = '\0';
+        if (bad) return 0;
         char *end = NULL;
-        long v = strtol(s, &end, 10);
-        if (end && *end == '\0' && end != s) {
+        long v = strtol(clean, &end, 10);
+        if (end) { while (*end == 32 || *end == 9 || *end == 10 || *end == 13 || *end == 11 || *end == 12) end++; }
+        if (end && *end == '\0' && end != clean) {
             if (out) *out = (int)v;
             return 1;
         }
@@ -410,6 +433,14 @@ int video_generation_tool_coerce_bool(const json_t *value, int *out)
     }
     if (value->type == JSON_STRING && value->str_val) {
         const char *s = value->str_val;
+        /* Python: value.strip().lower() then dict lookup. */
+        while (*s == 32 || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+        char buf[64];
+        size_t n = strlen(s);
+        while (n > 0 && (s[n-1] == 32 || s[n-1] == 9 || s[n-1] == 10 || s[n-1] == 13 || s[n-1] == 11 || s[n-1] == 12)) n--;
+        if (n >= sizeof(buf)) return 0;
+        memcpy(buf, s, n); buf[n] = '\0';
+        s = buf;
         if (strcasecmp(s, "true") == 0 || strcmp(s, "1") == 0 ||
             strcasecmp(s, "yes") == 0 || strcasecmp(s, "on") == 0) {
             if (out) *out = 1;
