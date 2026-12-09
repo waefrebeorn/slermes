@@ -24,8 +24,10 @@ class _Twin(TwinBase):
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
         try:
+            # Strengthened: the generated twin rendered six fixed
+            # receipts for every input. Pass the fixture receipt.
             f = self._mod._receipt_looks_unfinished
-            return "%s:%s:%s:%s:%s:%s" % (f({"exit_code": 0, "outcome": "success"}), f({"exit_code": 1}), f({"outcome": "failed"}), f({"gateway_restart": {"incomplete": True}}), f({"outcome": "refused", "stop_reason": "x"}), f({"outcome": "refused"}))
+            return str(f(fx.get("receipt")))
         except BaseException as exc:
             return "exc:%s" % type(exc).__name__
 

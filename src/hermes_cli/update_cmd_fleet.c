@@ -73,6 +73,43 @@ json_t *w15_updatecmd_1b7d31_receipt_looks_unfinished(const json_t *receipt) {
     return json_bool(truthy(sr) && !succeeded);
 }
 
+/* PoP: _receipt_looks_unfinished @ hermes_cli/update_cmd_fleet.py (faithful)
+ * receipt is a json value (NULL = Python None). Returns 1/0, or -1
+ * with *exc_type set to the Python exception name ("AttributeError"
+ * for non-dict receipts, whose .get does not exist). Equality arms
+ * mirror Python `in (0, None)` / `== 0`: False equals 0, the string
+ * "0" does not, True does not. The older w15 port above diverges on
+ * bool exit codes (any non-number reads unfinished). */
+static int ucf_eq_zero_py(const json_t *v) {
+    if (!v) return 0;
+    if (v->type == JSON_NUMBER) return v->num_val == 0.0;
+    if (v->type == JSON_BOOL) return !v->bool_val;
+    return 0;
+}
+
+int ucf_receipt_looks_unfinished(const json_t *receipt, const char **exc_type) {
+    if (exc_type) *exc_type = NULL;
+    if (!receipt || receipt->type != JSON_OBJECT) {
+        if (exc_type) *exc_type = "AttributeError";
+        return -1;
+    }
+    const json_t *exit_code = json_obj_get(receipt, "exit_code");
+    const json_t *outcome = json_obj_get(receipt, "outcome");
+    int exit_in = is_none(exit_code) || ucf_eq_zero_py(exit_code);
+    int outcome_bad = outcome && outcome->type == JSON_STRING && outcome->str_val &&
+        (strcmp(outcome->str_val, "failed") == 0 ||
+         strcmp(outcome->str_val, "partial") == 0 ||
+         strcmp(outcome->str_val, "running") == 0);
+    if (!exit_in || outcome_bad) return 1;
+    const json_t *gr = json_obj_get(receipt, "gateway_restart");
+    if (gr && gr->type == JSON_OBJECT && truthy(json_obj_get(gr, "incomplete")))
+        return 1;
+    int succeeded = ucf_eq_zero_py(exit_code) ||
+        (outcome && outcome->type == JSON_STRING && outcome->str_val &&
+         strcmp(outcome->str_val, "success") == 0);
+    return truthy(json_obj_get(receipt, "stop_reason")) && !succeeded ? 1 : 0;
+}
+
 json_t *w15_updatecmd_1b7d31_restart_phase_failure_is_incomplete(const json_t *surviving,
                                                                 const json_t *pre_restart_pids) {
     if (is_none(surviving) || truthy(surviving)) return json_bool(true);

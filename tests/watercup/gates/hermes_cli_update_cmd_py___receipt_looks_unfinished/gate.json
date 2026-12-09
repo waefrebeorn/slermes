@@ -7,7 +7,20 @@
   "py_module": "hermes_cli/update_cmd_fleet.py",
   "py_fn": "_receipt_looks_unfinished",
   "inputs": [
-    "{\"expected\": \"False:True:True:True:True:False\"}"
+    "{\"receipt\":{}}",
+    "{\"receipt\":{\"exit_code\":0,\"outcome\":\"success\"}}",
+    "{\"receipt\":{\"exit_code\":1}}",
+    "{\"receipt\":{\"outcome\":\"failed\"}}",
+    "{\"receipt\":{\"gateway_restart\":{\"incomplete\":true}}}",
+    "{\"receipt\":{\"outcome\":\"refused\",\"stop_reason\":\"x\"}}",
+    "{\"receipt\":{\"outcome\":\"refused\"}}",
+    "{\"receipt\":{\"exit_code\":0,\"stop_reason\":\"completed\"}}",
+    "{\"receipt\":{\"exit_code\":false,\"stop_reason\":\"x\"}}",
+    "{\"receipt\":{\"exit_code\":\"0\"}}",
+    "{\"receipt\":{\"outcome\":\"partial\"}}",
+    "{\"receipt\":{\"gateway_restart\":{\"incomplete\":false},\"outcome\":\"success\"}}",
+    "{\"receipt\":null}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -23,8 +36,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to ucf_receipt_looks_unfinished (update_cmd_fleet.c, new faithful port) with twin strengthened to pass the fixture receipt (the generated twin rendered six fixed receipts for every input); 14 cases (empty receipt, clean success, nonzero exit, failed/partial outcomes, incomplete gateway restart, refused+stop_reason, refused alone, stop_reason with exit 0, bool-false exit_code counting as success via Python == 0, string \"0\" exit_code unfinished, null and absent receipts -> exc:AttributeError). The older w15 port diverges on bool exit codes; this port mirrors Python membership/equality exactly, with non-dict receipts raising AttributeError through the exc out-param.",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___receipt_looks_unfinished"
   ],
