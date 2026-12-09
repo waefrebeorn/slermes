@@ -22,8 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (reclassified 2026-12-08): _connect() is sqlite infrastructure (hermes_cli.sqlite_util.open_db over _db_path() with _ensure_schema applied). The C ledger is libdb (JSON files via db_open in verification_evidence.c) -- there is no sqlite connection to return and no table catalog to count, so no faithful C port shape exists. The usable-store behavior it provides is covered indirectly by the record/status/prune gates, which drive db_open through the C ports against real temp stores.",
   "supersedes": [
     "agent_verification_evidence_py___connect"
   ],

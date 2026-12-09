@@ -22,8 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (reclassified 2026-12-08): _transaction() wraps sqlite_util.transaction(_connect()) -- a sqlite commit/rollback context manager. The C ledger is libdb: db_save writes atomically per record (tmp+rename) at call time and db_close flushes; there is no transaction scope to port and no C caller that needs one. Atomicity behavior is covered indirectly by the record/status/prune gates.",
   "supersedes": [
     "agent_verification_evidence_py___transaction"
   ],
