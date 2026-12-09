@@ -1,15 +1,23 @@
-"""twin for agent/error_classifier.py:is_auth (thin: shared runtime, cross-OS)."""
+"""twin for agent/error_classifier.py:ClassifiedError.is_auth."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/error_classifier.py"
-    PY_FN = "is_auth"
-    C_FN = "cli_agent_error_classifier_is_auth"
+    PY_FN = "ClassifiedError.is_auth"
+    C_FN = "ec_is_auth"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.error_classifier")
+        obj = mod.ClassifiedError.__new__(mod.ClassifiedError)
+        obj.reason = mod.FailoverReason(fx.get("reason"))
+        return "true" if obj.is_auth else "false"
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

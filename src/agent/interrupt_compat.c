@@ -53,3 +53,21 @@ bool agent_interrupt_compat_accepts_keyword(const char *callable_name, const cha
     }
     return false;
 }
+
+/* PoP: ic_accepts_keyword_params @ agent/interrupt_compat.py:_accepts_keyword */
+/* params = [{"name":..,"kind":"POSITIONAL_ONLY"|...}] */
+bool ic_accepts_keyword_params(const json_t *params, const char *name) {
+    if (!params || params->type != JSON_ARRAY || !name) return false;
+    for (size_t i = 0; i < params->c.count; i++) {
+        json_t *pp = params->c.items[i];
+        if (!pp || pp->type != JSON_OBJECT) continue;
+        const json_t *kv = json_obj_get(pp, "kind");
+        const char *kind = (kv && kv->type == JSON_STRING) ? kv->str_val : "";
+        if (strcmp(kind, "VAR_KEYWORD") == 0) return true;
+        const json_t *nv = json_obj_get(pp, "name");
+        const char *pn = (nv && nv->type == JSON_STRING) ? nv->str_val : NULL;
+        if (pn && strcmp(pn, name) == 0 && strcmp(kind, "POSITIONAL_ONLY") != 0)
+            return true;
+    }
+    return false;
+}

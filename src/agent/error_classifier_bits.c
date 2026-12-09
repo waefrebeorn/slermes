@@ -45,9 +45,14 @@ static int status_of(const json_t *exc) {
     const json_t *resp = attrs ? json_obj_get(attrs, "response") : NULL;
     if (resp && resp->type == JSON_OBJECT) {
         const json_t *meta = json_obj_get(resp, "ResponseMetadata");
-        if (meta && meta->type == JSON_OBJECT &&
-            as_int(json_obj_get(meta, "HTTPStatusCode"), &code) &&
-            code >= 100 && code < 600) return code;
+        if (meta) {
+            /* botocore dict response: only ResponseMetadata.HTTPStatusCode
+             * counts (Python getattr on a dict finds no status_code attr). */
+            if (meta->type == JSON_OBJECT &&
+                as_int(json_obj_get(meta, "HTTPStatusCode"), &code) &&
+                code >= 100 && code < 600) return code;
+            return -1;
+        }
         if (as_int(json_obj_get(resp, "status_code"), &code) && code >= 100 && code < 600) return code;
     }
     return -1;

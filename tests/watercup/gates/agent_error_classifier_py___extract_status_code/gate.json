@@ -3,15 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_error_classifier__extract_status_code",
+  "c_fn": "ec_extract_status_code",
   "py_module": "agent/error_classifier.py",
   "py_fn": "_extract_status_code",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"status_code\": 429}",
+    "{\"status\": 503}",
+    "{\"status\": 99}",
+    "{\"status_code\": \"429\"}",
+    "{\"response\": {\"ResponseMetadata\": {\"HTTPStatusCode\": 500}}}",
+    "{\"response\": {\"status_code\": 502}}",
+    "{\"cause\": {\"status_code\": 401}}",
+    "{\"context\": {\"cause\": {\"status\": 404}}}",
+    "{\"body\": {\"error\": {\"code\": 400}}}",
+    "{\"body\": {\"code\": 429}}",
+    "{\"body\": {\"error\": {\"code\": \"400\"}}}",
+    "{\"body\": {\"error\": {\"status_code\": 403, \"code\": 500}}}",
+    "{}",
+    "{\"status_code\": 200}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +35,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to ec_extract_status_code; dict-response arm fixed (ResponseMetadata-only). wc_fast MATCH, 14 fixtures. Real dict-response without metadata unmeasured.",
   "supersedes": [
     "port__agent_error_classifier_py___extract_status_code"
   ]

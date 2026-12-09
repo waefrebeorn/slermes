@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_interrupt_compat_accepts_keyword",
+  "c_fn": "ic_accepts_keyword_params",
   "py_module": "agent/interrupt_compat.py",
   "py_fn": "_accepts_keyword",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"sig\": \"(a, b=1)\", \"name\": \"b\", \"params\": [{\"name\": \"a\", \"kind\": \"POSITIONAL_OR_KEYWORD\"}, {\"name\": \"b\", \"kind\": \"POSITIONAL_OR_KEYWORD\"}]}",
+    "{\"sig\": \"(a, b=1)\", \"name\": \"c\", \"params\": [{\"name\": \"a\", \"kind\": \"POSITIONAL_OR_KEYWORD\"}, {\"name\": \"b\", \"kind\": \"POSITIONAL_OR_KEYWORD\"}]}",
+    "{\"sig\": \"(a, /, b)\", \"name\": \"a\", \"params\": [{\"name\": \"a\", \"kind\": \"POSITIONAL_ONLY\"}, {\"name\": \"b\", \"kind\": \"POSITIONAL_OR_KEYWORD\"}]}",
+    "{\"sig\": \"(a, /, b)\", \"name\": \"b\", \"params\": [{\"name\": \"a\", \"kind\": \"POSITIONAL_ONLY\"}, {\"name\": \"b\", \"kind\": \"POSITIONAL_OR_KEYWORD\"}]}",
+    "{\"sig\": \"(a, **kw)\", \"name\": \"zzz\", \"params\": [{\"name\": \"a\", \"kind\": \"POSITIONAL_OR_KEYWORD\"}, {\"name\": \"kw\", \"kind\": \"VAR_KEYWORD\"}]}",
+    "{\"sig\": \"(a, *args, c=None)\", \"name\": \"c\", \"params\": [{\"name\": \"a\", \"kind\": \"POSITIONAL_OR_KEYWORD\"}, {\"name\": \"args\", \"kind\": \"VAR_POSITIONAL\"}, {\"name\": \"c\", \"kind\": \"KEYWORD_ONLY\"}]}",
+    "{\"sig\": \"(a, *args, c=None)\", \"name\": \"args\", \"params\": [{\"name\": \"a\", \"kind\": \"POSITIONAL_OR_KEYWORD\"}, {\"name\": \"args\", \"kind\": \"VAR_POSITIONAL\"}, {\"name\": \"c\", \"kind\": \"KEYWORD_ONLY\"}]}",
+    "{\"sig\": \"()\", \"name\": \"x\", \"params\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ic_accepts_keyword_params JSON port. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__agent_interrupt_compat_py___accepts_keyword"
   ]
