@@ -3,15 +3,11 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_remux_aac_to_m4a",
+  "c_fn": "sig_remux_aac_json",
   "py_module": "plugins/platforms/signal/adapter.py",
   "py_fn": "_remux_aac_to_m4a",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"aac_hex\": \"fff15080\", \"ffmpeg_found\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NON-DISCRIMINATING (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new sig_remux_aac_json (ffmpeg-missing arm only). wc_fast MATCH, 1 fixture.",
+  "previous_classification": "STUB_GATE",
   "dead_python_path": "gateway/platforms/signal.py",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }

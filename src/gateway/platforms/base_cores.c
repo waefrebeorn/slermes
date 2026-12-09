@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /* base_cores.c — measured cores for gateway/platforms/base.py helpers.
  * C11, minimal includes. See watercup gates real__gateway_platforms_base_py__*. */
 #define _GNU_SOURCE
@@ -2635,4 +2637,44 @@ void gw_thread_meta_core(const char *thread_id, const char *platform,
         }
     }
     snprintf(out, out_size, "%s", items);
+}
+
+/* PoP: bp_ttl_default_json @ gateway/platforms/base.py:BasePlatformAdapter._get_ephemeral_system_ttl_default */
+/* fx = {"display": {...}|null, "config_missing": bool} — _or_default(int(...), 0) */
+long bp_ttl_default_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "config_missing") : NULL;
+    if (mv && mv->type == JSON_BOOL && mv->bool_val) return 0;
+    const json_t *disp = fx ? json_obj_get(fx, "display") : NULL;
+    if (!disp || disp->type != JSON_OBJECT) return 0;
+    const json_t *v = json_obj_get(disp, "ephemeral_system_ttl");
+    if (!v) return 0;
+    if (v->type == JSON_NUMBER) return (long)v->num_val;
+    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    if (v->type == JSON_STRING && v->str_val) {
+        /* int(str) */
+        const char *q = v->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char clean[128];
+        size_t ci = 0;
+        bool bad = false;
+        for (size_t i = 0; i < len; i++) {
+            if (q[i] == '_') {
+                if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                    !(i + 1 < len && q[i+1] >= '0' && q[i+1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+        }
+        clean[ci] = '\0';
+        if (!bad && ci > 0) {
+            char *ep = NULL;
+            long parsed = strtol(clean, &ep, 10);
+            if (ep && *ep == '\0' && ep != clean) return parsed;
+        }
+        return 0; /* _or_default catches → 0 */
+    }
+    return 0;
 }

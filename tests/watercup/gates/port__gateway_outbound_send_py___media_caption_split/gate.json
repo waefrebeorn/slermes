@@ -1,24 +1,24 @@
 {
-  "name": "port__tools_send_message_tool_py___media_caption_split",
+  "name": "port__gateway_outbound_send_py___media_caption_split",
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "tools_send_message_tool_u_media_caption_split",
+  "c_fn": "gws_media_caption_split_json",
   "py_module": "gateway/outbound/send.py",
   "py_fn": "_media_caption_split",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\": \"hello\", \"media_files\": [[\"pic.png\", false]], \"max_caption_len\": 1024}",
+    "{\"text\": \"hello\", \"media_files\": [[\"pic.png\", false], [\"b.png\", false]], \"max_caption_len\": 1024}",
+    "{\"text\": \"  padded  \", \"media_files\": [[\"doc.pdf\", false]], \"max_caption_len\": 1024}",
+    "{\"text\": \"hi\", \"media_files\": [[\"voice.ogg\", true]], \"max_caption_len\": 1024}",
+    "{\"text\": \"hi\", \"media_files\": [[\"song.mp3\", false]], \"max_caption_len\": 1024}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/tools/send_message_tool.c"
+    "src/gateway/outbound/send.c"
   ],
   "cflags": [
     "-I",
@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new gws_media_caption_split_json (+ gate name recovery). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "tools_send_message_tool_py___media_caption_split"
   ]

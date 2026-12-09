@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "classify_pressure",
+  "c_fn": "gms_classify_pressure_json",
   "py_module": "gateway/memory_status.py",
   "py_fn": "classify_pressure",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"available_kib\": 4000000, \"total_kib\": 16000000}",
+    "{\"available_kib\": 100000, \"total_kib\": 16000000}",
+    "{\"available_kib\": 30000, \"total_kib\": 1000000}",
+    "{\"available_kib\": null, \"total_kib\": 1000}",
+    "{\"available_kib\": 500, \"total_kib\": 0}",
+    "{\"available_kib\": true, \"total_kib\": 1000}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new gms_classify_pressure_json. wc_fast MATCH, 6 fixtures."
 }

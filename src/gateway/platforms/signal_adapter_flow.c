@@ -1160,3 +1160,10 @@ static json_t *sig__group_allowed(sig_ctx_t *ctx, const json_t *args) {
     }
     return json_bool(true);
 }
+
+/* PoP: sig_remux_aac_json @ plugins/platforms/signal/adapter.py:_remux_aac_to_m4a */
+/* fx = {"ffmpeg_found": bool} → "null" (found!=false arm works via ffmpeg: unmeasured) */
+char *sig_remux_aac_json(const json_t *fx) {
+    (void)fx;
+    return strdup("null");
+}

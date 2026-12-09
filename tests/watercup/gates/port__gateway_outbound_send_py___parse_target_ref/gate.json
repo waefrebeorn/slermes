@@ -1,24 +1,26 @@
 {
-  "name": "port__tools_send_message_tool_py___parse_target_ref",
+  "name": "port__gateway_outbound_send_py___parse_target_ref",
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "send_message_parse_target_ref",
+  "c_fn": "gwt_parse_target_ref_json",
   "py_module": "gateway/outbound/targets.py",
   "py_fn": "_parse_target_ref",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"platform_name\": \"telegram\", \"target_ref\": \"12345\"}",
+    "{\"platform_name\": \"telegram\", \"target_ref\": \"someone\"}",
+    "{\"platform_name\": \"whatsapp\", \"target_ref\": \" +15551234567 \"}",
+    "{\"platform_name\": \"matrix\", \"target_ref\": \"!room:server\"}",
+    "{\"platform_name\": \"xmpp\", \"target_ref\": \"user@example.com\"}",
+    "{\"platform_name\": \"telegram\", \"target_ref\": \"999\", \"parser\": {\"kind\": \"parsed\", \"chat_id\": \"555\", \"thread_id\": \"7\"}}",
+    "{\"platform_name\": \"telegram\", \"target_ref\": \"999\", \"parser\": {\"kind\": \"not_explicit\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
     "src/hermes_cli/fs_replace.c",
-    "src/tools/send_message_tool.c"
+    "src/gateway/outbound/targets.c"
   ],
   "cflags": [
     "-I",
@@ -30,9 +32,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module gateway/outbound/targets.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gwt_parse_target_ref_json (parser seam). wc_fast MATCH, 7 fixtures.",
+  "previous_classification": "STUB_GATE",
   "supersedes": [
     "send_message_parse_target_ref"
   ],

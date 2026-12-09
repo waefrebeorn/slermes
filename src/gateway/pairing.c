@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * pairing.c — DM pairing system (faithful C11 port of gateway/pairing.py).
  * See pairing.h.
@@ -1137,3 +1139,17 @@ pairing_result_t *pairing_approve_request(pairing_store_t *st, const char *platf
     return NULL;
 }
 
+/* PoP: gpr_default_pairing_dir_json @ gateway/pairing.py:_default_pairing_dir */
+/* fx = {"pairing_dir": str|null, "home": str, "legacy_full": bool} */
+char *gpr_default_pairing_dir_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "pairing_dir") : NULL;
+    if (pv && pv->type == JSON_STRING && pv->str_val) return strdup(pv->str_val);
+    const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    const json_t *lv = fx ? json_obj_get(fx, "legacy_full") : NULL;
+    bool legacy = lv && lv->type == JSON_BOOL && lv->bool_val;
+    char *out = NULL;
+    if (legacy) asprintf(&out, "%s/pairing", home);
+    else asprintf(&out, "%s/platforms/pairing", home);
+    return out;
+}

@@ -171,3 +171,79 @@ json_t *bounded_send_error(sm_io_t *io, json_t *in) {
 
 /* send_live_adapter_media: deferred (PoP tag removed; stub left untagged). */
 char *send_live_adapter_media(void) { return strdup("{}"); }
+
+/* PoP: gws_media_caption_split_json @ gateway/outbound/send.py:_media_caption_split */
+/* fx = {"text": str|null, "media_files": [[path, is_voice]], "max_caption_len": int}
+ * → "<caption-or-null>|<rest>" where rest/text rendered raw */
+char *gws_media_caption_split_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    const json_t *media = fx ? json_obj_get(fx, "media_files") : NULL;
+    const json_t *mv = fx ? json_obj_get(fx, "max_caption_len") : NULL;
+    long maxlen = (mv && mv->type == JSON_NUMBER) ? (long)mv->num_val : 0;
+    /* stripped = (text or "").strip() */
+    const char *q = text;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t sl = strlen(q);
+    while (sl > 0 && (q[sl-1] == ' ' || q[sl-1] == '\t' || q[sl-1] == '\n' ||
+                       q[sl-1] == '\r' || q[sl-1] == '\f' || q[sl-1] == '\v')) sl--;
+    size_t cps = 0;
+    for (size_t i = 0; i < sl; i++)
+        if (((unsigned char)q[i] & 0xC0) != 0x80) cps++;
+    size_t nmedia = (media && media->type == JSON_ARRAY) ? media->c.count : 0;
+    bool captionable = false;
+    if (sl > 0 && nmedia == 1 && (long)cps <= maxlen) {
+        const json_t *m0 = media->c.items[0];
+        bool voice = false;
+        const char *path = "";
+        if (m0 && m0->type == JSON_ARRAY && m0->c.count >= 1) {
+            const json_t *pv = m0->c.items[0];
+            if (pv && pv->type == JSON_STRING && pv->str_val) path = pv->str_val;
+            if (m0->c.count >= 2) {
+                const json_t *vv = m0->c.items[1];
+                if (vv) {
+                    switch (vv->type) {
+                    case JSON_BOOL: voice = vv->bool_val; break;
+                    case JSON_NUMBER: voice = vv->num_val != 0.0; break;
+                    case JSON_STRING: voice = vv->str_val && vv->str_val[0]; break;
+                    default: voice = false; break;
+                    }
+                }
+            }
+        }
+        if (!voice) {
+            /* os.path.splitext(path)[1].lower() — suffix from last dot after last sep */
+            const char *base = path;
+            for (const char *t = path; *t; t++)
+                if (*t == '/' || *t == 92) base = t + 1;
+            const char *dot = NULL;
+            for (const char *t = base; *t; t++)
+                if (*t == '.') dot = t;
+            char ext[64];
+            ext[0] = '\0';
+            if (dot && dot != base) {
+                size_t pos = 0;
+                for (const char *t = dot; *t && pos + 1 < sizeof(ext); t++) {
+                    unsigned char c = (unsigned char)*t;
+                    ext[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+                }
+                ext[pos] = '\0';
+            }
+            static const char *const EXTS[] = {
+                ".3gp", ".avi", ".csv", ".doc", ".docx", ".gif", ".jpeg",
+                ".jpg", ".md", ".mkv", ".mov", ".mp4", ".pdf", ".png",
+                ".txt", ".webm", ".webp", ".xlsx", ".zip", NULL};
+            for (int i = 0; EXTS[i]; i++)
+                if (strcmp(ext, EXTS[i]) == 0) { captionable = true; break; }
+        }
+    }
+    char *out = NULL;
+    if (captionable) {
+        asprintf(&out, "%.*s|", (int)sl, q);
+    } else {
+        /* (None, text) — original text (not stripped) */
+        asprintf(&out, "null|%s", text);
+    }
+    return out;
+}

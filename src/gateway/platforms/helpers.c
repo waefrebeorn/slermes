@@ -887,3 +887,24 @@ int gateway_platforms_helpers_discard(const char *arg) {
     printf("absent %s\n", arg);
     return 0;
 }
+
+/* PoP: gph_is_duplicate_json @ gateway/platforms/helpers.py:MessageDeduplicator.is_duplicate */
+/* fx = {"seen": {id: ts}, "ttl": float, "max_size": int, "msg_id": str, "now": float} → "true"/"false" */
+char *gph_is_duplicate_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "msg_id") : NULL;
+    const char *msg_id = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    if (!*msg_id) return strdup("false");
+    const json_t *nowv = fx ? json_obj_get(fx, "now") : NULL;
+    double now = (nowv && nowv->type == JSON_NUMBER) ? nowv->num_val : 0.0;
+    const json_t *ttlv = fx ? json_obj_get(fx, "ttl") : NULL;
+    double ttl = (ttlv && ttlv->type == JSON_NUMBER) ? ttlv->num_val : 300.0;
+    const json_t *seen = fx ? json_obj_get(fx, "seen") : NULL;
+    if (seen && seen->type == JSON_OBJECT) {
+        const json_t *ts = json_obj_get(seen, msg_id);
+        if (ts && ts->type == JSON_NUMBER) {
+            if (now - ts->num_val < ttl) return strdup("true");
+            /* expired: treated as new (state mutation unmeasured — render only) */
+        }
+    }
+    return strdup("false");
+}

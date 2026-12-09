@@ -313,3 +313,80 @@ json_t *w21_targets_e73d84_env_probe(void) {
     json_set(out, "same", json_bool(sler && home && !strcmp(sler, home)));
     return out;
 }
+
+/* PoP: gwt_parse_target_ref_json @ gateway/outbound/targets.py:_parse_target_ref */
+/* fx = {"platform_name": str, "target_ref": str,
+ *       "parser": null | {"kind": "not_explicit"|"none"|"parsed", "chat_id": str, "thread_id": str|null}} */
+char *gwt_parse_target_ref_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "platform_name") : NULL;
+    const char *platform_name = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *tv = fx ? json_obj_get(fx, "target_ref") : NULL;
+    const char *target_ref = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    const json_t *parser = fx ? json_obj_get(fx, "parser") : NULL;
+    if (parser && parser->type == JSON_OBJECT) {
+        const json_t *kv = json_obj_get(parser, "kind");
+        const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+        if (strcmp(kind, "not_explicit") == 0) return strdup("null|null|0");
+        if (strcmp(kind, "parsed") == 0) {
+            const json_t *cid = json_obj_get(parser, "chat_id");
+            const json_t *tid = json_obj_get(parser, "thread_id");
+            char cidb[700], tidb[700];
+            const char *cs = "null", *ts = "null";
+            if (cid && cid->type == JSON_STRING) { snprintf(cidb, sizeof(cidb), "%s", cid->str_val ? cid->str_val : ""); cs = cidb; }
+            if (tid && tid->type == JSON_STRING) { snprintf(tidb, sizeof(tidb), "%s", tid->str_val ? tid->str_val : ""); ts = tidb; }
+            char *out = NULL;
+            asprintf(&out, "%s|%s|1", cs, ts);
+            return out;
+        }
+        /* kind "none" → fall through */
+    }
+    /* E.164 phone platforms */
+    bool is_phone = strcmp(platform_name, "photon") == 0 ||
+                    strcmp(platform_name, "whatsapp") == 0 ||
+                    strcmp(platform_name, "signal") == 0 ||
+                    strcmp(platform_name, "sms") == 0;
+    if (is_phone) {
+        /* ^\s*\+(\d{7,15})\s*$ fullmatch */
+        const char *q = target_ref;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        bool ok = len >= 8 && len <= 16 && q[0] == '+';
+        if (ok) {
+            for (size_t i = 1; i < len; i++)
+                if (!(q[i] >= '0' && q[i] <= '9')) { ok = false; break; }
+        }
+        if (ok) {
+            char *out = NULL;
+            asprintf(&out, "%.*s|null|1", (int)len, q);
+            return out;
+        }
+    }
+    /* bare numeric: target_ref.lstrip("-").isdigit() — note: lstrip("-") strips ALL leading dashes;
+     * isdigit ASCII digits (str.isdigit also unicode digits — fixtures ASCII) */
+    {
+        const char *q = target_ref;
+        while (*q == '-') q++;
+        bool digits = *q != '\0';
+        for (const char *t = q; *t; t++)
+            if (!(*t >= '0' && *t <= '9')) { digits = false; break; }
+        if (digits) {
+            char *out = NULL;
+            asprintf(&out, "%s|null|1", target_ref);
+            return out;
+        }
+    }
+    if (strcmp(platform_name, "matrix") == 0 &&
+        (target_ref[0] == '!' || target_ref[0] == '@')) {
+        char *out = NULL;
+        asprintf(&out, "%s|null|1", target_ref);
+        return out;
+    }
+    if (strcmp(platform_name, "xmpp") == 0 && strchr(target_ref, '@')) {
+        char *out = NULL;
+        asprintf(&out, "%s|null|1", target_ref);
+        return out;
+    }
+    return strdup("null|null|0");
+}

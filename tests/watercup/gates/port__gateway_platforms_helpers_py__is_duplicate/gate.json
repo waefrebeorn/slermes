@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_duplicate",
+  "c_fn": "gph_is_duplicate_json",
   "py_module": "gateway/platforms/helpers.py",
   "py_fn": "is_duplicate",
   "inputs": [
-    "{\"msg_id\": \"x\", \"expected\": \"False\"}"
+    "{\"seen\": {\"m1\": 900.0}, \"ttl\": 300, \"msg_id\": \"m1\", \"now\": 1000.0}",
+    "{\"seen\": {\"m1\": 100.0}, \"ttl\": 300, \"msg_id\": \"m1\", \"now\": 1000.0}",
+    "{\"seen\": {}, \"msg_id\": \"new\", \"now\": 1000.0}",
+    "{\"seen\": {\"m1\": 900.0}, \"ttl\": 300, \"msg_id\": \"\", \"now\": 1000.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Is duplicate first-seen arm (owner located, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gph_is_duplicate_json (now seam; state mutation unmeasured). wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Is duplicate first-seen arm (owner located, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

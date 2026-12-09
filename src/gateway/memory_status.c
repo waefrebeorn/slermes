@@ -331,3 +331,33 @@ const char *gw_memstat_mb_text(const char *token) {
     snprintf(out, sizeof out, "%lld", acc / 1024); /* int // 1024, floor for >= 0 */
     return out;
 }
+
+/* PoP: gms_classify_pressure_json @ gateway/memory_status.py:classify_pressure */
+/* fx = {"available_kib": any, "total_kib": any} */
+char *gms_classify_pressure_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "available_kib") : NULL;
+    const json_t *tv = fx ? json_obj_get(fx, "total_kib") : NULL;
+    /* _nonneg_int: int (not bool) and >= 0 */
+    bool a_ok = av && av->type == JSON_NUMBER &&
+                av->num_val == (double)(long long)av->num_val && av->num_val >= 0;
+    if (!a_ok) return strdup("unknown");
+    long available = (long)av->num_val;
+    bool t_ok = tv && tv->type == JSON_NUMBER &&
+                tv->num_val == (double)(long long)tv->num_val && tv->num_val >= 0;
+    long total = t_ok ? (long)tv->num_val : 0;
+    /* _nonneg_int returns None for invalid total; fraction = available/total if total else None.
+     * Note: total None is falsy → fraction None. t_ok false → total invalid → treat as 0 for fraction. */
+    double fraction = 0;
+    bool has_frac = false;
+    if (t_ok && total != 0) {
+        fraction = (double)available / (double)total;
+        has_frac = true;
+    }
+    static const struct { const char *level; long kib; double frac; } TIERS[] = {
+        {"critical", 65536, 0.05}, {"elevated", 131072, 0.15}};
+    for (size_t i = 0; i < 2; i++) {
+        if (available < TIERS[i].kib || (has_frac && fraction < TIERS[i].frac))
+            return strdup(TIERS[i].level);
+    }
+    return strdup("ok");
+}

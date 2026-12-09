@@ -3,11 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_default_pairing_dir",
+  "c_fn": "gpr_default_pairing_dir_json",
   "py_module": "gateway/pairing.py",
   "py_fn": "_default_pairing_dir",
   "inputs": [
-    "{\"expected\": \"pairing\"}"
+    "{\"home\": \"C:/Users/tester/.slermes-wc-pair\", \"legacy_full\": false}",
+    "{\"home\": \"C:/Users/tester/.slermes-wc-pair\", \"legacy_full\": true}",
+    "{\"home\": \"C:/Users/tester/.slermes-wc-pair\", \"pairing_dir\": \"C:/custom/pair\", \"legacy_full\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Default pairing dir primed arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gpr_default_pairing_dir_json (home/legacy seam). wc_fast MATCH, 3 fixtures.",
+  "note": "PORTED (measured shape). Default pairing dir primed arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
