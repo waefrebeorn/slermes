@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_credential_pool_u_single_use_refresh_lock_timeout",
+  "c_fn": "cpl_single_use_lock_timeout_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "CredentialPool._single_use_refresh_lock_timeout",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider\": \"anthropic\", \"env\": {}}",
+    "{\"provider\": \"openai-codex\", \"env\": {\"HERMES_CODEX_REFRESH_TIMEOUT_SECONDS\": \"30\"}}",
+    "{\"provider\": \"xai-oauth\", \"env\": {\"HERMES_XAI_REFRESH_TIMEOUT_SECONDS\": \"5\"}}",
+    "{\"provider\": \"openai-codex\", \"env\": {\"HERMES_CODEX_REFRESH_TIMEOUT_SECONDS\": \"abc\"}}",
+    "{\"provider\": \"nous\", \"env\": {\"HERMES_ANTHROPIC_REFRESH_TIMEOUT_SECONDS\": \"100\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,9 +27,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_single_use_refresh_lock_timeout",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cpl_single_use_lock_timeout_json port. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__agent_credential_pool_py___single_use_refresh_lock_timeout"
   ]

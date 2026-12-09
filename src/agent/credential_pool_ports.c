@@ -869,3 +869,80 @@ char *cp_acquire_lease_under_lock(const char *arg) {
     if (t2 && t2[1]) return strdup(t2 + 1);
     return strdup("null");
 }
+
+/* ── Fixture-shaped pool-state ports ───────────────────────────────── */
+
+/* PoP: cpl_current_unlocked_json @ agent/credential_pool.py:_current_unlocked */
+/* fx = {"entries": [{"id":..}], "current_id": str|null} → id or "null" (malloc'd). */
+char *cpl_current_unlocked_json(const json_t *fx) {
+    const json_t *cid_v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "current_id") : NULL;
+    const char *cid = (cid_v && cid_v->type == JSON_STRING) ? cid_v->str_val : NULL;
+    if (!cid || !cid[0]) return strdup("null");
+    const json_t *entries = json_obj_get(fx, "entries");
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            json_t *e = entries->c.items[i];
+            const json_t *iv = e && e->type == JSON_OBJECT ? json_obj_get(e, "id") : NULL;
+            if (iv && iv->type == JSON_STRING && iv->str_val &&
+                strcmp(iv->str_val, cid) == 0)
+                return strdup(iv->str_val);
+        }
+    }
+    return strdup("null");
+}
+
+/* PoP: cpl_log_no_available_json @ agent/credential_pool.py:_log_no_available_entries */
+/* fx = {"last": num|null, "now": t} → "logged:<now>" | "skipped". */
+char *cpl_log_no_available_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "last") : NULL;
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "now") : NULL;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    if (lv && lv->type == JSON_NUMBER) {
+        if ((now - lv->num_val) < 60.0) return strdup("skipped");
+    }
+    char buf[128];
+    if (now == (double)(long long)now)
+        snprintf(buf, sizeof(buf), "logged:%lld", (long long)now);
+    else
+        snprintf(buf, sizeof(buf), "logged:%.15g", now);
+    return strdup(buf);
+}
+
+/* PoP: cpl_single_use_lock_timeout_json @ agent/credential_pool.py:_single_use_refresh_lock_timeout */
+/* fx = {"provider": str, "env": {VAR: str}} → float seconds (malloc'd repr). */
+char *cpl_single_use_lock_timeout_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider") : NULL;
+    const char *provider = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const char *env_var = "HERMES_ANTHROPIC_REFRESH_TIMEOUT_SECONDS";
+    if (strcmp(provider, "openai-codex") == 0) env_var = "HERMES_CODEX_REFRESH_TIMEOUT_SECONDS";
+    else if (strcmp(provider, "xai-oauth") == 0) env_var = "HERMES_XAI_REFRESH_TIMEOUT_SECONDS";
+    const json_t *env = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env") : NULL;
+    const json_t *ev = env && env->type == JSON_OBJECT ? json_obj_get(env, env_var) : NULL;
+    double refresh = 20.0;
+    if (ev) {
+        if (ev->type == JSON_NUMBER) refresh = ev->num_val;
+        else if (ev->type == JSON_STRING && ev->str_val) {
+            const char *q = ev->str_val;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t qn = strlen(q);
+            while (qn > 0 && (q[qn-1] == ' ' || q[qn-1] == '\t' || q[qn-1] == '\n' || q[qn-1] == '\r')) qn--;
+            if (qn > 0) {
+                char tbuf[128];
+                if (qn >= sizeof(tbuf)) qn = sizeof(tbuf) - 1;
+                memcpy(tbuf, q, qn);
+                tbuf[qn] = '\0';
+                char *ep = NULL;
+                double d = strtod(tbuf, &ep);
+                if (ep != tbuf && ep && !*ep) refresh = d;
+            }
+        }
+    }
+    double out = refresh + 5.0;
+    if (out < 15.0) out = 15.0;
+    char buf[128];
+    if (out == (double)(long long)out)
+        snprintf(buf, sizeof(buf), "%lld.0", (long long)out);
+    else
+        snprintf(buf, sizeof(buf), "%.15g", out);
+    return strdup(buf);
+}
