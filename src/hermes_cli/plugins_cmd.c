@@ -591,8 +591,15 @@ void cmd_remove(const char *name) {
             closedir(d);
         }
         if (!found) {
-            fprintf(stderr, "Error: Plugin '%s' not found in %s/plugins.\n",
-                    name, home);
+            /* Python _require_installed_plugin -> _fail(_unknown_
+             * plugin_message(name, downloaded_only=True)): stdout
+             * via console, sys.exit(1). */
+            printf("No plugin named '%s'. Run `hermes plugins list` to see the exact names "
+                   "(nested plugins use their full key, e.g. web/firecrawl). "
+                   "This command only works on downloaded plugins; bundled ones can only "
+                   "be enabled or disabled. To add one: `hermes plugins install <owner/repo>`.\n",
+                   name);
+            fflush(stdout);
             exit(1);
         }
     }
