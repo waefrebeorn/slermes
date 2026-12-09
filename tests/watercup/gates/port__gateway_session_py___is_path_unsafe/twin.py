@@ -1,23 +1,19 @@
-"""twin for gateway/session.py:_is_path_unsafe."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for gateway/session.py:_is_path_unsafe.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/session.py"
     PY_FN = "_is_path_unsafe"
-    C_FN = "_is_path_unsafe"
+    C_FN = "gsess_is_path_unsafe_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("value") or "../x"))
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("gateway.session")
+        _s = fx.get("strict")
+        return "true" if mod._is_path_unsafe(fx.get("value"), strict=True if _s is None else bool(_s)) else "false"
 
     def norm(self, c, result):
         c.valstr(result)

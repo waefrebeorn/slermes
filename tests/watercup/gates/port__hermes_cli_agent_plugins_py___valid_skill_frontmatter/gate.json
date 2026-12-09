@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ap_valid_skill_frontmatter",
+  "c_fn": "ap_valid_skill_frontmatter_json",
   "py_module": "hermes_cli/agent_plugins.py",
   "py_fn": "_valid_skill_frontmatter",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"frontmatter\": {\"name\": \"my-skill\", \"description\": \"Does things\"}, \"directory_name\": \"my-skill\"}",
+    "{\"frontmatter\": {\"name\": \"other\", \"description\": \"x\"}, \"directory_name\": \"my-skill\"}",
+    "{\"frontmatter\": {\"name\": \"my-skill\"}, \"directory_name\": \"my-skill\"}",
+    "{\"frontmatter\": {\"name\": \"my-skill\", \"description\": \"x\", \"license\": 5}, \"directory_name\": \"my-skill\"}",
+    "{\"frontmatter\": {\"name\": \"BadName\", \"description\": \"x\"}, \"directory_name\": \"BadName\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new ap_valid_skill_frontmatter_json. wc_fast MATCH, 5 fixtures."
 }

@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_media_types_from_wire",
+  "c_fn": "rws_media_types_json",
   "py_module": "gateway/relay/ws_transport.py",
   "py_fn": "_media_types_from_wire",
   "inputs": [
-    "{\"raw\": {}, \"expected\": \"count:0\"}"
+    "{\"raw\": {\"media_urls\": [\"u1\", \"u2\"], \"media\": [{\"url\": \"u2\", \"mime\": \"image/png\"}]}}",
+    "{\"raw\": {\"media_urls\": []}}",
+    "{\"raw\": {}}",
+    "{\"raw\": {\"media_urls\": [\"u1\"], \"media\": [{\"url\": \"u1\", \"mime\": \"audio/ogg\"}]}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Media types from wire empty arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new rws_media_types_json. wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Media types from wire empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

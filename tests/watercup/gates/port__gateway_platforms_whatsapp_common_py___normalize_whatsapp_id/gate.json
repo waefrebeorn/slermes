@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "whatsapp_common_normalize_whatsapp_id",
+  "c_fn": "wa_normalize_id_json",
   "py_module": "gateway/platforms/whatsapp_common.py",
   "py_fn": "WhatsAppBehaviorMixin._normalize_whatsapp_id",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"12345:7@lid\"}",
+    "{\"value\": \" 12345@s.whatsapp.net \"}",
+    "{\"value\": \"plain\"}",
+    "{\"value\": \"\"}",
+    "{\"value\": null}",
+    "{\"value\": \"a:1b:2@c\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,8 +35,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_normalize_whatsapp_id",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new wa_normalize_id_json. wc_fast MATCH, 6 fixtures."
 }

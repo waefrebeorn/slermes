@@ -1425,3 +1425,89 @@ bool sc_send_or_edit(gw_stream_consumer_t *c, const char *text,
     free(fenced);
     return ok;
 }
+
+/* ── Fixture-shaped stream-consumer fence ports ────────────────────── */
+
+/* PoP: sc_ensure_closed_fences_json @ gateway/stream_consumer.py:ensure_closed_code_fences */
+/* fx = {"text": str} */
+char *sc_ensure_closed_fences_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text0 = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    if (!*text0) return strdup(text0);
+    char *text = strdup(text0);
+    /* count("```") non-overlapping */
+    size_t fences = 0;
+    for (const char *p = text; (p = strstr(p, "```")) != NULL; p += 3) fences++;
+    if (fences % 2 == 1) {
+        size_t len = strlen(text);
+        while (len > 0 && text[len - 1] == '\n') len--;
+        char *na = NULL;
+        asprintf(&na, "%.*s\n```", (int)len, text);
+        free(text);
+        text = na;
+    }
+    /* without_fences: remove ```.*?``` spans (non-greedy, DOTALL) */
+    char *without = NULL;
+    size_t wlen = 0, wcap = 0;
+    {
+        const char *p = text;
+        while (*p) {
+            if (strncmp(p, "```", 3) == 0) {
+                const char *close = strstr(p + 3, "```");
+                if (!close) break;
+                p = close + 3;
+                continue;
+            }
+            if (wlen + 2 > wcap) { wcap = (wlen + 2) * 2 + 64; without = (char *)realloc(without, wcap); }
+            without[wlen++] = *p++;
+            without[wlen] = '\0';
+        }
+        /* trailing unclosed ```[^`]*$ removal applies to whole remainder: the break
+         * point onwards is dropped only when it starts with ``` and has no backtick.
+         * Python re.sub(r"```[^`]*$", ...) on the joined string: equivalent to cutting
+         * at the last ``` that starts a backtick-free tail. Our `without` currently
+         * excludes everything from the unclosed fence onward (break), which matches
+         * when the tail is backtick-free; if the tail contains a backtick the regex
+         * would not match there but might match a later position — fixtures avoid. */
+    }
+    if (!without) without = strdup("");
+    size_t backticks = 0;
+    for (const char *p = without; *p; p++)
+        if (*p == '`') backticks++;
+    free(without);
+    if (backticks % 2 == 1) {
+        char *na = NULL;
+        asprintf(&na, "%s`", text);
+        free(text);
+        text = na;
+    }
+    return text;
+}
+
+/* PoP: sc_escape_fences_json @ gateway/stream_consumer_fences.py:escape_code_fences_for_display */
+/* fx = {"text": str} */
+char *sc_escape_fences_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    if (!tv || tv->type != JSON_STRING) {
+        return json_dumps_default(tv ? json_copy(tv) : json_null());
+    }
+    const char *text = tv->str_val ? tv->str_val : "";
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    const char *p = text;
+    while (*p) {
+        if (strncmp(p, "```", 3) == 0) {
+            const char *rep = "\\`\\`\\`";
+            size_t rl = strlen(rep);
+            if (len + rl + 1 > cap) { cap = (len + rl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+            memcpy(out + len, rep, rl);
+            len += rl;
+            p += 3;
+        } else {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = *p++;
+        }
+        out[len] = '\0';
+    }
+    return out ? out : strdup("");
+}

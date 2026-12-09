@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "subprocess_compat_split_command_line",
+  "c_fn": "spc_split_command_line_json",
   "py_module": "hermes_cli/_subprocess_compat.py",
   "py_fn": "split_command_line",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"line_hex\": \"6563686f2068656c6c6f20776f726c64\"}",
+    "{\"line_hex\": \"636d64202274776f20776f72647322656e64\"}",
+    "{\"line_hex\": \"72756e202773696e676c652071756f746564272078\"}",
+    "{\"line_hex\": \"6261642022756e636c6f736564\"}",
+    "{\"line_hex\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new spc_split_command_line_json (posix=False shlex). wc_fast MATCH, 5 fixtures (hex-wrapped)."
 }

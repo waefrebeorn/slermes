@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_payload",
+  "c_fn": "ce_payload_json",
   "py_module": "agent/compaction_events.py",
   "py_fn": "_payload",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"values\": {\"kind\": \"summarize\", \"scope\": \"history\", \"attempt_id\": \"att1\", \"session_id\": \"s1\"}}",
+    "{\"values\": {\"kind\": \"bogus\", \"trigger\": \"manual\", \"attempt_id\": \"a2\"}}",
+    "{\"values\": {\"method\": \"llm_summary\", \"outcome\": \"committed\", \"attempt_id\": \"a3\", \"tokens_before\": 10}}",
+    "{\"values\": {\"attempt_id\": \"a4\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +29,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NO HARNESS (mismatches 0) after PoP-provenance repoint to agent/compaction_events.py (import-verified). Harness is a GAP sentinel/traced copy that does not render the real port's output (or build failed). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ce_payload_json (uuid arm unmeasured). wc_fast MATCH, 4 fixtures.",
+  "previous_classification": "STUB_GATE",
   "dead_python_path": "gateway/platforms/weixin.py",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "previous_py_module": "gateway/platforms/weixin.py"

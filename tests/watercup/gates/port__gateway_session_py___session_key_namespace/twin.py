@@ -1,23 +1,18 @@
-"""twin for gateway/session.py:_session_key_namespace."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for gateway/session.py:_session_key_namespace.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/session.py"
     PY_FN = "_session_key_namespace"
-    C_FN = "_session_key_namespace"
+    C_FN = "gsess_key_namespace_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("profile") or "x"))
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("gateway.session")
+        return mod._session_key_namespace(fx.get("profile"))
 
     def norm(self, c, result):
         c.valstr(result)

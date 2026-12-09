@@ -73,3 +73,31 @@ int gateway_readiness_collect_runtime_readiness(const char *arg) {
     printf("%s\n", tab ? tab + 1 : "{\"status\": \"degraded\"}");
     return 0;
 }
+
+/* PoP: rdy_check_json @ gateway/readiness.py:_check */
+/* fx = {"status": str, "detail": str|null, "extra": {...}} → dumps */
+char *rdy_check_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "status") : NULL;
+    json_t *obj = json_object();
+    json_object_set(obj, "status", sv ? json_copy(sv) : json_string(""));
+    const json_t *dv = fx ? json_obj_get(fx, "detail") : NULL;
+    bool truthy = false;
+    if (dv) {
+        switch (dv->type) {
+        case JSON_STRING: truthy = dv->str_val && dv->str_val[0]; break;
+        case JSON_NUMBER: truthy = dv->num_val != 0.0; break;
+        case JSON_BOOL: truthy = dv->bool_val; break;
+        case JSON_ARRAY: case JSON_OBJECT: truthy = dv->c.count > 0; break;
+        default: truthy = false; break;
+        }
+    }
+    if (truthy) json_object_set(obj, "detail", json_copy(dv));
+    const json_t *extra = fx ? json_obj_get(fx, "extra") : NULL;
+    if (extra && extra->type == JSON_OBJECT) {
+        for (size_t i = 0; i < extra->c.count; i++)
+            json_object_set(obj, extra->c.keys ? extra->c.keys[i] : "", json_copy(extra->c.items[i]));
+    }
+    char *out = json_dumps_default(obj);
+    json_free(obj);
+    return out;
+}

@@ -1461,3 +1461,26 @@ bool wh_route_allows_profile(const char *route_config_json, const char *request_
     const char *effective = (request_profile && *request_profile) ? request_profile : "default";
     return strcmp(configured, effective) == 0;
 }
+
+/* PoP: whk_is_loopback_host_json @ gateway/platforms/webhook.py:_is_loopback_host */
+/* fx = {"host": str|null} */
+bool whk_is_loopback_host_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "host") : NULL;
+    const char *host = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : NULL;
+    if (!host || !*host) return false;
+    const char *q = host;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    char low[300];
+    size_t pos = 0;
+    for (size_t i = 0; i < len && pos + 1 < sizeof(low); i++) {
+        unsigned char c = (unsigned char)q[i];
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    return strcmp(low, "127.0.0.1") == 0 || strcmp(low, "localhost") == 0 ||
+           strcmp(low, "ip6-localhost") == 0 || strcmp(low, "::1") == 0 ||
+           strcmp(low, "ip6-loopback") == 0;
+}

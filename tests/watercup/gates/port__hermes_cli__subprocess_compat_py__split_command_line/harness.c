@@ -1,32 +1,51 @@
-/* gate: port__hermes_cli__subprocess_compat_py__split_command_line — traced copy of subprocess_compat_split_command_line (scalar_outparam) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern char * subprocess_compat_split_command_line(const char *line, int *err);
+extern char *spc_split_command_line_json(const json_t *fx, char *errbuf, size_t errsz);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("spc_split_command_line_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char errbuf[1024];
+    errbuf[0] = '\0';
+    {
+        const json_t *hv = json_obj_get(fx, "line_hex");
+        if (hv && hv->type == JSON_STRING && hv->str_val) {
+            const char *hx = hv->str_val;
+            size_t hl = strlen(hx) / 2;
+            char *decoded = malloc(hl + 1);
+            for (size_t hi = 0; hi < hl; hi++) {
+                char hi_c[3] = {hx[hi*2], hx[hi*2+1], 0};
+                long v = strtol(hi_c, NULL, 16);
+                decoded[hi] = (char)(v & 0xff);
+            }
+            decoded[hl] = 0;
+            json_object_set(fx, "line", json_string(decoded));
+            free(decoded);
+        }
+    }
+    char *r = spc_split_command_line_json(fx, errbuf, sizeof(errbuf));
+    char out[1600];
+    if (r) snprintf(out, sizeof(out), "%s", r);
+    else snprintf(out, sizeof(out), "exc:%s", errbuf);
+    WCUP_VALSTR(out);
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("spc_split_command_line_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s subprocess_compat_split_command_line <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("subprocess_compat_split_command_line");
-    int _o1 = 0;
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = subprocess_compat_split_command_line(argv[i], &_o1);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? result : "");
-    { char _b[32]; snprintf(_b, sizeof(_b), "%d", (int)_o1); WCUP_VALSTR(_b); }
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("subprocess_compat_split_command_line");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

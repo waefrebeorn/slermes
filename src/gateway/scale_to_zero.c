@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * scale_to_zero_flow.c — gateway/scale_to_zero.py UNCLAIMED-remainder FLOW cores
  * (universal-seam convention, sibling of run_shutdown_flow2.c / mcp_oauth_flow.c).
@@ -906,4 +908,68 @@ static json_t *stz_suspend_self(const json_t *env, const char *socket_path,
     if (stz_raised(r)) return r;
     json_free(r);
     return json_bool(ok);
+}
+
+/* ── Fixture-shaped scale-to-zero ports ────────────────────────────── */
+
+bool stz_is_idle_json(const json_t *fx) {
+    long active = 0;
+    double secs = 0, timeout = 0;
+    bool live = false;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "active_work_count"); if (v && v->type == JSON_NUMBER) active = (long)v->num_val;
+        v = json_obj_get(fx, "seconds_since_last_inbound"); if (v && v->type == JSON_NUMBER) secs = v->num_val;
+        v = json_obj_get(fx, "idle_timeout_seconds"); if (v && v->type == JSON_NUMBER) timeout = v->num_val;
+        v = json_obj_get(fx, "has_live_background_work");
+        if (v) {
+            switch (v->type) {
+            case JSON_BOOL: live = v->bool_val; break;
+            case JSON_NUMBER: live = v->num_val != 0.0; break;
+            case JSON_STRING: live = v->str_val && v->str_val[0]; break;
+            default: live = false; break;
+            }
+        }
+    }
+    return active <= 0 && !live && secs >= timeout;
+}
+
+char *stz_parse_idle_timeout_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "cfg_value") : NULL;
+    double minutes = 0.0;
+    bool ok = false;
+    if (v && v->type == JSON_NUMBER) { minutes = v->num_val; ok = true; }
+    else if (v && v->type == JSON_BOOL) { minutes = v->bool_val ? 1.0 : 0.0; ok = true; }
+    else if (v && v->type == JSON_STRING && v->str_val) {
+        char *ep = NULL;
+        double d = strtod(v->str_val, &ep);
+        if (ep && *ep == '\0' && ep != v->str_val) { minutes = d; ok = true; }
+    }
+    if (!ok) minutes = 0.0;
+    double result = (minutes <= 0 ? 2.0 : minutes) * 60.0;
+    char tmp[64];
+    if (result == (double)(long long)result && result > -9.0e18 && result < 9.0e18) {
+        snprintf(tmp, sizeof(tmp), "%lld.0", (long long)result);
+        return strdup(tmp);
+    }
+    int prec;
+    for (prec = 15; prec <= 17; prec++) {
+        snprintf(tmp, sizeof(tmp), "%.*g", prec, result);
+        if (strtod(tmp, NULL) == result) break;
+    }
+    return strdup(tmp);
+}
+
+bool stz_should_arm_json(const json_t *fx) {
+    bool enabled = false, relay = false, has_wake = false;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "enabled");
+        if (v) { switch (v->type) { case JSON_BOOL: enabled = v->bool_val; break; case JSON_NUMBER: enabled = v->num_val != 0.0; break; case JSON_STRING: enabled = v->str_val && v->str_val[0] != '\0'; break; default: enabled = false; break; } }
+        v = json_obj_get(fx, "relay_only_or_absent");
+        if (v) { switch (v->type) { case JSON_BOOL: relay = v->bool_val; break; case JSON_NUMBER: relay = v->num_val != 0.0; break; case JSON_STRING: relay = v->str_val && v->str_val[0] != '\0'; break; default: relay = false; break; } }
+        v = json_obj_get(fx, "wake_url");
+        if (v) { switch (v->type) { case JSON_BOOL: has_wake = v->bool_val; break; case JSON_NUMBER: has_wake = v->num_val != 0.0; break; case JSON_STRING: has_wake = v->str_val && v->str_val[0] != '\0'; break; case JSON_ARRAY: case JSON_OBJECT: has_wake = v->c.count > 0; break; default: has_wake = false; break; } }
+    }
+    return enabled && relay && has_wake;
 }

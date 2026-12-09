@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_gateway_platforms_yuanbao_sticker__normalize_text",
+  "c_fn": "vlc_normalize_text_json",
   "py_module": "agent/vault_login_classifier.py",
   "py_fn": "_normalize_text",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"Hello World!\"}",
+    "{\"value\": \"caf\\u00e9 au lait\"}",
+    "{\"value\": \"  multiple   spaces  \"}",
+    "{\"value\": \"ABC-123_x\"}",
+    "{\"value\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,9 +33,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "dead_python_path": "gateway/platforms/yuanbao_sticker.py",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
+  "relabel_note": "PORTED (measured 2026-12-08): new vlc_normalize_text_json (NormalizeString NFKD). wc_fast MATCH, 5 fixtures.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported."
 }

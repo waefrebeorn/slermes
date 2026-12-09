@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "forensics_context_to_json",
+  "c_fn": "sf_context_as_json_json",
   "py_module": "gateway/shutdown_forensics.py",
   "py_fn": "context_as_json",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"ctx\": {\"b\": 1, \"a\": \"x\"}}",
+    "{\"ctx\": {\"z\": {\"y\": 2, \"x\": 1}, \"a\": [3, 1]}}",
+    "{\"ctx\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new sf_context_as_json_json (sorted-keys render). wc_fast MATCH, 3 fixtures."
 }

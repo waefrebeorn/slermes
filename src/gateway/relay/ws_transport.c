@@ -140,3 +140,43 @@ int gateway_relay_ws_transport_u_reconnect_loop(const char *arg) {
     printf("reconnect loop (capped exp backoff; never raises; ends on dial success or close; §5.3 backlog replay on resume)%s\n", tab ? tab + 1 : "");
     return 0;
 }
+
+/* PoP: rws_media_types_json @ gateway/relay/ws_transport.py:_media_types_from_wire */
+/* fx = {"raw": {...}} → comma-joined per-url mime types */
+char *rws_media_types_json(const json_t *fx) {
+    const json_t *raw = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const json_t *urls = raw && raw->type == JSON_OBJECT ? json_obj_get(raw, "media_urls") : NULL;
+    if (!urls || urls->type != JSON_ARRAY || urls->c.count == 0) return strdup("");
+    const json_t *media = raw ? json_obj_get(raw, "media") : NULL;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    for (size_t i = 0; i < urls->c.count; i++) {
+        const char *mime = "";
+        const json_t *u = urls->c.items[i];
+        if (u && u->type == JSON_STRING && u->str_val && u->str_val[0] &&
+            media && media->type == JSON_ARRAY) {
+            for (size_t j = 0; j < media->c.count; j++) {
+                const json_t *m = media->c.items[j];
+                if (!m || m->type != JSON_OBJECT) continue;
+                const json_t *mu = json_obj_get(m, "url");
+                if (mu && mu->type == JSON_STRING && mu->str_val && mu->str_val[0] &&
+                    strcmp(mu->str_val, u->str_val) == 0) {
+                    const json_t *mv = json_obj_get(m, "mime");
+                    if (mv && mv->type == JSON_STRING && mv->str_val) mime = mv->str_val;
+                    break;
+                }
+            }
+        }
+        if (i > 0) {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = ',';
+            out[len] = '\0';
+        }
+        size_t ml = strlen(mime);
+        if (len + ml + 1 > cap) { cap = (len + ml + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, mime, ml);
+        len += ml;
+        out[len] = '\0';
+    }
+    return out ? out : strdup("");
+}

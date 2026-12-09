@@ -1,19 +1,21 @@
-"""twin for gateway/platforms/whatsapp_common.py:_normalize_whatsapp_id (thin: shared runtime, cross-OS)."""
+'''twin for gateway/platforms/whatsapp_common.py:WhatsAppBehaviorMixin._normalize_whatsapp_id.'''
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/whatsapp_common.py"
-    PY_FN = "_normalize_whatsapp_id"
-    C_FN = "whatsapp_common_normalize_whatsapp_id"
+    PY_FN = "WhatsAppBehaviorMixin._normalize_whatsapp_id"
+    C_FN = "wa_normalize_id_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("gateway.platforms.whatsapp_common")
+        return mod.WhatsAppBehaviorMixin._normalize_whatsapp_id(fx.get("value"))
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

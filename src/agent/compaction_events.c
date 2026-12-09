@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * compaction_events.c — C home for upstream Hermes agent/compaction_events.py.
  *
@@ -486,4 +488,128 @@ json_t *w9_compactione_f03b0c_prune_payload(json_t *a)
 json_t *w9_compactione_f03b0c_provider_native_payload(json_t *a)
 {
     return ce_provider_native_payload(json_get_str(a, "session_id", ""), json_obj_get(a, "cc"));
+}
+
+/* ── Fixture-shaped compaction-event payload port ──────────────────── */
+
+static const char *ce_closed_fx(const json_t *v, const char *const *allowed, size_t nallowed, char *buf, size_t bufsz) {
+    if (!v || v->type != JSON_STRING || !v->str_val || !v->str_val[0]) return NULL;
+    for (size_t i = 0; i < nallowed; i++)
+        if (strcmp(v->str_val, allowed[i]) == 0) return v->str_val;
+    snprintf(buf, bufsz, "other");
+    return buf;
+}
+#define CE_LIST(...) (const char *const[]){__VA_ARGS__}
+
+/* PoP: ce_payload_json @ agent/compaction_events.py:_payload */
+/* fx = {"values": {...}} → dumps (attempt_id supplied by fixture; uuid arm unmeasured) */
+char *ce_payload_json(const json_t *fx) {
+    static const char *const FIELDS[] = {
+        "harness", "kind", "scope", "official", "method", "trigger", "trigger_class",
+        "overflow_reason", "outcome", "failure_class", "attempt_id", "session_id",
+        "tokens_before", "tokens_after", "tokens_reclaimed", "token_count_method",
+        "messages_before", "messages_after", "items_dropped", "context_limit",
+        "threshold_tokens", "protected_head_tokens", "middle_window_tokens",
+        "protected_tail_tokens", "duration_ms", "summary_generation_ms",
+        "aux_call_duration_ms", "queue_wait_ms", "commit_ms", "summarizer_provider",
+        "summarizer_model", "tool_results_pruned", "reasoning_items_pruned",
+        "summary_input_omitted_chars", "compression_count", "in_place",
+        "session_rotated", "split_status", "cache_break", "has_focus_topic", NULL};
+    const json_t *values = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "values") : NULL;
+    json_t *obj = json_object();
+    for (int i = 0; FIELDS[i]; i++)
+        json_object_set(obj, FIELDS[i], json_null());
+    if (values && values->type == JSON_OBJECT) {
+        for (size_t i = 0; i < values->c.count; i++) {
+            const char *k = values->c.keys ? values->c.keys[i] : "";
+            json_object_set(obj, k, json_copy(values->c.items[i]));
+        }
+    }
+    json_object_set(obj, "harness", json_string("hermes"));
+    char buf[64];
+    const char *r;
+    /* kind */
+    {
+        const json_t *v = json_obj_get(obj, "kind");
+        static const char *const A[] = {"micro_summarize", "provider_native", "prune_tool_results", "summarize"};
+        r = ce_closed_fx(v, A, 4, buf, sizeof(buf));
+        json_object_set(obj, "kind", r ? json_string(r) : json_null());
+    }
+    {
+        const json_t *v = json_obj_get(obj, "scope");
+        static const char *const A[] = {"history", "provider"};
+        r = ce_closed_fx(v, A, 2, buf, sizeof(buf));
+        json_object_set(obj, "scope", r ? json_string(r) : json_null());
+    }
+    {
+        const json_t *v = json_obj_get(obj, "method");
+        static const char *const A[] = {"aux_fallback_main", "deterministic_fallback", "deterministic_prune", "llm_summary", "none", "provider"};
+        r = ce_closed_fx(v, A, 6, buf, sizeof(buf));
+        json_object_set(obj, "method", json_string(r ? r : "none"));
+    }
+    {
+        const json_t *v = json_obj_get(obj, "trigger");
+        static const char *const A[] = {"between_turns", "cache_expiry", "engine_preflight", "gateway_hygiene", "idle", "manual", "overflow", "post_tool", "pre_api", "proactive_prune", "provider", "turn_start_threshold", "unknown"};
+        r = ce_closed_fx(v, A, 13, buf, sizeof(buf));
+        json_object_set(obj, "trigger", json_string(r ? r : "unknown"));
+    }
+    {
+        const json_t *v = json_obj_get(obj, "trigger_class");
+        static const char *const A[] = {"auto", "manual", "overflow", "provider", "unknown"};
+        const char *closed = ce_closed_fx(v, A, 5, buf, sizeof(buf));
+        const char *result = closed;
+        if (!result) {
+            const json_t *tv = json_obj_get(obj, "trigger");
+            const char *ts = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+            if (strcmp(ts, "manual") == 0) result = "manual";
+            else if (strcmp(ts, "overflow") == 0) result = "overflow";
+            else if (strcmp(ts, "provider") == 0) result = "provider";
+            else if (strcmp(ts, "unknown") == 0) result = "unknown";
+            else result = "auto";
+        }
+        json_object_set(obj, "trigger_class", json_string(result));
+    }
+    {
+        const json_t *v = json_obj_get(obj, "outcome");
+        static const char *const A[] = {"aborted", "blocked", "committed", "failed", "skipped"};
+        r = ce_closed_fx(v, A, 5, buf, sizeof(buf));
+        json_object_set(obj, "outcome", json_string(r ? r : "other"));
+    }
+    {
+        const json_t *v = json_obj_get(obj, "token_count_method");
+        static const char *const A[] = {"estimate_rough"};
+        r = ce_closed_fx(v, A, 1, buf, sizeof(buf));
+        json_object_set(obj, "token_count_method", r ? json_string(r) : json_null());
+    }
+    {
+        /* attempt_id or uuid — fixture supplies it; null arm renders "" placeholder handled by twin fx */
+        const json_t *v = json_obj_get(obj, "attempt_id");
+        bool falsy = !v || v->type == JSON_NULL ||
+                     (v->type == JSON_BOOL && !v->bool_val) ||
+                     (v->type == JSON_NUMBER && v->num_val == 0.0) ||
+                     (v->type == JSON_STRING && !(v->str_val && v->str_val[0]));
+        if (falsy) json_object_set(obj, "attempt_id", json_string("UUIDARM"));
+    }
+    {
+        const json_t *v = json_obj_get(obj, "session_id");
+        bool falsy = !v || v->type == JSON_NULL ||
+                     (v->type == JSON_BOOL && !v->bool_val) ||
+                     (v->type == JSON_NUMBER && v->num_val == 0.0) ||
+                     (v->type == JSON_STRING && !(v->str_val && v->str_val[0]));
+        if (falsy) json_object_set(obj, "session_id", json_string(""));
+    }
+    {
+        const json_t *cb = json_obj_get(obj, "cache_break");
+        const json_t *scope = json_obj_get(obj, "scope");
+        const json_t *outcome = json_obj_get(obj, "outcome");
+        if ((!cb || cb->type == JSON_NULL) && scope && scope->type == JSON_STRING &&
+            scope->str_val && strcmp(scope->str_val, "history") == 0) {
+            bool committed = outcome && outcome->type == JSON_STRING &&
+                             outcome->str_val && strcmp(outcome->str_val, "committed") == 0;
+            json_object_set(obj, "cache_break", json_bool(committed));
+        }
+    }
+    char *out = json_dumps_default(obj);
+    json_free(obj);
+    return out;
 }

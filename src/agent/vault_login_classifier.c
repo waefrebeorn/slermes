@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * vault_login_classifier.c — faithful C11 port of agent/vault_login_classifier.py
  * (gate w16_vaultlogin_58f247).
@@ -596,4 +598,56 @@ json_t *w16_vaultlogin_58f247_build_otp_fills(const json_t *controls, const char
     json_append(arr, fill_obj(best->c->index, "one-time-code", code ? code : ""));
     free(boxes); free_classified(list, n);
     return arr;
+}
+
+/* PoP: vlc_normalize_text_json @ agent/vault_login_classifier.py:_normalize_text */
+/* fx = {"value": str} — NFKD via NormalizeString, lower, [^a-z0-9]+ → space, strip */
+#include <windows.h>
+char *vlc_normalize_text_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const char *value = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : "";
+    /* UTF-8 → wide */
+    int wlen = MultiByteToWideChar(CP_UTF8, 0, value, -1, NULL, 0);
+    if (wlen <= 0) return strdup("");
+    WCHAR *wide = (WCHAR *)malloc((size_t)wlen * sizeof(WCHAR));
+    MultiByteToWideChar(CP_UTF8, 0, value, -1, wide, wlen);
+    int nlen = NormalizeString(NormalizationKD, wide, wlen - 1, NULL, 0);
+    WCHAR *norm = wide;
+    WCHAR *alloc_norm = NULL;
+    if (nlen > 0) {
+        alloc_norm = (WCHAR *)malloc((size_t)(nlen + 1) * sizeof(WCHAR));
+        NormalizeString(NormalizationKD, wide, wlen - 1, alloc_norm, nlen);
+        alloc_norm[nlen] = L'\0';
+        norm = alloc_norm;
+        nlen = lstrlenW(norm);
+    } else {
+        nlen = wlen - 1;
+    }
+    /* lower + [^a-z0-9]+ → single space, codepoint-wise on wide chars (surrogates pass through as non-alnum) */
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    bool last_space = true; /* strip leading */
+    for (int i = 0; i < nlen; i++) {
+        WCHAR wc = norm[i];
+        WCHAR lc = wc;
+        if (wc >= L'A' && wc <= L'Z') lc = (WCHAR)(wc + 32);
+        bool alnum = (lc >= L'a' && lc <= L'z') || (lc >= L'0' && lc <= L'9');
+        if (alnum) {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = (char)lc;
+            out[len] = '\0';
+            last_space = false;
+        } else {
+            if (!last_space) {
+                if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+                out[len++] = ' ';
+                out[len] = '\0';
+                last_space = true;
+            }
+        }
+    }
+    if (len > 0 && out[len - 1] == ' ') out[--len] = '\0';
+    free(wide);
+    free(alloc_norm);
+    return out ? out : strdup("");
 }

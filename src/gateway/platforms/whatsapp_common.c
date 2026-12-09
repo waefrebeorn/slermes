@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * whatsapp_common.c - real C11 port of upstream Hermes gateway/platforms/whatsapp_common.py
  * transport-agnostic behavior: allow-list coercion, id normalization, broadcast/DM/group
@@ -819,4 +821,126 @@ bool whatsapp_common_is_broadcast_chat(const char *chat_id) {
     size_t bl = strlen(buf);
     return (bl >= 10 && strcmp(buf + bl - 10, "@broadcast") == 0) ||
            (bl >= 11 && strcmp(buf + bl - 11, "@newsletter") == 0);
+}
+
+/* ── Fixture-shaped WhatsApp common ports ──────────────────────────── */
+
+/* PoP: wa_normalize_id_json @ gateway/platforms/whatsapp_common.py:WhatsAppBehaviorMixin._normalize_whatsapp_id */
+/* fx = {"value": str|null} — re.sub(r":\d+(?=@)", "", str(value).strip()) */
+char *wa_normalize_id_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    bool falsy = !vv || vv->type == JSON_NULL ||
+                 (vv->type == JSON_BOOL && !vv->bool_val) ||
+                 (vv->type == JSON_NUMBER && vv->num_val == 0.0) ||
+                 (vv->type == JSON_STRING && !(vv->str_val && vv->str_val[0]));
+    if (falsy) return strdup("");
+    char buf[1200];
+    const char *src = "";
+    if (vv->type == JSON_STRING) src = vv->str_val;
+    else if (vv->type == JSON_NUMBER) { snprintf(buf, sizeof(buf), "%.17g", vv->num_val); src = buf; }
+    else if (vv->type == JSON_BOOL) src = "True";
+    else return strdup("");
+    /* str(value).strip() */
+    const char *q = src;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                        q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+    char stripped[1200];
+    if (len >= sizeof(stripped)) len = sizeof(stripped) - 1;
+    memcpy(stripped, q, len);
+    stripped[len] = '\0';
+    /* remove ":<digits>" when followed by '@' */
+    char *out = NULL;
+    size_t olen = 0, cap = 0;
+    size_t sl = strlen(stripped);
+    for (size_t i = 0; i < sl; i++) {
+        if (stripped[i] == ':' && i + 1 < sl &&
+            stripped[i+1] >= '0' && stripped[i+1] <= '9') {
+            size_t j = i + 1;
+            while (j < sl && stripped[j] >= '0' && stripped[j] <= '9') j++;
+            if (j < sl && stripped[j] == '@') {
+                i = j - 1;
+                continue;
+            }
+        }
+        if (olen + 2 > cap) { cap = (olen + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        out[olen++] = stripped[i];
+        out[olen] = '\0';
+    }
+    return out ? out : strdup("");
+}
+
+/* decode one UTF-8 codepoint at s (len avail), return bytes consumed */
+static size_t wa_next_cp(const unsigned char *s, size_t len, long *cp) {
+    if (len == 0) { *cp = -1; return 0; }
+    unsigned char c = s[0];
+    if (c < 0x80) { *cp = c; return 1; }
+    if ((c & 0xE0) == 0xC0 && len >= 2 && (s[1] & 0xC0) == 0x80) {
+        *cp = ((c & 0x1F) << 6) | (s[1] & 0x3F); return 2;
+    }
+    if ((c & 0xF0) == 0xE0 && len >= 3 && (s[1] & 0xC0) == 0x80 && (s[2] & 0xC0) == 0x80) {
+        *cp = ((c & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F); return 3;
+    }
+    if ((c & 0xF8) == 0xF0 && len >= 4 && (s[1] & 0xC0) == 0x80 &&
+        (s[2] & 0xC0) == 0x80 && (s[3] & 0xC0) == 0x80) {
+        *cp = ((c & 0x07) << 18) | ((s[1] & 0x3F) << 12) | ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);
+        return 4;
+    }
+    *cp = -1;
+    return 1;
+}
+static void wa_emit_cp(char **out, size_t *len, size_t *cap, long cp) {
+    char enc[4];
+    size_t el;
+    unsigned long u = (unsigned long)cp;
+    if (cp < 0x80) { enc[0] = (char)cp; el = 1; }
+    else if (cp < 0x800) { enc[0] = (char)(0xC0 | (u >> 6)); enc[1] = (char)(0x80 | (u & 0x3F)); el = 2; }
+    else if (cp < 0x10000) { enc[0] = (char)(0xE0 | (u >> 12)); enc[1] = (char)(0x80 | ((u >> 6) & 0x3F)); enc[2] = (char)(0x80 | (u & 0x3F)); el = 3; }
+    else { enc[0] = (char)(0xF0 | (u >> 18)); enc[1] = (char)(0x80 | ((u >> 12) & 0x3F)); enc[2] = (char)(0x80 | ((u >> 6) & 0x3F)); enc[3] = (char)(0x80 | (u & 0x3F)); el = 4; }
+    if (*len + el + 1 > *cap) { *cap = (*len + el + 1) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+    memcpy(*out + *len, enc, el);
+    *len += el;
+    (*out)[*len] = '\0';
+}
+
+/* PoP: wa_sanitize_outbound_json @ ...whatsapp_common.py:WhatsAppBehaviorMixin._sanitize_outbound_text */
+/* fx = {"content": str|null} */
+char *wa_sanitize_outbound_json(const json_t *fx) {
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "content") : NULL;
+    bool falsy = !cv || cv->type == JSON_NULL ||
+                 (cv && cv->type == JSON_BOOL && !cv->bool_val) ||
+                 (cv && cv->type == JSON_NUMBER && cv->num_val == 0.0) ||
+                 (cv && cv->type == JSON_STRING && !(cv->str_val && cv->str_val[0]));
+    if (falsy) {
+        if (cv && cv->type == JSON_STRING) return strdup(cv->str_val ? cv->str_val : "");
+        if (!cv || cv->type == JSON_NULL) return strdup("null");
+        return strdup("");
+    }
+    const char *content = (cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    size_t sl = strlen(content);
+    size_t pos = 0;
+    while (pos < sl) {
+        long cp = -1;
+        size_t used = wa_next_cp((const unsigned char *)content + pos, sl - pos, &cp);
+        if (used == 0) break;
+        bool invisible = cp == 0x200B || cp == 0x2060 || cp == 0x2063 || cp == 0xFEFF;
+        if (!invisible) {
+            bool odd_space = cp == 0x00A0 || cp == 0x1680 || cp == 0x180E ||
+                             (cp >= 0x2000 && cp <= 0x200A) || cp == 0x202F ||
+                             cp == 0x205F || cp == 0x3000;
+            if (odd_space) {
+                if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+                out[len++] = ' ';
+                out[len] = '\0';
+            } else {
+                wa_emit_cp(&out, &len, &cap, cp >= 0 ? cp : (unsigned char)content[pos]);
+            }
+        }
+        pos += used;
+    }
+    return out ? out : strdup("");
 }

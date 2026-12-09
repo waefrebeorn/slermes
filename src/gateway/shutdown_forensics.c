@@ -572,5 +572,177 @@ json_node_t *forensics_check_systemd_timing(double drain_timeout) {
     return result;
 }
 
+/* ── Fixture-shaped shutdown-forensics ports ───────────────────────── */
 
+static void sf_dump_sorted(char **out, size_t *len, size_t *cap, const json_t *v, char *tmpnum);
+static void sf_dump_str_into(char **out, size_t *len, size_t *cap, const char *s) {
+    char *j = json_dumps_default(json_string(s ? s : ""));
+    /* leak-free enough for fixture rendering: rebuild via dumps of temp */
+    size_t jl = strlen(j);
+    if (*len + jl + 1 > *cap) { *cap = (*len + jl + 1) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+    memcpy(*out + *len, j, jl);
+    *len += jl;
+    (*out)[*len] = '\0';
+}
+static void sf_dump_sorted(char **out, size_t *len, size_t *cap, const json_t *v, char *tmpnum) {
+    (void)tmpnum;
+    if (!v || v->type == JSON_NULL) {
+        const char *s = "null";
+        size_t l = 4;
+        if (*len + l + 1 > *cap) { *cap = (*len + l + 1) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+        memcpy(*out + *len, s, l); *len += l; (*out)[*len] = '\0';
+        return;
+    }
+    if (v->type == JSON_BOOL) {
+        const char *s = v->bool_val ? "true" : "false";
+        size_t l = strlen(s);
+        if (*len + l + 1 > *cap) { *cap = (*len + l + 1) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+        memcpy(*out + *len, s, l); *len += l; (*out)[*len] = '\0';
+        return;
+    }
+    if (v->type == JSON_NUMBER) {
+        char tmp[64];
+        double x = v->num_val;
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+        else {
+            int prec;
+            for (prec = 15; prec <= 17; prec++) {
+                snprintf(tmp, sizeof(tmp), "%.*g", prec, x);
+                if (strtod(tmp, NULL) == x) break;
+            }
+        }
+        size_t l = strlen(tmp);
+        if (*len + l + 1 > *cap) { *cap = (*len + l + 1) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+        memcpy(*out + *len, tmp, l); *len += l; (*out)[*len] = '\0';
+        return;
+    }
+    if (v->type == JSON_STRING) { sf_dump_str_into(out, len, cap, v->str_val); return; }
+    if (v->type == JSON_ARRAY) {
+        if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+        (*out)[(*len)++] = '['; (*out)[*len] = '\0';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) {
+                if (*len + 3 > *cap) { *cap = (*len + 3) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+                memcpy(*out + *len, ", ", 2); *len += 2; (*out)[*len] = '\0';
+            }
+            sf_dump_sorted(out, len, cap, v->c.items[i], tmpnum);
+        }
+        if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+        (*out)[(*len)++] = ']'; (*out)[*len] = '\0';
+        return;
+    }
+    if (v->type == JSON_OBJECT) {
+        size_t n = v->c.count;
+        size_t idxs[128];
+        size_t nn = n < 128 ? n : 128;
+        for (size_t i = 0; i < nn; i++) idxs[i] = i;
+        for (size_t i = 0; i < nn; i++)
+            for (size_t j = i + 1; j < nn; j++)
+                if (strcmp(v->c.keys[idxs[j]] ? v->c.keys[idxs[j]] : "",
+                           v->c.keys[idxs[i]] ? v->c.keys[idxs[i]] : "") < 0) {
+                    size_t t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t;
+                }
+        if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+        (*out)[(*len)++] = '{'; (*out)[*len] = '\0';
+        for (size_t i = 0; i < nn; i++) {
+            if (i) {
+                if (*len + 3 > *cap) { *cap = (*len + 3) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+                memcpy(*out + *len, ", ", 2); *len += 2; (*out)[*len] = '\0';
+            }
+            sf_dump_str_into(out, len, cap, v->c.keys[idxs[i]]);
+            if (*len + 3 > *cap) { *cap = (*len + 3) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+            memcpy(*out + *len, ": ", 2); *len += 2; (*out)[*len] = '\0';
+            sf_dump_sorted(out, len, cap, v->c.items[idxs[i]], tmpnum);
+        }
+        if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *out = (char *)realloc(*out, *cap); }
+        (*out)[(*len)++] = '}'; (*out)[*len] = '\0';
+        return;
+    }
+}
+
+/* PoP: sf_context_as_json_json @ gateway/shutdown_forensics.py:context_as_json */
+/* fx = {"ctx": {...}} */
+char *sf_context_as_json_json(const json_t *fx) {
+    const json_t *ctx = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ctx") : NULL;
+    if (!ctx || ctx->type != JSON_OBJECT) return strdup("{}");
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    char tmpnum[64];
+    sf_dump_sorted(&out, &len, &cap, ctx, tmpnum);
+    return out ? out : strdup("{}");
+}
+
+/* PoP: sf_parse_systemd_us_json @ gateway/shutdown_forensics.py:parse_systemd_duration_to_us */
+/* fx = {"raw": str|null} -> int render or "null" */
+static bool sf_unit_mult(const char *token, size_t toklen, double *mult) {
+    static const struct { const char *u; double m; } UNITS[] = {
+        {"us", 1}, {"ms", 1000}, {"s", 1000000}, {"sec", 1000000},
+        {"min", 60000000}, {"h", 3600000000.0}, {"hr", 3600000000.0},
+        {"d", 86400000000.0}, {"w", 604800000000.0},
+        {"month", 2629800000000.0}, {"y", 31557600000000.0}, {NULL, 0}};
+    if (toklen == 0) { *mult = 1000000; return true; }
+    char low[64];
+    size_t pos = 0;
+    for (size_t i = 0; i < toklen && pos + 1 < sizeof(low); i++) {
+        unsigned char c = (unsigned char)token[i];
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    for (int i = 0; UNITS[i].u; i++)
+        if (strcmp(low, UNITS[i].u) == 0) { *mult = UNITS[i].m; return true; }
+    return false;
+}
+static bool sf_flush_pair(char *digits, size_t diglen, const char *token, size_t toklen, double *total) {
+    double mult = 0;
+    if (!sf_unit_mult(token, toklen, &mult)) return false;
+    if (diglen == 0) return false;
+    digits[diglen] = '\0';
+    char *ep = NULL;
+    double dv = strtod(digits, &ep);
+    if (!ep || *ep != '\0') return false;
+    *total += (double)(long long)(dv * mult);
+    return true;
+}
+
+char *sf_parse_systemd_us_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    if (!*raw) return strdup("null");
+    double total = 0;
+    char token[64];
+    char digits[128];
+    size_t toklen = 0, diglen = 0;
+    token[0] = '\0';
+    digits[0] = '\0';
+    bool failed = false;
+    size_t total_len = strlen(raw);
+    for (size_t idx = 0; idx <= total_len && !failed; idx++) {
+        char ch = idx < total_len ? raw[idx] : ' ';
+        bool is_digit = (ch >= '0' && ch <= '9') || ch == '.';
+        bool is_alpha = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z');
+        if (is_digit) {
+            if (toklen > 0) {
+                if (!sf_flush_pair(digits, diglen, token, toklen, &total)) { failed = true; break; }
+                toklen = 0; diglen = 0;
+                token[0] = '\0'; digits[0] = '\0';
+            }
+            if (diglen + 1 < sizeof(digits)) digits[diglen++] = ch;
+            digits[diglen] = '\0';
+        } else if (is_alpha) {
+            if (toklen + 1 < sizeof(token)) token[toklen++] = ch;
+            token[toklen] = '\0';
+        } else {
+            if (diglen > 0) {
+                if (!sf_flush_pair(digits, diglen, token, toklen, &total)) { failed = true; break; }
+                diglen = 0; toklen = 0;
+                digits[0] = '\0'; token[0] = '\0';
+            }
+        }
+    }
+    if (failed || total <= 0) return strdup("null");
+    char tmp[64];
+    snprintf(tmp, sizeof(tmp), "%lld", (long long)total);
+    return strdup(tmp);
+}
 

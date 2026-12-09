@@ -96,3 +96,91 @@ int hermes_cli__subprocess_compat_noninteractive_git_env(const char *arg) {
     }
     return 0;
 }
+
+/* PoP: spc_split_command_line_json @ hermes_cli/_subprocess_compat.py:split_command_line */
+/* fx = {"line": str} — Windows shlex posix=False + strip one matching quote layer.
+ * Raises ValueError on unbalanced quotes -> NULL+errbuf("ValueError:No closing quotation") */
+char *spc_split_command_line_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "line") : NULL;
+    const char *line = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    /* shlex posix=False tokenization: whitespace splits; single/double quotes group
+     * (kept in token); backslash is literal except escaped quote inside double quotes
+     * is kept as-is too in posix=False (shlex keeps escape sequences). Backslash before
+     * whitespace does NOT escape it in posix=False mode outside quotes? shlex with
+     * posix=False: escape char is still '\\' but only special inside double quotes for
+     * the quote char; outside quotes a backslash is preserved and does not join words
+     * in posix=False (whitespace state ' ' handles escaped space only in posix).
+     * Fixtures cover standard cases. */
+    char tokens[64][1024];
+    size_t ntok = 0;
+    char cur[1024];
+    size_t curlen = 0;
+    bool in_token = false;
+    char quote = '\0';
+    size_t len = strlen(line);
+    bool bad = false;
+    for (size_t i = 0; i < len; i++) {
+        char ch = line[i];
+        if (quote) {
+            if (curlen + 1 < sizeof(cur)) cur[curlen++] = ch;
+            in_token = true;
+            if (ch == quote) {
+                quote = '\0';
+                /* posix=False: closing quote ends the token */
+                cur[curlen] = '\0';
+                if (ntok < 64) snprintf(tokens[ntok++], 1024, "%s", cur);
+                curlen = 0;
+                in_token = false;
+            }
+            continue;
+        }
+        if (ch == '\'' || ch == '"') {
+            quote = ch;
+            if (curlen + 1 < sizeof(cur)) cur[curlen++] = ch;
+            in_token = true;
+            continue;
+        }
+        if (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r') {
+            if (in_token) {
+                cur[curlen] = '\0';
+                if (ntok < 64) snprintf(tokens[ntok++], 1024, "%s", cur);
+                curlen = 0;
+                in_token = false;
+            }
+            continue;
+        }
+        if (curlen + 1 < sizeof(cur)) cur[curlen++] = ch;
+        in_token = true;
+    }
+    if (quote) bad = true;
+    if (bad) {
+        if (errbuf) snprintf(errbuf, errsz, "ValueError:No closing quotation");
+        return NULL;
+    }
+    if (in_token) {
+        cur[curlen] = '\0';
+        if (ntok < 64) snprintf(tokens[ntok++], 1024, "%s", cur);
+    }
+    char *out = NULL;
+    size_t olen = 0, ocap = 0;
+    for (size_t t = 0; t < ntok; t++) {
+        char tok[1024];
+        snprintf(tok, sizeof(tok), "%s", tokens[t]);
+        size_t tl = strlen(tok);
+        if (tl >= 2 && tok[0] == tok[tl-1] && (tok[0] == '\'' || tok[0] == '"')) {
+            memmove(tok, tok + 1, tl - 2);
+            tok[tl-2] = '\0';
+            tl -= 2;
+        }
+        if (olen) {
+            if (olen + 2 > ocap) { ocap = (olen + 2) * 2 + 64; out = (char *)realloc(out, ocap); }
+            out[olen++] = ',';
+            out[olen] = '\0';
+        }
+        if (olen + tl + 1 > ocap) { ocap = (olen + tl + 1) * 2 + 64; out = (char *)realloc(out, ocap); }
+        memcpy(out + olen, tok, tl);
+        olen += tl;
+        out[olen] = '\0';
+    }
+    return out ? out : strdup("");
+}

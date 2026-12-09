@@ -121,3 +121,13 @@ static int g_update_retry_recovered = 0;
 int hermes_cli_early_recovery_get_update_retry_recovered(void) {
     return g_update_retry_recovered;
 }
+
+/* PoP: er_should_skip_external_json @ hermes_cli/_early_recovery.py:_should_skip_external_secret_sources */
+/* fx = {"argv1": str|null, "retry_recovered": bool} */
+bool er_should_skip_external_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "retry_recovered") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return true;
+    const json_t *av = fx ? json_obj_get(fx, "argv1") : NULL;
+    return av && av->type == JSON_STRING && av->str_val &&
+           strcmp(av->str_val, "update") == 0;
+}

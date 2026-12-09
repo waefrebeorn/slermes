@@ -6306,3 +6306,19 @@ void gw_warm_goals_session_db(const char *label)
     gw_warm_goals_db_construct();
 }
 
+/* PoP: grun_hygiene_extend_json @ gateway/run.py:hygiene_wait_should_extend */
+/* fx = {"idle": f, "timeout": f, "waited": f, "ceiling": f, "fence_cancelled": bool} */
+bool grun_hygiene_extend_json(const json_t *fx) {
+    bool cancelled = false;
+    double idle = 0, timeout = 0, waited = 0, ceiling = 0;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "fence_cancelled");
+        if (v && v->type == JSON_BOOL) cancelled = v->bool_val;
+        v = json_obj_get(fx, "idle"); if (v && v->type == JSON_NUMBER) idle = v->num_val;
+        v = json_obj_get(fx, "timeout"); if (v && v->type == JSON_NUMBER) timeout = v->num_val;
+        v = json_obj_get(fx, "waited"); if (v && v->type == JSON_NUMBER) waited = v->num_val;
+        v = json_obj_get(fx, "ceiling"); if (v && v->type == JSON_NUMBER) ceiling = v->num_val;
+    }
+    return !cancelled && idle < timeout && waited < ceiling;
+}

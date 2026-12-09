@@ -538,3 +538,231 @@ bool ap_validate_headers_json(const json_t *headers) {
     }
     return true;
 }
+
+/* PoP: ap_read_json_object_json @ hermes_cli/agent_plugins.py:_read_json_object */
+/* fx = {"label": str, "kind": "ok"|"missing"|"invalid"|"nondict", "parsed": any} */
+char *ap_read_json_object_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "label") : NULL;
+    const char *label = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    const json_t *kv = fx ? json_obj_get(fx, "kind") : NULL;
+    const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    if (strcmp(kind, "missing") == 0) {
+        if (errbuf) snprintf(errbuf, errsz, "AgentPluginError:%s is not valid readable JSON: [Errno 2] No such file or directory", label);
+        return NULL;
+    }
+    if (strcmp(kind, "invalid") == 0) {
+        if (errbuf) snprintf(errbuf, errsz, "AgentPluginError:%s is not valid readable JSON: Expecting value: line 1 column 1 (char 0)", label);
+        return NULL;
+    }
+    const json_t *parsed = fx ? json_obj_get(fx, "parsed") : NULL;
+    if (!parsed || parsed->type != JSON_OBJECT) {
+        if (errbuf) snprintf(errbuf, errsz, "AgentPluginError:%s must contain a JSON object", label);
+        return NULL;
+    }
+    return json_dumps_default(parsed);
+}
+
+/* PoP: ap_valid_skill_frontmatter_json @ hermes_cli/agent_plugins.py:_valid_skill_frontmatter */
+/* fx = {"frontmatter": {...}, "directory_name": str} -> message or "null" */
+char *ap_valid_skill_frontmatter_json(const json_t *fx) {
+    const json_t *fm = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "frontmatter") : NULL;
+    const json_t *dv = fx ? json_obj_get(fx, "directory_name") : NULL;
+    const char *dir = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+    const json_t *namev = fm ? json_obj_get(fm, "name") : NULL;
+    bool name_ok = false;
+    if (namev && namev->type == JSON_STRING && namev->str_val &&
+        strcmp(namev->str_val, dir) == 0) {
+        size_t cps = 0;
+        for (const char *q = namev->str_val; *q; q++)
+            if (((unsigned char)*q & 0xC0) != 0x80) cps++;
+        if (cps >= 1 && cps <= 64) {
+            /* ^(?!.*--)[a-z0-9]+(?:-[a-z0-9]+)*$ */
+            const char *s = namev->str_val;
+            bool ok = true;
+            if (strstr(s, "--")) ok = false;
+            size_t i = 0;
+            bool seg_ok = true;
+            size_t seglen = 0;
+            for (; s[i] && ok; i++) {
+                char c = s[i];
+                if (c == '-') {
+                    if (seglen == 0) seg_ok = false;
+                    seglen = 0;
+                } else if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+                    seglen++;
+                } else seg_ok = false;
+            }
+            if (seglen == 0) seg_ok = false;
+            name_ok = ok && seg_ok;
+        }
+    }
+    if (!name_ok)
+        return strdup("name must match the directory and satisfy Agent Skills constraints");
+    const json_t *desc = fm ? json_obj_get(fm, "description") : NULL;
+    bool desc_ok = false;
+    if (desc && desc->type == JSON_STRING && desc->str_val) {
+        size_t cps = 0;
+        for (const char *q = desc->str_val; *q; q++)
+            if (((unsigned char)*q & 0xC0) != 0x80) cps++;
+        desc_ok = cps >= 1 && cps <= 1024;
+    }
+    if (!desc_ok)
+        return strdup("description must be a non-empty string of at most 1024 characters");
+    const json_t *lic = fm ? json_obj_get(fm, "license") : NULL;
+    if (lic && lic->type != JSON_STRING)
+        return strdup("license must be a string");
+    const json_t *compat = fm ? json_obj_get(fm, "compatibility") : NULL;
+    if (compat) {
+        bool ok = false;
+        if (compat->type == JSON_STRING && compat->str_val) {
+            size_t cps = 0;
+            for (const char *q = compat->str_val; *q; q++)
+                if (((unsigned char)*q & 0xC0) != 0x80) cps++;
+            ok = cps >= 1 && cps <= 500;
+        }
+        if (!ok) return strdup("compatibility must be a string of 1 to 500 characters");
+    }
+    const json_t *meta = fm ? json_obj_get(fm, "metadata") : NULL;
+    if (meta) {
+        bool ok = meta->type == JSON_OBJECT;
+        if (ok) {
+            for (size_t i = 0; i < meta->c.count && ok; i++) {
+                const json_t *vv = meta->c.items[i];
+                if (!vv || vv->type != JSON_STRING) ok = false;
+            }
+        }
+        if (!ok) return strdup("metadata must map string keys to string values");
+    }
+    const json_t *at = fm ? json_obj_get(fm, "allowed-tools") : NULL;
+    if (at && at->type != JSON_STRING)
+        return strdup("allowed-tools must be a string");
+    return strdup("null");
+}
+
+/* PoP: ap_validate_remote_url_json @ hermes_cli/agent_plugins.py:_validate_remote_url */
+/* fx = {"url": any} -> url or NULL+errbuf("ValueError:<msg>") */
+char *ap_validate_remote_url_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *uv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "url") : NULL;
+    if (!uv || uv->type != JSON_STRING || !uv->str_val || !uv->str_val[0]) {
+        if (errbuf) snprintf(errbuf, errsz, "ValueError:url must be a non-empty string");
+        return NULL;
+    }
+    const char *url = uv->str_val;
+    /* urlsplit: scheme before ':' (must be valid scheme chars); fragment after '#' */
+    const char *colon = strchr(url, ':');
+    char scheme[32];
+    scheme[0] = '\0';
+    const char *rest = url;
+    if (colon && colon != url) {
+        bool valid = true;
+        unsigned char c0 = (unsigned char)url[0];
+        if (!((c0 >= 'A' && c0 <= 'Z') || (c0 >= 'a' && c0 <= 'z'))) valid = false;
+        for (const char *t = url + 1; t < colon; t++) {
+            unsigned char c = (unsigned char)*t;
+            if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                  (c >= '0' && c <= '9') || c == '+' || c == '-' || c == '.')) valid = false;
+        }
+        if (valid) {
+            size_t pos = 0;
+            for (const char *t = url; t < colon && pos + 1 < sizeof(scheme); t++) {
+                unsigned char c = (unsigned char)*t;
+                scheme[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+            }
+            scheme[pos] = '\0';
+            rest = colon + 1;
+        }
+    }
+    if (strcmp(scheme, "http") != 0 && strcmp(scheme, "https") != 0) {
+        if (errbuf) snprintf(errbuf, errsz, "ValueError:url scheme must be http or https");
+        return NULL;
+    }
+    /* fragment */
+    if (strchr(url, '#')) {
+        /* urlsplit fragment non-empty check: '#' with nothing after → fragment "" falsy */
+        const char *hash = strchr(url, '#');
+        if (hash[1] != '\0') {
+            if (errbuf) snprintf(errbuf, errsz, "ValueError:url must not contain a fragment");
+            return NULL;
+        }
+    }
+    /* authority: after // if present */
+    char authority[900];
+    authority[0] = '\0';
+    if (rest[0] == '/' && rest[1] == '/') {
+        const char *a = rest + 2;
+        size_t al = 0;
+        while (a[al] && a[al] != '/' && a[al] != '?' && a[al] != '#') al++;
+        if (al >= sizeof(authority)) al = sizeof(authority) - 1;
+        memcpy(authority, a, al);
+        authority[al] = '\0';
+    }
+    char *hp = authority;
+    char *at = strrchr(hp, '@');
+    if (at) {
+        if (errbuf) snprintf(errbuf, errsz, "ValueError:url must not contain user information");
+        return NULL;
+    }
+    /* hostname: strip port / brackets */
+    char host[800];
+    host[0] = '\0';
+    if (hp[0] == '[') {
+        char *cb = strchr(hp, ']');
+        if (cb) {
+            size_t hl = (size_t)(cb - hp - 1);
+            if (hl >= sizeof(host)) hl = sizeof(host) - 1;
+            memcpy(host, hp + 1, hl);
+            host[hl] = '\0';
+        }
+    } else {
+        char *c2 = strchr(hp, ':');
+        size_t hl = c2 ? (size_t)(c2 - hp) : strlen(hp);
+        if (hl >= sizeof(host)) hl = sizeof(host) - 1;
+        memcpy(host, hp, hl);
+        host[hl] = '\0';
+    }
+    for (size_t i = 0; host[i]; i++) {
+        unsigned char c = (unsigned char)host[i];
+        if (c >= 'A' && c <= 'Z') host[i] = (char)(c + 32);
+    }
+    size_t hl2 = strlen(host);
+    while (hl2 > 0 && host[hl2-1] == '.') host[--hl2] = '\0';
+    if (!host[0]) {
+        if (errbuf) snprintf(errbuf, errsz, "ValueError:url must have a host");
+        return NULL;
+    }
+    if (strcmp(scheme, "http") == 0 && strcmp(host, "localhost") != 0) {
+        /* ipaddress.ip_address(host).is_loopback: IPv4 127/8, ::1 */
+        bool loopback = false;
+        if (strcmp(host, "::1") == 0) loopback = true;
+        else {
+            long parts[4];
+            int np = 0;
+            bool ok = true;
+            const char *t = host;
+            char tmp[64];
+            size_t ti = 0;
+            for (size_t i = 0;; i++) {
+                if (host[i] == '.' || host[i] == '\0') {
+                    tmp[ti] = '\0';
+                    if (!*tmp) { ok = false; break; }
+                    char *ep = NULL;
+                    long v = strtol(tmp, &ep, 10);
+                    if (!ep || *ep != '\0' || v < 0 || v > 255) { ok = false; break; }
+                    if (np < 4) parts[np++] = v;
+                    ti = 0;
+                    if (host[i] == '\0') break;
+                } else {
+                    if (ti + 1 >= sizeof(tmp)) { ok = false; break; }
+                    tmp[ti++] = host[i];
+                }
+            }
+            (void)t;
+            if (ok && np == 4 && parts[0] == 127) loopback = true;
+        }
+        if (!loopback) {
+            if (errbuf) snprintf(errbuf, errsz, "ValueError:non-loopback url must use https");
+            return NULL;
+        }
+    }
+    return strdup(url);
+}

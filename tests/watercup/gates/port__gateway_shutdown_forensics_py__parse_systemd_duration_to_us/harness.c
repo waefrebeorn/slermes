@@ -1,32 +1,30 @@
-/* gate: port__gateway_shutdown_forensics_py__parse_systemd_duration_to_us — traced copy of cli_gateway_shutdown_forensics__parse_systemd_duration_to_us (long_simple) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern long cli_gateway_shutdown_forensics__parse_systemd_duration_to_us(const char *raw);
+extern char *sf_parse_systemd_us_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("sf_parse_systemd_us_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = sf_parse_systemd_us_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("sf_parse_systemd_us_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cli_gateway_shutdown_forensics__parse_systemd_duration_to_us <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("cli_gateway_shutdown_forensics__parse_systemd_duration_to_us");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    long result = cli_gateway_shutdown_forensics__parse_systemd_duration_to_us(argv[i]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%ld", result);
-    WCUP_VALSTR(buf);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("cli_gateway_shutdown_forensics__parse_systemd_duration_to_us");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

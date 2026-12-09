@@ -258,3 +258,17 @@ int gateway_session_context_declare_stateless_channel(const char *arg) {
     printf("async delivery disabled (stateless channel)\n");
     return 0;
 }
+
+/* PoP: gsc_engaged_json @ gateway/session_context.py:session_context_engaged */
+/* fx = {"engaged": bool} (module-global seam) */
+bool gsc_engaged_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "engaged") : NULL;
+    if (!v) return false;
+    switch (v->type) {
+    case JSON_BOOL: return v->bool_val;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
+    case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+    default: return false;
+    }
+}

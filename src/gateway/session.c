@@ -509,3 +509,49 @@ char *gateway_session_u_hash_id(const char *arg) {
     _hx_hex(d, out, 6);
     return out;
 }
+
+/* ── Fixture-shaped session-key ports ──────────────────────────────── */
+
+/* PoP: gsess_is_path_unsafe_json @ gateway/session.py:_is_path_unsafe */
+/* fx = {"value": any, "strict": bool} */
+bool gsess_is_path_unsafe_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    bool falsy = !v || v->type == JSON_NULL ||
+                 (v->type == JSON_BOOL && !v->bool_val) ||
+                 (v->type == JSON_NUMBER && v->num_val == 0.0) ||
+                 (v->type == JSON_STRING && !(v->str_val && v->str_val[0]));
+    if (falsy) return false;
+    char buf[1200];
+    const char *s = "";
+    if (v->type == JSON_STRING) s = v->str_val;
+    else if (v->type == JSON_NUMBER) { snprintf(buf, sizeof(buf), "%.17g", v->num_val); s = buf; }
+    else if (v->type == JSON_BOOL) s = "True";
+    else return false;
+    const json_t *stv = fx ? json_obj_get(fx, "strict") : NULL;
+    bool strict = true;
+    if (stv && stv->type == JSON_BOOL) strict = stv->bool_val;
+    else if (stv && stv->type == JSON_NUMBER) strict = stv->num_val != 0.0;
+    if (strstr(s, "..")) return true;
+    if (strict && (strchr(s, '/') || strchr(s, 92))) return true;
+    if (!strict && (s[0] == '/' || s[0] == 92)) return true;
+    return strlen(s) >= 2 &&
+           ((s[0] >= 'A' && s[0] <= 'Z') || (s[0] >= 'a' && s[0] <= 'z')) &&
+           s[1] == ':';
+}
+
+/* PoP: gsess_key_namespace_json @ gateway/session.py:_session_key_namespace */
+/* fx = {"profile": str|null} */
+char *gsess_key_namespace_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "profile") : NULL;
+    bool falsy = !pv || pv->type == JSON_NULL ||
+                 (pv->type == JSON_BOOL && !pv->bool_val) ||
+                 (pv->type == JSON_NUMBER && pv->num_val == 0.0) ||
+                 (pv->type == JSON_STRING && !(pv->str_val && pv->str_val[0]));
+    if (falsy) return strdup("agent:main");
+    const char *profile = (pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    if (strcmp(profile, "default") == 0) return strdup("agent:main");
+    if (strcmp(profile, "main") == 0) return strdup("agent:main~");
+    char *out = NULL;
+    asprintf(&out, "agent:%s", profile);
+    return out;
+}
