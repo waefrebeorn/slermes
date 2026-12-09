@@ -605,10 +605,112 @@ char *shk_script_mtime_iso(const char *script_path) {
     return strdup(buf);
 }
 
+/* shlex.split(posix=False) tokenizer: whitespace split, single/double
+ * quotes group (kept in token), backslash literal. Returns 0 on success,
+ * -1 on unbalanced quotes (ValueError). Tokens malloc'd in toks[]. */
+static int shk_split_line(const char *line, char **toks, int maxtoks) {
+    int n = 0;
+    const char *p = line;
+    while (*p) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == 13) p++;
+        if (!*p) break;
+        if (n >= maxtoks) return n;
+        char buf[1024];
+        size_t pos = 0;
+        char quote = '\0';
+        while (*p) {
+            char c = *p;
+            if (quote) {
+                if (c == quote) { quote = '\0'; if (pos + 1 < sizeof(buf)) buf[pos++] = c; p++; continue; }
+                if (pos + 1 < sizeof(buf)) buf[pos++] = c;
+                p++;
+                continue;
+            }
+            if (c == ' ' || c == '\t' || c == '\n' || c == 13) break;
+            if (c == '\'' || c == '"') {
+                quote = c;
+                if (pos + 1 < sizeof(buf)) buf[pos++] = c;
+                p++;
+                continue;
+            }
+            if (pos + 1 < sizeof(buf)) buf[pos++] = c;
+            p++;
+        }
+        if (quote) return -1;
+        buf[pos] = '\0';
+        /* strip one layer of matching quotes */
+        size_t bl = strlen(buf);
+        if (bl >= 2 && (buf[0] == '\'' || buf[0] == '"') && buf[bl - 1] == buf[0]) {
+            memmove(buf, buf + 1, bl - 2);
+            buf[bl - 2] = '\0';
+        }
+        toks[n++] = strdup(buf);
+    }
+    return n;
+}
+
+static const char *const SHK_SCRIPT_EXTS[] = {
+    ".sh", ".bash", ".zsh", ".fish", ".py", ".pyw", ".rb", ".pl",
+    ".lua", ".js", ".mjs", ".cjs", ".ts", NULL,
+};
+
 /* PoP: shk_script_is_executable @ agent/shell_hooks.py:script_is_executable */
 bool shk_script_is_executable(const char *script_path) {
     if (!script_path) return false;
-    return access(script_path, X_OK) == 0;
+    char *toks[32];
+    int ntok = shk_split_line(script_path, toks, 32);
+    const char *chosen = NULL;
+    char chosen_buf[1024];
+    if (ntok < 0) {
+        /* _command_script_path returns the raw command on ValueError;
+         * script_is_executable then fails on split → False. */
+        for (int i = 0; i < 32; i++) { /* nothing allocated on -1 path cleanup below */ }
+        return false;
+    }
+    if (ntok == 0) {
+        snprintf(chosen_buf, sizeof(chosen_buf), "%s", script_path);
+        chosen = chosen_buf;
+    } else {
+        for (int i = 0; i < ntok && !chosen; i++) {
+            size_t tl = strlen(toks[i]);
+            char low[1024];
+            if (tl >= sizeof(low)) continue;
+            for (size_t k = 0; k < tl; k++) low[k] = (char)tolower((unsigned char)toks[i][k]);
+            low[tl] = '\0';
+            for (int e = 0; SHK_SCRIPT_EXTS[e]; e++) {
+                size_t el = strlen(SHK_SCRIPT_EXTS[e]);
+                if (tl >= el && strcmp(low + tl - el, SHK_SCRIPT_EXTS[e]) == 0) {
+                    chosen = toks[i];
+                    break;
+                }
+            }
+        }
+        if (!chosen) {
+            for (int i = 0; i < ntok; i++) {
+                if (strchr(toks[i], '/') || toks[i][0] == '~') { chosen = toks[i]; break; }
+            }
+        }
+        if (!chosen) chosen = toks[0];
+    }
+    /* expanduser: ~ or ~/... via USERPROFILE/HOME */
+    char expanded[1200];
+    if (chosen[0] == '~' && (chosen[1] == '/' || chosen[1] == '\0')) {
+        const char *home = getenv("USERPROFILE");
+        if (!home || !*home) home = getenv("HOME");
+        if (!home) home = "";
+        snprintf(expanded, sizeof(expanded), "%s%s", home, chosen + 1);
+    } else {
+        snprintf(expanded, sizeof(expanded), "%s", chosen);
+    }
+    struct stat st;
+    bool isfile = stat(expanded, &st) == 0 && S_ISREG(st.st_mode);
+    bool result = false;
+    if (isfile && ntok > 0) {
+        bool bare = strcmp(toks[0], chosen) == 0;
+        result = access(expanded, bare ? X_OK : R_OK) == 0;
+    }
+    for (int i = 0; i < ntok; i++) free(toks[i]);
+    return result;
 }
 
 /* PoP: shk_run_once @ agent/shell_hooks.py:run_once */

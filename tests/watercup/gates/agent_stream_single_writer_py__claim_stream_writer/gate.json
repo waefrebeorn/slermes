@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_stream_single_writer_claim_stream_writer",
+  "c_fn": "ssw_claim_json",
   "py_module": "agent/stream_single_writer.py",
   "py_fn": "claim_stream_writer",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"has_fence\": true, \"fence_result\": 7}",
+    "{\"has_fence\": true, \"fence_result\": 0}",
+    "{\"has_fence\": false}",
+    "{\"has_fence\": true, \"fence_raises\": true, \"fence_result\": 7}",
+    "{\"has_fence\": true, \"fence_result\": 3.9}",
+    "{\"has_fence\": true, \"fence_result\": \"5\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ssw_claim_json fence port. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__agent_stream_single_writer_py__claim_stream_writer"
   ]

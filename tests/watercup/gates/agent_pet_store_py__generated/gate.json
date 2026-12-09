@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "pet_is_generated",
+  "c_fn": "pet_is_generated_value",
   "py_module": "agent/pet/store.py",
   "py_fn": "InstalledPet.generated",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"created_by\": \"generator\"}",
+    "{\"created_by\": \"\"}",
+    "{\"created_by\": \"petdex\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +25,7 @@
     "src"
   ],
   "py_fn_repaired_from": "generated",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new pet_is_generated_value port. wc_fast MATCH, 3 fixtures."
 }

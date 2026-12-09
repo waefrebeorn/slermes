@@ -726,3 +726,16 @@ bool pet_download_file(const char *url, const char *dest_path, int timeout_sec)
     http_resp_free(resp);
     return true;
 }
+
+/* PoP: pet_sprite_exists @ agent/pet/store.py:InstalledPet.exists */
+bool pet_sprite_exists(const char *spritesheet_path) {
+    if (!spritesheet_path || !*spritesheet_path) return false;
+    struct stat st;
+    if (stat(spritesheet_path, &st) != 0) return false;
+    return S_ISREG(st.st_mode);
+}
+
+/* PoP: pet_is_generated_value @ agent/pet/store.py:InstalledPet.generated */
+bool pet_is_generated_value(const char *created_by) {
+    return created_by && strcmp(created_by, "generator") == 0;
+}

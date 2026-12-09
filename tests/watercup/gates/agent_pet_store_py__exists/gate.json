@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "file_exists",
+  "c_fn": "pet_sprite_exists",
   "py_module": "agent/pet/store.py",
   "py_fn": "InstalledPet.exists",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"file\": true}",
+    "{\"file\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +24,7 @@
     "src"
   ],
   "py_fn_repaired_from": "exists",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new pet_sprite_exists port. wc_fast MATCH, 2 fixtures."
 }
