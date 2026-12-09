@@ -7,11 +7,12 @@
   "py_module": "gateway/platforms/whatsapp_common.py",
   "py_fn": "WhatsAppBehaviorMixin._is_broadcast_chat",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"status@broadcast\"}",
+    "{\"value\": \"12345@broadcast\"}",
+    "{\"value\": \"999@newsletter\"}",
+    "{\"value\": \"12345@s.whatsapp.net\"}",
+    "{\"value\": \" STATUS@BROADCAST \"}",
+    "{\"value\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,9 +28,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_is_broadcast_chat",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new whatsapp_common_is_broadcast_chat port. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__gateway_platforms_whatsapp_common_py___is_broadcast_chat"
   ]

@@ -3,15 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "validate_room_link_url",
+  "c_fn": "hrp_validate_room_link_url",
   "py_module": "gateway/hosted_room_peer.py",
   "py_fn": "validate_room_link_url",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"https://example.com/rooms/1\"}",
+    "{\"value\": \"http://127.0.0.1:8080/room\"}",
+    "{\"value\": \"http://localhost:9000/x\"}",
+    "{\"value\": \"http://sub.localhost/x\"}",
+    "{\"value\": \"http://192.168.1.10/x\"}",
+    "{\"value\": \"http://example.com/x\"}",
+    "{\"value\": \"https://user:pass@example.com/x\"}",
+    "{\"value\": \"https://example.com/x?y=1\"}",
+    "{\"value\": \"https://example.com:99999/x\"}",
+    "{\"value\": \"ftp://example.com/x\"}",
+    "{\"value\": \"\"}",
+    "{\"value\": \"https://example.com./x/\"}",
+    "{\"value\": \"http://[::1]:8080/x\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +34,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new hrp_validate_room_link_url port. wc_fast MATCH, 13 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

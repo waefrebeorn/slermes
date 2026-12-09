@@ -799,3 +799,24 @@ json_t *w19_whatsappco_87e380_format_message(const char *content) {
     dvec_free(&codes);
     return out;
 }
+
+/* PoP: whatsapp_common_is_broadcast_chat @ gateway/platforms/whatsapp_common.py:_is_broadcast_chat */
+/* cid = (chat_id or "").strip().lower() */
+bool whatsapp_common_is_broadcast_chat(const char *chat_id) {
+    const unsigned char *p = (const unsigned char *)(chat_id ? chat_id : "");
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == 11 || *p == 12) p++;
+    size_t n = strlen((const char *)p);
+    while (n > 0 && (p[n-1] == ' ' || p[n-1] == '\t' || p[n-1] == '\n' ||
+                     p[n-1] == '\r' || p[n-1] == 11 || p[n-1] == 12)) n--;
+    char buf[1024];
+    if (n >= sizeof(buf)) n = sizeof(buf) - 1;
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = p[i];
+        buf[i] = (char)((c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c);
+    }
+    buf[n] = '\0';
+    if (strcmp(buf, "status@broadcast") == 0) return true;
+    size_t bl = strlen(buf);
+    return (bl >= 10 && strcmp(buf + bl - 10, "@broadcast") == 0) ||
+           (bl >= 11 && strcmp(buf + bl - 11, "@newsletter") == 0);
+}

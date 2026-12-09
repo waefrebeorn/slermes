@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gateway_platforms_webhook_filt_route_filters_match",
+  "c_fn": "wf_route_filters_match",
   "py_module": "gateway/platforms/webhook_filters.py",
   "py_fn": "WebhookRouteProcessor.route_filters_match",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"route_config\": {}, \"payload\": {\"a\": 1, \"b\": \"hello\", \"items\": [1, 2, 3], \"nested\": {\"x\": true}}}",
+    "{\"route_config\": {\"filters\": []}, \"payload\": {\"a\": 1, \"b\": \"hello\", \"items\": [1, 2, 3], \"nested\": {\"x\": true}}}",
+    "{\"route_config\": {\"filters\": {\"field\": \"payload.a\", \"equals\": 1}}, \"payload\": {\"a\": 1, \"b\": \"hello\", \"items\": [1, 2, 3], \"nested\": {\"x\": true}}}",
+    "{\"route_config\": {\"filters\": [{\"field\": \"payload.a\", \"equals\": 1}, {\"field\": \"payload.b\", \"equals\": \"nope\"}]}, \"payload\": {\"a\": 1, \"b\": \"hello\", \"items\": [1, 2, 3], \"nested\": {\"x\": true}}}",
+    "{\"route_config\": {\"filters\": \"nope\"}, \"payload\": {\"a\": 1, \"b\": \"hello\", \"items\": [1, 2, 3], \"nested\": {\"x\": true}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +27,7 @@
     "src"
   ],
   "py_fn_repaired_from": "route_filters_match",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new wf_route_filters_match port. wc_fast MATCH, 5 fixtures."
 }

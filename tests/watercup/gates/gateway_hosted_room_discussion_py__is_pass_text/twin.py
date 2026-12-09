@@ -1,6 +1,5 @@
-"""twin for gateway/hosted_room_discussion.py:is_pass_text (thin: shared runtime, cross-OS)."""
+"""twin for gateway/hosted_room_discussion.py:is_pass_text."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
@@ -8,8 +7,15 @@ class _Twin(TwinBase):
     PY_FN = "is_pass_text"
     C_FN = "is_pass_text"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("gateway.hosted_room_discussion")
+        return "true" if mod.is_pass_text(fx.get("value")) else "false"
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

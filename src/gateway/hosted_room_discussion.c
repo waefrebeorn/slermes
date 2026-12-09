@@ -44,13 +44,30 @@ char *validate_room(const char *value) {
 
 /* PoP: is_pass_text @ gateway/hosted_room_discussion.py:is_pass_text */
 int is_pass_text(const char *value) {
+    /* Python: text = str(value or "").strip();
+     * return not text or fullmatch(r"\(?\s*pass\s*\)?\.?", text, IGNORECASE) */
     if (!value) return 1;
-    /* Check if text is empty or "(pass)" */
-    while (*value == ' ') value++;
-    if (!*value) return 1;
-    if (strncasecmp(value, "(pass)", 6) == 0) return 1;
-    if (strncasecmp(value, "pass", 4) == 0) return 1;
-    return 0;
+    const unsigned char *p = (const unsigned char *)value;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == 13 || *p == 11 || *p == 12) p++;
+    size_t n = strlen((const char *)p);
+    while (n > 0 && (p[n-1] == ' ' || p[n-1] == '\t' || p[n-1] == '\n' ||
+                     p[n-1] == 13 || p[n-1] == 11 || p[n-1] == 12)) n--;
+    if (n == 0) return 1;
+    size_t i = 0;
+    if (i < n && p[i] == '(') i++;
+    while (i < n && (p[i] == ' ' || p[i] == '\t' || p[i] == '\n' || p[i] == 13 || p[i] == 11 || p[i] == 12)) i++;
+    if (n - i < 4) return 0;
+    const char *w = "pass";
+    for (int k = 0; k < 4; k++) {
+        unsigned char c = p[i + k];
+        if (c >= 'A' && c <= 'Z') c = (unsigned char)(c - 'A' + 'a');
+        if (c != (unsigned char)w[k]) return 0;
+    }
+    i += 4;
+    while (i < n && (p[i] == ' ' || p[i] == '\t' || p[i] == '\n' || p[i] == 13 || p[i] == 11 || p[i] == 12)) i++;
+    if (i < n && p[i] == ')') i++;
+    if (i < n && p[i] == '.') i++;
+    return i == n;
 }
 
 char *validate_event(const char *event) {

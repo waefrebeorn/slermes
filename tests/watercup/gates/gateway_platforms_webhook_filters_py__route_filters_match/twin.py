@@ -1,15 +1,24 @@
-"""twin for gateway/platforms/webhook_filters.py:route_filters_match (thin: shared runtime, cross-OS)."""
+"""twin for gateway/platforms/webhook_filters.py:route_filters_match."""
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/platforms/webhook_filters.py"
-    PY_FN = "route_filters_match"
-    C_FN = "gateway_platforms_webhook_filt_route_filters_match"
+    PY_FN = "WebhookRouteProcessor.route_filters_match"
+    C_FN = "wf_route_filters_match"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("gateway.platforms.webhook_filters")
+        proc = mod.WebhookRouteProcessor.__new__(mod.WebhookRouteProcessor)
+        r = proc.route_filters_match(fx.get("route_config") or {}, fx.get("payload") or {},
+                                     fx.get("event_type") or "", fx.get("headers"))
+        return "true" if r else "false"
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()
