@@ -3,12 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_messages_match_scoped_identity",
+  "c_fn": "ccflow_messages_match_scoped_identity",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_messages_match_scoped_identity",
   "inputs": [
-    "{\"left\": {\"role\": \"user\", \"content\": \"x\", \"timestamp\": 5}, \"right\": {\"role\": \"user\", \"content\": \"x\", \"timestamp\": 5}, \"expected\": true}",
-    "{\"left\": {\"role\": \"user\", \"content\": \"x\", \"timestamp\": 5}, \"right\": {\"role\": \"user\", \"content\": \"x\", \"timestamp\": 6}, \"expected\": false}"
+    "{\"left\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5},\"right\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5}}",
+    "{\"left\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5},\"right\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":6}}",
+    "{\"left\":{\"role\":\"user\",\"content\":\"x\"},\"right\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5}}",
+    "{\"left\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5},\"right\":{\"role\":\"assistant\",\"content\":\"x\",\"timestamp\":5}}",
+    "{\"left\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"x\"}]},\"right\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"x\"}]}}",
+    "{\"left\":\"not-a-dict\",\"right\":{\"role\":\"user\",\"content\":\"x\"}}",
+    "{\"left\":{\"role\":\"user\",\"content\":\"x\"},\"right\":{\"role\":\"user\",\"content\":\"y\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,5 +32,5 @@
   "supersedes": [
     "agent_conversation_compression_py___messages_match_scoped_identity"
   ],
-  "note": "PORTED (measured shape). Scoped message identity timestamp comparison."
+  "note": "PORTED (measured 2026-12-08): harness now calls ccflow_messages_match_scoped_identity (port_conversation_compression_flow.c). Previous harness echoed the fixture expected field and measured nothing under this PORTED label. 7 discriminating cases: identical incl timestamp, timestamp differ, timestamp one-sided, role differ, deep-equal list content, non-dict left, content differ."
 }
