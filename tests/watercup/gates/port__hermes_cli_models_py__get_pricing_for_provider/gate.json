@@ -36,8 +36,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names hermes_cli/models_pricing.py:get_pricing_for_provider and import+hasattr verifies it exists there (was labeled hermes_cli/models.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module hermes_cli/models_pricing.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
+  "previous_classification": "UNMEASURED",
   "previous_py_module": "hermes_cli/models.py"
 }

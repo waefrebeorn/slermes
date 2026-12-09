@@ -30,8 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names tools/approval_context.py:_get_approval_timeout and import+hasattr verifies it exists there (was labeled tools/approval.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module tools/approval_context.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
+  "previous_classification": "UNMEASURED",
   "previous_py_module": "tools/approval.py"
 }

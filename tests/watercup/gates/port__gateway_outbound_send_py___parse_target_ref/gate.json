@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names gateway/outbound/targets.py:_parse_target_ref and import+hasattr verifies it exists there (was labeled gateway/outbound/send.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module gateway/outbound/targets.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
+  "previous_classification": "UNMEASURED",
   "supersedes": [
     "send_message_parse_target_ref"
   ],

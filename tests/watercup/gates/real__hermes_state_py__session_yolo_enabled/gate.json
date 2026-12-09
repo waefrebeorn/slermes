@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names persistence/sqlite/conversation/_store/sessions.py:session_yolo_enabled and import+hasattr verifies it exists there (was labeled hermes_state.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified (PoP module persistence/sqlite/conversation/_store/sessions.py); harness is a GAP sentinel and c_fn session_yolo_enabled has no symbol in _all_objects.a -- no C port exists yet.",
+  "previous_classification": "UNMEASURED",
   "previous_py_module": "hermes_state.py"
 }

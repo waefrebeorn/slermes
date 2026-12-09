@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names tools/tts_text_normalize.py:_strip_markdown_for_tts and import+hasattr verifies it exists there (was labeled gateway/streaming_tts_consumer.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified (PoP module tools/tts_text_normalize.py); harness is a GAP sentinel and c_fn stts_strip_markdown_for_tts has no symbol in _all_objects.a -- no C port exists yet.",
+  "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "previous_py_module": "gateway/streaming_tts_consumer.py"
 }

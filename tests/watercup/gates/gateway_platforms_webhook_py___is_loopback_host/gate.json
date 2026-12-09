@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "UNMEASURED",
+  "previous_classification": "UNMEASURED",
+  "classification": "STUB_GATE",
   "dead_python_path": "gateway.platforms.webhook.py",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names gateway/platforms/webhook.py:_is_loopback_host and import+hasattr verifies it exists there (was labeled gateway.platforms.webhook.py). Requeued for measurement.",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module gateway/platforms/webhook.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
   "previous_py_module": "gateway.platforms.webhook.py"
 }

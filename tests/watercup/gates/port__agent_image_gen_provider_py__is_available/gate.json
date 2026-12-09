@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names agent/monitoring/otlp_exporter.py:is_available and import+hasattr verifies it exists there (was labeled agent/image_gen_provider.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified (PoP module agent/monitoring/otlp_exporter.py); harness is a GAP sentinel and c_fn is_available has no symbol in _all_objects.a -- no C port exists yet.",
+  "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "previous_py_module": "agent/image_gen_provider.py"
 }

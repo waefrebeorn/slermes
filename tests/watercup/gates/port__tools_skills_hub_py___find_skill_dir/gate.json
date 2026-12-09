@@ -33,9 +33,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names tools/skill_usage.py:_find_skill_dir and import+hasattr verifies it exists there (was labeled tools/skills_hub.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module tools/skill_usage.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
+  "previous_classification": "UNMEASURED",
   "supersedes": [
     "tools_skills_hub_py___find_skill_dir"
   ],

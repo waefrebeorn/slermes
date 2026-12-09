@@ -35,8 +35,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names hermes_cli/source_check.py:check_for_updates and import+hasattr verifies it exists there (was labeled hermes_cli/banner.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module hermes_cli/source_check.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
+  "previous_classification": "UNMEASURED",
   "previous_py_module": "hermes_cli/banner.py"
 }

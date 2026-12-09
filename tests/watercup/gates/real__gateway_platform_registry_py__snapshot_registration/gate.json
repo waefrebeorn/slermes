@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "REAL_GAP",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "DEAD_PATH",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names agent/browser_registry.py:snapshot_registration and import+hasattr verifies it exists there (was labeled gateway/platform_registry.py). Requeued for measurement.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified (PoP module agent/browser_registry.py); harness is a GAP sentinel and c_fn snapshot_registration has no symbol in _all_objects.a -- no C port exists yet.",
   "previous_py_module": "gateway/platform_registry.py"
 }

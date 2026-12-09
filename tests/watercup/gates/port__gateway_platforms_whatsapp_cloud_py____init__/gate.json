@@ -34,10 +34,10 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
   "dead_python_path": "gateway/platforms/whatsapp_cloud.py",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names plugins/platforms/whatsapp_cloud/adapter.py:__init__ and import+hasattr verifies it exists there (was labeled gateway/platforms/whatsapp_cloud.py). Requeued for measurement.",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module plugins/platforms/whatsapp_cloud/adapter.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "previous_py_module": "gateway/platforms/whatsapp_cloud.py"
 }

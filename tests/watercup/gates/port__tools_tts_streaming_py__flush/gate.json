@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names agent/outbound_webhooks.py:flush and import+hasattr verifies it exists there (was labeled tools/tts_streaming.py). Requeued for measurement.",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified (PoP module agent/outbound_webhooks.py); harness is a GAP sentinel and c_fn flush has no symbol in _all_objects.a -- no C port exists yet.",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "DEAD_PATH",
+  "previous_classification": "UNMEASURED",
   "previous_py_module": "tools/tts_streaming.py"
 }

@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names hermes_cli/config.py:_secure_file and import+hasattr verifies it exists there (was labeled cron/suggestions.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified (PoP module hermes_cli/config.py); harness is a GAP sentinel and c_fn _secure_file has no symbol in _all_objects.a -- no C port exists yet.",
+  "previous_classification": "UNMEASURED",
   "previous_py_module": "cron/suggestions.py"
 }
