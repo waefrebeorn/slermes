@@ -1330,7 +1330,9 @@ bool is_claude_code_token_valid(json_t *creds) {
     if (!creds) return false;
 
     double expires_at = json_get_num(creds, "expiresAt", 0.0);
-    if (expires_at <= 0.0) {
+    /* Python: `if expires_at` -- only 0/missing takes the managed-key arm;
+     * a negative expiresAt is truthy and goes to the time comparison. */
+    if (expires_at == 0.0) {
         /* No expiry set (managed keys) — valid if token is present */
         const char *token = json_get_str(creds, "accessToken", NULL);
         return token && token[0] != '\0';

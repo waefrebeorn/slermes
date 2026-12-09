@@ -7,7 +7,13 @@
   "py_module": "agent/anthropic_credentials.py",
   "py_fn": "is_claude_code_token_valid",
   "inputs": [
-    "{\"creds\": {}, \"expected\": \"False\"}"
+    "{\"creds\":{}}",
+    "{\"creds\":{\"accessToken\":\"tok\"}}",
+    "{\"creds\":{\"accessToken\":\"\"}}",
+    "{\"creds\":{\"accessToken\":\"tok\",\"expiresAt\":4102444800000}}",
+    "{\"creds\":{\"accessToken\":\"tok\",\"expiresAt\":1000000000000}}",
+    "{\"creds\":{\"expiresAt\":4102444800000}}",
+    "{\"creds\":{\"accessToken\":\"tok\",\"expiresAt\":-5}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to is_claude_code_token_valid (provider_anthropic.c); 7 discriminating cases with wide time margins (empty creds, managed token, empty token, far-future expiry, past expiry, expiry without token, negative expiresAt). Port fix: managed-key arm condition expires_at <= 0 -> == 0.0 (Python tests truthiness; negative expiresAt goes to the time comparison and returns False).",
   "note": "PORTED (measured shape). Is claude code token valid empty arm (probe-adjusted)."
 }
