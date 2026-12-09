@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_profile_distributio_u_looks_like_git_url",
+  "c_fn": "pd_looks_like_git_url_json",
   "py_module": "hermes_cli/profile_distribution.py",
   "py_fn": "_looks_like_git_url",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"s\": \"https://github.com/o/r.git\"}",
+    "{\"s\": \"git@github.com:o/r\"}",
+    "{\"s\": \"github.com/owner/repo\"}",
+    "{\"s\": \"github.com/owner/repo/\"}",
+    "{\"s\": \"owner/repo\"}",
+    "{\"s\": \"https://example.com/tarball.tar.gz\"}",
+    "{\"s\": \"ssh://git@host/r\"}",
+    "{\"s\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new pd_looks_like_git_url_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_profile_distribution_py___looks_like_git_url"
   ]

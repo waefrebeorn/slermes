@@ -1,15 +1,21 @@
-"""twin for hermes_cli/prompt_size.py:_bytes (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/prompt_size.py:_bytes.'''
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/prompt_size.py"
     PY_FN = "_bytes"
-    C_FN = "cli_hermes_cli_prompt_size__bytes"
+    C_FN = "psz_bytes_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.prompt_size")
+        return str(mod._bytes(fx.get("s") or ""))
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

@@ -486,3 +486,27 @@ char *pc_record_consent(const char *config_json, const char *plugin_id,
     json_free(config);
     return out;
 }
+
+/* PoP: pcap_legacy_gate_json @ hermes_cli/plugin_capabilities.py:_legacy_gate_set */
+/* fx = {"entry": any, "legacy_path": [str]|null} */
+bool pcap_legacy_gate_json(const json_t *fx) {
+    const json_t *entry = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entry") : NULL;
+    const json_t *path = fx ? json_obj_get(fx, "legacy_path") : NULL;
+    if (!path || path->type != JSON_ARRAY || path->c.count == 0) return false;
+    const json_t *node = entry;
+    for (size_t i = 0; i < path->c.count; i++) {
+        if (!node || node->type != JSON_OBJECT) return false;
+        const json_t *key = path->c.items[i];
+        const char *k = (key && key->type == JSON_STRING && key->str_val) ? key->str_val : NULL;
+        if (!k) return false;
+        node = json_obj_get(node, k);
+    }
+    if (!node || node->type == JSON_NULL) return false;
+    switch (node->type) {
+    case JSON_BOOL: return node->bool_val;
+    case JSON_NUMBER: return node->num_val != 0.0;
+    case JSON_STRING: return node->str_val && node->str_val[0] != '\0';
+    case JSON_ARRAY: case JSON_OBJECT: return node->c.count > 0;
+    default: return false;
+    }
+}

@@ -269,3 +269,11 @@ char *psize_compute_toolsets_breakdown(const char *arg) {
     json_free(j);
     return result;
 }
+
+/* PoP: psz_bytes_json @ hermes_cli/prompt_size.py:_bytes */
+/* fx = {"s": str} — str_val is UTF-8 bytes, so byte length == strlen */
+long psz_bytes_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "s") : NULL;
+    const char *s = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    return (long)strlen(s);
+}

@@ -245,3 +245,66 @@ int hermes_cli_pets_register_cli(const char *arg) {
     if (!arg) return -1;
     return 0;
 }
+
+/* ── Fixture-shaped pet ports ──────────────────────────────────────── */
+
+/* cfg = full config dict; display.pet extraction mirrors _pet_config */
+static const json_t *pets_pet_of(const json_t *cfg) {
+    if (!cfg || cfg->type != JSON_OBJECT) return NULL;
+    const json_t *display = json_obj_get(cfg, "display");
+    if (!display || display->type != JSON_OBJECT) return NULL;
+    const json_t *pet = json_obj_get(display, "pet");
+    if (!pet || pet->type != JSON_OBJECT) return NULL;
+    return pet;
+}
+
+static bool pets_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return false;
+    if (v->type == JSON_STRING) {
+        const char *q = v->str_val ? v->str_val : "";
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char low[64];
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(low); i++) {
+            unsigned char c = (unsigned char)q[i];
+            low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        low[pos] = '\0';
+        return strcmp(low, "on") == 0 || strcmp(low, "1") == 0 ||
+               strcmp(low, "yes") == 0 || strcmp(low, "true") == 0;
+    }
+    switch (v->type) {
+    case JSON_BOOL: return v->bool_val;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+    default: return false;
+    }
+}
+
+static bool pets_truthy_val(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return false;
+    return pets_truthy(v);
+}
+
+/* PoP: pets_has_active_json @ hermes_cli/pets.py:_has_active_pet */
+/* fx = {"cfg": <full config>} */
+bool pets_has_active_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "cfg") : NULL;
+    const json_t *pet = pets_pet_of(cfg);
+    if (!pet) return false;
+    if (!pets_truthy_val(json_obj_get(pet, "enabled"))) return false;
+    {
+        const json_t *slug = json_obj_get(pet, "slug");
+        if (!slug || slug->type == JSON_NULL) return false;
+        switch (slug->type) {
+        case JSON_BOOL: return slug->bool_val;
+        case JSON_NUMBER: return slug->num_val != 0.0;
+        case JSON_STRING: return slug->str_val && slug->str_val[0] != 0;
+        case JSON_ARRAY: case JSON_OBJECT: return slug->c.count > 0;
+        default: return false;
+        }
+    }
+}

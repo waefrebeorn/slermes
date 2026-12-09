@@ -889,3 +889,13 @@ char *hermes_cli_projects_db_primary_path_key(const char *path) {
     /* Python: return os.path.normcase(_normalize_path(path)) */
     return strdup(path);
 }
+
+/* PoP: pdb_projects_db_path_json @ hermes_cli/projects_db.py:projects_db_path */
+/* fx = {"home": str} */
+char *pdb_projects_db_path_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char *out = NULL;
+    asprintf(&out, "%s/projects.db", home);
+    return out;
+}

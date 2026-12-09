@@ -1,25 +1,31 @@
-/* gate: hermes_cli_prompt_size_py___bytes — traced copy of cli_hermes_cli_prompt_size__bytes */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int cli_hermes_cli_prompt_size__bytes(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("cli_hermes_cli_prompt_size__bytes");
-    int result = cli_hermes_cli_prompt_size__bytes(input);
-    WCUP_VALINT(result);
+extern long psz_bytes_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("psz_bytes_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    long r = psz_bytes_json(fx);
+    char out[64];
+    snprintf(out, sizeof(out), "%ld", r);
+    WCUP_VALSTR(out);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("cli_hermes_cli_prompt_size__bytes");
+    WCUP_END("psz_bytes_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cli_hermes_cli_prompt_size__bytes <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

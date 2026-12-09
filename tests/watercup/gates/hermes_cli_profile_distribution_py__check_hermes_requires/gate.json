@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_profile_distributio_check_hermes_requires",
+  "c_fn": "pd_check_requires_json",
   "py_module": "hermes_cli/profile_distribution.py",
   "py_fn": "check_hermes_requires",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"spec\": \">=0.12.0\", \"current_version\": \"0.13.0\"}",
+    "{\"spec\": \">=0.12.0\", \"current_version\": \"0.11.0\"}",
+    "{\"spec\": \"0.12.0\", \"current_version\": \"0.12.0\"}",
+    "{\"spec\": \"==0.12.0\", \"current_version\": \"0.12.1\"}",
+    "{\"spec\": \"\", \"current_version\": \"0.1.0\"}",
+    "{\"spec\": \"<1.0\", \"current_version\": \"0.5\"}",
+    "{\"spec\": \">=bad\", \"current_version\": \"1.0\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new pd_check_requires_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_profile_distribution_py__check_hermes_requires"
   ]

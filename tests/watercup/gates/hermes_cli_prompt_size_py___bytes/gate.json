@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_hermes_cli_prompt_size__bytes",
+  "c_fn": "psz_bytes_json",
   "py_module": "hermes_cli/prompt_size.py",
   "py_fn": "_bytes",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"s\": \"hello\"}",
+    "{\"s\": \"caf\\u00e9\"}",
+    "{\"s\": \"\\u3053\\u3093\\u306b\\u3061\\u306f\"}",
+    "{\"s\": \"emoji \\ud83d\\ude00\"}",
+    "{\"s\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new psz_bytes_json. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_prompt_size_py___bytes"
   ]
