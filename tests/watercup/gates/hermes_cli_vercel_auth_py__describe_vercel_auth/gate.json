@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_vercel_auth_describe_vercel_auth",
+  "c_fn": "va_describe_json",
   "py_module": "hermes_cli/vercel_auth.py",
   "py_fn": "describe_vercel_auth",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"env\": {\"VERCEL_OIDC_TOKEN\": \"oidc-token\"}}",
+    "{\"env\": {\"VERCEL_TOKEN\": \"t\", \"VERCEL_PROJECT_ID\": \"p\", \"VERCEL_TEAM_ID\": \"tm\"}}",
+    "{\"env\": {\"VERCEL_TOKEN\": \"t\"}}",
+    "{\"env\": {}}",
+    "{\"env\": {\"VERCEL_TOKEN\": \"\", \"VERCEL_PROJECT_ID\": \"p\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -28,9 +28,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new va_describe_json (env seam). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_vercel_auth_py__describe_vercel_auth"
   ]

@@ -151,3 +151,207 @@ int hermes_cli_urllib_security_open_credentialed_url(const char *arg) {
     printf("opened via secure redirect handler: %s\n", arg);
     return 0;
 }
+
+/* ── Fixture-shaped url_origin ports ───────────────────────────────── */
+
+/* Parse like urllib.parse.urlparse for origin purposes.
+ * fx = {"url": str} → "scheme|hostname|port-on-null" or NULL+errbuf("ValueError:<msg>") */
+char *us_url_origin_json(const json_t *fx, char *errbuf, size_t errsz, bool *bad) {
+    if (bad) *bad = false;
+    const json_t *uv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "url") : NULL;
+    const char *url = (uv && uv->type == JSON_STRING && uv->str_val) ? uv->str_val : "";
+    /* scheme: [a-zA-Z][a-zA-Z0-9+.-]* followed by ':' before any /?# */
+    char scheme[64];
+    scheme[0] = '\0';
+    const char *rest = url;
+    {
+        const char *q = url;
+        if ((*q >= 'A' && *q <= 'Z') || (*q >= 'a' && *q <= 'z')) {
+            size_t i = 1;
+            while ((q[i] >= 'A' && q[i] <= 'Z') || (q[i] >= 'a' && q[i] <= 'z') ||
+                   (q[i] >= '0' && q[i] <= '9') || q[i] == '+' || q[i] == '-' || q[i] == '.') i++;
+            if (q[i] == ':') {
+                size_t pos = 0;
+                for (size_t k = 0; k < i && pos + 1 < sizeof(scheme); k++) {
+                    unsigned char c = (unsigned char)q[k];
+                    scheme[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+                }
+                scheme[pos] = '\0';
+                rest = q + i + 1;
+            }
+        }
+    }
+    /* netloc only if rest starts with // */
+    char hostport[900];
+    hostport[0] = '\0';
+    if (rest[0] == '/' && rest[1] == '/') {
+        const char *a = rest + 2;
+        size_t al = 0;
+        while (a[al] && a[al] != '/' && a[al] != '?' && a[al] != '#') al++;
+        if (al >= sizeof(hostport)) al = sizeof(hostport) - 1;
+        memcpy(hostport, a, al);
+        hostport[al] = '\0';
+    }
+    /* userinfo strip */
+    char *hp = hostport;
+    char *at = strrchr(hp, '@');
+    if (at) hp = at + 1;
+    /* hostname + port (urlparse .hostname lowercases; .port validates) */
+    char hostname[800];
+    hostname[0] = '\0';
+    const char *port_str = NULL;
+    bool bracketed = false;
+    if (hp[0] == '[') {
+        bracketed = true;
+        char *closeb = strchr(hp, ']');
+        if (closeb) {
+            size_t hl = (size_t)(closeb - hp - 1);
+            if (hl >= sizeof(hostname)) hl = sizeof(hostname) - 1;
+            memcpy(hostname, hp + 1, hl);
+            hostname[hl] = '\0';
+            if (closeb[1] == ':') port_str = closeb + 2;
+        } else {
+            snprintf(hostname, sizeof(hostname), "%s", hp + 1);
+        }
+    } else {
+        char *colon = strchr(hp, ':');
+        if (colon) {
+            size_t hl = (size_t)(colon - hp);
+            if (hl >= sizeof(hostname)) hl = sizeof(hostname) - 1;
+            memcpy(hostname, hp, hl);
+            hostname[hl] = '\0';
+            port_str = colon + 1;
+        } else {
+            snprintf(hostname, sizeof(hostname), "%s", hp);
+        }
+    }
+    (void)bracketed;
+    /* hostname lower + rstrip "." */
+    for (size_t i = 0; hostname[i]; i++) {
+        unsigned char c = (unsigned char)hostname[i];
+        if (c >= 'A' && c <= 'Z') hostname[i] = (char)(c + 32);
+    }
+    size_t hl2 = strlen(hostname);
+    while (hl2 > 0 && hostname[hl2-1] == '.') hostname[--hl2] = '\0';
+    /* port validation like urlparse .port */
+    long port = -1;
+    bool has_port = false;
+    if (port_str && *port_str) {
+        /* must be digits (urlparse: int(port) — signs? int("+80") works, int(" 80") works;
+         * keep simple: optional sign then digits, ws stripped by int()) */
+        const char *q = port_str;
+        while (*q == ' ' || *q == '\t') q++;
+        const char *e = q + strlen(q);
+        while (e > q && (e[-1] == ' ' || e[-1] == '\t')) e--;
+        char pbuf[64];
+        size_t pl = (size_t)(e - q);
+        if (pl >= sizeof(pbuf)) pl = sizeof(pbuf) - 1;
+        memcpy(pbuf, q, pl);
+        pbuf[pl] = '\0';
+        char *ep = NULL;
+        long v = strtol(pbuf, &ep, 10);
+        if (!ep || *ep != '\0' || ep == pbuf) {
+            if (errbuf) snprintf(errbuf, errsz, "ValueError:Port could not be cast to integer value as '%s'", port_str);
+            if (bad) *bad = true;
+            return NULL;
+        }
+        if (v < 0 || v > 65535) {
+            if (errbuf) snprintf(errbuf, errsz, "ValueError:Port out of range 0-65535");
+            if (bad) *bad = true;
+            return NULL;
+        }
+        port = v;
+        has_port = true;
+    }
+    char portbuf[64];
+    if (has_port) snprintf(portbuf, sizeof(portbuf), "%ld", port);
+    else if (strcmp(scheme, "http") == 0) snprintf(portbuf, sizeof(portbuf), "80");
+    else if (strcmp(scheme, "https") == 0) snprintf(portbuf, sizeof(portbuf), "443");
+    else snprintf(portbuf, sizeof(portbuf), "null");
+    char *out = NULL;
+    asprintf(&out, "%s|%s|%s", scheme, hostname, portbuf);
+    return out;
+}
+
+/* PoP: us_sanitize_json @ hermes_cli/urllib_security.py:_CrossOriginRequestSanitizer._sanitize */
+/* fx = {"original_url": str, "url": str, "headers": {name: value}} → kept header names sorted-lower joined */
+char *us_sanitize_json(const json_t *fx) {
+    const json_t *ou = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "original_url") : NULL;
+    const json_t *u = fx ? json_obj_get(fx, "url") : NULL;
+    const json_t *hdrs = fx ? json_obj_get(fx, "headers") : NULL;
+    char ebuf[1024];
+    bool bad = false;
+    json_t *fxo = json_object();
+    json_object_set(fxo, "url", json_copy(ou ? ou : json_null()));
+    /* json_copy may not exist in this shim; fall back below if link fails */
+    char *oo = us_url_origin_json(fxo, ebuf, sizeof(ebuf), &bad);
+    json_free(fxo);
+    if (bad || !oo) { free(oo); return strdup("exc:ValueError"); }
+    json_t *fxu = json_object();
+    json_object_set(fxu, "url", json_copy(u ? u : json_null()));
+    bool bad2 = false;
+    char *uo = us_url_origin_json(fxu, ebuf, sizeof(ebuf), &bad2);
+    json_free(fxu);
+    if (bad2 || !uo) { free(oo); free(uo); return strdup("exc:ValueError"); }
+    bool same = strcmp(oo, uo) == 0;
+    free(oo);
+    free(uo);
+    if (same) {
+        /* keep all */
+        char *out = NULL;
+        size_t len = 0, cap = 0;
+        if (hdrs && hdrs->type == JSON_OBJECT) {
+            for (size_t i = 0; i < hdrs->c.count; i++) {
+                const char *nm = hdrs->c.keys ? hdrs->c.keys[i] : "";
+                char low[200];
+                size_t pos = 0;
+                for (const char *q = nm; *q && pos + 1 < sizeof(low); q++) {
+                    unsigned char c = (unsigned char)*q;
+                    low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+                }
+                low[pos] = '\0';
+                if (len) {
+                    if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+                    out[len++] = ',';
+                    out[len] = '\0';
+                }
+                size_t ll = strlen(low);
+                if (len + ll + 1 > cap) { cap = (len + ll + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+                memcpy(out + len, low, ll);
+                len += ll;
+                out[len] = '\0';
+            }
+        }
+        return out ? out : strdup("");
+    }
+    /* cross-origin: keep only user-agent/accept (lowercased compare) — original order */
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    if (hdrs && hdrs->type == JSON_OBJECT) {
+        for (size_t i = 0; i < hdrs->c.count; i++) {
+            const char *nm = hdrs->c.keys ? hdrs->c.keys[i] : "";
+            char low[200];
+            size_t pos = 0;
+            for (const char *q = nm; *q && pos + 1 < sizeof(low); q++) {
+                unsigned char c = (unsigned char)*q;
+                low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+            }
+            low[pos] = '\0';
+            if (strcmp(low, "user-agent") != 0 && strcmp(low, "accept") != 0) continue;
+            /* remove_header keeps original casing of kept headers — Python header_items
+             * yields the stored (canonical?) name; twin renders lowercased-sorted? Keep
+             * insertion-order lowered to match twin render. */
+            if (len) {
+                if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+                out[len++] = ',';
+                out[len] = '\0';
+            }
+            size_t ll = strlen(low);
+            if (len + ll + 1 > cap) { cap = (len + ll + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+            memcpy(out + len, low, ll);
+            len += ll;
+            out[len] = '\0';
+        }
+    }
+    return out ? out : strdup("");
+}

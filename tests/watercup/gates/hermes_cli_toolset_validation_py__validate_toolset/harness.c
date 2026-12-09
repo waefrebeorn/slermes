@@ -1,26 +1,29 @@
-/* gate: hermes_cli_toolset_validation_py__validate_toolset — traced copy of toolset_validation_is_known_toolset */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern bool toolset_validation_is_known_toolset(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("toolset_validation_is_known_toolset");
-    bool result = toolset_validation_is_known_toolset(input);
-    WCUP_VALSTR(result ? "true" : "false");
+extern bool ts_validate_toolset_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("ts_validate_toolset_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = ts_validate_toolset_json(fx);
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("toolset_validation_is_known_toolset");
+    WCUP_END("ts_validate_toolset_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s toolset_validation_is_known_toolset <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

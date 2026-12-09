@@ -194,3 +194,46 @@ struct json_t *w5_toolsetdist_3d9ebc_sample(const char *name,
     }
     return selected;
 }
+
+/* PoP: ts_validate_toolset_json @ toolsets.py:validate_toolset */
+/* fx = {"name": str, "plugin_names": [str], "registry_aliases": [str], "hermes_get_toolset_found": bool} */
+bool ts_validate_toolset_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    if (strcmp(name, "all") == 0 || strcmp(name, "*") == 0) return true;
+    static const char *const CORE[] = {
+        "bot_room", "browser", "catalog", "clarify", "code_execution", "coding",
+        "computer_use", "connections", "context_engine", "cronjob", "debugging",
+        "delegation", "desktop_ui", "discord", "discord_admin", "file",
+        "hermes-acp", "hermes-api-server", "hermes-bluebubbles", "hermes-cli",
+        "hermes-cron", "hermes-discord", "hermes-email", "hermes-gateway",
+        "hermes-matrix", "hermes-mattermost", "hermes-signal", "hermes-slack",
+        "hermes-sms", "hermes-telegram", "hermes-webhook", "hermes-whatsapp",
+        "image_gen", "kanban", "memory", "onboarding", "project", "safe",
+        "search", "session_search", "skills", "terminal", "todo", "tts",
+        "video", "video_gen", "vision", "web", "x_search", NULL};
+    for (int i = 0; CORE[i]; i++)
+        if (strcmp(name, CORE[i]) == 0) return true;
+    if (strcmp(name, "hermes-qqbot") == 0 || strcmp(name, "hermes-weixin") == 0)
+        return true;
+    const json_t *pn = fx ? json_obj_get(fx, "plugin_names") : NULL;
+    if (pn && pn->type == JSON_ARRAY) {
+        for (size_t i = 0; i < pn->c.count; i++) {
+            const json_t *it = pn->c.items[i];
+            if (it && it->type == JSON_STRING && it->str_val &&
+                strcmp(name, it->str_val) == 0) return true;
+        }
+    }
+    const json_t *ra = fx ? json_obj_get(fx, "registry_aliases") : NULL;
+    if (ra && ra->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ra->c.count; i++) {
+            const json_t *it = ra->c.items[i];
+            if (it && it->type == JSON_STRING && it->str_val &&
+                strcmp(name, it->str_val) == 0) return true;
+        }
+    }
+    const json_t *hf = fx ? json_obj_get(fx, "hermes_get_toolset_found") : NULL;
+    bool found = hf && hf->type == JSON_BOOL && hf->bool_val;
+    if (strncmp(name, "hermes-", 7) == 0 && found) return true;
+    return false;
+}

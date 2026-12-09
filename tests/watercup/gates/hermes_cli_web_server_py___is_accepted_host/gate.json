@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ws_is_accepted_host",
+  "c_fn": "ws_is_accepted_host_json",
   "py_module": "hermes_cli/web_server.py",
   "py_fn": "_is_accepted_host",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"host_header\": \"127.0.0.1:9119\", \"bound_host\": \"127.0.0.1\"}",
+    "{\"host_header\": \"evil.test\", \"bound_host\": \"127.0.0.1\"}",
+    "{\"host_header\": \"anything.test\", \"bound_host\": \"0.0.0.0\"}",
+    "{\"host_header\": \"example.com\", \"bound_host\": \"127.0.0.1\", \"trusted_public_hosts\": [\"example.com\"]}",
+    "{\"host_header\": \"localhost\", \"bound_host\": \"192.168.1.5\", \"loopback_companion\": true}",
+    "{\"host_header\": \"localhost\", \"bound_host\": \"192.168.1.5\"}",
+    "{\"host_header\": \"\", \"bound_host\": \"127.0.0.1\"}",
+    "{\"host_header\": \"[::1]:9119\", \"bound_host\": \"::1\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ws_is_accepted_host_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_web_server_py___is_accepted_host",
     "web_server_is_accepted_host"

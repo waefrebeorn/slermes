@@ -5111,3 +5111,69 @@ int upd_migrate_sibling_profile_configs(int *skipped) {
     }
     return migrated;
 }
+
+/* PoP: uc_is_zip_staging_line_json @ hermes_cli/update_cmd.py:_is_zip_staging_artifact_status_line */
+/* fx = {"line": str, "staged": [str]} (default staged=()) */
+bool uc_is_zip_staging_line_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "line") : NULL;
+    const char *line = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    size_t ll = strlen(line);
+    const char *p = ll >= 3 ? line + 3 : line;
+    /* _status_top_level: strip().strip('"').replace("\\","/").rstrip("/").split("/",1)[0] */
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    size_t len = strlen(p);
+    while (len > 0 && (p[len-1] == ' ' || p[len-1] == '\t' ||
+                        p[len-1] == '\n' || p[len-1] == '\r')) len--;
+    /* strip('"') both ends */
+    size_t a = 0, b = len;
+    while (a < b && p[a] == '"') a++;
+    while (b > a && p[b-1] == '"') b--;
+    char top[900];
+    size_t pos = 0;
+    for (size_t i = a; i < b; i++) {
+        char c = p[i];
+        if (c == '/' && pos > 0 && (false)) continue;
+        if (c == 92) c = '/';
+        if (c == '/' && i > a) break; /* split at first '/' — but leading '/' gives empty first */
+        if (pos + 1 < sizeof(top)) top[pos++] = c;
+        if (c == '/') break;
+    }
+    /* The loop above breaks after copying first '/'; top may end with '/'. Python split[0]
+     * excludes the separator. Trim: */
+    top[pos] = '\0';
+    size_t tl = strlen(top);
+    if (tl > 0 && top[tl-1] == '/') top[--tl] = '\0';
+    /* rstrip("/") applied before split in Python — equivalent for our purposes except
+     * path of only slashes. */
+    static const char *const ROOT_ARTS[] = {
+        ".lazy-refresh-incomplete", ".hermes-update-zip-swap",
+        ".update-incomplete", ".hermes-update-zip-swap.lock", NULL};
+    for (int i = 0; ROOT_ARTS[i]; i++)
+        if (strcmp(top, ROOT_ARTS[i]) == 0) return true;
+    /* \.hermes-update-zip-swap\.[0-9a-f]{12}\.tmp fullmatch */
+    {
+        const char *pre = ".hermes-update-zip-swap.";
+        size_t prel = strlen(pre);
+        if (tl == prel + 12 + 4 && strncmp(top, pre, prel) == 0 &&
+            strncmp(top + prel + 12, ".tmp", 4) == 0) {
+            bool hexok = true;
+            for (size_t i = 0; i < 12; i++) {
+                char c = top[prel + i];
+                if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) { hexok = false; break; }
+            }
+            if (hexok) return true;
+        }
+    }
+    const json_t *staged = fx ? json_obj_get(fx, "staged") : NULL;
+    if (staged && staged->type == JSON_ARRAY) {
+        for (size_t i = 0; i < staged->c.count; i++) {
+            const json_t *it = staged->c.items[i];
+            if (it && it->type == JSON_STRING && it->str_val) {
+                char cand[1000];
+                snprintf(cand, sizeof(cand), "%s.hermes-update-staging", it->str_val);
+                if (strcmp(top, cand) == 0) return true;
+            }
+        }
+    }
+    return false;
+}

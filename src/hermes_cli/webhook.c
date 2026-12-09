@@ -191,3 +191,77 @@ int hermes_cli_webhook_u_cmd_remove(const char *arg) {
     json_free(subs);
     return 0;
 }
+
+/* ── Fixture-shaped webhook ports ──────────────────────────────────── */
+
+/* PoP: wh_subscriptions_path_json @ hermes_cli/webhook.py:_subscriptions_path */
+/* fx = {"home": str} */
+char *wh_subscriptions_path_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char *out = NULL;
+    asprintf(&out, "%s/webhook_subscriptions.json", home);
+    return out;
+}
+
+/* PoP: wh_get_base_url_json @ hermes_cli/webhook.py:_get_webhook_base_url */
+/* fx = {"config": {...}} (the _get_webhook_config() dict) */
+char *wh_get_base_url_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "config") : NULL;
+    const json_t *extra = NULL;
+    if (cfg && cfg->type == JSON_OBJECT) {
+        const json_t *e = json_obj_get(cfg, "extra");
+        if (e && e->type == JSON_OBJECT) extra = e;
+    }
+    const char *host = NULL;
+    char hostbuf[512];
+    const char *port_str = "8644";
+    char portbuf[64];
+    if (extra) {
+        const json_t *hv = json_obj_get(extra, "host");
+        if (hv && hv->type == JSON_STRING && hv->str_val && hv->str_val[0]) host = hv->str_val;
+        const json_t *pv = json_obj_get(extra, "port");
+        if (pv && pv->type == JSON_NUMBER) {
+            double x = pv->num_val;
+            if (x == (double)(long long)x)
+                snprintf(portbuf, sizeof(portbuf), "%lld", (long long)x);
+            else
+                snprintf(portbuf, sizeof(portbuf), "%.17g", x);
+            port_str = portbuf;
+        } else if (pv && pv->type == JSON_STRING && pv->str_val) {
+            /* f-string renders str value as-is */
+            snprintf(portbuf, sizeof(portbuf), "%s", pv->str_val);
+            port_str = portbuf;
+        }
+    }
+    const char *display = "localhost";
+    char dispbuf[600];
+    if (!host || strcmp(host, "0.0.0.0") == 0 || strcmp(host, "::") == 0) {
+        display = "localhost";
+    } else if (strchr(host, ':') && host[0] != '[') {
+        snprintf(dispbuf, sizeof(dispbuf), "[%s]", host);
+        display = dispbuf;
+    } else {
+        display = host;
+    }
+    char *out = NULL;
+    asprintf(&out, "http://%s:%s", display, port_str);
+    (void)hostbuf;
+    return out;
+}
+
+/* PoP: wh_is_enabled_json @ hermes_cli/webhook.py:_is_webhook_enabled */
+/* fx = {"config": {...}} */
+bool wh_is_enabled_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "config") : NULL;
+    if (!cfg || cfg->type != JSON_OBJECT) return false;
+    const json_t *v = json_obj_get(cfg, "enabled");
+    if (!v || v->type == JSON_NULL) return false;
+    switch (v->type) {
+    case JSON_BOOL: return v->bool_val;
+    case JSON_NUMBER: return v->num_val != 0.0;
+    case JSON_STRING: return v->str_val && v->str_val[0] != '\0';
+    case JSON_ARRAY: case JSON_OBJECT: return v->c.count > 0;
+    default: return false;
+    }
+}

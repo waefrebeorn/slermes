@@ -1965,3 +1965,173 @@ json_t *hermes_cli_web_server_terminal_backend_names(void) {
     /* Python: return {row["name"] for row in _terminal_backend_rows()} */
     return json_new_array();
 }
+
+/* ── Fixture-shaped web-server predicate ports ─────────────────────── */
+
+static bool ws_is_loopback_host(const char *h) {
+    return strcmp(h, "localhost") == 0 || strcmp(h, "127.0.0.1") == 0 ||
+           strcmp(h, "::1") == 0;
+}
+
+static void ws_hostname_of_header(const char *host_header, char *out, size_t outsz) {
+    out[0] = '\0';
+    if (!host_header) return;
+    const char *q = host_header;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len == 0) return;
+    char val[900];
+    if (len >= sizeof(val)) len = sizeof(val) - 1;
+    memcpy(val, q, len);
+    val[len] = '\0';
+    if (strstr(val, "://")) return;
+    for (size_t i = 0; val[i]; i++) {
+        char c = val[i];
+        if (c == '"' || c == '\'' || c == '<' || c == '>' || c == ' ' ||
+            c == '\n' || c == '\r' || c == '\t' || c == '/' || c == '?' ||
+            c == '#' || c == '@') return;
+    }
+    if (val[0] == '[') {
+        char *closeb = strchr(val, ']');
+        if (!closeb) return;
+        size_t hl = (size_t)(closeb - val - 1);
+        bool has_colon = false;
+        for (size_t i = 0; i < hl; i++) if (val[1 + i] == ':') has_colon = true;
+        if (!has_colon) return;
+        const char *suffix = closeb + 1;
+        if (*suffix) {
+            if (suffix[0] != ':') return;
+            if (!suffix[1]) return;
+            for (size_t i = 1; suffix[i]; i++)
+                if (!(suffix[i] >= '0' && suffix[i] <= '9')) return;
+        }
+        size_t pos = 0;
+        for (size_t i = 0; i < hl && pos + 1 < outsz; i++) {
+            unsigned char c = (unsigned char)val[1 + i];
+            out[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        out[pos] = '\0';
+        return;
+    }
+    /* unbracketed colon count > 1 → "" */
+    size_t colons = 0;
+    for (size_t i = 0; val[i]; i++) if (val[i] == ':') colons++;
+    if (colons > 1) return;
+    char *colon = strchr(val, ':');
+    const char *hostpart = val;
+    size_t hl;
+    if (colon) {
+        hl = (size_t)(colon - val);
+        const char *port = colon + 1;
+        if (hl == 0 || !*port) return;
+        for (const char *t = port; *t; t++)
+            if (!(*t >= '0' && *t <= '9')) return;
+    } else {
+        hl = strlen(val);
+    }
+    size_t pos = 0;
+    for (size_t i = 0; i < hl && pos + 1 < outsz; i++) {
+        unsigned char c = (unsigned char)hostpart[i];
+        out[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    out[pos] = '\0';
+}
+
+/* PoP: ws_should_require_auth_json @ hermes_cli/web_server.py:should_require_dashboard_auth */
+/* fx = {"host": str, "trusted_public_hosts": [str]} (explicit set; None arm unmeasured) */
+bool ws_should_require_auth_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "host") : NULL;
+    const char *host = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    if (!ws_is_loopback_host(host)) return true;
+    const json_t *hosts = fx ? json_obj_get(fx, "trusted_public_hosts") : NULL;
+    if (hosts && hosts->type == JSON_ARRAY) {
+        for (size_t i = 0; i < hosts->c.count; i++) {
+            const json_t *h = hosts->c.items[i];
+            const char *hs = (h && h->type == JSON_STRING && h->str_val) ? h->str_val : "";
+            if (!ws_is_loopback_host(hs)) return true;
+        }
+    }
+    return false;
+}
+
+/* PoP: ws_is_accepted_host_json @ hermes_cli/web_server.py:_is_accepted_host */
+/* fx = {"host_header": str, "bound_host": str, "trusted_public_hosts": [str]|null, "loopback_companion": bool} */
+bool ws_is_accepted_host_json(const json_t *fx) {
+    const json_t *hhv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "host_header") : NULL;
+    const json_t *bhv = fx ? json_obj_get(fx, "bound_host") : NULL;
+    const char *host_header = (hhv && hhv->type == JSON_STRING && hhv->str_val) ? hhv->str_val : "";
+    const char *bound_host = (bhv && bhv->type == JSON_STRING && bhv->str_val) ? bhv->str_val : "";
+    char host_only[900];
+    ws_hostname_of_header(host_header, host_only, sizeof(host_only));
+    if (!host_only[0]) return false;
+    const json_t *hosts = fx ? json_obj_get(fx, "trusted_public_hosts") : NULL;
+    if (hosts && hosts->type == JSON_ARRAY) {
+        for (size_t i = 0; i < hosts->c.count; i++) {
+            const json_t *h = hosts->c.items[i];
+            const char *hs = (h && h->type == JSON_STRING && h->str_val) ? h->str_val : "";
+            if (strcmp(host_only, hs) == 0) return true;
+        }
+    }
+    if (strcmp(bound_host, "0.0.0.0") == 0 || strcmp(bound_host, "::") == 0) return true;
+    /* bound_lc = bound_host.lower() */
+    char bound_lc[900];
+    size_t pos = 0;
+    for (const char *q = bound_host; *q && pos + 1 < sizeof(bound_lc); q++) {
+        unsigned char c = (unsigned char)*q;
+        bound_lc[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    bound_lc[pos] = '\0';
+    const json_t *lcv = fx ? json_obj_get(fx, "loopback_companion") : NULL;
+    bool companion = lcv && lcv->type == JSON_BOOL && lcv->bool_val;
+    if (ws_is_loopback_host(bound_lc) ||
+        (companion && ws_is_loopback_host(host_only))) {
+        return ws_is_loopback_host(host_only);
+    }
+    return strcmp(host_only, bound_lc) == 0;
+}
+
+/* PoP: ws_has_valid_token_json @ hermes_cli/web_server.py:_has_valid_session_token */
+/* fx = {"headers": {name: value}, "token": str} — header names case-insensitive;
+ * session header checked first (X-Hermes-Session-Token), then Authorization Bearer. */
+bool ws_has_valid_token_json(const json_t *fx) {
+    const json_t *hdrs = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "headers") : NULL;
+    const json_t *tv = fx ? json_obj_get(fx, "token") : NULL;
+    const char *token = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    if (!hdrs || hdrs->type != JSON_OBJECT) return false;
+    const char *session_val = "";
+    const char *auth_val = "";
+    for (size_t i = 0; i < hdrs->c.count; i++) {
+        const char *nm = hdrs->c.keys ? hdrs->c.keys[i] : "";
+        const json_t *val = hdrs->c.items[i];
+        const char *vs = (val && val->type == JSON_STRING && val->str_val) ? val->str_val : "";
+        /* case-insensitive compare */
+        bool is_session = true, is_auth = true;
+        const char *want_s = "x-hermes-session-token";
+        const char *want_a = "authorization";
+        size_t nml = strlen(nm);
+        if (nml != strlen(want_s)) is_session = false;
+        else {
+            for (size_t k = 0; k < nml && is_session; k++) {
+                unsigned char c = (unsigned char)nm[k];
+                if (c >= 'A' && c <= 'Z') c = (unsigned char)(c + 32);
+                if (c != (unsigned char)want_s[k]) is_session = false;
+            }
+        }
+        if (nml != strlen(want_a)) is_auth = false;
+        else {
+            for (size_t k = 0; k < nml && is_auth; k++) {
+                unsigned char c = (unsigned char)nm[k];
+                if (c >= 'A' && c <= 'Z') c = (unsigned char)(c + 32);
+                if (c != (unsigned char)want_a[k]) is_auth = false;
+            }
+        }
+        if (is_session) session_val = vs;
+        if (is_auth) auth_val = vs;
+    }
+    if (session_val[0] && strcmp(session_val, token) == 0) return true;
+    char bearer[900];
+    snprintf(bearer, sizeof(bearer), "Bearer %s", token);
+    return strcmp(auth_val, bearer) == 0;
+}
