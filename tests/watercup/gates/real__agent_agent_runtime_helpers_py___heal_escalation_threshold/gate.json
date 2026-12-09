@@ -7,7 +7,19 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "_heal_escalation_threshold",
   "inputs": [
-    "{\"config\": {\"agent\": {\"sanitizer_heal_escalation_threshold\": 7}}, \"expected\": \"7\"}"
+    "{}",
+    "{\"config\":{\"agent\":{\"sanitizer_heal_escalation_threshold\":5}}}",
+    "{\"config\":{\"agent\":{\"sanitizer_heal_escalation_threshold\":\"9\"}}}",
+    "{\"config\":{\"agent\":{\"sanitizer_heal_escalation_threshold\":7.9}}}",
+    "{\"config\":{\"agent\":{\"sanitizer_heal_escalation_threshold\":\"abc\"}}}",
+    "{\"config\":{\"agent\":{}}}",
+    "{\"config\":{\"other\":1}}",
+    "{\"config\":{\"agent\":{\"sanitizer_heal_escalation_threshold\":true}}}",
+    "{\"config\":{\"agent\":{\"sanitizer_heal_escalation_threshold\":false}}}",
+    "{\"config\":{\"agent\":{\"sanitizer_heal_escalation_threshold\":\" 12 \"}}}",
+    "{\"config\":{\"agent\":{\"sanitizer_heal_escalation_threshold\":\"1_0\"}}}",
+    "{\"config\":{\"agent\":{\"sanitizer_heal_escalation_threshold\":-2}}}",
+    "{\"config\":{}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to heal_escalation_threshold (agent_runtime_helpers_gaps.c) through the real config loader (temp SLERMES_HOME per case, twin defaults mirrored); 13 cases (twin-default 7, int, numeric string, float truncation 7.9 -> 7, unparseable string -> default 3, missing agent/key -> 3, true -> 1, false -> 0, whitespace-padded string, underscored string \"1_0\" -> 10, negative unclamped, empty-config twin-default arm). Port fix: the gaps stub returned the constant 3 and never read config; the port now reads agent.sanitizer_heal_escalation_threshold and reproduces Python int() semantics (float trunc, bool 1/0, string whitespace/sign/underscore rules, any failure -> default 3).",
   "note": "PORTED (measured shape). Heal escalation threshold config arm (seam primed)."
 }
