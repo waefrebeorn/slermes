@@ -97,7 +97,154 @@ char *get_sanitizer_heal_stats(void) { return strdup("{}"); }
 
 
 /* PoP: classify_tool_call_orphans @ agent/agent_runtime_helpers.py:_classify_tool_call_orphans */
-char *classify_tool_call_orphans(void) { return strdup("[]"); }
+/* Returns [surviving_ids, result_ids, orphaned_results,
+ * missing_tool_calls] mirroring the Python 4-tuple. Variant
+ * expansion mirrors session_rules.turns._expand_tool_id_variants:
+ * each raw id is stripped (Python str.strip() whitespace set,
+ * numeric codes below), added whole, and split on '|' aliases
+ * (each part stripped, empties dropped). Assistant tool_calls
+ * with no variants are filtered out entirely. Surviving ids are
+ * collected over ALL messages before any result is classified
+ * orphaned (two passes, like Python). Caller frees. */
+typedef struct {
+    char **items;
+    size_t n;
+    size_t cap;
+} cto_idset;
+
+static int cto_is_wspace(int c) {
+    return c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static void cto_set_add_slice(cto_idset *set, const char *begin, const char *end) {
+    while (begin < end && cto_is_wspace((unsigned char)*begin)) begin++;
+    while (end > begin && cto_is_wspace((unsigned char)end[-1])) end--;
+    if (begin >= end) return;
+    size_t len = (size_t)(end - begin);
+    for (size_t i = 0; i < set->n; i++)
+        if (strlen(set->items[i]) == len && strncmp(set->items[i], begin, len) == 0) return;
+    if (set->n == set->cap) {
+        size_t ncap = set->cap ? set->cap * 2 : 8;
+        char **ni = realloc(set->items, ncap * sizeof(char *));
+        if (!ni) return;
+        set->items = ni;
+        set->cap = ncap;
+    }
+    char *copy = strndup(begin, len);
+    if (!copy) return;
+    set->items[set->n++] = copy;
+}
+
+static void cto_set_add_value(cto_idset *set, const json_t *v) {
+    if (!v || v->type != JSON_STRING || !v->str_val) return;
+    const char *s = v->str_val;
+    size_t len = strlen(s);
+    cto_set_add_slice(set, s, s + len);
+    const char *part = s;
+    for (size_t i = 0; i <= len; i++) {
+        if (i == len || s[i] == '|') {
+            cto_set_add_slice(set, part, s + i);
+            part = s + i + 1;
+        }
+    }
+}
+
+static int cto_set_disjoint(const cto_idset *a, const cto_idset *b) {
+    for (size_t i = 0; i < a->n; i++)
+        for (size_t j = 0; j < b->n; j++)
+            if (strcmp(a->items[i], b->items[j]) == 0) return 0;
+    return 1;
+}
+
+static void cto_set_free(cto_idset *set) {
+    for (size_t i = 0; i < set->n; i++) free(set->items[i]);
+    free(set->items);
+    set->items = NULL;
+    set->n = 0;
+    set->cap = 0;
+}
+
+static void cto_set_union_into(cto_idset *dst, const cto_idset *src) {
+    for (size_t i = 0; i < src->n; i++)
+        cto_set_add_slice(dst, src->items[i], src->items[i] + strlen(src->items[i]));
+}
+
+json_t *classify_tool_call_orphans(const json_t *messages) {
+    json_t *out = json_array();
+    json_t *surviving_arr = json_array();
+    json_t *result_arr = json_array();
+    json_t *orphaned_arr = json_array();
+    json_t *missing_arr = json_array();
+    json_append(out, surviving_arr);
+    json_append(out, result_arr);
+    json_append(out, orphaned_arr);
+    json_append(out, missing_arr);
+
+    typedef struct { const json_t *tc; cto_idset variants; } cto_call_entry;
+    cto_call_entry *calls = NULL;
+    size_t ncalls = 0, calls_cap = 0;
+    cto_idset surviving = {0};
+    cto_idset result_ids = {0};
+
+    size_t nmsg = (messages && messages->type == JSON_ARRAY) ? json_len(messages) : 0;
+    /* Pass 1: declared calls and the full surviving id set. */
+    for (size_t m = 0; m < nmsg; m++) {
+        const json_t *msg = json_get(messages, m);
+        if (!msg || msg->type != JSON_OBJECT) continue;
+        json_t *role = json_obj_get(msg, "role");
+        if (!role || role->type != JSON_STRING || !role->str_val ||
+            strcmp(role->str_val, "assistant") != 0) continue;
+        json_t *tcs = json_obj_get(msg, "tool_calls");
+        if (!tcs || tcs->type != JSON_ARRAY) continue;
+        size_t ntc = json_len(tcs);
+        for (size_t t = 0; t < ntc; t++) {
+            const json_t *tc = json_get(tcs, t);
+            cto_idset variants = {0};
+            if (tc && tc->type == JSON_OBJECT) {
+                cto_set_add_value(&variants, json_obj_get(tc, "call_id"));
+                cto_set_add_value(&variants, json_obj_get(tc, "id"));
+                cto_set_add_value(&variants, json_obj_get(tc, "response_item_id"));
+            }
+            if (variants.n == 0) { free(variants.items); continue; }
+            cto_set_union_into(&surviving, &variants);
+            if (ncalls == calls_cap) {
+                size_t ncap = calls_cap ? calls_cap * 2 : 8;
+                cto_call_entry *ne = realloc(calls, ncap * sizeof(*ne));
+                if (!ne) { cto_set_free(&variants); continue; }
+                calls = ne;
+                calls_cap = ncap;
+            }
+            calls[ncalls].tc = tc;
+            calls[ncalls].variants = variants;
+            ncalls++;
+        }
+    }
+    /* Pass 2: results against the complete surviving set. */
+    for (size_t m = 0; m < nmsg; m++) {
+        const json_t *msg = json_get(messages, m);
+        if (!msg || msg->type != JSON_OBJECT) continue;
+        json_t *role = json_obj_get(msg, "role");
+        if (!role || role->type != JSON_STRING || !role->str_val ||
+            strcmp(role->str_val, "tool") != 0) continue;
+        cto_idset v = {0};
+        cto_set_add_value(&v, json_obj_get(msg, "tool_call_id"));
+        cto_set_union_into(&result_ids, &v);
+        if (v.n > 0 && cto_set_disjoint(&v, &surviving))
+            json_append(orphaned_arr, json_copy(msg));
+        cto_set_free(&v);
+    }
+    for (size_t i = 0; i < surviving.n; i++) json_append(surviving_arr, json_string(surviving.items[i]));
+    for (size_t i = 0; i < result_ids.n; i++) json_append(result_arr, json_string(result_ids.items[i]));
+    for (size_t c = 0; c < ncalls; c++) {
+        if (cto_set_disjoint(&calls[c].variants, &result_ids))
+            json_append(missing_arr, json_copy(calls[c].tc));
+        cto_set_free(&calls[c].variants);
+    }
+    free(calls);
+    cto_set_free(&surviving);
+    cto_set_free(&result_ids);
+    return out;
+}
 
 /* PoP: iter_httpx_pools_with_owner @ agent/agent_runtime_helpers.py:_iter_httpx_pools_with_owner */
 char *iter_httpx_pools_with_owner(void) { return strdup("[]"); }

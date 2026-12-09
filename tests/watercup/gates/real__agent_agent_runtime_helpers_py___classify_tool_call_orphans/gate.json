@@ -7,7 +7,16 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "_classify_tool_call_orphans",
   "inputs": [
-    "{\"messages\": [{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"tool_call_id\": \"c9\", \"content\": \"r\"}], \"expected\": \"1|1|1|1\"}"
+    "{}",
+    "{\"messages\":[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"c1\"}]},{\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"r\"}]}",
+    "{\"messages\":[{\"role\":\"assistant\",\"tool_calls\":[{\"call_id\":\"a|b\"}]},{\"role\":\"tool\",\"tool_call_id\":\"b\",\"content\":\"r\"}]}",
+    "{\"messages\":[{\"role\":\"assistant\",\"tool_calls\":[{\"call_id\":\"a\",\"response_item_id\":\"b\"}]},{\"role\":\"tool\",\"tool_call_id\":\"b\",\"content\":\"r\"}]}",
+    "{\"messages\":[{\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"r\"},{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"c1\"}]}]}",
+    "{\"messages\":[{\"role\":\"assistant\",\"tool_calls\":[{\"name\":\"f\"}]},{\"role\":\"tool\",\"tool_call_id\":\"x\",\"content\":\"r\"}]}",
+    "{\"messages\":[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\" c1 \"}]},{\"role\":\"tool\",\"tool_call_id\":\"c1\",\"content\":\"r\"}]}",
+    "{\"messages\":[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"c1\"},{\"id\":\"c2\"}]},{\"role\":\"tool\",\"tool_call_id\":\"c2\",\"content\":\"r\"}]}",
+    "{\"messages\":[]}",
+    "{\"messages\":[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"c1\"}]},{\"role\":\"tool\",\"content\":\"r\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to classify_tool_call_orphans (agent_runtime_helpers_gaps.c) rendering the twin len|len|len|len projection; 10 cases (absent/empty twin-default orphan fixture, paired call/result, composite a|b alias matched by part, split call_id+response_item_id aliases, result-before-call still paired (full surviving set), id-less tool_call filtered out, whitespace-padded id stripped, two calls one missing, result without tool_call_id). Port implemented from the gaps stub (was constant \"[]\"): variant expansion mirrors _expand_tool_id_variants (strip, whole value plus |-split parts), two-pass orphan classification mirroring Python (surviving set complete before results are judged). Sibling gaps gates re-measure MATCH.",
   "note": "PORTED (measured shape). Classify tool call orphans counts (probe-adjusted)."
 }
