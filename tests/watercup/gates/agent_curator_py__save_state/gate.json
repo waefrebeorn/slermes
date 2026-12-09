@@ -7,11 +7,11 @@
   "py_module": "agent/curator.py",
   "py_fn": "save_state",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"data\": {\"b\": 1, \"a\": {\"d\": 4, \"c\": 3}}}",
+    "{\"data\": {\"z\": [3, 2, 1], \"a\": \"x\"}}",
+    "{\"data\": {}}",
+    "{\"data\": {\"paused\": true, \"count\": 2, \"ratio\": 1.5, \"note\": null}}",
+    "{\"data\": {\"nested\": {\"deep\": {\"list\": [{\"k2\": 2, \"k1\": 1}]}}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): cur_save_state re-renders sorted indent-2 (was verbatim). wc_fast MATCH, 5 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

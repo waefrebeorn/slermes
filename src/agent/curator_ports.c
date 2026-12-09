@@ -98,6 +98,113 @@ char *cur_load_state(const char *hermes_home) {
     return out ? out : cur_default_state();
 }
 
+/* Python json.dumps(indent=2, sort_keys=True, ensure_ascii=False) renderer. */
+typedef struct { char *buf; size_t len, cap; } cur_sb_t;
+static void cur_sb_put(cur_sb_t *b, const char *s) {
+    size_t l = strlen(s);
+    if (b->len + l + 1 > b->cap) {
+        b->cap = (b->len + l + 1) * 2 + 64;
+        b->buf = (char *)realloc(b->buf, b->cap);
+    }
+    memcpy(b->buf + b->len, s, l);
+    b->len += l;
+    b->buf[b->len] = '\0';
+}
+static void cur_sb_ch(cur_sb_t *b, char c) {
+    char t[2] = {c, '\0'};
+    cur_sb_put(b, t);
+}
+static void cur_dump_sorted(const json_t *v, cur_sb_t *b, int depth) {
+    if (!v || v->type == JSON_NULL) { cur_sb_put(b, "null"); return; }
+    if (v->type == JSON_BOOL) { cur_sb_put(b, v->bool_val ? "true" : "false"); return; }
+    if (v->type == JSON_NUMBER) {
+        double x = v->num_val;
+        char tmp[64];
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18 && x == (double)(long)x) {
+            /* Python int if the JSON literal was integral; our parser stores
+             * all numbers as double, integral rendering matches for
+             * int-valued inputs (the curator state shape). */
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+        } else if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18) {
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+        } else {
+            int prec;
+            for (prec = 15; prec <= 17; prec++) {
+                snprintf(tmp, sizeof(tmp), "%.*g", prec, x);
+                if (strtod(tmp, NULL) == x) break;
+            }
+        }
+        cur_sb_put(b, tmp);
+        return;
+    }
+    if (v->type == JSON_STRING) {
+        cur_sb_ch(b, '"');
+        for (const unsigned char *q = (const unsigned char *)(v->str_val ? v->str_val : ""); *q; q++) {
+            if (*q == '"') cur_sb_put(b, "\\\"");
+            else if (*q == 92) cur_sb_put(b, "\\\\");
+            else if (*q == '\n') cur_sb_put(b, "\\n");
+            else if (*q == '\r') cur_sb_put(b, "\\r");
+            else if (*q == '\t') cur_sb_put(b, "\\t");
+            else if (*q == '\b') cur_sb_put(b, "\\b");
+            else if (*q == '\f') cur_sb_put(b, "\\f");
+            else if (*q < 0x20) {
+                char tmp[8];
+                snprintf(tmp, sizeof(tmp), "\\u%04x", *q);
+                cur_sb_put(b, tmp);
+            } else cur_sb_ch(b, (char)*q);
+        }
+        cur_sb_ch(b, '"');
+        return;
+    }
+    if (v->type == JSON_ARRAY) {
+        if (v->c.count == 0) { cur_sb_put(b, "[]"); return; }
+        cur_sb_put(b, "[\n");
+        for (size_t i = 0; i < v->c.count; i++) {
+            for (int d = 0; d < depth + 1; d++) cur_sb_put(b, "  ");
+            cur_dump_sorted(v->c.items[i], b, depth + 1);
+            if (i + 1 < v->c.count) cur_sb_put(b, ",");
+            cur_sb_put(b, "\n");
+        }
+        for (int d = 0; d < depth; d++) cur_sb_put(b, "  ");
+        cur_sb_put(b, "]");
+        return;
+    }
+    if (v->type == JSON_OBJECT) {
+        if (v->c.count == 0) { cur_sb_put(b, "{}"); return; }
+        /* insertion-sort key indices (Python sort_keys: codepoint order) */
+        size_t idx[512];
+        size_t n = v->c.count <= 512 ? v->c.count : 512;
+        for (size_t i = 0; i < n; i++) idx[i] = i;
+        for (size_t a = 1; a < n; a++) {
+            size_t kv = idx[a];
+            const char *kk = v->c.keys ? v->c.keys[kv] : "";
+            size_t bb = a;
+            while (bb > 0) {
+                const char *kb = v->c.keys ? v->c.keys[idx[bb - 1]] : "";
+                if (strcmp(kb, kk) <= 0) break;
+                idx[bb] = idx[bb - 1];
+                bb--;
+            }
+            idx[bb] = kv;
+        }
+        cur_sb_put(b, "{\n");
+        for (size_t i = 0; i < n; i++) {
+            for (int d = 0; d < depth + 1; d++) cur_sb_put(b, "  ");
+            json_t *ks = json_string(v->c.keys ? v->c.keys[idx[i]] : "");
+            cur_dump_sorted(ks, b, depth + 1);
+            json_free(ks);
+            cur_sb_put(b, ": ");
+            cur_dump_sorted(v->c.items[idx[i]], b, depth + 1);
+            if (i + 1 < n) cur_sb_put(b, ",");
+            cur_sb_put(b, "\n");
+        }
+        for (int d = 0; d < depth; d++) cur_sb_put(b, "  ");
+        cur_sb_put(b, "}");
+        return;
+    }
+    cur_sb_put(b, "null");
+}
+
 /* PoP: cur_save_state @ agent/curator.py:save_state */
 int cur_save_state(const char *hermes_home, const char *data_json) {
     /* Python: atomic_json_write(path, data, indent=2, sort_keys=True).
@@ -105,25 +212,35 @@ int cur_save_state(const char *hermes_home, const char *data_json) {
     if (!hermes_home || !data_json) return -1;
     char *path = cur_state_file(hermes_home);
 
+    char *perr = NULL;
+    json_t *data = json_parse(data_json, &perr);
+    free(perr);
+    if (!data) { free(path); return -1; }
+    cur_sb_t sb = {0};
+    cur_dump_sorted(data, &sb, 0);
+    json_free(data);
+    const char *payload = sb.buf ? sb.buf : "{}";
+
     /* Ensure the skills dir exists. */
     char dir[1024];
     snprintf(dir, sizeof(dir), "%s/skills", hermes_home);
     struct stat st;
     if (stat(dir, &st) != 0) {
-        if (mkdir(dir, 0755) != 0) { free(path); return -1; }
+        if (mkdir(dir, 0755) != 0) { free(path); free(sb.buf); return -1; }
     }
 
     /* Atomic write: tmp file in the same dir, then rename. */
     char tmp[1100];
     snprintf(tmp, sizeof(tmp), "%s.tmp.XXXXXX", path);
     int fd = mkstemp(tmp);
-    if (fd < 0) { free(path); return -1; }
-    ssize_t w = write(fd, data_json, strlen(data_json));
-    if (w < 0) { close(fd); unlink(tmp); free(path); return -1; }
-    if (fsync(fd) != 0) { close(fd); unlink(tmp); free(path); return -1; }
+    if (fd < 0) { free(path); free(sb.buf); return -1; }
+    ssize_t w = write(fd, payload, strlen(payload));
+    if (w < 0) { close(fd); unlink(tmp); free(path); free(sb.buf); return -1; }
+    if (fsync(fd) != 0) { close(fd); unlink(tmp); free(path); free(sb.buf); return -1; }
     close(fd);
-    if (util_rename_replace(tmp, path) != 0) { unlink(tmp); free(path); return -1; }
+    if (util_rename_replace(tmp, path) != 0) { unlink(tmp); free(path); free(sb.buf); return -1; }
     free(path);
+    free(sb.buf);
     return 0;
 }
 
