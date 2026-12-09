@@ -180,28 +180,37 @@ const char *msg_text(const json_t *m) {
     }
 
     if (json_node_is_array(content)) {
-        /* Join text parts from array */
+        /* Python: " ".join(b.get("text", "") for b in c if isinstance(b, dict))
+         * then .strip() on the joined string. Every dict block contributes
+         * a segment (missing/non-string text -> ""), so separators appear
+         * even for empty segments; only the ends are stripped. This port
+         * previously skipped empty texts and returned the join untrimmed. */
         static char buffer[4096];
         size_t pos = 0;
         size_t len = json_array_count(content);
-        for (size_t i = 0; i < len && pos < sizeof(buffer) - 2; i++) {
+        int first = 1;
+        for (size_t i = 0; i < len; i++) {
             json_t *item = json_array_get(content, i);
-            if (item && json_node_is_object(item)) {
-                json_t *text = json_object_get(item, "text");
-                if (json_node_is_string(text)) {
-                    const char *t = json_node_get_string(text);
-                    if (t && *t) {
-                        if (pos > 0) buffer[pos++] = ' ';
-                        size_t copy_len = strlen(t);
-                        if (pos + copy_len >= sizeof(buffer) - 1)
-                            copy_len = sizeof(buffer) - 1 - pos;
-                        memcpy(buffer + pos, t, copy_len);
-                        pos += copy_len;
-                    }
-                }
+            if (!item || !json_node_is_object(item)) continue;
+            const char *t = "";
+            json_t *text = json_object_get(item, "text");
+            if (json_node_is_string(text)) {
+                const char *s = json_node_get_string(text);
+                if (s) t = s;
             }
+            if (!first && pos + 1 < sizeof(buffer) - 1) buffer[pos++] = ' ';
+            first = 0;
+            size_t copy_len = strlen(t);
+            if (pos + copy_len >= sizeof(buffer) - 1)
+                copy_len = sizeof(buffer) - 1 - pos;
+            memcpy(buffer + pos, t, copy_len);
+            pos += copy_len;
         }
         buffer[pos] = '\0';
+        while (pos > 0 && isspace((unsigned char)buffer[pos - 1])) buffer[--pos] = '\0';
+        char *start = buffer;
+        while (*start && isspace((unsigned char)*start)) start++;
+        if (start != buffer) memmove(buffer, start, strlen(start) + 1);
         return buffer;
     }
 

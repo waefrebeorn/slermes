@@ -7,7 +7,16 @@
   "py_module": "agent/background_review.py",
   "py_fn": "_msg_text",
   "inputs": [
-    "{\"msg\": {\"content\": \" hi \"}, \"expected\": \"hi\"}"
+    "{}",
+    "{\"msg\":{\"content\":\"  hello world  \"}}",
+    "{\"msg\":{\"content\":\"\"}}",
+    "{\"msg\":{\"content\":[{\"type\":\"text\",\"text\":\"hi\"},{\"type\":\"text\",\"text\":\"there\"}]}}",
+    "{\"msg\":{\"content\":[{\"type\":\"text\",\"text\":\" hi \"},{\"type\":\"text\",\"text\":\"there \"}]}}",
+    "{\"msg\":{\"content\":[{\"type\":\"image\"},{\"type\":\"text\",\"text\":\"x\"}]}}",
+    "{\"msg\":{\"content\":123}}",
+    "{\"msg\":{\"content\":null}}",
+    "{\"msg\":{}}",
+    "{\"msg\":{\"content\":\"\\t tabbed \\n\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to msg_text (background_review.c) with twin msg default mirrored; 10 cases (absent/empty-msg twin default, padded string stripped, empty string, two text blocks joined, joined ends stripped only (inner double space kept), textless block contributes empty segment, numeric/null content -> \"\", tab/newline padded). Port fix: the list branch skipped empty/missing block texts and returned the join untrimmed; Python joins every dict block's text (missing -> \"\") with single-space separators then strips only the ends. Non-string block text (Python TypeError) is treated as \"\" here and unmeasured.",
   "note": "PORTED (measured shape). Msg text strip arm (probe-adjusted).",
   "supersedes": [
     "real__agent_side_question_py___msg_text"
