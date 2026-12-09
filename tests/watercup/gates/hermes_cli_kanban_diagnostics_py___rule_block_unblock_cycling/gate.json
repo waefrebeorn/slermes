@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_kanban_diagnostics_u_rule_block_unblock_cycling",
+  "c_fn": "kd_rule_block_unblock_cycling_json",
   "py_module": "hermes_cli/kanban_diagnostics.py",
   "py_fn": "_rule_block_unblock_cycling",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"task\": {\"id\": \"t_9\"}, \"events\": [{\"kind\": \"blocked\", \"created_at\": 1699920000}, {\"kind\": \"unblocked\", \"created_at\": 1699930000}, {\"kind\": \"blocked\", \"created_at\": 1699940000}, {\"kind\": \"unblocked\", \"created_at\": 1699950000}, {\"kind\": \"blocked\", \"created_at\": 1699960000}, {\"kind\": \"unblocked\", \"created_at\": 1699970000}, {\"kind\": \"blocked\", \"created_at\": 1699980000}], \"now\": 1700000000, \"cfg\": {}}",
+    "{\"task\": {\"id\": \"t_9\"}, \"events\": [{\"kind\": \"blocked\", \"created_at\": 1699999000}, {\"kind\": \"unblocked\", \"created_at\": 1699999500}, {\"kind\": \"blocked\", \"created_at\": 1699999900}], \"now\": 1700000000, \"cfg\": {}}",
+    "{\"task\": {}, \"events\": [], \"now\": 1700000000, \"cfg\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +24,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kd_rule_block_unblock_cycling_json. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "port__hermes_cli_kanban_diagnostics_py___rule_block_unblock_cycling"
   ]

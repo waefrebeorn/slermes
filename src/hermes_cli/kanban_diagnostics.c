@@ -542,7 +542,9 @@ bool kd_aux_slot_explicit_json(const json_t *fx) {
             while (*t == ' ' || *t == '\t' || *t == '\n' || *t == '\r') t++;
             if (*t) return true;
         } else if (v && v->type == JSON_NUMBER) {
-            return true; /* str(number) non-empty after strip (incl. 0 → "0") but `or` gate: 0 is falsy → "" */
+            if (v->num_val != 0.0) return true; /* (value or "") drops 0 */
+        } else if (v && v->type == JSON_BOOL && v->bool_val) {
+            return true; /* str(True) == "True" */
         }
     }
     return false;
@@ -1000,4 +1002,650 @@ char *kd_rule_repeated_failures_json(const json_t *fx) {
     free(title);
     free(detail);
     return out ? out : strdup("");
+}
+
+/* ── Remaining diagnostic rules ────────────────────────────────────── */
+
+static void kd_actions_begin(char **out, size_t *len, size_t *cap);
+static void kd_generic_actions(char **out, size_t *len, size_t *cap, bool *first, bool running) {
+    if (running) {
+        json_t *pl = json_object();
+        kd_action(out, len, cap, first, "reclaim", "Reclaim task", pl, false);
+        json_free(pl);
+    }
+    json_t *pl = json_object();
+    json_set(pl, "reclaim_first", json_bool(running));
+    kd_action(out, len, cap, first, "reassign", "Reassign to different profile", pl, false);
+    json_free(pl);
+}
+
+static const char *kd_py_str_of(const json_t *v, char *buf, size_t bufsz) {
+    if (!v || v->type == JSON_NULL) return "";
+    if (v->type == JSON_STRING) return v->str_val ? v->str_val : "";
+    if (v->type == JSON_BOOL) return v->bool_val ? "True" : "False";
+    if (v->type == JSON_NUMBER) {
+        double x = v->num_val;
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+            snprintf(buf, bufsz, "%lld", (long long)x);
+        else
+            snprintf(buf, bufsz, "%.17g", x);
+        return buf;
+    }
+    return "";
+}
+
+static bool kd_field_present_nonnull(const json_t *obj, const char *name) {
+    const json_t *v = obj && obj->type == JSON_OBJECT ? json_obj_get(obj, name) : NULL;
+    return v && v->type != JSON_NULL;
+}
+
+/* collect active hallucination events: indices of kind with no completed/edited after */
+static size_t kd_active_hits(const json_t *events, const char *kind, size_t *idxs, size_t maxidx) {
+    size_t n = 0;
+    if (!events || events->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < events->c.count; i++) {
+        const char *k = kd_field_str(events->c.items[i], "kind");
+        if (strcmp(k, "completed") == 0 || strcmp(k, "edited") == 0) {
+            n = 0;
+        } else if (strcmp(k, kind) == 0) {
+            if (n < maxidx) idxs[n] = i;
+            n++;
+        }
+    }
+    return n;
+}
+
+static void kd_unique_payload_ids(const json_t *events, const size_t *idxs, size_t nidx,
+                                  const char *key, json_t *out_arr) {
+    for (size_t h = 0; h < nidx; h++) {
+        const json_t *ev = events->c.items[idxs[h]];
+        const json_t *pv = ev && ev->type == JSON_OBJECT ? json_obj_get(ev, "payload") : NULL;
+        json_t *pj = NULL;
+        const json_t *dict = NULL;
+        if (pv && pv->type == JSON_OBJECT) dict = pv;
+        else if (pv && pv->type == JSON_STRING && pv->str_val) {
+            char *err = NULL;
+            pj = json_parse(pv->str_val, &err);
+            free(err);
+            if (pj && pj->type == JSON_OBJECT) dict = pj;
+        }
+        if (dict) {
+            const json_t *ids = json_obj_get(dict, key);
+            if (ids && ids->type == JSON_ARRAY) {
+                for (size_t i = 0; i < ids->c.count; i++) {
+                    const json_t *cand = ids->c.items[i];
+                    bool dup = false;
+                    for (size_t j = 0; j < out_arr->c.count; j++) {
+                        const json_t *e = out_arr->c.items[j];
+                        if (e->type == cand->type &&
+                            ((e->type == JSON_STRING && strcmp(e->str_val ? e->str_val : "", cand->str_val ? cand->str_val : "") == 0) ||
+                             (e->type == JSON_NUMBER && e->num_val == cand->num_val) ||
+                             (e->type == JSON_BOOL && e->bool_val == cand->bool_val)))
+                            dup = true;
+                    }
+                    if (!dup) json_append(out_arr, json_copy((json_t *)cand));
+                }
+            }
+        }
+        json_free(pj);
+    }
+}
+
+static char *kd_finish_diag(const char *kind, const char *severity, const char *title,
+                            const char *detail, char *actions,
+                            long first, long last, long count, json_t *data) {
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    kd_sb(&out, &len, &cap, kind);
+    kd_sb(&out, &len, &cap, "|");
+    kd_sb(&out, &len, &cap, severity);
+    kd_sb(&out, &len, &cap, "|");
+    kd_sb_esc(&out, &len, &cap, title);
+    kd_sb(&out, &len, &cap, "|");
+    kd_sb_esc(&out, &len, &cap, detail);
+    kd_sb(&out, &len, &cap, "|");
+    if (actions) kd_sb(&out, &len, &cap, actions);
+    char tmp[256];
+    snprintf(tmp, sizeof(tmp), "|%ld|%ld|%ld|null|", first, last, count);
+    kd_sb(&out, &len, &cap, tmp);
+    kd_dump_val(&out, &len, &cap, data);
+    free(actions);
+    return out ? out : strdup("");
+}
+
+/* PoP: kd_rule_hallucinated_cards_json @ hermes_cli/kanban_diagnostics.py:_rule_hallucinated_cards */
+char *kd_rule_hallucinated_cards_json(const json_t *fx) {
+    const json_t *events = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "events") : NULL;
+    size_t idxs[512];
+    size_t n = kd_active_hits(events, "completion_blocked_hallucination", idxs, 512);
+    if (n == 0) return strdup("");
+    const json_t *task = json_obj_get(fx, "task");
+    bool running = strcmp(kd_field_str(task, "status"), "running") == 0;
+    char *actions = NULL;
+    size_t alen = 0, acap = 0;
+    bool afirst = true;
+    json_t *pl = json_object();
+    kd_action(&actions, &alen, &acap, &afirst, "comment", "Add a comment explaining what to do", pl, false);
+    json_free(pl);
+    kd_generic_actions(&actions, &alen, &acap, &afirst, running);
+    json_t *ids = json_array();
+    kd_unique_payload_ids(events, idxs, n < 512 ? n : 512, "phantom_cards", ids);
+    json_t *data = json_object();
+    json_set(data, "phantom_ids", ids);
+    char *out = kd_finish_diag("hallucinated_cards", "error",
+        "Worker claimed cards that don't exist",
+        "The completing worker declared created_cards that either didn't exist or weren't "
+        "created by its profile. The completion was blocked and the task stayed in its prior "
+        "state. Usually means the worker hallucinated ids instead of capturing return values "
+        "from kanban_create.",
+        actions,
+        kd_field_long(events->c.items[idxs[0]], "created_at"),
+        kd_field_long(events->c.items[idxs[n < 512 ? n - 1 : 511]], "created_at"),
+        (long)n, data);
+    json_free(data);
+    return out;
+}
+
+/* PoP: kd_rule_prose_phantom_refs_json @ hermes_cli/kanban_diagnostics.py:_rule_prose_phantom_refs */
+char *kd_rule_prose_phantom_refs_json(const json_t *fx) {
+    const json_t *events = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "events") : NULL;
+    size_t idxs[512];
+    size_t n = kd_active_hits(events, "suspected_hallucinated_references", idxs, 512);
+    if (n == 0) return strdup("");
+    const json_t *task = json_obj_get(fx, "task");
+    bool running = strcmp(kd_field_str(task, "status"), "running") == 0;
+    char *actions = NULL;
+    size_t alen = 0, acap = 0;
+    bool afirst = true;
+    kd_generic_actions(&actions, &alen, &acap, &afirst, running);
+    json_t *ids = json_array();
+    kd_unique_payload_ids(events, idxs, n < 512 ? n : 512, "phantom_refs", ids);
+    json_t *data = json_object();
+    json_set(data, "phantom_refs", ids);
+    char *out = kd_finish_diag("prose_phantom_refs", "warning",
+        "Completion summary references unknown task ids",
+        "The completion summary mentions task ids that don't resolve in this board's database. "
+        "The completion itself succeeded, but downstream consumers parsing the summary may be "
+        "pointed at cards that never existed.",
+        actions,
+        kd_field_long(events->c.items[idxs[0]], "created_at"),
+        kd_field_long(events->c.items[idxs[n < 512 ? n - 1 : 511]], "created_at"),
+        (long)n, data);
+    json_free(data);
+    return out;
+}
+
+/* PoP: kd_rule_stranded_in_ready_json @ hermes_cli/kanban_diagnostics.py:_rule_stranded_in_ready */
+char *kd_rule_stranded_in_ready_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "cfg") : NULL;
+    double threshold = 1800.0;
+    const json_t *hv = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "stranded_threshold_seconds") : NULL;
+    if (hv && hv->type == JSON_NUMBER) threshold = hv->num_val;
+    const json_t *task = fx ? json_obj_get(fx, "task") : NULL;
+    if (strcmp(kd_field_str(task, "status"), "ready") != 0) return strdup("");
+    if (kd_field_truthy(task, "claim_lock")) return strdup("");
+    const char *assignee = kd_field_str(task, "assignee");
+    {
+        const char *t = assignee;
+        while (*t == ' ' || *t == '\t' || *t == '\n' || *t == '\r') t++;
+        if (!*t) return strdup("");
+    }
+    const json_t *events = fx ? json_obj_get(fx, "events") : NULL;
+    long last_ready = 0;
+    if (events && events->type == JSON_ARRAY) {
+        static const char *const KINDS[] = {"created", "promoted", "reclaimed", "unblocked", NULL};
+        for (size_t i = 0; i < events->c.count; i++) {
+            const char *k = kd_field_str(events->c.items[i], "kind");
+            for (int j = 0; KINDS[j]; j++) {
+                if (strcmp(k, KINDS[j]) == 0) {
+                    long ts = kd_field_long(events->c.items[i], "created_at");
+                    if (ts > last_ready) last_ready = ts;
+                }
+            }
+        }
+    }
+    if (last_ready == 0) last_ready = kd_field_long(task, "created_at");
+    if (last_ready == 0) return strdup("");
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    double age_seconds = now - (double)last_ready;
+    if (age_seconds < threshold) return strdup("");
+    char age_str[64];
+    if (age_seconds >= 3600) snprintf(age_str, sizeof(age_str), "%.1fh", age_seconds / 3600.0);
+    else snprintf(age_str, sizeof(age_str), "%ldm", (long)(age_seconds / 60.0));
+    const char *severity = age_seconds >= threshold * 6 ? "critical"
+                         : age_seconds >= threshold * 2 ? "error" : "warning";
+    char *actions = NULL;
+    size_t alen = 0, acap = 0;
+    bool afirst = true;
+    {
+        json_t *pl = json_object();
+        json_set(pl, "current_assignee", json_string(assignee));
+        kd_action(&actions, &alen, &acap, &afirst, "reassign", "Reassign to a different worker", pl, false);
+        json_free(pl);
+        pl = json_object();
+        json_set(pl, "command", json_string("slermes kanban diagnostics"));
+        kd_action(&actions, &alen, &acap, &afirst, "cli_hint", "Check dispatcher status", pl, false);
+        json_free(pl);
+    }
+    char *title = NULL;
+    asprintf(&title, "Ready for %s with no worker", age_str);
+    /* Python repr(assignee) in detail */
+    char arepr[600];
+    {
+        char *w = arepr;
+        *w++ = 39;
+        for (const char *q = assignee; *q && w < arepr + sizeof(arepr) - 4; q++) {
+            if (*q == 39 || *q == 92) *w++ = 92;
+            *w++ = *q;
+        }
+        *w++ = 39;
+        *w = '\0';
+    }
+    char *detail = NULL;
+    asprintf(&detail,
+        "This task has been ready for %s but nothing has claimed it. Common causes: "
+        "assignee %s is misspelled, the profile was deleted, or the external worker "
+        "pool for this lane is down. Confirm the assignee is correct and that a worker is "
+        "actually polling for it.", age_str, arepr);
+    json_t *data = json_object();
+    json_set(data, "ready_since", json_number((double)last_ready));
+    json_set(data, "age_seconds", json_number((double)(long)age_seconds));
+    json_set(data, "assignee", json_string(assignee));
+    json_set(data, "threshold_seconds", json_number((double)(long)threshold));
+    char *out = kd_finish_diag("stranded_in_ready", severity, title, detail, actions,
+                               last_ready, last_ready, 1, data);
+    json_free(data);
+    free(title);
+    free(detail);
+    return out;
+}
+
+/* PoP: kd_rule_triage_aux_unavailable_json @ hermes_cli/kanban_diagnostics.py:_rule_triage_aux_unavailable */
+/* fx = {"task": {...}, "cfg": {...}|null, "events": [], "runs": [], "now": float}
+ * cfg is the full runtime config for triage_aux_status. */
+static bool kd_slot_explicit2(const json_t *slot) {
+    /* reuse _aux_slot_explicit logic via a temp fx */
+    json_t *tmp = json_object();
+    json_set(tmp, "slot", slot ? json_copy((json_t *)slot) : json_null());
+    bool r = kd_aux_slot_explicit_json(tmp);
+    json_free(tmp);
+    return r;
+}
+static bool kd_main_model_visible(const json_t *config) {
+    if (!config || config->type != JSON_OBJECT) return false;
+    const json_t *mc = json_obj_get(config, "model");
+    char buf1[256], buf2[256];
+    if (mc && mc->type == JSON_OBJECT) {
+        const char *provider = kd_py_str_of(json_obj_get(mc, "provider"), buf1, sizeof(buf1));
+        const json_t *dv = json_obj_get(mc, "default");
+        const json_t *mv = json_obj_get(mc, "model");
+        const json_t *nv = json_obj_get(mc, "name");
+        const char *model = "";
+        if (dv && dv->type == JSON_STRING && dv->str_val && dv->str_val[0]) model = dv->str_val;
+        else if (mv && mv->type == JSON_STRING && mv->str_val && mv->str_val[0]) model = mv->str_val;
+        else if (nv && nv->type == JSON_STRING && nv->str_val && nv->str_val[0]) model = nv->str_val;
+        else {
+            /* str(model_cfg.get("default") or ...) chain with py or-semantics:
+             * non-string truthy values also count via str() */
+            const json_t *chain[3] = {dv, mv, nv};
+            for (int i = 0; i < 3; i++) {
+                const json_t *cv = chain[i];
+                bool truthy = cv && cv->type != JSON_NULL &&
+                              !(cv->type == JSON_BOOL && !cv->bool_val) &&
+                              !(cv->type == JSON_NUMBER && cv->num_val == 0.0) &&
+                              !(cv->type == JSON_STRING && !(cv->str_val && cv->str_val[0])) &&
+                              !(cv->c.count == 0 && (cv->type == JSON_ARRAY || cv->type == JSON_OBJECT));
+                if (truthy) { model = kd_py_str_of(cv, buf2, sizeof(buf2)); break; }
+            }
+        }
+        const char *p = provider;
+        while (*p == ' ' || *p == '\t') p++;
+        size_t pl = strlen(p);
+        while (pl > 0 && (p[pl-1] == ' ' || p[pl-1] == '\t')) pl--;
+        const char *m = model;
+        while (*m == ' ' || *m == '\t') m++;
+        size_t ml = strlen(m);
+        while (ml > 0 && (m[ml-1] == ' ' || m[ml-1] == '\t')) ml--;
+        return pl > 0 && ml > 0;
+    }
+    const char *ms = kd_py_str_of(mc, buf1, sizeof(buf1));
+    const char *p = ms;
+    while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+    return *p != '\0';
+}
+
+char *kd_triage_aux_status_json(const json_t *fx) {
+    const json_t *config = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "config") : NULL;
+    if (!config || config->type != JSON_OBJECT) return strdup("null");
+    const json_t *explicit = json_obj_get(config, "triage_aux_status");
+    json_t *status = NULL;
+    if (explicit && explicit->type == JSON_OBJECT) {
+        status = json_copy((json_t *)explicit);
+    } else {
+        const json_t *aux = json_obj_get(config, "auxiliary");
+        const json_t *kanban_cfg = json_obj_get(config, "kanban");
+        bool kanban_dict = kanban_cfg && kanban_cfg->type == JSON_OBJECT;
+        bool has_model = json_obj_get(config, "model") != NULL;
+        if (!(aux && aux->type == JSON_OBJECT) && !kanban_dict && !has_model)
+            return strdup("null");
+        status = json_object();
+        bool auto_dec = true;
+        if (kanban_dict) {
+            const json_t *ad = json_obj_get(kanban_cfg, "auto_decompose");
+            if (ad) {
+                auto_dec = ad->type == JSON_BOOL ? ad->bool_val
+                         : ad->type == JSON_NUMBER ? ad->num_val != 0.0
+                         : ad->type == JSON_STRING ? (ad->str_val && ad->str_val[0] != '\0')
+                         : ad->c.count > 0;
+            }
+        }
+        json_set(status, "auto_decompose", json_bool(auto_dec));
+        const json_t *auxd = aux && aux->type == JSON_OBJECT ? aux : NULL;
+        json_set(status, "decomposer_explicit",
+                 json_bool(kd_slot_explicit2(auxd ? json_obj_get(auxd, "kanban_decomposer") : NULL)));
+        json_set(status, "specifier_explicit",
+                 json_bool(kd_slot_explicit2(auxd ? json_obj_get(auxd, "triage_specifier") : NULL)));
+        json_set(status, "main_model_visible", json_bool(kd_main_model_visible(config)));
+    }
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    const json_t *ad = json_obj_get(status, "auto_decompose");
+    const json_t *de = json_obj_get(status, "decomposer_explicit");
+    const json_t *se = json_obj_get(status, "specifier_explicit");
+    const json_t *mm = json_obj_get(status, "main_model_visible");
+    char tmp[256];
+    snprintf(tmp, sizeof(tmp), "%d|%d|%d|%d",
+             (ad && ad->type == JSON_BOOL && ad->bool_val) ? 1 : 0,
+             (de && de->type == JSON_BOOL && de->bool_val) ? 1 : 0,
+             (se && se->type == JSON_BOOL && se->bool_val) ? 1 : 0,
+             (mm && mm->type == JSON_BOOL && mm->bool_val) ? 1 : 0);
+    kd_sb(&out, &len, &cap, tmp);
+    json_free(status);
+    return out ? out : strdup("");
+}
+
+char *kd_rule_triage_aux_unavailable_json(const json_t *fx) {
+    const json_t *task = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "task") : NULL;
+    if (strcmp(kd_field_str(task, "status"), "triage") != 0) return strdup("");
+    /* status via triage_aux_status on fx.cfg */
+    json_t *cfgwrap = json_object();
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    json_set(cfgwrap, "config", cfg ? json_copy((json_t *)cfg) : json_null());
+    char *st = kd_triage_aux_status_json(cfgwrap);
+    json_free(cfgwrap);
+    if (strcmp(st, "null") == 0) {
+        free(st);
+        return strdup("");
+    }
+    bool auto_dec = st[0] == '1';
+    bool main_visible = st[6] == '1';
+    bool decomp_explicit = st[2] == '1';
+    bool spec_explicit = st[4] == '1';
+    free(st);
+    const char *primary_slot = auto_dec ? "auxiliary.kanban_decomposer" : "auxiliary.triage_specifier";
+    const char *fallback_slot = auto_dec ? "auxiliary.triage_specifier" : "auxiliary.kanban_decomposer";
+    const char *primary_desc = auto_dec ? "decomposer" : "specifier";
+    const char *detail_path = auto_dec
+        ? "Auto-decompose is on, so the dispatcher needs auxiliary.kanban_decomposer (with auxiliary.triage_specifier as a fallback for non-fan-out tasks)."
+        : "Auto-decompose is off, so triage tasks need `slermes kanban specify`, which uses auxiliary.triage_specifier.";
+    bool primary_explicit = auto_dec ? decomp_explicit : spec_explicit;
+    bool fallback_explicit = auto_dec ? spec_explicit : decomp_explicit;
+    if (primary_explicit || main_visible) return strdup("");
+    const json_t *idv = task && task->type == JSON_OBJECT ? json_obj_get(task, "id") : NULL;
+    char idbuf[128];
+    const char *task_id = "<task_id>";
+    if (idv && kd_field_truthy(task, "id")) {
+        task_id = kd_py_str_of(idv, idbuf, sizeof(idbuf));
+    }
+    char *actions = NULL;
+    size_t alen = 0, acap = 0;
+    bool afirst = true;
+    {
+        char label[512];
+        char cmd[512];
+        snprintf(cmd, sizeof(cmd), "slermes config set %s.provider auto", primary_slot);
+        snprintf(label, sizeof(label), "Configure %s", primary_slot);
+        json_t *pl = json_object();
+        json_set(pl, "command", json_string(cmd));
+        kd_action(&actions, &alen, &acap, &afirst, "cli_hint", label, pl, true);
+        json_free(pl);
+        if (!fallback_explicit && !main_visible) {
+            snprintf(cmd, sizeof(cmd), "slermes config set %s.provider auto", fallback_slot);
+            snprintf(label, sizeof(label), "Or configure fallback %s", fallback_slot);
+            pl = json_object();
+            json_set(pl, "command", json_string(cmd));
+            kd_action(&actions, &alen, &acap, &afirst, "cli_hint", label, pl, false);
+            json_free(pl);
+        }
+        if (!auto_dec) {
+            snprintf(cmd, sizeof(cmd), "slermes kanban specify %s", task_id);
+            snprintf(label, sizeof(label), "Specify manually: %s", cmd);
+            pl = json_object();
+            json_set(pl, "command", json_string(cmd));
+            kd_action(&actions, &alen, &acap, &afirst, "cli_hint", label, pl, false);
+            json_free(pl);
+        }
+    }
+    char *title = NULL;
+    asprintf(&title, "Triage %s has no usable model", primary_desc);
+    char *detail = NULL;
+    asprintf(&detail,
+        "This task is still in triage and no working auxiliary model is visible to the "
+        "dispatcher. %s The default slot uses `provider: auto` which falls back to "
+        "the main model, but no main model is configured either. Configure the slot directly "
+        "or set a main model so the auto fallback can take over.", detail_path);
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    long now_i = (nv && nv->type == JSON_NUMBER) ? (long)nv->num_val : 0;
+    json_t *data = json_object();
+    json_set(data, "task_id", idv ? json_copy((json_t *)idv) : json_string("<task_id>"));
+    if (!idv || !kd_field_truthy(task, "id"))
+        json_set(data, "task_id", json_string("<task_id>"));
+    json_set(data, "auto_decompose", json_bool(auto_dec));
+    json_set(data, "primary_slot", json_string(primary_slot));
+    json_set(data, "main_model_visible", json_bool(main_visible));
+    char *out = kd_finish_diag("triage_aux_unavailable", "warning", title, detail, actions,
+                               now_i, now_i, 1, data);
+    json_free(data);
+    free(title);
+    free(detail);
+    return out;
+}
+
+/* PoP: kd_rule_block_unblock_cycling_json @ hermes_cli/kanban_diagnostics.py:_rule_block_unblock_cycling */
+char *kd_rule_block_unblock_cycling_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "cfg") : NULL;
+    long threshold = kd_positive_int(cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "block_cycle_threshold") : NULL, 3);
+    double window_seconds = 86400.0;
+    const json_t *wv = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "block_cycle_window_seconds") : NULL;
+    if (wv && wv->type == JSON_NUMBER) window_seconds = wv->num_val;
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    double cutoff = now - window_seconds;
+    const json_t *events = fx ? json_obj_get(fx, "events") : NULL;
+    long cycles = 0;
+    bool seen_unblock = false;
+    long initial_blocked = 0;
+    long last_cycle_blocked = 0;
+    if (events && events->type == JSON_ARRAY) {
+        for (size_t i = 0; i < events->c.count; i++) {
+            const json_t *ev = events->c.items[i];
+            long ts = kd_field_long(ev, "created_at");
+            if ((double)ts < cutoff) continue;
+            const char *k = kd_field_str(ev, "kind");
+            if (strcmp(k, "blocked") == 0) {
+                if (initial_blocked == 0) initial_blocked = ts;
+                if (seen_unblock) {
+                    cycles += 1;
+                    last_cycle_blocked = ts;
+                    seen_unblock = false;
+                }
+            } else if (strcmp(k, "unblocked") == 0) {
+                seen_unblock = true;
+            }
+        }
+    }
+    if (cycles < threshold) return strdup("");
+    const json_t *task = json_obj_get(fx, "task");
+    char *actions = NULL;
+    size_t alen = 0, acap = 0;
+    bool afirst = true;
+    const json_t *idv = task && task->type == JSON_OBJECT ? json_obj_get(task, "id") : NULL;
+    if (idv && kd_field_truthy(task, "id")) {
+        char idbuf[128];
+        const char *idstr = kd_py_str_of(idv, idbuf, sizeof(idbuf));
+        char cmd[512];
+        char label[512];
+        snprintf(cmd, sizeof(cmd), "slermes kanban events %s", idstr);
+        snprintf(label, sizeof(label), "Check block reasons: %s", cmd);
+        json_t *pl = json_object();
+        json_set(pl, "command", json_string(cmd));
+        kd_action(&actions, &alen, &acap, &afirst, "cli_hint", label, pl, true);
+        json_free(pl);
+    }
+    long now_i = (long)now;
+    char *title = NULL;
+    asprintf(&title, "Task block→unblock cycled %ldx in %ldh", cycles, (long)(window_seconds / 3600.0));
+    char *detail = NULL;
+    asprintf(&detail,
+        "This task has been blocked %ld times after being unblocked, suggesting the "
+        "unblock is not addressing the root cause and the worker keeps hitting the same wall. "
+        "Review the block reasons in the event history; a different intervention (reassign, "
+        "change scope, archive) may be needed.", cycles);
+    json_t *data = json_object();
+    json_set(data, "cycles", json_number((double)cycles));
+    json_set(data, "window_seconds", json_number((double)(long)window_seconds));
+    char *out = kd_finish_diag("block_unblock_cycling", "warning", title, detail, actions,
+                               initial_blocked ? initial_blocked : now_i,
+                               last_cycle_blocked ? last_cycle_blocked : now_i,
+                               cycles, data);
+    json_free(data);
+    free(title);
+    free(detail);
+    return out;
+}
+
+/* PoP: kd_rule_repeated_crashes_json @ hermes_cli/kanban_diagnostics.py:_rule_repeated_crashes */
+char *kd_rule_repeated_crashes_json(const json_t *fx) {
+    const json_t *task = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "task") : NULL;
+    const char *status = kd_field_str(task, "status");
+    if (strcmp(status, "done") == 0 || strcmp(status, "archived") == 0 ||
+        strcmp(status, "running") == 0)
+        return strdup("");
+    const json_t *cfg = fx ? json_obj_get(fx, "cfg") : NULL;
+    const json_t *thr_v = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "failure_threshold") : NULL;
+    if (!thr_v && cfg && cfg->type == JSON_OBJECT)
+        thr_v = json_obj_get(cfg, "spawn_failure_threshold");
+    long fthr = kd_positive_int(thr_v, 3);
+    long consec_fail = kd_field_long(task, "consecutive_failures");
+    if (consec_fail >= fthr && fthr > 0) {
+        /* int(_failure_threshold(cfg)) may raise in Python for odd types; fixtures numeric */
+        if (!(thr_v && thr_v->type == JSON_STRING)) return strdup("");
+    }
+    long threshold = 2;
+    const json_t *cv = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "crash_threshold") : NULL;
+    if (cv && cv->type == JSON_NUMBER) threshold = (long)cv->num_val;
+    const json_t *runs = fx ? json_obj_get(fx, "runs") : NULL;
+    long consecutive = 0;
+    const json_t *last_err_v = NULL;
+    bool have_err = false;
+    if (runs && runs->type == JSON_ARRAY) {
+        size_t nr = runs->c.count;
+        size_t *order = malloc(nr * sizeof(size_t));
+        for (size_t i = 0; i < nr; i++) order[i] = i;
+        for (size_t a = 1; a < nr; a++) {
+            size_t kv = order[a];
+            long kid = kd_field_long(runs->c.items[kv], "id");
+            size_t b = a;
+            while (b > 0 && kd_field_long(runs->c.items[order[b - 1]], "id") > kid) {
+                order[b] = order[b - 1];
+                b--;
+            }
+            order[b] = kv;
+        }
+        for (size_t oi = nr; oi-- > 0;) {
+            const json_t *run = runs->c.items[order[oi]];
+            const char *oc = kd_field_str(run, "outcome");
+            if (strcmp(oc, "crashed") == 0) {
+                consecutive += 1;
+                if (!have_err) {
+                    last_err_v = run && run->type == JSON_OBJECT ? json_obj_get(run, "error") : NULL;
+                    have_err = true;
+                }
+            } else if (strcmp(oc, "completed") == 0 || strcmp(oc, "reclaimed") == 0) {
+                break;
+            }
+        }
+        free(order);
+    }
+    if (consecutive < threshold) return strdup("");
+    char *actions = NULL;
+    size_t alen = 0, acap = 0;
+    bool afirst = true;
+    const json_t *idv = task && task->type == JSON_OBJECT ? json_obj_get(task, "id") : NULL;
+    if (idv && kd_field_truthy(task, "id")) {
+        char idbuf[128];
+        const char *idstr = kd_py_str_of(idv, idbuf, sizeof(idbuf));
+        char cmd[512];
+        char label[512];
+        snprintf(cmd, sizeof(cmd), "slermes kanban log %s", idstr);
+        snprintf(label, sizeof(label), "Check logs: %s", cmd);
+        json_t *pl = json_object();
+        json_set(pl, "command", json_string(cmd));
+        kd_action(&actions, &alen, &acap, &afirst, "cli_hint", label, pl, true);
+        json_free(pl);
+    }
+    kd_generic_actions(&actions, &alen, &acap, &afirst, strcmp(status, "running") == 0);
+    const char *severity = consecutive >= threshold * 2 ? "critical" : "error";
+    /* error snippet */
+    char snippet[1024];
+    snippet[0] = '\0';
+    {
+        const char *err_text = "";
+        char ebuf[512];
+        if (last_err_v && last_err_v->type == JSON_STRING && last_err_v->str_val)
+            err_text = last_err_v->str_val;
+        else if (last_err_v && last_err_v->type != JSON_NULL) {
+            kd_py_str_of(last_err_v, ebuf, sizeof(ebuf));
+            err_text = ebuf;
+        }
+        const char *q = err_text;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t el = strlen(q);
+        while (el > 0 && (q[el-1] == ' ' || q[el-1] == '\t' ||
+                           q[el-1] == '\n' || q[el-1] == '\r')) el--;
+        size_t take = el > 500 ? 500 : el;
+        memcpy(snippet, q, take);
+        snippet[take] = '\0';
+        if (el > 500) strcat(snippet, "…");
+    }
+    char *title = NULL;
+    char *detail = NULL;
+    if (*snippet) {
+        char first_line[256];
+        const char *nl = strchr(snippet, '\n');
+        size_t fl = nl ? (size_t)(nl - snippet) : strlen(snippet);
+        if (fl > 160) fl = 160;
+        memcpy(first_line, snippet, fl);
+        first_line[fl] = '\0';
+        asprintf(&title, "Agent crashed %ldx: %s", consecutive, first_line);
+        asprintf(&detail, "The last %ld runs ended with outcome=crashed. Full last error:\n\n%s",
+                 consecutive, snippet);
+    } else {
+        asprintf(&title, "Agent crashed %ldx (no error recorded)", consecutive);
+        asprintf(&detail,
+            "The last %ld runs ended with outcome=crashed but "
+            "no error text was captured. Check the worker log for more.", consecutive);
+    }
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    long now_i = (nv && nv->type == JSON_NUMBER) ? (long)nv->num_val : 0;
+    json_t *data = json_object();
+    json_set(data, "consecutive_crashes", json_number((double)consecutive));
+    json_set(data, "last_error", last_err_v ? json_copy((json_t *)last_err_v) : json_null());
+    char *out = kd_finish_diag("repeated_crashes", severity, title, detail, actions,
+                               now_i, now_i, consecutive, data);
+    json_free(data);
+    free(title);
+    free(detail);
+    return out;
 }

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_kanban_diagnostics_u_rule_triage_aux_unavailable",
+  "c_fn": "kd_rule_triage_aux_unavailable_json",
   "py_module": "hermes_cli/kanban_diagnostics.py",
   "py_fn": "_rule_triage_aux_unavailable",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"task\": {\"status\": \"triage\", \"id\": \"t_1\"}, \"events\": [], \"now\": 1700000000, \"cfg\": {\"model\": \"gpt-x\"}}",
+    "{\"task\": {\"status\": \"triage\", \"id\": \"t_2\"}, \"events\": [], \"now\": 1700000000, \"cfg\": {\"kanban\": {\"auto_decompose\": false}}}",
+    "{\"task\": {\"status\": \"ready\"}, \"events\": [], \"now\": 1700000000, \"cfg\": {\"model\": \"gpt-x\"}}",
+    "{\"task\": {\"status\": \"triage\"}, \"events\": [], \"now\": 1700000000, \"cfg\": {\"auxiliary\": {\"kanban_decomposer\": {\"provider\": \"openai\"}}}}",
+    "{\"task\": {\"status\": \"triage\"}, \"events\": [], \"now\": 1700000000, \"cfg\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kd_rule_triage_aux_unavailable_json (slermes-owned hints). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_kanban_diagnostics_py___rule_triage_aux_unavailable"
   ]
