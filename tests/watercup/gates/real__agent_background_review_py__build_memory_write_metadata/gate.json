@@ -7,7 +7,13 @@
   "py_module": "agent/background_review.py",
   "py_fn": "build_memory_write_metadata",
   "inputs": [
-    "{\"expected\": \"count:6\"}"
+    "{}",
+    "{\"agent\":{\"session_id\":\"sess1\",\"_parent_session_id\":\"par1\",\"platform\":\"telegram\"}}",
+    "{\"agent\":{\"session_id\":\"\"},\"write_origin\":\"background_review\",\"task_id\":\"t1\",\"tool_call_id\":\"tc1\"}",
+    "{\"agent\":{\"_memory_write_origin\":\"user_action\",\"_memory_write_context\":\"review\"}}",
+    "{\"write_origin\":\"cron\",\"execution_context\":\"background\"}",
+    "{\"agent\":{\"platform\":\"\"}}",
+    "{\"agent\":{\"session_id\":null,\"_parent_session_id\":null}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to background_memory_write_metadata (background_review_ports.c, new port) with twin strengthened to materialize agent attrs/kwargs from the fixture and render k=v pairs (the generated twin fixed the agent and rendered only key count); 7 cases (defaults, explicit session/parent/platform, empty session filtered with kwarg origins + task/tool ids kept, agent-attr origins, kwarg origins, empty platform falling to env/cli, null session/parent filtered). Port semantics: kwarg-or-attr-or-default chains (default only when attr ABSENT), falsy session/parent read \"\", platform env fallback, None/\"\" entries dropped. The pre-existing llm_client.c build_memory_write_metadata (string params, no parent/platform) is a divergent duplicate not measured here.",
   "note": "PORTED (measured shape). Build memory write metadata arm (probe-adjusted)."
 }

@@ -886,6 +886,86 @@ json_t *background_resolve_review_runtime(const json_t *agent) {
     return out;
 }
 
+/* PoP: build_memory_write_metadata @ agent/background_review.py:build_memory_write_metadata
+ * agent/kw are json objects (kw may be NULL). Mirrors Python:
+ * write_origin = kw or agent._memory_write_origin (default
+ * "assistant_tool" only when the attr is ABSENT; a present-but-
+ * falsy attr wins the chain and is then filtered), likewise
+ * execution_context ("foreground"); session_id /
+ * _parent_session_id read `or ""`; platform reads agent.platform
+ * or $HERMES_SESSION_SOURCE or "cli"; task_id/tool_call_id from
+ * kw `or None`; tool_name is "memory". Entries whose value is
+ * None or "" are dropped. Caller frees. */
+static const json_t *brv_chain_or(const json_t *kw_v, const json_t *agent,
+                                  const char *attr, const char *fallback) {
+    static char fb[64];
+    if (kw_v && brv_py_truthy(kw_v)) return kw_v;
+    const json_t *av = agent ? json_obj_get(agent, attr) : NULL;
+    if (av) return av;
+    snprintf(fb, sizeof(fb), "%s", fallback);
+    return NULL;   /* signal: use fallback literal at call site */
+}
+
+json_t *background_memory_write_metadata(const json_t *agent, const json_t *kw) {
+    json_t *out = json_object();
+    if (!out) return NULL;
+    const char *order_keys[8];
+    const json_t *vals[8];
+    json_t *owned_strs[8];
+    for (int i = 0; i < 8; i++) owned_strs[i] = NULL;
+    const char *fb1 = "assistant_tool";
+    const char *fb2 = "foreground";
+    const json_t *wo = brv_chain_or(kw ? json_obj_get(kw, "write_origin") : NULL,
+                                    agent, "_memory_write_origin", fb1);
+    const json_t *ec = brv_chain_or(kw ? json_obj_get(kw, "execution_context") : NULL,
+                                    agent, "_memory_write_context", fb2);
+    json_t *session_owned = NULL;
+    const json_t *sess = agent ? json_obj_get(agent, "session_id") : NULL;
+    if (!sess || !brv_py_truthy(sess)) {
+        session_owned = json_string("");
+        sess = session_owned;
+    }
+    json_t *parent_owned = NULL;
+    const json_t *parent = agent ? json_obj_get(agent, "_parent_session_id") : NULL;
+    if (!parent || !brv_py_truthy(parent)) {
+        parent_owned = json_string("");
+        parent = parent_owned;
+    }
+    json_t *platform_owned = NULL;
+    const json_t *platform = agent ? json_obj_get(agent, "platform") : NULL;
+    if (!platform || !brv_py_truthy(platform)) {
+        const char *env = getenv("HERMES_SESSION_SOURCE");
+        platform_owned = json_string(env && env[0] ? env : "cli");
+        platform = platform_owned;
+    }
+    const json_t *task_id = kw ? json_obj_get(kw, "task_id") : NULL;
+    if (!task_id || !brv_py_truthy(task_id)) task_id = NULL;
+    const json_t *tool_call_id = kw ? json_obj_get(kw, "tool_call_id") : NULL;
+    if (!tool_call_id || !brv_py_truthy(tool_call_id)) tool_call_id = NULL;
+    json_t *tool_name = json_string("memory");
+
+    order_keys[0] = "write_origin";       vals[0] = wo ? wo : (owned_strs[0] = json_string(fb1));
+    order_keys[1] = "execution_context";  vals[1] = ec ? ec : (owned_strs[1] = json_string(fb2));
+    order_keys[2] = "session_id";         vals[2] = sess;
+    order_keys[3] = "parent_session_id";  vals[3] = parent;
+    order_keys[4] = "platform";           vals[4] = platform;
+    order_keys[5] = "tool_name";          vals[5] = tool_name;
+    order_keys[6] = "task_id";            vals[6] = task_id;
+    order_keys[7] = "tool_call_id";       vals[7] = tool_call_id;
+    for (int i = 0; i < 8; i++) {
+        const json_t *v = vals[i];
+        if (!v || v->type == JSON_NULL) continue;
+        if (v->type == JSON_STRING && (!v->str_val || !v->str_val[0])) continue;
+        json_set(out, order_keys[i], json_copy(v));
+    }
+    for (int i = 0; i < 8; i++) json_free(owned_strs[i]);
+    json_free(session_owned);
+    json_free(parent_owned);
+    json_free(platform_owned);
+    json_free(tool_name);
+    return out;
+}
+
 /* PoP: log_review_completion @ agent/background_review.py:log_review_completion
  * Emit a per-fork completion line so cost is visible where it is incurred. */
 void log_review_completion(const json_t *usage, const char *result)
