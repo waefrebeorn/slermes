@@ -2068,3 +2068,69 @@ bool rp_anthropic_override_ok_json(const json_t *fx) {
     if (hl >= 11 && strcmp(hostname + hl - 11, ".azure.com") == 0) return true;
     return rp_detect_is_anthropic(cand);
 }
+
+/* PoP: rp_parse_api_mode_json @ hermes_cli/runtime_provider.py:_parse_api_mode */
+/* fx = {"raw": any, "registered": [str]} — alias table baked; registered seam */
+char *rp_parse_api_mode_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    if (!rv || rv->type != JSON_STRING) return strdup("null");
+    const char *raw = rv->str_val ? rv->str_val : "";
+    /* cleaned = raw.strip() */
+    const char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    char cleaned[512];
+    if (len >= sizeof(cleaned)) len = sizeof(cleaned) - 1;
+    memcpy(cleaned, q, len);
+    cleaned[len] = '\0';
+    char low[512];
+    size_t pos = 0;
+    for (size_t i = 0; cleaned[i] && pos + 1 < sizeof(low); i++) {
+        unsigned char c = (unsigned char)cleaned[i];
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    static const struct { const char *a; const char *b; } ALIASES[] = {
+        {"openai", "chat_completions"}, {"openai_chat", "chat_completions"},
+        {"openai-chat", "chat_completions"}, {"chat-completions", "chat_completions"},
+        {"chatcompletions", "chat_completions"}, {"responses", "codex_responses"},
+        {"openai_responses", "codex_responses"}, {"openai-responses", "codex_responses"},
+        {"anthropic", "anthropic_messages"}, {"anthropic-messages", "anthropic_messages"},
+        {"messages", "anthropic_messages"}, {"bedrock", "bedrock_converse"},
+        {"bedrock-converse", "bedrock_converse"}, {NULL, NULL}};
+    const char *normalized = cleaned;
+    char nbuf[512];
+    for (int i = 0; ALIASES[i].a; i++) {
+        if (strcmp(low, ALIASES[i].a) == 0) {
+            snprintf(nbuf, sizeof(nbuf), "%s", ALIASES[i].b);
+            normalized = nbuf;
+            break;
+        }
+    }
+    /* normalized.lower() in _parse_api_mode */
+    char nlow[512];
+    pos = 0;
+    for (const char *t = normalized; *t && pos + 1 < sizeof(nlow); t++) {
+        unsigned char c = (unsigned char)*t;
+        nlow[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    nlow[pos] = '\0';
+    if (!nlow[0]) return strdup("null");
+    static const char *const VALID[] = {
+        "codex_app_server", "codex_responses", "chat_completions",
+        "bedrock_converse", "anthropic_messages", NULL};
+    for (int i = 0; VALID[i]; i++)
+        if (strcmp(nlow, VALID[i]) == 0) return strdup(nlow);
+    const json_t *reg = fx ? json_obj_get(fx, "registered") : NULL;
+    if (reg && reg->type == JSON_ARRAY) {
+        for (size_t i = 0; i < reg->c.count; i++) {
+            const json_t *it = reg->c.items[i];
+            if (it && it->type == JSON_STRING && it->str_val &&
+                strcmp(nlow, it->str_val) == 0)
+                return strdup(nlow);
+        }
+    }
+    return strdup("null");
+}

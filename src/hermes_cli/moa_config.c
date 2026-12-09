@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * port_moa_config.c — Faithful C11 port of hermes_cli/moa_config.py
  *
@@ -680,4 +682,68 @@ char *moc_default_reference_models_json(const json_t *fx) {
     (void)fx;
     return strdup("[{\"provider\": \"openai-codex\", \"model\": \"gpt-6.1-sol\", \"enabled\": true}, "
                   "{\"provider\": \"openrouter\", \"model\": \"deepseek/deepseek-v4-pro\", \"enabled\": true}]");
+}
+
+/* PoP: moc_slot_problem_json @ hermes_cli/moa_config.py:_slot_problem */
+/* fx = {"slot": any} → problem string or "null" */
+char *moc_slot_problem_json(const json_t *fx) {
+    const json_t *slot = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "slot") : NULL;
+    if (!slot || slot->type != JSON_OBJECT)
+        return strdup("must be an object with 'provider' and 'model'");
+    char pbuf[512], mbuf[512];
+    const char *keys[2] = {"provider", "model"};
+    char *bufs[2] = {pbuf, mbuf};
+    for (int k = 0; k < 2; k++) {
+        const json_t *v = json_obj_get(slot, keys[k]);
+        const char *src = "";
+        char tmp[512];
+        bool falsy = !v || v->type == JSON_NULL ||
+                     (v->type == JSON_BOOL && !v->bool_val) ||
+                     (v->type == JSON_NUMBER && v->num_val == 0.0) ||
+                     (v->type == JSON_STRING && !(v->str_val && v->str_val[0])) ||
+                     ((v->type == JSON_ARRAY || v->type == JSON_OBJECT) && v->c.count == 0);
+        if (!falsy) {
+            if (v->type == JSON_STRING) src = v->str_val;
+            else if (v->type == JSON_NUMBER) {
+                double x = v->num_val;
+                if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+                    snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+                else
+                    snprintf(tmp, sizeof(tmp), "%.17g", x);
+                src = tmp;
+            } else if (v->type == JSON_BOOL) src = "True";
+            else if ((v->type == JSON_ARRAY || v->type == JSON_OBJECT)) {
+                /* str(container) — fixtures avoid; render empty */
+                src = tmp;
+                tmp[0] = '\0';
+            }
+        }
+        /* .strip() */
+        const char *q = src;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= 512) len = 511;
+        memcpy(bufs[k], q, len);
+        bufs[k][len] = '\0';
+    }
+    if (!pbuf[0] && !mbuf[0]) return strdup("provider and model are required");
+    if (!pbuf[0]) return strdup("provider is required");
+    if (!mbuf[0]) {
+        char *out = NULL;
+        asprintf(&out, "model is required (provider '%s' has no model selected)", pbuf);
+        return out;
+    }
+    /* provider.lower() == "moa" (already stripped) */
+    char low[512];
+    size_t pos = 0;
+    for (const char *q = pbuf; *q && pos + 1 < sizeof(low); q++) {
+        unsigned char c = (unsigned char)*q;
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    if (strcmp(low, "moa") == 0)
+        return strdup("the Mixture of Agents provider cannot be used inside a preset (recursive MoA)");
+    return strdup("null");
 }

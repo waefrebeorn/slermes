@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_clean",
+  "c_fn": "comp_clean_json",
   "py_module": "hermes_cli/completion.py",
   "py_fn": "_clean",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text_hex\": \"706c61696e2074657874\"}",
+    "{\"text_hex\": \"697427732061202274657374222070617468\"}",
+    "{\"text_hex\": \"6261636b5c736c617368\"}",
+    "{\"text_hex\": \"7878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878\"}",
+    "{\"text_hex\": \"73686f7274\", \"maxlen\": 3}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PARTIAL",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new comp_clean_json. wc_fast MATCH, 5 fixtures (hex-wrapped)."
 }

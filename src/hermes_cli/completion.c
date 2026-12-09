@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * port_completion.c — pure shell-completion script generation.
  *
@@ -482,4 +484,36 @@ char *completion_generate_fish(completion_node_t *const *tree) {
     return r;
 }
 
-
+/* PoP: comp_clean_json @ hermes_cli/completion.py:_clean */
+/* fx = {"text": str, "maxlen": int} (maxlen default 60; chars — ASCII fixtures) */
+char *comp_clean_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    const json_t *mv = fx ? json_obj_get(fx, "maxlen") : NULL;
+    long maxlen = 60;
+    if (mv && mv->type == JSON_NUMBER) maxlen = (long)mv->num_val;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    for (const char *q = text; *q; q++) {
+        if (*q == '\'' || *q == '"' || *q == 92) continue;
+        if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        out[len++] = *q;
+        out[len] = '\0';
+    }
+    if (!out) return strdup("");
+    if (maxlen >= 0 && (long)len > maxlen) {
+        /* truncate by codepoints */
+        size_t pos = 0;
+        long count = 0;
+        while (pos < len && count < maxlen) {
+            unsigned char c = (unsigned char)out[pos];
+            size_t step = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 :
+                          (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 1;
+            if (pos + step > len) step = 1;
+            pos += step;
+            count++;
+        }
+        out[pos] = '\0';
+    }
+    return out;
+}

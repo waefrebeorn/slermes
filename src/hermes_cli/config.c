@@ -3046,3 +3046,40 @@ char *hermes_cli_config_model_assignment_text(const char *value) {
     if (!value) return strdup("");
     return strdup(value);
 }
+
+/* PoP: cfg_normalize_extra_headers_json @ hermes_cli/config.py:normalize_extra_headers */
+/* fx = {"value": any} → "k=v;k=v" (insertion order, None values dropped) */
+char *cfg_normalize_extra_headers_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v || v->type != JSON_OBJECT || v->c.count == 0) return strdup("");
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    for (size_t i = 0; i < v->c.count; i++) {
+        const json_t *val = v->c.items[i];
+        if (!val || val->type == JSON_NULL) continue;
+        const char *key = v->c.keys ? v->c.keys[i] : "";
+        char vbuf[900];
+        if (val->type == JSON_STRING) snprintf(vbuf, sizeof(vbuf), "%s", val->str_val ? val->str_val : "");
+        else if (val->type == JSON_NUMBER) {
+            double x = val->num_val;
+            if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+                snprintf(vbuf, sizeof(vbuf), "%lld", (long long)x);
+            else
+                snprintf(vbuf, sizeof(vbuf), "%.17g", x);
+        } else if (val->type == JSON_BOOL) snprintf(vbuf, sizeof(vbuf), "%s", val->bool_val ? "True" : "False");
+        else continue;
+        if (len) {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = ';';
+            out[len] = '\0';
+        }
+        char seg[1700];
+        snprintf(seg, sizeof(seg), "%s=%s", key, vbuf);
+        size_t sl = strlen(seg);
+        if (len + sl + 1 > cap) { cap = (len + sl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, seg, sl);
+        len += sl;
+        out[len] = '\0';
+    }
+    return out ? out : strdup("");
+}

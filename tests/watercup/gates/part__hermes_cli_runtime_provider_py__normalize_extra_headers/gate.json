@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "normalize_extra_headers",
+  "c_fn": "cfg_normalize_extra_headers_json",
   "py_module": "hermes_cli/runtime_provider.py",
   "py_fn": "normalize_extra_headers",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": {\"X-A\": \"1\", \"X-B\": \"two\"}}",
+    "{\"value\": {\"X-A\": null, \"X-B\": \"y\"}}",
+    "{\"value\": null}",
+    "{\"value\": {}}",
+    "{\"value\": {\"N\": 42}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PARTIAL",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cfg_normalize_extra_headers_json. wc_fast MATCH, 5 fixtures."
 }

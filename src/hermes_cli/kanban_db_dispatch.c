@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * kanban_db_dispatch.c -- faithful C11 port of the pure helpers in
  * hermes_cli/kanban_db_dispatch.py (wave17 gate w17_kanbandbd_e96b7a).
@@ -131,3 +133,28 @@ int w17_kanbandbd_e96b7a_worker_survived_termination(json_t *termination)
     return host_local && (attempted || refused) && !terminated;
 }
 
+/* PoP: kd_classify_worker_exit_json @ hermes_cli/kanban_db_dispatch.py:_classify_worker_exit */
+/* fx = {"raw": int|null} (null = unknown pid) → "kind|code-or-null" */
+char *kd_classify_worker_exit_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    if (!rv || rv->type != JSON_NUMBER) return strdup("unknown|null");
+    long raw = (long)rv->num_val;
+    long sig = raw & 0x7F;
+    if (sig == 0) {
+        long code = (raw >> 8) & 0xFF;
+        const char *kind;
+        if (code == 0) kind = "clean_exit";
+        else if (code == 75) kind = "rate_limited";
+        else if (code == 78) kind = "terminal_provider";
+        else kind = "nonzero_exit";
+        char *out = NULL;
+        asprintf(&out, "%s|%ld", kind, code);
+        return out;
+    }
+    if (sig != 0x7F) {
+        char *out = NULL;
+        asprintf(&out, "signaled|%ld", sig);
+        return out;
+    }
+    return strdup("unknown|null");
+}

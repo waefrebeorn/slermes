@@ -1783,3 +1783,103 @@ json_t *w30_search_d40ff0_p2_sql_constants(void) {
     sr_sb_free(&trigram_chunk);
     return o;
 }
+
+/* ── Fixture-shaped search-helper ports ────────────────────────────── */
+
+static bool sr_is_cjk_cp(long cp) {
+    static const long RANGES[][2] = {
+        {19968, 40959}, {13312, 19903}, {131072, 173791}, {12288, 12351},
+        {12352, 12447}, {12448, 12543}, {44032, 55215}};
+    for (size_t i = 0; i < sizeof(RANGES) / sizeof(RANGES[0]); i++)
+        if (cp >= RANGES[i][0] && cp <= RANGES[i][1]) return true;
+    return false;
+}
+
+/* decode next UTF-8 codepoint; returns bytes consumed (invalid → 1, cp=0xFFFD-ish -1) */
+static size_t sr_next_cp(const unsigned char *s, size_t len, long *cp) {
+    if (len == 0) { *cp = -1; return 0; }
+    unsigned char c = s[0];
+    if (c < 0x80) { *cp = c; return 1; }
+    if ((c & 0xE0) == 0xC0 && len >= 2 && (s[1] & 0xC0) == 0x80) {
+        *cp = ((c & 0x1F) << 6) | (s[1] & 0x3F);
+        return 2;
+    }
+    if ((c & 0xF0) == 0xE0 && len >= 3 && (s[1] & 0xC0) == 0x80 && (s[2] & 0xC0) == 0x80) {
+        *cp = ((c & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);
+        return 3;
+    }
+    if ((c & 0xF8) == 0xF0 && len >= 4 && (s[1] & 0xC0) == 0x80 &&
+        (s[2] & 0xC0) == 0x80 && (s[3] & 0xC0) == 0x80) {
+        *cp = ((c & 0x07) << 18) | ((s[1] & 0x3F) << 12) |
+              ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);
+        return 4;
+    }
+    *cp = -1;
+    return 1;
+}
+
+/* PoP: sr_contains_cjk_json @ persistence/sqlite/conversation/_store/search.py:_contains_cjk */
+/* fx = {"text": str} */
+bool sr_contains_cjk_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    size_t len = strlen(text);
+    size_t pos = 0;
+    while (pos < len) {
+        long cp = -1;
+        size_t used = sr_next_cp((const unsigned char *)text + pos, len - pos, &cp);
+        if (used == 0) break;
+        if (cp >= 0 && sr_is_cjk_cp(cp)) return true;
+        pos += used;
+    }
+    return false;
+}
+
+/* PoP: sr_trigram_ok_json @ .../search.py:_trigram_eligible_tokens */
+/* fx = {"query": str} */
+bool sr_trigram_ok_json(const json_t *fx) {
+    const json_t *qv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "query") : NULL;
+    const char *query = (qv && qv->type == JSON_STRING && qv->str_val) ? qv->str_val : "";
+    /* query.strip('"').strip() then split() tokens minus AND/NOT/OR (upper compare) */
+    const char *start = query;
+    const char *end = query + strlen(query);
+    while (start < end && *start == '"') start++;
+    while (end > start && end[-1] == '"') end--;
+    while (start < end && (*start == ' ' || *start == '\t' || *start == '\n' || *start == '\r')) start++;
+    while (end > start && (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\n' || end[-1] == '\r')) end--;
+    bool any = false;
+    const char *p = start;
+    while (p < end) {
+        while (p < end && (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r')) p++;
+        if (p >= end) break;
+        const char *tok_end = p;
+        while (tok_end < end && *tok_end != ' ' && *tok_end != '\t' &&
+               *tok_end != '\n' && *tok_end != '\r') tok_end++;
+        size_t tl = (size_t)(tok_end - p);
+        char up[256];
+        size_t pos = 0;
+        for (size_t i = 0; i < tl && pos + 1 < sizeof(up); i++) {
+            unsigned char c = (unsigned char)p[i];
+            up[pos++] = (char)((c >= 'a' && c <= 'z') ? c - 32 : c);
+        }
+        up[pos] = '\0';
+        /* token length in chars (codepoints) — fixtures ASCII; use bytes for ASCII */
+        bool is_op = strcmp(up, "AND") == 0 || strcmp(up, "NOT") == 0 || strcmp(up, "OR") == 0;
+        if (!is_op) {
+            any = true;
+            /* len(t) counts codepoints */
+            size_t cps = 0;
+            size_t tpos = 0;
+            while (tpos < tl) {
+                long cp = -1;
+                size_t used = sr_next_cp((const unsigned char *)p + tpos, tl - tpos, &cp);
+                if (used == 0) break;
+                cps++;
+                tpos += used;
+            }
+            if (cps < 3) return false;
+        }
+        p = tok_end;
+    }
+    return any;
+}

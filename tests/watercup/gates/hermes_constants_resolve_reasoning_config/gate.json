@@ -3,7 +3,7 @@
   "subsystem": "gateway",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "reasoning_resolve_config",
+  "c_fn": "hc_resolve_reasoning_json",
   "extra_src": [],
   "cflags": [
     "-I",
@@ -20,14 +20,16 @@
   "py_module": "hermes_constants.py",
   "py_fn": "resolve_reasoning_config",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"cfg\": {\"agent\": {\"reasoning_effort\": \"high\"}}, \"model\": \"gpt-5\"}",
+    "{\"cfg\": {\"agent\": {\"reasoning_effort\": \"none\"}}, \"model\": \"gpt-5\"}",
+    "{\"cfg\": {\"agent\": {\"reasoning_effort\": \"high\", \"reasoning_overrides\": {\"claude-4.5\": \"low\"}}}, \"model\": \"claude-4.5\"}",
+    "{\"cfg\": {\"agent\": {\"reasoning_overrides\": {\"claude-4-5\": \"xhigh\"}}}, \"model\": \"claude-4.5\"}",
+    "{\"cfg\": {}, \"model\": \"gpt-5\"}",
+    "{\"cfg\": null, \"model\": \"\"}",
+    "{\"cfg\": {\"model\": {\"default\": \"gpt-5\"}, \"agent\": {\"reasoning_effort\": \"max\"}}, \"model\": \"\"}"
   ],
   "notes": "Reasoning-effort resolution chokepoint. Per-model tolerant lookup (canonical model-name variants) runs via the LINKED real port (hermes_constants_reasoning.c); the resolve_config body is a faithful traced copy; reasoning_parse_effort is a verbatim copy of the slash_commands.c leaf parser. Inputs encoded as <model>|<cfg-json>. Covers: null/empty cfg, global effort (valid/case-insensitive/disabled-bool/True/none/bogus), derived model from string and dict model sections, per-model hits via exact, aggregator-strip, and dot/dash spelling-tolerant variants, miss falling back to global. Twin B3 branches on truthy overrides \u2014 avoid explicitly-empty overrides objects in inputs (C treats {} as present, LIVE's `or {}` makes it absent).",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new hc_resolve_reasoning_json. wc_fast MATCH, 7 fixtures."
 }

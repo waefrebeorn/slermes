@@ -1,38 +1,46 @@
-/* gate: part__hermes_cli_completion_py___clean — GAP sentinel for hermes_cli/completion.py:_clean */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static int gap_sentinel(const char *input) {
-    (void)input;
-    return 0;
-}
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("_clean");
-    int result = gap_sentinel(input);
-#if 1
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%s", "_clean");
-    WCUP_VALSTR(buf);
-#else
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", (int)result);
-    WCUP_VALSTR(buf);
-#endif
+extern char *comp_clean_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("comp_clean_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    {
+        const json_t *hv = json_obj_get(fx, "text_hex");
+        if (hv && hv->type == JSON_STRING && hv->str_val) {
+            const char *hx = hv->str_val;
+            size_t hl = strlen(hx) / 2;
+            char *decoded = malloc(hl + 1);
+            for (size_t hi = 0; hi < hl; hi++) {
+                char hi_c[3] = {hx[hi*2], hx[hi*2+1], 0};
+                long v = strtol(hi_c, NULL, 16);
+                decoded[hi] = (char)(v & 0xff);
+            }
+            decoded[hl] = 0;
+            json_object_set(fx, "text", json_string(decoded));
+            free(decoded);
+        }
+    }
+    char *r = comp_clean_json(fx);
+    WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("_clean");
+    WCUP_END("comp_clean_json");
+    free(r);
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _clean <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

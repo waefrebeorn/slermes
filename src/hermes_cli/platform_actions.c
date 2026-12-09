@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * platform_actions.c — Port of hermes_cli/platform_actions.py.
  * See include/platform_actions.h. The gate chain, error-code contract,
@@ -317,4 +319,19 @@ char *platform_actions_audit(const platform_actions_t *pa, const char *verb,
                  pa->plugin_id, verb, platform, errv);
     }
     return strdup(line);
+}
+
+/* PoP: pa_err_json @ hermes_cli/platform_actions.py:_err */
+/* fx = {"code": str, "detail": str} → dumps */
+char *pa_err_json(const json_t *fx) {
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "code") : NULL;
+    const json_t *dv = fx ? json_obj_get(fx, "detail") : NULL;
+    json_t *obj = json_object();
+    json_object_set(obj, "ok", json_bool(false));
+    json_object_set(obj, "error", cv ? json_copy(cv) : json_string(""));
+    bool has_detail = dv && dv->type == JSON_STRING && dv->str_val && dv->str_val[0];
+    if (has_detail) json_object_set(obj, "detail", json_copy(dv));
+    char *out = json_dumps_default(obj);
+    json_free(obj);
+    return out;
 }

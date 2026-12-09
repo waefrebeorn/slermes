@@ -121,3 +121,30 @@ int agent_display_u_get_cute_tool_message(const char *arg) {
     printf("| ✅ {verb:9} {detail}  %ss (redact args, skin prefix, truncation limits)%s\n", t2 ? t2 + 1 : "0.0", (t2 && t2[1] == '1') ? " — emoji from skin" : "");
     return 0;
 }
+
+/* PoP: disp_oneline_json @ agent/display.py:_oneline */
+/* fx = {"text": str} */
+char *disp_oneline_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    const char *p = text;
+    while (*p) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' ||
+               *p == '\f' || *p == '\v') p++;
+        if (!*p) break;
+        if (len) {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = ' ';
+            out[len] = '\0';
+        }
+        while (*p && *p != ' ' && *p != '\t' && *p != '\n' && *p != '\r' &&
+               *p != '\f' && *p != '\v') {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = *p++;
+            out[len] = '\0';
+        }
+    }
+    return out ? out : strdup("");
+}
