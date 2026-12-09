@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_target_mirror_eligible",
+  "c_fn": "target_mirror_eligible",
   "py_module": "cron/scheduler_delivery.py",
   "py_fn": "_target_mirror_eligible",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"job\":{},\"target\":{\"platform\":\"slack\",\"chat_id\":\"C1\"},\"global_mirror\":false,\"origin_match\":true}",
+    "{\"job\":{},\"target\":{\"_resolved_from\":\"home\"},\"global_mirror\":true,\"origin_match\":false}",
+    "{\"job\":{\"attach_to_session\":false},\"target\":{\"_resolved_from\":\"home\"},\"global_mirror\":true,\"origin_match\":false}",
+    "{\"job\":{\"attach_to_session\":true},\"target\":{\"_resolved_from\":\"explicit\"},\"global_mirror\":false,\"origin_match\":false}",
+    "{\"job\":{},\"target\":{\"_resolved_from\":\"explicit\"},\"global_mirror\":true,\"origin_match\":false}",
+    "{\"job\":{},\"target\":{\"_resolved_from\":\"all\"},\"global_mirror\":true,\"origin_match\":false}",
+    "{\"job\":{\"attach_to_session\":\"yes\"},\"target\":{\"_resolved_from\":\"explicit\"},\"global_mirror\":false,\"origin_match\":false}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: cron/scheduler.py does not expose _target_mirror_eligible (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): DEAD_PATH label was wrong (checked against cron/scheduler.py; def is in cron/scheduler_delivery.py:150). Harness wired to target_mirror_eligible (src/cron/scheduler_gaps.c, ccflow-style json in/out with al_io seam); every fixture carries origin_match so seams are never reached and io is NULL. wc_fast MATCH, 0 mismatches over 7 discriminating cases (origin match, home+global, home per-job False beats global, explicit+attach True, explicit without attach, broadcast all, explicit attach=is-True strictness with string yes). Seam branch (origin_match null -> _resolve_origin/_target_matches_origin) unmeasured.",
   "previous_relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
   "supersedes": [
     "port__cron_scheduler_py___target_mirror_eligible"
