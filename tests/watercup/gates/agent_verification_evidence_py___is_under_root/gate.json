@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_verification_evidence_py___is_under_root both point at agent/verification_evidence.py:_is_under_root. Only one claim per function may be counted, and real__agent_verification_evidence_py___is_under_root is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (restored 2026-12-08): _is_under_root is a phantom — hasattr(agent.verification_evidence, '_is_under_root') is False; the module generalized it into _is_under(token, base) at line 420. DEAD_PATH outranks DUPLICATE; keeper real__agent_verification_evidence_py___is_under_root is equally phantom/DEAD_PATH.",
   "previous_relabel_note": "phantom py_fn: agent/verification_evidence.py does not expose _is_under_root (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__agent_verification_evidence_py___is_under_root"
 }
