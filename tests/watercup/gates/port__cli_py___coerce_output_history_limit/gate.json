@@ -3,11 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_coerce_output_history_limit",
+  "c_fn": "cli_coerce_history_limit_json",
   "py_module": "hermes_cli/cli_render.py",
   "py_fn": "_coerce_output_history_limit",
   "inputs": [
-    "{\"expected\": \"50|10|200|200\"}"
+    "{\"value\": 500}",
+    "{\"value\": 5}",
+    "{\"value\": \"100\"}",
+    "{\"value\": \"junk\"}",
+    "{\"value\": null}",
+    "{\"value\": 10}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Coerce output history limit arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cli_coerce_history_limit_json. wc_fast MATCH, 6 fixtures.",
+  "note": "PORTED (measured shape). Coerce output history limit arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

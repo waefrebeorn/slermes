@@ -1,32 +1,18 @@
-"""twin for hermes_cli/cli_render.py:_coerce_output_history_limit."""
-import io
-import json
-import logging
-import os
-import queue
-import re
-import sqlite3
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin for cli.py:_coerce_output_history_limit.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/cli_render.py"
+    PY_MODULE = "cli.py"
     PY_FN = "_coerce_output_history_limit"
-    C_FN = "_coerce_output_history_limit"
+    C_FN = "cli_coerce_history_limit_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        try:
-            f = self._mod._coerce_output_history_limit
-            return "%s|%s|%s|%s" % (f("50"), f(5), f("abc"), f(None))
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("cli")
+        return str(mod._coerce_output_history_limit(fx.get("value")))
 
     def norm(self, c, result):
         c.valstr(result)

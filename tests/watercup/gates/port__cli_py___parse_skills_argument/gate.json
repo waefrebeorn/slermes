@@ -3,11 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_parse_skills_argument",
+  "c_fn": "cli_parse_skills_argument_json",
   "py_module": "cli.py",
   "py_fn": "_parse_skills_argument",
   "inputs": [
-    "{\"skills\": \"a, b, a\", \"expected\": \"a,b\"}"
+    "{\"skills\": \"web,terminal\"}",
+    "{\"skills\": [\"a,b\", \"c\"]}",
+    "{\"skills\": \"a,a,b\"}",
+    "{\"skills\": null}",
+    "{\"skills\": \"\"}",
+    "{\"skills\": [\"  spaced  \", \"\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Parse skills argument dedup arm."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cli_parse_skills_argument_json. wc_fast MATCH, 6 fixtures.",
+  "note": "PORTED (measured shape). Parse skills argument dedup arm.",
+  "previous_classification": "STUB_GATE"
 }

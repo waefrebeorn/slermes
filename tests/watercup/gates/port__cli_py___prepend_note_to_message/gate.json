@@ -3,11 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_prepend_note_to_message",
+  "c_fn": "cli_prepend_note_json",
   "py_module": "hermes_cli/cli_render.py",
   "py_fn": "_prepend_note_to_message",
   "inputs": [
-    "{\"expected\": \"note//msg body|msg body|note//hi|note:image|5\"}"
+    "{\"message\": \"hello\", \"note\": \"NOTE\"}",
+    "{\"message\": \"\", \"note\": \"NOTE\"}",
+    "{\"message\": [{\"type\": \"text\", \"text\": \"hi\"}], \"note\": \"NOTE\"}",
+    "{\"message\": [{\"type\": \"image\", \"source\": \"x\"}], \"note\": \"NOTE\"}",
+    "{\"message\": \"hello\", \"note\": \"  \"}",
+    "{\"message\": 42, \"note\": \"NOTE\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Prepend note to message arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cli_prepend_note_json. wc_fast MATCH, 6 fixtures.",
+  "note": "PORTED (measured shape). Prepend note to message arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

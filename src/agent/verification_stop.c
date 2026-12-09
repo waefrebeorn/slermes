@@ -1,3 +1,6 @@
+#define _GNU_SOURCE
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * verification_stop.c - C home for upstream Hermes agent/verification_stop.py.
  *
@@ -118,4 +121,236 @@ int w9_verification_1c81c6_verify_on_stop_enabled_ex(const char *env_value,
     }
     free(tok);
     return answer;
+}
+
+/* ── Fixture-shaped verification-stop ports ────────────────────────── */
+
+static size_t vs_cp_len(const char *s) {
+    size_t n = 0;
+    for (size_t i = 0; s[i]; i++)
+        if (((unsigned char)s[i] & 0xC0) != 0x80) n++;
+    return n;
+}
+static size_t vs_cp_prefix_bytes(const char *s, size_t cps) {
+    size_t bytes = 0, seen = 0;
+    while (s[bytes] && seen < cps) {
+        unsigned char c = (unsigned char)s[bytes];
+        size_t step = c < 0x80 ? 1 : (c & 0xE0) == 0xC0 ? 2 :
+                      (c & 0xF0) == 0xE0 ? 3 : (c & 0xF8) == 0xF0 ? 4 : 1;
+        bytes += step;
+        seen++;
+    }
+    return bytes;
+}
+static void vs_num_commas(long v, char *out, size_t outsz) {
+    char digits[32];
+    snprintf(digits, sizeof(digits), "%ld", v);
+    bool neg = digits[0] == '-';
+    const char *d = digits + (neg ? 1 : 0);
+    size_t len = strlen(d);
+    char tmp[64];
+    size_t pos = 0;
+    if (neg) tmp[pos++] = '-';
+    for (size_t i = 0; i < len; i++) {
+        if (i > 0 && (len - i) % 3 == 0) tmp[pos++] = ',';
+        tmp[pos++] = d[i];
+    }
+    tmp[pos] = '\0';
+    snprintf(out, outsz, "%s", tmp);
+}
+static char *vs_elision_marker(long omitted, long total) {
+    char ob[32], tb[32];
+    vs_num_commas(omitted, ob, sizeof(ob));
+    vs_num_commas(total, tb, sizeof(tb));
+    char *out = NULL;
+    asprintf(&out,
+        "\xe2\x9f\xaaHERMES-CONTEXT-COMPRESSION: %s of %s chars omitted here by "
+        "Hermes's context compressor.\xe2\x9f\xab", ob, tb);
+    return out;
+}
+static char *vs_elide(const char *text, long limit) {
+    size_t cps = vs_cp_len(text);
+    if ((long)cps <= limit) return strdup(text);
+    long total = (long)cps;
+    char *marker_all = vs_elision_marker(total, total);
+    long head_len = limit - (long)vs_cp_len(marker_all);
+    if (head_len <= 0) return marker_all;
+    size_t keep_bytes = vs_cp_prefix_bytes(text, (size_t)head_len);
+    while (keep_bytes > 0 && (text[keep_bytes-1] == ' ' || text[keep_bytes-1] == '\t' ||
+                               text[keep_bytes-1] == '\n' || text[keep_bytes-1] == '\r' ||
+                               text[keep_bytes-1] == '\f' || text[keep_bytes-1] == '\v'))
+        keep_bytes--;
+    size_t kept_cps = 0;
+    for (size_t i = 0; i < keep_bytes; i++)
+        if (((unsigned char)text[i] & 0xC0) != 0x80) kept_cps++;
+    /* len(kept) after rstrip may drop trailing bytes mid-cp — whitespace is ASCII so safe */
+    char *marker = vs_elision_marker(total - (long)kept_cps, total);
+    char *out = NULL;
+    asprintf(&out, "%.*s%s", (int)keep_bytes, text, marker);
+    free(marker_all);
+    free(marker);
+    return out;
+}
+
+/* PoP: vs_format_changed_paths_json @ agent/verification_stop.py:_format_changed_paths */
+/* fx = {"paths": [str]} */
+char *vs_format_changed_paths_json(const json_t *fx) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "paths") : NULL;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    size_t count = (arr && arr->type == JSON_ARRAY) ? arr->c.count : 0;
+    size_t show = count < 8 ? count : 8;
+    for (size_t i = 0; i < show; i++) {
+        const json_t *it = arr->c.items[i];
+        const char *path = (it && it->type == JSON_STRING && it->str_val) ? it->str_val : "";
+        if (len) {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = '\n';
+            out[len] = '\0';
+        }
+        char seg[1400];
+        snprintf(seg, sizeof(seg), "- `%s`", path);
+        size_t sl = strlen(seg);
+        if (len + sl + 1 > cap) { cap = (len + sl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, seg, sl);
+        len += sl;
+        out[len] = '\0';
+    }
+    if (count > 8) {
+        if (len) {
+            if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = '\n';
+            out[len] = '\0';
+        }
+        char seg[128];
+        snprintf(seg, sizeof(seg), "- ... and %zu more", count - 8);
+        size_t sl = strlen(seg);
+        if (len + sl + 1 > cap) { cap = (len + sl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, seg, sl);
+        len += sl;
+        out[len] = '\0';
+    }
+    return out ? out : strdup("");
+}
+
+/* PoP: vs_is_non_code_path_json @ agent/verification_stop.py:_is_non_code_path */
+/* fx = {"raw": str} — Path.suffix: last dot in final component; dotfiles have no suffix */
+bool vs_is_non_code_path_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    /* final component after '/' (Windows Path also splits on '\\' — fixtures use '/') */
+    const char *comp = raw;
+    for (const char *q = raw; *q; q++)
+        if (*q == '/' || *q == 92) comp = q + 1;
+    /* suffix: dot index > 0 in component */
+    const char *dot = NULL;
+    for (const char *q = comp; *q; q++)
+        if (*q == '.') dot = q;
+    char suffix[64];
+    suffix[0] = '\0';
+    if (dot && dot != comp) {
+        size_t pos = 0;
+        for (const char *q = dot; *q && pos + 1 < sizeof(suffix); q++) {
+            unsigned char c = (unsigned char)*q;
+            suffix[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        suffix[pos] = '\0';
+    }
+    static const char *const EXTS[] = {
+        ".adoc", ".asciidoc", ".csv", ".log", ".markdown", ".md", ".mdx",
+        ".org", ".rst", ".text", ".tsv", ".txt", NULL};
+    if (suffix[0]) {
+        for (int i = 0; EXTS[i]; i++)
+            if (strcmp(suffix, EXTS[i]) == 0) return true;
+        return false;
+    }
+    /* name.lower() in filenames */
+    char low[512];
+    size_t pos = 0;
+    for (const char *q = comp; *q && pos + 1 < sizeof(low); q++) {
+        unsigned char c = (unsigned char)*q;
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    static const char *const NAMES[] = {
+        "authors", "changelog", "codeowners", "contributors",
+        "licence", "license", "notice", NULL};
+    for (int i = 0; NAMES[i]; i++)
+        if (strcmp(low, NAMES[i]) == 0) return true;
+    return false;
+}
+
+/* PoP: vs_status_detail_json @ agent/verification_stop.py:_status_detail */
+/* fx = {"status": {...}} */
+char *vs_status_detail_json(const json_t *fx) {
+    const json_t *status = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "status") : NULL;
+    char statebuf[300];
+    const char *state = "unverified";
+    if (status && status->type == JSON_OBJECT) {
+        const json_t *sv = json_obj_get(status, "status");
+        bool falsy = !sv || sv->type == JSON_NULL ||
+                     (sv->type == JSON_BOOL && !sv->bool_val) ||
+                     (sv->type == JSON_NUMBER && sv->num_val == 0.0) ||
+                     (sv->type == JSON_STRING && !(sv->str_val && sv->str_val[0]));
+        if (!falsy) {
+            if (sv->type == JSON_STRING) { snprintf(statebuf, sizeof(statebuf), "%s", sv->str_val); state = statebuf; }
+            else if (sv->type == JSON_BOOL) state = "True";
+            else if (sv->type == JSON_NUMBER) { snprintf(statebuf, sizeof(statebuf), "%.17g", sv->num_val); state = statebuf; }
+        }
+    }
+    const json_t *evidence = NULL;
+    if (status && status->type == JSON_OBJECT) {
+        const json_t *ev = json_obj_get(status, "evidence");
+        if (ev && ev->type == JSON_OBJECT && ev->c.count > 0) evidence = ev;
+    }
+    if (!evidence) return strdup(state);
+    char *out = NULL;
+    asprintf(&out, "%s", state);
+    size_t len = strlen(out), cap = len + 1;
+    #define VS_APPEND(s_) do { size_t _l = strlen(s_); if (len + _l + 1 > cap) { cap = (len + _l + 1) * 2 + 64; out = (char *)realloc(out, cap); } memcpy(out + len, s_, _l); len += _l; out[len] = 0; } while (0)
+    const json_t *cmd = json_obj_get(evidence, "canonical_command");
+    bool cmd_falsy = !cmd || cmd->type == JSON_NULL ||
+                     (cmd->type == JSON_BOOL && !cmd->bool_val) ||
+                     (cmd->type == JSON_NUMBER && cmd->num_val == 0.0) ||
+                     (cmd->type == JSON_STRING && !(cmd->str_val && cmd->str_val[0]));
+    if (cmd_falsy) cmd = json_obj_get(evidence, "command");
+    bool show_cmd = cmd && cmd->type != JSON_NULL &&
+                    !(cmd->type == JSON_BOOL && !cmd->bool_val) &&
+                    !(cmd->type == JSON_NUMBER && cmd->num_val == 0.0) &&
+                    !(cmd->type == JSON_STRING && !(cmd->str_val && cmd->str_val[0]));
+    if (show_cmd) {
+        char cbuf[900];
+        if (cmd->type == JSON_STRING) snprintf(cbuf, sizeof(cbuf), "%s", cmd->str_val ? cmd->str_val : "");
+        else if (cmd->type == JSON_NUMBER) snprintf(cbuf, sizeof(cbuf), "%.17g", cmd->num_val);
+        else if (cmd->type == JSON_BOOL) snprintf(cbuf, sizeof(cbuf), "True");
+        else cbuf[0] = '\0';
+        char seg[1100];
+        snprintf(seg, sizeof(seg), "\nlast command `%s`", cbuf);
+        VS_APPEND(seg);
+    }
+    const json_t *sumv = json_obj_get(evidence, "output_summary");
+    char sumbuf[3000];
+    sumbuf[0] = '\0';
+    if (sumv && sumv->type == JSON_STRING && sumv->str_val) snprintf(sumbuf, sizeof(sumbuf), "%s", sumv->str_val);
+    else if (sumv && sumv->type == JSON_NUMBER) snprintf(sumbuf, sizeof(sumbuf), "%.17g", sumv->num_val);
+    else if (sumv && sumv->type == JSON_BOOL) snprintf(sumbuf, sizeof(sumbuf), "True");
+    /* .strip() */
+    const char *q = sumbuf;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t sl2 = strlen(q);
+    while (sl2 > 0 && (q[sl2-1] == ' ' || q[sl2-1] == '\t' || q[sl2-1] == '\n' ||
+                        q[sl2-1] == '\r' || q[sl2-1] == '\f' || q[sl2-1] == '\v')) sl2--;
+    char summary[3000];
+    if (sl2 >= sizeof(summary)) sl2 = sizeof(summary) - 1;
+    memcpy(summary, q, sl2);
+    summary[sl2] = '\0';
+    if (summary[0]) {
+        char *elided = vs_elide(summary, 1200);
+        VS_APPEND("\nlast output:\n");
+        VS_APPEND(elided);
+        free(elided);
+    }
+    return out;
+    #undef VS_APPEND
 }

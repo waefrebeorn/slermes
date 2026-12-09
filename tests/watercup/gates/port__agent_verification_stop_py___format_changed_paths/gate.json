@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "verification_stop_format_changed_paths",
+  "c_fn": "vs_format_changed_paths_json",
   "py_module": "agent/verification_stop.py",
   "py_fn": "_format_changed_paths",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"paths\": [\"src/a.py\", \"src/b.py\"]}",
+    "{\"paths\": [\"p0.py\", \"p1.py\", \"p2.py\", \"p3.py\", \"p4.py\", \"p5.py\", \"p6.py\", \"p7.py\", \"p8.py\", \"p9.py\"]}",
+    "{\"paths\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -35,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new vs_format_changed_paths_json. wc_fast MATCH, 3 fixtures."
 }

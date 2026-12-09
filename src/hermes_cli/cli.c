@@ -2332,3 +2332,397 @@ bool enable_extended_enter_keys(void *output,
 /* Port of Python cli:_build_tui_layout_children */
 
 /* Port of Python cli:run */
+
+/* ── Fixture-shaped cli.py ports (batch 20) ────────────────────────── */
+
+/* PoP: cli_apply_backslash_cont_json @ cli.py:_apply_backslash_line_continuation */
+/* fx = {"text": str} — regex \\[ \t]*$ sub "" + "\n" (MULTILINE? pattern anchored $; re.sub default
+ * $ matches end or before final newline. Fixtures avoid trailing-newline ambiguity beyond rules.) */
+char *cli_apply_backslash_cont_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    /* Find trailing backslash[sic] run: pattern is \\[ \t]*$ — one literal backslash followed
+     * by spaces/tabs at end (or before trailing \n which $ also matches). */
+    size_t len = strlen(text);
+    size_t end = len;
+    bool final_nl = end > 0 && text[end - 1] == '\n';
+    size_t body_end = final_nl ? end - 1 : end;
+    size_t i = body_end;
+    while (i > 0 && (text[i-1] == ' ' || text[i-1] == '\t')) i--;
+    /* now i points after the backslash if present */
+    size_t cut = i;
+    bool matched = false;
+    if (i > 0 && text[i-1] == 92) {
+        /* ensure the backslash run start: pattern matches ONE backslash; with "\\\\" the
+         * match starts at the last backslash (greedy leftmost? re finds leftmost match:
+         * for "a\\\\" (2 backslashes in actual text) pattern \\[ \t]*$ matches starting at
+         * first backslash too since \\ then [ \t]* can't cover second backslash... leftmost
+         * match attempt at pos of first \: \\ matches, [ \t]* matches empty, $ fails (not end);
+         * regex backtracks/advances to second \ which matches. So cut at last backslash. */
+        cut = i - 1;
+        matched = true;
+    }
+    char *out = NULL;
+    if (matched) {
+        asprintf(&out, "%.*s\n", (int)cut, text);
+    } else {
+        asprintf(&out, "%s\n", text);
+    }
+    return out;
+}
+
+/* PoP: cli_coerce_history_limit_json @ cli.py:_coerce_output_history_limit */
+/* fx = {"value": any} */
+long cli_coerce_history_limit_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    long n = 0;
+    bool ok = false;
+    if (v && v->type == JSON_NUMBER) { n = (long)v->num_val; ok = true; }
+    else if (v && v->type == JSON_BOOL) { n = v->bool_val ? 1 : 0; ok = true; }
+    else if (v && v->type == JSON_STRING && v->str_val) {
+        const char *q = v->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char clean[128];
+        size_t ci = 0;
+        bool bad = false;
+        for (size_t k = 0; k < len; k++) {
+            if (q[k] == '_') {
+                if (k == 0 || !(q[k-1] >= '0' && q[k-1] <= '9') ||
+                    !(k + 1 < len && q[k+1] >= '0' && q[k+1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = q[k];
+        }
+        clean[ci] = '\0';
+        if (!bad && ci > 0) {
+            char *ep = NULL;
+            long parsed = strtol(clean, &ep, 10);
+            if (ep && *ep == '\0' && ep != clean) { n = parsed; ok = true; }
+        }
+    }
+    if (!ok) return 200;
+    return n < 10 ? 10 : n;
+}
+
+/* PoP: cli_luminance_json @ cli.py:_luminance_from_hex */
+/* fx = {"hex_str": str|null} */
+char *cli_luminance_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "hex_str") : NULL;
+    const char *hex_str = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    const char *q = hex_str;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    while (len > 0 && *q == '#') { q++; len--; }
+    char buf[16];
+    if (len == 3) {
+        if (len >= sizeof(buf)) return strdup("null");
+        size_t pos = 0;
+        for (size_t i = 0; i < 3; i++) {
+            buf[pos++] = q[i];
+            buf[pos++] = q[i];
+        }
+        buf[pos] = '\0';
+        len = 6;
+        q = buf;
+    }
+    if (len != 6) return strdup("null");
+    for (int i = 0; i < 6; i++) {
+        unsigned char c = (unsigned char)q[i];
+        bool hexok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+        if (!hexok) return strdup("null");
+    }
+    char tmp[8];
+    long r, g, b;
+    memcpy(tmp, q, 2); tmp[2] = '\0'; r = strtol(tmp, NULL, 16);
+    memcpy(tmp, q + 2, 2); tmp[2] = '\0'; g = strtol(tmp, NULL, 16);
+    memcpy(tmp, q + 4, 2); tmp[2] = '\0'; b = strtol(tmp, NULL, 16);
+    double lum = (0.2126 * (double)r + 0.7152 * (double)g + 0.0722 * (double)b) / 255.0;
+    char out[64];
+    int prec;
+    for (prec = 15; prec <= 17; prec++) {
+        snprintf(out, sizeof(out), "%.*g", prec, lum);
+        if (strtod(out, NULL) == lum) break;
+    }
+    /* Python repr keeps a trailing .0 on integral floats */
+    if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E') &&
+        !strstr(out, "inf") && !strstr(out, "nan")) {
+        char fixed[80];
+        snprintf(fixed, sizeof(fixed), "%s.0", out);
+        return strdup(fixed);
+    }
+    return strdup(out);
+}
+
+/* PoP: cli_looks_like_slash_json @ cli.py:_looks_like_slash_command */
+/* fx = {"text": str} */
+bool cli_looks_like_slash_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    if (!text[0] || text[0] != '/') return false;
+    /* text.split()[0][1:] — first whitespace-delimited token after leading '/' */
+    const char *p = text + 1;
+    /* split() splits on runs of whitespace; first token is from 0 (text non-empty, starts '/') */
+    for (const char *q = p; *q; q++) {
+        if (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+            *q == '\f' || *q == '\v') break;
+        if (*q == '/') return false;
+    }
+    return true;
+}
+
+/* PoP: cli_normalize_moa_model_json @ cli.py:_normalize_moa_model */
+/* fx = {"model": any} → "moa|<preset>" or "none|<model-or-null-render>" */
+char *cli_normalize_moa_model_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "model") : NULL;
+    if (mv && mv->type == JSON_STRING && mv->str_val) {
+        const char *q = mv->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char stripped[700];
+        if (len >= sizeof(stripped)) len = sizeof(stripped) - 1;
+        memcpy(stripped, q, len);
+        stripped[len] = '\0';
+        if (len >= 4) {
+            bool is_moa = true;
+            const char *want = "moa:";
+            for (int i = 0; i < 4; i++) {
+                unsigned char c = (unsigned char)stripped[i];
+                if (c >= 'A' && c <= 'Z') c = (unsigned char)(c + 32);
+                if (c != (unsigned char)want[i]) { is_moa = false; break; }
+            }
+            if (is_moa) {
+                const char *preset = stripped + 4;
+                while (*preset == ' ' || *preset == '\t' || *preset == '\n' || *preset == '\r') preset++;
+                size_t pl = strlen(preset);
+                while (pl > 0 && (preset[pl-1] == ' ' || preset[pl-1] == '\t' ||
+                                   preset[pl-1] == '\n' || preset[pl-1] == '\r')) pl--;
+                if (pl > 0) {
+                    char *out = NULL;
+                    asprintf(&out, "moa|%.*s", (int)pl, preset);
+                    return out;
+                }
+            }
+        }
+        char *out = NULL;
+        asprintf(&out, "none|%s", mv->str_val);
+        return out;
+    }
+    if (!mv || mv->type == JSON_NULL) return strdup("none|null");
+    if (mv->type == JSON_BOOL) return strdup(mv->bool_val ? "none|True" : "none|False");
+    if (mv->type == JSON_NUMBER) {
+        char tmp[64];
+        double x = mv->num_val;
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+        else
+            snprintf(tmp, sizeof(tmp), "%.17g", x);
+        char *out = NULL;
+        asprintf(&out, "none|%s", tmp);
+        return out;
+    }
+    return strdup("none|");
+}
+
+/* PoP: cli_parse_skills_argument_json @ cli.py:_parse_skills_argument */
+/* fx = {"skills": str|[str]|null} → comma-joined deduped */
+char *cli_parse_skills_argument_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "skills") : NULL;
+    if (!v || v->type == JSON_NULL) return strdup("");
+    bool falsy = (v->type == JSON_BOOL && !v->bool_val) ||
+                 (v->type == JSON_NUMBER && v->num_val == 0.0) ||
+                 (v->type == JSON_STRING && !(v->str_val && v->str_val[0])) ||
+                 ((v->type == JSON_ARRAY || v->type == JSON_OBJECT) && v->c.count == 0);
+    if (falsy) return strdup("");
+    char seen[256][512];
+    size_t nseen = 0;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    size_t nitems = v->type == JSON_ARRAY ? v->c.count : 1;
+    for (size_t ii = 0; ii < nitems; ii++) {
+        const json_t *item = v->type == JSON_ARRAY ? v->c.items[ii] : v;
+        if (item && item->type == JSON_NULL) continue;
+        char textbuf[1200];
+        const char *text = "";
+        if (item && item->type == JSON_STRING) text = item->str_val ? item->str_val : "";
+        else if (item && item->type == JSON_NUMBER) {
+            double x = item->num_val;
+            if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+                snprintf(textbuf, sizeof(textbuf), "%lld", (long long)x);
+            else
+                snprintf(textbuf, sizeof(textbuf), "%.17g", x);
+            text = textbuf;
+        } else if (item && item->type == JSON_BOOL) text = item->bool_val ? "True" : "False";
+        const char *p = text;
+        while (1) {
+            const char *comma = strchr(p, ',');
+            size_t seg = comma ? (size_t)(comma - p) : strlen(p);
+            size_t a = 0, b = seg;
+            while (a < b && (p[a] == ' ' || p[a] == '\t' || p[a] == '\n' || p[a] == '\r')) a++;
+            while (b > a && (p[b-1] == ' ' || p[b-1] == '\t' || p[b-1] == '\n' || p[b-1] == '\r')) b--;
+            if (b > a) {
+                char piece[512];
+                size_t pl = b - a;
+                if (pl >= sizeof(piece)) pl = sizeof(piece) - 1;
+                memcpy(piece, p + a, pl);
+                piece[pl] = '\0';
+                bool dup = false;
+                for (size_t j = 0; j < nseen; j++)
+                    if (strcmp(seen[j], piece) == 0) { dup = true; break; }
+                if (!dup) {
+                    if (nseen < 256) snprintf(seen[nseen++], 512, "%s", piece);
+                    if (len) {
+                        if (len + 2 > cap) { cap = (len + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+                        out[len++] = ',';
+                        out[len] = '\0';
+                    }
+                    if (len + pl + 1 > cap) { cap = (len + pl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+                    memcpy(out + len, piece, pl);
+                    len += pl;
+                    out[len] = '\0';
+                }
+            }
+            if (!comma) break;
+            p = comma + 1;
+        }
+    }
+    return out ? out : strdup("");
+}
+
+/* PoP: cli_status_bar_visible_json @ cli.py:_status_bar_visible_from_display_config */
+/* fx = {"display_config": any} */
+bool cli_status_bar_visible_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "display_config") : NULL;
+    const json_t *sb = NULL;
+    if (cfg && cfg->type == JSON_OBJECT) {
+        sb = json_obj_get(cfg, "statusbar");
+        if (!sb) sb = json_obj_get(cfg, "tui_statusbar");
+    }
+    if (!sb) {
+        /* default "top" string → visible */
+        return true;
+    }
+    if (sb->type == JSON_STRING) {
+        const char *q = sb->str_val ? sb->str_val : "";
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char low[128];
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(low); i++) {
+            unsigned char c = (unsigned char)q[i];
+            low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        low[pos] = '\0';
+        return !(strcmp(low, "0") == 0 || strcmp(low, "false") == 0 ||
+                 strcmp(low, "hidden") == 0 || strcmp(low, "no") == 0 ||
+                 strcmp(low, "off") == 0);
+    }
+    /* statusbar_config is not False — only JSON false hides; null -> True (None is not False) */
+    if (sb->type == JSON_BOOL && !sb->bool_val) return false;
+    return true;
+}
+
+/* PoP: cli_prepend_note_json @ cli.py:_prepend_note_to_message */
+/* fx = {"message": any, "note": str} → dumps render */
+char *cli_prepend_note_json(const json_t *fx) {
+    const json_t *message = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "message") : NULL;
+    const json_t *nv = fx ? json_obj_get(fx, "note") : NULL;
+    char note_src[1200];
+    const char *ns = "";
+    bool note_falsy = !nv || nv->type == JSON_NULL ||
+                      (nv->type == JSON_BOOL && !nv->bool_val) ||
+                      (nv->type == JSON_NUMBER && nv->num_val == 0.0) ||
+                      (nv->type == JSON_STRING && !(nv->str_val && nv->str_val[0]));
+    if (!note_falsy) {
+        if (nv->type == JSON_STRING) ns = nv->str_val;
+        else if (nv->type == JSON_NUMBER) { snprintf(note_src, sizeof(note_src), "%.17g", nv->num_val); ns = note_src; }
+        else if (nv->type == JSON_BOOL) ns = "True";
+    }
+    /* str(note or "").strip() */
+    const char *q = ns;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t nlen = strlen(q);
+    while (nlen > 0 && (q[nlen-1] == ' ' || q[nlen-1] == '\t' ||
+                         q[nlen-1] == '\n' || q[nlen-1] == '\r')) nlen--;
+    char note[1200];
+    if (nlen >= sizeof(note)) nlen = sizeof(note) - 1;
+    memcpy(note, q, nlen);
+    note[nlen] = '\0';
+    if (nlen == 0) {
+        json_t *copy = message ? json_copy(message) : json_null();
+        char *out = json_dumps_default(copy);
+        json_free(copy);
+        return out;
+    }
+    if (!message || message->type == JSON_STRING) {
+        const char *msg = (message && message->str_val) ? message->str_val : "";
+        char *out = NULL;
+        if (*msg) asprintf(&out, "\"%s\\n\\n%s\"", note, msg);
+        else asprintf(&out, "\"%s\"", note);
+        /* proper JSON string render via dumps of a temp string */
+        free(out);
+        json_t *s = json_string(*msg ? "" : "");
+        /* build real string */
+        char joined[2400];
+        if (*msg) snprintf(joined, sizeof(joined), "%s\n\n%s", note, msg);
+        else snprintf(joined, sizeof(joined), "%s", note);
+        json_free(s);
+        s = json_string(joined);
+        char *res = json_dumps_default(s);
+        json_free(s);
+        return res;
+    }
+    if (message->type == JSON_ARRAY) {
+        json_t *arr = json_array();
+        bool folded = false;
+        for (size_t i = 0; i < message->c.count; i++) {
+            const json_t *part = message->c.items[i];
+            if (!folded && part && part->type == JSON_OBJECT) {
+                const json_t *tv = json_obj_get(part, "type");
+                if (tv && tv->type == JSON_STRING && tv->str_val &&
+                    strcmp(tv->str_val, "text") == 0) {
+                    json_t *np = json_copy(part);
+                    const json_t *tx = json_obj_get(part, "text");
+                    const char *t = (tx && tx->type == JSON_STRING && tx->str_val) ? tx->str_val : "";
+                    char joined[2400];
+                    if (*t) snprintf(joined, sizeof(joined), "%s\n\n%s", note, t);
+                    else snprintf(joined, sizeof(joined), "%s", note);
+                    json_object_set(np, "text", json_string(joined));
+                    json_array_append(arr, np);
+                    folded = true;
+                    continue;
+                }
+            }
+            json_array_append(arr, json_copy(part));
+        }
+        if (!folded) {
+            json_t *first = json_object();
+            json_object_set(first, "type", json_string("text"));
+            json_object_set(first, "text", json_string(note));
+            json_t *na = json_array();
+            json_array_append(na, first);
+            for (size_t i = 0; i < arr->c.count; i++)
+                json_array_append(na, arr->c.items[i]);
+            char *out = json_dumps_default(na);
+            json_free(na);
+            return out;
+        }
+        char *out = json_dumps_default(arr);
+        json_free(arr);
+        return out;
+    }
+    {
+        json_t *copy = json_copy(message);
+        char *out = json_dumps_default(copy);
+        json_free(copy);
+        return out;
+    }
+}

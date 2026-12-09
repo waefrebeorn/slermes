@@ -1,22 +1,18 @@
-"""twin for cli.py:_parse_skills_argument."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for cli.py:_parse_skills_argument.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "cli.py"
     PY_FN = "_parse_skills_argument"
-    C_FN = "_parse_skills_argument"
+    C_FN = "cli_parse_skills_argument_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return ",".join(str(x) for x in self._fn(fx.get("skills") or "a, b, a"))
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("cli")
+        return ",".join(mod._parse_skills_argument(fx.get("skills")))
 
     def norm(self, c, result):
         c.valstr(result)

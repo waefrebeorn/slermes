@@ -103,3 +103,21 @@ json_t *has_explicit_vertex_config(va_io_t *io, json_t *in) {
     json_free(acc);
     return json_bool(ok ? true : false);
 }
+
+/* PoP: vx_build_base_url_json @ agent/vertex_adapter.py:build_vertex_base_url */
+/* fx = {"project_id": str, "region": str|null} */
+char *vx_build_base_url_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "project_id") : NULL;
+    const char *project_id = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *rv = fx ? json_obj_get(fx, "region") : NULL;
+    const char *region = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "global";
+    char *out = NULL;
+    if (strcmp(region, "global") == 0) {
+        asprintf(&out, "https://aiplatform.googleapis.com/v1beta1/projects/%s/locations/%s/endpoints/openapi",
+                 project_id, region);
+    } else {
+        asprintf(&out, "https://%s-aiplatform.googleapis.com/v1beta1/projects/%s/locations/%s/endpoints/openapi",
+                 region, project_id, region);
+    }
+    return out;
+}

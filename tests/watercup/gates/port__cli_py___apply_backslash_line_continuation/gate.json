@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_apply_backslash_line_continuation",
+  "c_fn": "cli_apply_backslash_cont_json",
   "py_module": "cli.py",
   "py_fn": "_apply_backslash_line_continuation",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text_hex\": \"706c61696e\"}",
+    "{\"text_hex\": \"6162635c\"}",
+    "{\"text_hex\": \"6162635c202020\"}",
+    "{\"text_hex\": \"615c5c\"}",
+    "{\"text_hex\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,7 +36,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cli_apply_backslash_cont_json. wc_fast MATCH, 5 fixtures (hex-wrapped)."
 }

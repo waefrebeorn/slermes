@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "verification_stop_is_non_code_path",
+  "c_fn": "vs_is_non_code_path_json",
   "py_module": "agent/verification_stop.py",
   "py_fn": "_is_non_code_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw\": \"README.md\"}",
+    "{\"raw\": \"src/main.py\"}",
+    "{\"raw\": \"docs/CHANGELOG\"}",
+    "{\"raw\": \"LICENSE\"}",
+    "{\"raw\": \"notes.txt\"}",
+    "{\"raw\": \".gitignore\"}",
+    "{\"raw\": \"archive.tar.gz\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -32,7 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new vs_is_non_code_path_json. wc_fast MATCH, 7 fixtures."
 }
