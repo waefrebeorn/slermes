@@ -7,7 +7,16 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_equivalent_needles",
   "inputs": [
-    "{\"needle\": [\"npm\", \"run\", \"test\"], \"expected\": \"[['npm', 'run', 'test'], ['npm', 'test']]\"}"
+    "{\"needle\":[\"pytest\"]}",
+    "{\"needle\":[\"npm\",\"run\",\"test\"]}",
+    "{\"needle\":[\"uv\",\"run\",\"pytest\"]}",
+    "{\"needle\":[\"scripts/run.sh\"]}",
+    "{\"needle\":[\"pytest\",\"-q\"]}",
+    "{\"needle\":[]}",
+    "{\"needle\":null}",
+    "{}",
+    "{\"needle\":[\"yarn\",\"run\"]}",
+    "{\"needle\":[\"a/b\",\"c\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_equivalent_needles (verification_evidence.c, pre-existing faithful port); the twin already passed the fixture needle, so only the harness and inputs changed (was expected-echo). 10 cases (pytest spellings expansion, npm-run alias, uv-run not aliased, path needle gains bash/sh spellings, multi-token pytest unchanged, empty/null/absent needle -> [[]], short yarn-run unchanged, slash needle with extra token unchanged). Unmeasured: non-string needle entries and non-list needle (twin `or []` folds null/absent/empty to []; a non-empty string needle would iterate characters in Python). Sibling _canonical_tokens re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_equivalent_needles"
   ],
