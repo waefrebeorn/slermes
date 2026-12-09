@@ -795,6 +795,90 @@ int cc_has_compressed_summary_metadata(const json_t *message) {
     return 0;
 }
 
+/* PoP: cc_validate_summary_user_provenance @ agent/context_compressor.py:_validate_summary_user_provenance */
+/* Returns 0 when provenance is acceptable, 1 when Python would
+ * raise RuntimeError (invented user attribution). Mirrors
+ * _HISTORICAL_TASK_SECTION_RE search + sentinel comparison +
+ * "User asked:" scan. */
+static int cc_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+int cc_validate_summary_user_provenance(const char *summary, int has_user_turn) {
+    if (has_user_turn) return 0;
+    if (!summary) summary = "";
+    static const char NO_USER_SENTINEL[] =
+        "None. This session contains no user-authored turns.";
+    /* task_snapshot: section after first '\n' of the regex match,
+     * stripped; "" when no section matches. */
+    char snap[8192];
+    snap[0] = '\0';
+    const char *headers[2] = { "## Historical Task Snapshot", "## Active Task" };
+    const char *match_start = NULL;
+    const char *hdr_end = NULL;
+    for (int h = 0; h < 2; h++) {
+        size_t hl = strlen(headers[h]);
+        const char *p = summary;
+        while ((p = strstr(p, headers[h])) != NULL) {
+            if (p == summary || p[-1] == '\n') { match_start = p; hdr_end = p + hl; break; }
+            p++;
+        }
+        if (match_start) break;
+    }
+    if (match_start) {
+        /* \s*\n after header: whitespace run containing a newline. */
+        const char *q = hdr_end;
+        int saw_nl = 0;
+        while (*q && cc_is_ws((unsigned char)*q)) {
+            if (*q == '\n') saw_nl = 1;
+            q++;
+        }
+        if (saw_nl) {
+            /* section end: next line starting with "## " or EOS */
+            const char *end = q;
+            while (*end) {
+                const char *nl = strchr(end, '\n');
+                if (!nl) { end += strlen(end); break; }
+                if (strncmp(nl + 1, "## ", 3) == 0) { end = nl + 1; break; }
+                end = nl + 1;
+            }
+            /* group(0) = match_start..end; snapshot = after its
+             * first '\n', stripped. */
+            const char *body = strchr(match_start, '\n');
+            body = body ? body + 1 : end;
+            if (body > end) body = end;
+            while (body < end && cc_is_ws((unsigned char)*body)) body++;
+            const char *bend = end;
+            while (bend > body && cc_is_ws((unsigned char)bend[-1])) bend--;
+            size_t n = (size_t)(bend - body);
+            if (n >= sizeof(snap)) n = sizeof(snap) - 1;
+            memcpy(snap, body, n);
+            snap[n] = '\0';
+        }
+    }
+    int snapshot_ok = strcmp(snap, NO_USER_SENTINEL) == 0;
+    /* \bUser\s+asked\s*: case-insensitive */
+    int user_asked = 0;
+    for (const char *p = summary; *p; p++) {
+        if ((p == summary || !(isalnum((unsigned char)p[-1]) || p[-1] == '_')) &&
+            (p[0] == 'U' || p[0] == 'u') && (p[1] == 's' || p[1] == 'S') &&
+            (p[2] == 'e' || p[2] == 'E') && (p[3] == 'r' || p[3] == 'R')) {
+            const char *q = p + 4;
+            if (!cc_is_ws((unsigned char)*q)) continue;
+            while (cc_is_ws((unsigned char)*q)) q++;
+            if (!((q[0] == 'a' || q[0] == 'A') && (q[1] == 's' || q[1] == 'S') &&
+                  (q[2] == 'k' || q[2] == 'K') && (q[3] == 'e' || q[3] == 'E')))
+                continue;
+            q += 4;
+            if (!cc_is_ws((unsigned char)*q)) continue;
+            while (cc_is_ws((unsigned char)*q)) q++;
+            if (*q == ':') { user_asked = 1; break; }
+        }
+    }
+    if (!snapshot_ok || user_asked) return 1;
+    return 0;
+}
+
 /* ── #132934: a handoff the model PARAPHRASED behind the bracketed marker ────────────────────────────────
  * session_rules/turns.py:520-545. The marker alone is not enough (a reply may quote it while discussing
  * compaction), so the opening window must carry compaction vocabulary AND the body must keep a task section. */

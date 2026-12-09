@@ -3,15 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ctxc_u_validate_summary_user_provenance",
+  "c_fn": "cc_validate_summary_user_provenance",
   "py_module": "agent/context_compressor.py",
   "py_fn": "ContextCompressor._validate_summary_user_provenance",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"summary\": \"anything\", \"has_user_turn\": true}",
+    "{\"summary\": \"no section here\", \"has_user_turn\": false}",
+    "{\"summary\": \"## Historical Task Snapshot\\nNone. This session contains no user-authored turns.\", \"has_user_turn\": false}",
+    "{\"summary\": \"## Historical Task Snapshot\\nUser asked for X\", \"has_user_turn\": false}",
+    "{\"summary\": \"## Historical Task Snapshot\\nNone. This session contains no user-authored turns.\\nUser asked: hi\", \"has_user_turn\": false}",
+    "{\"summary\": \"## Active Task\\nNone. This session contains no user-authored turns.\", \"has_user_turn\": false}",
+    "{\"summary\": \"## Historical Task Snapshot\\nNone. This session contains no user-authored turns.\\n## Next Section\\nfoo\", \"has_user_turn\": false}",
+    "{\"summary\": \"prefix ## Historical Task Snapshot\\nNone. This session contains no user-authored turns.\", \"has_user_turn\": false}",
+    "{\"summary\": \"## Historical Task Snapshot\\n\\nNone. This session contains no user-authored turns.\\n\", \"has_user_turn\": false}",
+    "{\"summary\": \"\", \"has_user_turn\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +32,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_validate_summary_user_provenance",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new faithful port cc_validate_summary_user_provenance in context_compressor_pure.c (section-regex snapshot vs sentinel + User-asked scan); harness rewired from tab-packed fragment. wc_fast MATCH, 10 fixtures."
 }
