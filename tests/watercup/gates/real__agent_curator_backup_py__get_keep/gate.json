@@ -7,7 +7,18 @@
   "py_module": "agent/curator_backup.py",
   "py_fn": "get_keep",
   "inputs": [
-    "{\"expected\": \"2|9|1|2\"}"
+    "{}",
+    "{\"cfg\":{\"keep\":9}}",
+    "{\"cfg\":{\"keep\":0}}",
+    "{\"cfg\":{\"keep\":-3}}",
+    "{\"cfg\":{\"keep\":\"notanint\"}}",
+    "{\"cfg\":{\"keep\":\"12\"}}",
+    "{\"cfg\":{\"keep\":2.7}}",
+    "{\"cfg\":{\"keep\":true}}",
+    "{\"cfg\":{\"keep\":null}}",
+    "{\"cfg\":{\"keep\":\"1_0\"}}",
+    "{\"cfg\":null}",
+    "{\"cfg\":{\"keep\":\" 7 \"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +33,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to cub_get_keep (curator_backup_ports.c, new pure port) with twin strengthened to stub the fixture config section (the generated twin stubbed four fixed configs for every input); 12 cases (absent -> DEFAULT_KEEP=2, int passthrough, 0/-3 clamped to 1, unparseable string -> default, numeric string, float truncation, bool -> 1, null keep -> default, underscore numeric string, whitespace-padded string, null cfg -> exc:AttributeError). String coercion mirrors Python int() strictly (ws/sign/digits/single underscores). Unmeasured: config-file reading arm (_load_config itself); huge-string overflow beyond the 10^15 saturation.",
   "note": "PORTED (measured shape). Get keep arm (probe-adjusted)."
 }

@@ -27,15 +27,11 @@ class _Twin(TwinBase):
             mod = self._mod
             orig = mod._load_config
             try:
-                mod._load_config = lambda: {"keep": "notanint"}
-                a = mod.get_keep()
-                mod._load_config = lambda: {"keep": 9}
-                b = mod.get_keep()
-                mod._load_config = lambda: {"keep": 0}
-                c = mod.get_keep()
-                mod._load_config = lambda: {}
-                d = mod.get_keep()
-                return "%s|%s|%s|%s" % (a, b, c, d)
+                # Strengthened: the generated twin stubbed four
+                # fixed configs for every input. Stub the fixture
+                # config section instead (absent -> {}).
+                mod._load_config = lambda: fx["cfg"] if "cfg" in fx else {}
+                return str(mod.get_keep())
             finally:
                 mod._load_config = orig
         except BaseException as exc:

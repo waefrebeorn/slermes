@@ -91,6 +91,62 @@ char *cub_backup_cron_jobs_into(const char *dest) {
     return out;
 }
 
+/* PoP: get_keep @ agent/curator_backup.py:get_keep
+ * cfg is the curator.backup config section (or NULL for {}).
+ * Mirrors max(1, int(cfg.get("keep", 2))) with int() failures
+ * (TypeError/ValueError) falling back to DEFAULT_KEEP=2:
+ * numbers truncate toward zero, bools read 1/0, strings parse
+ * strictly (Python int(): surrounding ws, sign, digits with
+ * single underscores between digits), null/containers fail. */
+static int cub_py_int_node(const json_t *v, long *out) {
+    if (!v) return 0;
+    if (v->type == JSON_NUMBER) {
+        *out = (long)v->num_val;
+        return 1;
+    }
+    if (v->type == JSON_BOOL) {
+        *out = v->bool_val ? 1 : 0;
+        return 1;
+    }
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *s = v->str_val;
+        while (*s == 32 || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+        int neg = 0;
+        if (*s == '+' || *s == '-') { neg = (*s == '-'); s++; }
+        if (!(*s >= '0' && *s <= '9')) return 0;
+        long val = 0;
+        int prev_us = 0;
+        int any_digit = 0;
+        for (; *s; s++) {
+            if (*s >= '0' && *s <= '9') {
+                any_digit = 1;
+                prev_us = 0;
+                if (val < 1000000000000000L) val = val * 10 + (*s - '0');
+            } else if (*s == '_') {
+                if (prev_us || !any_digit) return 0;
+                prev_us = 1;
+            } else break;
+        }
+        if (prev_us || !any_digit) return 0;
+        while (*s == 32 || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+        if (*s != '\0') return 0;
+        *out = neg ? -val : val;
+        return 1;
+    }
+    return 0;
+}
+
+int cub_get_keep(const json_t *cfg) {
+    const int default_keep = 2;   /* Python DEFAULT_KEEP */
+    const json_t *keep = NULL;
+    if (cfg && cfg->type == JSON_OBJECT) keep = json_obj_get(cfg, "keep");
+    if (!keep) return default_keep;
+    long v;
+    if (!cub_py_int_node(keep, &v)) return default_keep;
+    if (v < 1) v = 1;
+    return (int)v;
+}
+
 /* PoP: cub_utc_id @ agent/curator_backup.py:_utc_id */
 char *cub_utc_id(const char *now_iso) {
     /* Python: (now.replace(microsecond=0)).isoformat()
