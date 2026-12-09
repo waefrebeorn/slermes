@@ -1,34 +1,29 @@
-/* gate: port__hermes_cli_focus_view_py__would_display_tool_line — traced copy of fv_would_display_tool_line (scalar_multi) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern bool fv_would_display_tool_line(const char *mode_str,
-                                 bool mode_is_bool,
-                                 bool mode_bool_val,
-                                 const char *function_name,
-                                 const char *last_tool_name);
+extern bool fv26_would_display_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("fv26_would_display_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = fv26_would_display_json(fx);
+    WCUP_VALSTR(r ? "true" : "false");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("fv26_would_display_json");
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s fv_would_display_tool_line <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("fv_would_display_tool_line");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    bool result = fv_would_display_tool_line(argv[i], (int)strtol(argv[2 + (i - 2 + 1) % 5], NULL, 10), (int)strtol(argv[2 + (i - 2 + 2) % 5], NULL, 10), argv[2 + (i - 2 + 3) % 5], argv[2 + (i - 2 + 4) % 5]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? "true" : "false");
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("fv_would_display_tool_line");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

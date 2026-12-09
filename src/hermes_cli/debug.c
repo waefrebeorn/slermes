@@ -1037,3 +1037,29 @@ char *dbg_pending_file_json(const json_t *fx) {
     asprintf(&out, "%s/pastes/pending.json", home);
     return out;
 }
+
+/* ── Fixture-shaped debug port (batch 26) ──────────────────────────── */
+
+/* PoP: dbg26_extract_paste_id_json @ hermes_cli/debug.py:_extract_paste_id */
+/* fx = {"url": str} → id or "null" */
+char *dbg26_extract_paste_id_json(const json_t *fx) {
+    const json_t *uv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "url") : NULL;
+    const char *url = (uv && uv->type == JSON_STRING && uv->str_val) ? uv->str_val : "";
+    char buf[1200];
+    const char *q = url;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r' || q[len-1] == '/')) len--;
+    if (len >= sizeof(buf)) len = sizeof(buf) - 1;
+    memcpy(buf, q, len);
+    buf[len] = '\0';
+    static const char *const PREFIXES[] = {"https://paste.rs/", "http://paste.rs/", NULL};
+    for (int i = 0; PREFIXES[i]; i++) {
+        size_t pl = strlen(PREFIXES[i]);
+        if (len >= pl && strncmp(buf, PREFIXES[i], pl) == 0) {
+            return strdup(buf + pl);
+        }
+    }
+    return strdup("null");
+}

@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "fv_resolve_focus_arg",
+  "c_fn": "fv26_resolve_focus_arg_json",
   "py_module": "hermes_cli/focus_view.py",
   "py_fn": "resolve_focus_arg",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"arg\": \"\", \"current\": true}",
+    "{\"arg\": \"toggle\", \"current\": false}",
+    "{\"arg\": \"on\", \"current\": false}",
+    "{\"arg\": \"OFF\", \"current\": true}",
+    "{\"arg\": \"status\", \"current\": true}",
+    "{\"arg\": \"bogus\", \"current\": true}",
+    "{\"arg\": \"?\", \"current\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new fv26_resolve_focus_arg_json. wc_fast MATCH, 7 fixtures."
 }

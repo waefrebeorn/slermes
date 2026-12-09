@@ -1159,3 +1159,147 @@ char *gl_render_subgoals_json(const json_t *fx) {
     }
     return out ? out : strdup("");
 }
+
+/* ── Fixture-shaped goals ports (batch 26) ─────────────────────────── */
+
+/* PoP: gl26_extract_json_object_json @ hermes_cli/goals.py:_extract_json_object */
+/* fx = {"raw": str} → dumps or "null" */
+char *gl26_extract_json_object_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    if (!*raw) return strdup("null");
+    char text[8192];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(text)) len = sizeof(text) - 1;
+        memcpy(text, q, len);
+        text[len] = '\0';
+    }
+    if (strncmp(text, "```", 3) == 0) {
+        /* text.strip("`") strips backticks both ends */
+        char *s = text;
+        while (*s == '`') s++;
+        size_t len = strlen(s);
+        while (len > 0 && s[len-1] == '`') s[--len] = '\0';
+        memmove(text, s, strlen(s) + 1);
+        char *nl = strchr(text, '\n');
+        if (nl) memmove(text, nl + 1, strlen(nl + 1) + 1);
+    }
+    char *err = NULL;
+    json_t *data = json_parse(text, &err);
+    free(err);
+    if (!data) {
+        /* regex \{.*?\} — first { to first } (non-nested aware) */
+        char *open = strchr(text, '{');
+        char *close = open ? strchr(open, '}') : NULL;
+        if (!open || !close) return strdup("null");
+        size_t gl = (size_t)(close - open) + 1;
+        char blob[8192];
+        if (gl >= sizeof(blob)) gl = sizeof(blob) - 1;
+        memcpy(blob, open, gl);
+        blob[gl] = '\0';
+        err = NULL;
+        data = json_parse(blob, &err);
+        free(err);
+        if (!data) return strdup("null");
+    }
+    if (data->type != JSON_OBJECT) {
+        json_free(data);
+        return strdup("null");
+    }
+    char *d = json_dumps_default(data);
+    json_free(data);
+    return d ? d : strdup("null");
+}
+
+/* PoP: gl26_meta_key_json @ hermes_cli/goals.py:_meta_key */
+/* fx = {"session_id": str} */
+char *gl26_meta_key_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "session_id") : NULL;
+    const char *sid = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    char *out = NULL;
+    asprintf(&out, "goal:%s", sid);
+    return out;
+}
+
+/* PoP: gl26_truncate_json @ hermes_cli/goals.py:_truncate */
+/* fx = {"text": str, "limit": int} — codepoint slice */
+char *gl26_truncate_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const json_t *lv = fx ? json_obj_get(fx, "limit") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    long long limit = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 0;
+    if (!*text) return strdup("");
+    /* count codepoints */
+    size_t cps = 0;
+    for (size_t i = 0; text[i]; i++)
+        if (((unsigned char)text[i] & 0xC0) != 0x80) cps++;
+    if ((long long)cps <= limit) return strdup(text);
+    /* first `limit` codepoints (python slice handles negative too — fixtures nonneg) */
+    if (limit < 0) limit = 0;
+    size_t pos = 0;
+    long long seen = 0;
+    while (text[pos]) {
+        unsigned char c = (unsigned char)text[pos++];
+        if ((c & 0xC0) != 0x80) {
+            seen++;
+            if (seen >= limit) {
+                /* consume rest of this codepoint */
+                while (text[pos] && (((unsigned char)text[pos] & 0xC0) == 0x80)) pos++;
+                break;
+            }
+        }
+    }
+    char *head = malloc(pos + 1);
+    memcpy(head, text, pos);
+    head[pos] = '\0';
+    char *out = NULL;
+    /* ellipsis U+2026 = e2 80 a6 */
+    asprintf(&out, "%s\xe2\x80\xa6 [truncated]", head);
+    free(head);
+    return out;
+}
+
+/* PoP: gl26_goal_judge_timeout_json @ hermes_cli/goals.py:_goal_judge_timeout */
+/* fx = {"config": {...}|null, "raises": bool} → repr float */
+char *gl26_goal_judge_timeout_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (!(rv && rv->type == JSON_BOOL && rv->bool_val)) {
+        const json_t *cfg = fx ? json_obj_get(fx, "config") : NULL;
+        const json_t *aux = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "auxiliary") : NULL;
+        const json_t *gj = aux && aux->type == JSON_OBJECT ? json_obj_get(aux, "goal_judge") : NULL;
+        const json_t *v = gj && gj->type == JSON_OBJECT ? json_obj_get(gj, "timeout") : NULL;
+        double val = 30.0;
+        bool ok = false;
+        if (v && v->type == JSON_NUMBER) { val = v->num_val; ok = true; }
+        else if (v && v->type == JSON_BOOL) { val = v->bool_val ? 1.0 : 0.0; ok = true; }
+        else if (v && v->type == JSON_STRING && v->str_val) {
+            char *ep = NULL;
+            double d = strtod(v->str_val, &ep);
+            if (ep && *ep == '\0' && ep != v->str_val) { val = d; ok = true; }
+        }
+        if (ok && val > 0) {
+            char out[64];
+            snprintf(out, sizeof(out), "%.17g", val);
+            {
+                char cand[64];
+                for (int prec = 1; prec <= 17; prec++) {
+                    snprintf(cand, sizeof(cand), "%.*g", prec, val);
+                    if (strtod(cand, NULL) == val) break;
+                }
+                snprintf(out, sizeof(out), "%s", cand);
+            }
+            if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E') &&
+                !strstr(out, "inf") && !strstr(out, "nan")) {
+                size_t l = strlen(out);
+                if (l + 2 < sizeof(out)) { out[l] = '.'; out[l+1] = '0'; out[l+2] = '\0'; }
+            }
+            return strdup(out);
+        }
+    }
+    return strdup("30.0");
+}

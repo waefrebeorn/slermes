@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "goal_judge_extract_json_object",
+  "c_fn": "gl26_extract_json_object_json",
   "py_module": "hermes_cli/goals.py",
   "py_fn": "_extract_json_object",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw_hex\": \"7b2261223a20317d\"}",
+    "{\"raw_hex\": \"6060606a736f6e0a7b2262223a20327d0a606060\"}",
+    "{\"raw_hex\": \"707265666978207b2263223a20337d20737566666978\"}",
+    "{\"raw_hex\": \"6e6f206a736f6e2068657265\"}",
+    "{\"raw_hex\": \"\"}",
+    "{\"raw_hex\": \"5b312c20325d\"}",
+    "{\"raw_hex\": \"7b626164206a736f6e7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new gl26_extract_json_object_json (hex-wrapped). wc_fast MATCH, 7 fixtures."
 }

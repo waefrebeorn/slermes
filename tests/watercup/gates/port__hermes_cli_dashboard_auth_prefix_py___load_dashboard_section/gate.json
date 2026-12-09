@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_hermes_cli_dashboard_auth_prefix__load_dashboard_section",
+  "c_fn": "px26_load_section_json",
   "py_module": "hermes_cli/dashboard_auth/prefix.py",
   "py_fn": "_load_dashboard_section",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config\": {\"dashboard\": {\"public_url\": \"https://x.example\", \"a\": 1}}}",
+    "{\"config\": {\"dashboard\": \"nope\"}}",
+    "{\"config\": {}}",
+    "{\"config\": null}",
+    "{\"raises\": true, \"config\": {\"dashboard\": {\"a\": 1}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new px26_load_section_json (load_config seam). wc_fast MATCH, 5 fixtures."
 }

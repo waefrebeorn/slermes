@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "shape",
+  "c_fn": "dp26_is_desktop_serve_json",
   "py_module": "hermes_cli/dashboard_procs.py",
   "py_fn": "_is_desktop_local_serve_cmdline",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"command\": \"hermes serve --host 127.0.0.1 --port 0\"}",
+    "{\"command\": \"hermes serve --host localhost --port 0\"}",
+    "{\"command\": \"hermes serve --host 127.0.0.1 --port 9119\"}",
+    "{\"command\": \"hermes serve --host 100.64.1.2 --port 0\"}",
+    "{\"command\": \"hermes dashboard --port 0\"}",
+    "{\"command\": \"python -m hermes_cli.main serve --host=127.0.0.1 --port=0\"}",
+    "{\"command\": \"hermes --profile work serve --host 127.0.0.1 --port 0\", \"value_flags\": [\"--profile\"]}",
+    "{\"command\": \"vim notes about hermes serve\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +33,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new dp26_is_desktop_serve_json (value_flags seam). wc_fast MATCH, 8 fixtures."
 }

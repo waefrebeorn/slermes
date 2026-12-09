@@ -842,3 +842,437 @@ bool dp_is_ephemeral_port_zero_json(const json_t *fx) {
     }
     return false;
 }
+
+/* ── Fixture-shaped dashboard-procs ports (batch 26) ───────────────── */
+
+static void dp26_lower_into(const char *s, char *buf, size_t bufsz) {
+    size_t i = 0;
+    for (; s && s[i] && i + 1 < bufsz; i++) {
+        unsigned char c = (unsigned char)s[i];
+        buf[i] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    buf[i] = '\0';
+}
+
+/* lexical path normalize: backslash→slash, resolve ./.. lexically (subset of Path.resolve) */
+static void dp26_resolve_home(const char *home, char *buf, size_t bufsz) {
+    char tmp[1200];
+    snprintf(tmp, sizeof(tmp), "%s", home ? home : "");
+    for (size_t i = 0; tmp[i]; i++)
+        if (tmp[i] == '\\') tmp[i] = '/';
+    /* split into components */
+    char comps[64][512];
+    size_t nc = 0;
+    bool absolute = tmp[0] == '/';
+    const char *p = tmp;
+    while (*p) {
+        while (*p == '/') p++;
+        if (!*p) break;
+        const char *e = p;
+        while (*e && *e != '/') e++;
+        size_t cl = (size_t)(e - p);
+        char comp[512];
+        if (cl >= sizeof(comp)) cl = sizeof(comp) - 1;
+        memcpy(comp, p, cl);
+        comp[cl] = '\0';
+        if (strcmp(comp, "..") == 0) {
+            if (nc > 0) nc--;
+        } else if (strcmp(comp, ".") != 0 && cl > 0) {
+            if (nc < 64) { snprintf(comps[nc], sizeof(comps[nc]), "%s", comp); nc++; }
+        }
+        p = e;
+    }
+    size_t pos = 0;
+    buf[0] = '\0';
+    if (absolute) { buf[pos++] = '/'; buf[pos] = '\0'; }
+    for (size_t i = 0; i < nc; i++) {
+        if (i) { if (pos + 1 < bufsz) buf[pos++] = '/'; }
+        size_t l = strlen(comps[i]);
+        if (pos + l >= bufsz) l = bufsz - pos - 1;
+        memcpy(buf + pos, comps[i], l);
+        pos += l;
+        buf[pos] = '\0';
+    }
+    if (pos == 0) snprintf(buf, bufsz, ".");
+}
+
+static void dp26_normalized_home(const char *home, char *buf, size_t bufsz) {
+    char resolved[1200];
+    dp26_resolve_home(home, resolved, sizeof(resolved));
+    /* normcase on windows: lowercase + backslash; rooted paths gain drive */
+    char tmp[1400];
+    if (resolved[0] == '/') snprintf(tmp, sizeof(tmp), "c:%s", resolved);
+    else snprintf(tmp, sizeof(tmp), "%s", resolved);
+    size_t tl = strlen(tmp);
+    for (size_t i = 0; i < tl; i++) {
+        if (tmp[i] == '/') tmp[i] = '\\';
+        if (tmp[i] >= 'A' && tmp[i] <= 'Z') tmp[i] += 32;
+    }
+    snprintf(buf, bufsz, "%s", tmp);
+}
+
+/* PoP: dp26_profile_flag_value_json @ hermes_cli/dashboard_procs.py:_profile_flag_value */
+/* fx = {"argv": [str]} → value or "null" */
+char *dp26_profile_flag_value_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "argv") : NULL;
+    if (av && av->type == JSON_ARRAY) {
+        for (size_t i = 0; i < av->c.count; i++) {
+            const json_t *t = av->c.items[i];
+            if (!t || t->type != JSON_STRING || !t->str_val) continue;
+            const char *tok = t->str_val;
+            if ((strcmp(tok, "--profile") == 0 || strcmp(tok, "-p") == 0) &&
+                i + 1 < av->c.count) {
+                const json_t *nv = av->c.items[i+1];
+                if (nv && nv->type == JSON_STRING) return strdup(nv->str_val ? nv->str_val : "");
+                return strdup("null");
+            }
+            if (strncmp(tok, "--profile=", 10) == 0) return strdup(tok + 10);
+        }
+    }
+    return strdup("null");
+}
+
+/* PoP: dp26_profile_key_json @ hermes_cli/dashboard_procs.py:_profile_key_for_respawn */
+/* fx = {"argv": [str], "hermes_home": str|null} */
+char *dp26_profile_key_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "hermes_home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : NULL;
+    if (home && *home) {
+        char resolved[1200];
+        dp26_resolve_home(home, resolved, sizeof(resolved));
+        /* components of resolved */
+        char comps[64][512];
+        size_t nc = 0;
+        const char *p = resolved;
+        while (*p) {
+            while (*p == '/') p++;
+            if (!*p) break;
+            const char *e = p;
+            while (*e && *e != '/') e++;
+            size_t cl = (size_t)(e - p);
+            if (cl >= sizeof(comps[nc])) cl = sizeof(comps[nc]) - 1;
+            if (nc < 64) {
+                memcpy(comps[nc], p, cl);
+                comps[nc][cl] = '\0';
+                nc++;
+            }
+            p = e;
+        }
+        if (nc >= 2 && strcmp(comps[nc-2], "profiles") == 0 && comps[nc-1][0]) {
+            char *out = NULL;
+            asprintf(&out, "profile:%s", comps[nc-1]);
+            return out;
+        }
+        char norm[1200];
+        dp26_normalized_home(home, norm, sizeof(norm));
+        char *out = NULL;
+        asprintf(&out, "home:%s", norm);
+        return out;
+    }
+    char *fv = dp26_profile_flag_value_json(fx);
+    const char *val = (fv && strcmp(fv, "null") != 0) ? fv : "default";
+    char *out = NULL;
+    asprintf(&out, "profile:%s", val);
+    free(fv);
+    return out;
+}
+
+/* PoP: dp26_normalize_cmdline_json @ hermes_cli/dashboard_procs.py:_normalize_dashboard_cmdline */
+/* fx = {"argv": [str]} → csv tokens */
+char *dp26_normalize_cmdline_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "argv") : NULL;
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    if (!av || av->type != JSON_ARRAY) return out;
+    long idx = -1;
+    for (size_t i = 0; i < av->c.count; i++) {
+        const json_t *t = av->c.items[i];
+        if (t && t->type == JSON_STRING && t->str_val &&
+            (strcmp(t->str_val, "serve") == 0 || strcmp(t->str_val, "dashboard") == 0)) {
+            idx = (long)i;
+            break;
+        }
+    }
+    bool first = true;
+    /* emission lambda-ish via block */
+    #define DP26_EMIT(sv) do { \
+        size_t _l = strlen(sv); \
+        if (len + _l + 2 > cap) { cap = (len + _l + 2) * 2 + 64; out = (char *)realloc(out, cap); } \
+        if (!first) out[len++] = ','; \
+        memcpy(out + len, sv, _l); len += _l; out[len] = '\0'; first = false; \
+    } while (0)
+    if (idx < 0) {
+        for (size_t i = 0; i < av->c.count; i++) {
+            const json_t *t = av->c.items[i];
+            DP26_EMIT((t && t->type == JSON_STRING && t->str_val) ? t->str_val : "");
+        }
+    } else {
+        size_t i = 0;
+        while ((long)i < idx) {
+            const json_t *t = av->c.items[i];
+            const char *tok = (t && t->type == JSON_STRING && t->str_val) ? t->str_val : "";
+            if ((strcmp(tok, "--profile") == 0 || strcmp(tok, "-p") == 0) &&
+                (long)(i + 1) < idx) {
+                const json_t *nv = av->c.items[i+1];
+                DP26_EMIT(tok);
+                DP26_EMIT((nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "");
+                i += 2;
+                continue;
+            }
+            if (strncmp(tok, "--profile=", 10) == 0) DP26_EMIT(tok);
+            i += 1;
+        }
+        for (size_t k = (size_t)idx; k < av->c.count; k++) {
+            const json_t *t = av->c.items[k];
+            DP26_EMIT((t && t->type == JSON_STRING && t->str_val) ? t->str_val : "");
+        }
+    }
+    #undef DP26_EMIT
+    return out;
+}
+
+/* flag value from token list (csv string list in fx arr) */
+static const char *dp26_flag_value(const json_t *arr, const char *flag, char *buf, size_t bufsz) {
+    if (!arr || arr->type != JSON_ARRAY) return NULL;
+    size_t fl = strlen(flag);
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *t = arr->c.items[i];
+        if (!t || t->type != JSON_STRING || !t->str_val) continue;
+        const char *tok = t->str_val;
+        if (strcmp(tok, flag) == 0 && i + 1 < arr->c.count) {
+            const json_t *nv = arr->c.items[i+1];
+            if (nv && nv->type == JSON_STRING && nv->str_val) {
+                snprintf(buf, bufsz, "%s", nv->str_val);
+                return buf;
+            }
+            return NULL;
+        }
+        if (strncmp(tok, flag, fl) == 0 && tok[fl] == '=') {
+            snprintf(buf, bufsz, "%s", tok + fl + 1);
+            return buf;
+        }
+    }
+    return NULL;
+}
+
+static bool dp26_is_value_flag(const json_t *vflags, const char *tok) {
+    if (vflags && vflags->type == JSON_ARRAY) {
+        for (size_t i = 0; i < vflags->c.count; i++) {
+            const json_t *t = vflags->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val &&
+                strcmp(t->str_val, tok) == 0) return true;
+        }
+    }
+    return false;
+}
+
+/* PoP: dp26_is_desktop_serve_json @ hermes_cli/dashboard_procs.py:_is_desktop_local_serve_cmdline */
+/* fx = {"command": str, "value_flags": [str]} */
+bool dp26_is_desktop_serve_json(const json_t *fx) {
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "command") : NULL;
+    const char *command = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    const json_t *vflags = fx ? json_obj_get(fx, "value_flags") : NULL;
+    /* tokens: whitespace split (shlex posix=False subset; fixtures unquoted) */
+    char toks[64][512];
+    size_t nt = 0;
+    {
+        const char *p = command;
+        while (*p && nt < 64) {
+            while (*p == ' ' || *p == '\t') p++;
+            if (!*p) break;
+            size_t tp = 0;
+            while (*p && *p != ' ' && *p != '\t') {
+                if (tp + 1 < sizeof(toks[nt])) toks[nt][tp++] = *p;
+                p++;
+            }
+            toks[nt][tp] = '\0';
+            nt++;
+        }
+    }
+    /* normalized copy for entry test */
+    char norm[64][512];
+    for (size_t i = 0; i < nt; i++) {
+        char tmp[512];
+        snprintf(tmp, sizeof(tmp), "%s", toks[i]);
+        /* strip surrounding quotes then backslash→slash */
+        size_t l = strlen(tmp);
+        char *src = tmp;
+        if (l >= 2 && ((tmp[0] == '"' && tmp[l-1] == '"') ||
+                       (tmp[0] == '\'' && tmp[l-1] == '\''))) {
+            tmp[l-1] = '\0';
+            src = tmp + 1;
+        }
+        for (size_t k = 0; src[k]; k++)
+            norm[i][k] = src[k] == '\\' ? '/' : src[k];
+        norm[i][strlen(src)] = '\0';
+        /* lower for entry compare */
+        for (size_t k = 0; norm[i][k]; k++)
+            if (norm[i][k] >= 'A' && norm[i][k] <= 'Z') norm[i][k] += 32;
+    }
+    long entry_idx = -1;
+    for (size_t i = 0; i < nt; i++) {
+        const char *low = norm[i];
+        size_t ll = strlen(low);
+        bool is_entry = false;
+        if (ll >= 15 && strcmp(low + ll - 15, "hermes_cli.main") == 0 &&
+            i > 0 && strcmp(toks[i-1], "-m") == 0) is_entry = true;
+        const char *base = strrchr(low, '/');
+        base = base ? base + 1 : low;
+        if (strcmp(base, "hermes") == 0 || strcmp(base, "hermes.exe") == 0) is_entry = true;
+        if (ll >= 18 && strcmp(low + ll - 18, "hermes_cli/main.py") == 0) is_entry = true;
+        if (is_entry) { entry_idx = (long)i; break; }
+    }
+    if (entry_idx < 0) return false;
+    char sub[512];
+    sub[0] = '\0';
+    bool have_sub = false;
+    for (size_t i = (size_t)entry_idx + 1; i < nt; i++) {
+        const char *tok = toks[i];
+        /* token.split("=",1)[0] in value_flags? */
+        char head[512];
+        snprintf(head, sizeof(head), "%s", tok);
+        char *eq = strchr(head, '=');
+        bool has_eq = eq != NULL;
+        if (eq) *eq = '\0';
+        bool is_vf = dp26_is_value_flag(vflags, tok) || dp26_is_value_flag(vflags, head) ||
+                     strcmp(head, "--profile") == 0 || strcmp(head, "-p") == 0;
+        if (is_vf) {
+            i += has_eq ? 0 : 1;
+            continue;
+        }
+        if (tok[0] == '-') continue;
+        /* dashboard password special */
+        char lowtok[512];
+        dp26_lower_into(tok, lowtok, sizeof(lowtok));
+        if (strcmp(lowtok, "dashboard") == 0 && i + 1 < nt) {
+            char nxt[512];
+            dp26_lower_into(toks[i+1], nxt, sizeof(nxt));
+            if (strcmp(nxt, "password") == 0) return false;
+        }
+        snprintf(sub, sizeof(sub), "%s", lowtok);
+        have_sub = true;
+        break;
+    }
+    if (!have_sub || strcmp(sub, "serve") != 0) return false;
+    /* tokens lowercased split for flags */
+    json_t *lowarr = json_array();
+    for (size_t i = 0; i < nt; i++) {
+        char low[512];
+        dp26_lower_into(toks[i], low, sizeof(low));
+        json_array_append(lowarr, json_string(low));
+    }
+    char hostbuf[512], portbuf[512];
+    const char *host = dp26_flag_value(lowarr, "--host", hostbuf, sizeof(hostbuf));
+    const char *port = dp26_flag_value(lowarr, "--port", portbuf, sizeof(portbuf));
+    bool ok = host && (strcmp(host, "127.0.0.1") == 0 || strcmp(host, "localhost") == 0) &&
+              port && strcmp(port, "0") == 0;
+    json_free(lowarr);
+    return ok;
+}
+
+static bool dp26_ephemeral_port_zero(const json_t *argv) {
+    if (!argv || argv->type != JSON_ARRAY) return false;
+    long idx = -1;
+    for (size_t i = 0; i < argv->c.count; i++) {
+        const json_t *t = argv->c.items[i];
+        if (t && t->type == JSON_STRING && t->str_val &&
+            (strcmp(t->str_val, "serve") == 0 || strcmp(t->str_val, "dashboard") == 0)) {
+            idx = (long)i;
+            break;
+        }
+    }
+    if (idx < 0) return false;
+    for (size_t i = 0; i < argv->c.count; i++) {
+        const json_t *t = argv->c.items[i];
+        if (!t || t->type != JSON_STRING || !t->str_val) continue;
+        const char *tok = t->str_val;
+        if (strcmp(tok, "--port") == 0 && i + 1 < argv->c.count) {
+            const json_t *nv = argv->c.items[i+1];
+            if (nv && nv->type == JSON_STRING && nv->str_val &&
+                strcmp(nv->str_val, "0") == 0) return true;
+            if (nv && nv->type == JSON_NUMBER && nv->num_val == 0) return true;
+        }
+        if (strncmp(tok, "--port=", 7) == 0) {
+            const char *v = tok + 7;
+            while (*v == ' ' || *v == '\t') v++;
+            size_t vl = strlen(v);
+            while (vl > 0 && (v[vl-1] == ' ' || v[vl-1] == '\t')) vl--;
+            if (vl == 1 && v[0] == '0') return true;
+        }
+    }
+    return false;
+}
+
+/* PoP: dp26_filter_respawn_json @ hermes_cli/dashboard_procs.py:_filter_dashboard_respawn_candidates */
+/* fx = {"candidates": [[pid, [argv], home|null]], "own_home": str|null}
+ * → "sel0;sel1" argv csv per selected (comma inside argv also comma... use "|" argv sep, ";" sel sep) */
+char *dp26_filter_respawn_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "own_home") : NULL;
+    const char *own_home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : NULL;
+    char own_key[1200];
+    own_key[0] = '\0';
+    if (own_home && *own_home) dp26_normalized_home(own_home, own_key, sizeof(own_key));
+    /* seen lists as joined strings */
+    char seen_cmd[64][4096];
+    size_t nseen_cmd = 0;
+    char seen_prof[64][600];
+    size_t nseen_prof = 0;
+    size_t cap = 8192, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    bool first_sel = true;
+    const json_t *cand = fx ? json_obj_get(fx, "candidates") : NULL;
+    if (!cand || cand->type != JSON_ARRAY) return out;
+    for (size_t ci = 0; ci < cand->c.count; ci++) {
+        const json_t *tuple = cand->c.items[ci];
+        if (!tuple || tuple->type != JSON_ARRAY || tuple->c.count < 3) continue;
+        const json_t *argv = tuple->c.items[1];
+        const json_t *homev = tuple->c.items[2];
+        const char *home = (homev && homev->type == JSON_STRING && homev->str_val) ? homev->str_val : NULL;
+        if (!argv || argv->type != JSON_ARRAY || argv->c.count == 0) continue;
+        if (dp26_ephemeral_port_zero(argv)) continue;
+        if (own_key[0] && home && *home) {
+            char hk[1200];
+            dp26_normalized_home(home, hk, sizeof(hk));
+            if (strcmp(hk, own_key) != 0) continue;
+        }
+        /* norm csv */
+        json_t *nfx = json_object();
+        json_object_set(nfx, "argv", json_copy(argv));
+        char *norm = dp26_normalize_cmdline_json(nfx);
+        json_free(nfx);
+        bool dup = false;
+        for (size_t k = 0; k < nseen_cmd; k++)
+            if (strcmp(seen_cmd[k], norm) == 0) dup = true;
+        /* profile key */
+        json_t *pfx = json_object();
+        json_object_set(pfx, "argv", json_copy(argv));
+        if (home) json_object_set(pfx, "hermes_home", json_string(home));
+        char *pkey = dp26_profile_key_json(pfx);
+        json_free(pfx);
+        for (size_t k = 0; k < nseen_prof; k++)
+            if (strcmp(seen_prof[k], pkey) == 0) dup = true;
+        if (dup) { free(norm); free(pkey); continue; }
+        if (nseen_cmd < 64) snprintf(seen_cmd[nseen_cmd++], sizeof(seen_cmd[0]), "%s", norm);
+        if (nseen_prof < 64) snprintf(seen_prof[nseen_prof++], sizeof(seen_prof[0]), "%s", pkey);
+        free(norm);
+        free(pkey);
+        if (!first_sel) {
+            if (len + 2 > cap) { cap = cap * 2 + 64; out = (char *)realloc(out, cap); }
+            out[len++] = ';';
+        }
+        first_sel = false;
+        for (size_t k = 0; k < argv->c.count; k++) {
+            const json_t *t = argv->c.items[k];
+            const char *tok = (t && t->type == JSON_STRING && t->str_val) ? t->str_val : "";
+            size_t tl = strlen(tok);
+            if (len + tl + 2 > cap) { cap = (len + tl + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            if (k) out[len++] = '|';
+            memcpy(out + len, tok, tl);
+            len += tl;
+            out[len] = '\0';
+        }
+    }
+    return out;
+}

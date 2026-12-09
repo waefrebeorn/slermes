@@ -1,22 +1,18 @@
-"""twin for hermes_cli/goals.py:_meta_key."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/goals.py:_meta_key.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/goals.py"
     PY_FN = "_meta_key"
-    C_FN = "_meta_key"
+    C_FN = "gl26_meta_key_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("session_id") or "s1"))
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.goals")
+        return mod._meta_key(fx.get("session_id") or "")
 
     def norm(self, c, result):
         c.valstr(result)

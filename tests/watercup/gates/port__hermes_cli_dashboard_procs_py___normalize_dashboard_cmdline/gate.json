@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "dashboard_procs_normalize_dashboard_cmdline",
+  "c_fn": "dp26_normalize_cmdline_json",
   "py_module": "hermes_cli/dashboard_procs.py",
   "py_fn": "_normalize_dashboard_cmdline",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"argv\": [\"hermes\", \"serve\", \"--port\", \"9119\"]}",
+    "{\"argv\": [\"hermes\", \"--profile\", \"work\", \"serve\", \"--port\", \"9119\"]}",
+    "{\"argv\": [\"hermes\", \"-p\", \"work\", \"dashboard\"]}",
+    "{\"argv\": [\"hermes\", \"chat\"]}",
+    "{\"argv\": [\"--profile=dev\", \"hermes\", \"serve\"]}",
+    "{\"argv\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +34,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new dp26_normalize_cmdline_json. wc_fast MATCH, 6 fixtures."
 }

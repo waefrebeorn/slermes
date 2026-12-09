@@ -620,3 +620,69 @@ int cmd_fallback_clear(void) {
     printf("\n  Fallback chain cleared.\n\n");
     return 0;
 }
+
+/* ── Fixture-shaped fallback ports (batch 26) ──────────────────────── */
+
+static const char *fb26_str_or_q(const json_t *o, const char *key) {
+    const json_t *v = o ? json_obj_get(o, key) : NULL;
+    if (v && v->type == JSON_STRING && v->str_val && v->str_val[0]) return v->str_val;
+    return "?";
+}
+
+static const char *fb26_stripq(const char *s) {
+    /* (x or "?").strip() or "?" */
+    const char *q = s ? s : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    return q;
+}
+
+/* PoP: fb26_describe_primary_json @ hermes_cli/fallback_cmd.py:_describe_primary */
+/* fx = {"config": {...}} → text or "null" */
+char *fb26_describe_primary_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "config") : NULL;
+    const json_t *model_cfg = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "model") : NULL;
+    if (model_cfg && model_cfg->type == JSON_OBJECT) {
+        const char *provider_raw = fb26_str_or_q(model_cfg, "provider");
+        const char *model_raw = "?", *def_raw = NULL;
+        const json_t *dv = json_obj_get(model_cfg, "default");
+        if (dv && dv->type == JSON_STRING && dv->str_val && dv->str_val[0]) def_raw = dv->str_val;
+        const json_t *mv = json_obj_get(model_cfg, "model");
+        if (mv && mv->type == JSON_STRING && mv->str_val && mv->str_val[0]) model_raw = mv->str_val;
+        if (def_raw) model_raw = def_raw;
+        /* (x or "?").strip() or "?" */
+        const char *pq = fb26_stripq(provider_raw);
+        size_t pl = strlen(pq);
+        while (pl > 0 && (pq[pl-1] == ' ' || pq[pl-1] == '\t' || pq[pl-1] == '\n' || pq[pl-1] == '\r')) pl--;
+        const char *mq = fb26_stripq(model_raw);
+        size_t ml = strlen(mq);
+        while (ml > 0 && (mq[ml-1] == ' ' || mq[ml-1] == '\t' || mq[ml-1] == '\n' || mq[ml-1] == '\r')) ml--;
+        char *out = NULL;
+        asprintf(&out, "%.*s  (via %.*s)", (int)(ml ? ml : 1), ml ? mq : "?", (int)(pl ? pl : 1), pl ? pq : "?");
+        return out;
+    }
+    if (model_cfg && model_cfg->type == JSON_STRING && model_cfg->str_val) {
+        const char *q = fb26_stripq(model_cfg->str_val);
+        size_t l = strlen(q);
+        while (l > 0 && (q[l-1] == ' ' || q[l-1] == '\t' || q[l-1] == '\n' || q[l-1] == '\r')) l--;
+        if (l == 0) return strdup("null");
+        char *out = malloc(l + 1);
+        memcpy(out, q, l);
+        out[l] = '\0';
+        return out;
+    }
+    return strdup("null");
+}
+
+/* PoP: fb26_format_entry_json @ hermes_cli/fallback_cmd.py:_format_entry */
+/* fx = {"entry": {...}} */
+char *fb26_format_entry_json(const json_t *fx) {
+    const json_t *entry = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entry") : NULL;
+    const char *model = fb26_str_or_q(entry, "model");
+    const char *provider = fb26_str_or_q(entry, "provider");
+    const json_t *bv = entry ? json_obj_get(entry, "base_url") : NULL;
+    const char *base = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : NULL;
+    char *out = NULL;
+    if (base && *base) asprintf(&out, "%s  (via %s)  [%s]", model, provider, base);
+    else asprintf(&out, "%s  (via %s)", model, provider);
+    return out;
+}

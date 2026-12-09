@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "dashboard_procs_filter_dashboard_respawn_candidates",
+  "c_fn": "dp26_filter_respawn_json",
   "py_module": "hermes_cli/dashboard_procs.py",
   "py_fn": "_filter_dashboard_respawn_candidates",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"candidates\": [[1, [\"hermes\", \"serve\", \"--port\", \"9119\"], \"/srv/hermes\"]], \"own_home\": \"/srv/hermes\"}",
+    "{\"candidates\": [[1, [\"hermes\", \"serve\", \"--port\", \"0\"], \"/srv/hermes\"]], \"own_home\": \"/srv/hermes\"}",
+    "{\"candidates\": [[1, [\"hermes\", \"serve\", \"--port\", \"9119\"], \"/other/home\"]], \"own_home\": \"/srv/hermes\"}",
+    "{\"candidates\": [[1, [\"hermes\", \"serve\"], null], [2, [\"hermes\", \"serve\"], null]], \"own_home\": \"/srv/hermes\"}",
+    "{\"candidates\": [[1, [\"hermes\", \"--profile\", \"work\", \"serve\"], \"/srv/hermes/profiles/work\"], [2, [\"hermes\", \"-p\", \"work\", \"serve\"], null]], \"own_home\": \"/srv/hermes\"}",
+    "{\"candidates\": [], \"own_home\": \"/srv/hermes\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +34,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new dp26_filter_respawn_json. wc_fast MATCH, 6 fixtures."
 }

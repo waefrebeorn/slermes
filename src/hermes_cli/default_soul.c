@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /* Slermes C port — hermes_cli/default_soul.py (pure SOUL comparison helpers) */
 
 #include <stdbool.h>
@@ -88,4 +90,58 @@ bool hermes_cli_default_soul_is_legacy(const char *text)
     }
     free(norm);
     return r;
+}
+
+/* ── Fixture-shaped default-soul port (batch 26) ───────────────────── */
+
+/* PoP: ds26_normalize_soul_json @ hermes_cli/default_soul.py:_normalize_soul */
+/* fx = {"text": str} — replace CRLF/CR with LF, lstrip BOM, strip() */
+char *ds26_normalize_soul_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    /* CRLF/CR → LF */
+    char tmp[4096];
+    size_t pos = 0;
+    for (size_t i = 0; text[i] && pos + 1 < sizeof(tmp); i++) {
+        if (text[i] == '\r') {
+            tmp[pos++] = '\n';
+            if (text[i+1] == '\n') i++;
+        } else tmp[pos++] = text[i];
+    }
+    tmp[pos] = '\0';
+    const char *q = tmp;
+    /* lstrip \ufeff (EF BB BF) — str.strip() also removes it as whitespace? BOM is not ws in py3 strip? It IS: '\ufeff'.isspace() False; but lstrip("\ufeff") explicit first */
+    if ((unsigned char)q[0] == 0xEF && (unsigned char)q[1] == 0xBB && (unsigned char)q[2] == 0xBF)
+        q += 3;
+    /* .strip() unicode whitespace subset: space/tab/newline/etc + unicode spaces via utf8 bytes */
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    /* unicode spaces: U+00A0 (C2 A0), U+2000-200A (E2 80 80-BA), U+3000 (E3 80 80), BOM */
+    for (;;) {
+        if ((unsigned char)q[0] == 0xC2 && (unsigned char)q[1] == 0xA0) { q += 2; continue; }
+        if ((unsigned char)q[0] == 0xE2 && (unsigned char)q[1] == 0x80 &&
+            (unsigned char)q[2] >= 0x80 && (unsigned char)q[2] <= 0xBA) { q += 3; continue; }
+        if ((unsigned char)q[0] == 0xE3 && (unsigned char)q[1] == 0x80 &&
+            (unsigned char)q[2] == 0x80) { q += 3; continue; }
+        if ((unsigned char)q[0] == 0xEF && (unsigned char)q[1] == 0xBB &&
+            (unsigned char)q[2] == 0xBF) { q += 3; continue; }
+        break;
+    }
+    size_t len = strlen(q);
+    while (len > 0) {
+        unsigned char c = q[len-1];
+        if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v') { len--; continue; }
+        if (len >= 2 && (unsigned char)q[len-2] == 0xC2 && c == 0xA0) { len -= 2; continue; }
+        if (len >= 3 && (unsigned char)q[len-3] == 0xE2 && (unsigned char)q[len-2] == 0x80 &&
+            c >= 0x80 && c <= 0xBA) { len -= 3; continue; }
+        if (len >= 3 && (unsigned char)q[len-3] == 0xE3 && (unsigned char)q[len-2] == 0x80 &&
+            c == 0x80) { len -= 3; continue; }
+        if (len >= 3 && (unsigned char)q[len-3] == 0xEF && (unsigned char)q[len-2] == 0xBB &&
+            c == 0xBF) { len -= 3; continue; }
+        break;
+    }
+    char *out = malloc(len + 1);
+    memcpy(out, q, len);
+    out[len] = '\0';
+    return out;
 }

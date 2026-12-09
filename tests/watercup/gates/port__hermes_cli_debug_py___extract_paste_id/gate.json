@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "debug_extract_paste_id",
+  "c_fn": "dbg26_extract_paste_id_json",
   "py_module": "hermes_cli/debug.py",
   "py_fn": "_extract_paste_id",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"url\": \"https://paste.rs/abc123\"}",
+    "{\"url\": \"http://paste.rs/xyz/\"}",
+    "{\"url\": \"  https://paste.rs/padded  \"}",
+    "{\"url\": \"https://dpaste.com/abc\"}",
+    "{\"url\": \"\"}",
+    "{\"url\": \"https://paste.rs/\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +34,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new dbg26_extract_paste_id_json. wc_fast MATCH, 6 fixtures."
 }
