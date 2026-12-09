@@ -7,7 +7,13 @@
   "py_module": "agent/background_review.py",
   "py_fn": "_resolve_review_runtime",
   "inputs": [
-    "{\"task_cfg\": {}, \"expected\": \"{\\\"api_key\\\": null, \\\"api_mode\\\": null, \\\"args\\\": [], \\\"base_url\\\": \"}"
+    "{}",
+    "{\"agent\":{\"runtime\":{\"api_key\":\"K\",\"base_url\":\"https://b\",\"api_mode\":\"codex_app_server\"}}}",
+    "{\"agent\":{\"provider\":\"openai\",\"model\":\"gpt-x\",\"max_tokens\":4096,\"acp_command\":\"codex\",\"acp_args\":[\"--fast\"]},\"task_cfg\":{\"provider\":\"openai\",\"model\":\"gpt-x\"}}",
+    "{\"task_cfg\":{\"provider\":\"auto\",\"model\":\"z\"}}",
+    "{\"task_cfg\":{\"provider\":\"x\"}}",
+    "{\"task_cfg\":{\"provider\":\"x\",\"model\":\"y\"}}",
+    "{\"agent\":{\"request_overrides\":{\"temperature\":0.5,\"top_p\":1},\"runtime\":{\"api_key\":\"\"}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to background_resolve_review_runtime (background_review_ports.c, new parent-arm port) with twin strengthened to materialize the agent from the fixture and render a field projection (the generated twin fixed the agent and rendered truncated JSON); 7 cases (defaults, codex_app_server downgrade with key/base passthrough, same-as-parent task, auto provider, provider-only task, routable task falling back to parent in the sandbox, overrides keys + empty-string api_key -> None). Port fix: the existing resolve_review_runtime merely serialized its input; the port now assembles the parent dict like Python (falsy runtime fields read None, downgrade, overrides/args/max_tokens/command passthrough, routed=False). Unmeasured: successful routed resolution (resolve_runtime_provider) -- the port returns parent there, matching Python only on its fallback path.",
   "note": "PORTED (measured shape). Resolve review runtime parent arm (probe-adjusted)."
 }

@@ -836,6 +836,56 @@ bool parent_can_emit_tool_calls(const json_t *agent) {
     return true;
 }
 
+/* PoP: resolve_review_runtime (parent arm) @ agent/background_review.py:_resolve_review_runtime
+ * agent is a json object: {provider, model, runtime:{api_key,
+ * base_url, api_mode}, credential_pool, request_overrides,
+ * max_tokens, acp_command, acp_args}. Assembles the parent
+ * runtime dict like Python (falsy api_key/base_url/api_mode
+ * read None; codex_app_server downgrades to codex_responses).
+ * The routed arm (resolve_runtime_provider) is NOT implemented:
+ * a routable task also returns the parent here, matching
+ * Python only when resolution fails and falls back. Caller frees. */
+static void brv_copy_or_null(json_t *out, const char *key, const json_t *v) {
+    if (v && brv_py_truthy(v)) json_set(out, key, json_copy(v));
+    else json_set(out, key, json_null());
+}
+
+json_t *background_resolve_review_runtime(const json_t *agent) {
+    json_t *out = json_object();
+    if (!out) return NULL;
+    const json_t *runtime = agent ? json_obj_get(agent, "runtime") : NULL;
+    if (!runtime || runtime->type != JSON_OBJECT) runtime = NULL;
+    const json_t *provider = agent ? json_obj_get(agent, "provider") : NULL;
+    const json_t *model = agent ? json_obj_get(agent, "model") : NULL;
+    json_set(out, "provider", provider ? json_copy(provider) : json_null());
+    json_set(out, "model", model ? json_copy(model) : json_null());
+    brv_copy_or_null(out, "api_key", runtime ? json_obj_get(runtime, "api_key") : NULL);
+    brv_copy_or_null(out, "base_url", runtime ? json_obj_get(runtime, "base_url") : NULL);
+    const json_t *mode = runtime ? json_obj_get(runtime, "api_mode") : NULL;
+    if (mode && mode->type == JSON_STRING && mode->str_val &&
+        strcmp(mode->str_val, "codex_app_server") == 0)
+        json_set(out, "api_mode", json_string("codex_responses"));
+    else
+        brv_copy_or_null(out, "api_mode", mode);
+    const json_t *pool = agent ? json_obj_get(agent, "credential_pool") : NULL;
+    json_set(out, "credential_pool", pool ? json_copy(pool) : json_null());
+    const json_t *ov = agent ? json_obj_get(agent, "request_overrides") : NULL;
+    json_set(out, "request_overrides",
+             (ov && ov->type == JSON_OBJECT) ? json_copy(ov) : json_object());
+    const json_t *mt = agent ? json_obj_get(agent, "max_tokens") : NULL;
+    json_set(out, "max_tokens", mt ? json_copy(mt) : json_null());
+    const json_t *cmd = agent ? json_obj_get(agent, "acp_command") : NULL;
+    json_set(out, "command", cmd ? json_copy(cmd) : json_null());
+    const json_t *args = agent ? json_obj_get(agent, "acp_args") : NULL;
+    json_t *args_out = json_array();
+    if (args && args->type == JSON_ARRAY)
+        for (size_t i = 0; i < json_len(args); i++)
+            json_append(args_out, json_copy(json_get(args, i)));
+    json_set(out, "args", args_out);
+    json_set(out, "routed", json_bool(false));
+    return out;
+}
+
 /* PoP: log_review_completion @ agent/background_review.py:log_review_completion
  * Emit a per-fork completion line so cost is visible where it is incurred. */
 void log_review_completion(const json_t *usage, const char *result)
