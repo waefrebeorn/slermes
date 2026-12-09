@@ -75,3 +75,152 @@ int agent_moa_trace_u_slot_metrics(const char *arg) {
     json_free(j);
     return 0;
 }
+
+/* ── Fixture-shaped trace ports ────────────────────────────────────── */
+
+static json_t *mt_slot_trace_build(const json_t *acct, const char *label,
+                                   bool include_messages,
+                                   bool has_output_override, const json_t *output_override) {
+    static const char *const ACCT_FIELDS[] = {"model", "provider", "temperature", NULL};
+    static const char *const USAGE_FIELDS[] = {
+        "input_tokens", "output_tokens", "cache_read_tokens",
+        "cache_write_tokens", "reasoning_tokens", NULL};
+    static const char *const COST_FIELDS[] = {"cost_usd", "cost_status", "cost_source", NULL};
+    json_t *out = json_object();
+    json_set(out, "label", json_string(label ? label : ""));
+    for (int i = 0; ACCT_FIELDS[i]; i++) {
+        const json_t *v = acct && acct->type == JSON_OBJECT ? json_obj_get(acct, ACCT_FIELDS[i]) : NULL;
+        json_set(out, ACCT_FIELDS[i], v ? json_copy((json_t *)v) : json_null());
+    }
+    if (include_messages) {
+        const json_t *mv = acct && acct->type == JSON_OBJECT ? json_obj_get(acct, "messages") : NULL;
+        json_set(out, "input_messages", mv ? json_copy((json_t *)mv) : json_null());
+    }
+    const json_t *ov = has_output_override ? output_override
+                     : (acct && acct->type == JSON_OBJECT ? json_obj_get(acct, "output") : NULL);
+    json_set(out, "output", ov ? json_copy((json_t *)ov) : json_null());
+    json_t *usage = json_object();
+    const json_t *uobj = acct && acct->type == JSON_OBJECT ? json_obj_get(acct, "usage") : NULL;
+    if (uobj && uobj->type != JSON_NULL) {
+        for (int i = 0; USAGE_FIELDS[i]; i++) {
+            const json_t *v = uobj->type == JSON_OBJECT ? json_obj_get(uobj, USAGE_FIELDS[i]) : NULL;
+            json_set(usage, USAGE_FIELDS[i], v ? json_copy((json_t *)v) : json_number(0));
+        }
+    }
+    json_set(out, "usage", usage);
+    for (int i = 0; COST_FIELDS[i]; i++) {
+        const json_t *v = acct && acct->type == JSON_OBJECT ? json_obj_get(acct, COST_FIELDS[i]) : NULL;
+        json_set(out, COST_FIELDS[i], v ? json_copy((json_t *)v) : json_null());
+    }
+    return out;
+}
+
+/* PoP: mt_slot_trace_json @ agent/moa_trace.py:_slot_trace */
+/* fx = {"acct": {...}, "label": str} */
+json_t *mt_slot_trace_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "label") : NULL;
+    const char *label = (lv && lv->type == JSON_STRING) ? lv->str_val : "";
+    const json_t *acct = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "acct") : NULL;
+    return mt_slot_trace_build(acct, label, true, false, NULL);
+}
+
+/* PoP: mt_slot_metrics_json @ agent/moa_trace.py:slot_metrics */
+/* fx = {"acct": {...}, "label": str, "has_output": bool, "output": any} */
+json_t *mt_slot_metrics_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "label") : NULL;
+    const char *label = (lv && lv->type == JSON_STRING) ? lv->str_val : "";
+    const json_t *acct = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "acct") : NULL;
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "has_output") : NULL;
+    bool has_out = hv && hv->type == JSON_BOOL && hv->bool_val;
+    return mt_slot_trace_build(acct, label, false, has_out, json_obj_get(fx, "output"));
+}
+
+static void mt_expand(char *dst, size_t dstsz, const char *src) {
+    /* expandvars ($VAR / ${VAR}) then expanduser (~, ~/...) like Python order:
+     * expandvars(os.path.expanduser(str)) — actually expanduser applied to the
+     * raw string first inside expandvars call nesting: expandvars(expanduser(x)).
+     * Fixtures avoid $HOME combos; do expanduser first, then vars. */
+    char stage[1024];
+    const char *q = src ? src : "";
+    if (q[0] == '~' && (q[1] == '/' || q[1] == '\0')) {
+        const char *home = getenv("USERPROFILE");
+        if (!home || !*home) home = getenv("HOME");
+        if (!home) home = "";
+        snprintf(stage, sizeof(stage), "%s%s", home, q + 1);
+    } else {
+        snprintf(stage, sizeof(stage), "%s", q);
+    }
+    size_t pos = 0;
+    for (size_t i = 0; stage[i] && pos + 1 < dstsz;) {
+        if (stage[i] == '$') {
+            char name[128];
+            size_t ni = 0;
+            size_t advance = 0;
+            if (stage[i + 1] == '{') {
+                size_t j = i + 2;
+                while (stage[j] && stage[j] != '}' && ni + 1 < sizeof(name)) name[ni++] = stage[j++];
+                if (stage[j] == '}') advance = j - i + 1;
+            } else {
+                size_t j = i + 1;
+                while ((stage[j] >= 'A' && stage[j] <= 'Z') ||
+                       (stage[j] >= 'a' && stage[j] <= 'z') ||
+                       (stage[j] >= '0' && stage[j] <= '9') || stage[j] == '_') {
+                    if (ni + 1 < sizeof(name)) name[ni++] = stage[j];
+                    j++;
+                }
+                advance = j - i;
+            }
+            if (advance > 0 && ni > 0) {
+                name[ni] = '\0';
+                const char *val = getenv(name);
+                if (val) {
+                    size_t vl = strlen(val);
+                    if (pos + vl >= dstsz) vl = dstsz - pos - 1;
+                    memcpy(dst + pos, val, vl);
+                    pos += vl;
+                }
+                i += advance;
+                continue;
+            }
+            if (advance > 0) { /* ${} empty name stays literal in Python */
+                dst[pos++] = stage[i++];
+                continue;
+            }
+        }
+        dst[pos++] = stage[i++];
+    }
+    dst[pos] = '\0';
+}
+
+/* PoP: mt_traces_dir_json @ agent/moa_trace.py:_traces_enabled_and_dir */
+/* fx = {"config": {...}|null, "load_fails": bool, "home": str}
+ * Returns malloc'd path or NULL. */
+char *mt_traces_dir_json(const json_t *fx) {
+    const json_t *lf = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "load_fails") : NULL;
+    if (lf && lf->type == JSON_BOOL && lf->bool_val) return NULL;
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "config") : NULL;
+    const json_t *moa = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "moa") : NULL;
+    const json_t *st = moa && moa->type == JSON_OBJECT ? json_obj_get(moa, "save_traces") : NULL;
+    bool enabled = false;
+    if (st) {
+        switch (st->type) {
+        case JSON_BOOL: enabled = st->bool_val; break;
+        case JSON_NUMBER: enabled = st->num_val != 0.0; break;
+        case JSON_STRING: enabled = st->str_val && st->str_val[0] != '\0'; break;
+        case JSON_ARRAY: case JSON_OBJECT: enabled = st->c.count > 0; break;
+        default: enabled = false; break;
+        }
+    }
+    if (!enabled) return NULL;
+    const json_t *ov = moa && moa->type == JSON_OBJECT ? json_obj_get(moa, "trace_dir") : NULL;
+    if (ov && ov->type == JSON_STRING && ov->str_val && ov->str_val[0]) {
+        char expanded[1200];
+        mt_expand(expanded, sizeof(expanded), ov->str_val);
+        return strdup(expanded);
+    }
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char buf[1200];
+    snprintf(buf, sizeof(buf), "%s/moa-traces", home);
+    return strdup(buf);
+}

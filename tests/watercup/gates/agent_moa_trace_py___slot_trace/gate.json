@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "agent_moa_trace_u_slot_trace",
+  "c_fn": "mt_slot_trace_json",
   "py_module": "agent/moa_trace.py",
   "py_fn": "_slot_trace",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"acct\": {\"model\": \"m1\", \"provider\": \"p1\", \"temperature\": 0.7, \"messages\": [{\"role\": \"user\", \"content\": \"hi\"}], \"output\": \"done\", \"usage\": {\"input_tokens\": 10, \"output_tokens\": 5}, \"cost_usd\": 0.01, \"cost_status\": \"ok\", \"cost_source\": \"x\"}, \"label\": \"ref-1\"}",
+    "{\"acct\": {}, \"label\": \"x\"}",
+    "{\"acct\": {\"model\": \"m2\", \"usage\": null}, \"label\": \"y\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +24,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new mt_slot_trace_json port. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "port__agent_moa_trace_py___slot_trace"
   ]
