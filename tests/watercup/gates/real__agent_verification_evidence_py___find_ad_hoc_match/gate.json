@@ -7,7 +7,16 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_find_ad_hoc_match",
   "inputs": [
-    "{\"command\": \"git status\", \"root\": \".\", \"exit_code\": 0, \"expected\": \"None\"}"
+    "{\"command\":\"python3 $SCRIPT\"}",
+    "{\"command\":\"python3 $SCRIPT --arg\"}",
+    "{\"command\":\"pytest -q\"}",
+    "{\"command\":\"python3 $SCRIPT && echo ok\",\"exit_code\":1}",
+    "{\"command\":\"python3 $SCRIPT && echo ok\",\"exit_code\":0}",
+    "{\"command\":\"echo x; python3 $SCRIPT\",\"exit_code\":3}",
+    "{\"command\":\"python3 $SCRIPT | tail\",\"exit_code\":0}",
+    "{\"command\":\"python3 $SCRIPT &\",\"exit_code\":0}",
+    "{\"command\":\"echo 'unterminated\"}",
+    "{\"command\":\"python3 $SCRIPT || echo fail\",\"exit_code\":0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_find_ad_hoc_match (verification_evidence.c, rewritten over ve_split_shell_segments + ve_segment_status_pub with the posix=True/False retry; signature gained exit_code, caller verification_classify updated) with twin strengthened to materialize $SCRIPT under the real tempdir; 10 cases (bare script -> [], script+args, non-ad-hoc -> None, && chain status gate exit 1 vs 0, ;-sequence status passthrough exit 3, pipeline hides status -> None, background & -> None, unbalanced quote -> None, || hides status -> None). The old port used its own segment tokenizer and ignored segment status entirely. Sibling _ad_hoc_script_args re-measures MATCH.",
   "note": "PORTED (measured shape). Find ad hoc match status None arm (probe-adjusted)."
 }

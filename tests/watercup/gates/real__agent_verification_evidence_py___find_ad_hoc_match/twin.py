@@ -17,7 +17,11 @@ class _Twin(TwinBase):
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
-        return str(self._fn(fx.get("command") or "", fx.get("root") or ".", fx.get("exit_code") or 0))
+        # Strengthened: "$SCRIPT" in the command materializes
+        # under the real tempdir on both sides.
+        script = os.path.join(tempfile.gettempdir(), fx.get("script_name") or "hermes-verify-x.py")
+        cmd = (fx.get("command") or "").replace("$SCRIPT", script)
+        return str(self._fn(cmd, fx.get("root") or ".", fx.get("exit_code") or 0))
 
 
     def norm(self, c, result):

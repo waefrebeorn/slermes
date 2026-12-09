@@ -800,21 +800,57 @@ char **verify_ad_hoc_script_args(char **tokens, int n, const char *root, int *ou
     return NULL;
 }
 
-/* PoP: verify_find_ad_hoc_match @ agent/verification_evidence.py:_find_ad_hoc_match */
-char **verify_find_ad_hoc_match(const char *command, const char *root, int *out_n) {
-    int seg_count; int *seg_lens;
-    char ***segs = verify_split_segments(command, &seg_count, &seg_lens);
-    if (!segs) { *out_n = 0; return NULL; }
-    char **result = NULL;
-    for (int si = 0; si < seg_count && !result; si++) {
-        int n = seg_lens[si];
-        char **trail = verify_ad_hoc_script_args(segs[si], n, root, out_n);
-        if (trail) {
-            result = trail;
+/* PoP: verify_find_ad_hoc_match @ agent/verification_evidence.py:_find_ad_hoc_match
+ * posix=True segmentation first, posix=False retry (Windows
+ * backslash paths), segment status must be provable. */
+extern json_t *ve_split_shell_segments(const char *command, bool posix);
+extern bool ve_segment_status_pub(const json_t *segments, long match_index, long exit_code, long *out);
+
+char **verify_find_ad_hoc_match(const char *command, const char *root, int exit_code, int *out_n) {
+    *out_n = 0;
+    if (!command) return NULL;
+    for (int pi = 0; pi < 2; pi++) {
+        bool posix = (pi == 0);
+        json_t *segs = ve_split_shell_segments(command, posix);
+        if (!segs || segs->type != JSON_ARRAY) { json_free(segs); continue; }
+        size_t nseg = json_len(segs);
+        for (size_t si = 0; si < nseg; si++) {
+            const json_t *seg = json_get(segs, si);
+            const json_t *toks = seg ? json_obj_get(seg, "tokens") : NULL;
+            int n = (toks && toks->type == JSON_ARRAY) ? (int)json_len(toks) : 0;
+            char **tokens = NULL;
+            if (n > 0) {
+                tokens = malloc((size_t)n * sizeof(char *));
+                if (!tokens) continue;
+                for (int t = 0; t < n; t++) {
+                    const json_t *tv = json_get(toks, t);
+                    const char *ts = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+                    size_t ln = strlen(ts) + 1;
+                    tokens[t] = malloc(ln);
+                    if (tokens[t]) memcpy(tokens[t], ts, ln);
+                }
+            }
+            int tn = 0;
+            char **trail = verify_ad_hoc_script_args(tokens, n, root, &tn);
+            if (tokens) {
+                for (int t = 0; t < n; t++) free(tokens[t]);
+                free(tokens);
+            }
+            if (trail) {
+                long st;
+                if (ve_segment_status_pub(segs, (long)si, exit_code, &st)) {
+                    *out_n = tn;
+                    json_free(segs);
+                    return trail;
+                }
+                for (int t = 0; t < tn; t++) free(trail[t]);
+                free(trail);
+            }
         }
+        json_free(segs);
     }
-    verify_free_segments(segs, seg_count, seg_lens);
-    return result;
+    *out_n = 0;
+    return NULL;
 }
 
 /* PoP: verify_summarize_output @ agent/verification_evidence.py:_summarize_output */
@@ -860,7 +896,7 @@ void verification_classify(const char *command, const char *cwd,
     verify_match_t *m = verify_find_canonical_match(command, verify_commands, nvc);
     if (!m && nvc == 0) {
         int an;
-        char **am = verify_find_ad_hoc_match(command, root, &an);
+        char **am = verify_find_ad_hoc_match(command, root, exit_code, &an);
         if (am) {
             canonical = xstrdup("ad-hoc verification script");
             trailing = am; trailing_n = an;

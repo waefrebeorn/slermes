@@ -109,7 +109,7 @@ bool verify_is_temp_script_path(const char *token, const char *root);
 /* Trailing args if `tokens` invoke an ad-hoc verification script, else NULL. */
 char **verify_ad_hoc_script_args(char **tokens, int n, const char *root, int *out_n);
 /* Top-level ad-hoc match for a command, or NULL. Caller frees *out_n tokens. */
-char **verify_find_ad_hoc_match(const char *command, const char *root, int *out_n);
+char **verify_find_ad_hoc_match(const char *command, const char *root, int exit_code, int *out_n);
 /* Summarize command output (head/tail with omission note). Caller frees. */
 char *verify_summarize_output(const char *output);
 

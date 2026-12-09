@@ -516,6 +516,9 @@ json_t *ve_split_shell_segments(const char *command, bool posix) {
 }
 
 /* PoP: ve2_segment_status @ agent/verification_evidence.py:_segment_status */
+/* Public wrapper: 1 when a status is proven (value in *out when
+ * numeric), 0 when Python returns None. */
+bool ve_segment_status_pub(const json_t *segments, long match_index, long exit_code, long *out);
 static json_t *ve2_segment_status(const json_t *segments, long match_index,
                                   long exit_code, const json_t *pipeline) {
     size_t ns = (segments && segments->type == JSON_ARRAY) ? json_len(segments) : 0;
@@ -565,6 +568,15 @@ static json_t *ve2_segment_status(const json_t *segments, long match_index,
     if (!has_or && !has_pipe && !has_and && !has_other) return ve2_jn(exit_code);
     if (has_and && !has_other) return exit_code == 0 ? ve2_jn(exit_code) : ve2_null();
     return ve2_null();
+}
+
+bool ve_segment_status_pub(const json_t *segments, long match_index, long exit_code, long *out) {
+    json_t *r = ve2_segment_status(segments, match_index, exit_code, NULL);
+    if (!r || r->type == JSON_NULL) { json_free(r); return false; }
+    if (out && r->type == JSON_NUMBER) *out = (long)r->num_val;
+    int has = r->type == JSON_NUMBER;
+    json_free(r);
+    return has;
 }
 
 /* PoP: ve2_wrapper_option_width @ agent/verification_evidence.py:_wrapper_option_width */
