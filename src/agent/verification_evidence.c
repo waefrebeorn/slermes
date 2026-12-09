@@ -5,6 +5,7 @@
 
 #include "verification_evidence.h"
 #include "hermes_json.h"
+#include "hermes_util_str.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -1052,6 +1053,20 @@ static void ve_utc_now(char *out, size_t outsz) {
 
 /* Exported accessor for the watercup gate (mirrors Python _utc_now). */
 void verify_utc_now(char *out, size_t outsz) { ve_utc_now(out, outsz); }
+
+/* Mirrors Python _db_path(): get_hermes_home() / "verification_evidence.db".
+ * Caller frees. */
+char *verify_db_path(void) {
+    char home[1024];
+    hermes_home_dir(home, sizeof(home));
+    size_t hl = strlen(home);
+    while (hl > 1 && (home[hl - 1] == '/' || home[hl - 1] == '\\')) home[--hl] = '\0';
+    const char *name = "verification_evidence.db";
+    char *out = (char *)malloc(hl + 1 + strlen(name) + 1);
+    if (!out) return NULL;
+    sprintf(out, "%s/%s", home, name);
+    return out;
+}
 
 
 /* json_escape_string provided by libjson (hermes_json.h) — shared by all ports. */

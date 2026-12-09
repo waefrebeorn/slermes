@@ -113,6 +113,8 @@ char **verify_find_ad_hoc_match(const char *command, const char *root, int exit_
 char *verify_summarize_output(const char *output);
 /* Current UTC time as ISO-8601 (mirrors Python _utc_now). Caller buffer. */
 void verify_utc_now(char *out, size_t outsz);
+/* Ledger DB path under the slermes home (mirrors Python _db_path). Caller frees. */
+char *verify_db_path(void);
 
 /* Classify a command. `verify_commands`/`nvc` and `root` come from the
  * workspace facts (coding_context). Fills `out`; sets out->valid=false when the

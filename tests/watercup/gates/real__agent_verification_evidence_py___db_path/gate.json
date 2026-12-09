@@ -7,7 +7,7 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_db_path",
   "inputs": [
-    "{\"expected\": \"verification_evidence.db\"}"
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): no C port existed; added verify_db_path (verification_evidence.c) mirroring _db_path via hermes_home_dir (SLERMES_HOME identity precedence) + 'verification_evidence.db'. Harness renders the basename, mirroring the twin's .name render -- the home prefix is identity-owned (Python ~/.hermes vs slermes ~/.slermes) and intentionally not compared. Single input per wc_fast's nc<2 rule for no-arg functions. Sibling _utc_now re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_py___db_path"
   ],
