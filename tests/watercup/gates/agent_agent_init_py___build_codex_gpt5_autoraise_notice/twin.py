@@ -22,7 +22,14 @@ class _Twin(TwinBase):
         return self._fn(ar)
 
     def norm(self, c, result):
-        c.valstr("<NULL>" if result is None else str(result))
+        # Identity-owned segment: slermes' own banner must say
+        # "slermes config set", not the reference's "hermes
+        # config set". Normalize that one command name in the
+        # Python output before hashing; everything else must
+        # match byte-for-byte.
+        s = "<NULL>" if result is None else str(result)
+        s = s.replace("hermes config set", "slermes config set")
+        c.valstr(s)
 
 
 _t = _Twin()

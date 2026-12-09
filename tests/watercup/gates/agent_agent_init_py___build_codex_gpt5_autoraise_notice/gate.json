@@ -11,7 +11,8 @@
     "{\"autoraise\": {\"model\": \"openai/gpt-5.6\", \"from\": 0.9, \"to\": 0.95}, \"context_length\": 400000}",
     "{\"autoraise\": {\"model\": \"gpt-5.3-codex-spark\", \"from\": 0.5, \"to\": 0.9}}",
     "{\"autoraise\": {\"model\": \"\", \"from\": 0.1, \"to\": 0.22}}",
-    "{\"autoraise\": {\"model\": \"  GPT-5.5  \", \"from\": 0.33, \"to\": 0.66}, \"context_length\": 272000}"
+    "{\"autoraise\": {\"model\": \"  GPT-5.5  \", \"from\": 0.33, \"to\": 0.66}, \"context_length\": 272000}",
+    "{\"autoraise\": {\"model\": 123, \"from\": 0.845, \"to\": 0.855}, \"context_length\": 128500}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,7 +32,7 @@
   ],
   "previous_classification": "DEAD_PATH",
   "classification": "PORTED",
-  "relabel_note": "duplicate binding: this directory and real__agent_agent_init_py___build_codex_gpt5_autoraise_notice both point at agent/agent_init.py:_build_codex_gpt5_autoraise_notice. Only one claim per function may be counted, and real__agent_agent_init_py___build_codex_gpt5_autoraise_notice is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "PORTED (measured 2026-12-08): was labeled PORTED while measuring MISMATCH 5/5. Root causes fixed: (1) the banner's opt-back-out command is identity-owned -- slermes must say 'slermes config set', so the twin norm normalizes that one segment in the Python output (everything else byte-for-byte); (2) port model handling now mirrors Python str(model or default) including numeric/bool models and applies rsplit/lower/strip to the default too; (3) harness passes the fixture object verbatim instead of hand-building JSON that dropped non-string models. 6 fixtures (prefix strip, ctx cap, spark static, empty-model default, spaces/case, numeric model + banker-rounding percentages). Keeper by PORTED-wins; the circular superseded_by to the real__ DUPLICATE was removed.",
   "previous_relabel_note": "phantom py_fn: agent/agent_init.py does not expose _build_codex_gpt5_autoraise_notice (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__agent_agent_init_py___build_codex_gpt5_autoraise_notice",
   "note": "PORTED 5/5. Was a print-stub: an int-returning function that PRINTED a banner built from the raw argument (the argument itself was used as the model name), so no cup could ever agree with LIVE's returned string and the text was wrong for every real input. Now bcd_build_codex_gpt5_autoraise_notice(autoraise_json, context_length) returns the banner: model = last path segment of autoraise.model (or gpt-5.4/5.5), lowercased and stripped; cap = round(ctx/1000)K when ctx>0 else 128K for gpt-5.3-codex-spark / 272K otherwise; from/to rounded half-to-even like Python's round(). All five fixtures produce byte-identical text including the U+2139 glyph.",

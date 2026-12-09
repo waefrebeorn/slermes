@@ -23,11 +23,11 @@ int main(int argc, char **argv) {
         long ctx = (jc && jc->type == JSON_NUMBER) ? (long)jc->num_val : 0;
         char ajson[512] = "";
         if (ja) {
-            json_t *m = json_obj_get(ja, "model"), *fr = json_obj_get(ja, "from"), *to = json_obj_get(ja, "to");
-            snprintf(ajson, sizeof ajson, "{\"model\":%s%s%s,\"from\":%.6g,\"to\":%.6g}",
-                     m && m->str_val ? "\"" : "", m && m->str_val ? m->str_val : "",
-                     m && m->str_val ? "\"" : "", fr && fr->type == JSON_NUMBER ? fr->num_val : 0.0,
-                     to && to->type == JSON_NUMBER ? to->num_val : 0.0);
+            /* Hand the port the fixture object verbatim (the
+             * previous hand-built JSON dropped non-string model
+             * values, which Python str()s). */
+            char *ser = json_serialize(ja);
+            if (ser) { snprintf(ajson, sizeof ajson, "%s", ser); free(ser); }
         }
         WCUP_BEGIN("build_codex_gpt5_autoraise_notice");
         char *out = bcd_build_codex_gpt5_autoraise_notice(ajson, ctx);

@@ -253,15 +253,29 @@ char *bcd_build_codex_gpt5_autoraise_notice(const char *autoraise_json, long con
         json_t *o = json_parse(autoraise_json, NULL);
         if (o && o->type == JSON_OBJECT) {
             json_t *m = json_obj_get(o, "model");
-            if (m && m->str_val && *m->str_val) {
+            /* Python: str(autoraise.get("model") or "gpt-5.4/5.5") --
+             * falsy values (None/""/0/False) keep the default. */
+            if (m && m->type == JSON_STRING && m->str_val && *m->str_val) {
                 snprintf(model, sizeof model, "%s", m->str_val);
+            } else if (m && m->type == JSON_NUMBER && m->num_val != 0.0) {
+                if (m->num_val == (double)(long long)m->num_val)
+                    snprintf(model, sizeof model, "%lld", (long long)m->num_val);
+                else
+                    snprintf(model, sizeof model, "%.15g", m->num_val);
+            } else if (m && m->type == JSON_BOOL && m->bool_val) {
+                snprintf(model, sizeof model, "True");
             }
             json_t *fr = json_obj_get(o, "from");
             json_t *to = json_obj_get(o, "to");
             if (fr && fr->type == JSON_NUMBER) from_v = fr->num_val;
             if (to && to->type == JSON_NUMBER) to_v = to->num_val;
         }
-        /* rsplit("/", 1)[-1], lowercased, stripped */
+        if (o) json_free(o);
+    }
+    /* rsplit("/", 1)[-1], lowercased, stripped -- applied to the
+     * DEFAULT model too (the previous code skipped this when the
+     * JSON was absent/unparseable, leaking "gpt-5.4/5.5"). */
+    {
         char *slash = strrchr(model, '/');
         if (slash) memmove(model, slash + 1, strlen(slash + 1) + 1);
         for (char *q = model; *q; q++) *q = (char)tolower((unsigned char)*q);
@@ -270,7 +284,6 @@ char *bcd_build_codex_gpt5_autoraise_notice(const char *autoraise_json, long con
         if (a != model) memmove(model, a, strlen(a) + 1);
         for (size_t n = strlen(model); n && (model[n - 1] == ' ' || model[n - 1] == '\t'); n--)
             model[n - 1] = '\0';
-        if (o) json_free(o);
     }
     char cap[32];
     if (context_length > 0) snprintf(cap, sizeof cap, "%ldK", (long)rint((double)context_length / 1000.0));
