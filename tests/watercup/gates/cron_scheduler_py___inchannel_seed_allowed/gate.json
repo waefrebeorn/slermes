@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_inchannel_seed_allowed",
+  "c_fn": "inchannel_seed_allowed",
   "py_module": "cron/scheduler_delivery.py",
   "py_fn": "_inchannel_seed_allowed",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"is_dm\":true,\"user_id\":null}",
+    "{\"is_dm\":false,\"user_id\":\"u123\"}",
+    "{\"is_dm\":false,\"user_id\":null}",
+    "{\"is_dm\":false,\"user_id\":\"\"}",
+    "{\"is_dm\":true,\"user_id\":\"u123\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "REAL_GAP",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: cron/scheduler.py does not expose _inchannel_seed_allowed (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): DEAD_PATH label was wrong (checked against cron/scheduler.py, but the def lives in cron/scheduler_delivery.py:177). Harness wired to inchannel_seed_allowed (src/cron/scheduler_gaps.c); bogus no-arg twin call() override removed (fn is kw-only required; shared walker now passes is_dm/user_id). wc_fast MATCH, 0 mismatches over 5 discriminating JSON cases (dm/null, group+user, group+null, group+empty, dm+user).",
   "previous_relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
   "supersedes": [
     "port__cron_scheduler_py___inchannel_seed_allowed"
