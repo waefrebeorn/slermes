@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_env_loader_u_env_keys_defined_in_dotenv",
+  "c_fn": "hermes_cli_env_loader_env_keys",
   "py_module": "hermes_cli/env_loader.py",
   "py_fn": "_env_keys_defined_in_dotenv",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_sp4hyvli.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_3_puiyfa.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_81imhw96.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_qv_1bcx_.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_nv6n52hz.txt"
+    "{\"env_hex\": \"413D310A423D320A\"}",
+    "{\"env_hex\": \"2320636F6D6D656E740A206578706F727420433D33200A\"}",
+    "{\"env_hex\": \"EFBBBF4B3D760A\"}",
+    "{\"env_hex\": \"4E4F455155414C530A443D0A3D6E6F76616C75650A2045203D20737061636564200A\"}",
+    "{\"env_hex\": \"413D310A413D320A\"}",
+    "{\"env_hex\": \"\"}",
+    "{\"absent\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,12 +32,12 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_env_loader_py___env_keys_defined_in_dotenv"
   ],
   "previous_classification": "UNMEASURED",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured TWIN_BLIND on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "relabel_note": "PORTED (measured 2026-12-08): port was a print-echo stub. Implemented hermes_cli_env_loader_env_keys mirroring agent/secret_scope._parse_env_text key semantics (BOM strip, line strip, # skip, export prefix, first-= key strip, dedupe); sorted-join rendering absorbs Python set order. Twin+harness materialize env_hex temp files. 7 fixtures. wc_fast MATCH. Value parsing (_parse_env_value) unmeasured -- this gate is keys only, as named.",
   "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
   "superseded_by": "hermes_cli_env_loader_py___env_keys_defined_in_dotenv"
 }

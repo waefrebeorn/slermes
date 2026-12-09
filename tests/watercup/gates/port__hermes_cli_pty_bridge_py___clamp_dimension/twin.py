@@ -1,4 +1,12 @@
 """twin for hermes_cli/pty_bridge.py:_clamp_dimension (thin: shared runtime, cross-OS)."""
+import sys as _sys
+import types as _types
+# pty_bridge imports POSIX-only modules at top level; _clamp_dimension
+# is pure. Stub them so the module loads on Windows (environment shim,
+# documented -- the measured fn never touches them).
+for _n in ("fcntl", "termios", "pty"):
+    if _n not in _sys.modules:
+        _sys.modules[_n] = _types.ModuleType(_n)
 from watercup_twin_runtime import TwinBase
 def _strtol(s):
     m = __import__('re').match('[+-]?[0-9]+', str(s))

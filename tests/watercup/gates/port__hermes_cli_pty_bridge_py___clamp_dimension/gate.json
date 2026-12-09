@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was already wired correctly; the twin died importing hermes_cli.pty_bridge on Windows (top-level POSIX fcntl import). Twin now stubs fcntl/termios/pty (documented env shim; _clamp_dimension is pure). wc_fast MATCH, 5 crossed fixtures."
 }

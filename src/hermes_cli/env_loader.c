@@ -180,6 +180,97 @@ int hermes_cli_env_loader_u_env_keys_defined_in_dotenv(const char *arg) {
     return 0;
 }
 
+/* Value form of _env_keys_defined_in_dotenv: keys from the shared
+ * tokenizer (agent/secret_scope._parse_env_text), sorted and
+ * comma-joined ("" when the file is absent/unreadable or defines
+ * no keys). Mirrors: BOM stripped once, per-line strip, skip
+ * blank/# lines, optional "export " prefix, key = text before
+ * first "=", stripped, non-empty. */
+static int envkey_is_ws(unsigned char c) {
+    return c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+char *hermes_cli_env_loader_env_keys(const char *path) {
+    char *out = strdup("");
+    if (!path || !*path) return out;
+    FILE *f = fopen(path, "rb");
+    if (!f) return out;
+    char *raw = NULL;
+    size_t cap = 0, len = 0;
+    char chunk[4096];
+    size_t nr;
+    while ((nr = fread(chunk, 1, sizeof(chunk), f)) > 0) {
+        if (len + nr + 1 > cap) {
+            cap = (len + nr + 1) * 2;
+            raw = realloc(raw, cap);
+            if (!raw) { fclose(f); return out; }
+        }
+        memcpy(raw + len, chunk, nr);
+        len += nr;
+    }
+    fclose(f);
+    if (!raw) return out;
+    raw[len] = '\0';
+    /* BOM strip (EF BB BF) once. */
+    const unsigned char *p = (const unsigned char *)raw;
+    size_t rem = len;
+    if (rem >= 3 && p[0] == 0xEF && p[1] == 0xBB && p[2] == 0xBF) { p += 3; rem -= 3; }
+    /* Collect keys (bounded, dedup preserving first-seen order). */
+    char *keys[512];
+    int nkeys = 0;
+    size_t i = 0;
+    while (i < rem) {
+        size_t j = i;
+        while (j < rem && p[j] != 10 && p[j] != 13) j++;
+        /* trim line */
+        size_t a = i, b = j;
+        while (a < b && envkey_is_ws(p[a])) a++;
+        while (b > a && envkey_is_ws(p[b - 1])) b--;
+        if (a < b && p[a] != '#') {
+            size_t s = a;
+            if (b - s >= 7 && memcmp(p + s, "export ", 7) == 0) {
+                s += 7;
+                while (s < b && envkey_is_ws(p[s])) s++;
+            }
+            size_t eq = s;
+            while (eq < b && p[eq] != '=') eq++;
+            if (eq < b) {
+                size_t ka = s, kb = eq;
+                while (ka < kb && envkey_is_ws(p[ka])) ka++;
+                while (kb > ka && envkey_is_ws(p[kb - 1])) kb--;
+                if (ka < kb && nkeys < 512) {
+                    char *key = strndup((const char *)p + ka, kb - ka);
+                    int dup = 0;
+                    for (int k = 0; k < nkeys; k++)
+                        if (strcmp(keys[k], key) == 0) { dup = 1; break; }
+                    if (dup) free(key);
+                    else keys[nkeys++] = key;
+                }
+            }
+        }
+        i = (j < rem) ? j + 1 : j;
+        if (i < rem && p[i - 1] == 13 && p[i] == 10) i++;
+    }
+    /* sort (insertion sort; key counts are small) */
+    for (int a2 = 1; a2 < nkeys; a2++) {
+        char *t = keys[a2];
+        int b2 = a2 - 1;
+        while (b2 >= 0 && strcmp(keys[b2], t) > 0) { keys[b2 + 1] = keys[b2]; b2--; }
+        keys[b2 + 1] = t;
+    }
+    size_t total = 1;
+    for (int k = 0; k < nkeys; k++) total += strlen(keys[k]) + 1;
+    char *joined = malloc(total);
+    joined[0] = '\0';
+    for (int k = 0; k < nkeys; k++) {
+        if (k) strcat(joined, ",");
+        strcat(joined, keys[k]);
+        free(keys[k]);
+    }
+    free(raw);
+    free(out);
+    return joined;
+}
+
 /* PoP: hermes_cli_env_loader_u_clear_known_keys_missing_from_dotenv @ hermes_cli/env_loader.py:_clear_known_keys_missing_from_dotenv */
 int hermes_cli_env_loader_u_clear_known_keys_missing_from_dotenv(const char *arg) {
     /* Python: delete profile-managed env keys absent from .env.
