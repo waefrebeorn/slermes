@@ -136,3 +136,90 @@ int hermes_cli_curator_u_cmd_list_archived(const char *arg) {
     printf("%s\n", arg);
     return 0;
 }
+
+/* PoP: cu_idle_days_json @ hermes_cli/curator.py:_idle_days */
+/* fx = {"record": {...}, "now_iso": str} → days or -1 (None) */
+static bool cu_parse_iso_utc(const char *s, double *out_epoch) {
+    if (!s || !*s) return false;
+    int Y = 0, Mo = 0, D = 0, H = 0, Mi = 0;
+    double S = 0;
+    int consumed = 0;
+    int sign = 1, off_h = 0, off_m = 0;
+    bool has_tz = false;
+    int n = sscanf(s, "%4d-%2d-%2d%n", &Y, &Mo, &D, &consumed);
+    if (n != 3) return false;
+    const char *rest = s + consumed;
+    if (*rest == 'T' || *rest == ' ') {
+        int oc = 0;
+        int m = sscanf(rest + 1, "%2d:%2d:%lf%n", &H, &Mi, &S, &oc);
+        if (m < 2) return false;
+        rest += 1 + oc;
+    }
+    if (*rest == 'Z') { has_tz = true; rest++; }
+    else if (*rest == '+' || *rest == '-') {
+        sign = (*rest == '-') ? -1 : 1;
+        int oh = 0, om = 0, oc = 0;
+        if (sscanf(rest + 1, "%2d:%2d%n", &oh, &om, &oc) == 2 ||
+            sscanf(rest + 1, "%2d%2d%n", &oh, &om, &oc) == 2) {
+            off_h = oh;
+            off_m = om;
+            has_tz = true;
+            rest += 1 + oc;
+        }
+    }
+    if (*rest != '\0') return false;
+    if (Mo < 1 || Mo > 12 || D < 1 || D > 31) return false;
+    int y = (Mo <= 2) ? Y - 1 : Y;
+    int era = (y >= 0 ? y : y - 399) / 400;
+    unsigned yoe = (unsigned)(y - era * 400);
+    unsigned doy = (153u * (unsigned)(Mo > 2 ? Mo - 3 : Mo + 9) + 2) / 5 + (unsigned)(D - 1);
+    unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    long days = (long)era * 146097 + (long)doe - 719468;
+    double epoch = (double)days * 86400.0 + H * 3600.0 + Mi * 60.0 + S;
+    if (has_tz) epoch -= sign * (off_h * 3600.0 + off_m * 60.0);
+    /* naive → UTC per _parse_ts (replace tzinfo=UTC) */
+    *out_epoch = epoch;
+    return true;
+}
+
+long cu_idle_days_json(const json_t *fx) {
+    const json_t *rec = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "record") : NULL;
+    const json_t *tsv = NULL;
+    if (rec && rec->type == JSON_OBJECT) {
+        tsv = json_obj_get(rec, "last_activity_at");
+        bool falsy = !tsv || tsv->type == JSON_NULL ||
+                     (tsv->type == JSON_BOOL && !tsv->bool_val) ||
+                     (tsv->type == JSON_NUMBER && tsv->num_val == 0.0) ||
+                     (tsv->type == JSON_STRING && !(tsv->str_val && tsv->str_val[0])) ||
+                     ((tsv->type == JSON_ARRAY || tsv->type == JSON_OBJECT) && tsv->c.count == 0);
+        if (falsy) tsv = json_obj_get(rec, "created_at");
+    }
+    if (!tsv || tsv->type == JSON_NULL) return -1;
+    /* _parse_ts(str(ts)) — scalar str() */
+    char tsbuf[512];
+    if (tsv->type == JSON_STRING && tsv->str_val) {
+        snprintf(tsbuf, sizeof(tsbuf), "%s", tsv->str_val);
+    } else if (tsv->type == JSON_NUMBER) {
+        double x = tsv->num_val;
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+            snprintf(tsbuf, sizeof(tsbuf), "%lld", (long long)x);
+        else
+            snprintf(tsbuf, sizeof(tsbuf), "%.17g", x);
+    } else if (tsv->type == JSON_BOOL) {
+        snprintf(tsbuf, sizeof(tsbuf), "%s", tsv->bool_val ? "True" : "False");
+    } else {
+        return -1;
+    }
+    /* empty-string ts is falsy before _parse_ts in Python (ts gate) */
+    if (!tsbuf[0]) return -1;
+    double ts_epoch = 0;
+    if (!cu_parse_iso_utc(tsbuf, &ts_epoch)) return -1;
+    const json_t *nv = fx ? json_obj_get(fx, "now_iso") : NULL;
+    const char *now_iso = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    double now_epoch = 0;
+    if (!cu_parse_iso_utc(now_iso, &now_epoch)) return -1;
+    double diff_days = (now_epoch - ts_epoch) / 86400.0;
+    long days = (long)diff_days;
+    if ((double)days > diff_days) days--; /* timedelta.days floors toward -inf */
+    return days < 0 ? 0 : days;
+}

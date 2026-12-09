@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_curator_u_idle_days",
+  "c_fn": "cu_idle_days_json",
   "py_module": "hermes_cli/curator.py",
   "py_fn": "_idle_days",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"record\": {\"last_activity_at\": \"2026-01-01T00:00:00+00:00\"}, \"now_iso\": \"2026-01-11T12:00:00+00:00\"}",
+    "{\"record\": {\"created_at\": \"2026-01-01T00:00:00+00:00\"}, \"now_iso\": \"2026-01-02T00:00:00+00:00\"}",
+    "{\"record\": {\"last_activity_at\": \"\", \"created_at\": \"2026-01-05T00:00:00+00:00\"}, \"now_iso\": \"2026-01-06T00:00:00+00:00\"}",
+    "{\"record\": {}, \"now_iso\": \"2026-01-06T00:00:00+00:00\"}",
+    "{\"record\": {\"last_activity_at\": \"garbage\"}, \"now_iso\": \"2026-01-06T00:00:00+00:00\"}",
+    "{\"record\": {\"last_activity_at\": \"2026-02-01T00:00:00+00:00\"}, \"now_iso\": \"2026-01-06T00:00:00+00:00\"}",
+    "{\"record\": {\"last_activity_at\": \"2026-01-01\"}, \"now_iso\": \"2026-01-03T00:00:00\"}",
+    "{\"record\": {\"last_activity_at\": \"2025-12-31T23:00:00\"}, \"now_iso\": \"2026-01-01T12:00:00+00:00\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cu_idle_days_json. wc_fast MATCH, 8 fixtures.",
   "supersedes": [
     "port__hermes_cli_curator_py___idle_days"
   ]

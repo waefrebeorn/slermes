@@ -309,3 +309,140 @@ int hermes_cli_dashboard_auth_rout_auth_native_refresh(const char *arg) {
     printf("{\"access_token\": \"%s\", \"refresh_token\": \"***\"} (provider stacking mirrors middleware; JSON body, no cookie)%s\n", t3 ? t3 + 1 : "?", (t2 && t2[1] == '1') ? "" : "");
     return 0;
 }
+
+/* ── Fixture-shaped redirect validation ports ──────────────────────── */
+
+/* PoP: da_validate_loopback_json @ hermes_cli/dashboard_auth/routes.py:_validate_loopback_redirect_uri */
+/* Returns malloc'd canonical URI, or NULL with errbuf = HTTP detail. */
+char *da_validate_loopback_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    if (errbuf && errsz) errbuf[0] = '\0';
+    if (!*raw) {
+        if (errbuf) snprintf(errbuf, errsz, "redirect_uri required");
+        return NULL;
+    }
+    bool bad = false;
+    for (const unsigned char *q = (const unsigned char *)raw; *q; q++) {
+        if (*q >= 0x80 || *q == 92 || *q <= 0x20 || *q == 0x7f) bad = true;
+    }
+    if (bad) {
+        if (errbuf) snprintf(errbuf, errsz, "native redirect_uri must use a canonical loopback URL");
+        return NULL;
+    }
+    /* urlparse split */
+    const char *sep = strstr(raw, "://");
+    char scheme[64] = "";
+    const char *rest = raw;
+    if (sep) {
+        size_t sl = (size_t)(sep - raw);
+        if (sl < sizeof(scheme)) {
+            memcpy(scheme, raw, sl);
+            scheme[sl] = '\0';
+            for (char *q = scheme; *q; q++) if (*q >= 'A' && *q <= 'Z') *q = (char)(*q + 32);
+            rest = sep + 3;
+        }
+    }
+    const char *auth_end = rest;
+    while (*auth_end && *auth_end != '/' && *auth_end != '?' && *auth_end != '#') auth_end++;
+    char netloc[1024];
+    size_t nl = (size_t)(auth_end - rest);
+    if (nl >= sizeof(netloc)) nl = sizeof(netloc) - 1;
+    memcpy(netloc, rest, nl);
+    netloc[nl] = '\0';
+    const char *pathq = auth_end;
+    const char *qm = strchr(pathq, '?');
+    const char *fragm = strchr(pathq, '#');
+    const char *path_end = qm ? qm : auth_end + strlen(auth_end);
+    if (fragm && (!qm || fragm < qm)) path_end = fragm;
+    /* hostname/port parse (ValueError → canonical msg) */
+    const char *hostport = netloc;
+    const char *at = strrchr(netloc, '@');
+    bool has_userinfo = at != NULL;
+    if (at) hostport = at + 1;
+    char hostname[512] = "";
+    long port = -1;
+    bool port_error = false;
+    if (hostport[0] == '[') {
+        const char *cb = strchr(hostport, ']');
+        if (!cb) {
+            port_error = true;
+        } else {
+            size_t hl = (size_t)(cb - hostport - 1);
+            if (hl >= sizeof(hostname)) hl = sizeof(hostname) - 1;
+            memcpy(hostname, hostport + 1, hl);
+            hostname[hl] = '\0';
+            if (cb[1] == ':') {
+                const char *ps = cb + 2;
+                if (!*ps) port_error = true;
+                else {
+                    char *ep = NULL;
+                    long pv = strtol(ps, &ep, 10);
+                    if (!ep || *ep || pv < 0 || pv > 65535) port_error = true;
+                    else port = pv;
+                }
+            } else if (cb[1] != '\0') {
+                port_error = true;
+            }
+        }
+    } else {
+        const char *colon = strchr(hostport, ':');
+        size_t hl = colon ? (size_t)(colon - hostport) : strlen(hostport);
+        if (hl >= sizeof(hostname)) hl = sizeof(hostname) - 1;
+        for (size_t i = 0; i < hl; i++) {
+            unsigned char c = (unsigned char)hostport[i];
+            hostname[i] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        hostname[hl] = '\0';
+        if (colon) {
+            const char *ps = colon + 1;
+            if (!*ps) port_error = true;
+            else {
+                char *ep = NULL;
+                long pv = strtol(ps, &ep, 10);
+                if (!ep || *ep || pv < 0 || pv > 65535) port_error = true;
+                else port = pv;
+            }
+        }
+    }
+    if (port_error) {
+        if (errbuf) snprintf(errbuf, errsz, "native redirect_uri must use a canonical loopback URL");
+        return NULL;
+    }
+    if (strcmp(scheme, "http") != 0) {
+        if (errbuf) snprintf(errbuf, errsz, "native redirect_uri must be http:// on the loopback interface");
+        return NULL;
+    }
+    if (strchr(raw, '#')) {
+        if (errbuf) snprintf(errbuf, errsz, "native redirect_uri must not contain a fragment");
+        return NULL;
+    }
+    if (has_userinfo) {
+        if (errbuf) snprintf(errbuf, errsz, "native redirect_uri must not contain userinfo");
+        return NULL;
+    }
+    const char *canonical_host = NULL;
+    if (strcmp(hostname, "127.0.0.1") == 0) canonical_host = "127.0.0.1";
+    else if (strcmp(hostname, "::1") == 0) canonical_host = "[::1]";
+    if (!canonical_host) {
+        if (errbuf) snprintf(errbuf, errsz, "native redirect_uri host must be a loopback IP literal (127.0.0.1 / ::1)");
+        return NULL;
+    }
+    char canonical_netloc[1100];
+    if (port >= 0) snprintf(canonical_netloc, sizeof(canonical_netloc), "%s:%ld", canonical_host, port);
+    else snprintf(canonical_netloc, sizeof(canonical_netloc), "%s", canonical_host);
+    if (strcmp(netloc, canonical_netloc) != 0) {
+        if (errbuf) snprintf(errbuf, errsz, "native redirect_uri must use a canonical loopback authority");
+        return NULL;
+    }
+    char pathbuf[1200];
+    size_t pl = (size_t)(path_end - pathq);
+    if (pl >= sizeof(pathbuf)) pl = sizeof(pathbuf) - 1;
+    memcpy(pathbuf, pathq, pl);
+    pathbuf[pl] = '\0';
+    if (pl == 0) snprintf(pathbuf, sizeof(pathbuf), "/");
+    char *out = NULL;
+    if (qm) asprintf(&out, "http://%s%s?%s", canonical_netloc, pathbuf, qm + 1);
+    else asprintf(&out, "http://%s%s", canonical_netloc, pathbuf);
+    return out;
+}

@@ -336,3 +336,69 @@ char *da_safe_next_target_json(const json_t *fx) {
     da_quote_into(&out, &len, &cap, joined);
     return out ? out : strdup("");
 }
+
+/* PoP: da_validate_post_login_json @ hermes_cli/dashboard_auth/routes.py:_validate_post_login_target */
+/* fx = {"raw": str|null} → malloc'd decoded-or-empty string */
+char *da_validate_post_login_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    if (!*raw) return strdup("");
+    /* urllib unquote: %XX → byte, decoded utf-8/replace */
+    unsigned char bytes[4096];
+    size_t bl = 0;
+    for (size_t i = 0; raw[i] && bl + 1 < sizeof(bytes); i++) {
+        if (raw[i] == '%' && raw[i+1] && raw[i+2]) {
+            int hi = (raw[i+1]>='0'&&raw[i+1]<='9') ? raw[i+1]-'0' : (raw[i+1]>='a'&&raw[i+1]<='f') ? raw[i+1]-'a'+10 : (raw[i+1]>='A'&&raw[i+1]<='F') ? raw[i+1]-'A'+10 : -1;
+            int lo = (raw[i+2]>='0'&&raw[i+2]<='9') ? raw[i+2]-'0' : (raw[i+2]>='a'&&raw[i+2]<='f') ? raw[i+2]-'a'+10 : (raw[i+2]>='A'&&raw[i+2]<='F') ? raw[i+2]-'A'+10 : -1;
+            if (hi >= 0 && lo >= 0) {
+                bytes[bl++] = (unsigned char)((hi << 4) | lo);
+                i += 2;
+                continue;
+            }
+        }
+        bytes[bl++] = (unsigned char)raw[i];
+    }
+    bytes[bl] = '\0';
+    /* utf-8 decode with replacement (invalid seq → U+FFFD per byte) */
+    char *decoded = malloc(bl * 3 + 1);
+    size_t pos = 0;
+    size_t i = 0;
+    while (i < bl) {
+        unsigned char c = bytes[i];
+        if (c < 0x80) { decoded[pos++] = (char)c; i++; continue; }
+        size_t adv = 0;
+        if ((c & 0xE0) == 0xC0 && i + 1 < bl) adv = 2;
+        else if ((c & 0xF0) == 0xE0 && i + 2 < bl) adv = 3;
+        else if ((c & 0xF8) == 0xF0 && i + 3 < bl) adv = 4;
+        bool valid = adv > 0;
+        if (valid) {
+            for (size_t k = 1; k < adv; k++)
+                if ((bytes[i + k] & 0xC0) != 0x80) valid = false;
+        }
+        if (!valid) {
+            memcpy(decoded + pos, "\xEF\xBF\xBD", 3);
+            pos += 3;
+            i++;
+            continue;
+        }
+        memcpy(decoded + pos, bytes + i, adv);
+        pos += adv;
+        i += adv;
+    }
+    decoded[pos] = '\0';
+    if (!da_safe_next_path(decoded)) {
+        free(decoded);
+        return strdup("");
+    }
+    return decoded;
+}
+
+/* PoP: da_prefix_json @ hermes_cli/dashboard_auth/routes.py:_prefix */
+/* fx = {"x_forwarded_prefix": str|null} */
+char *da_prefix_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "x_forwarded_prefix") : NULL;
+    const char *hdr = (hv && hv->type == JSON_STRING) ? hv->str_val : NULL;
+    char prefix[512];
+    da_normalise_prefix(hdr, prefix, sizeof(prefix));
+    return strdup(prefix);
+}

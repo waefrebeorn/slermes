@@ -3,15 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dashboard_auth_rout_u_validate_loopback_redirect_uri",
+  "c_fn": "da_validate_loopback_json",
   "py_module": "hermes_cli/dashboard_auth/routes.py",
   "py_fn": "_validate_loopback_redirect_uri",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw\": \"http://127.0.0.1:8765/callback\"}",
+    "{\"raw\": \"http://127.0.0.1/callback\"}",
+    "{\"raw\": \"http://[::1]:9000/cb?x=1\"}",
+    "{\"raw\": \"http://[::1]/cb\"}",
+    "{\"raw\": \"\"}",
+    "{\"raw\": \"https://127.0.0.1/cb\"}",
+    "{\"raw\": \"http://localhost:8000/cb\"}",
+    "{\"raw\": \"http://127.0.0.1:99999/cb\"}",
+    "{\"raw\": \"http://user@127.0.0.1/cb\"}",
+    "{\"raw\": \"http://127.0.0.1/cb#frag\"}",
+    "{\"raw\": \"http://127.0.0.1:080/cb\"}",
+    "{\"raw\": \"http://0x7f.0.0.1/cb\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +33,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new da_validate_loopback_json. wc_fast MATCH, 12 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_routes_py___validate_loopback_redirect_uri"
   ]
