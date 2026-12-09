@@ -145,22 +145,19 @@ int agent_anthropic_adapter_u_get_hermes_oauth_file(const char *arg) {
 }
 
 /* PoP: agent_anthropic_adapter_u_safe_text @ agent/anthropic_adapter.py:_safe_text */
-int agent_anthropic_adapter_u_safe_text(const char *arg) {
-    /* Python: whitespace -> placeholder. Arg = "text\tplaceholder". */
-    if (!arg || !*arg) {
-        printf("…\n");
-        return 0;
-    }
-    const char *tab = strchr(arg, '\t');
-    const char *p = arg;
-    int blank = 1;
-    while (*p) {
-        if (*p != ' ' && *p != '\t' && *p != '\n' && *p != '\r') { blank = 0; break; }
-        p++;
-    }
-    if (blank) { printf("%s\n", tab ? tab + 1 : "…"); return 0; }
-    printf("%s\n", arg);
-    return 0;
+/* Faithful port: python
+ *   text = "" if text is None else str(text)
+ *   return text if text.strip() else _EMPTY_TEXT_PLACEHOLDER   # "(empty)"
+ * Was: printed the value (or a wrong "…" placeholder) and returned 0, so
+ * no caller could observe the result. Now returns an owned string
+ * (free() by caller), mirroring the bedrock_adapter sibling port.
+ * Numeric whitespace codes below (patch tool mangles escapes). */
+char *agent_anthropic_adapter_u_safe_text(const char *arg) {
+    const char *t = arg ? arg : "";
+    const char *p = t;
+    while (*p == 32 || *p == 9 || *p == 10 || *p == 13 || *p == 11 || *p == 12) p++;
+    if (!*p) return strdup("(empty)");
+    return strdup(t);
 }
 
 /* PoP: agent_anthropic_adapter_u_ensure_leading_user_turn @ agent/anthropic_message_convert.py:_ensure_leading_user_turn */

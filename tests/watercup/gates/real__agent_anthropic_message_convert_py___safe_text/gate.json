@@ -7,7 +7,13 @@
   "py_module": "agent/anthropic_message_convert.py",
   "py_fn": "_safe_text",
   "inputs": [
-    "{\"text\": \"\", \"expected\": \"(empty)\"}"
+    "{}",
+    "{\"text\":\"hello\"}",
+    "{\"text\":\"  pad  \"}",
+    "{\"text\":\"   \"}",
+    "{\"text\":\"\"}",
+    "{\"text\":\"a b\"}",
+    "{\"text\":\"0123456789012345678901234567890123456789ABCDEFGHIJ\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to agent_anthropic_adapter_u_safe_text (anthropic_adapter.c); 7 cases (absent/empty/whitespace-only -> (empty), plain text, padded text preserved, long text under the twin [:40] projection). Port fix: the anthropic port printed its result (placeholder was also wrong) and returned 0; now returns an owned string -- text unchanged when any non-whitespace character exists, else \"(empty)\" -- mirroring the faithful bedrock sibling port. The superseded duplicate gate harness was likewise fixed to render the returned string (with the NULL-input convention) and also measures MATCH, but contributes no independent row.",
   "note": "PORTED (measured shape). Safe text blank arm (probe-adjusted).",
   "supersedes": [
     "agent_anthropic_adapter_py___safe_text"

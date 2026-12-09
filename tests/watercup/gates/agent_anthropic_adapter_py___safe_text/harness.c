@@ -4,12 +4,14 @@
 #include <string.h>
 #include "watercup.h"
 
-extern int agent_anthropic_adapter_u_safe_text(const char *input);
+extern char *agent_anthropic_adapter_u_safe_text(const char *input);
 
 static void trace_one(const char *input) {
     WCUP_BEGIN("agent_anthropic_adapter_u_safe_text");
-    int result = agent_anthropic_adapter_u_safe_text(input);
-    WCUP_VALINT(result);
+    /* Harness convention: the literal text NULL is the null pointer. */
+    char *result = agent_anthropic_adapter_u_safe_text(strcmp(input, "NULL") == 0 ? NULL : input);
+    WCUP_VALSTR(result ? result : "");
+    free(result);
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
