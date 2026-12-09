@@ -7,7 +7,16 @@
   "py_module": "agent/curator_backup.py",
   "py_fn": "_read_manifest",
   "inputs": [
-    "{\"expected\": \"x:manual:True:True\"}"
+    "{\"manifest\":{\"id\":\"x\",\"reason\":\"manual\",\"extra\":1}}",
+    "{}",
+    "{\"manifest_text\":\"{bad json\"}",
+    "{\"manifest_text\":\"[1, 2]\"}",
+    "{\"manifest_text_hex\":\"2268656C6C6F22\"}",
+    "{\"manifest_text_hex\":\"EFBBBF7B226964223A2022626F6D227D\"}",
+    "{\"manifest\":null}",
+    "{\"manifest_text\":\"42\"}",
+    "{\"manifest_text\":\"4.5\"}",
+    "{\"manifest\":{\"id\":7}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to cub_read_manifest_doc (curator_backup_ports.c, new port; named _doc because a char* cub_read_manifest stub already serves another port) with twin strengthened to write the fixture manifest (the generated twin wrote one fixed manifest for every input); 10 cases (object with id/reason/extra, missing file -> {}, malformed JSON -> {}, list/string/int/float/null documents -> type renders, BOM-prefixed object via utf-8-sig, numeric id). Byte-exact fixtures ride manifest_text_hex because wc_fast argv quoting desyncs on backslash-quote sequences and argv encoding mangles U+FEFF (both measured). Unmeasured: invalid-UTF-8 manifest bytes (Python raises UnicodeDecodeError, uncaught upstream).",
   "note": "PORTED (measured shape). Read manifest arm (probe-adjusted)."
 }

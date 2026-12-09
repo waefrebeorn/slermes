@@ -147,6 +147,45 @@ int cub_get_keep(const json_t *cfg) {
     return (int)v;
 }
 
+/* PoP: _read_manifest @ agent/curator_backup.py:_read_manifest
+ * Reads <snap_dir>/manifest.json as utf-8-sig (BOM stripped);
+ * OSError/JSONDecodeError -> {}. Returns the parsed document
+ * (any JSON type) or an empty object. Caller frees. */
+json_t *cub_read_manifest_doc(const char *snap_dir) {
+    char path[1024];
+    if (!snap_dir || !snap_dir[0]) return json_object();
+    if (snprintf(path, sizeof(path), "%s/manifest.json", snap_dir) >= (int)sizeof(path))
+        return json_object();
+    FILE *f = fopen(path, "rb");
+    if (!f) return json_object();
+    size_t cap = 4096, len = 0;
+    char *data = malloc(cap);
+    if (!data) { fclose(f); return json_object(); }
+    size_t rd;
+    while ((rd = fread(data + len, 1, cap - len - 1, f)) > 0) {
+        len += rd;
+        if (len + 1 >= cap) {
+            cap *= 2;
+            char *nd = realloc(data, cap);
+            if (!nd) { free(data); fclose(f); return json_object(); }
+            data = nd;
+        }
+    }
+    fclose(f);
+    data[len] = '\0';
+    /* utf-8-sig: strip a leading BOM (EF BB BF). */
+    const char *start = data;
+    if (len >= 3 && (unsigned char)start[0] == 0xEF &&
+        (unsigned char)start[1] == 0xBB && (unsigned char)start[2] == 0xBF)
+        start += 3;
+    char *err = NULL;
+    json_t *doc = json_parse(start, &err);
+    free(err);
+    free(data);
+    if (!doc) return json_object();
+    return doc;
+}
+
 /* PoP: cub_utc_id @ agent/curator_backup.py:_utc_id */
 char *cub_utc_id(const char *now_iso) {
     /* Python: (now.replace(microsecond=0)).isoformat()

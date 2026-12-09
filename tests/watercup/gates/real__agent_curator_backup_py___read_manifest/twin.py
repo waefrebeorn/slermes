@@ -26,12 +26,21 @@ class _Twin(TwinBase):
         try:
             mod = self._mod
             d = Path(tempfile.mkdtemp(prefix="ve-manifest-"))
-            (d / "manifest.json").write_text(json.dumps({"id": "x", "reason": "manual"}), encoding="utf-8")
-            a = mod._read_manifest(d)
-            b = mod._read_manifest(d / "nope")
-            (d / "manifest.json").write_text("{bad json", encoding="utf-8")
-            c = mod._read_manifest(d)
-            return "%s:%s:%s:%s" % (a.get("id"), a.get("reason"), b == {}, c == {})
+            # Strengthened: the generated twin wrote one fixed
+            # manifest for every input. Write the fixture text
+            # (manifest_text verbatim, else manifest as JSON).
+            if "manifest_text_hex" in fx:
+                (d / "manifest.json").write_bytes(bytes.fromhex(str(fx.get("manifest_text_hex"))))
+            elif "manifest_text" in fx:
+                (d / "manifest.json").write_text(str(fx.get("manifest_text")), encoding="utf-8")
+            elif "manifest" in fx:
+                (d / "manifest.json").write_text(json.dumps(fx.get("manifest")), encoding="utf-8")
+            r = mod._read_manifest(d)
+            if isinstance(r, dict):
+                return "id=%s|reason=%s|keys=%s" % (
+                    r.get("id"), r.get("reason"),
+                    ",".join(sorted(str(k) for k in r.keys())))
+            return "type:%s" % type(r).__name__
         except BaseException as exc:
             return "exc:%s" % type(exc).__name__
 
