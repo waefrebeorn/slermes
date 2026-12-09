@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_should_probe_ollama_vision",
+  "c_fn": "should_probe_ollama_vision",
   "py_module": "agent/image_routing.py",
   "py_fn": "_should_probe_ollama_vision",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider\":\"ollama\",\"base_url\":\"\",\"api_key\":\"\"}",
+    "{\"provider\":\"OLLAMA\",\"base_url\":\"http://127.0.0.1:11434\",\"api_key\":\"\"}",
+    "{\"provider\":\" openai \",\"base_url\":\"\",\"api_key\":\"\"}",
+    "{\"provider\":\"\",\"base_url\":\"\",\"api_key\":\"\"}",
+    "{\"provider\":\"vllm\",\"base_url\":\"\",\"api_key\":\"\"}",
+    "{\"provider\":\"ollama \",\"base_url\":\"http://example.invalid\",\"api_key\":\"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "agent_image_routing_py___should_probe_ollama_vision"
   ],
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "note": "PORTED (measured 2026-12-08): harness wired to should_probe_ollama_vision (src/agent/image_routing.c) with JSON-object fixtures on the early branches; wc_fast verdict MATCH, 0 mismatches over 6 discriminating cases (provider ollama case/strip variants -> true, non-ollama/empty base_url -> false). NOT measured: the detect-probe branch (needs a live local server; fixtures deliberately avoid the network). Known unmeasured divergence on that branch: Python gates detect with is_local_server(base_url, provider) and forwards api_key; the C port calls detect_local_server_type(base_url, NULL) directly."
 }
