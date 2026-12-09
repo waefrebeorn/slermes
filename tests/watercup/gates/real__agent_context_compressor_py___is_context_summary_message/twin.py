@@ -1,29 +1,19 @@
 """twin for agent/context_compressor.py:_is_context_summary_message."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "agent/context_compressor.py"
     PY_FN = "_is_context_summary_message"
-    C_FN = "gw_restart_pending_core"
+    C_FN = "cc_is_context_summary_message"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        stub = types.SimpleNamespace(_is_context_summary_message=lambda m: bool(fx.get("is_summary")) and isinstance(m, dict))
-        saved = mod._turns
-        try:
-            mod._turns = stub
-            return "1" if mod.ContextCompressor._is_context_summary_message(fx.get("message")) else "0"
-        finally:
-            mod._turns = saved
+        import json as _json
+        import sys as _sys
+        msg = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        fn = getattr(mod, "_is_context_summary_message", None) or getattr(mod.ContextCompressor, "_is_context_summary_message")
+        return "true" if fn(msg) else "false"
 
     def norm(self, c, result):
         c.valstr(result)

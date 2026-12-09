@@ -1513,29 +1513,58 @@ int cc_is_context_summary_content(const json_t *content) {
 
 /* PoP: cc_classify_summary_content @ agent/context_compressor.py:classify_summary_content */
 /* Returns one of: "standalone", "merged", or NULL. Caller frees when non-NULL. */
-char *cc_classify_summary_content(const json_t *content) {
+char *cc_classify_summary_content_p(const json_t *content, int paraphrased) {
     char *text = cc_content_text_for_contains(content);
     if (!text) return NULL;
     char *rt = NULL;
     char *s = text;
-    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
+    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r' || *s == 11 || *s == 12) s++;
     char *delim = strstr(s, CC_MERGED_SUMMARY_DELIMITER);
     if (delim) {
         char *after = delim + strlen(CC_MERGED_SUMMARY_DELIMITER);
-        while (*after == ' ' || *after == '\t' || *after == '\n' || *after == '\r') after++;
-        rt = cc_starts_with_summary_prefix(after) ? strdup("merged") : NULL;
+        while (*after == ' ' || *after == '\t' || *after == '\n' || *after == '\r' || *after == 11 || *after == 12) after++;
+        rt = (cc_starts_with_summary_prefix(after) ||
+              (paraphrased && cc_is_paraphrased_handoff_head(after)))
+                 ? strdup("merged") : NULL;
     } else {
-        rt = cc_starts_with_summary_prefix(s) ? strdup("standalone") : NULL;
+        rt = (cc_starts_with_summary_prefix(s) ||
+              (paraphrased && cc_is_paraphrased_handoff_head(s)))
+                 ? strdup("standalone") : NULL;
     }
     free(text);
     return rt;
 }
 
+char *cc_classify_summary_content(const json_t *content) {
+    return cc_classify_summary_content_p(content, 0);
+}
+
 /* PoP: cc_is_context_summary_message @ agent/context_compressor.py:_is_context_summary_message */
 int cc_is_context_summary_message(const json_t *message) {
     if (!message || message->type != JSON_OBJECT) return 0;
-    return cc_has_compressed_summary_metadata(message) ||
-           cc_is_context_summary_content(json_obj_get(message, "content"));
+    if (cc_has_compressed_summary_metadata(message)) return 1;
+    /* paraphrased arm only for finished assistant text rows */
+    int paraphrased = 0;
+    const json_t *role = json_obj_get(message, "role");
+    if (role && role->type == JSON_STRING && strcmp(role->str_val, "assistant") == 0) {
+        json_t *tcs = json_obj_get(message, "tool_calls");
+        int tcs_truthy = 0;
+        if (tcs) {
+            switch (tcs->type) {
+            case JSON_BOOL: tcs_truthy = tcs->bool_val; break;
+            case JSON_NUMBER: tcs_truthy = tcs->num_val != 0.0; break;
+            case JSON_STRING: tcs_truthy = tcs->str_val && tcs->str_val[0] != '\0'; break;
+            case JSON_ARRAY: tcs_truthy = tcs->c.count > 0; break;
+            case JSON_OBJECT: tcs_truthy = tcs->c.count > 0; break;
+            default: tcs_truthy = 0; break;
+            }
+        }
+        paraphrased = !tcs_truthy;
+    }
+    char *cls = cc_classify_summary_content_p(json_obj_get(message, "content"), paraphrased);
+    int hit = cls != NULL;
+    free(cls);
+    return hit;
 }
 
 /* ── user-turn predicates ───────────────────────────────────────────────── */
