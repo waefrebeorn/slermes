@@ -15,9 +15,12 @@ class _Twin(TwinBase):
     C_FN = "gw_restart_pending_core"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("message"))
-        return r if r else "none"
+        import json as _json
+        import sys as _sys
+        msg = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        return str(mod._template_visible_role(msg))
+
 
     def norm(self, c, result):
         c.valstr(result)

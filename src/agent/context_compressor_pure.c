@@ -1448,26 +1448,54 @@ int cc_is_blank_user_turn(const json_t *message) {
     return 1;
 }
 
+static const char CC_SYNTH_CONTINUATION[] = "Continue from the compressed conversation context above. This marker exists because no human user turn was available.";
+static const char CC_SYNTH_CONTINUATION_LEGACY[] = "Continue from the compressed conversation context above. This marker exists because the compacted transcript contained no preserved user turn.";
+static const char CC_SYNTH_MAX_ITER[] = "You've reached the maximum number of tool-calling iterations allowed. Please provide a final response summarizing what you've found and accomplished so far, without calling any more tools.";
+static const char CC_SYNTH_CODEX_INCOMPLETE[] = "[System: Your previous response contained only internal reasoning and never produced a visible answer or tool call. Do not keep thinking. Produce your final answer as plain text now (or make the tool call you were planning).]";
+static const char CC_SYNTH_CODEX_ACK[] = "[System: Continue now. Execute the required tool calls and only send your final answer after completing the task.]";
+static const char CC_SYNTH_DEGENERATE[] = "[System: Your previous message ended the turn with a fragment that is not a usable answer. If the task is unfinished, continue it and then give the complete answer. If that fragment WAS your complete answer, send it again exactly as before.]";
+static const char CC_SYNTH_DROPPED_TOOLCALL[] = "Your previous turn indicated a tool call but none was included. Do not narrate a plan or restate intent \342\200\224 issue the actual tool call now to continue the task.";
+static const char CC_SYNTH_EMPTY_TOOL[] = "You just executed tool calls but returned an empty response. Please process the tool results above and continue with the task.";
+static const char CC_SYNTH_LEN_NETWORK_STUB[] = "[System: The previous response was cut off by a network error mid-stream \342\200\224 a transport interruption, NOT a change in your capabilities. Your tools are still fully available; call them as normal and ignore any earlier claim that you lack tool access. Continue the task from where you left off. Do not restart or repeat prior text.]";
+static const char CC_SYNTH_LEN_NETWORK_STUB_LEGACY[] = "[System: The previous response was cut off by a network error mid-stream. Continue exactly where you left off. Do not restart or repeat prior text. Finish the answer directly.]";
+static const char CC_SYNTH_LEN_OUTPUT_LIMIT[] = "[System: Your previous response was truncated by the output length limit. Continue exactly where you left off. Do not restart or repeat prior text. Finish the answer directly.]";
+static const char CC_SYNTH_BG_PREFIX[] = "[IMPORTANT: Background process ";
+static const char CC_SYNTH_DROPPED_TOOLS_PREFIX[] = "[System: Your previous tool call ";
+
 /* PoP: cc_is_synthetic_compression_user_turn @ agent/context_compressor.py:_is_synthetic_compression_user_turn */
 int cc_is_synthetic_compression_user_turn(const json_t *message) {
     if (!message || message->type != JSON_OBJECT) return 0;
     if (strcmp(json_get_str(message, "role", ""), "user") != 0) return 0;
-    if (cc_has_compressed_summary_metadata(message)) return 1;
+    if (cc_is_context_summary_message(message)) return 1;
     json_t *content = json_obj_get(message, "content");
-    if (cc_is_context_summary_content(content)) return 1;
     char *text = cc_content_text_for_contains(content);
     int hit = 0;
     if (text) {
-        /* strip */
-        char *s = text;
-        while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
-        if (strcmp(s, CC_COMPRESSION_CONTINUATION_USER_CONTENT) == 0 ||
-            strcmp(s, CC_LEGACY_COMPRESSION_CONTINUATION_USER_CONTENT) == 0) {
-            hit = 1;
-        } else if (strncmp(s, CC_TODO_INJECTION_HEADER, strlen(CC_TODO_INJECTION_HEADER)) == 0
-                   && s[strlen(CC_TODO_INJECTION_HEADER)] == '\n') {
-            hit = 1;
+        char *stripped = cc_strip_dup(text);
+        static const char *const EXACTS[] = {
+            CC_SYNTH_CONTINUATION, CC_SYNTH_CONTINUATION_LEGACY,
+            CC_SYNTH_MAX_ITER, CC_SYNTH_CODEX_INCOMPLETE,
+            CC_SYNTH_CODEX_ACK, CC_SYNTH_DEGENERATE,
+            CC_SYNTH_DROPPED_TOOLCALL, CC_SYNTH_EMPTY_TOOL,
+            CC_SYNTH_LEN_NETWORK_STUB, CC_SYNTH_LEN_NETWORK_STUB_LEGACY,
+            CC_SYNTH_LEN_OUTPUT_LIMIT, NULL,
+        };
+        for (int i = 0; EXACTS[i]; i++) {
+            if (strcmp(stripped, EXACTS[i]) == 0) { hit = 1; break; }
         }
+        if (!hit) {
+            size_t tl = strlen(CC_TODO_INJECTION_HEADER);
+            if (strncmp(stripped, CC_TODO_INJECTION_HEADER, tl) == 0 &&
+                stripped[tl] == '\n')
+                hit = 1;
+            else if (strncmp(stripped, CC_SYNTH_BG_PREFIX,
+                             strlen(CC_SYNTH_BG_PREFIX)) == 0)
+                hit = 1;
+            else if (strncmp(stripped, CC_SYNTH_DROPPED_TOOLS_PREFIX,
+                             strlen(CC_SYNTH_DROPPED_TOOLS_PREFIX)) == 0)
+                hit = 1;
+        }
+        free(stripped);
         free(text);
     }
     return hit;
@@ -2146,6 +2174,8 @@ bool cc_should_compress_info(const cc_compression_guards_t *g, long prompt_token
  * carrying tool_calls). */
 const char *cc_template_visible_role(const json_t *message) {
     if (!message || message->type != JSON_OBJECT) return NULL;
+    const json_t *role_v = json_obj_get(message, "role");
+    if (!role_v) return NULL; /* Python .get("role") -> None, returned as-is */
     const char *role = json_get_str(message, "role", "");
     if (strcmp(role, "tool") == 0) return NULL;
     if (strcmp(role, "assistant") == 0 && json_obj_get(message, "tool_calls"))

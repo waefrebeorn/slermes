@@ -15,10 +15,12 @@ class _Twin(TwinBase):
     C_FN = "_is_synthetic_compression_user_turn"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cls = self._mod.ContextCompressor
-        msg = {"role": fx.get("role"), "content": fx.get("content")}
-        return str(cls._is_synthetic_compression_user_turn(msg))
+        import json as _json
+        import sys as _sys
+        msg = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        return "true" if mod.ContextCompressor._is_synthetic_compression_user_turn(msg) else "false"
+
 
     def norm(self, c, result):
         c.valstr(result)
