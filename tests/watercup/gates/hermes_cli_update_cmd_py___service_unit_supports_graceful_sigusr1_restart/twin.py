@@ -24,8 +24,10 @@ class _Twin(TwinBase):
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
         try:
+            # Strengthened: the generated twin rendered four fixed
+            # unit names for every input. Pass the fixture unit.
             f = self._mod._service_unit_supports_graceful_sigusr1_restart
-            return "%s:%s:%s:%s" % (f("hermes-gateway"), f("hermes-gateway-work"), f("hermes-gatewayd"), f("hermes-serve"))
+            return str(f(fx.get("unit")))
         except BaseException as exc:
             return "exc:%s" % type(exc).__name__
 
