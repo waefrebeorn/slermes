@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured BUILDFAIL: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): harness fixed (char* passed to int param = BUILDFAIL). Measured PORT BLIND 1/5: pids 1/42/1024/-7 agree (None both sides -- C reads /proc/<pid>/environ which does not exist on Windows; Python _pid_environ likewise fails), but pid=0 diverges: Python _pid_environ(0) returns the OWN environment and resolves the default home (%LOCALAPPDATA%/hermes + profile logic), while the C port is a /proc-only HERMES_HOME extractor and returns NULL for pid<=0. Full parity needs the environ+argv+profile resolution ported; recorded rather than papered over."
 }

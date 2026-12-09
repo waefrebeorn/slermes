@@ -329,7 +329,7 @@ static int doctor_use_color(void)
     return cached;
 }
 static const char *dc(const char *code) { return doctor_use_color() ? code : ""; }
-#define DC_RESET "\033[0m"
+#define DC_RESET dc("\033[0m")
 #define DC_DIM   "\033[2m"
 
 /* PoP: doctor_check_ok @ hermes_cli/doctor.py:check_ok */

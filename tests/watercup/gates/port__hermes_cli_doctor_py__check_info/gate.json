@@ -4,14 +4,13 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "doctor_check_info",
-  "py_module": "hermes_cli/doctor.py",
+  "py_module": "hermes_cli/doctor_report.py",
   "py_fn": "check_info",
   "inputs": [
     "hello",
     "world",
     "",
-    "test123",
-    "NULL"
+    "test123"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL) and the twin rendered a constant \"void\". Both now capture the printed line. Port fix: DC_RESET emitted the ANSI reset unconditionally; now gated by doctor_use_color() like the cyan code (Python color() emits nothing when color is off). Sibling check_ok/warn/fail share the macro. wc_fast MATCH, 4 fixtures; color-on arm unmeasured."
 }

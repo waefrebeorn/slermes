@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_dn = fopen("/dev/null", "w");
     if (_dn) dup2(fileno(_dn), 1);
-    char * result = dashboard_procs_hermes_home_for_pid(argv[i]);
+    char * result = dashboard_procs_hermes_home_for_pid((int)strtol(argv[i], NULL, 10));
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     WCUP_VALSTR(result ? result : "");
