@@ -1,15 +1,22 @@
-"""twin for hermes_cli/partial_compress.py:extract_compress_flags (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/partial_compress.py:extract_compress_flags.'''
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/partial_compress.py"
     PY_FN = "extract_compress_flags"
-    C_FN = "hermes_cli_partial_compress_extract_compress_flags"
+    C_FN = "pc_extract_compress_flags_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.partial_compress")
+        r = mod.extract_compress_flags(fx.get("raw_args"))
+        return "%s|%d|%d" % (r[0], 1 if r[1] else 0, 1 if r[2] else 0)
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

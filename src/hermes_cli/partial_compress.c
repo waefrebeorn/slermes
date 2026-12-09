@@ -1134,3 +1134,83 @@ json_t *hermes_cli_pt_input_extras_lock_variants(const char *modifier) {
     for (int i = 0; i < 4; i++) json_array_append(arr, json_new_number((double)(m + offsets[i])));
     return arr;
 }
+
+/* PoP: pc_coerce_keep_json @ hermes_cli/partial_compress.py:_coerce_keep */
+/* fx = {"value": any} — DEFAULT_KEEP_LAST=2, MAX_KEEP_LAST=100 */
+long pc_coerce_keep_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    long n = 0;
+    bool ok = false;
+    if (v && v->type == JSON_BOOL) { n = v->bool_val ? 1 : 0; ok = true; }
+    else if (v && v->type == JSON_NUMBER) { n = (long)v->num_val; ok = true; }
+    else if (v && v->type == JSON_STRING && v->str_val) {
+        const char *q = v->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        const char *e = q + strlen(q);
+        while (e > q && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r')) e--;
+        char clean[128];
+        size_t ci = 0;
+        bool bad = false;
+        for (const char *t = q; t < e; t++) {
+            if (*t == '_') {
+                if (t == q || !(t[-1] >= '0' && t[-1] <= '9') ||
+                    !(t + 1 < e && t[1] >= '0' && t[1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = *t;
+        }
+        clean[ci] = '\0';
+        if (!bad && ci > 0) {
+            char *ep = NULL;
+            long val = strtol(clean, &ep, 10);
+            if (ep && *ep == '\0' && ep != clean) { n = val; ok = true; }
+        }
+    }
+    if (!ok) return 2;
+    if (n < 1) n = 1;
+    if (n > 100) n = 100;
+    return n;
+}
+
+/* PoP: pc_extract_compress_flags_json @ hermes_cli/partial_compress.py:extract_compress_flags */
+/* fx = {"raw_args": str|null} → "<remaining>|<preview 0/1>|<aggressive 0/1>" */
+char *pc_extract_compress_flags_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw_args") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    bool preview = false, aggressive = false;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    const char *p = raw;
+    while (*p) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        if (!*p) break;
+        const char *tok_end = p;
+        while (*tok_end && *tok_end != ' ' && *tok_end != '\t' &&
+               *tok_end != '\n' && *tok_end != '\r') tok_end++;
+        size_t tl = (size_t)(tok_end - p);
+        char low[256];
+        size_t lp = 0;
+        for (size_t i = 0; i < tl && lp + 1 < sizeof(low); i++) {
+            unsigned char c = (unsigned char)p[i];
+            low[lp++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        low[lp] = '\0';
+        if (strcmp(low, "--preview") == 0 || strcmp(low, "--dry-run") == 0 ||
+            strcmp(low, "--dryrun") == 0) {
+            preview = true;
+        } else if (strcmp(low, "--aggressive") == 0) {
+            aggressive = true;
+        } else {
+            if (len + tl + 2 > cap) { cap = (len + tl + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            if (len) out[len++] = ' ';
+            memcpy(out + len, p, tl);
+            len += tl;
+            out[len] = '\0';
+        }
+        p = tok_end;
+    }
+    char *res = NULL;
+    asprintf(&res, "%s|%d|%d", out ? out : "", preview ? 1 : 0, aggressive ? 1 : 0);
+    free(out);
+    return res;
+}

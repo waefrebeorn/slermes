@@ -1,15 +1,21 @@
-"""twin for hermes_cli/model_search.py:model_search_text (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli.model_search:model_search_text.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/model_search.py"
+    PY_MODULE = "hermes_cli.model_search"
     PY_FN = "model_search_text"
-    C_FN = "hermes_cli_model_search_model_search_text"
+    C_FN = "ms_search_text_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.model_search")
+        return mod.model_search_text(fx.get("model"))
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

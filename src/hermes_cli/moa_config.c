@@ -636,3 +636,48 @@ char *moc_coerce_timeout_json(const json_t *fx) {
     }
     return strdup(tmp);
 }
+
+/* PoP: moc_coerce_privacy_json @ hermes_cli/moa_config.py:coerce_privacy_filter */
+/* fx = {"value": any} */
+char *moc_coerce_privacy_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (v && v->type == JSON_BOOL && v->bool_val) return strdup("full");
+    if (!v || v->type == JSON_NULL || (v->type == JSON_BOOL && !v->bool_val))
+        return strdup("");
+    char buf[512];
+    const char *src = "";
+    if (v->type == JSON_STRING) src = v->str_val ? v->str_val : "";
+    else if (v->type == JSON_NUMBER) {
+        double x = v->num_val;
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+            snprintf(buf, sizeof(buf), "%lld", (long long)x);
+        else
+            snprintf(buf, sizeof(buf), "%.17g", x);
+        src = buf;
+    } else if (v->type == JSON_BOOL) src = "True";
+    else return strdup("");
+    /* strip().lower() */
+    while (*src == ' ' || *src == '\t' || *src == '\n' || *src == '\r') src++;
+    char low[512];
+    size_t pos = 0;
+    for (const char *q = src; *q && pos + 1 < sizeof(low); q++) {
+        unsigned char c = (unsigned char)*q;
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && (low[pos-1] == ' ' || low[pos-1] == '\t' ||
+                        low[pos-1] == '\n' || low[pos-1] == '\r')) pos--;
+    low[pos] = '\0';
+    if (strcmp(low, "display") == 0 || strcmp(low, "full") == 0) return strdup(low);
+    if (strcmp(low, "true") == 0 || strcmp(low, "on") == 0 ||
+        strcmp(low, "yes") == 0 || strcmp(low, "1") == 0)
+        return strdup("full");
+    return strdup("");
+}
+
+/* PoP: moc_default_reference_models_json @ hermes_cli/moa_config.py:_default_reference_models */
+/* Renders the enabled-stamped defaults as ordered JSON (render via caller dumps). */
+char *moc_default_reference_models_json(const json_t *fx) {
+    (void)fx;
+    return strdup("[{\"provider\": \"openai-codex\", \"model\": \"gpt-6.1-sol\", \"enabled\": true}, "
+                  "{\"provider\": \"openrouter\", \"model\": \"deepseek/deepseek-v4-pro\", \"enabled\": true}]");
+}

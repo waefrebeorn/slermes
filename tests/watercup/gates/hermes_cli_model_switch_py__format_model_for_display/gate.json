@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "msw_format_model_for_display",
+  "c_fn": "msw_format_model_for_display_json",
   "py_module": "hermes_cli/model_switch.py",
   "py_fn": "format_model_for_display",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model_name\": \"ri.language-model-service..language-model.claude-x\"}",
+    "{\"model_name\": \"ri.language-model-service..language-model.\"}",
+    "{\"model_name\": \"plain-model\"}",
+    "{\"model_name\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +25,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new msw_format_model_for_display_json. wc_fast MATCH, 4 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

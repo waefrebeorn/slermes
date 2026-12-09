@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_model_search_model_search_text",
+  "c_fn": "ms_search_text_json",
   "py_module": "hermes_cli/model_search.py",
   "py_fn": "model_search_text",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model\": \"k3\"}",
+    "{\"model\": \"K3\"}",
+    "{\"model\": \" x-preview-f-free \"}",
+    "{\"model\": \"gpt-4o\"}",
+    "{\"model\": \"\"}",
+    "{\"model\": null}",
+    "{\"model\": \"  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ms_search_text_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_model_search_py__model_search_text"
   ]

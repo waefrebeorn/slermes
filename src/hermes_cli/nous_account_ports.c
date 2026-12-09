@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * port_nous_account_remaining.c — Port of hermes_cli/nous_account.py
  * coercion surface. Strict bool/int/float coercion.
@@ -43,4 +45,12 @@ double nac_coerce_float(const char *value) {
     double v = strtod(value, &end);
     if (end == value || *end != '\0') return -1.0;
     return v;
+}
+
+/* PoP: na_coerce_bool_json @ hermes_cli/nous_account.py:_coerce_bool */
+/* fx = {"value": any} → "true"/"false"/"null" */
+char *na_coerce_bool_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v || v->type != JSON_BOOL) return strdup("null");
+    return strdup(v->bool_val ? "true" : "false");
 }

@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_is_openai_fast_model",
+  "c_fn": "ml_is_openai_fast_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_is_openai_fast_model",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model_id\": \"gpt-5-turbo\"}",
+    "{\"model_id\": \"openai/gpt-4o\"}",
+    "{\"model_id\": \"o3-mini\"}",
+    "{\"model_id\": \"gpt-codex-x\"}",
+    "{\"model_id\": \"claude-x\"}",
+    "{\"model_id\": \"\"}",
+    "{\"model_id\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ml_is_openai_fast_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_models_py___is_openai_fast_model"
   ]

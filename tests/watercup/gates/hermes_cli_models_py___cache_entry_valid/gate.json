@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_cache_entry_valid",
+  "c_fn": "ml_cache_entry_valid_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_cache_entry_valid",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"entry\": {\"fp\": \"f1\", \"models\": [\"a\"], \"at\": 123}, \"fp\": \"f1\"}",
+    "{\"entry\": {\"fp\": \"f2\", \"models\": [\"a\"], \"at\": 123}, \"fp\": \"f1\"}",
+    "{\"entry\": {\"fp\": \"f1\", \"models\": [], \"at\": 123}, \"fp\": \"f1\"}",
+    "{\"entry\": {\"fp\": \"f1\", \"models\": [], \"at\": 123}, \"fp\": \"f1\", \"allow_empty\": true}",
+    "{\"entry\": {\"fp\": \"f1\", \"models\": [\"a\"], \"at\": true}, \"fp\": \"f1\"}",
+    "{\"entry\": {\"fp\": \"f1\", \"models\": [\"a\"]}, \"fp\": \"f1\"}",
+    "{\"entry\": null, \"fp\": \"f1\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new ml_cache_entry_valid_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_models_py___cache_entry_valid"
   ]

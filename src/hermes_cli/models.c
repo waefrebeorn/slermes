@@ -287,3 +287,95 @@ void hermes_cli_models_xai_finalize_catalog(char **ids, size_t n) {
     (void)ids;
     (void)n;
 }
+
+/* ── Fixture-shaped model predicate ports ──────────────────────────── */
+
+/* PoP: ml_base_url_anthropic_json @ hermes_cli/models.py:_base_url_looks_like_anthropic_messages */
+/* fx = {"base_url": str|null} */
+bool ml_base_url_anthropic_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "base_url") : NULL;
+    const char *base_url = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : "";
+    char norm[1024];
+    size_t pos = 0;
+    const char *q = base_url;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    for (; *q && pos + 1 < sizeof(norm); q++) {
+        unsigned char c = (unsigned char)*q;
+        norm[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && (norm[pos-1] == ' ' || norm[pos-1] == '\t' ||
+                        norm[pos-1] == '\n' || norm[pos-1] == '\r')) pos--;
+    while (pos > 0 && norm[pos-1] == '/') norm[--pos] = '\0';
+    norm[pos] = '\0';
+    if (pos == 0) return false;
+    /* urlparse(norm).path — strip scheme://authority, query, fragment */
+    const char *p = norm;
+    const char *sep = strstr(p, "://");
+    const char *path = p;
+    if (sep) {
+        const char *auth_end = sep + 3;
+        const char *slash = strchr(auth_end, '/');
+        path = slash ? slash : p + strlen(p);
+    }
+    size_t pl = strlen(path);
+    const char *qe = strchr(path, '?');
+    const char *fe = strchr(path, '#');
+    if (qe && (size_t)(qe - path) < pl) pl = (size_t)(qe - path);
+    if (fe && (size_t)(fe - path) < pl) pl = (size_t)(fe - path);
+    while (pl > 0 && path[pl - 1] == '/') pl--;
+    if (pl >= 10 && memcmp(path + pl - 10, "/anthropic", 10) == 0) return true;
+    if (pl >= 13 && memcmp(path + pl - 13, "/anthropic/v1", 13) == 0) return true;
+    return false;
+}
+
+/* PoP: ml_cache_entry_valid_json @ hermes_cli/models.py:_cache_entry_valid */
+/* fx = {"entry": any, "fp": str, "allow_empty": bool} */
+bool ml_cache_entry_valid_json(const json_t *fx) {
+    const json_t *e = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entry") : NULL;
+    if (!e || e->type != JSON_OBJECT) return false;
+    const json_t *fv = json_obj_get(fx, "fp");
+    const char *fp = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : "";
+    const json_t *efp = json_obj_get(e, "fp");
+    if (!(efp && efp->type == JSON_STRING && efp->str_val &&
+          strcmp(efp->str_val, fp) == 0)) return false;
+    const json_t *models = json_obj_get(e, "models");
+    if (!models || models->type != JSON_ARRAY) return false;
+    const json_t *av = json_obj_get(fx, "allow_empty");
+    bool allow_empty = av && av->type == JSON_BOOL && av->bool_val;
+    if (!allow_empty && models->c.count == 0) return false;
+    const json_t *at = json_obj_get(e, "at");
+    if (!at) return false;
+    if (at->type == JSON_NUMBER) return true;
+    return false; /* bool is JSON_BOOL (excluded), strings excluded */
+}
+
+/* PoP: ml_is_openai_fast_json @ hermes_cli/models.py:_is_openai_fast_model */
+/* fx = {"model_id": str|null} */
+bool ml_is_openai_fast_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "model_id") : NULL;
+    const char *model_id = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    /* _strip_vendor_prefix: strip().lower(), split("/",1)[1] if "/" in raw */
+    const char *q = model_id;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    char low[512];
+    size_t pos = 0;
+    for (; *q && pos + 1 < sizeof(low); q++) {
+        unsigned char c = (unsigned char)*q;
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && (low[pos-1] == ' ' || low[pos-1] == '\t' ||
+                        low[pos-1] == '\n' || low[pos-1] == '\r')) pos--;
+    low[pos] = '\0';
+    char *slash = strchr(low, '/');
+    const char *base = slash ? slash + 1 : low;
+    char *colon = strchr(base, ':');
+    size_t bl = colon ? (size_t)(colon - base) : strlen(base);
+    if (bl == 0) return false;
+    if (bl >= 5 && memmem(base, bl, "codex", 5)) return false;
+    static const char *const PREFIXES[] = {"gpt-", "o1", "o3", "o4", NULL};
+    for (int i = 0; PREFIXES[i]; i++) {
+        size_t pl2 = strlen(PREFIXES[i]);
+        if (bl >= pl2 && strncmp(base, PREFIXES[i], pl2) == 0) return true;
+    }
+    return false;
+}

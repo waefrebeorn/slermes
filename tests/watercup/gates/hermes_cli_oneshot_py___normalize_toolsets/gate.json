@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_oneshot_u_normalize_toolsets",
+  "c_fn": "os_normalize_toolsets_json",
   "py_module": "hermes_cli/oneshot.py",
   "py_fn": "_normalize_toolsets",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"toolsets\": [\"web\", \"terminal\"]}",
+    "{\"toolsets\": \"web,terminal\"}",
+    "{\"toolsets\": [\"a,b\", \"c\"]}",
+    "{\"toolsets\": []}",
+    "{\"toolsets\": null}",
+    "{\"toolsets\": \"\"}",
+    "{\"toolsets\": [\"  spaced  \", \"\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new os_normalize_toolsets_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_oneshot_py___normalize_toolsets"
   ]
