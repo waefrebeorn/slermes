@@ -14,14 +14,10 @@ int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: %s banner_compute_toolset_availability <input>...\n", argv[0]); return 2; }
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("banner_compute_toolset_availability");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    banner_compute_toolset_availability();
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR("void");
+    char out[65536];
+    out[0] = '\0';
+    banner_compute_toolset_availability(argv[i], out, sizeof(out));
+    WCUP_VALSTR(out);
         char cup[32];
         WCUP_FINALIZE(cup, sizeof cup);
         printf("%s\n", cup);

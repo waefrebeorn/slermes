@@ -90,9 +90,14 @@ class _Twin(TwinBase):
     PY_FN = "compute_toolset_availability"
     C_FN = "banner_compute_toolset_availability"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(inp)
+        r = self._fn(fx if isinstance(fx, list) else None)
+        return _json.dumps(r, separators=(",", ":"), sort_keys=True)
+
     def norm(self, c, result):
-        for _sp, _v in zip(_SPECS, _outvals(result)):
-            c.valstr(_enc_out(_sp, _v))
+        c.valstr(result)
 
 
 _t = _Twin()

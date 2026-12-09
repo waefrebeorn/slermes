@@ -7,11 +7,9 @@
   "py_module": "hermes_cli/banner.py",
   "py_fn": "compute_toolset_availability",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "[]",
+    "[\"web\"]",
+    "[\"terminal\", \"web\"]"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -38,7 +36,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NO VALUE CUP POSSIBLE: the py_fn takes no required argument, so there is no stdin/argv value whose effect the cup could capture; these are cache/session/config mutators whose only observable is a side effect. The literal cup is honest about measuring nothing, but it is the wrong instrument -- a side-effect assertion or a state read-back is what would test them, not a water-cup value hash."
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast PORT BLIND, 3 mismatches. C port banner_compute_toolset_availability is a documented empty-lists stub (registry walk deferred to the toolset-registry parity batch); Python walks model_tools.check_tool_availability over the live registry. Twin discriminates, port constant. Re-measurable once the registry walk lands."
 }
