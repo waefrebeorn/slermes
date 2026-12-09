@@ -1,0 +1,38 @@
+{
+  "name": "real__agent_agent_runtime_helpers_py__repair_empty_non_final_messages",
+  "subsystem": "auto",
+  "kind": "cup",
+  "c_src": "harness.c",
+  "c_fn": "repair_empty_non_final_messages",
+  "py_module": "agent/agent_runtime_helpers.py",
+  "py_fn": "repair_empty_non_final_messages",
+  "inputs": [
+    "{\"messages\":[{\"id\":\"1\",\"role\":\"assistant\",\"content\":\"\"},{\"id\":\"2\",\"role\":\"assistant\",\"content\":\"x\"}]}",
+    "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"assistant\",\"content\":\"\"}]}",
+    "{\"messages\":[{\"role\":\"assistant\",\"content\":\"\"},{\"role\":\"user\",\"content\":\"\"}]}",
+    "{\"messages\":[{\"role\":\"system\",\"content\":\"\"},{\"role\":\"assistant\",\"content\":\"\"}]}",
+    "{\"messages\":[{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"c1\"}]},{\"role\":\"tool\",\"content\":\"r\"}]}",
+    "{\"messages\":[{\"role\":\"assistant\",\"content\":\"\"}]}",
+    "{}",
+    "{\"messages\":[{\"role\":\"assistant\",\"content\":\"  \"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"hi\"}]}]}"
+  ],
+  "extra_src": [
+    "lib/libjson/json.c"
+  ],
+  "cflags": [
+    "-I",
+    "include",
+    "-I",
+    "lib",
+    "-I",
+    "lib/libjson",
+    "-I",
+    "src"
+  ],
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): keeper gate created for repair_empty_non_final_messages (agent_message_payload.c), which the superseded duplicate gate named but which did not exist. Twin and harness render the same mutated-shape projection (n|healed|role:wh,...) with the live placeholder text; 8 cases (non-final empty healed, final empty untouched, payload untouched, system role untouched, tool_calls payload untouched, len<2 unchanged, absent messages, whitespace-only content healed).",
+  "note": "Keeper for agent_agent_runtime_helpers_repair_empty_non_final_messages (duplicate, superseded). Created when the fill_empty_non_final_wire_payload gate exposed the missing keeper. The duplicate's traced harness renders a different projection than its thin twin (pre-existing MISMATCH, not counted).",
+  "supersedes": [
+    "agent_agent_runtime_helpers_repair_empty_non_final_messages"
+  ]
+}
