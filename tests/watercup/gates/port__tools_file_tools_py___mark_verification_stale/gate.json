@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input."
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (2026-12-08): harness is a 0-arg traced copy (BUILDFAIL on build attempt). The C port itself is a printf stub -- Python resolves the project root and calls verification_evidence.mark_workspace_edited; the port prints and discards. Needs the cwd-resolution chain ported to measure."
 }
