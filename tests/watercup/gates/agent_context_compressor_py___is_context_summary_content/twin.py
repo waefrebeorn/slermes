@@ -8,8 +8,16 @@ class _Twin(TwinBase):
     PY_FN = "_is_context_summary_content"
     C_FN = "cli_agent_context_compressor__is_context_summary_content"
 
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        fn = mod.ContextCompressor._is_context_summary_content
+        return "true" if fn(fx.get("content")) else "false"
+
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

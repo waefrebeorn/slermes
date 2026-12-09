@@ -783,8 +783,16 @@ const char *cc_get_tool_call_id_by_tc(const json_t *tc) {
 int cc_has_compressed_summary_metadata(const json_t *message) {
     if (!message || message->type != JSON_OBJECT) return 0;
     json_t *v = json_obj_get(message, CC_COMPRESSED_SUMMARY_METADATA_KEY);
-    return (v && v->type != JSON_NULL && !(v->type == JSON_BOOL && !v->bool_val)
-            && !(v->type == JSON_STRING && strlen(v->str_val) == 0));
+    if (!v || v->type == JSON_NULL) return 0;
+    /* Python bool(message.get(KEY)): full truthiness. */
+    switch (v->type) {
+    case JSON_BOOL: return v->bool_val ? 1 : 0;
+    case JSON_NUMBER: return v->num_val != 0.0 ? 1 : 0;
+    case JSON_STRING: return (v->str_val && v->str_val[0] != '\0') ? 1 : 0;
+    case JSON_ARRAY: return json_array_size(v) > 0 ? 1 : 0;
+    case JSON_OBJECT: return json_object_size(v) > 0 ? 1 : 0;
+    }
+    return 0;
 }
 
 /* ── #132934: a handoff the model PARAPHRASED behind the bracketed marker ────────────────────────────────
