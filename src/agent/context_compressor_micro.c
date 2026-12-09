@@ -917,12 +917,9 @@ static long cc_micro_compact_align_boundary_forward(json_t *messages, long idx) 
 static long cc_micro_compact_align_boundary_backward(json_t *messages, long idx) {
     if (!messages || messages->type != JSON_ARRAY || idx < 0) return idx;
     long n = (long)json_len(messages);
-    if (idx > n) idx = n;
-    /* If idx is a tool message, walk backward past consecutive tools to the
-     * parent assistant message, then move the boundary before the assistant. */
-    json_t *msg = idx > 0 ? json_get(messages, (size_t)(idx - 1)) : NULL;
-    /* Walk backward: if there are consecutive tool messages before idx,
-     * find the parent assistant and move boundary before it. */
+    if (idx <= 0 || idx >= n) return idx;
+    /* Walk backward past consecutive tool messages to the first
+     * non-tool message before the group. */
     long i = idx - 1;
     while (i >= 0) {
         json_t *m = json_get(messages, (size_t)i);
@@ -931,14 +928,25 @@ static long cc_micro_compact_align_boundary_backward(json_t *messages, long idx)
         else
             break;
     }
-    /* Now i points at the first non-tool message before the tool group.
-     * If it's an assistant, boundary goes before it. */
+    /* Landed on the parent assistant WITH tool_calls: boundary
+     * goes before it so the group is summarised together. */
     if (i >= 0) {
         json_t *nm = json_get(messages, (size_t)i);
-        if (nm && cc_json_role_matches(nm, "assistant"))
-            return i;
+        if (nm && cc_json_role_matches(nm, "assistant")) {
+            json_t *tcs = json_obj_get(nm, "tool_calls");
+            int has_tcs = tcs && tcs->type == JSON_ARRAY && tcs->c.count > 0;
+            if (has_tcs) return i;
+        }
     }
     return idx;
+}
+
+/* Exported gate wrappers (static internals above are TU-private). */
+long cc_micro_align_boundary_forward(json_t *messages, long idx) {
+    return cc_micro_compact_align_boundary_forward(messages, idx);
+}
+long cc_micro_align_boundary_backward(json_t *messages, long idx) {
+    return cc_micro_compact_align_boundary_backward(messages, idx);
 }
 
 /* ── _find_turn_pair_end ──────────────────────────────────────────────── */

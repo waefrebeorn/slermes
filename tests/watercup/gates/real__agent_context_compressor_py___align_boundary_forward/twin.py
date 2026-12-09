@@ -15,12 +15,13 @@ class _Twin(TwinBase):
     C_FN = "gw_restart_pending_core"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        class _Sub(mod.ContextCompressor):
-            pass
-        R = object.__new__(_Sub)
-        return str(R._align_boundary_forward(list(fx.get("messages") or []), int(fx.get("idx") or 0)))
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        obj = mod.ContextCompressor.__new__(mod.ContextCompressor)
+        return str(obj._align_boundary_forward(fx.get("messages") or [], fx.get("idx") or 0))
+
 
     def norm(self, c, result):
         c.valstr(result)

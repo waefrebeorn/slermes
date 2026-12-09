@@ -3,13 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc_micro_align_boundary_backward",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_align_boundary_backward",
   "inputs": [
-    "{\"messages\": [{\"role\": \"assistant\", \"tool_calls\": [{\"id\": \"t1\"}]}, {\"role\": \"tool\"}, {\"role\": \"tool\"}], \"idx\": 3}",
-    "{\"messages\": [{\"role\": \"user\"}, {\"role\": \"tool\"}], \"idx\": 2}",
-    "{\"messages\": [{\"role\": \"user\"}], \"idx\": 5}"
+    "{\"messages\": [{\"role\": \"assistant\", \"content\": \"x\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"x\"}], \"idx\": 3}",
+    "{\"messages\": [{\"role\": \"user\", \"content\": \"x\"}, {\"role\": \"assistant\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}], \"idx\": 3}",
+    "{\"messages\": [{\"role\": \"assistant\", \"content\": \"x\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"x\"}], \"idx\": 0}",
+    "{\"messages\": [{\"role\": \"assistant\", \"content\": \"x\", \"tool_calls\": [{\"id\": \"c1\"}]}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"x\"}], \"idx\": 9}",
+    "{\"messages\": [{\"role\": \"system\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"assistant\", \"content\": \"x\"}], \"idx\": 4}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -25,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Backward pull before parent assistant tool-call.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): backward port fixed (idx>=n passthrough, tool_calls-truthy requirement). wc_fast MATCH, 5 fixtures."
 }
