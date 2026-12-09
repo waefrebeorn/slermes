@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "STORE NOW EXISTS, READER STILL UNVERIFIED. tools/todo_tool.c previously had no data path at all (_items NULL, _item_count 0, no setter in src/), so this function could only take its empty branch. todo_tool_set_items() now populates the store from JSON and todo_tool_items_json() exposes the order; _normalize_order is verified against LIVE Python (11/11). This reader has NOT been exercised against Python, so it stays unmeasured rather than assumed fixed by proximity."
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured PORT BLIND 2026-12-08): tdt_todo_tool port is a print stub returning \"{}\"; the read/write dispatch is not implemented. _validate (the pure core) is implemented and measured separately."
 }

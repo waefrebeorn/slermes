@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "NOT MEASURABLE ON THIS HOST, and not a stub. The C port is /proc-based (dashboard_procs.c:454 reads /proc/<pid>/stat starttime and divides by sysconf(_SC_CLK_TCK)), while LIVE Python uses psutil.Process(pid).create_time(). Windows has no /proc, so the C answers -1.0 for EVERY pid -- the constant cup the sweep saw -- and the Python side touches live process state plus the wall clock, so neither can be driven from argv on this platform.\n\nTwo contract differences to settle when a cross-platform source is written rather than papered over: C returns a -1.0 sentinel where Python clamps with max(0.0, ...) and never goes negative, and psutil raises NoSuchProcess for pid <= 0 where the C returns the sentinel."
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured PORT BLIND 2026-12-08): returns wall-clock process age -- twin and C query at different instants, so %.17g cups can essentially never agree except on error arms. Needs a create_time seam (inject both clocks) before it can be counted."
 }
