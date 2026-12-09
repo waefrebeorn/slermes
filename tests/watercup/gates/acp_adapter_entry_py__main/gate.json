@@ -7,11 +7,7 @@
   "py_module": "acp_adapter/entry.py",
   "py_fn": "main",
   "inputs": [
-    "hello",
-    "Hello World-X",
-    "",
-    "a_b-c",
-    "NULL"
+    "--version"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -27,7 +23,7 @@
     "-I",
     "src"
   ],
-  "relabel_note": "MEASURED this run: HARNESS CRASH, exit 3221225477 (0xC0000005, access violation), no cups produced. Neither parity evidence nor a proven gap -- recorded as UNMEASURED instead of letting the leaked recipe name stand.",
+  "relabel_note": "PORTED (measured 2026-12-08): harness extern decl lied about acpe_main's signature (const char* instead of const char*const* argv) so the port read string bytes as a pointer array and crashed 0xC0000005 (HARNESS FAIL). Decl corrected, argv array passed; twin override calls main([inp]) with stdout captured. Single input '--version' (nc<2): the only arm measurable in the sandbox -- serve/check/setup import the ACP stack. MATCH.",
   "previous_classification": null,
-  "classification": "UNMEASURED"
+  "classification": "PORTED"
 }

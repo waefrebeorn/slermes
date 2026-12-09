@@ -29,8 +29,8 @@
   ],
   "py_fn_repaired_from": "redeemed",
   "previous_classification": null,
-  "classification": "UNMEASURED",
-  "relabel_note": "Property on a constructed CodexResetRedeemResult; the harness passes a bare string, so it cannot drive the object. Needs a constructing twin. Unmeasurable as-is.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): constructing twin added (redeemed is a @property on CodexResetRedeemResult: self.status == 'reset'); the shared walker handed the raw string as self so every input raised identically (NON-DISCRIMINATING). Port fix: agent_account_usage_redeemed now RETURNS the predicate instead of printf-ing it and always returning 0 (harness VALINT read the constant 0). 5 status inputs (reset/nothing_to_reset/no_credit/already_redeemed/not_exhausted) discriminate 1-vs-0.",
   "supersedes": [
     "port__agent_account_usage_py__redeemed"
   ]
