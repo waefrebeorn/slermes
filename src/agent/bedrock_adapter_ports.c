@@ -397,10 +397,16 @@ long brd_get_bedrock_context_length(const char *model) {
 /* ── Bedrock Mantle / OpenAI Responses support (agent/bedrock_adapter.py) ── */
 
 static const char *const BEDROCK_OPENAI_RESPONSES_MODEL_IDS[] = {
+    "openai.gpt-5.4",
     "openai.gpt-5.5",
+    "openai.gpt-5.6-luna",
     "openai.gpt-5.6-sol",
     "openai.gpt-5.6-terra",
-    "openai.gpt-5.6-luna",
+    "openai.gpt-6-astra",
+    "openai.gpt-6-luna",
+    "openai.gpt-6-sol",
+    "openai.gpt-6.1-sol",
+    "openai.gpt-6.1-terra",
 };
 
 /* Python _BEDROCK_OPENAI_HOST_RE: ^bedrock-mantle\.([a-z0-9-]+)\.api\.aws$
@@ -432,8 +438,13 @@ static bool brd_match_mantle_host(const char *host, char *out, size_t cap) {
  * drop :port. Lowercases (urlparse lowercases hostname). */
 static bool brd_url_hostname(const char *url, char *out, size_t cap) {
     const char *p = url ? url : "";
+    /* urlparse: hostname exists only with a scheme ("://") or a
+     * protocol-relative "//" authority; a bare "host/path" string
+     * parses as a path with hostname None. */
     const char *sep = strstr(p, "://");
     if (sep) p = sep + 3;
+    else if (p[0] == '/' && p[1] == '/') p += 2;
+    else { out[0] = '\0'; return false; }
     /* path/query/fragment start */
     const char *e = p;
     while (*e && *e != '/' && *e != '?' && *e != '#') e++;
@@ -472,10 +483,34 @@ bool is_openai_bedrock_model(const char *model_id) {
     if (!model_id) return false;
     /* Python: str(model_id or "").strip().lower() — trim BOTH ends. */
     const char *s = model_id;
-    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == '\r') s++;
+    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == 13 ||
+           *s == '\v' || *s == '\f') s++;
     const char *se = s + strlen(s);
     while (se > s && (se[-1] == ' ' || se[-1] == '\t' ||
-                      se[-1] == '\n' || se[-1] == '\r')) se--;
+                      se[-1] == '\n' || se[-1] == 13 ||
+                      se[-1] == '\v' || se[-1] == '\f')) se--;
+    /* Cross-region profile prefix: "<prefix>.openai...." with
+     * prefix in _BEDROCK_OPENAI_PROFILE_PREFIXES strips to the
+     * bare ID (parse_bedrock_openai_model_id). */
+    {
+        static const char *const PREFIXES[] = {
+            "global", "us", "eu", "apac", "ap", "au",
+            "jp", "ca", "sa", "me", "af", "in", NULL
+        };
+        const char *dot = memchr(s, '.', (size_t)(se - s));
+        if (dot) {
+            size_t plen = (size_t)(dot - s);
+            for (int i = 0; PREFIXES[i]; i++) {
+                if (strlen(PREFIXES[i]) == plen &&
+                    strncasecmp(s, PREFIXES[i], plen) == 0 &&
+                    (size_t)(se - (dot + 1)) >= 7 &&
+                    strncasecmp(dot + 1, "openai.", 7) == 0) {
+                    s = dot + 1;
+                    break;
+                }
+            }
+        }
+    }
     for (size_t i = 0;
          i < sizeof(BEDROCK_OPENAI_RESPONSES_MODEL_IDS) /
              sizeof(BEDROCK_OPENAI_RESPONSES_MODEL_IDS[0]);
@@ -584,6 +619,7 @@ bool is_bedrock_openai_base_url(const char *base_url) {
     const char *p = base_url ? base_url : "";
     const char *sep = strstr(p, "://");
     if (sep) p = sep + 3;
+    else if (p[0] == '/' && p[1] == '/') p += 2;
     while (*p && *p != '/') p++;          /* skip authority */
     const char *pe = p;
     while (*pe && *pe != '?' && *pe != '#') pe++;
