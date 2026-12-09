@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names plugins/platforms/photon/adapter.py:_parse_timestamp and import+hasattr verifies it exists there (was labeled tools/managed_tool_gateway.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NO HARNESS (mismatches 0) after PoP-provenance repoint to plugins/platforms/photon/adapter.py (import-verified). Harness is a GAP sentinel/traced copy that does not render the real port's output (or build failed). Rewire harness to the real port to measure parity.",
+  "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "previous_py_module": "tools/managed_tool_gateway.py"
 }

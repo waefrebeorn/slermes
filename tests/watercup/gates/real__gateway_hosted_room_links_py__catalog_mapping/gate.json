@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "STUB_GATE",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "DEAD_PATH",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names gateway/hosted_room_peer.py:catalog_mapping and import+hasattr verifies it exists there (was labeled gateway/hosted_room_links.py). Requeued for measurement.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict FIXTURE UNFIT (mismatches 0) after PoP-provenance repoint to gateway/hosted_room_peer.py (import-verified). Harness is a GAP sentinel/traced copy that does not render the real port's output (or build failed). Rewire harness to the real port to measure parity.",
   "previous_py_module": "gateway/hosted_room_links.py"
 }

@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names hermes_cli/web_server_chat.py:_ws_client_is_allowed and import+hasattr verifies it exists there (was labeled hermes_cli/web_server.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NO HARNESS (mismatches 0) after PoP-provenance repoint to hermes_cli/web_server_chat.py (import-verified). Harness is a GAP sentinel/traced copy that does not render the real port's output (or build failed). Rewire harness to the real port to measure parity.",
+  "previous_classification": "UNMEASURED",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "previous_py_module": "hermes_cli/web_server.py"
 }

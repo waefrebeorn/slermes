@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "UNMEASURED (re-audited 2026-12-08): DEAD_PATH label wrong -- C port PoP provenance names tools/skills_sync_bundled_ops.py:reset_bundled_skill and import+hasattr verifies it exists there (was labeled tools/skills_sync.py). Requeued for measurement.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict RETURN SHAPE (mismatches 5) after PoP-provenance repoint to tools/skills_sync_bundled_ops.py (import-verified). Harness is a GAP sentinel/traced copy that does not render the real port's output (or build failed). Rewire harness to the real port to measure parity.",
+  "previous_classification": "UNMEASURED",
   "previous_py_module": "tools/skills_sync.py"
 }
