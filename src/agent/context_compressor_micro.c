@@ -1044,21 +1044,234 @@ static long cc_micro_compact_find_tail_cut_by_tokens(cc_micro_compact_state_t *s
 
 /* ── _estimate_msg_budget_tokens (micro-compaction version) ──────────── */
 /* PoP: cc_micro_compact_estimate_msg_budget_tokens @ agent/context_compressor.py:_estimate_msg_budget_tokens */
- long cc_micro_compact_estimate_msg_budget_tokens(json_t *msg) {
-    if (!msg || msg->type != JSON_OBJECT) return 10;
-    /* content length + full tool_call envelope */
-    json_t *content = json_obj_get(msg, "content");
-    long tokens = (long)(cc_content_length_for_budget(content) / CC_CHARS_PER_TOKEN) + 10;
-    json_t *tcs = json_obj_get(msg, "tool_calls");
-    if (tcs && tcs->type == JSON_ARRAY) {
-        size_t n = json_len(tcs);
+/* Faithful composition (charge_stale_thinking=True arm):
+ * api_content sidecar charge, rough content tokens, +10 overhead,
+ * full str(tool_call) envelopes, always-replayed keys priced by
+ * serialized length of opaque-stripped items, codex replay tokens,
+ * newest-turn thinking keys (reasoning dup skipped when
+ * reasoning_content has text), reasoning_details text chars. */
+
+extern int estimate_tokens_rough(const char *text);
+extern int cc_content_length_for_budget(const json_t *raw_content);
+extern int cc_reasoning_details_text_chars(const json_t *value);
+extern json_t *w10_replayedre_d3ae9b_strip_opaque_replay_items(json_t *a);
+extern json_t *w10_replayedre_d3ae9b_codex_reasoning_replay_tokens(json_t *a);
+extern int stamped_reasoning_tokens(const json_t *msg);
+
+/* len(json.dumps(s, ensure_ascii=False)) for a string */
+static long cc_est_dumps_str_len(const char *s) {
+    long n = 2;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        unsigned char c = *p;
+        if (c == '"' || c == '\\') n += 2;
+        else if (c == '\n' || c == '\r' || c == '\t') n += 2;
+        else if (c < 0x20) n += 6;
+        else n += 1;
+    }
+    return n;
+}
+
+/* len(json.dumps(v, ensure_ascii=False, sort_keys=True)) computed
+ * analytically (default separators ", " / ": "). Top-level None is
+ * handled by caller (0); nested null counts 4. */
+static long cc_est_dumps_len(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 4;
+    switch (v->type) {
+    case JSON_STRING: return cc_est_dumps_str_len(v->str_val ? v->str_val : "");
+    case JSON_BOOL: return v->bool_val ? 4 : 5;
+    case JSON_NUMBER: {
+        char buf[40];
+        double d = v->num_val;
+        if (d == (double)(long long)d)
+            snprintf(buf, sizeof(buf), "%lld", (long long)d);
+        else
+            snprintf(buf, sizeof(buf), "%.15g", d);
+        return (long)strlen(buf);
+    }
+    case JSON_ARRAY: {
+        size_t n = v->c.count;
+        if (n == 0) return 2;
+        long total = 2 + 2 * (long)(n - 1);
+        for (size_t i = 0; i < n; i++) total += cc_est_dumps_len(v->c.items[i]);
+        return total;
+    }
+    case JSON_OBJECT: {
+        size_t n = v->c.count;
+        if (n == 0) return 2;
+        long total = 2 + 2 * (long)(n - 1);
         for (size_t i = 0; i < n; i++) {
-            json_t *tc = json_get(tcs, i);
-            if (tc && tc->type == JSON_OBJECT) {
-                char *s = json_serialize(tc);
-                if (s) { tokens += (long)(strlen(s) / CC_CHARS_PER_TOKEN); free(s); }
+            const char *k = v->c.keys ? v->c.keys[i] : "";
+            total += cc_est_dumps_str_len(k ? k : "") + 2;
+            total += cc_est_dumps_len(v->c.items[i]);
+        }
+        return total;
+    }
+    }
+    return 0;
+}
+
+/* _serialized_length_for_budget */
+static long cc_est_serialized_len(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return (long)strlen(v->str_val ? v->str_val : "");
+    return cc_est_dumps_len(v);
+}
+
+/* Python str() rendering for tool_call dicts (repr-based). */
+static void cc_est_pystr_into(const json_t *v, char *buf, size_t bufsz, size_t *off);
+static void cc_est_append(char *buf, size_t bufsz, size_t *off, const char *s) {
+    size_t l = strlen(s);
+    if (*off + l >= bufsz) l = bufsz - *off - 1;
+    memcpy(buf + *off, s, l);
+    *off += l;
+    buf[*off] = '\0';
+}
+static void cc_est_pystr_into(const json_t *v, char *buf, size_t bufsz, size_t *off) {
+    if (!v || v->type == JSON_NULL) { cc_est_append(buf, bufsz, off, "None"); return; }
+    switch (v->type) {
+    case JSON_STRING: {
+        const char *s = v->str_val ? v->str_val : "";
+        int has_sq = strchr(s, '\'') != NULL;
+        int has_dq = strchr(s, '"') != NULL;
+        char q = (has_sq && !has_dq) ? '"' : '\'';
+        char tmp[4];
+        tmp[0] = q; tmp[1] = '\0';
+        cc_est_append(buf, bufsz, off, tmp);
+        for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+            unsigned char c = *p;
+            if (c == (unsigned char)q || c == '\\') {
+                char t2[3] = {'\\', (char)c, '\0'};
+                cc_est_append(buf, bufsz, off, t2);
+            } else if (c == '\n') cc_est_append(buf, bufsz, off, "\\n");
+            else if (c == 13) cc_est_append(buf, bufsz, off, "\\r");
+            else if (c == '\t') cc_est_append(buf, bufsz, off, "\\t");
+            else if (c < 0x20 || c == 0x7f) {
+                char t3[8];
+                snprintf(t3, sizeof(t3), "\\x%02x", c);
+                cc_est_append(buf, bufsz, off, t3);
+            } else {
+                char t4[2] = {(char)c, '\0'};
+                cc_est_append(buf, bufsz, off, t4);
             }
         }
+        tmp[0] = q; tmp[1] = '\0';
+        cc_est_append(buf, bufsz, off, tmp);
+        return;
+    }
+    case JSON_BOOL:
+        cc_est_append(buf, bufsz, off, v->bool_val ? "True" : "False");
+        return;
+    case JSON_NUMBER: {
+        char tmp[40];
+        double d = v->num_val;
+        if (d == (double)(long long)d)
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)d);
+        else
+            snprintf(tmp, sizeof(tmp), "%.15g", d);
+        cc_est_append(buf, bufsz, off, tmp);
+        return;
+    }
+    case JSON_ARRAY: {
+        cc_est_append(buf, bufsz, off, "[");
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) cc_est_append(buf, bufsz, off, ", ");
+            cc_est_pystr_into(v->c.items[i], buf, bufsz, off);
+        }
+        cc_est_append(buf, bufsz, off, "]");
+        return;
+    }
+    case JSON_OBJECT: {
+        cc_est_append(buf, bufsz, off, "{");
+        for (size_t i = 0; i < v->c.count; i++) {
+            const char *k = v->c.keys ? v->c.keys[i] : "";
+            if (i) cc_est_append(buf, bufsz, off, ", ");
+            json_t *keyv = json_string(k ? k : "");
+            cc_est_pystr_into(keyv, buf, bufsz, off);
+            json_free(keyv);
+            cc_est_append(buf, bufsz, off, ": ");
+            cc_est_pystr_into(v->c.items[i], buf, bufsz, off);
+        }
+        cc_est_append(buf, bufsz, off, "}");
+        return;
+    }
+    }
+}
+
+ long cc_micro_compact_estimate_msg_budget_tokens(json_t *msg) {
+    if (!msg || msg->type != JSON_OBJECT) return 10;
+    const json_t *role = json_obj_get(msg, "role");
+    const char *role_s = (role && role->type == JSON_STRING) ? role->str_val : NULL;
+    const json_t *sidecar = json_obj_get(msg, "api_content");
+    const json_t *content;
+    if (sidecar && sidecar->type == JSON_STRING && sidecar->str_val &&
+        sidecar->str_val[0] && role_s &&
+        (strcmp(role_s, "user") == 0 || strcmp(role_s, "assistant") == 0)) {
+        content = sidecar;
+    } else {
+        content = json_obj_get(msg, "content");
+        if (!content || content->type == JSON_NULL) content = NULL;
+    }
+    long tokens;
+    if (content && content->type == JSON_STRING)
+        tokens = estimate_tokens_rough(content->str_val ? content->str_val : "");
+    else
+        tokens = cc_content_length_for_budget(content) / CC_CHARS_PER_TOKEN;
+    tokens += 10;
+    json_t *tcs = json_obj_get(msg, "tool_calls");
+    if (tcs && tcs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < tcs->c.count; i++) {
+            json_t *tc = tcs->c.items[i];
+            if (!tc || tc->type != JSON_OBJECT) continue;
+            char buf[8192];
+            buf[0] = '\0';
+            size_t off = 0;
+            cc_est_pystr_into(tc, buf, sizeof(buf), &off);
+            tokens += estimate_tokens_rough(buf);
+        }
+    }
+    static const char *REPLAY_KEYS[2] = {"codex_reasoning_items", "codex_message_items"};
+    for (int ki = 0; ki < 2; ki++) {
+        json_t *args = json_object();
+        json_t *items = json_obj_get(msg, REPLAY_KEYS[ki]);
+        json_set(args, "items", items ? json_copy(items) : json_null());
+        json_t *stripped = w10_replayedre_d3ae9b_strip_opaque_replay_items(args);
+        json_free(args);
+        tokens += cc_est_serialized_len(stripped) / CC_CHARS_PER_TOKEN;
+        json_free(stripped);
+    }
+    {
+        json_t *args = json_object();
+        json_set(args, "msg", json_copy(msg));
+        json_set(args, "stamp", json_number((double)stamped_reasoning_tokens(msg)));
+        json_t *r = w10_replayedre_d3ae9b_codex_reasoning_replay_tokens(args);
+        json_free(args);
+        if (r && r->type == JSON_NUMBER) tokens += (long)r->num_val;
+        json_free(r);
+    }
+    /* stale-thinking keys (charge_stale_thinking=True) */
+    const json_t *rc = json_obj_get(msg, "reasoning_content");
+    int skip_reasoning_dup =
+        rc && rc->type == JSON_STRING && rc->str_val &&
+        strspn(rc->str_val, " \t\n\r\v\f") != strlen(rc->str_val);
+    const json_t *reasoning = json_obj_get(msg, "reasoning");
+    if (!skip_reasoning_dup)
+        tokens += cc_est_serialized_len(reasoning) / CC_CHARS_PER_TOKEN;
+    tokens += cc_est_serialized_len(rc) / CC_CHARS_PER_TOKEN;
+    int has_rc_or_reasoning = 0;
+    if (reasoning && reasoning->type != JSON_NULL &&
+        !(reasoning->type == JSON_STRING && !reasoning->str_val[0]) &&
+        !(reasoning->type == JSON_ARRAY && reasoning->c.count == 0) &&
+        !(reasoning->type == JSON_OBJECT && reasoning->c.count == 0))
+        has_rc_or_reasoning = 1;
+    if (rc && rc->type != JSON_NULL &&
+        !(rc->type == JSON_STRING && !rc->str_val[0]) &&
+        !(rc->type == JSON_ARRAY && rc->c.count == 0) &&
+        !(rc->type == JSON_OBJECT && rc->c.count == 0))
+        has_rc_or_reasoning = 1;
+    if (!has_rc_or_reasoning) {
+        tokens +=
+            cc_reasoning_details_text_chars(json_obj_get(msg, "reasoning_details")) /
+            CC_CHARS_PER_TOKEN;
     }
     return tokens;
 }

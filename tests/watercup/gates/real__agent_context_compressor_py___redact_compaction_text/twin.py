@@ -15,14 +15,11 @@ class _Twin(TwinBase):
     C_FN = "_redact_compaction_text"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = mod.redact_derived_text
-        try:
-            mod.redact_derived_text = lambda t: "R:" + str(t)
-            return self._fn(fx.get("text"))
-        finally:
-            mod.redact_derived_text = saved
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("agent.context_compressor")
+        return mod._redact_compaction_text(fx.get("text") or "")
 
     def norm(self, c, result):
         c.valstr(result)

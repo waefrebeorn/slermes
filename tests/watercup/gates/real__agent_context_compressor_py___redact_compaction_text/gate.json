@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_redact_compaction_text",
+  "c_fn": "cc_redact_compaction_text",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_redact_compaction_text",
   "inputs": [
-    "{\"text\": \"hello\"}"
+    "{\"text\": \"hello world\"}",
+    "{\"text\": \"\"}",
+    "{\"text\": \"my key is sk-1234567890abcdef\"}",
+    "{\"text\": \"plain text with no secrets at all here\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Compaction text redaction delegation (seam fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired from template fake to cc_redact_compaction_text; twin unstubbed to live redact_derived_text chain. wc_fast MATCH, 4 fixtures."
 }

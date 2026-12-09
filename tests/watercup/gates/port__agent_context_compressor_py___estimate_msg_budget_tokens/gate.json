@@ -7,11 +7,15 @@
   "py_module": "agent/context_compressor.py",
   "py_fn": "_estimate_msg_budget_tokens",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"role\": \"user\", \"content\": \"hello world\"}",
+    "{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"abcd\"}]}",
+    "{\"role\": \"user\", \"content\": \"short\", \"api_content\": \"much longer sidecar text here\"}",
+    "{\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"c1\", \"type\": \"function\", \"function\": {\"name\": \"f\", \"arguments\": \"{}\"}}]}",
+    "{\"role\": \"assistant\", \"content\": \"x\", \"codex_reasoning_items\": [{\"type\": \"reasoning\", \"encrypted_content\": \"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee\"}]}",
+    "{\"role\": \"assistant\", \"content\": \"x\", \"reasoning_content\": \"thinking text here\"}",
+    "{\"role\": \"assistant\", \"content\": \"x\", \"reasoning_content\": \"dup text\", \"reasoning\": {\"thinking\": \"dup text in envelope form\"}}",
+    "{\"role\": \"assistant\", \"content\": \"x\", \"reasoning_details\": [{\"type\": \"thinking\", \"thinking\": \"deep thought text\"}]}",
+    "{\"role\": \"assistant\", \"content\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): port rewritten faithful (api_content sidecar, str(tool_call) envelopes, opaque-stripped replay keys via analytic dumps length, codex replay tokens, stale-thinking arms). wc_fast MATCH, 9 fixtures."
 }
