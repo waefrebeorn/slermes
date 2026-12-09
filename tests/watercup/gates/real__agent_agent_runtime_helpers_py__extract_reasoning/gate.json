@@ -7,7 +7,11 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "extract_reasoning",
   "inputs": [
-    "{\"reasoning\": \"think1\", \"expected\": \"think1\"}"
+    "{}",
+    "{\"reasoning\":\"r1\"}",
+    "{\"reasoning\":\"\"}",
+    "{\"reasoning\":\"  pad  \"}",
+    "{\"reasoning\":\"line1\\nline2\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to extract_reasoning (agent_message_sanitize.c) with the twin's fixed content \"ans\" and falsy-reasoning default mirrored; 5 cases (absent -> think1, explicit reasoning, empty -> think1, padded reasoning preserved unstripped, embedded newline preserved). Twin scope only: reasoning_content/reasoning_details/inline-content extraction arms are not exercised by this twin and remain unmeasured here.",
   "note": "PORTED (measured shape). Extract reasoning attr arm (probe-adjusted)."
 }
