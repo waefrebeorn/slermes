@@ -33,9 +33,23 @@ def is_static(src: str, name: str) -> bool | None:
 
 def has_external_entry(src: str) -> bool:
     """Any non-static top-level function definition in the file."""
-    for m in re.finditer(r'^([A-Za-z_][\w\s\*]*?)\b([A-Za-z_]\w*)\s*\([^;]*?\)\s*\{', src, re.M):
+    for m in re.finditer(r'^([A-Za-z_][\w\s*]*?)\b([A-Za-z_]\w*)\s*\([^;]*?\)\s*\{', src, re.M):
         decl = m.group(1)
         if 'static' not in decl and 'typedef' not in decl:
+            return True
+    return False
+
+
+def has_internal_call(src: str, names: set[str]) -> bool:
+    """True if any function defined in the file is called by another definition in it.
+
+    A self-contained helper (all-static, no external entry) that calls its own
+    functions is NOT dead: the linker keeps the object and the called statics
+    execute. Only a wired object whose functions are never called contributes
+    nothing, so internal callers disqualify the dead label (DA-5).
+    """
+    for n in names:
+        if len(re.findall(r'\b' + re.escape(n) + r'\s*\(', src)) > 1:
             return True
     return False
 
@@ -61,12 +75,14 @@ def main() -> int:
             continue
         files += 1
         rel = src.relative_to(ROOT).as_posix()
+        names = set(m.group(1) for m in re.finditer(
+            r'^[A-Za-z_][\w\s*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{', text, re.M))
         flags = [is_static(text, name) for name, _, _ in claims]
         missing = sum(f is None for f in flags)
         static_only = bool(flags) and all(f is True for f in flags)
         if missing:
             unresolved.append((rel, missing, len(flags)))
-        if static_only and not has_external_entry(text):
+        if static_only and not has_external_entry(text) and not has_internal_call(text, names):
             obj = rel[:-2] + '.o'
             rec = {'file': rel, 'claims': len(flags), 'wired': obj in objects}
             dead.append(rec)
@@ -83,7 +99,7 @@ def main() -> int:
 
     dead.sort(key=lambda r: (-r['claims'], r['file']))
     print(f'PoP-tagged C files: {files}')
-    print(f'dead (all PoP fns static, no external entry): {len(dead)}')
+    print(f'dead (all PoP fns static, no external entry, no internal calls): {len(dead)}')
     print(f'  of those wired into objects.mk: {len(wired_dead)}')
     if args.baseline:
         print(f'baseline: {len(known)} known-dead; NEW dead: {len(new_dead)}, '
