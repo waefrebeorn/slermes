@@ -7,7 +7,22 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "_looks_like_target",
   "inputs": [
-    "{\"arg\": \"tests/test_x.py\", \"expected\": \"True\"}"
+    "{\"arg\":\"test_file.py\"}",
+    "{\"arg\":\"src/main.py\"}",
+    "{\"arg\":\"-q\"}",
+    "{\"arg\":\"--flag=x\"}",
+    "{\"arg\":\"VAR=val\"}",
+    "{\"arg\":\"a:b\"}",
+    "{\"arg\":\"a::b\"}",
+    "{\"arg\":\"tests_old\"}",
+    "{\"arg\":\"spec_helper.rb\"}",
+    "{\"arg\":\"__tests__\"}",
+    "{\"arg\":\"readme\"}",
+    "{\"arg\":\"\"}",
+    "{\"arg\":\"main.rs\"}",
+    "{\"arg\":\"dir\\\\file\"}",
+    "{\"arg\":null}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +37,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verify_looks_like_target (verification_evidence.c); the twin already passed the fixture arg, so only harness/inputs changed (was expected-echo). 16 cases (extension and slash targets, dash/assignment rejections, single-colon rejected vs :: accepted, startswith prefixes tests/spec/__tests__/test_ incl. tests_old, plain word rejected, empty/null/absent -> False, backslash path separator). Port fixes: any single ':' previously matched (Python requires '::'), and tests/spec/__tests__ used equality instead of startswith. Sibling _equivalent_needles re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_py___looks_like_target"
   ],

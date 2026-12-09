@@ -450,16 +450,14 @@ verify_kind_t verify_kind_for_command(const char *canonical) {
 /* PoP: verify_looks_like_target @ agent/verification_evidence.py:_looks_like_target */
 bool verify_looks_like_target(const char *arg) {
     if (!arg || !arg[0] || arg[0] == '-' || strchr(arg, '=')) return false;
-    if (strchr(arg, '/') || strchr(arg, '\\') || strchr(arg, ':')) {
-        if (strstr(arg, "::")) return true;
-        return true;
-    }
+    if (strchr(arg, '/') || strchr(arg, 92) || strstr(arg, "::")) return true;
     size_t len = strlen(arg);
     const char *exts[] = {".py",".js",".jsx",".ts",".tsx",".rs",".go",".java"};
     for (int i = 0; i < 8; i++) if (len >= strlen(exts[i]) &&
         strcmp(arg + len - strlen(exts[i]), exts[i]) == 0) return true;
-    if (strcmp(arg, "tests")==0 || strcmp(arg, "spec")==0 || strcmp(arg, "__tests__")==0) return true;
-    if (strncmp(arg, "test_", 5)==0) return true;
+    /* startswith prefixes (not equality): "tests_old" matches "tests". */
+    if (strncmp(arg, "test_", 5) == 0 || strncmp(arg, "tests", 5) == 0 ||
+        strncmp(arg, "spec", 4) == 0 || strncmp(arg, "__tests__", 9) == 0) return true;
     return false;
 }
 
