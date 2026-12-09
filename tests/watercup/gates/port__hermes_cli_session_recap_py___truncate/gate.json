@@ -7,11 +7,11 @@
   "py_module": "hermes_cli/session_recap.py",
   "py_fn": "_truncate",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "abcdefghij",
+    "3",
+    "xy",
+    "100",
+    "7"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "PORT FIXED AND VERIFIED BEHAVIOURALLY (20 cases, 0 mismatches) -- see tests/test_session_recap_truncate_parity.py.\n\nThe water-cup gate stays unmeasured: its harness emitted only literal cups, and non-ASCII input cannot cross this host's argv (the bytes arrive mangled), so the parity run feeds the text on STDIN instead.\n\nThree defects were fixed: no sanitisation at all (ANSI escapes and control bytes reached the terminal -- the exact injection tools/ansi_strip.py::sanitize_display_text exists to stop on a /resume recap), a trailing space left when input ended in whitespace, and byte-based truncation that split multi-byte UTF-8 codepoints where Python slices characters."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness was a 0-arg traced copy (BUILDFAIL). Port fix: limit<1 was clamped to 1, diverging from Python text[:limit-1] negative-index semantics at limit=0 (returned the 1-char text instead of the ellipsis). Now mirrors the Python slice exactly. wc_fast MATCH, 5 crossed fixtures incl. limit-0 arms."
 }

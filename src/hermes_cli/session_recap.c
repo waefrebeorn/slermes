@@ -261,7 +261,6 @@ static void sr_sanitize(const char *in, char *out, size_t cap) {
  *      codepoint and emitted invalid UTF-8 for non-ASCII text.
  */
 void session_truncate(const char *text, int limit, char *out, size_t out_cap) {
-    if (limit < 1) limit = 1;
     char sane[8192];
     sr_sanitize(text, sane, sizeof(sane));
 
@@ -286,8 +285,13 @@ void session_truncate(const char *text, int limit, char *out, size_t out_cap) {
         return;
     }
 
-    /* keep (limit-1) codepoints, rstrip spaces, then append the single-codepoint ellipsis */
-    size_t keep = (size_t)(limit - 1), seen = 0, cut = 0;
+    /* Python: text[:limit-1] -- for limit<=0 that is a negative
+     * index (drop chars from the end), NOT a clamp to 1. */
+    long keep_l = (limit >= 1)
+        ? (long)(limit - 1)
+        : (long)chars + (long)limit - 1;
+    if (keep_l < 0) keep_l = 0;
+    size_t keep = (size_t)keep_l, seen = 0, cut = 0;
     for (; collapsed[cut]; cut++) {
         if (((unsigned char)collapsed[cut] & 0xC0) != 0x80) {
             if (seen == keep) break;
