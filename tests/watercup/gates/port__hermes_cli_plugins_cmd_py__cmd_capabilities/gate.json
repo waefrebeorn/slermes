@@ -7,11 +7,8 @@
   "py_module": "hermes_cli/plugins_cmd.py",
   "py_fn": "cmd_capabilities",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"name\": \"nope-not-real\"}",
+    "{\"name\": \"also-missing-x\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): unknown-plugin arm only. Harness was a 0-arg traced copy; winlibs has no fork() so harness re-execs itself under popen (fixture via env) and renders exit:<code>|<captured stdout>, twin mirrors via SystemExit capture with COLUMNS pinned (rich soft-wrap would otherwise diverge). Port fix: unknown arm printed a different message to stderr; now mirrors Python _fail text to stdout + exit(1). Known-plugin listing and moved_plugin_hint arm unmeasured. wc_fast MATCH, 2 fixtures (two unknown names).",
   "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_capabilities function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted."
 }

@@ -975,7 +975,14 @@ void cmd_capabilities(const char *name) {
     plugins_scan_free(r);
 
     if (name && *name && !printed) {
-        fprintf(stderr, "Plugin '%s' is not installed or bundled.\n", name);
+        /* Python _fail: console.print(_unknown_plugin_message(name))
+         * to stdout, then sys.exit(1). (moved_plugin_hint arm for
+         * specific legacy names unmeasured.) */
+        printf("No plugin named '%s'. Run `hermes plugins list` to see the exact names "
+               "(nested plugins use their full key, e.g. web/firecrawl). "
+               "Bundled plugins can only be enabled or disabled. "
+               "To add one: `hermes plugins install <owner/repo>`.\n", name);
+        fflush(stdout);
         exit(1);
     }
     if (!printed) printf("No plugins declare or hold capabilities.\n");
