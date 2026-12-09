@@ -1204,7 +1204,15 @@ void plugins_cmd_cmd_update(const char *name) {
     char *target = plugins_dir ? path_join_c(plugins_dir, name) : NULL;
     free(plugins_dir);
     if (!target || !is_dir_c(target)) {
-        pcmd_err("\033[31mError:\033[0m Plugin '%s' is not installed.", name);
+        /* Python _require_installed_plugin -> _fail(_unknown_
+         * plugin_message(name, downloaded_only=True)): stdout
+         * via console, sys.exit(1). */
+        printf("No plugin named '%s'. Run `hermes plugins list` to see the exact names "
+               "(nested plugins use their full key, e.g. web/firecrawl). "
+               "This command only works on downloaded plugins; bundled ones can only "
+               "be enabled or disabled. To add one: `hermes plugins install <owner/repo>`.\n",
+               name ? name : "");
+        fflush(stdout);
         free(target);
         exit(1);
     }

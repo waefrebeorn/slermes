@@ -7,11 +7,8 @@
   "py_module": "hermes_cli/plugins_cmd.py",
   "py_fn": "cmd_update",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"name\": \"nope-not-real\"}",
+    "{\"name\": \"also-missing-x\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "STUB_GATE",
-  "relabel_note": "NOT A PLAIN FUNCTION: the name exists in py_module but not as a module-level def -- it is a method, a property, or an assignment. A value cup cannot be built for it without naming the owning instance/class, so this gate's literal cups could never vary with input.",
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): unknown-plugin arm only, same popen-self pattern as cmd_remove. Port fix: unknown arm printed an ANSI stderr 'not installed' message; Python _fail prints the downloaded_only unknown-plugin text to stdout + exit(1) -- port now mirrors it. Pinned/no-git/pull/scan arms unmeasured. wc_fast MATCH, 2 fixtures.",
   "note": "PY TARGET GONE: hermes_cli/plugins_cmd.py has no cmd_update function in the live tree (grep def verdict). No LIVE function to measure; gate documented UNMEASURED rather than deleted."
 }
