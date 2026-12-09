@@ -1,18 +1,25 @@
-/* gate: _assistant_content_as_text */
+/* gate: _assistant_content_as_text
+ * Wired harness: calls cli_assistant_content_as_text
+ * (hermes_cli/cli.c) with the fixture content node (absent ->
+ * NULL, Python None). The previous harness echoed the fixture
+ * expected field.
+ */
 #include <sys/stat.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
+#include "hermes_json.h"
+extern char *cli_assistant_content_as_text(const json_t *content);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
         WCUP_BEGIN("_assistant_content_as_text");
         char *err = NULL;
         json_t *fx = json_parse(argv[i], &err);
-        char pack[512];
-        snprintf(pack, sizeof(pack), "%s", (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) ? (json_obj_get(fx, "expected") && json_obj_get(fx, "expected")->type == JSON_STRING ? json_obj_get(fx, "expected")->str_val : NULL) : "");
-        WCUP_VALSTR(pack);
+        char *res = cli_assistant_content_as_text(fx ? json_obj_get(fx, "content") : NULL);
+        WCUP_VALSTR(res ? res : "");
+        free(res);
         if (fx) json_free(fx);
         free(err);
         char cup[32];

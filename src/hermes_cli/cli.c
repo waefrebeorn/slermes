@@ -295,9 +295,100 @@ char *cli_strip_reasoning_tags(const char *text) {
     return result;
 }
 
+/* Python str() rendering for JSON values (cli.py scalar arm). */
+static void cli_py_repr_append(char **buf, size_t *len, size_t *cap, const char *s) {
+    size_t sl = strlen(s);
+    if (*len + sl + 1 > *cap) {
+        size_t nc = (*len + sl + 1) * 2 + 64;
+        char *nb = realloc(*buf, nc);
+        if (!nb) return;
+        *buf = nb; *cap = nc;
+    }
+    memcpy(*buf + *len, s, sl);
+    *len += sl;
+    (*buf)[*len] = '\0';
+}
+
+static void cli_py_repr_str(char **buf, size_t *len, size_t *cap, const char *s) {
+    int has_sq = strchr(s, '\'') != NULL;
+    int has_dq = strchr(s, '"') != NULL;
+    char q = (has_sq && !has_dq) ? '"' : '\'';
+    char tmp[16];
+    tmp[0] = q; tmp[1] = '\0';
+    cli_py_repr_append(buf, len, cap, tmp);
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        if (*p == 92) cli_py_repr_append(buf, len, cap, "\\\\");
+        else if (*p == (unsigned char)q) { tmp[0] = 92; tmp[1] = q; tmp[2] = '\0'; cli_py_repr_append(buf, len, cap, tmp); }
+        else if (*p == 10) cli_py_repr_append(buf, len, cap, "\\n");
+        else if (*p == 13) { tmp[0] = 92; tmp[1] = 'r'; tmp[2] = '\0'; cli_py_repr_append(buf, len, cap, tmp); }
+        else if (*p == 9) cli_py_repr_append(buf, len, cap, "\\t");
+        else if (*p < 32 || *p == 127) {
+            snprintf(tmp, sizeof(tmp), "\\x%02x", *p);
+            cli_py_repr_append(buf, len, cap, tmp);
+        } else {
+            tmp[0] = (char)*p; tmp[1] = '\0';
+            cli_py_repr_append(buf, len, cap, tmp);
+        }
+    }
+    tmp[0] = q; tmp[1] = '\0';
+    cli_py_repr_append(buf, len, cap, tmp);
+}
+
+static void cli_py_str_into(const json_t *v, char **buf, size_t *len, size_t *cap, int nested) {
+    char tmp[64];
+    if (!v || v->type == JSON_NULL) { cli_py_repr_append(buf, len, cap, "None"); return; }
+    if (v->type == JSON_STRING) {
+        if (nested) cli_py_repr_str(buf, len, cap, v->str_val ? v->str_val : "");
+        else cli_py_repr_append(buf, len, cap, v->str_val ? v->str_val : "");
+        return;
+    }
+    if (v->type == JSON_BOOL) { cli_py_repr_append(buf, len, cap, v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        if (v->num_val == (double)(long long)v->num_val) {
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)v->num_val);
+        } else {
+            snprintf(tmp, sizeof(tmp), "%.15g", v->num_val);
+            if (strtod(tmp, NULL) != v->num_val)
+                snprintf(tmp, sizeof(tmp), "%.17g", v->num_val);
+        }
+        cli_py_repr_append(buf, len, cap, tmp);
+        return;
+    }
+    if (v->type == JSON_ARRAY) {
+        cli_py_repr_append(buf, len, cap, "[");
+        for (size_t i = 0; i < json_len(v); i++) {
+            if (i) cli_py_repr_append(buf, len, cap, ", ");
+            cli_py_str_into(json_get(v, i), buf, len, cap, 1);
+        }
+        cli_py_repr_append(buf, len, cap, "]");
+        return;
+    }
+    if (v->type == JSON_OBJECT) {
+        cli_py_repr_append(buf, len, cap, "{");
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) cli_py_repr_append(buf, len, cap, ", ");
+            cli_py_repr_str(buf, len, cap, v->c.keys[i]);
+            cli_py_repr_append(buf, len, cap, ": ");
+            cli_py_str_into(v->c.items[i], buf, len, cap, 1);
+        }
+        cli_py_repr_append(buf, len, cap, "}");
+        return;
+    }
+    cli_py_repr_append(buf, len, cap, "None");
+}
+
+static char *cli_py_str(const json_t *v) {
+    char *buf = malloc(64);
+    if (!buf) return NULL;
+    size_t len = 0, cap = 64;
+    buf[0] = '\0';
+    cli_py_str_into(v, &buf, &len, &cap, 0);
+    return buf;
+}
+
 /* Port of Python cli.py:_assistant_content_as_text */
 char *cli_assistant_content_as_text(const json_t *content) {
-    if (!content) return strdup("");
+    if (!content || content->type == JSON_NULL) return strdup("");
     if (json_is_string(content)) {
         const char *s = json_string_value(content);
         return strdup(s ? s : "");
@@ -313,24 +404,25 @@ char *cli_assistant_content_as_text(const json_t *content) {
             if (!part || !json_is_object(part)) continue;
             const char *type = json_string_value(json_object_get(part, "type"));
             if (!type || strcmp(type, "text") != 0) continue;
-            const char *txt = json_string_value(json_object_get(part, "text"));
-            const char *piece = txt ? txt : "";
-            if (!piece[0]) continue;
+            const json_t *tv = json_object_get(part, "text");
+            char *piece = tv ? cli_py_str(tv) : strdup("");
+            if (!piece || !piece[0]) { free(piece); continue; }
             size_t plen = strlen(piece);
             int need_nl = (len > 0);
             while (len + plen + need_nl + 1 > cap) {
                 cap *= 2;
                 char *tmp = realloc(out, cap);
-                if (!tmp) { free(out); return NULL; }
+                if (!tmp) { free(out); free(piece); return NULL; }
                 out = tmp;
             }
             if (need_nl) out[len++] = '\n';
             memcpy(out + len, piece, plen + 1);
             len += plen;
+            free(piece);
         }
         return out;
     }
-    return strdup("");
+    return cli_py_str(content);
 }
 
 /* Port of Python cli.py:_assistant_copy_text */

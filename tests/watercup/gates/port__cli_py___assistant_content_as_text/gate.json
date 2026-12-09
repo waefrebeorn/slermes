@@ -7,7 +7,20 @@
   "py_module": "hermes_cli/cli_render.py",
   "py_fn": "_assistant_content_as_text",
   "inputs": [
-    "{\"expected\": \"|hi|a\\nb|123\"}"
+    "{\"content\":null}",
+    "{}",
+    "{\"content\":\"hi\"}",
+    "{\"content\":[{\"type\":\"text\",\"text\":\"a\"},{\"type\":\"image\"},{\"type\":\"text\",\"text\":\"b\"}]}",
+    "{\"content\":123}",
+    "{\"content\":true}",
+    "{\"content\":1.5}",
+    "{\"content\":{\"a\":1}}",
+    "{\"content\":[{\"type\":\"text\",\"text\":123}]}",
+    "{\"content\":[{\"type\":\"text\",\"text\":null}]}",
+    "{\"content\":[{\"type\":\"text\"}]}",
+    "{\"content\":[{\"type\":\"text\",\"text\":\"\"}]}",
+    "{\"content\":[\"raw\",{\"type\":\"text\",\"text\":\"x\"}]}",
+    "{\"content\":[{\"type\":\"Text\",\"text\":\"x\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +35,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to cli_assistant_content_as_text (hermes_cli/cli.c) with twin strengthened to pass the fixture content (the generated twin rendered four fixed contents); 14 cases (null/absent -> '', plain string, text-part joins with newline skipping non-text and empty parts, numeric/bool/float/dict scalars via Python str(), numeric and null text parts via str() ('123'/'None') kept, missing text key filtered, non-dict parts skipped, case-sensitive type). Port fixes: scalar content previously returned '' instead of str(content), and non-string text parts were dropped instead of str()-rendered (including nested-container repr quoting). Sibling _find_canonical_match re-measures MATCH.",
   "note": "PORTED (measured shape). Assistant content as text arm (probe-adjusted)."
 }

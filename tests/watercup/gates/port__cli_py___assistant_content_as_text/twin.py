@@ -23,12 +23,10 @@ class _Twin(TwinBase):
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
         try:
+            # Strengthened: the generated twin rendered four fixed
+            # contents for every input. Pass the fixture content.
             f = self._mod._assistant_content_as_text
-            a = f(None)
-            b = f("hi")
-            c = f([{"type": "text", "text": "a"}, {"type": "image"}, {"type": "text", "text": "b"}])
-            d = f(123)
-            return "%s|%s|%s|%s" % (a, b, c, d)
+            return f(fx.get("content"))
         except BaseException as exc:
             return "exc:%s" % type(exc).__name__
 
