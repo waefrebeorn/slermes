@@ -139,6 +139,17 @@ json_t *cc_flow_summary_placement(const json_t *compressed, const json_t *tail_m
 
 /* ── Summary failure / retry / fallback flows (seam-driven) ────────────── */
 /* _fallback_to_main_for_compression(e, reason, failed_model=None). Mutates state. */
+/* Durable counter load/persist family. */
+void cc_flow_load_durable_counter(cc_flow_io_t *io, json_t *state,
+                                  const char *attr, const char *method);
+void cc_flow_load_ineffective_compression_count(cc_flow_io_t *io, json_t *state);
+void cc_flow_load_fallback_compression_streak(cc_flow_io_t *io, json_t *state);
+int cc_flow_persist_durable_counter(cc_flow_io_t *io, json_t *state,
+                                    const char *method, const char *attr);
+int cc_flow_persist_ineffective_compression_count(cc_flow_io_t *io, json_t *state);
+int cc_flow_persist_fallback_compression_streak(cc_flow_io_t *io, json_t *state);
+void cc_flow_record_ineffective_compression_verdict(cc_flow_io_t *io,
+                                                    json_t *state, long count);
 /* _refresh_durable_guards(). Mutates state via seams. */
 void cc_flow_refresh_durable_guards(cc_flow_io_t *io, json_t *state,
                                     double now_mono, double now_wall);

@@ -3,15 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ctxc_u_load_ineffective_compression_count",
+  "c_fn": "cc_flow_load_ineffective_compression_count",
   "py_module": "agent/context_compressor.py",
   "py_fn": "ContextCompressor._load_ineffective_compression_count",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"session_id\": \"s1\", \"stored\": 5, \"initial\": 9}",
+    "{\"session_id\": \"s1\", \"stored\": 0, \"initial\": 9}",
+    "{\"session_id\": \"s1\", \"stored\": null, \"initial\": 9}",
+    "{\"session_id\": \"s1\", \"stored\": \"7\", \"initial\": 9}",
+    "{\"session_id\": \"s1\", \"stored\": \"abc\", \"initial\": 9}",
+    "{\"session_id\": \"s1\", \"stored\": -3, \"initial\": 9}",
+    "{\"session_id\": \"s1\", \"stored\": 3.9, \"initial\": 9}",
+    "{\"session_id\": \"\", \"stored\": 5, \"initial\": 9}",
+    "{\"session_id\": \"s1\", \"raise\": true, \"initial\": 9}",
+    "{\"session_id\": \"s1\", \"stored\": {\"x\": 1}, \"initial\": 9}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +32,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_load_ineffective_compression_count",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_load_durable_counter family (int coercion, found/value semantics). wc_fast MATCH, 10 fixtures."
 }

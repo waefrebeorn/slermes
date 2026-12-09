@@ -1695,3 +1695,120 @@ void cc_flow_refresh_durable_guards(cc_flow_io_t *io, json_t *state,
         if (r) json_free(r);
     }
 }
+
+/* ── Durable counter load/persist family ─────────────────────────────── */
+
+/* Python int(stored) coercion for int/float/str stored values.
+ * Returns 1 on success (*out set), 0 on ValueError/TypeError. */
+static int cf_py_int_coerce(const json_t *v, long *out) {
+    if (!v) return 0;
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1 : 0; return 1; }
+    if (v->type == JSON_NUMBER) { *out = (long)v->num_val; return 1; }
+    if (v->type != JSON_STRING || !v->str_val) return 0;
+    const char *s = v->str_val;
+    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == 13 || *s == 11 || *s == 12) s++;
+    int neg = 0;
+    if (*s == '+' || *s == '-') { neg = (*s == '-'); s++; }
+    if (!*s) return 0;
+    long val = 0;
+    int digits = 0, prev_us = 0;
+    for (; *s; s++) {
+        unsigned char c = (unsigned char)*s;
+        if (c >= '0' && c <= '9') {
+            val = val * 10 + (c - '0');
+            digits++;
+            prev_us = 0;
+        } else if (c == '_') {
+            if (digits == 0 || prev_us) return 0;
+            prev_us = 1;
+        } else if (c == ' ' || c == '\t' || c == '\n' || c == 13 || c == 11 || c == 12) {
+            break;
+        } else {
+            return 0;
+        }
+    }
+    if (prev_us) return 0;
+    while (*s == ' ' || *s == '\t' || *s == '\n' || *s == 13 || *s == 11 || *s == 12) s++;
+    if (*s) return 0;
+    if (!digits) return 0;
+    *out = neg ? -val : val;
+    return 1;
+}
+
+/* _load_durable(attr, method, int, 0): seam `method` {session_id} ->
+ * stored json value | {"__raise__": true}. found/value semantics. */
+void cc_flow_load_durable_counter(cc_flow_io_t *io, json_t *state,
+                                  const char *attr, const char *method) {
+    if (!state || state->type != JSON_OBJECT) return;
+    const char *sid = cc_state_str(state, "_session_id", "");
+    if (!sid || !sid[0]) return;
+    json_t *args = json_object();
+    json_set(args, "session_id", json_string(sid));
+    json_t *stored = seam(io, method, args);
+    if (!stored || cc_flow_raised(stored)) {
+        if (stored) json_free(stored);
+        return;
+    }
+    int numeric = stored->type == JSON_NUMBER || stored->type == JSON_STRING;
+    long coerced = 0;
+    if (numeric && cf_py_int_coerce(stored, &coerced)) {
+        cc_state_set_num(state, attr, coerced < 0 ? 0.0 : (double)coerced);
+    } else if (stored->type == JSON_BOOL) {
+        cc_state_set_num(state, attr, stored->bool_val ? 1.0 : 0.0);
+    } else if (numeric) {
+        /* int(stored) raised ValueError -> read failed -> unchanged */
+    } else {
+        /* row held non-numeric -> found with None -> default 0 */
+        cc_state_set_num(state, attr, 0.0);
+    }
+    json_free(stored);
+}
+
+void cc_flow_load_ineffective_compression_count(cc_flow_io_t *io, json_t *state) {
+    cc_flow_load_durable_counter(io, state, "_ineffective_compression_count",
+                                 "get_compression_ineffective_count");
+}
+
+void cc_flow_load_fallback_compression_streak(cc_flow_io_t *io, json_t *state) {
+    cc_flow_load_durable_counter(io, state, "_fallback_compression_streak",
+                                 "get_compression_fallback_streak");
+}
+
+/* _durable_write(method, value): False without session_id; seam
+ * `method` {session_id, value}; raised -> False. */
+int cc_flow_persist_durable_counter(cc_flow_io_t *io, json_t *state,
+                                    const char *method, const char *attr) {
+    if (!state || state->type != JSON_OBJECT) return 0;
+    const char *sid = cc_state_str(state, "_session_id", "");
+    if (!sid || !sid[0]) return 0;
+    json_t *args = json_object();
+    json_set(args, "session_id", json_string(sid));
+    json_t *v = cc_state_get(state, attr);
+    json_set(args, "value", v ? json_copy(v) : json_null());
+    json_t *r = seam(io, method, args);
+    int raised = cc_flow_raised(r);
+    if (r) json_free(r);
+    return raised ? 0 : 1;
+}
+
+int cc_flow_persist_ineffective_compression_count(cc_flow_io_t *io, json_t *state) {
+    return cc_flow_persist_durable_counter(
+        io, state, "set_compression_ineffective_count",
+        "_ineffective_compression_count");
+}
+
+int cc_flow_persist_fallback_compression_streak(cc_flow_io_t *io, json_t *state) {
+    return cc_flow_persist_durable_counter(
+        io, state, "set_compression_fallback_streak",
+        "_fallback_compression_streak");
+}
+
+/* _record_ineffective_compression_verdict(count): set+persist on change. */
+void cc_flow_record_ineffective_compression_verdict(cc_flow_io_t *io,
+                                                    json_t *state, long count) {
+    if (!state || state->type != JSON_OBJECT) return;
+    long cur = (long)cc_state_num(state, "_ineffective_compression_count", 0.0);
+    if (count == cur) return;
+    cc_state_set_num(state, "_ineffective_compression_count", (double)count);
+    cc_flow_persist_ineffective_compression_count(io, state);
+}
