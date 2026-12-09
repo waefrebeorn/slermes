@@ -90,3 +90,64 @@ int hermes_cli_relaunch_resolve_hermes_bin(const char *arg) {
     printf("%s\n", tab ? tab + 1 : "");
     return 0;
 }
+
+/* PoP: rl_extract_inherited_flags_json @ hermes_cli/relaunch.py:_extract_inherited_flags */
+/* fx = {"argv": [str]} → comma-joined inherited tokens (table baked from parser) */
+char *rl_extract_inherited_flags_json(const json_t *fx) {
+    static const struct { const char *f; bool takes; } TABLE[] = {
+        {"-m", true}, {"--model", true}, {"--provider", true}, {"--reasoning", true},
+        {"--accept-hooks", false}, {"--skills", true}, {"-s", true}, {"--yolo", false},
+        {"--pass-session-id", false}, {"--checkpoints", false}, {"--ignore-user-config", false},
+        {"--ignore-rules", false}, {"--safe-mode", false}, {"--tui", false},
+        {"--native", false}, {"--tui-native", false}, {"--cli", false}, {"--dev", false},
+        {"--profile", true}, {"-p", true}, {NULL, false}};
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "argv") : NULL;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    if (!arr || arr->type != JSON_ARRAY) return strdup("");
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *av = arr->c.items[i];
+        const char *arg = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : "";
+        const char *eq = strchr(arg, '=');
+        if (eq) {
+            size_t pre = (size_t)(eq - arg);
+            bool hit = false;
+            for (int t = 0; TABLE[t].f; t++)
+                if (strlen(TABLE[t].f) == pre && strncmp(arg, TABLE[t].f, pre) == 0) { hit = true; break; }
+            if (hit) {
+                size_t al = strlen(arg);
+                if (len + al + 2 > cap) { cap = (len + al + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+                if (len) out[len++] = ',';
+                memcpy(out + len, arg, al);
+                len += al;
+                out[len] = '\0';
+            }
+            continue;
+        }
+        for (int t = 0; TABLE[t].f; t++) {
+            if (strcmp(arg, TABLE[t].f) == 0) {
+                size_t al = strlen(arg);
+                if (len + al + 2 > cap) { cap = (len + al + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+                if (len) out[len++] = ',';
+                memcpy(out + len, arg, al);
+                len += al;
+                out[len] = '\0';
+                if (TABLE[t].takes && i + 1 < arr->c.count) {
+                    const json_t *nv = arr->c.items[i + 1];
+                    const char *narg = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+                    if (narg[0] != '-') {
+                        size_t nl = strlen(narg);
+                        if (len + nl + 2 > cap) { cap = (len + nl + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+                        if (len) out[len++] = ',';
+                        memcpy(out + len, narg, nl);
+                        len += nl;
+                        out[len] = '\0';
+                        i++;
+                    }
+                }
+                break;
+            }
+        }
+    }
+    return out ? out : strdup("");
+}

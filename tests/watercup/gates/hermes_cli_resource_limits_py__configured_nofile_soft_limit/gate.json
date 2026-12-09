@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_configured_nofile_soft_limit",
+  "c_fn": "rlim_nofile_json",
   "py_module": "hermes_cli/resource_limits.py",
   "py_fn": "configured_nofile_soft_limit",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config\": {}}",
+    "{\"config\": {\"runtime\": {\"nofile_soft_limit\": 8192}}}",
+    "{\"config\": {\"runtime\": {\"nofile_soft_limit\": 0}}}",
+    "{\"config\": {\"runtime\": {\"nofile_soft_limit\": true}}}",
+    "{\"config\": {\"runtime\": {\"nofile_soft_limit\": \"1024\"}}}",
+    "{\"config\": {\"runtime\": \"nope\"}}",
+    "{\"config\": {\"runtime\": {}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new rlim_nofile_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_resource_limits_py__configured_nofile_soft_limit"
   ]

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_providers_nous_api_mode",
+  "c_fn": "pv_nous_api_mode_json",
   "py_module": "hermes_cli/providers.py",
   "py_fn": "nous_api_mode",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model\": \"anthropic/claude-x\", \"wire\": \"native\"}",
+    "{\"model\": \"anthropic/claude-x\", \"wire\": \"chat\"}",
+    "{\"model\": \"openai/gpt\", \"wire\": \"native\"}",
+    "{\"model\": \"\", \"wire\": \"native\"}",
+    "{\"model\": \" Anthropic/Claude \", \"wire\": \"auto\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new pv_nous_api_mode_json (wire seam). wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "port__hermes_cli_providers_py__nous_api_mode"
   ]

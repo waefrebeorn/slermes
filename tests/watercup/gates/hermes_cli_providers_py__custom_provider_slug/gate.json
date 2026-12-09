@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_providers_custom_provider_slug",
+  "c_fn": "pv_custom_provider_slug_json",
   "py_module": "hermes_cli/providers.py",
   "py_fn": "custom_provider_slug",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"display_name\": \"My API\", \"provider_key\": \"\"}",
+    "{\"display_name\": \"My API\", \"provider_key\": \"mykey\"}",
+    "{\"display_name\": \"custom:Thing\", \"provider_key\": \"\"}",
+    "{\"display_name\": \"\", \"provider_key\": \"  padded  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new pv_custom_provider_slug_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_providers_py__custom_provider_slug"
   ]

@@ -1923,3 +1923,148 @@ char *models_opencode_provider_family2(const char *provider_id)
     free(raw);
     return result;
 }
+
+/* ── Fixture-shaped runtime-provider URL ports ─────────────────────── */
+
+static void uh_hostname_of(const char *base_url, char *out, size_t outsz) {
+    out[0] = '\0';
+    if (!base_url) return;
+    const char *q = base_url;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len == 0) return;
+    char raw[1200];
+    if (len >= sizeof(raw)) len = sizeof(raw) - 1;
+    memcpy(raw, q, len);
+    raw[len] = '\0';
+    const char *auth = raw;
+    const char *sep = strstr(raw, "://");
+    if (sep) auth = sep + 3;
+    /* authority ends at / ? # */
+    size_t alen = 0;
+    while (auth[alen] && auth[alen] != '/' && auth[alen] != '?' && auth[alen] != '#') alen++;
+    char authority[800];
+    if (alen >= sizeof(authority)) alen = sizeof(authority) - 1;
+    memcpy(authority, auth, alen);
+    authority[alen] = '\0';
+    /* strip userinfo: last '@' */
+    char *at = strrchr(authority, '@');
+    char *hostport = at ? at + 1 : authority;
+    char host[800];
+    size_t hl;
+    if (hostport[0] == '[') {
+        char *closeb = strchr(hostport, ']');
+        if (!closeb) { host[0] = '\0'; hl = 0; }
+        else {
+            hl = (size_t)(closeb - hostport - 1);
+            if (hl >= sizeof(host)) hl = sizeof(host) - 1;
+            memcpy(host, hostport + 1, hl);
+        }
+    } else {
+        char *colon = strchr(hostport, ':');
+        hl = colon ? (size_t)(colon - hostport) : strlen(hostport);
+        if (hl >= sizeof(host)) hl = sizeof(host) - 1;
+        memcpy(host, hostport, hl);
+    }
+    host[hl] = '\0';
+    /* lower + rstrip "." */
+    size_t pos = 0;
+    for (size_t i = 0; i < hl && pos + 1 < outsz; i++) {
+        unsigned char c = (unsigned char)host[i];
+        out[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && out[pos-1] == '.') pos--;
+    out[pos] = '\0';
+}
+
+/* PoP: rp_loopback_hostname_json @ hermes_cli/runtime_provider.py:_loopback_hostname */
+/* fx = {"host": str|null} */
+bool rp_loopback_hostname_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "host") : NULL;
+    const char *host = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char low[256];
+    size_t pos = 0;
+    for (const char *q = host; *q && pos + 1 < sizeof(low); q++) {
+        unsigned char c = (unsigned char)*q;
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && low[pos-1] == '.') pos--;
+    low[pos] = '\0';
+    return strcmp(low, "localhost") == 0 || strcmp(low, "127.0.0.1") == 0 ||
+           strcmp(low, "::1") == 0 || strcmp(low, "0.0.0.0") == 0;
+}
+
+/* PoP: rp_anthropic_override_ok_json @ hermes_cli/runtime_provider.py:_anthropic_base_url_override_ok */
+/* fx = {"base_url": str|null} */
+extern bool pv_is_official_openai_host_json(const json_t *fx);
+static bool rp_detect_is_anthropic(const char *base_url) {
+    /* normalized = strip().lower().rstrip("/") */
+    char norm[1200];
+    size_t pos = 0;
+    const char *q = base_url;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    for (; *q && pos + 1 < sizeof(norm); q++) {
+        unsigned char c = (unsigned char)*q;
+        norm[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && (norm[pos-1] == ' ' || norm[pos-1] == '\t' ||
+                        norm[pos-1] == '\n' || norm[pos-1] == '\r')) pos--;
+    while (pos > 0 && norm[pos-1] == '/') norm[--pos] = '\0';
+    norm[pos] = '\0';
+    char hostname[800];
+    uh_hostname_of(base_url, hostname, sizeof(hostname));
+    static const struct { const char *h; const char *m; } MAND[] = {
+        {"api.x.ai", "codex_responses"}, {"api.meta.ai", "codex_responses"},
+        {"api.actual.inc", "chat_completions"}, {"api.router.com", "codex_responses"},
+        {"api.anthropic.com", "anthropic_messages"}, {NULL, NULL}};
+    const char *mandated = NULL;
+    for (int i = 0; MAND[i].h; i++)
+        if (strcmp(hostname, MAND[i].h) == 0) { mandated = MAND[i].m; break; }
+    if (!mandated) {
+        json_t *fx = json_object();
+        json_object_set(fx, "base_url", json_string(base_url));
+        if (pv_is_official_openai_host_json(fx)) mandated = "codex_responses";
+        json_free(fx);
+    }
+    if (mandated) return strcmp(mandated, "anthropic_messages") == 0;
+    /* path = base_url_path(normalized): lowercased path w/o trailing slash */
+    const char *sep = strstr(norm, "://");
+    const char *path = norm;
+    if (sep) {
+        const char *slash = strchr(sep + 3, '/');
+        path = slash ? slash : norm + strlen(norm);
+    }
+    size_t pl = strlen(path);
+    while (pl > 0 && path[pl-1] == '/') pl--;
+    if (pl >= 10 && memcmp(path + pl - 10, "/anthropic", 10) == 0) return true;
+    if (pl >= 13 && memcmp(path + pl - 13, "/anthropic/v1", 13) == 0) return true;
+    if (strcmp(hostname, "api.kimi.com") == 0 && strstr(norm, "/coding")) return true;
+    return false;
+}
+
+bool rp_anthropic_override_ok_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "base_url") : NULL;
+    const char *base_url = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : "";
+    /* candidate = (base_url or "").strip() */
+    const char *q = base_url;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len == 0) return false;
+    char cand[1200];
+    if (len >= sizeof(cand)) len = sizeof(cand) - 1;
+    memcpy(cand, q, len);
+    cand[len] = '\0';
+    char hostname[800];
+    uh_hostname_of(cand, hostname, sizeof(hostname));
+    if (!hostname[0]) return false;
+    if (strcmp(hostname, "api.anthropic.com") == 0) return true;
+    size_t hl = strlen(hostname);
+    if (hl >= 14 && strcmp(hostname + hl - 14, ".anthropic.com") == 0) return true;
+    if (hl >= 11 && strcmp(hostname + hl - 11, ".claude.com") == 0) return true;
+    if (hl >= 11 && strcmp(hostname + hl - 11, ".azure.com") == 0) return true;
+    return rp_detect_is_anthropic(cand);
+}
