@@ -1079,6 +1079,7 @@ static const char *kind_str(verify_kind_t k) {
         case VERIFY_KIND_FORMAT: return "format";
         case VERIFY_KIND_CHECK: return "check";
         case VERIFY_KIND_AD_HOC: return "ad_hoc";
+        case VERIFY_KIND_VERIFY: return "verify";
         default: return "test";
     }
 }
@@ -1091,22 +1092,17 @@ static char *db_key(const char *session_id, const char *root) {
     return k;
 }
 
-bool verification_record_result(const char *db_dir, const char *command,
-                                const char *cwd, const char *session_id,
-                                int exit_code, const char *output,
-                                char **verify_commands, int nvc, const char *root,
-                                verification_evidence_t *out) {
-    verification_classify(command, cwd, session_id, exit_code, output,
-                           verify_commands, nvc, root, out);
-    if (!out->valid) return false;
-
+/* Shared insert path (mirrors _insert_evidence): append the
+ * event to the (session,root) array and clear the edited
+ * record. Caller fills `out` (valid evidence). */
+static bool ve_insert_evidence(const char *db_dir, verification_evidence_t *out) {
     char *err = NULL;
     db_t *db = db_open(db_dir, &err);
     if (!db) { free(err); return false; }
 
     char now[64]; ve_utc_now(now, sizeof now);
 
-    char *k = db_key(session_id ? session_id : "default", out->root);
+    char *k = db_key(out->session_id, out->root);
     char *existing = db_load(db, k, &err);
     free(err); err = NULL;
 
@@ -1162,6 +1158,44 @@ bool verification_record_result(const char *db_dir, const char *command,
     }
     db_close(db);
     return ok;
+}
+
+bool verification_record_result(const char *db_dir, const char *command,
+                                const char *cwd, const char *session_id,
+                                int exit_code, const char *output,
+                                char **verify_commands, int nvc, const char *root,
+                                verification_evidence_t *out) {
+    verification_classify(command, cwd, session_id, exit_code, output,
+                           verify_commands, nvc, root, out);
+    if (!out->valid) return false;
+    return ve_insert_evidence(db_dir, out);
+}
+
+/* Mirror record_verify_run: construct the fixed "hermes verify"
+ * evidence directly (canonical is hardcoded regardless of the
+ * command argument) and insert it. `root` is the caller's
+ * resolved root (facts root applied by the caller). */
+bool verification_record_verify_run(const char *db_dir, const char *root,
+                                    const char *session_id, bool ok,
+                                    const char *command, const char *scope,
+                                    const char *output,
+                                    verification_evidence_t *out) {
+    memset(out, 0, sizeof(*out));
+    out->valid = true;
+    snprintf(out->command, sizeof(out->command), "%s", command ? command : "hermes verify");
+    snprintf(out->canonical_command, sizeof(out->canonical_command), "%s", "hermes verify");
+    out->kind = VERIFY_KIND_VERIFY;
+    out->scope = (scope && strcmp(scope, "targeted") == 0) ? VERIFY_SCOPE_TARGETED : VERIFY_SCOPE_FULL;
+    out->status = ok ? VERIFY_STATUS_PASSED : VERIFY_STATUS_FAILED;
+    out->exit_code = ok ? 0 : 1;
+    snprintf(out->cwd, sizeof(out->cwd), "%s", root ? root : ".");
+    snprintf(out->root, sizeof(out->root), "%s", root ? root : ".");
+    snprintf(out->session_id, sizeof(out->session_id), "%s",
+             (session_id && session_id[0]) ? session_id : "default");
+    char *sum = verify_summarize_output(output ? output : "");
+    snprintf(out->output_summary, sizeof(out->output_summary), "%s", sum ? sum : "");
+    free(sum);
+    return ve_insert_evidence(db_dir, out);
 }
 
 bool verification_mark_edited(const char *db_dir, const char *session_id,

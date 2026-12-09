@@ -39,7 +39,8 @@ typedef enum {
     VERIFY_KIND_BUILD,
     VERIFY_KIND_FORMAT,
     VERIFY_KIND_CHECK,
-    VERIFY_KIND_AD_HOC
+    VERIFY_KIND_AD_HOC,
+    VERIFY_KIND_VERIFY
 } verify_kind_t;
 
 typedef enum {
@@ -133,6 +134,13 @@ bool verification_record_result(const char *db_dir, const char *command,
                                 int exit_code, const char *output,
                                 char **verify_commands, int nvc, const char *root,
                                 verification_evidence_t *out);
+/* Record a completed `hermes verify` run (mirrors record_verify_run).
+ * `root` is the resolved facts root. Returns true on insert. */
+bool verification_record_verify_run(const char *db_dir, const char *root,
+                                    const char *session_id, bool ok,
+                                    const char *command, const char *scope,
+                                    const char *output,
+                                    verification_evidence_t *out);
 /* Mark verification evidence stale after a successful file edit. */
 bool verification_mark_edited(const char *db_dir, const char *session_id,
                               const char *cwd, const char **paths, int npaths,

@@ -7,7 +7,12 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "record_verify_run",
   "inputs": [
-    "{\"expected\": \"passed:verify:s\"}"
+    "{\"ok\":true}",
+    "{\"ok\":false}",
+    "{\"ok\":true,\"scope\":\"targeted\"}",
+    "{\"ok\":true,\"scope\":\"bogus\"}",
+    "{\"ok\":true,\"ledger\":false}",
+    "{\"ok\":true,\"session_id\":\"s1\",\"command\":\"make check\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): no C port existed; added verification_record_verify_run sharing the extracted ve_insert_evidence insert path (verification_evidence.c), plus VERIFY_KIND_VERIFY (the enum lacked Python's hardcoded 'verify' kind). Twin strengthened (generated twin forced root='.', session='s', ok=True for every input) to stub _ledger_enabled/_project_facts/_db_path (fresh temp sqlite) and render the evidence projection. 6 cases (pass, fail, targeted scope, bogus scope validated to full, ledger-off None, custom command still canonicalizes to 'hermes verify' with explicit session). Sibling record_terminal_result re-measures MATCH.",
   "note": "PORTED (measured shape). Record verify run pass arm, in-memory sqlite seam (probe-adjusted)."
 }

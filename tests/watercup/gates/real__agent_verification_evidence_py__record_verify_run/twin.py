@@ -18,12 +18,34 @@ class _Twin(TwinBase):
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
-        conn = sqlite3.connect(":memory:")
-        self._mod._ensure_schema(conn)
-        self._mod._connect = lambda: conn
-        self._mod._ledger_enabled = lambda: True
-        r = self._fn(root=".", session_id="s", ok=True)
-        return "None" if r is None else "%s:%s:%s" % (r.get("status"), r.get("kind"), r.get("session_id"))
+        try:
+            # Strengthened: the generated twin forced one fixed
+            # call (root ".", session "s", ok=True) for every
+            # input. Stub seams with fixture values and a fresh
+            # temp sqlite DB; render the evidence projection.
+            import tempfile
+            from pathlib import Path as _P
+            tmp = tempfile.mkdtemp(prefix="wc_vrun_")
+            self._mod._db_path = lambda: _P(tmp) / "verification_evidence.db"
+            self._mod._ledger_enabled = lambda: bool(fx.get("ledger", True))
+            self._mod._project_facts = lambda cwd=None: fx.get("facts")
+            kw = {}
+            if "command" in fx:
+                kw["command"] = fx.get("command")
+            if "scope" in fx:
+                kw["scope"] = fx.get("scope")
+            if "output" in fx:
+                kw["output"] = fx.get("output") or ""
+            r = self._fn(root=fx.get("root") or ".",
+                         session_id=fx.get("session_id"),
+                         ok=bool(fx.get("ok")), **kw)
+            if r is None:
+                return "None"
+            return "%s|%s|%s|%s|%s|%s" % (r.get("kind"), r.get("scope"),
+                                          r.get("status"), r.get("exit_code"),
+                                          r.get("session_id"), r.get("canonical_command"))
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
 
 
     def norm(self, c, result):
