@@ -1812,3 +1812,111 @@ void cc_flow_record_ineffective_compression_verdict(cc_flow_io_t *io,
     cc_state_set_num(state, "_ineffective_compression_count", (double)count);
     cc_flow_persist_ineffective_compression_count(io, state);
 }
+
+/* ── Session-boundary resets / completed-compaction recording ────────── */
+
+/* PoP: cc_flow_reset_session_compaction_state @ agent/context_compressor.py:_reset_session_compaction_state */
+void cc_flow_reset_session_compaction_state(cc_flow_io_t *io, json_t *state) {
+    if (!state || state->type != JSON_OBJECT) return;
+    json_t *prepared = cc_state_get(state, "prepared_compaction");
+    if (prepared && prepared->type != JSON_NULL) {
+        json_t *args = json_object();
+        json_set(args, "reason", json_string("session boundary"));
+        json_t *r = seam(io, "_prepared_discard", args);
+        if (r) json_free(r);
+    }
+    cc_state_set_null(state, "_previous_summary");
+    cc_state_set_null(state, "_summary_has_user_turn");
+    cc_state_set_null(state, "_last_summary_error");
+    cc_state_set_null(state, "_last_aux_model_failure_error");
+    cc_state_set_null(state, "_last_aux_model_failure_model");
+    cc_state_set_null(state, "_last_aux_resolved_model");
+    cc_state_set_num(state, "_consecutive_timeout_failures", 0.0);
+    cc_state_set_num(state, "_consecutive_truncation_failures", 0.0);
+    cc_state_set_num(state, "_consecutive_overload_aborts", 0.0);
+    cc_state_set_bool(state, "_last_summary_overload_degraded", false);
+    cc_state_set_num(state, "_last_summary_dropped_count", 0.0);
+    cc_state_set_bool(state, "_last_summary_fallback_used", false);
+    cc_state_set_bool(state, "_last_feasibility_skip", false);
+    cc_state_set_num(state, "_last_compression_savings_pct", 100.0);
+    cc_state_set_num(state, "_ineffective_compression_count", 0.0);
+    cc_state_set_num(state, "_anti_thrash_recovery_deadline", 0.0);
+    cc_state_set_num(state, "_structural_no_op_backoff_until", 0.0);
+    cc_state_set_num(state, "_structural_no_op_len", 0.0);
+    cc_state_set_num(state, "_prellm_skip_count", 0.0);
+    cc_state_set_num(state, "_fallback_compression_streak", 0.0);
+    cc_state_set_num(state, "_fallback_probe_at", 0.0);
+    cc_state_set_bool(state, "_verify_compaction_cleared_threshold", false);
+    cc_state_set_bool(state, "_last_compression_made_progress", false);
+    cc_state_set_num(state, "_summary_failure_cooldown_until", 0.0);
+    cc_state_set_bool(state, "_cooldown_persist_failed", false);
+    cc_state_set_bool(state, "_last_compress_aborted", false);
+    cc_state_set_bool(state, "_last_compress_refused_would_grow", false);
+    cc_state_set_bool(state, "_context_probed", false);
+    cc_state_set_bool(state, "_context_probe_persistable", false);
+    cc_state_set_num(state, "last_real_prompt_tokens", 0.0);
+    cc_state_set_num(state, "last_compression_rough_tokens", 0.0);
+    cc_state_set_bool(state, "awaiting_real_usage_after_compression", false);
+    cc_state_set_bool(state, "_provider_omits_usage", false);
+    cc_state_set_null(state, "_last_compression_telemetry");
+    cc_state_set_null(state, "_active_compression_telemetry");
+    cc_state_set_null(state, "_compression_telemetry_seed");
+    {
+        json_t *args = json_object();
+        json_t *r = seam(io, "_reset_proactive_prune_rearm", args);
+        if (r) json_free(r);
+    }
+}
+
+/* PoP: cc_flow_on_session_end @ agent/context_compressor.py:on_session_end */
+void cc_flow_on_session_end(cc_flow_io_t *io, json_t *state,
+                            const char *session_id, const json_t *messages) {
+    (void)session_id;
+    (void)messages;
+    cc_flow_reset_session_compaction_state(io, state);
+}
+
+/* PoP: cc_flow_record_completed_compaction @ agent/context_compressor.py:record_completed_compaction */
+void cc_flow_record_completed_compaction(cc_flow_io_t *io, json_t *state,
+                                         int used_fallback, int feasibility_skip) {
+    if (!state || state->type != JSON_OBJECT) return;
+    cc_state_set_num(state, "_structural_no_op_backoff_until", 0.0);
+    cc_state_set_bool(state, "_verify_compaction_cleared_threshold", true);
+    if (feasibility_skip) return;
+    long streak = (long)cc_state_num(state, "_fallback_compression_streak", 0.0);
+    if (used_fallback) {
+        cc_state_set_num(state, "_fallback_compression_streak", (double)(streak + 1));
+    } else if (streak) {
+        cc_state_set_num(state, "_fallback_compression_streak", 0.0);
+    }
+    cc_flow_persist_fallback_compression_streak(io, state);
+    cc_state_set_num(state, "_consecutive_overload_aborts", 0.0);
+    cc_flow_persist_durable_counter(io, state, "set_compression_overload_streak",
+                                    "_consecutive_overload_aborts");
+}
+
+/* PoP: cc_flow_clear_compression_failure_cooldown @ agent/context_compressor.py:_clear_compression_failure_cooldown */
+/* Returns 1 when the durable clear succeeded (Python _durable_write result). */
+int cc_flow_clear_compression_failure_cooldown(cc_flow_io_t *io, json_t *state) {
+    if (!state || state->type != JSON_OBJECT) return 0;
+    {
+        json_t *args = json_object();
+        json_t *r = seam(io, "_compression_cancelled", args);
+        int cancelled = cc_state_truthy(r);
+        if (r) json_free(r);
+        if (cancelled) return 0;
+    }
+    cc_state_set_num(state, "_summary_failure_cooldown_until", 0.0);
+    cc_state_set_null(state, "_last_summary_error");
+    cc_state_set_num(state, "_consecutive_timeout_failures", 0.0);
+    cc_state_set_num(state, "_consecutive_truncation_failures", 0.0);
+    cc_state_set_bool(state, "_cooldown_persist_failed", false);
+    const char *sid = cc_state_str(state, "_session_id", "");
+    if (!sid || !sid[0]) return 0;
+    json_t *args = json_object();
+    json_set(args, "session_id", json_string(sid));
+    json_t *r = seam(io, "clear_compression_failure_cooldown", args);
+    int raised = cc_flow_raised(r);
+    if (r) json_free(r);
+    return raised ? 0 : 1;
+}
