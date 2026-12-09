@@ -301,12 +301,15 @@ bool agent_runtime_helpers_cache_ttl_means_disabled(const char *ttl) {
 /* PoP: agent_runtime_helpers__raw_cache_ttl_from_config @ agent/agent_runtime_helpers.py:_raw_cache_ttl_from_config */
 char *agent_runtime_helpers__raw_cache_ttl_from_config(void) {
     json_t *cfg = config_py_load_config_readonly();
-    if (!cfg) return strdup("5m");
+    /* Python: .get("cache_ttl", "auto") -- a missing prompt_caching
+     * section or cache_ttl key reads as "auto", NOT "5m". */
+    if (!cfg) return strdup("auto");
     json_t *pc = json_object_get(cfg, "prompt_caching");
     json_t *ttl = pc ? json_object_get(pc, "cache_ttl") : NULL;
     char *result = ttl && json_type(ttl) == JSON_STRING
-        ? strdup(json_string_value(ttl)) : strdup("5m");
-    if (pc) json_free(pc);
+        ? strdup(json_string_value(ttl)) : strdup("auto");
+    /* pc is borrowed from cfg (json_object_get does not transfer
+     * ownership); freeing it corrupts the heap. */
     json_free(cfg);
     return result;
 }

@@ -7,7 +7,15 @@
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "configured_cache_ttl",
   "inputs": [
-    "{\"config\": {\"prompt_caching\": {\"cache_ttl\": \"1h\"}}, \"expected\": \"1h\"}"
+    "{}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"5m\"}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"1h\"}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"auto\"}}}",
+    "{\"config\":{}}",
+    "{\"config\":{\"prompt_caching\":{}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":\"off\"}}}",
+    "{\"config\":{\"prompt_caching\":{\"cache_ttl\":123}}}",
+    "{\"config\":{\"other\":1}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to agent_runtime_helpers_configured_cache_ttl (agent_runtime_helpers.c) through the real config loader, materializing the twin's stubbed config dict as config.yaml in a temp SLERMES_HOME per case; 9 cases (twin-default 1h, 5m, 1h, auto -> None, empty-config twin-default arm, prompt_caching without cache_ttl -> None, off -> None, numeric ttl -> None, unrelated keys -> None). Port fixes, both found by measuring: (1) _raw_cache_ttl_from_config defaulted a missing cache_ttl to \"5m\" where Python .get(..., \"auto\") yields \"auto\" (-> None here); (2) it json_free()d the borrowed prompt_caching node returned by json_object_get -- heap corruption (critical error c0000374 under gdb) on every call.",
   "note": "PORTED (measured shape). Configured cache ttl config arm (seam primed)."
 }
