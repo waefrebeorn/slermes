@@ -7,11 +7,12 @@
   "py_module": "hermes_cli/debug.py",
   "py_fn": "_sweep_expired_pastes",
   "inputs": [
-    0.0,
-    1.5,
-    3.14159,
-    1024.0,
-    -2.5
+    "{\"now\": 1000.0, \"entries_hex\": \"5B7B2275726C223A202268747470733A2F2F70617374652E72732F6F6B31222C20226578706972655F6174223A203530307D5D\"}",
+    "{\"now\": 1000.0, \"entries_hex\": \"5B7B2275726C223A202268747470733A2F2F70617374652E72732F6E6F31222C20226578706972655F6174223A203530307D5D\"}",
+    "{\"now\": 1000.0, \"entries_hex\": \"5B7B2275726C223A202268747470733A2F2F70617374652E72732F6E6F32222C20226578706972655F6174223A202D39303030307D5D\"}",
+    "{\"now\": 1000.0, \"entries_hex\": \"5B7B2275726C223A202268747470733A2F2F70617374652E72732F6F6B32222C20226578706972655F6174223A20353030307D5D\"}",
+    "{\"now\": 1000.0, \"entries_hex\": \"5B5D\"}",
+    "{\"now\": 1000.0, \"entries_hex\": \"5B7B2275726C223A202268747470733A2F2F70617374652E72732F6F6B33222C20226578706972655F6174223A203530307D2C207B2275726C223A202268747470733A2F2F70617374652E72732F6E6F33222C20226578706972655F6174223A203530307D2C207B2275726C223A202268747470733A2F2F70617374652E72732F6E6F34222C20226578706972655F6174223A20353030307D5D\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured CRASH: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness extern lied about the port signature (1-arg int vs 5-arg void) -- UB = the HARNESS FAIL. Rewired with temp HERMES_HOME stores + deterministic delete seam both sides (url contains \"ok\"). Port fix: debug_pending_path buffer was 1 byte short, truncating \"pending.json\" to \"pending.jso\" so the sweep always saw zero entries. 6 fixtures (delete-ok / delete-fail-recent / fail-long-expired / future / empty / mixed). wc_fast MATCH. Malformed-entry arms unmeasured."
 }

@@ -37,7 +37,7 @@ char *debug_extract_paste_id(const char *url) {
 }
 
 char *debug_pending_path(const char *hermes_home) {
-    size_t need = strlen(hermes_home) + 1 + 6 + 1 + 11 + 1;
+    size_t need = strlen(hermes_home) + 1 + 6 + 1 + 12 + 1;
     char *p = (char*)malloc(need);
     snprintf(p, need, "%s/pastes/pending.json", hermes_home);
     return p;
