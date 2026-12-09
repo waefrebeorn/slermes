@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dump_u_dotenv_key_names",
+  "c_fn": "dp_dotenv_key_names_file",
   "py_module": "hermes_cli/dump.py",
   "py_fn": "_dotenv_key_names",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"content_hex\": \"4f50454e41495f4150495f4b45593d736b2d310a414e5448524f5049435f4150495f4b45593d736b2d320a\"}",
+    "{\"content_hex\": \"2320636f6d6d656e740a454d5054593d0a5345543d760a\"}",
+    "{\"content_hex\": \"6578706f727420464f4f3d6261720a51554f5445443d2776616c270a454d505459513d22220a\"}",
+    "{\"content_hex\": \"4e4f455155414c530a535041434544203d2076616c200a\"}",
+    "{\"exists\": false}",
+    "{\"content_hex\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -28,9 +29,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new dp_dotenv_key_names_file (hex fixtures). wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_dump_py___dotenv_key_names"
   ]

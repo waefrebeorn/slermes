@@ -323,3 +323,109 @@ int hermes_cli_env_loader_u_process_hermes_home(const char *arg) {
     printf("%s\n", arg);
     return 0;
 }
+
+/* PoP: el_format_offending_json @ hermes_cli/env_loader.py:_format_offending_chars */
+/* fx = {"value": str, "limit": int} */
+static bool el_cp_printable(unsigned long cp) {
+    if (cp < 0xA0) return false;
+    if (cp == 0xAD) return false;
+    if (cp >= 0x600 && cp <= 0x605) return false;
+    if (cp == 0x61C || cp == 0x6DD || cp == 0x70F || cp == 0x180E) return false;
+    if (cp >= 0x890 && cp <= 0x891) return false;
+    if (cp == 0x8E2) return false;
+    if (cp >= 0x200B && cp <= 0x200F) return false;
+    if (cp >= 0x2028 && cp <= 0x202E) return false;
+    if (cp >= 0x2060 && cp <= 0x2064) return false;
+    if (cp >= 0x206A && cp <= 0x206F) return false;
+    if (cp == 0xFEFF) return false;
+    if (cp >= 0xFFF0 && cp <= 0xFFFB) return false;
+    if (cp >= 0xFFFE && cp <= 0xFFFF) return false;
+    if ((cp & 0xFFFE) == 0xFFFE) return false;
+    if (cp >= 0xE000 && cp <= 0xF8FF) return false; /* private use (Co) */
+    return true;
+}
+
+char *el_format_offending_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const char *value = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : "";
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "limit") : NULL;
+    long limit = (lv && lv->type == JSON_NUMBER) ? (long)lv->num_val : 3;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    char seen[32][32];
+    int nseen = 0;
+    const unsigned char *p = (const unsigned char *)value;
+    size_t total = strlen(value);
+    size_t i = 0;
+    while (i < total) {
+        unsigned char c = p[i];
+        unsigned long cp;
+        size_t adv;
+        if (c < 0x80) { cp = c; adv = 1; }
+        else if ((c & 0xE0) == 0xC0 && i + 1 < total) { cp = ((c & 0x1F) << 6) | (p[i+1] & 0x3F); adv = 2; }
+        else if ((c & 0xF0) == 0xE0 && i + 2 < total) { cp = ((c & 0x0F) << 12) | ((p[i+1] & 0x3F) << 6) | (p[i+2] & 0x3F); adv = 3; }
+        else if ((c & 0xF8) == 0xF0 && i + 3 < total) { cp = ((c & 0x07) << 18) | ((p[i+1] & 0x3F) << 12) | ((p[i+2] & 0x3F) << 6) | (p[i+3] & 0x3F); adv = 4; }
+        else { cp = c; adv = 1; }
+        if (cp > 127) {
+            char label[64];
+            if (el_cp_printable(cp)) {
+                /* repr(ch) for printable non-ascii is the char itself */
+                snprintf(label, sizeof(label), "U+%04lX ('", cp);
+                size_t lp = strlen(label);
+                memcpy(label + lp, p + i, adv);
+                lp += adv;
+                label[lp++] = 39;
+                label[lp++] = ')';
+                label[lp] = '\0';
+            } else {
+                snprintf(label, sizeof(label), "U+%04lX", cp);
+            }
+            bool dup = false;
+            for (int k = 0; k < nseen; k++)
+                if (strcmp(seen[k], label) == 0) { dup = true; break; }
+            if (!dup && nseen < 32) {
+                snprintf(seen[nseen], sizeof(seen[nseen]), "%s", label);
+                nseen++;
+                if (len) {
+                    const char *comma = ", ";
+                    size_t cl = 2;
+                    if (len + cl + 1 > cap) { cap = (len + cl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+                    memcpy(out + len, comma, cl);
+                    len += cl;
+                    out[len] = '\0';
+                }
+                size_t ll = strlen(label);
+                if (len + ll + 1 > cap) { cap = (len + ll + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+                memcpy(out + len, label, ll);
+                len += ll;
+                out[len] = '\0';
+                if (nseen >= limit) break;
+            }
+        }
+        i += adv;
+    }
+    return out ? out : strdup("");
+}
+
+/* PoP: el_format_suffix_json @ hermes_cli/env_loader.py:format_secret_source_suffix */
+/* fx = {"source": str|null, "label": str|null, "registry_raises": bool} */
+char *el_format_suffix_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "source") : NULL;
+    const char *source = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : NULL;
+    if (!source || !*source) return strdup("");
+    if (strcmp(source, "bitwarden") == 0) return strdup(" (from Bitwarden)");
+    const json_t *rv = json_obj_get(fx, "registry_raises");
+    bool raises = rv && rv->type == JSON_BOOL && rv->bool_val;
+    if (!raises) {
+        const json_t *lv = json_obj_get(fx, "label");
+        const char *label = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : NULL;
+        if (label && *label) {
+            char *out = NULL;
+            asprintf(&out, " (from %s)", label);
+            return out;
+        }
+    }
+    char *out = NULL;
+    asprintf(&out, " (from %s)", source);
+    return out;
+}

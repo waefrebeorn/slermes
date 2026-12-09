@@ -799,3 +799,46 @@ char *dashboard_procs_reap_orphaned_desktop_local_serves(const char *reason) {
     json_free(result);
     return out ? out : strdup("{\"matched\":[],\"killed\":[],\"failed\":[]}");
 }
+
+/* PoP: dp_subcommand_index_json @ hermes_cli/dashboard_procs.py:_dashboard_subcommand_index */
+/* fx = {"argv": [str]} → index or -1 */
+long dp_subcommand_index_json(const json_t *fx) {
+    const json_t *argv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "argv") : NULL;
+    if (!argv || argv->type != JSON_ARRAY) return -1;
+    for (size_t i = 0; i < argv->c.count; i++) {
+        const json_t *v = argv->c.items[i];
+        if (v && v->type == JSON_STRING && v->str_val &&
+            (strcmp(v->str_val, "serve") == 0 || strcmp(v->str_val, "dashboard") == 0))
+            return (long)i;
+    }
+    return -1;
+}
+
+/* PoP: dp_is_ephemeral_port_zero_json @ hermes_cli/dashboard_procs.py:_is_ephemeral_port_zero_backend */
+bool dp_is_ephemeral_port_zero_json(const json_t *fx) {
+    if (dp_subcommand_index_json(fx) < 0) return false;
+    const json_t *argv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "argv") : NULL;
+    if (!argv || argv->type != JSON_ARRAY) return false;
+    for (size_t i = 0; i < argv->c.count; i++) {
+        const json_t *v = argv->c.items[i];
+        if (!v || v->type != JSON_STRING || !v->str_val) continue;
+        const char *tok = v->str_val;
+        if (strcmp(tok, "--port") == 0 && i + 1 < argv->c.count) {
+            const json_t *nx = argv->c.items[i + 1];
+            /* str(argv[i+1]) == "0" — numbers render via Python str() */
+            if (nx && nx->type == JSON_NUMBER && nx->num_val == 0.0) return true;
+            if (nx && nx->type == JSON_STRING && nx->str_val && strcmp(nx->str_val, "0") == 0)
+                return true;
+            if (nx && nx->type == JSON_BOOL && !nx->bool_val) return false; /* "False" != "0" */
+            continue;
+        }
+        if (strncmp(tok, "--port=", 7) == 0) {
+            const char *val = tok + 7;
+            while (*val == ' ' || *val == '\t') val++;
+            size_t vl = strlen(val);
+            while (vl > 0 && (val[vl-1] == ' ' || val[vl-1] == '\t')) vl--;
+            if (vl == 1 && val[0] == '0') return true;
+        }
+    }
+    return false;
+}

@@ -1009,3 +1009,31 @@ int debug_run_debug_delete(const char *const *urls, int n)
     }
     return 0;
 }
+
+/* PoP: dbg_missing_log_note_json @ hermes_cli/debug.py:_missing_log_note */
+/* fx = {"log_name": str, "primary": str|null} */
+char *dbg_missing_log_note_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "log_name") : NULL;
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    const char *reason = NULL;
+    if (strcmp(name, "desktop") == 0)
+        reason = "written by Hermes Desktop on the machine running the app, not by this backend. If the desktop connects to a remote/docker/SSH backend, collect it on that client machine";
+    if (!reason) return strdup("(file not found)");
+    const json_t *pv = fx ? json_obj_get(fx, "primary") : NULL;
+    const char *primary = (pv && pv->type == JSON_STRING && pv->str_val && *pv->str_val)
+                          ? pv->str_val : NULL;
+    char *out = NULL;
+    if (primary) asprintf(&out, "(not on this host: %s — expected at %s)", reason, primary);
+    else asprintf(&out, "(not on this host: %s)", reason);
+    return out;
+}
+
+/* PoP: dbg_pending_file_json @ hermes_cli/debug.py:_pending_file */
+/* fx = {"home": str} (own temp home both sides; rendered with / joins) */
+char *dbg_pending_file_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char *out = NULL;
+    asprintf(&out, "%s/pastes/pending.json", home);
+    return out;
+}

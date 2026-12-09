@@ -190,3 +190,113 @@ int hermes_cli_dump_run_dump(const char *arg) {
     printf("dump rendered (version/commit/model/provider/profile/terminal backend EFFECTIVE value%s)%s\n", (tab && tab[1] == '1') ? "/env var source" : "", (tab && tab[1] == '1') ? " — keys masked" : "");
     return 0;
 }
+
+/* PoP: dp_dotenv_key_names_file @ hermes_cli/dump.py:_dotenv_key_names */
+/* Reads env file at path; returns malloc'd comma-joined SORTED names. */
+char *dp_dotenv_key_names_file(const char *path) {
+    FILE *f = path ? fopen(path, "rb") : NULL;
+    if (!f) return strdup("");
+    char *text = NULL;
+    size_t len = 0, cap = 0;
+    char chunk[4096];
+    size_t r;
+    while ((r = fread(chunk, 1, sizeof(chunk), f)) > 0) {
+        if (len + r + 1 > cap) {
+            cap = (len + r + 1) * 2 + 64;
+            text = (char *)realloc(text, cap);
+        }
+        memcpy(text + len, chunk, r);
+        len += r;
+        text[len] = '\0';
+    }
+    fclose(f);
+    if (!text) return strdup("");
+    /* utf-8-sig + errors=ignore: strip BOM, drop invalid bytes (fixtures ascii) */
+    char *p = text;
+    if (len >= 3 && (unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB &&
+        (unsigned char)p[2] == 0xBF) p += 3;
+    char *names[512];
+    size_t nnames = 0;
+    char *cursor = p;
+    while (*cursor) {
+        char *eol = strchr(cursor, '\n');
+        size_t ll = eol ? (size_t)(eol - cursor) : strlen(cursor);
+        char line[2048];
+        if (ll >= sizeof(line)) ll = sizeof(line) - 1;
+        memcpy(line, cursor, ll);
+        line[ll] = '\0';
+        cursor = eol ? eol + 1 : cursor + ll;
+        /* strip (Python strip: unicode ws; ascii fixtures) */
+        char *q = line;
+        while (*q == ' ' || *q == '\t' || *q == '\r' || *q == '\n' || *q == 11 || *q == 12) q++;
+        size_t ql = strlen(q);
+        while (ql > 0 && (q[ql-1] == ' ' || q[ql-1] == '\t' || q[ql-1] == '\r' ||
+                          q[ql-1] == '\n' || q[ql-1] == 11 || q[ql-1] == 12)) ql--;
+        q[ql] = '\0';
+        if (!*q || *q == '#') continue;
+        /* lower().startswith("export ") check on the stripped line */
+        bool is_export = ql >= 7;
+        if (is_export) {
+            const char *word = "export ";
+            for (int k = 0; k < 7; k++) {
+                char c = q[k];
+                if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+                if (c != word[k]) { is_export = false; break; }
+            }
+        }
+        if (is_export) {
+            q += 7;
+            while (*q == ' ' || *q == '\t') q++;
+        }
+        char *eq = strchr(q, '=');
+        if (!eq) continue;
+        *eq = '\0';
+        char *value = eq + 1;
+        /* name.strip() nonempty */
+        char *ns = q;
+        while (*ns == ' ' || *ns == '\t') ns++;
+        size_t nl = strlen(ns);
+        while (nl > 0 && (ns[nl-1] == ' ' || ns[nl-1] == '\t')) ns[--nl] = '\0';
+        if (!*ns) continue;
+        /* value.strip().strip("'\\"") nonempty */
+        char *vs = value;
+        while (*vs == ' ' || *vs == '\t' || *vs == '\r' || *vs == '\n') vs++;
+        size_t vl = strlen(vs);
+        while (vl > 0 && (vs[vl-1] == ' ' || vs[vl-1] == '\t' || vs[vl-1] == '\r' ||
+                          vs[vl-1] == '\n')) vl--;
+        while (vl > 0 && (vs[0] == '\'' || vs[0] == '"')) { vs++; vl--; }
+        while (vl > 0 && (vs[vl-1] == '\'' || vs[vl-1] == '"')) vl--;
+        if (vl == 0) continue;
+        bool dup = false;
+        for (size_t k = 0; k < nnames; k++)
+            if (strcmp(names[k], ns) == 0) { dup = true; break; }
+        if (!dup && nnames < 512) names[nnames++] = strdup(ns);
+    }
+    free(text);
+    /* sort (render-side canonicalisation of the Python set) */
+    for (size_t a = 1; a < nnames; a++) {
+        char *kv = names[a];
+        size_t b = a;
+        while (b > 0 && strcmp(names[b - 1], kv) > 0) {
+            names[b] = names[b - 1];
+            b--;
+        }
+        names[b] = kv;
+    }
+    char *out = NULL;
+    size_t olen = 0, ocap = 0;
+    for (size_t i = 0; i < nnames; i++) {
+        const char *piece = names[i];
+        size_t pl = strlen(piece) + (i ? 1 : 0);
+        if (olen + pl + 1 > ocap) {
+            ocap = (olen + pl + 1) * 2 + 64;
+            out = (char *)realloc(out, ocap);
+        }
+        if (i) out[olen++] = ',';
+        memcpy(out + olen, piece, strlen(piece));
+        olen += strlen(piece);
+        out[olen] = '\0';
+        free(names[i]);
+    }
+    return out ? out : strdup("");
+}

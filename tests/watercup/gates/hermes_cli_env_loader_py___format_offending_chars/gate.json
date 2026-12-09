@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_env_loader_u_format_offending_chars",
+  "c_fn": "el_format_offending_json",
   "py_module": "hermes_cli/env_loader.py",
   "py_fn": "_format_offending_chars",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"caf\\u00e9 \\u2192 done\"}",
+    "{\"value\": \"plain ascii\"}",
+    "{\"value\": \"\\u00e9\\u00e9\\u2192\\u2192x\"}",
+    "{\"value\": \"a\\u0085b\\u00adc\", \"limit\": 5}",
+    "{\"value\": \"\\u00e9\\u2192\\u20ac\", \"limit\": 2}",
+    "{\"value\": \"emoji \\ud83d\\ude00 ok\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new el_format_offending_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_env_loader_py___format_offending_chars"
   ]

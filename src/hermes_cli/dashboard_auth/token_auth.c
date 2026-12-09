@@ -109,3 +109,18 @@ int hermes_cli_dashboard_auth_toke_token_auth_middleware(const char *arg) {
     printf("401 unauthenticated%s\n", t3 ? t3 + 1 : "");
     return 401;
 }
+
+/* PoP: dat_is_token_route_json @ hermes_cli/dashboard_auth/token_auth.py:is_token_route */
+/* fx = {"path": str, "routes": [str]} */
+bool dat_is_token_route_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "path") : NULL;
+    const char *path = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *routes = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "routes") : NULL;
+    if (!routes || routes->type != JSON_ARRAY) return false;
+    for (size_t i = 0; i < routes->c.count; i++) {
+        const json_t *v = routes->c.items[i];
+        if (v && v->type == JSON_STRING && v->str_val && strcmp(v->str_val, path) == 0)
+            return true;
+    }
+    return false;
+}

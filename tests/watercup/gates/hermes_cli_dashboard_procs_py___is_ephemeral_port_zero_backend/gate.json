@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "dashboard_procs_is_ephemeral_port_zero_backend",
+  "c_fn": "dp_is_ephemeral_port_zero_json",
   "py_module": "hermes_cli/dashboard_procs.py",
   "py_fn": "_is_ephemeral_port_zero_backend",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"argv\": [\"dashboard\", \"--port\", \"0\"]}",
+    "{\"argv\": [\"serve\", \"--port=0\"]}",
+    "{\"argv\": [\"dashboard\", \"--port= 0 \"]}",
+    "{\"argv\": [\"dashboard\", \"--port\", \"8080\"]}",
+    "{\"argv\": [\"gateway\", \"--port\", \"0\"]}",
+    "{\"argv\": [\"dashboard\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new dp_is_ephemeral_port_zero_json. wc_fast MATCH, 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_procs_py___is_ephemeral_port_zero_backend"
   ]

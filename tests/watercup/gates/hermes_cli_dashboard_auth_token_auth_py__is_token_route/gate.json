@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_dashboard_auth_toke_is_token_route",
+  "c_fn": "dat_is_token_route_json",
   "py_module": "hermes_cli/dashboard_auth/token_auth.py",
   "py_fn": "is_token_route",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"path\": \"/api/auth/me\", \"routes\": [\"/api/auth/me\", \"/api/status\"]}",
+    "{\"path\": \"/api/other\", \"routes\": [\"/api/auth/me\"]}",
+    "{\"path\": \"/api/auth/me\", \"routes\": []}",
+    "{\"path\": \"\", \"routes\": [\"\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new dat_is_token_route_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_dashboard_auth_token_auth_py__is_token_route"
   ]
