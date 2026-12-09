@@ -101,6 +101,26 @@ def _answer(gate, twin_path, inputs_json, cup_label=None):
             inst = getattr(tw, "_t", None)
             if inst is not None:
                 inst._cup_label = cup_label
+        # Branch handoff, mirroring wc_run._harness_branch and
+        # _twin_driver.py: a harness folding WCUP_BRANCH(<const>)
+        # into its cup needs the twin to fold the same branch.
+        try:
+            import re as _re
+            _harness = os.path.join(os.path.dirname(os.path.abspath(twin_path)),
+                                     "harness.c")
+            with open(_harness, errors="replace") as _fh:
+                _src = _fh.read()
+            _m = _re.search(r"WCUP_BRANCH\(([^)]*)\)", _src)
+            if _m:
+                _expr = _m.group(1).strip()
+                _br = (True if _expr in ("1", "true", "TRUE")
+                       else False if _expr in ("0", "false", "FALSE") else None)
+                if _br is not None:
+                    _inst = getattr(tw, "_t", None)
+                    if _inst is not None:
+                        _inst._branch = _br
+        except Exception:
+            pass
         cups = _cups(tw, inputs)
         # Ship which inputs the LIVE function raised on. A fixture that raises on every
         # input hashes to one constant cup, and without this the caller cannot tell that

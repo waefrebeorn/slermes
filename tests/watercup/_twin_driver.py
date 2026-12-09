@@ -94,6 +94,30 @@ def main(argv):
         spec = importlib.util.spec_from_file_location("isolated_twin", twin_path)
         twin = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(twin)
+        # Branch handoff (mirrors wc_run._harness_branch): a harness
+        # that folds WCUP_BRANCH(<const>) into its cup needs the twin
+        # to fold the same branch, or every case mismatches under
+        # wc_fast while agreeing under wc_run. The harness source
+        # sits next to the twin.
+        try:
+            import re as _re
+            _harness = os.path.join(os.path.dirname(os.path.abspath(twin_path)),
+                                     "harness.c")
+            with open(_harness, errors="replace") as _fh:
+                _src = _fh.read()
+            _m = _re.search(r"WCUP_BRANCH\(([^)]*)\)", _src)
+            if _m:
+                _expr = _m.group(1).strip()
+                _br = (True if _expr in ("1", "true", "TRUE")
+                       else False if _expr in ("0", "false", "FALSE") else None)
+                if _br is not None:
+                    from watercup_twin_runtime import TwinBase as _TB2
+                    _ti = next((v for v in vars(twin).values()
+                                if isinstance(v, _TB2)), None)
+                    if _ti is not None:
+                        _ti._branch = _br
+        except Exception:
+            pass
         cups = twin.run(inputs)
         if isinstance(cups, str):
             cups = [cups] * len(inputs)
