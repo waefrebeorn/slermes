@@ -4,6 +4,7 @@
  */
 
 #include "auth_helpers.h"
+#include "hermes_json.h"
 #include "crypto.h"
 #include <stdlib.h>
 #include <string.h>
@@ -368,4 +369,70 @@ char *auth_nous_invoke_jwt_status(const char *token, const char *scope, const ch
     if (_is_expiring(expires_at, skew)) { free(payload); return strdup("invoke_jwt_expiry_unknown_or_expiring"); }
     free(payload);
     return NULL;
+}
+
+/* ── Fixture-shaped JSON ports ─────────────────────────────────────── */
+
+/* PoP: auth_coerce_ttl_seconds_json @ hermes_cli/auth.py:_coerce_ttl_seconds */
+long auth_coerce_ttl_seconds_json(const json_t *v) {
+    long out = 0;
+    if (!v) return 0;
+    if (v->type == JSON_BOOL) out = v->bool_val ? 1 : 0;
+    else if (v->type == JSON_NUMBER) out = (long)v->num_val;
+    else if (v->type == JSON_STRING && v->str_val) {
+        const char *q = v->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' || *q == 11 || *q == 12) q++;
+        const char *e = q + strlen(q);
+        while (e > q && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' ||
+                         e[-1] == '\r' || e[-1] == 11 || e[-1] == 12)) e--;
+        char tmp[128];
+        size_t tl = (size_t)(e - q);
+        if (tl == 0 || tl >= sizeof(tmp)) return 0;
+        memcpy(tmp, q, tl);
+        tmp[tl] = '\0';
+        /* Python int(): optional sign, digits with single underscores between */
+        char clean[128];
+        size_t ci = 0;
+        bool bad = false;
+        for (size_t i = 0; tmp[i]; i++) {
+            if (tmp[i] == '_') {
+                if (ci == 0 || (tmp[i-1] >= '0' && tmp[i-1] <= '9') == 0) bad = true;
+                if (!(tmp[i+1] >= '0' && tmp[i+1] <= '9')) bad = true;
+                continue;
+            }
+            clean[ci++] = tmp[i];
+        }
+        clean[ci] = '\0';
+        if (bad || ci == 0) return 0;
+        char *ep = NULL;
+        long val = strtol(clean, &ep, 10);
+        if (ep == clean || !ep || *ep) return 0;
+        out = val;
+    } else {
+        return 0;
+    }
+    return out < 0 ? 0 : out;
+}
+
+/* PoP: auth_should_reset_json @ hermes_cli/auth.py:_should_reset_config_provider_on_logout */
+/* fx = {"provider_id": str|null, "in_registry": bool, "config_provider": str|null} */
+bool auth_should_reset_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider_id") : NULL;
+    const char *pid = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    char norm[256];
+    size_t pos = 0;
+    for (const char *q = pid; *q && pos + 1 < sizeof(norm); q++) {
+        unsigned char c = (unsigned char)*q;
+        if (pos == 0 && (c == ' ' || c == '\t' || c == '\n' || c == '\r')) continue;
+        norm[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    while (pos > 0 && (norm[pos-1] == ' ' || norm[pos-1] == '\t' ||
+                      norm[pos-1] == '\n' || norm[pos-1] == '\r')) pos--;
+    norm[pos] = '\0';
+    if (!fx || fx->type != JSON_OBJECT) return false;
+    const json_t *ir = json_obj_get(fx, "in_registry");
+    if (!ir || ir->type != JSON_BOOL || !ir->bool_val) return false;
+    const json_t *cv = json_obj_get(fx, "config_provider");
+    const char *cp = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : NULL;
+    return cp && strcmp(cp, norm) == 0;
 }

@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_should_reset_config_provider_on_logout",
+  "c_fn": "auth_should_reset_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_should_reset_config_provider_on_logout",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider_id\": \"openai\", \"in_registry\": true, \"config_provider\": \"openai\"}",
+    "{\"provider_id\": \" OpenAI \", \"in_registry\": true, \"config_provider\": \"openai\"}",
+    "{\"provider_id\": \"openai\", \"in_registry\": true, \"config_provider\": \"anthropic\"}",
+    "{\"provider_id\": \"custom-xyz\", \"in_registry\": false, \"config_provider\": \"custom-xyz\"}",
+    "{\"provider_id\": null, \"in_registry\": true, \"config_provider\": \"openai\"}",
+    "{\"provider_id\": \"openai\", \"in_registry\": true, \"config_provider\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +27,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): fixture-pure auth_should_reset_json. wc_fast MATCH REFUSED4 (2 discriminating cups), 6 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_py___should_reset_config_provider_on_logout"
   ]

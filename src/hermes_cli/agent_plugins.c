@@ -493,3 +493,48 @@ void ap_read_agent_plugin_manifest(const char *root, char *out_json, size_t out_
 int ap_has_enabled_agent_plugin_mcp(void) {
     return 0;
 }
+
+/* PoP: ap_validate_headers_json @ hermes_cli/agent_plugins.py:_validate_headers */
+static bool aph_header_name_ok(const char *name) {
+    if (!name || !*name) return false;
+    for (const unsigned char *q = (const unsigned char *)name; *q; q++) {
+        unsigned char c = *q;
+        bool ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                  (c >= '0' && c <= '9');
+        if (!ok) {
+            const char *specials = "!#$%&'*+-.^_`|~";
+            ok = strchr(specials, c) != NULL;
+        }
+        if (!ok) return false;
+    }
+    return true;
+}
+
+bool ap_validate_headers_json(const json_t *headers) {
+    if (!headers || headers->type == JSON_NULL) return true;
+    if (headers->type != JSON_OBJECT) return false;
+    for (size_t i = 0; i < headers->c.count; i++) {
+        const char *name = headers->c.keys ? headers->c.keys[i] : NULL;
+        if (!name || !aph_header_name_ok(name)) return false;
+        const json_t *v = headers->c.items[i];
+        if (!v || v->type != JSON_STRING) return false;
+        if (v->str_val && (strchr(v->str_val, '\r') || strchr(v->str_val, '\n'))) return false;
+    }
+    for (size_t i = 0; i < headers->c.count; i++) {
+        for (size_t j = i + 1; j < headers->c.count; j++) {
+            const char *a = headers->c.keys ? headers->c.keys[i] : "";
+            const char *b = headers->c.keys ? headers->c.keys[j] : "";
+            size_t la = strlen(a), lb = strlen(b);
+            if (la != lb) continue;
+            bool same = true;
+            for (size_t k = 0; k < la; k++) {
+                char ca = a[k], cb = b[k];
+                if (ca >= 'A' && ca <= 'Z') ca += 32;
+                if (cb >= 'A' && cb <= 'Z') cb += 32;
+                if (ca != cb) { same = false; break; }
+            }
+            if (same) return false;
+        }
+    }
+    return true;
+}

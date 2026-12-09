@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ath_xai_oauth_state_has_usable_tokens",
+  "c_fn": "xai_oauth_state_has_usable_tokens",
   "py_module": "hermes_cli/auth_xai.py",
   "py_fn": "_xai_oauth_state_has_usable_tokens",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"state\": {\"tokens\": {\"access_token\": \"a\", \"refresh_token\": \"r\"}}}",
+    "{\"state\": {\"tokens\": {\"access_token\": \"a\"}}}",
+    "{\"state\": {\"tokens\": {\"access_token\": \"  \", \"refresh_token\": \"r\"}}}",
+    "{\"state\": {\"tokens\": {\"access_token\": 123, \"refresh_token\": \"r\"}}}",
+    "{\"state\": {\"tokens\": null}}",
+    "{\"state\": null}",
+    "{\"state\": {}}",
+    "{\"state\": {\"tokens\": {\"access_token\": \"\", \"refresh_token\": \"\"}}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): auth.c port fixed to _clean semantics. wc_fast MATCH, 8 fixtures.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_auth_py___xai_oauth_state_has_usable_tokens"

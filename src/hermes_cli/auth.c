@@ -105,20 +105,28 @@ json_t* xai_oauth_state_from_store(json_t* auth_store)
 }
 
 /* Port of Python: xai_oauth_state_has_usable_tokens */
+static bool xai_clean_nonempty(const json_t *v) {
+    /* _clean: str(value or "").strip() non-empty */
+    if (!v || v->type == JSON_NULL) return false;
+    if (v->type == JSON_BOOL) return true; /* "True"/"False" both non-empty */
+    if (v->type == JSON_NUMBER) return true; /* str(number) non-empty (0 -> "0") */
+    if (v->type == JSON_STRING) {
+        const char *q = v->str_val ? v->str_val : "";
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == 13 || *q == 11 || *q == 12) q++;
+        return *q != '\0';
+    }
+    return true; /* str(list/dict) is non-empty text */
+}
+
 bool xai_oauth_state_has_usable_tokens(json_t* state)
 {
-    if (!state) return false;
-    hermes_log(LOG_DEBUG, "port", "xai_oauth_state_has_usable_tokens: called");
+    if (!state || state->type != JSON_OBJECT) return false;
 
     json_t* tokens = json_object_get(state, "tokens");
-    if (!tokens) return false;
+    if (!tokens || tokens->type != JSON_OBJECT) return false;
 
-    json_t* access = json_object_get(tokens, "access_token");
-    json_t* refresh = json_object_get(tokens, "refresh_token");
-    const char* at = access ? json_node_get_string(access) : NULL;
-    const char* rt = refresh ? json_node_get_string(refresh) : NULL;
-
-    return (at && at[0] && rt && rt[0]);
+    return xai_clean_nonempty(json_object_get(tokens, "access_token")) &&
+           xai_clean_nonempty(json_object_get(tokens, "refresh_token"));
 }
 
 /* Port of Python: profile_has_own_xai_oauth_state */

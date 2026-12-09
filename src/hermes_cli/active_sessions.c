@@ -209,3 +209,53 @@ int hermes_cli_active_sessions_transfer_active_session(const char *arg) {
     printf("%d\n", state ? 1 : 0);
     return 0;
 }
+
+/* PoP: hermes_cli_active_sessions_resolve_max_json @ hermes_cli/active_sessions.py:resolve_max_concurrent_sessions */
+/* Returns cap or -1 (None). */
+static long asm_coerce_value(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return -1;
+    if (v->type == JSON_BOOL) return -1;
+    if (v->type == JSON_NUMBER) {
+        if (v->num_val != (double)(long long)v->num_val) return -1;
+        long p = (long)v->num_val;
+        return p > 0 ? p : -1;
+    }
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *q = v->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        /* int(value.strip(), 10): underscores allowed between digits */
+        char clean[128];
+        size_t ci = 0;
+        bool bad = false;
+        const char *e = q + strlen(q);
+        while (e > q && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\n' || e[-1] == '\r')) e--;
+        for (const char *t = q; t < e; t++) {
+            if (*t == '_') {
+                if (t == q || !(t[-1] >= '0' && t[-1] <= '9') || !(t[1] >= '0' && t[1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = *t;
+        }
+        clean[ci] = '\0';
+        if (bad || ci == 0) return -1;
+        char *ep = NULL;
+        long val = strtol(clean, &ep, 10);
+        if (ep == clean || !ep || *ep) return -1;
+        return val > 0 ? val : -1;
+    }
+    return -1;
+}
+
+long hermes_cli_active_sessions_resolve_max_json(const json_t *config) {
+    const json_t *raw = NULL;
+    if (config && config->type == JSON_OBJECT) {
+        const json_t *top = json_obj_get(config, "max_concurrent_sessions");
+        if (top) raw = top;
+        else {
+            const json_t *gw = json_obj_get(config, "gateway");
+            if (gw && gw->type == JSON_OBJECT)
+                raw = json_obj_get(gw, "max_concurrent_sessions");
+        }
+    }
+    return asm_coerce_value(raw);
+}

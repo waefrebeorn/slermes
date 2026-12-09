@@ -1,25 +1,30 @@
-/* gate: hermes_cli_agent_plugins_py___validate_headers — traced copy of ap_validate_headers */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int ap_validate_headers(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("ap_validate_headers");
-    int result = ap_validate_headers(input);
-    WCUP_VALINT(result);
+extern bool ap_validate_headers_json(const json_t *v);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("ap_validate_headers_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    const json_t *v = fx ? json_obj_get(fx, "headers") : NULL;
+    bool r = ap_validate_headers_json(v);
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("ap_validate_headers");
+    WCUP_END("ap_validate_headers_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s ap_validate_headers <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

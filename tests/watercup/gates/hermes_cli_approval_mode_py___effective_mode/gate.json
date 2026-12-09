@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_approval_mode_u_effective_mode",
+  "c_fn": "hcm_effective_mode_json",
   "py_module": "hermes_cli/approval_mode.py",
   "py_fn": "_effective_mode",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"room\": null, \"config_mode\": \"manual\"}",
+    "{\"room\": null, \"config_mode\": \"smart\"}",
+    "{\"room\": null, \"config_mode\": false}",
+    "{\"room\": null, \"config_mode\": true}",
+    "{\"room\": null, \"config_mode\": \"auto\"}",
+    "{\"room\": \"off\", \"routed\": false, \"config_mode\": \"manual\"}",
+    "{\"room\": \"off\", \"routed\": true, \"config_mode\": \"manual\"}",
+    "{\"room\": \"manual\", \"routed\": true, \"config_mode\": \"off\"}",
+    "{\"room\": \"smart\", \"routed\": true, \"config_mode\": \"off\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -28,9 +32,9 @@
   ],
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new hcm_effective_mode_json (normalize + room/routed min). wc_fast MATCH, 9 fixtures.",
   "supersedes": [
     "port__hermes_cli_approval_mode_py___effective_mode"
   ]

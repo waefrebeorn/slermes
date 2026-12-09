@@ -3,15 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_coerce_ttl_seconds",
+  "c_fn": "auth_coerce_ttl_seconds_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_coerce_ttl_seconds",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"v\": 3600}",
+    "{\"v\": -5}",
+    "{\"v\": 0}",
+    "{\"v\": \"7200\"}",
+    "{\"v\": \" 42 \"}",
+    "{\"v\": \"1_000\"}",
+    "{\"v\": \"abc\"}",
+    "{\"v\": null}",
+    "{\"v\": true}",
+    "{\"v\": 3.9}",
+    "{\"v\": \"\"}",
+    "{\"v\": \"1__0\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +33,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new auth_coerce_ttl_seconds_json (int() semantics). wc_fast MATCH, 12 fixtures.",
   "supersedes": [
     "port__hermes_cli_auth_py___coerce_ttl_seconds"
   ]
