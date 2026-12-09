@@ -437,3 +437,50 @@ int mm_initialize_all(const char *arg) {
            (tab && tab[1] == '1') ? " (hermes_home injected)" : "");
     return 0;
 }
+
+/* ── Fixture-shaped pure ports ─────────────────────────────────────── */
+
+/* PoP: mm_memory_result_succeeded_json @ agent/memory_manager.py:_memory_tool_result_succeeded */
+/* result node: string nodes are JSON-parsed first (json.loads arm). */
+bool mm_memory_result_succeeded_json(const json_t *result) {
+    json_t *owned = NULL;
+    const json_t *r = result;
+    if (r && r->type == JSON_STRING) {
+        char *err = NULL;
+        owned = json_parse(r->str_val ? r->str_val : "", &err);
+        free(err);
+        r = owned;
+    }
+    bool out = false;
+    if (r && r->type == JSON_OBJECT) {
+        const json_t *succ = json_obj_get(r, "success");
+        const json_t *staged = json_obj_get(r, "staged");
+        bool succ_true = succ && succ->type == JSON_BOOL && succ->bool_val;
+        bool staged_true = staged && staged->type == JSON_BOOL && staged->bool_val;
+        out = succ_true && !staged_true;
+    }
+    if (owned) json_free(owned);
+    return out;
+}
+
+/* PoP: mm_provider_metadata_mode_json @ agent/memory_manager.py:_provider_memory_write_metadata_mode */
+/* fx = {"params": [{"name":..,"kind":..}], "uninspectable": bool} */
+const char *mm_provider_metadata_mode_json(const json_t *fx) {
+    const json_t *uv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "uninspectable") : NULL;
+    if (uv && uv->type == JSON_BOOL && uv->bool_val) return "keyword";
+    const json_t *params = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "params") : NULL;
+    if (!params || params->type != JSON_ARRAY) return "keyword";
+    long accepted = 0;
+    for (size_t i = 0; i < params->c.count; i++) {
+        json_t *pp = params->c.items[i];
+        if (!pp || pp->type != JSON_OBJECT) continue;
+        const json_t *nv = json_obj_get(pp, "name");
+        const char *name = (nv && nv->type == JSON_STRING) ? nv->str_val : NULL;
+        const json_t *kv = json_obj_get(pp, "kind");
+        const char *kind = (kv && kv->type == JSON_STRING) ? kv->str_val : "";
+        if (strcmp(kind, "VAR_KEYWORD") == 0) return "keyword";
+        if (name && strcmp(name, "metadata") == 0) return "keyword";
+        if (strcmp(kind, "VAR_POSITIONAL") != 0) accepted++;
+    }
+    return accepted >= 4 ? "positional" : "legacy";
+}

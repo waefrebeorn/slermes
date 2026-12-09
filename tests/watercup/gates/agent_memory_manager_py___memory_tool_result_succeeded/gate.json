@@ -3,15 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mm_u_memory_tool_result_succeeded",
+  "c_fn": "mm_memory_result_succeeded_json",
   "py_module": "agent/memory_manager.py",
   "py_fn": "MemoryManager._memory_tool_result_succeeded",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"result\": {\"success\": true}}",
+    "{\"result\": {\"success\": true, \"staged\": true}}",
+    "{\"result\": {\"success\": true, \"staged\": false}}",
+    "{\"result\": {\"success\": false}}",
+    "{\"result\": {\"success\": 1}}",
+    "{\"result\": {}}",
+    "{\"result\": {\"success\": \"true\"}}",
+    "{\"result_hex\": \"7b2273756363657373223a20747275657d\"}",
+    "{\"result\": \"not json\"}",
+    "{\"result\": null}",
+    "{\"result\": [1, 2]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +33,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_memory_tool_result_succeeded",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new mm_memory_result_succeeded_json port. wc_fast MATCH, 11 fixtures (string-result hex-wrapped)."
 }
