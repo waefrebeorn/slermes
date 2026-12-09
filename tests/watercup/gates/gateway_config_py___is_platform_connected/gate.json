@@ -3,15 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gcf_is_platform_connected",
+  "c_fn": "gcf_is_platform_connected_json",
   "py_module": "gateway/config.py",
   "py_fn": "GatewayConfig._is_platform_connected",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"platform\": \"telegram\", \"token\": \"tok\"}",
+    "{\"platform\": \"telegram\"}",
+    "{\"platform\": \"webhook\"}",
+    "{\"platform\": \"api_server\", \"extra\": {\"key\": \"0123456789abcdef\"}}",
+    "{\"platform\": \"api_server\", \"extra\": {\"key\": \"  \"}}",
+    "{\"platform\": \"api_server\", \"token\": \"tok\"}",
+    "{\"platform\": \"msgraph_webhook\", \"extra\": {\"client_state\": \"abc\"}}",
+    "{\"platform\": \"msgraph_webhook\", \"extra\": {}}",
+    "{\"platform\": \"relay\", \"extra\": {\"relay_url\": \"wss://x\"}}",
+    "{\"platform\": \"relay\", \"extra\": {}}",
+    "{\"platform\": \"telegram\", \"entry_state\": \"plain\"}",
+    "{\"platform\": \"telegram\", \"entry_state\": \"check\", \"entry_result\": true}",
+    "{\"platform\": \"telegram\", \"entry_state\": \"check\", \"entry_result\": false}",
+    "{\"platform\": \"telegram\", \"entry_state\": \"fn\", \"entry_result\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +36,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_is_platform_connected",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new gcf_is_platform_connected_json incl has_usable_secret(16). wc_fast MATCH, 14 fixtures."
 }

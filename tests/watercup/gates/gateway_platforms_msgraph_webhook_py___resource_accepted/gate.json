@@ -7,11 +7,13 @@
   "py_module": "gateway/platforms/msgraph_webhook.py",
   "py_fn": "MSGraphWebhookAdapter._resource_accepted",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"resource\": \"users/123/messages\", \"patterns\": []}",
+    "{\"resource\": \"users/123/messages\", \"patterns\": [\"users/123/messages\"]}",
+    "{\"resource\": \"users/123/messages\", \"patterns\": [\"users/123\"]}",
+    "{\"resource\": \"users/124/messages\", \"patterns\": [\"users/123\"]}",
+    "{\"resource\": \"/users/123/messages/\", \"patterns\": [\"/users/123/\"]}",
+    "{\"resource\": \"users/123/messages\", \"patterns\": [\"other\", \"users/*\"]}",
+    "{\"resource\": \"users/123/messages\", \"patterns\": [\"users/12*\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +29,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_resource_accepted",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL), so it never exercised this function. Measured live: it diverges, but the divergence cannot be attributed to the port until the fixtures are real."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness rewired to msgraph_resource_accepted. wc_fast MATCH, 7 fixtures."
 }

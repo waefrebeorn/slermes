@@ -1,61 +1,46 @@
-"""twin for gateway/config.py:_is_platform_connected (thin: shared runtime, cross-OS)."""
+"""twin for gateway/config.py:GatewayConfig._is_platform_connected."""
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
     PY_MODULE = "gateway/config.py"
-    PY_FN = "_is_platform_connected"
-    C_FN = "gateway_config_is_platform_connected"
+    PY_FN = "GatewayConfig._is_platform_connected"
+    C_FN = "gcf_is_platform_connected_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        import types as _t
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("gateway.config")
+        cfgobj = mod.GatewayConfig.__new__(mod.GatewayConfig)
+        pconf = mod.PlatformConfig.__new__(mod.PlatformConfig)
+        sa = object.__setattr__
+        sa(pconf, "token", fx.get("token"))
+        sa(pconf, "api_key", fx.get("api_key"))
+        sa(pconf, "extra", fx.get("extra") or {})
+        old = mod._discovered_registry_entry
+        state = fx.get("entry_state") or "none"
+        if state == "none":
+            mod._discovered_registry_entry = lambda p: None
+        elif state == "plain":
+            mod._discovered_registry_entry = lambda p: _t.SimpleNamespace(
+                config_connected_fn=None, is_connected=None, validate_config=None)
+        elif state == "check":
+            res = bool(fx.get("entry_result"))
+            mod._discovered_registry_entry = lambda p: _t.SimpleNamespace(
+                config_connected_fn=None, is_connected=(lambda c: res), validate_config=None)
+        elif state == "fn":
+            res = bool(fx.get("entry_result"))
+            mod._discovered_registry_entry = lambda p: _t.SimpleNamespace(
+                config_connected_fn=(lambda c: res), is_connected=None, validate_config=None)
+        try:
+            return "true" if cfgobj._is_platform_connected(mod.Platform(fx.get("platform")), pconf) else "false"
+        finally:
+            mod._discovered_registry_entry = old
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()

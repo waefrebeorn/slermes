@@ -165,7 +165,7 @@ bool msgraph_resource_accepted(const char *resource,
 
 /* PoP: msgraph_verify_client_state @ gateway/platforms/msgraph_webhook.py:_verify_client_state */
 bool msgraph_verify_client_state(const char *provided, const char *expected) {
-    if (!expected) return false;
+    if (!expected || !*expected) return false;
     if (!provided) return false;
     size_t lp = strlen(provided), le = strlen(expected);
     if (lp != le) return false;
@@ -534,4 +534,15 @@ int msgraph_handle_notification(msgraph_webhook_adapter_t *a,
     if (accepted || duplicates) return 202;
     if (auth_rejected && !other_rejected) return 403;
     return 400;
+}
+
+/* PoP: msgraph_handle_validation_decide @ gateway/platforms/msgraph_webhook.py:_handle_validation */
+/* Returns malloc'd render: "403" | "400" | "200:<token>". */
+char *msgraph_handle_validation_decide(bool source_allowed, const char *validation_token) {
+    if (!source_allowed) return strdup("403");
+    if (!validation_token || !*validation_token) return strdup("400");
+    char *out = malloc(strlen(validation_token) + 5);
+    if (!out) return NULL;
+    sprintf(out, "200:%s", validation_token);
+    return out;
 }
