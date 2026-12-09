@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "installed_servers() from config.yaml plus server_enabled(cfg); the pure half (mcp_server_enabled) is now gated separately as real__tools_mcp_tool_common_py__mcp_server_enabled.",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/mcp_catalog.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED"
 }

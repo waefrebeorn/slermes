@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "IMPLEMENTED AND VERIFIED BEHAVIOURALLY (6 cycle cases, 0 mismatches) -- see tests/test_todo_dedupe_sanitize_parity.py. This function DID NOT EXIST in the C: dangling parent refs and parent cycles reached the recursive renderer and walked until the depth cap. Now drops refs to absent ids, then breaks cycles by cutting at the node the walk RETURNS TO -- not at the starting item, since an item may hang below a cycle and legitimately keep its link (Python #156671).",
-  "previous_classification": "REAL_GAP"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (2026-12-08): _sanitize_parents is a phantom \u2014 hasattr(tools.todo_tool, '_sanitize_parents') is False (verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "UNMEASURED"
 }

@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "FIXED AND VERIFIED BEHAVIOURALLY (13 cases across dedupe+sanitize, 0 mismatches) -- see tests/test_todo_dedupe_sanitize_parity.py. The C kept the FIRST duplicate; LIVE Python keeps the LAST (last_index[key] = i, then the sorted indices), so for [a,b,a] Python answers [b,a] while the C answered [a,b] -- stale copy retained, fresh one dropped. Keys are also STRIPPED (' a' == 'a ') and an empty id becomes '?'.",
-  "previous_classification": "REAL_GAP"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (2026-12-08): _dedupe_by_id is a phantom \u2014 hasattr(tools.todo_tool, '_dedupe_by_id') is False (verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "UNMEASURED"
 }

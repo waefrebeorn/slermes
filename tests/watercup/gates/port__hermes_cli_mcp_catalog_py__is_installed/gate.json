@@ -26,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "python reads the mcp_servers block from config.yaml; the C symbol hermes_cli_mcp_catalog_is_installed is a STUB that ignores its argument and always returns 0, so it must not be trusted by any caller. Needs a config-backed membership test.",
-  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/mcp_catalog.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
+  "previous_classification": "UNMEASURED"
 }

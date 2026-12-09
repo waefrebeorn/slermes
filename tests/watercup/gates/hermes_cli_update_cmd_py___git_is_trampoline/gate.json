@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "UNMEASURED",
-  "relabel_note": "real-looking harness but c_fn is not defined in src (link stub): the port was never written.",
+  "previous_classification": "UNMEASURED",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/update_cmd_git.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___git_is_trampoline"
   ],

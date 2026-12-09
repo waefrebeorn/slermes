@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "IMPLEMENTED AND VERIFIED BEHAVIOURALLY (9 cases, 0 mismatches, exact string equality) -- see tests/test_todo_format_for_injection_parity.py. Water-cup gate stays unmeasured (literal cups; the input is a store, not an argv value).\n\nThe C was a FLAT loop: parent ignored, no indentation, and a parent dropped even when its children were active -- so a subtask was injected with no context. Now a recursive tree render matching Python: children map by parent, roots only at top level, recurse before emitting, two spaces per depth, and keep = active-status OR has_active_kid so a COMPLETED parent survives with its real [x] marker while any descendant is active. Buffer sizing is a growable sink instead of active*MAX_CONTENT_LEN, and all-inactive returns NULL like Python's None.",
-  "previous_classification": "REAL_GAP"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (2026-12-08): format_for_injection is a phantom \u2014 hasattr(tools.todo_tool, 'format_for_injection') is False (verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "UNMEASURED"
 }

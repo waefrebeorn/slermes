@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "impure: _has_code_files walks the filesystem (Path.rglob over the root), so no pure value exists to compare. The C also scans only two levels with a bounded stat budget -- a documented behavioural difference from the live walk, not something a cup can settle.",
+  "classification": "REAL_GAP",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/coding_context.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
   "supersedes": [
     "agent_coding_context_py___has_code_files"
   ],

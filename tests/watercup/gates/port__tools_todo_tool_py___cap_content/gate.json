@@ -26,7 +26,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "relabel_note": "FIXED AND VERIFIED BEHAVIOURALLY (11 cases including non-ASCII, 0 mismatches) -- see tests/test_todo_cap_validate_parity.py. Python measures CODE POINTS; the C measured BYTES (strlen) and used strlen(marker)=15 where the marker is 13 chars, because U+2026 is 3 bytes. Even plain ASCII was cut 2 chars early; non-ASCII could be cut mid-sequence, emitting invalid UTF-8 into a model prompt. Now walks UTF-8 sequences and keeps 3987 code points.",
-  "previous_classification": "REAL_GAP"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (2026-12-08): _cap_content is a phantom \u2014 hasattr(tools.todo_tool, '_cap_content') is False (verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "UNMEASURED"
 }

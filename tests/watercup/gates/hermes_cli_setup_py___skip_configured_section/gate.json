@@ -26,9 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "UNMEASURED",
-  "relabel_note": "harness is still the generated gap_sentinel() and c_fn is absent from src: no C port behind this gate.",
+  "previous_classification": "UNMEASURED",
+  "classification": "REAL_GAP",
+  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/setup_migration.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
   "supersedes": [
     "port__hermes_cli_setup_py___skip_configured_section"
   ],

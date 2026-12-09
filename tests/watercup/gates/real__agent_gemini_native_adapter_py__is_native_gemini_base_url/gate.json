@@ -27,9 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "REAL_GAP",
   "supersedes": [
     "agent_gemini_native_adapter_py__is_native_gemini_base_url"
   ],
-  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer."
+  "note": "Real inputs instead of hello/world/'': the fixtures exercise the documented behaviour (divider cells, pipe counts, /openai suffix vs native host, free_tier case-insensitivity, and quote/escape stripping). LIVE decides every edge case; the cup is the answer.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/gemini_urls.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
 }

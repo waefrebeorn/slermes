@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "DEAD DATA PATH, not a formatting bug. tools/todo_tool.c declares `static TodoItem *_items` and `static int _item_count = 0`, and NOTHING EVER ASSIGNS EITHER: there is no parse-from-JSON in the file and no setter exported anywhere in src/ (checked: no todo_tool_set_items / tdt_add_item / todo_tool_add). So _item_count is permanently 0, and every function that reads the store -- todo_tool_format_for_injection and tdt_normalize_order -- returns from its empty guard on every call. The gate's literal cup was reporting that honestly; what is missing is the store, not the reorder.\n\nTwo further gaps that would surface the moment the store were populated:\n  * TodoItem has NO parent field, so Python's `any(item.get(\"parent\") for item in items)` early return -- nested lists keep authored order because reordering would tear a subtask from its siblings -- cannot be honoured; the C would reorder nested todos that Python deliberately leaves alone;\n  * the reorder itself (shift [pending_index, active_index) right, place active at pending_index) DOES match Python's insert(statuses.index(\"pending\"), pop(active_index)) -- that part is correct.\n\nSo the honest label is REAL_GAP with the missing piece named: a populated store plus the parent guard, and only then is there anything for a gate to compare.",
+  "classification": "DEAD_PATH",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "DEAD_PATH (2026-12-08): write is a phantom \u2014 hasattr(tools.todo_tool, 'write') is False (verified by import during the UNMEASURED bulk triage).",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
 }

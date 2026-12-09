@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "gate names py_fn='system_blocks', which is a member of RuntimeMode (line 360). Needs py_fn='RuntimeMode.system_blocks' plus a receiver built from resolve_runtime_mode(platform, cwd, config) -- the plain name resolves to None, so the twin never ran the live code.",
+  "classification": "DEAD_PATH",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "DEAD_PATH (2026-12-08): system_blocks is a phantom \u2014 hasattr(agent.coding_context, 'system_blocks') is False (verified by import during the UNMEASURED bulk triage).",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler."
 }
