@@ -7,11 +7,9 @@
   "py_module": "hermes_cli/projects_db.py",
   "py_fn": "connect",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_dxhbszkg.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_ujbna9nl.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_bvrwrecj.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_a92ci3aj.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_g8bw9y25.txt"
+    "{\"kind\":\"fresh\"}",
+    "{\"kind\":\"legacy\"}",
+    "{\"kind\":\"fresh\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,12 +28,12 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_projects_db_py__connect"
   ],
   "previous_classification": "UNMEASURED",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured ERROR on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "relabel_note": "PORTED (measured 2026-12-08): twin rendered the live Connection (GATE DEFECT); both sides now project rc|sorted-tables|projects-columns. Port fix: pdb_connect only opened the DB -- now applies SCHEMA_SQL verbatim plus the optional-column migrations (board_slug/primary_path/icon/color). Deleted a stale trial inputs_alt.json that silently overrode gate.json fixtures in wc_fast. Fixtures: fresh + legacy (migration arm). wc_fast MATCH.",
   "previous_relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body.",
   "superseded_by": "hermes_cli_projects_db_py__connect"
 }

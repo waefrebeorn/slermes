@@ -44,15 +44,65 @@ char *pdb_slugify(const char *name) {
     return out;
 }
 
-/* PoP: pdb_connect @ hermes_cli/projects_db.py:connect */
+/* PoP: pdb_connect @ hermes_cli/projects_db.py:connect.
+ * Opens the DB, applies SCHEMA_SQL (verbatim from Python),
+ * then the additive optional-column migrations. Returns 0 on
+ * success, -1 on failure (Python returns a Connection). */
+static const char *PDB_SCHEMA_SQL =
+    "CREATE TABLE IF NOT EXISTS projects ("
+    " id TEXT PRIMARY KEY,"
+    " slug TEXT NOT NULL UNIQUE,"
+    " name TEXT NOT NULL,"
+    " description TEXT,"
+    " icon TEXT,"
+    " color TEXT,"
+    " board_slug TEXT,"
+    " primary_path TEXT,"
+    " created_at INTEGER NOT NULL,"
+    " archived INTEGER NOT NULL DEFAULT 0);"
+    "CREATE TABLE IF NOT EXISTS project_folders ("
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " path TEXT NOT NULL,"
+    " label TEXT,"
+    " is_primary INTEGER NOT NULL DEFAULT 0,"
+    " added_at INTEGER NOT NULL,"
+    " PRIMARY KEY (project_id, path));"
+    "CREATE INDEX IF NOT EXISTS idx_project_folders_path ON project_folders(path);"
+    "CREATE TABLE IF NOT EXISTS project_meta (key TEXT PRIMARY KEY, value TEXT);"
+    "CREATE TABLE IF NOT EXISTS discovered_repos ("
+    " root TEXT PRIMARY KEY,"
+    " label TEXT,"
+    " last_seen INTEGER NOT NULL);";
+
 int pdb_connect(const char *db_path) {
-    /* Python: WAL with DELETE checkpoint — REAL sqlite. */
     if (!db_path) return -1;
     sqlite3 *db = NULL;
     int rc = sqlite3_open(db_path, &db);
     if (rc != SQLITE_OK) { if (db) sqlite3_close(db); return -1; }
     sqlite3_exec(db, "PRAGMA journal_mode=WAL;", NULL, NULL, NULL);
-    sqlite3_exec(db, "PRAGMA wal_checkpoint(DELETE);", NULL, NULL, NULL);
+    sqlite3_exec(db, "PRAGMA foreign_keys=ON;", NULL, NULL, NULL);
+    char *err = NULL;
+    rc = sqlite3_exec(db, PDB_SCHEMA_SQL, NULL, NULL, &err);
+    sqlite3_free(err);
+    if (rc != SQLITE_OK) { sqlite3_close(db); return -1; }
+    /* Additive migrations: optional TEXT columns on projects. */
+    static const char *opt_cols[] = {"board_slug", "primary_path", "icon", "color"};
+    for (size_t c = 0; c < sizeof(opt_cols) / sizeof(opt_cols[0]); c++) {
+        sqlite3_stmt *st = NULL;
+        int found = 0;
+        if (sqlite3_prepare_v2(db, "PRAGMA table_info(projects)", -1, &st, NULL) == SQLITE_OK) {
+            while (sqlite3_step(st) == SQLITE_ROW) {
+                const unsigned char *nm = sqlite3_column_text(st, 1);
+                if (nm && strcmp((const char *)nm, opt_cols[c]) == 0) found = 1;
+            }
+            sqlite3_finalize(st);
+        }
+        if (!found) {
+            char sql[128];
+            snprintf(sql, sizeof(sql), "ALTER TABLE projects ADD COLUMN %s TEXT", opt_cols[c]);
+            sqlite3_exec(db, sql, NULL, NULL, NULL);
+        }
+    }
     sqlite3_close(db);
     return 0;
 }
