@@ -7,7 +7,15 @@
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "strip_cache_points",
   "inputs": [
-    "{\"kwargs\": {}, \"placement\": \"tools\", \"expected\": \"same\"}"
+    "{\"kwargs\":{\"messages\":[{\"content\":[{\"text\":\"hi\"},{\"cachePoint\":{\"type\":\"default\"}}]}]},\"placement\":\"messages\"}",
+    "{\"kwargs\":{\"messages\":[{\"content\":[{\"text\":\"hi\"}]}]},\"placement\":\"messages\"}",
+    "{\"kwargs\":{\"system\":[{\"text\":\"s\"},{\"cachePoint\":{}}]},\"placement\":\"system\"}",
+    "{\"kwargs\":{\"system\":[{\"text\":\"s\"}]},\"placement\":\"system\"}",
+    "{\"kwargs\":{\"toolConfig\":{\"tools\":[{\"name\":\"t\"},{\"cachePoint\":{}}]}},\"placement\":\"tools\"}",
+    "{\"kwargs\":{\"toolConfig\":{\"tools\":[{\"cachePoint\":{},\"x\":1}]}},\"placement\":\"tools\"}",
+    "{\"kwargs\":{\"messages\":\"notalist\"},\"placement\":\"messages\"}",
+    "{\"kwargs\":{},\"placement\":\"other\"}",
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to strip_cache_points (bedrock_adapter_gaps.c) rendering the twin same/changed identity projection; io NULL (strip path reaches no seam). 9 discriminating cases (messages/system/tools strip vs same, multi-key cachePoint dict kept, non-list messages, unknown placement, absent kwargs twin-default arm).",
   "note": "PORTED (measured shape). Strip cache points identity arm (probe-adjusted)."
 }
