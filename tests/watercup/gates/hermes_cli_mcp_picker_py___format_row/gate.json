@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_mcp_picker_u_format_row",
+  "c_fn": "mcpk_format_row_json",
   "py_module": "hermes_cli/mcp_picker.py",
   "py_fn": "_format_row",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"name\": \"srv\", \"status\": \"connected\", \"description\": \"A server\"}",
+    "{\"name\": \"very-long-server-name-over18\", \"status\": \"s\", \"description\": \"d\"}",
+    "{\"name\": \"\", \"status\": \"\", \"description\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +24,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new mcpk_format_row_json. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "port__hermes_cli_mcp_picker_py___format_row"
   ]

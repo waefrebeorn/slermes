@@ -1,15 +1,21 @@
-"""twin for hermes_cli/moa_cmd.py:_format_slot (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/moa_cmd.py:_format_slot.'''
 from watercup_twin_runtime import TwinBase
-
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/moa_cmd.py"
     PY_FN = "_format_slot"
-    C_FN = "hermes_cli_moa_cmd_u_format_slot"
+    C_FN = "moac_format_slot_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.moa_cmd")
+        return mod._format_slot(fx.get("slot") or {})
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

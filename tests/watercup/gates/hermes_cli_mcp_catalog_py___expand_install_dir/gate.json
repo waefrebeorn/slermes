@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_mcp_catalog_u_expand_install_dir",
+  "c_fn": "mc_expand_install_dir_json",
   "py_module": "hermes_cli/mcp_catalog.py",
   "py_fn": "_expand_install_dir",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"run ${INSTALL_DIR}/bin/tool\", \"install_dir\": \"C:/opt/mcp\"}",
+    "{\"value\": \"no var here\", \"install_dir\": null}",
+    "{\"value\": \"${INSTALL_DIR}\", \"install_dir\": null}",
+    "{\"value\": \"${INSTALL_DIR}/a/${INSTALL_DIR}/b\", \"install_dir\": \"/x\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new mc_expand_install_dir_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "port__hermes_cli_mcp_catalog_py___expand_install_dir"
   ]

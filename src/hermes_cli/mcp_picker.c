@@ -137,3 +137,17 @@ int hermes_cli_mcp_picker_u_print_rows_text(const char *arg) {
     printf("\n  Install: hermes mcp install <name>    Picker: hermes mcp\n\n");
     return 0;
 }
+
+/* PoP: mcpk_format_row_json @ hermes_cli/mcp_picker.py:_format_row */
+/* fx = {"name": str, "status": str, "description": str} */
+char *mcpk_format_row_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;
+    const json_t *sv = fx ? json_obj_get(fx, "status") : NULL;
+    const json_t *dv = fx ? json_obj_get(fx, "description") : NULL;
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    const char *status = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    const char *desc = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+    char *out = NULL;
+    asprintf(&out, "%-18s %-24s %s", name, status, desc);
+    return out;
+}

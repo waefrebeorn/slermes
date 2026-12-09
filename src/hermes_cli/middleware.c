@@ -197,3 +197,102 @@ int hermes_cli_middleware_u_run_execution_chain(const char *arg) {
     printf("chain executed: %s\n", t2 ? t2 + 1 : "");
     return 0;
 }
+
+/* PoP: mw_safe_copy_json @ hermes_cli/middleware.py:_safe_copy */
+/* fx = {"payload": any, "deepcopy_fails": bool} → JSON dumps render */
+static void mw_dump(char **buf, size_t *len, size_t *cap, const json_t *v) {
+    if (!v || v->type == JSON_NULL) {
+        const char *s = "null";
+        size_t l = 4;
+        if (*len + l + 1 > *cap) { *cap = (*len + l + 1) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+        memcpy(*buf + *len, s, l); *len += l; (*buf)[*len] = 0;
+        return;
+    }
+    if (v->type == JSON_BOOL) {
+        const char *s = v->bool_val ? "true" : "false";
+        size_t l = strlen(s);
+        if (*len + l + 1 > *cap) { *cap = (*len + l + 1) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+        memcpy(*buf + *len, s, l); *len += l; (*buf)[*len] = 0;
+        return;
+    }
+    if (v->type == JSON_NUMBER) {
+        char tmp[64];
+        double x = v->num_val;
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18) snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+        else {
+            int prec;
+            for (prec = 15; prec <= 17; prec++) {
+                snprintf(tmp, sizeof(tmp), "%.*g", prec, x);
+                if (strtod(tmp, NULL) == x) break;
+            }
+        }
+        size_t l = strlen(tmp);
+        if (*len + l + 1 > *cap) { *cap = (*len + l + 1) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+        memcpy(*buf + *len, tmp, l); *len += l; (*buf)[*len] = 0;
+        return;
+    }
+    if (v->type == JSON_STRING) {
+        if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+        (*buf)[(*len)++] = 34;
+        for (const char *q = v->str_val ? v->str_val : ""; *q; q++) {
+            if (*q == 34 || *q == 92) {
+                if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+                (*buf)[(*len)++] = 92;
+            }
+            if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+            (*buf)[(*len)++] = *q;
+        }
+        if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+        (*buf)[(*len)++] = 34;
+        (*buf)[*len] = 0;
+        return;
+    }
+    if (v->type == JSON_ARRAY) {
+        const char *s = "[";
+        size_t l = 1;
+        if (*len + l + 1 > *cap) { *cap = (*len + l + 1) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+        memcpy(*buf + *len, s, l); *len += l;
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) {
+                const char *c2 = ", ";
+                size_t l2 = 2;
+                if (*len + l2 + 1 > *cap) { *cap = (*len + l2 + 1) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+                memcpy(*buf + *len, c2, l2); *len += l2;
+            }
+            mw_dump(buf, len, cap, v->c.items[i]);
+        }
+        if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+        (*buf)[(*len)++] = 93;
+        (*buf)[*len] = 0;
+        return;
+    }
+    if (v->type == JSON_OBJECT) {
+        if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+        (*buf)[(*len)++] = 123;
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) {
+                if (*len + 3 > *cap) { *cap = (*len + 3) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+                memcpy(*buf + *len, ", ", 2); *len += 2;
+            }
+            json_t *ks = json_string(v->c.keys ? v->c.keys[i] : "");
+            mw_dump(buf, len, cap, ks);
+            json_free(ks);
+            if (*len + 3 > *cap) { *cap = (*len + 3) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+            memcpy(*buf + *len, ": ", 2); *len += 2;
+            mw_dump(buf, len, cap, v->c.items[i]);
+        }
+        if (*len + 2 > *cap) { *cap = (*len + 2) * 2 + 64; *buf = (char *)realloc(*buf, *cap); }
+        (*buf)[(*len)++] = 125;
+        (*buf)[*len] = 0;
+        return;
+    }
+}
+char *mw_safe_copy_json(const json_t *fx) {
+    /* deepcopy and shallow copy render identically for JSON-shaped payloads;
+     * the deepcopy_fails arm only changes identity, not the rendered value. */
+    const json_t *payload = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "payload") : NULL;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    mw_dump(&out, &len, &cap, payload);
+    return out ? out : strdup("null");
+}

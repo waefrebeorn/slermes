@@ -95,3 +95,43 @@ int hermes_cli_moa_cmd_cmd_moa(const char *arg) {
     printf("Saved MoA preset: %s\n", t3 ? t3 + 1 : "?");
     return 0;
 }
+
+/* PoP: moac_format_slot_json @ hermes_cli/moa_cmd.py:_format_slot */
+/* fx = {"slot": {"provider": any, "model": any, "reasoning_effort": any}} */
+char *moac_format_slot_json(const json_t *fx) {
+    const json_t *slot = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "slot") : NULL;
+    char b1[512], b2[512], b3[512];
+    const char *provider = "";
+    const char *model = "";
+    const char *effort_raw = "";
+    if (slot && slot->type == JSON_OBJECT) {
+        const json_t *pv = json_obj_get(slot, "provider");
+        const json_t *mv = json_obj_get(slot, "model");
+        const json_t *ev = json_obj_get(slot, "reasoning_effort");
+        if (pv && pv->type == JSON_STRING && pv->str_val) provider = pv->str_val;
+        else if (pv && pv->type == JSON_NUMBER) { snprintf(b1, sizeof(b1), "%.17g", pv->num_val); provider = b1; }
+        else if (pv && pv->type == JSON_BOOL) provider = pv->bool_val ? "True" : "False";
+        if (mv && mv->type == JSON_STRING && mv->str_val) model = mv->str_val;
+        else if (mv && mv->type == JSON_NUMBER) { snprintf(b2, sizeof(b2), "%.17g", mv->num_val); model = b2; }
+        else if (mv && mv->type == JSON_BOOL) model = mv->bool_val ? "True" : "False";
+        if (ev && ev->type == JSON_STRING && ev->str_val) effort_raw = ev->str_val;
+        else if (ev && ev->type == JSON_NUMBER) { snprintf(b3, sizeof(b3), "%.17g", ev->num_val); effort_raw = b3; }
+        else if (ev && ev->type == JSON_BOOL) effort_raw = ev->bool_val ? "True" : "False";
+    }
+    const char *eq = effort_raw;
+    while (*eq == ' ' || *eq == '\t' || *eq == '\n' || *eq == '\r') eq++;
+    size_t el = strlen(eq);
+    while (el > 0 && (eq[el-1] == ' ' || eq[el-1] == '\t' ||
+                       eq[el-1] == '\n' || eq[el-1] == '\r')) el--;
+    char *out = NULL;
+    if (el > 0) {
+        char effort[512];
+        if (el >= sizeof(effort)) el = sizeof(effort) - 1;
+        memcpy(effort, eq, el);
+        effort[el] = '\0';
+        asprintf(&out, "%s:%s [reasoning=%s]", provider, model, effort);
+    } else {
+        asprintf(&out, "%s:%s", provider, model);
+    }
+    return out;
+}

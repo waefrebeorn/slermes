@@ -3,15 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_moa_config_u_coerce_reference_timeout",
+  "c_fn": "moc_coerce_timeout_json",
   "py_module": "hermes_cli/moa_config.py",
   "py_fn": "_coerce_reference_timeout",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": 120}",
+    "{\"value\": 45.5}",
+    "{\"value\": \"90\"}",
+    "{\"value\": 0}",
+    "{\"value\": -5}",
+    "{\"value\": \"junk\"}",
+    "{\"value\": null}",
+    "{\"value\": true}",
+    "{\"value\": \"\"}",
+    "{\"value\": \"inf\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +31,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new moc_coerce_timeout_json (default None). wc_fast MATCH, 10 fixtures.",
   "supersedes": [
     "port__hermes_cli_moa_config_py___coerce_reference_timeout"
   ]

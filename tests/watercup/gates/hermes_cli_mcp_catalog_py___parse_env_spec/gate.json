@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_mcp_catalog_u_parse_env_spec",
+  "c_fn": "mc_parse_env_spec_json",
   "py_module": "hermes_cli/mcp_catalog.py",
   "py_fn": "_parse_env_spec",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw\": {\"name\": \"API_KEY\"}}",
+    "{\"raw\": {\"name\": \"MY_VAR\", \"prompt\": \"Enter it\", \"required\": false, \"secret\": false, \"default\": \"dv\"}}",
+    "{\"raw\": {\"name\": \"9BAD\"}}",
+    "{\"raw\": {\"name\": \"\"}}",
+    "{\"raw\": \"notadict\"}",
+    "{\"raw\": null}",
+    "{\"raw\": {\"name\": \"OK_VAR\", \"default\": 42}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new mc_parse_env_spec_json. wc_fast MATCH, 7 fixtures.",
   "supersedes": [
     "port__hermes_cli_mcp_catalog_py___parse_env_spec"
   ]

@@ -289,3 +289,147 @@ int hermes_cli_mcp_catalog_is_installed(const char *name) {
     (void)name;
     return 0;
 }
+
+/* ── Fixture-shaped catalog ports ──────────────────────────────────── */
+
+/* PoP: mc_expand_install_dir_json @ hermes_cli/mcp_catalog.py:_expand_install_dir */
+/* fx = {"value": str, "install_dir": str|null} → NULL+errbuf on CatalogError */
+char *mc_expand_install_dir_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const char *value = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : "";
+    const char *var = "${INSTALL_DIR}";
+    if (!strstr(value, var)) return strdup(value);
+    const json_t *iv = fx ? json_obj_get(fx, "install_dir") : NULL;
+    if (!iv || iv->type == JSON_NULL ||
+        !(iv->type == JSON_STRING && iv->str_val && *iv->str_val)) {
+        /* install_dir is None check in Python: only None raises; "" replaces with "" */
+        if (!iv || iv->type == JSON_NULL) {
+            if (errbuf) snprintf(errbuf, errsz, "manifest references ${INSTALL_DIR} but no install block exists");
+            return NULL;
+        }
+    }
+    const char *dir = (iv && iv->type == JSON_STRING && iv->str_val) ? iv->str_val : "";
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    const char *p = value;
+    while (1) {
+        const char *hit = strstr(p, var);
+        size_t seg = hit ? (size_t)(hit - p) : strlen(p);
+        size_t dl = strlen(dir);
+        if (len + seg + dl + 1 > cap) {
+            cap = (len + seg + dl + 1) * 2 + 64;
+            out = (char *)realloc(out, cap);
+        }
+        memcpy(out + len, p, seg);
+        len += seg;
+        if (hit) {
+            if (len + dl + 1 > cap) {
+                cap = (len + dl + 1) * 2 + 64;
+                out = (char *)realloc(out, cap);
+            }
+            memcpy(out + len, dir, dl);
+            len += dl;
+        }
+        out[len] = '\0';
+        if (!hit) break;
+        p = hit + strlen(var);
+    }
+    return out ? out : strdup("");
+}
+
+/* PoP: mc_parse_env_spec_json @ hermes_cli/mcp_catalog.py:_parse_env_spec */
+/* fx = {"raw": any} → "name|prompt|req|secret|default" or NULL+errbuf */
+char *mc_parse_env_spec_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *raw = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    if (!raw || raw->type != JSON_OBJECT) {
+        const char *tn = !raw || raw->type == JSON_NULL ? "NoneType"
+                       : raw->type == JSON_STRING ? "str"
+                       : raw->type == JSON_NUMBER ? "int"
+                       : raw->type == JSON_BOOL ? "bool"
+                       : raw->type == JSON_ARRAY ? "list" : "dict";
+        if (errbuf) snprintf(errbuf, errsz, "env entry must be a mapping, got %s", tn);
+        return NULL;
+    }
+    const json_t *nv = json_obj_get(raw, "name");
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    bool name_ok = name && *name;
+    if (name_ok) {
+        unsigned char c0 = (unsigned char)name[0];
+        if (!((c0 >= 'A' && c0 <= 'Z') || (c0 >= 'a' && c0 <= 'z') || c0 == '_')) name_ok = false;
+        for (const char *q = name + 1; *q && name_ok; q++) {
+            unsigned char c = (unsigned char)*q;
+            if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                  (c >= '0' && c <= '9') || c == '_')) name_ok = false;
+        }
+    }
+    if (!name_ok) {
+        if (errbuf) snprintf(errbuf, errsz, "invalid env var name: '%s'", name ? name : "");
+        return NULL;
+    }
+    const json_t *prv = json_obj_get(raw, "prompt");
+    const char *prompt = (prv && prv->type == JSON_STRING && prv->str_val && *prv->str_val)
+                         ? prv->str_val : name;
+    const json_t *rqv = json_obj_get(raw, "required");
+    bool required = true;
+    if (rqv) {
+        switch (rqv->type) {
+        case JSON_BOOL: required = rqv->bool_val; break;
+        case JSON_NUMBER: required = rqv->num_val != 0.0; break;
+        case JSON_STRING: required = rqv->str_val && rqv->str_val[0] != '\0'; break;
+        case JSON_ARRAY: case JSON_OBJECT: required = rqv->c.count > 0; break;
+        default: required = false; break;
+        }
+    }
+    const json_t *scv = json_obj_get(raw, "secret");
+    bool secret = true;
+    if (scv) {
+        switch (scv->type) {
+        case JSON_BOOL: secret = scv->bool_val; break;
+        case JSON_NUMBER: secret = scv->num_val != 0.0; break;
+        case JSON_STRING: secret = scv->str_val && scv->str_val[0] != '\0'; break;
+        case JSON_ARRAY: case JSON_OBJECT: secret = scv->c.count > 0; break;
+        default: secret = false; break;
+        }
+    }
+    const json_t *dfv = json_obj_get(raw, "default");
+    char dbuf[512];
+    dbuf[0] = '\0';
+    if (dfv && dfv->type == JSON_BOOL && !dfv->bool_val) {
+        /* `or ""` drops falsy */
+    } else if (dfv && dfv->type == JSON_NUMBER && dfv->num_val == 0.0) {
+    } else if (dfv && dfv->type == JSON_STRING && dfv->str_val) {
+        snprintf(dbuf, sizeof(dbuf), "%s", dfv->str_val);
+    } else if (dfv && dfv->type == JSON_NUMBER) {
+        double x = dfv->num_val;
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+            snprintf(dbuf, sizeof(dbuf), "%lld", (long long)x);
+        else
+            snprintf(dbuf, sizeof(dbuf), "%.17g", x);
+    } else if (dfv && dfv->type == JSON_BOOL) {
+        snprintf(dbuf, sizeof(dbuf), "True");
+    }
+    char *out = NULL;
+    asprintf(&out, "%s|%s|%d|%d|%s", name, prompt, required ? 1 : 0, secret ? 1 : 0, dbuf);
+    return out;
+}
+
+/* PoP: mc_install_root_json @ hermes_cli/mcp_catalog.py:_install_root */
+/* fx = {"home": str} (own temp home; creates <home>/mcp-installs) */
+char *mc_install_root_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char *out = NULL;
+    asprintf(&out, "%s/mcp-installs", home);
+    /* mkdir -p the path */
+    char tmp[1400];
+    snprintf(tmp, sizeof(tmp), "%s", out);
+    for (char *q = tmp + 1; *q; q++) {
+        if (*q == '/') {
+            *q = '\0';
+            mkdir(tmp, 0777);
+            *q = '/';
+        }
+    }
+    mkdir(tmp, 0777);
+    return out;
+}

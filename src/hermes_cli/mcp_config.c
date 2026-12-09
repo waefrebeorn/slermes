@@ -355,3 +355,169 @@ void hermes_cli_mcp_config_info(const char *text) {
     /* Python: print(color(f"  {text}", Colors.DIM)) */
     printf("  %s\n", text);
 }
+
+/* ── Fixture-shaped MCP config ports ───────────────────────────────── */
+
+/* PoP: mcfg_env_key_json @ hermes_cli/mcp_config.py:_env_key_for_server */
+/* fx = {"name": str} */
+char *mcfg_env_key_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    char suffix[512];
+    size_t pos = 0;
+    for (const unsigned char *q = (const unsigned char *)name; *q && pos + 1 < sizeof(suffix); q++) {
+        unsigned char c = *q;
+        if (c >= 'a' && c <= 'z') c = (unsigned char)(c - 32);
+        bool ok = (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+        suffix[pos++] = ok ? (char)c : '_';
+    }
+    suffix[pos] = '\0';
+    /* .strip("_") — Python strips underscores both ends */
+    char *s0 = suffix;
+    while (*s0 == '_') s0++;
+    size_t sl = strlen(s0);
+    while (sl > 0 && s0[sl - 1] == '_') s0[--sl] = '\0';
+    char *out = NULL;
+    asprintf(&out, "MCP_%s_API_KEY", s0);
+    return out;
+}
+
+/* PoP: mcfg_parse_env_assignments_json @ hermes_cli/mcp_config.py:_parse_env_assignments */
+/* fx = {"raw_env": [str]|null} → comma-joined "k=v" sorted by insertion, or NULL+errbuf */
+char *mcfg_parse_env_assignments_json(const json_t *fx, char *errbuf, size_t errsz) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw_env") : NULL;
+    char *out = NULL;
+    size_t len = 0, cap = 0;
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count; i++) {
+            const json_t *item = arr->c.items[i];
+            char textbuf[1024];
+            const char *text_src = "";
+            if (item && item->type == JSON_STRING && item->str_val) text_src = item->str_val;
+            else if (item && item->type == JSON_NUMBER) {
+                double x = item->num_val;
+                if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+                    snprintf(textbuf, sizeof(textbuf), "%lld", (long long)x);
+                else
+                    snprintf(textbuf, sizeof(textbuf), "%.17g", x);
+                text_src = textbuf;
+            } else if (item && item->type == JSON_BOOL) {
+                text_src = item->bool_val ? "True" : "False";
+            }
+            /* str(item or "").strip() */
+            const char *q = text_src;
+            bool falsy = !item || item->type == JSON_NULL ||
+                         (item->type == JSON_BOOL && !item->bool_val) ||
+                         (item->type == JSON_NUMBER && item->num_val == 0.0) ||
+                         (item->type == JSON_STRING && !(item->str_val && item->str_val[0]));
+            if (falsy) text_src = "";
+            q = text_src;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t tl = strlen(q);
+            while (tl > 0 && (q[tl-1] == ' ' || q[tl-1] == '\t' ||
+                               q[tl-1] == '\n' || q[tl-1] == '\r')) tl--;
+            if (tl == 0) continue;
+            char text[1024];
+            if (tl >= sizeof(text)) tl = sizeof(text) - 1;
+            memcpy(text, q, tl);
+            text[tl] = '\0';
+            char *eq = strchr(text, '=');
+            if (!eq) {
+                if (errbuf) snprintf(errbuf, errsz, "Invalid --env value '%s' (expected KEY=VALUE)", text);
+                free(out);
+                return NULL;
+            }
+            *eq = '\0';
+            char *value = eq + 1;
+            /* key.strip() */
+            char *kp = text;
+            while (*kp == ' ' || *kp == '\t') kp++;
+            size_t kl = strlen(kp);
+            while (kl > 0 && (kp[kl-1] == ' ' || kp[kl-1] == '\t')) kl--;
+            kp[kl] = '\0';
+            if (!*kp) {
+                /* Python message embeds the full stripped text: rebuild it */
+                char full[1200];
+                snprintf(full, sizeof(full), "%s=%s", kp, value);
+                if (errbuf) snprintf(errbuf, errsz, "Invalid --env value '%s' (missing variable name)", full);
+                free(out);
+                return NULL;
+            }
+            bool kok = true;
+            unsigned char c0 = (unsigned char)kp[0];
+            if (!((c0 >= 'A' && c0 <= 'Z') || (c0 >= 'a' && c0 <= 'z') || c0 == '_')) kok = false;
+            for (size_t k = 1; kp[k] && kok; k++) {
+                unsigned char c = (unsigned char)kp[k];
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                      (c >= '0' && c <= '9') || c == '_')) kok = false;
+            }
+            if (!kok) {
+                if (errbuf) snprintf(errbuf, errsz, "Invalid --env variable name '%s'", kp);
+                free(out);
+                return NULL;
+            }
+            char piece[1200];
+            snprintf(piece, sizeof(piece), "%s%s=%s", len ? "," : "", kp, value);
+            size_t pl = strlen(piece);
+            if (len + pl + 1 > cap) {
+                cap = (len + pl + 1) * 2 + 64;
+                out = (char *)realloc(out, cap);
+            }
+            memcpy(out + len, piece, pl);
+            len += pl;
+            out[len] = '\0';
+        }
+    }
+    return out ? out : strdup("");
+}
+
+/* PoP: mcfg_strip_bearer_json @ hermes_cli/mcp_config.py:_strip_bearer_prefix */
+/* fx = {"token": any} */
+char *mcfg_strip_bearer_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "token") : NULL;
+    if (!tv || tv->type != JSON_STRING) {
+        /* non-str passthrough: render Python str() */
+        if (!tv || tv->type == JSON_NULL) return strdup("None");
+        if (tv->type == JSON_BOOL) return strdup(tv->bool_val ? "True" : "False");
+        if (tv->type == JSON_NUMBER) {
+            char tmp[64];
+            double x = tv->num_val;
+            if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18)
+                snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+            else
+                snprintf(tmp, sizeof(tmp), "%.17g", x);
+            return strdup(tmp);
+        }
+        return strdup("");
+    }
+    const char *q = tv->str_val ? tv->str_val : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                       q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    char stripped[1024];
+    if (len >= sizeof(stripped)) len = sizeof(stripped) - 1;
+    memcpy(stripped, q, len);
+    stripped[len] = '\0';
+    if (len >= 7) {
+        bool is_bearer = true;
+        const char *want = "bearer ";
+        for (int i = 0; i < 7; i++) {
+            char c = stripped[i];
+            if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+            if (c != want[i]) { is_bearer = false; break; }
+        }
+        if (is_bearer) {
+            char *rest = stripped + 7;
+            while (*rest == ' ' || *rest == '\t' || *rest == '\n' || *rest == '\r') rest++;
+            size_t rl = strlen(rest);
+            while (rl > 0 && (rest[rl-1] == ' ' || rest[rl-1] == '\t' ||
+                               rest[rl-1] == '\n' || rest[rl-1] == '\r')) rl--;
+            char *out = malloc(rl + 1);
+            memcpy(out, rest, rl);
+            out[rl] = '\0';
+            return out;
+        }
+    }
+    return strdup(stripped);
+}

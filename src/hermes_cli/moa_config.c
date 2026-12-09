@@ -582,3 +582,57 @@ int hermes_cli_moa_config_moa_usage(const char *arg) {
     printf("Usage: /moa <prompt>  (runs one prompt through the default MoA preset, then restores your model; pick a preset from the model picker to switch for the session)\n");
     return 0;
 }
+
+/* PoP: moc_coerce_timeout_json @ hermes_cli/moa_config.py:_coerce_reference_timeout */
+/* fx = {"value": any} → float repr or "null" (default is None) */
+char *moc_coerce_timeout_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v || v->type == JSON_NULL) return strdup("null");
+    if (v->type == JSON_BOOL) return strdup("null");
+    if (v->type == JSON_STRING && v->str_val && !v->str_val[0]) return strdup("null");
+    double number = 0;
+    bool ok = false;
+    if (v->type == JSON_NUMBER) {
+        number = v->num_val;
+        ok = true;
+    } else if (v->type == JSON_STRING && v->str_val) {
+        const char *q = v->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        /* float() accepts underscores between digits, inf/nan words */
+        char clean[256];
+        size_t ci = 0;
+        bool bad = false;
+        for (size_t i = 0; q[i]; i++) {
+            if (q[i] == '_') {
+                if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                    !(q[i+1] >= '0' && q[i+1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+        }
+        clean[ci] = '\0';
+        if (!bad && ci > 0) {
+            char *ep = NULL;
+            number = strtod(clean, &ep);
+            if (ep && *ep == '\0' && ep != clean) ok = true;
+        }
+    }
+    if (!ok) return strdup("null");
+    if (!(number > 0.0) || number != number ||
+        number == 1.0/0.0 || number == -1.0/0.0) {
+        /* positive=True and isfinite checks → default (None) */
+        return strdup("null");
+    }
+    char tmp[64];
+    if (number == (double)(long long)number && number > -9.0e18 && number < 9.0e18) {
+        /* Python float repr of integral float keeps .0 */
+        snprintf(tmp, sizeof(tmp), "%lld.0", (long long)number);
+        return strdup(tmp);
+    }
+    int prec;
+    for (prec = 15; prec <= 17; prec++) {
+        snprintf(tmp, sizeof(tmp), "%.*g", prec, number);
+        if (strtod(tmp, NULL) == number) break;
+    }
+    return strdup(tmp);
+}
