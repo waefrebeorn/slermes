@@ -37,9 +37,10 @@
     "src"
   ],
   "classification": "DUPLICATE",
-  "relabel_note": "duplicate of real__agent_verification_evidence_py___strip_command_prefix (same py_module/py_fn binding); keeper measured MATCH",
+  "relabel_note": "DUPLICATE (pointer repaired 2026-12-08): superseded_by now points directly at keeper real__agent_verification_evidence_py___strip_command_prefix (verified gate exists).",
   "supersedes": [
     "real__agent_verification_evidence_py___strip_command_prefix"
   ],
-  "previous_classification": "DUPLICATE"
+  "previous_classification": "DUPLICATE",
+  "superseded_by": "real__agent_verification_evidence_py___strip_command_prefix"
 }

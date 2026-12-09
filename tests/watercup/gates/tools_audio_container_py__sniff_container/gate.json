@@ -27,8 +27,7 @@
     "src"
   ],
   "previous_classification": "DUPLICATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate of audio_container_sniff_container (same py_module/py_fn binding); keeper measured PY_TARGET_GONE",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__tools_audio_container_py__sniff_container"
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies sniff_container is FILEMISSING in tools/audio_container.py.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

@@ -26,10 +26,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
+  "previous_classification": "DUPLICATE",
+  "classification": "DEAD_PATH",
   "dead_python_path": "gateway/memory_monitor.py",
-  "relabel_note": "duplicate binding: this directory and real__gateway_memory_monitor_py__start_memory_monitoring both point at gateway/memory_monitor.py:start_memory_monitoring. Only one claim per function may be counted, and real__gateway_memory_monitor_py__start_memory_monitoring is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_relabel_note": "python module gateway/memory_monitor.py does not import, so start_memory_monitoring can never be reached; the gate is a dead path, not a port gap",
-  "superseded_by": "real__gateway_memory_monitor_py__start_memory_monitoring"
+  "relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies start_memory_monitoring is FILEMISSING in gateway/memory_monitor.py.",
+  "previous_relabel_note": "python module gateway/memory_monitor.py does not import, so start_memory_monitoring can never be reached; the gate is a dead path, not a port gap"
 }

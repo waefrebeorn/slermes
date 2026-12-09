@@ -32,5 +32,6 @@
     "real__gateway_platforms_api_server_runs_py___handle_get_run"
   ],
   "previous_classification": "DUPLICATE",
-  "relabel_note": "duplicate of real__gateway_platforms_api_server_runs_py___handle_get_run (same py_module/py_fn binding); keeper measured MATCH"
+  "relabel_note": "DUPLICATE (pointer repaired 2026-12-08): superseded_by now points directly at keeper real__gateway_platforms_api_server_runs_py___handle_get_run (verified gate exists).",
+  "superseded_by": "real__gateway_platforms_api_server_runs_py___handle_get_run"
 }

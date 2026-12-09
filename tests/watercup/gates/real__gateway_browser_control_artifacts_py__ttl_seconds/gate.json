@@ -29,9 +29,10 @@
   "classification": "DUPLICATE",
   "previous_classification": "DUPLICATE",
   "dead_python_path": "gateway/browser_control_artifacts.py",
-  "relabel_note": "duplicate of real__tools_web_result_cache_py__ttl_seconds (same py_module/py_fn binding); keeper measured MATCH",
+  "relabel_note": "DUPLICATE (pointer repaired 2026-12-08): superseded_by now points directly at keeper real__tools_web_result_cache_py__ttl_seconds (verified gate exists).",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "supersedes": [
     "real__tools_web_result_cache_py__ttl_seconds"
-  ]
+  ],
+  "superseded_by": "real__tools_web_result_cache_py__ttl_seconds"
 }

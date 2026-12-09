@@ -27,9 +27,8 @@
     "NULL"
   ],
   "notes": "Anthropic cache-marker placement ladder. pc_* helpers are verbatim copies of the real port's file-statics in prompt_caching_plan.c (direct linking is not clean: unrelated externs); the apply body is a faithful traced copy. Inputs are <native>|<prefix or '->'|<messages-json>. KNOWN DIVERGENCE (documented, inputs avoid it): LIVE strips pre-existing cache_control markers idempotently before placing new ones; the C apply body has no strip pre-pass \u2014 pre-marked inputs would diverge. Also LIVE's string-content user path consults find_stable_prefix (empty registry in a fresh process, so both take the plain path).",
-  "previous_classification": "STUB_GATE",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_prompt_caching_py__apply_anthropic_cache_control both point at agent/prompt_caching.py:apply_anthropic_cache_control. Only one claim per function may be counted, and real__agent_prompt_caching_py__apply_anthropic_cache_control is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__agent_prompt_caching_py__apply_anthropic_cache_control"
+  "previous_classification": "DUPLICATE",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
 }

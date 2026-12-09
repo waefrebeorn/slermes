@@ -29,8 +29,9 @@
   "py_fn_repaired_from": "_should_auto_tts_for_chat",
   "previous_classification": "DUPLICATE",
   "classification": "DUPLICATE",
-  "relabel_note": "duplicate of port__gateway_platforms_base_py___should_auto_tts_for_chat (same py_module/py_fn binding); keeper measured MATCH",
+  "relabel_note": "DUPLICATE (pointer repaired 2026-12-08): superseded_by now points directly at keeper port__gateway_platforms_base_py___should_auto_tts_for_chat (verified gate exists).",
   "supersedes": [
     "port__gateway_platforms_base_py___should_auto_tts_for_chat"
-  ]
+  ],
+  "superseded_by": "port__gateway_platforms_base_py___should_auto_tts_for_chat"
 }

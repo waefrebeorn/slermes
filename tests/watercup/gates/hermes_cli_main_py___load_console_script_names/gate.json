@@ -28,7 +28,7 @@
   ],
   "previous_classification": "DEAD_PATH",
   "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__hermes_cli_main_py___load_console_script_names both point at hermes_cli/main.py:_load_console_script_names. Only one claim per function may be counted, and real__hermes_cli_main_py___load_console_script_names is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "DUPLICATE (pointer repaired 2026-12-08): superseded_by now points directly at keeper real__hermes_cli__install_repair_py___load_console_script_names (verified gate exists).",
   "previous_relabel_note": "phantom py_fn: hermes_cli/main.py does not expose _load_console_script_names (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__hermes_cli_main_py___load_console_script_names"
+  "superseded_by": "real__hermes_cli__install_repair_py___load_console_script_names"
 }

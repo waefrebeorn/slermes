@@ -26,9 +26,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__tools_url_safety_py__has_sensitive_query_params both point at tools/url_safety.py:has_sensitive_query_params. Only one claim per function may be counted, and real__tools_url_safety_py__has_sensitive_query_params is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_relabel_note": "phantom py_fn: tools/url_safety.py does not expose has_sensitive_query_params (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__tools_url_safety_py__has_sensitive_query_params"
+  "previous_classification": "DUPLICATE",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies has_sensitive_query_params is absent in tools/url_safety.py.",
+  "previous_relabel_note": "phantom py_fn: tools/url_safety.py does not expose has_sensitive_query_params (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

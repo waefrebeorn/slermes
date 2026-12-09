@@ -28,7 +28,7 @@
   ],
   "previous_classification": "DEAD_PATH",
   "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__tools_environments_local_py___update_cwd both point at tools/environments/local.py:_update_cwd. Only one claim per function may be counted, and real__tools_environments_local_py___update_cwd is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "relabel_note": "DUPLICATE (pointer repaired 2026-12-08): superseded_by now points directly at keeper real__tools_environments_base_py___update_cwd (verified gate exists).",
   "previous_relabel_note": "phantom py_fn: tools/environments/local.py does not expose _update_cwd (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__tools_environments_local_py___update_cwd"
+  "superseded_by": "real__tools_environments_base_py___update_cwd"
 }

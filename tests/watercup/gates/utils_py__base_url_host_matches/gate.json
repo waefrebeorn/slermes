@@ -26,9 +26,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__utils_py__base_url_host_matches both point at utils/files.py:base_url_host_matches. Only one claim per function may be counted, and real__utils_py__base_url_host_matches is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
-  "previous_relabel_note": "phantom py_fn: utils/files.py does not expose base_url_host_matches (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "superseded_by": "real__utils_py__base_url_host_matches"
+  "previous_classification": "DUPLICATE",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies base_url_host_matches is absent in utils/files.py.",
+  "previous_relabel_note": "phantom py_fn: utils/files.py does not expose base_url_host_matches (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }
