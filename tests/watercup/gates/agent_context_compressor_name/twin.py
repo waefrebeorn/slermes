@@ -8,8 +8,15 @@ class _Twin(TwinBase):
     PY_FN = "name"
     C_FN = "name"
 
+    def call(self, inp, inputs, idx=0):
+        import sys as _sys
+        mod = _sys.modules.get("agent.context_compressor")
+        obj = mod.ContextCompressor(model="m", config_context_length=100000,
+                                    quiet_mode=True)
+        return obj.name
+
     def norm(self, c, result):
-        c.valstr(str(result))
+        c.valstr(result)
 
 
 _t = _Twin()

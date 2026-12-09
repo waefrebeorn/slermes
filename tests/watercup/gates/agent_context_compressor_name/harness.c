@@ -19,7 +19,7 @@ static void run_one(void) {
 }
 
 int main(int argc, char **argv) {
-    (void)argc; (void)argv;
-    run_one();
+    if (argc < 3) { fprintf(stderr, "usage: %s cc_name <input>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one();
     return 0;
 }

@@ -30,14 +30,12 @@
     "-lm"
   ],
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "a",
+    "b",
+    "c"
   ],
   "py_fn_repaired_from": "name",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): cc_name() == 'compressor' verified against live name property. Verdict NON-DISCRIMINATING by construction (constant property; inputs cannot move it)."
 }

@@ -879,6 +879,60 @@ int cc_validate_summary_user_provenance(const char *summary, int has_user_turn) 
     return 0;
 }
 
+/* PoP: cc_update_from_response @ agent/context_compressor.py:update_from_response */
+/* State-mutation semantics on a json_t state object:
+ * last_prompt/completion/total from usage (defaults 0/0/sum),
+ * _apply_real_prompt_verdict (real-token latch, verdict records),
+ * then both verify flags cleared. _record_ineffective_compression_
+ * verdict's durable-persist seam is inert here (attr set only). */
+void cc_update_from_response_state(json_t *state, const json_t *usage) {
+    if (!state || state->type != JSON_OBJECT) return;
+    extern void cc_state_set_num(json_t *state, const char *key, double val);
+    double prompt = 0.0, completion = 0.0, total;
+    const json_t *v;
+    if (usage && usage->type == JSON_OBJECT) {
+        v = json_obj_get(usage, "prompt_tokens");
+        if (v && v->type == JSON_NUMBER) prompt = v->num_val;
+        v = json_obj_get(usage, "completion_tokens");
+        if (v && v->type == JSON_NUMBER) completion = v->num_val;
+    }
+    cc_state_set_num(state, "last_prompt_tokens", prompt);
+    cc_state_set_num(state, "last_completion_tokens", completion);
+    total = prompt + completion;
+    if (usage && usage->type == JSON_OBJECT) {
+        v = json_obj_get(usage, "total_tokens");
+        if (v && v->type == JSON_NUMBER) total = v->num_val;
+    }
+    cc_state_set_num(state, "last_total_tokens", total);
+    /* _apply_real_prompt_verdict */
+    if (prompt > 0) {
+        cc_state_set_num(state, "last_real_prompt_tokens", prompt);
+        json_set(state, "_provider_omits_usage", json_bool(false));
+        double threshold = json_number_value(
+            (json_obj_get(state, "threshold_tokens") &&
+             json_obj_get(state, "threshold_tokens")->type == JSON_NUMBER)
+                ? json_obj_get(state, "threshold_tokens")
+                : NULL);
+        /* cc_state_num equivalent inline (NULL-safe above via ?: value 0) */
+        if (prompt < threshold) {
+            cc_state_set_num(state, "_ineffective_compression_count", 0.0);
+        }
+        const json_t *vf = json_obj_get(state, "_verify_compaction_cleared_threshold");
+        int verify = (vf && vf->type == JSON_BOOL && vf->bool_val);
+        if (verify) {
+            if (prompt >= threshold) {
+                const json_t *cv = json_obj_get(state, "_ineffective_compression_count");
+                double cur = (cv && cv->type == JSON_NUMBER) ? cv->num_val : 0.0;
+                cc_state_set_num(state, "_ineffective_compression_count", cur + 1.0);
+            } else {
+                cc_state_set_num(state, "_ineffective_compression_count", 0.0);
+            }
+        }
+    }
+    json_set(state, "_verify_compaction_cleared_threshold", json_bool(false));
+    json_set(state, "awaiting_real_usage_after_compression", json_bool(false));
+}
+
 /* ── _latest_user_task_snapshot composition ────────────────────────────── */
 
 extern bool cc_is_real_user_message(const json_t *message);
