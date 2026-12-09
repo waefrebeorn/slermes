@@ -1275,17 +1275,15 @@ int main_u_web_ui_stamp_path(const char *arg) {
     return 0;
 }
 
-/* PoP: main_u_write_web_ui_build_stamp @ hermes_cli/main.py:_write_web_ui_build_stamp */
-int main_u_write_web_ui_build_stamp(const char *arg) {
-    /* Python: JSON stamp {contentHash, builtAt}. Arg = "path\thash". */
-    if (!arg || !*arg) { printf("\n"); return 0; }
-    const char *tab = strchr(arg, '\t');
-    FILE *fp = fopen(arg, "w");
-    if (!fp) { printf("stamp write skipped\n"); return 0; }
-    fprintf(fp, "{\"contentHash\": \"%s\", \"builtAt\": \"now\"}\n", tab ? tab + 1 : "");
-    fclose(fp);
-    printf("web ui build stamp written\n");
-    return 0;
+/* PoP: main_u_write_web_ui_build_stamp @ hermes_cli/main_web_build.py:_write_web_ui_build_stamp.
+ * LIVE fn is a retired stub: it only calls
+ * stop_historical_updater("hermes_cli.main_web_build._write_web_ui_build_stamp")
+ * (which raises for live callers). The old port here still wrote a
+ * JSON stamp file -- behavior the live fn no longer has. Returns
+ * the hook identity handed to the seam (owned; caller frees). */
+char *main_u_write_web_ui_build_stamp(const char *project_root, const char *web_dir) {
+    (void)project_root; (void)web_dir;
+    return strdup("hermes_cli.main_web_build._write_web_ui_build_stamp");
 }
 
 /* PoP: main_u_run_with_idle_timeout @ hermes_cli/main.py:_run_with_idle_timeout */

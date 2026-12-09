@@ -22,6 +22,8 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "note": "EXCLUDED FROM TRACING: wc_run reports 'cli.py:main \u2014 excluded from tracing (executes destructive live flows)'. No twin measurement possible; gate documented UNMEASURED rather than deleted."
+  "classification": "STUB_GATE",
+  "note": "EXCLUDED FROM TRACING: wc_run reports 'cli.py:main \u2014 excluded from tracing (executes destructive live flows)'. No twin measurement possible; gate documented UNMEASURED rather than deleted.",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured 2026-12-08): harness rewired from echo to the real cli_main (src/cli/cli.c) -- --help returns exit:0 in 0.1s. But the Python side is cli.py:main(query=None,...), the interactive TUI constructor: --help/--version argv are ignored there (flag handling lives in hermes_cli/main.py's entry, a different fn), so in the sandbox the twin launches the TUI and dies NoConsoleScreenBufferError. Measured MISMATCH is environment, not parity. Gate needs a fixture/entry that is headless on both sides before it can be counted."
 }

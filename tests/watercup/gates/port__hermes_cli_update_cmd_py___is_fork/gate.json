@@ -4,14 +4,17 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "uc_is_fork_origin",
-  "py_module": "hermes_cli/update_cmd.py",
+  "py_module": "hermes_cli/update_cmd_git.py",
   "py_fn": "_is_fork",
   "inputs": [
     "hello",
     "world",
     "",
     "test123",
-    "NULL"
+    "NULL",
+    "https://github.com/NousResearch/hermes-agent.git",
+    "git@github.com:NousResearch/hermes-agent/",
+    "https://github.com/someone/fork.git"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -32,9 +35,9 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "DUPLICATE",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NO_VERDICT on this harness, so it carries that tier. Partners are DUPLICATE of it.",
+  "classification": "PORTED",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "PORTED (measured 2026-12-08): MISMATCH was harness-side -- the twin's shared walker converts the literal \"NULL\" fixture to None (Python _is_fork(None)=False) while the traced harness passed the 4-char string \"NULL\" (fork=True). Harness now passes NULL for that sentinel. py_module corrected update_cmd.py -> hermes_cli/update_cmd_git.py (where _is_fork and OFFICIAL_REPO_URLS live). 8 fixtures incl. both official URL forms. wc_fast MATCH.",
   "previous_relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
   "superseded_by": "hermes_cli_update_cmd_py___is_fork",
   "supersedes": [

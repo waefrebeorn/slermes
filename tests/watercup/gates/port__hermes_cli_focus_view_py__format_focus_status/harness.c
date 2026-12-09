@@ -36,8 +36,10 @@ int main(int argc, char **argv) {
     bool enabled = (strcmp(argv[i], "True") == 0) || (strcmp(argv[i], "true") == 0) ||
                    (strtol(argv[i], NULL, 10) != 0);
     bool mode_is_bool = (strcmp(mode_txt, "True") == 0) || (strcmp(mode_txt, "true") == 0) ||
-                        (strcmp(mode_txt, "False") == 0) || (strcmp(mode_txt, "false") == 0);
-    bool mode_bool_val = (strcmp(mode_txt, "True") == 0) || (strcmp(mode_txt, "true") == 0);
+                        (strcmp(mode_txt, "False") == 0) || (strcmp(mode_txt, "false") == 0) ||
+                        (strcmp(mode_txt, "1") == 0) || (strcmp(mode_txt, "0") == 0);
+    bool mode_bool_val = (strcmp(mode_txt, "True") == 0) || (strcmp(mode_txt, "true") == 0) ||
+                         (strcmp(mode_txt, "1") == 0);
     char * result = fv_format_focus_status(enabled, mode_is_bool ? "" : argv[i],
                                            mode_is_bool, mode_bool_val);
     fflush(stdout);

@@ -17,7 +17,7 @@ int main(int argc, char **argv) {
     int _sv = dup(1);
     FILE *_dn = fopen("/dev/null", "w");
     if (_dn) dup2(fileno(_dn), 1);
-    bool result = uc_is_fork_origin(argv[i]);
+    bool result = uc_is_fork_origin(strcmp(argv[i], "NULL") == 0 ? NULL : argv[i]);
     fflush(stdout);
     if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
     WCUP_VALSTR(result ? "true" : "false");
