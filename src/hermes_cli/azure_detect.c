@@ -1,3 +1,6 @@
+#include "hermes_json.h"
+#include <stdio.h>
+#include <time.h>
 /*
  * port_azure_detect.c — Faithful C11 port of pure helpers from
  * hermes_cli/azure_detect.py
@@ -200,4 +203,18 @@ char *azd_resolve_credential_json(const json_t *fx) {
         }
     }
     return strdup("null|api_key");
+}
+
+/* PoP: az_strip_trailing_v1_json @ hermes_cli/azure_detect.py:_strip_trailing_v1 */
+/* fx = {"url": str} — re.sub(r"/v1/?$", "", url.rstrip("/")) */
+char *az_strip_trailing_v1_json(const json_t *fx) {
+    const json_t *uv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "url") : NULL;
+    const char *url = (uv && uv->type == JSON_STRING && uv->str_val) ? uv->str_val : "";
+    char buf[1200];
+    snprintf(buf, sizeof(buf), "%s", url);
+    size_t len = strlen(buf);
+    while (len > 0 && buf[len-1] == '/') buf[--len] = '\0';
+    /* re.sub /v1/?$ — after rstrip only /v1 at end possible (no trailing slash remains) */
+    if (len >= 3 && strcmp(buf + len - 3, "/v1") == 0) buf[len - 3] = '\0';
+    return strdup(buf);
 }

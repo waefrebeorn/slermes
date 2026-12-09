@@ -3,15 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "has_usable_secret",
+  "c_fn": "au_has_usable_secret_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "has_usable_secret",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"real-secret-value\"}",
+    "{\"value\": \"changeme\"}",
+    "{\"value\": \"your_api_key_here\"}",
+    "{\"value\": \"sk-xxxxxxxx\"}",
+    "{\"value\": \"xxxxxxxx\"}",
+    "{\"value\": \"abc\"}",
+    "{\"value\": null}",
+    "{\"value\": 1234}",
+    "{\"value\": \"ghp_xxxxxx\"}",
+    "{\"value\": \"  padded-secret  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +35,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new au_has_usable_secret_json. wc_fast MATCH, 10 fixtures."
 }

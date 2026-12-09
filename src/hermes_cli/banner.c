@@ -21,3 +21,21 @@ int hermes_cli_banner_u_skin_color(const char *arg) {
     printf("%s\n", t1 ? t1 + 1 : "");
     return 0;
 }
+
+/* PoP: bn_display_toolset_name_json @ hermes_cli/banner.py:_display_toolset_name */
+/* fx = {"toolset_name": str|null} */
+char *bn_display_toolset_name_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "toolset_name") : NULL;
+    const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    if (!*name) return strdup("unknown");
+    size_t len = strlen(name);
+    const char *suffix = "_tools";
+    size_t sl = strlen(suffix);
+    if (len >= sl && strcmp(name + len - sl, suffix) == 0) {
+        char *out = malloc(len - sl + 1);
+        memcpy(out, name, len - sl);
+        out[len - sl] = '\0';
+        return out;
+    }
+    return strdup(name);
+}

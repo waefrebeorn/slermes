@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "normalize_lmstudio_runtime_base_url",
+  "c_fn": "au_normalize_lmstudio_url_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_normalize_lmstudio_runtime_base_url",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"base_url\": \"http://localhost:1234\"}",
+    "{\"base_url\": \"http://localhost:1234/v1\"}",
+    "{\"base_url\": \"http://localhost:1234/api/v1\"}",
+    "{\"base_url\": \"http://localhost:1234/api\"}",
+    "{\"base_url\": \"\"}",
+    "{\"base_url\": null}",
+    "{\"base_url\": \"  http://x:5/  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new au_normalize_lmstudio_url_json. wc_fast MATCH, 7 fixtures."
 }

@@ -1,29 +1,28 @@
-"""twin for hermes_cli/auth.py:_is_terminal_nous_refresh_error."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/auth.py:_is_terminal_nous_refresh_error.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/auth.py"
     PY_FN = "_is_terminal_nous_refresh_error"
-    C_FN = "_is_terminal_nous_refresh_error"
+    C_FN = "au_is_terminal_refresh_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        if not hasattr(self._mod, "_is_terminal_nous_refresh_error"):
-            import hermes_cli.auth_nous as _an
-            fn = getattr(_an, "_is_terminal_nous_refresh_error", None)
-        else:
-            fn = self._fn
-        if fn is None:
-            return "missing"
-        return str(fn(fx.get("error_text") or "invalid_grant"))
+        import json as _json
+        import sys as _sys
+        import time as _time
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.auth")
+        _exc = mod.AuthError.__new__(mod.AuthError)
+        _exc.provider = fx.get("provider")
+        _exc.code = fx.get("code")
+        _exc.relogin_required = bool(fx.get("relogin_required"))
+        _orig = mod.OAUTH_PROVIDER_FLOWS["nous"].terminal_refresh_codes
+        object.__setattr__(mod.OAUTH_PROVIDER_FLOWS["nous"], "terminal_refresh_codes", set(fx.get("terminal_codes") or []))
+        try:
+            return "true" if mod._is_terminal_nous_refresh_error(_exc) else "false"
+        finally:
+            object.__setattr__(mod.OAUTH_PROVIDER_FLOWS["nous"], "terminal_refresh_codes", _orig)
 
     def norm(self, c, result):
         c.valstr(result)

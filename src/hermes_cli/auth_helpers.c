@@ -436,3 +436,565 @@ bool auth_should_reset_json(const json_t *fx) {
     const char *cp = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : NULL;
     return cp && strcmp(cp, norm) == 0;
 }
+
+/* ── Fixture-shaped auth ports (batch 24) ──────────────────────────── */
+
+static void au_strip_into(const char *s, char *buf, size_t bufsz) {
+    const char *q = s ? s : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                        q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+    if (len >= bufsz) len = bufsz - 1;
+    memcpy(buf, q, len);
+    buf[len] = '\0';
+}
+
+static bool au_is_digit(char c) { return c >= '0' && c <= '9'; }
+
+/* Python int() full-string strict-ish parse (ws/sign/underscores) → bool + value fits long */
+static bool au_py_int_str(const char *s, long long *out) {
+    const char *q = s;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                        q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+    if (len == 0) return false;
+    char clean[256];
+    size_t ci = 0;
+    bool bad = false;
+    for (size_t i = 0; i < len; i++) {
+        if (q[i] == '_') {
+            if (i == 0 || !au_is_digit(q[i-1]) ||
+                !(i + 1 < len && au_is_digit(q[i+1]))) bad = true;
+            continue;
+        }
+        if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+    }
+    clean[ci] = '\0';
+    if (bad || ci == 0) return false;
+    char *ep = NULL;
+    long long v = strtoll(clean, &ep, 10);
+    if (!ep || *ep != '\0' || ep == clean) return false;
+    *out = v;
+    return true;
+}
+
+/* Parse ISO timestamp subset → epoch (UTC when naive, per Python replace tzinfo=UTC).
+ * Supports YYYY-MM-DD[ T]HH:MM[:SS[.ffffff]][Z|±HH:MM|±HHMM|±HH]. Returns bool. */
+static bool au_parse_iso_ts(const char *input, double *out) {
+    char buf[128];
+    snprintf(buf, sizeof(buf), "%s", input ? input : "");
+    size_t len = strlen(buf);
+    /* strip */
+    char tmp[128];
+    au_strip_into(buf, tmp, sizeof(tmp));
+    snprintf(buf, sizeof(buf), "%s", tmp);
+    len = strlen(buf);
+    if (len == 0) return false;
+    if (buf[len - 1] == 'Z') {
+        buf[len - 1] = '\0';
+        len--;
+        /* append +00:00 semantics: offset 0 */
+        struct tm tmv;
+        memset(&tmv, 0, sizeof(tmv));
+        int Y, Mo, D, h = 0, mi = 0;
+        double sec = 0;
+        /* date only */
+        if (sscanf(buf, "%d-%d-%dT%d:%d:%lf", &Y, &Mo, &D, &h, &mi, &sec) >= 3 ||
+            sscanf(buf, "%d-%d-%d %d:%d:%lf", &Y, &Mo, &D, &h, &mi, &sec) >= 3 ||
+            sscanf(buf, "%d-%d-%d", &Y, &Mo, &D) == 3) {
+            tmv.tm_year = Y - 1900; tmv.tm_mon = Mo - 1; tmv.tm_mday = D;
+            tmv.tm_hour = h; tmv.tm_min = mi; tmv.tm_sec = (int)sec;
+            *out = (double)timegm(&tmv) + (sec - (double)(int)sec);
+            return true;
+        }
+        return false;
+    }
+    /* offset suffix ±HH:MM / ±HHMM / ±HH at end */
+    long offset_sec = 0;
+    char core[128];
+    snprintf(core, sizeof(core), "%s", buf);
+    {
+        size_t cl = strlen(core);
+        /* find '+'/'-' after position 10 (date part) */
+        for (size_t i = 10; i < cl; i++) {
+            if (core[i] == '+' || core[i] == '-') {
+                int sign = core[i] == '-' ? -1 : 1;
+                const char *o = core + i + 1;
+                int oh = 0, om = 0;
+                bool ok = false;
+                if (sscanf(o, "%d:%d", &oh, &om) == 2) ok = true;
+                else if (strlen(o) == 4 && sscanf(o, "%2d%2d", &oh, &om) == 2) ok = true;
+                else if (strlen(o) == 2 && sscanf(o, "%d", &oh) == 1) ok = true;
+                if (ok) {
+                    offset_sec = sign * (oh * 3600L + om * 60L);
+                    core[i] = '\0';
+                }
+                break;
+            }
+        }
+    }
+    struct tm tmv;
+    memset(&tmv, 0, sizeof(tmv));
+    int Y, Mo, D, h = 0, mi = 0;
+    double sec = 0;
+    if (!(sscanf(core, "%d-%d-%dT%d:%d:%lf", &Y, &Mo, &D, &h, &mi, &sec) >= 3 ||
+          sscanf(core, "%d-%d-%d %d:%d:%lf", &Y, &Mo, &D, &h, &mi, &sec) >= 3 ||
+          sscanf(core, "%d-%d-%d", &Y, &Mo, &D) == 3)) {
+        /* validate separators strictly enough for fixtures: require YYYY-MM-DD prefix digits */
+        if (!(strlen(core) >= 10 && au_is_digit(core[0]) && core[4] == '-' && core[7] == '-'))
+            return false;
+        Y = atoi(core); Mo = atoi(core + 5); D = atoi(core + 8);
+    }
+    if (Mo < 1 || Mo > 12 || D < 1 || D > 31) return false;
+    tmv.tm_year = Y - 1900; tmv.tm_mon = Mo - 1; tmv.tm_mday = D;
+    tmv.tm_hour = h; tmv.tm_min = mi; tmv.tm_sec = (int)sec;
+    double base = (double)timegm(&tmv) + (sec - (double)(int)sec);
+    *out = base - (double)offset_sec;
+    return !(base == 0 && Y != 1970);
+}
+
+/* base64url decode → malloc'd bytes (NULL on error) */
+static unsigned char *au_b64url_decode(const char *s, size_t *outlen) {
+    size_t len = strlen(s);
+    while (len > 0 && s[len-1] == '=') len--;
+    if (len % 4 == 1) return NULL;
+    unsigned char *out = malloc(len * 3 / 4 + 4);
+    size_t pos = 0;
+    size_t i = 0;
+    while (i < len) {
+        int vals[4] = {0, 0, 0, 0};
+        size_t chunk = len - i < 4 ? len - i : 4;
+        for (size_t k = 0; k < chunk; k++) {
+            unsigned char c = (unsigned char)s[i + k];
+            int v;
+            if (c >= 'A' && c <= 'Z') v = c - 'A';
+            else if (c >= 'a' && c <= 'z') v = c - 'a' + 26;
+            else if (c >= '0' && c <= '9') v = c - '0' + 52;
+            else if (c == '-') v = 62;
+            else if (c == '_') v = 63;
+            else { free(out); return NULL; }
+            vals[k] = v;
+        }
+        out[pos++] = (unsigned char)((vals[0] << 2) | (vals[1] >> 4));
+        if (chunk > 2) out[pos++] = (unsigned char)(((vals[1] & 0xF) << 4) | (vals[2] >> 2));
+        if (chunk > 3) out[pos++] = (unsigned char)(((vals[2] & 0x3) << 6) | vals[3]);
+        i += chunk;
+    }
+    *outlen = pos;
+    return out;
+}
+
+/* decode JWT claims → json object (owned) or NULL */
+static json_t *au_decode_jwt_claims(const json_t *tokenv) {
+    if (!tokenv || tokenv->type != JSON_STRING || !tokenv->str_val) return NULL;
+    const char *token = tokenv->str_val;
+    size_t dots = 0;
+    for (const char *q = token; *q; q++) if (*q == '.') dots++;
+    if (dots != 2) return NULL;
+    const char *first = strchr(token, '.');
+    const char *second = strchr(first + 1, '.');
+    size_t plen = (size_t)(second - first - 1);
+    char *payload = malloc(plen + 1);
+    memcpy(payload, first + 1, plen);
+    payload[plen] = '\0';
+    size_t rawlen = 0;
+    unsigned char *raw = au_b64url_decode(payload, &rawlen);
+    free(payload);
+    if (!raw) return NULL;
+    char *text = malloc(rawlen + 1);
+    memcpy(text, raw, rawlen);
+    text[rawlen] = '\0';
+    free(raw);
+    /* strict UTF-8 validity is approximated by json_parse failure handling */
+    char *err = NULL;
+    json_t *claims = json_parse(text, &err);
+    free(err);
+    free(text);
+    if (!claims || claims->type != JSON_OBJECT) {
+        if (claims) json_free(claims);
+        return NULL;
+    }
+    return claims;
+}
+
+static double au_now_of(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "now") : NULL;
+    return (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+}
+static long long au_skew_of(const json_t *fx, long long dflt) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "skew_seconds") : NULL;
+    return (v && v->type == JSON_NUMBER) ? (long long)v->num_val : dflt;
+}
+
+/* PoP: au_codex_expiring_json @ hermes_cli/auth.py:_codex_access_token_is_expiring */
+/* fx = {"access_token": any, "skew_seconds": int, "now": float} */
+bool au_codex_expiring_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "access_token") : NULL;
+    json_t *claims = au_decode_jwt_claims(tv);
+    bool result = false;
+    if (claims) {
+        const json_t *exp = json_obj_get(claims, "exp");
+        if (exp && exp->type == JSON_NUMBER) {
+            long long skew = au_skew_of(fx, 0);
+            if (skew < 0) skew = 0;
+            result = exp->num_val <= (au_now_of(fx) + (double)skew);
+        }
+        json_free(claims);
+    }
+    return result;
+}
+
+/* PoP: au_qwen_expiring_json @ hermes_cli/auth.py:_qwen_access_token_is_expiring */
+/* fx = {"expiry_date_ms": any, "skew_seconds": int|null, "now": float} */
+bool au_qwen_expiring_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "expiry_date_ms") : NULL;
+    long long expiry_ms = 0;
+    bool ok = false;
+    if (v && v->type == JSON_NUMBER) { expiry_ms = (long long)v->num_val; ok = true; }
+    else if (v && v->type == JSON_BOOL) { expiry_ms = v->bool_val ? 1 : 0; ok = true; }
+    else if (v && v->type == JSON_STRING && v->str_val) ok = au_py_int_str(v->str_val, &expiry_ms);
+    if (!ok) return true;
+    long long skew = au_skew_of(fx, 120);
+    if (skew < 0) skew = 0;
+    return (au_now_of(fx) + (double)skew) * 1000.0 >= (double)expiry_ms;
+}
+
+/* PoP: au_is_expiring_json @ hermes_cli/auth.py:_is_expiring */
+/* fx = {"expires_at_iso": any, "skew_seconds": int, "now": float} */
+bool au_is_expiring_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "expires_at_iso") : NULL;
+    double epoch = 0;
+    bool has = false;
+    if (v && v->type == JSON_STRING && v->str_val)
+        has = au_parse_iso_ts(v->str_val, &epoch);
+    if (!has) return true;
+    long long skew = au_skew_of(fx, 0);
+    return epoch <= (au_now_of(fx) + (double)skew);
+}
+
+/* scope values collector: add scopes from str (comma→space split) or list of str (recursive) */
+static void au_add_scopes(const json_t *v, char scopes[][128], size_t *n, size_t maxn) {
+    if (!v) return;
+    if (v->type == JSON_STRING && v->str_val) {
+        char buf[1200];
+        snprintf(buf, sizeof(buf), "%s", v->str_val);
+        for (size_t i = 0; buf[i]; i++) if (buf[i] == ',') buf[i] = ' ';
+        const char *p = buf;
+        while (*p) {
+            while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+            if (!*p) break;
+            const char *e = p;
+            while (*e && *e != ' ' && *e != '\t' && *e != '\n' && *e != '\r') e++;
+            size_t tl = (size_t)(e - p);
+            if (tl > 0 && *n < maxn) {
+                if (tl >= 128) tl = 127;
+                memcpy(scopes[*n], p, tl);
+                scopes[*n][tl] = '\0';
+                (*n)++;
+            }
+            p = e;
+        }
+    } else if (v->type == JSON_ARRAY) {
+        for (size_t i = 0; i < v->c.count; i++) {
+            const json_t *it = v->c.items[i];
+            if (it && it->type == JSON_STRING)
+                au_add_scopes(it, scopes, n, maxn);
+        }
+    }
+}
+
+/* PoP: au_nous_invoke_status_json @ hermes_cli/auth.py:_nous_invoke_jwt_status */
+/* fx = {"token": any, "scope": any, "expires_at": any, "obtained_at": any, "min_ttl_seconds": int, "now": float}
+ * → reason string or "null" */
+char *au_nous_invoke_status_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "token") : NULL;
+    json_t *claims = au_decode_jwt_claims(tv);
+    if (!claims) return strdup("access_token_not_jwt");
+    char scopes[64][128];
+    size_t nscopes = 0;
+    au_add_scopes(fx ? json_obj_get(fx, "scope") : NULL, scopes, &nscopes, 64);
+    au_add_scopes(json_obj_get(claims, "scope"), scopes, &nscopes, 64);
+    au_add_scopes(json_obj_get(claims, "scp"), scopes, &nscopes, 64);
+    bool has_invoke = false;
+    for (size_t i = 0; i < nscopes; i++)
+        if (strcmp(scopes[i], "inference:invoke") == 0) has_invoke = true;
+    if (!has_invoke) {
+        json_free(claims);
+        return strdup("missing_inference_invoke_scope");
+    }
+    /* deadline */
+    const json_t *exp = json_obj_get(claims, "exp");
+    const json_t *iat = json_obj_get(claims, "iat");
+    bool has_deadline = exp && exp->type == JSON_NUMBER;
+    double deadline = 0;
+    if (has_deadline) {
+        double received = 0;
+        bool has_received = false;
+        const json_t *ob = fx ? json_obj_get(fx, "obtained_at") : NULL;
+        if (ob && ob->type == JSON_STRING && ob->str_val)
+            has_received = au_parse_iso_ts(ob->str_val, &received);
+        if (iat && iat->type == JSON_NUMBER && has_received && exp->num_val > iat->num_val)
+            deadline = received + (exp->num_val - iat->num_val);
+        else
+            deadline = exp->num_val;
+    }
+    long long skew = au_skew_of(fx, 120);
+    /* fx carries min_ttl_seconds under its own key */
+    {
+        const json_t *mv = fx ? json_obj_get(fx, "min_ttl_seconds") : NULL;
+        if (mv && mv->type == JSON_NUMBER) skew = (long long)mv->num_val;
+    }
+    if (skew < 0) skew = 0;
+    json_free(claims);
+    if (has_deadline) {
+        return strdup(deadline <= (au_now_of(fx) + (double)skew) ? "invoke_jwt_expiring" : "null");
+    }
+    /* _is_expiring(expires_at, skew) */
+    const json_t *ev = fx ? json_obj_get(fx, "expires_at") : NULL;
+    double epoch = 0;
+    bool has_exp = ev && ev->type == JSON_STRING && ev->str_val &&
+                   au_parse_iso_ts(ev->str_val, &epoch);
+    bool expiring = !has_exp || epoch <= (au_now_of(fx) + (double)skew);
+    return strdup(expiring ? "invoke_jwt_expiry_unknown_or_expiring" : "null");
+}
+
+/* PoP: au_agent_key_usable_json @ hermes_cli/auth.py:_agent_key_is_usable */
+/* fx = {"state": {...}, "min_ttl_seconds": int, "now": float} */
+bool au_agent_key_usable_json(const json_t *fx) {
+    const json_t *state = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "state") : NULL;
+    if (!state || state->type != JSON_OBJECT) return false;
+    const json_t *key = json_obj_get(state, "agent_key");
+    bool nonempty = key && key->type == JSON_STRING && key->str_val &&
+                    key->str_val[0] != '\0';
+    if (nonempty) {
+        const char *q = key->str_val;
+        while (*q == ' ' || *q == '\t') q++;
+        if (!*q) nonempty = false;
+    }
+    if (!nonempty) return false;
+    /* build sub-fx for status fn */
+    json_t *sub = json_object();
+    json_object_set(sub, "token", json_copy(key));
+    const json_t *sv = json_obj_get(state, "scope");
+    if (sv) json_object_set(sub, "scope", json_copy(sv));
+    const json_t *ev = json_obj_get(state, "agent_key_expires_at");
+    if (ev) json_object_set(sub, "expires_at", json_copy(ev));
+    const json_t *ov = json_obj_get(state, "agent_key_obtained_at");
+    if (ov) json_object_set(sub, "obtained_at", json_copy(ov));
+    long long min_ttl = 0;
+    {
+        const json_t *mv = fx ? json_obj_get(fx, "min_ttl_seconds") : NULL;
+        if (mv && mv->type == JSON_NUMBER) min_ttl = (long long)mv->num_val;
+    }
+    if (min_ttl < 0) min_ttl = 0;
+    json_object_set(sub, "min_ttl_seconds", json_int((int)min_ttl));
+    const json_t *nowv = fx ? json_obj_get(fx, "now") : NULL;
+    if (nowv) json_object_set(sub, "now", json_copy(nowv));
+    char *st = au_nous_invoke_status_json(sub);
+    json_free(sub);
+    bool usable = st && strcmp(st, "null") == 0;
+    free(st);
+    return usable;
+}
+
+/* PoP: au_token_fingerprint_json @ hermes_cli/auth.py:_token_fingerprint */
+/* fx = {"token": any} → 12-hex or "null" */
+#include "crypto.h"
+char *au_token_fingerprint_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "token") : NULL;
+    if (!tv || tv->type != JSON_STRING || !tv->str_val) return strdup("null");
+    char cleaned[1200];
+    au_strip_into(tv->str_val, cleaned, sizeof(cleaned));
+    if (!cleaned[0]) return strdup("null");
+    unsigned char hash[CRYPTO_SHA256_LEN];
+    crypto_sha256((const unsigned char *)cleaned, strlen(cleaned), hash);
+    char out[13];
+    for (int i = 0; i < 6; i++)
+        snprintf(out + i * 2, 3, "%02x", hash[i]);
+    out[12] = '\0';
+    return strdup(out);
+}
+
+/* PoP: au_has_usable_secret_json @ hermes_cli/auth.py:has_usable_secret */
+/* fx = {"value": any, "min_length": int} */
+bool au_has_usable_secret_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v || v->type != JSON_STRING || !v->str_val) return false;
+    const json_t *mv = fx ? json_obj_get(fx, "min_length") : NULL;
+    long long min_length = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 4;
+    char cleaned[1200];
+    au_strip_into(v->str_val, cleaned, sizeof(cleaned));
+    /* len(cleaned) codepoints */
+    size_t cps = 0;
+    for (size_t i = 0; cleaned[i]; i++)
+        if (((unsigned char)cleaned[i] & 0xC0) != 0x80) cps++;
+    if ((long)cps < min_length) return false;
+    char low[1200];
+    size_t pos = 0;
+    for (size_t i = 0; cleaned[i] && pos + 1 < sizeof(low); i++) {
+        unsigned char c = (unsigned char)cleaned[i];
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    static const char *const PLACEHOLDERS[] = {
+        "null", "your_api_key", "*", "your_api_key_here", "changeme",
+        "dummy", "example", "**", "your-api-key", "none", "***",
+        "placeholder", NULL};
+    for (int i = 0; PLACEHOLDERS[i]; i++)
+        if (strcmp(low, PLACEHOLDERS[i]) == 0) return false;
+    /* _is_placeholder_shape */
+    size_t ll = strlen(low);
+    if (ll >= 6 && strncmp(low, "your_", 5) == 0 && strcmp(low + ll - 5, "_here") == 0)
+        return false;
+    static const char *const PREFIXES[] = {"sk-", "ghp_", "hf_", NULL};
+    for (int i = 0; PREFIXES[i]; i++) {
+        size_t pl = strlen(PREFIXES[i]);
+        if (strncmp(low, PREFIXES[i], pl) == 0) {
+            const char *tail = low + pl;
+            if (*tail) {
+                bool allx = true;
+                for (const char *t = tail; *t; t++)
+                    if (*t != 'x') { allx = false; break; }
+                if (allx) return false;
+            }
+        }
+    }
+    {
+        char stripped[1200];
+        size_t sp = 0;
+        for (size_t i = 0; low[i]; i++) {
+            char c = low[i];
+            if (c == ' ' || c == '-' || c == '_') continue;
+            stripped[sp++] = c;
+        }
+        stripped[sp] = '\0';
+        if (sp > 0) {
+            bool allx = true;
+            for (size_t i = 0; i < sp; i++)
+                if (stripped[i] != 'x') { allx = false; break; }
+            if (allx) return false;
+        }
+    }
+    return true;
+}
+
+/* PoP: au_get_config_provider_json @ hermes_cli/auth.py:_get_config_provider */
+/* fx = {"config": {...}|null, "raises": bool} → provider or "null" */
+char *au_get_config_provider_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("null");
+    const json_t *config = fx ? json_obj_get(fx, "config") : NULL;
+    if (!config || config->type != JSON_OBJECT) return strdup("null");
+    const json_t *model = json_obj_get(config, "model");
+    const json_t *provider = model && model->type == JSON_OBJECT ? json_obj_get(model, "provider") : NULL;
+    if (!provider || provider->type != JSON_STRING || !provider->str_val) return strdup("null");
+    char low[512];
+    size_t pos = 0;
+    const char *q = provider->str_val;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    for (size_t i = 0; i < len && pos + 1 < sizeof(low); i++) {
+        unsigned char c = (unsigned char)q[i];
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    return strdup(low[0] ? low : "null");
+}
+
+/* PoP: au_normalize_lmstudio_url_json @ hermes_cli/auth.py:_normalize_lmstudio_runtime_base_url */
+/* fx = {"base_url": str|null} */
+char *au_normalize_lmstudio_url_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "base_url") : NULL;
+    const char *base_url = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : "";
+    char root[1200];
+    au_strip_into(base_url, root, sizeof(root));
+    size_t len = strlen(root);
+    while (len > 0 && root[len-1] == '/') root[--len] = '\0';
+    static const char *const SUFFIXES[] = {"/api/v1", "/api", "/v1", NULL};
+    for (int i = 0; SUFFIXES[i]; i++) {
+        size_t sl = strlen(SUFFIXES[i]);
+        if (len >= sl && strcmp(root + len - sl, SUFFIXES[i]) == 0) {
+            root[len - sl] = '\0';
+            len = strlen(root);
+            while (len > 0 && root[len-1] == '/') root[--len] = '\0';
+            break;
+        }
+    }
+    char *out = NULL;
+    asprintf(&out, "%s/v1", root[0] ? root : "http://127.0.0.1:1234");
+    return out;
+}
+
+/* PoP: au_optional_base_url_json @ hermes_cli/auth.py:_optional_base_url */
+/* fx = {"value": any} */
+char *au_optional_base_url_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v || v->type != JSON_STRING || !v->str_val) return strdup("null");
+    char buf[1200];
+    au_strip_into(v->str_val, buf, sizeof(buf));
+    size_t len = strlen(buf);
+    while (len > 0 && buf[len-1] == '/') buf[--len] = '\0';
+    return strdup(buf[0] ? buf : "null");
+}
+
+/* PoP: au_display_name_json @ hermes_cli/auth.py:get_auth_provider_display_name */
+/* fx = {"provider_id": str, "registry": {id: name}} — missing → original id unchanged */
+char *au_display_name_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider_id") : NULL;
+    const char *provider_id = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    char norm[512];
+    {
+        const char *q = provider_id;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(norm); i++) {
+            unsigned char c = (unsigned char)q[i];
+            norm[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        norm[pos] = '\0';
+    }
+    const json_t *reg = fx ? json_obj_get(fx, "registry") : NULL;
+    if (reg && reg->type == JSON_OBJECT) {
+        const json_t *nv = json_obj_get(reg, norm);
+        if (nv && nv->type == JSON_STRING && nv->str_val) return strdup(nv->str_val);
+    }
+    return strdup(provider_id);
+}
+
+/* PoP: au_is_terminal_refresh_json @ hermes_cli/auth.py:_is_terminal_refresh_error (partial per provider) */
+/* fx = {"is_auth_error": bool, "provider": str, "expected_provider": str, "code": str,
+ *       "terminal_codes": [str], "relogin_required": bool} */
+bool au_is_terminal_refresh_json(const json_t *fx) {
+    bool is_auth = false, relogin = false;
+    const char *provider = "", *expected = "", *code = "";
+    const json_t *codes = NULL;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "is_auth_error"); if (v && v->type == JSON_BOOL) is_auth = v->bool_val;
+        v = json_obj_get(fx, "relogin_required"); if (v && v->type == JSON_BOOL) relogin = v->bool_val;
+        v = json_obj_get(fx, "provider"); if (v && v->type == JSON_STRING && v->str_val) provider = v->str_val;
+        v = json_obj_get(fx, "expected_provider"); if (v && v->type == JSON_STRING && v->str_val) expected = v->str_val;
+        v = json_obj_get(fx, "code"); if (v && v->type == JSON_STRING && v->str_val) code = v->str_val;
+        codes = json_obj_get(fx, "terminal_codes");
+    }
+    if (!is_auth) return false;
+    if (strcmp(provider, expected) != 0) return false;
+    bool code_ok = false;
+    if (codes && codes->type == JSON_ARRAY) {
+        for (size_t i = 0; i < codes->c.count; i++) {
+            const json_t *it = codes->c.items[i];
+            if (it && it->type == JSON_STRING && it->str_val &&
+                strcmp(it->str_val, code) == 0) code_ok = true;
+        }
+    }
+    return code_ok && relogin;
+}

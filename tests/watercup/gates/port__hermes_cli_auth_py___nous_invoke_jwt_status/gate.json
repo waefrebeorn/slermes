@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_nous_invoke_jwt_status",
+  "c_fn": "au_nous_invoke_status_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_nous_invoke_jwt_status",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"token\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAxNzAwMDAzNjAwLjAsICJzY29wZSI6ICJpbmZlcmVuY2U6aW52b2tlIn0.c2ln\", \"now\": 1700000000.0}",
+    "{\"token\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAxNzAwMDAzNjAwLjAsICJzY29wZSI6ICJvdGhlciJ9.c2ln\", \"now\": 1700000000.0}",
+    "{\"token\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAxNzAwMDAwMDEwLjAsICJzY29wZSI6ICJpbmZlcmVuY2U6aW52b2tlIn0.c2ln\", \"now\": 1700000000.0}",
+    "{\"token\": \"notjwt\", \"now\": 1700000000.0}",
+    "{\"token\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAxNzAwMDAzNjAwLjAsICJpYXQiOiAxNjk5OTk5OTAwLjB9.c2ln\", \"scope\": \"inference:invoke\", \"obtained_at\": \"2023-11-14T22:13:20Z\", \"now\": 1700000000.0}",
+    "{\"token\": \"eyJhbGciOiJub25lIn0.eyJzY29wZSI6ICJpbmZlcmVuY2U6aW52b2tlIn0.c2ln\", \"expires_at\": \"2023-11-14T23:13:20Z\", \"now\": 1700000000.0}",
+    "{\"token\": \"eyJhbGciOiJub25lIn0.eyJzY29wZSI6ICJpbmZlcmVuY2U6aW52b2tlIn0.c2ln\", \"expires_at\": \"2023-11-14T22:13:30Z\", \"now\": 1700000000.0}",
+    "{\"token\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAxNzAwMDAzNjAwLjAsICJzY3AiOiBbIngiLCAiaW5mZXJlbmNlOmludm9rZSJdfQ.c2ln\", \"now\": 1700000000.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +37,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new au_nous_invoke_status_json. wc_fast MATCH, 8 fixtures."
 }

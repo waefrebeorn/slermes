@@ -1,31 +1,30 @@
-/* gate: port__hermes_cli_azure_detect_py___strip_trailing_v1 — traced copy of azure_strip_trailing_v1 (outparam) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern void azure_strip_trailing_v1(const char *url, char *out, size_t out_cap);
+extern char *az_strip_trailing_v1_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("az_strip_trailing_v1_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = az_strip_trailing_v1_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("az_strip_trailing_v1_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s azure_strip_trailing_v1 <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("azure_strip_trailing_v1");
-    char _ob[4096]; _ob[0] = '\0';
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    azure_strip_trailing_v1(argv[i], _ob, sizeof(_ob));
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(_ob);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("azure_strip_trailing_v1");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

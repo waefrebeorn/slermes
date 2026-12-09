@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auth_codex_access_token_is_expiring",
+  "c_fn": "au_codex_expiring_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_codex_access_token_is_expiring",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"access_token\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAxNzAwMDAzNjAwLjB9.c2ln\", \"skew_seconds\": 60, \"now\": 1700000000.0}",
+    "{\"access_token\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAxNzAwMDAwMDMwLjB9.c2ln\", \"skew_seconds\": 60, \"now\": 1700000000.0}",
+    "{\"access_token\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAic29vbiJ9.c2ln\", \"skew_seconds\": 60, \"now\": 1700000000.0}",
+    "{\"access_token\": \"not-a-jwt\", \"skew_seconds\": 60, \"now\": 1700000000.0}",
+    "{\"access_token\": \"eyJhbGciOiJub25lIn0.eyJleHAiOiAxNzAwMDAzNjAwLjB9.c2ln\", \"skew_seconds\": -5, \"now\": 1700000000.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,7 +36,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new au_codex_expiring_json (JWT decode, time seam). wc_fast MATCH, 5 fixtures."
 }

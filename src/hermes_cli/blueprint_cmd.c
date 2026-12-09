@@ -769,3 +769,13 @@ blueprint_cmd_result_t *blueprint_cmd_handle_command(const char *args,
     free(text);
     return r;
 }
+
+/* PoP: bp_manage_hint_json @ hermes_cli/blueprint_cmd.py:_manage_hint */
+/* fx = {"surface": str} */
+char *bp_manage_hint_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "surface") : NULL;
+    const char *surface = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    return strdup(strcmp(surface, "cli") == 0
+        ? "Manage it with /cron."
+        : "Ask me to list, pause, or remove it any time.");
+}
