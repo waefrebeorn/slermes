@@ -111,6 +111,8 @@ char **verify_ad_hoc_script_args(char **tokens, int n, const char *root, int *ou
 char **verify_find_ad_hoc_match(const char *command, const char *root, int exit_code, int *out_n);
 /* Summarize command output (head/tail with omission note). Caller frees. */
 char *verify_summarize_output(const char *output);
+/* Current UTC time as ISO-8601 (mirrors Python _utc_now). Caller buffer. */
+void verify_utc_now(char *out, size_t outsz);
 
 /* Classify a command. `verify_commands`/`nvc` and `root` come from the
  * workspace facts (coding_context). Fills `out`; sets out->valid=false when the

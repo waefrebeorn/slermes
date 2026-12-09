@@ -27,8 +27,8 @@
     "src"
   ],
   "previous_classification": "DEAD_PATH",
-  "classification": "DUPLICATE",
-  "relabel_note": "duplicate binding: this directory and real__agent_verification_evidence_py___retention_cutoff both point at agent/verification_evidence.py:_retention_cutoff. Only one claim per function may be counted, and real__agent_verification_evidence_py___retention_cutoff is the keeper (PORTED wins, then the real__ gap marker). This dir still runs; it just no longer contributes an independent row to the board.",
+  "classification": "DEAD_PATH",
+  "relabel_note": "DEAD_PATH (restored 2026-12-08): _retention_cutoff is a phantom — hasattr(agent.verification_evidence, '_retention_cutoff') is False, the module contains no 'retention' text, and no C port exists. DEAD_PATH outranks the DUPLICATE label a bulk binder applied; keeper real__agent_verification_evidence_py___retention_cutoff is equally phantom/DEAD_PATH. Neither dir can measure parity.",
   "previous_relabel_note": "phantom py_fn: agent/verification_evidence.py does not expose _retention_cutoff (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "superseded_by": "real__agent_verification_evidence_py___retention_cutoff"
 }

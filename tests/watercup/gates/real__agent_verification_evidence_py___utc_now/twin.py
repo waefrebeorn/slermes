@@ -17,7 +17,17 @@ class _Twin(TwinBase):
 
     def call(self, inp, inputs, idx=0):
         fx = json.loads(inp)
-        return str(self._fn().startswith("20"))
+        try:
+            # Strengthened: the generated twin rendered only
+            # startswith("20") (always True). Render a format
+            # projection of the real output: year|T-separator|
+            # dot count|offset suffix. Clock values themselves
+            # cannot match across two calls; the ISO-8601 shape
+            # (with microseconds and +00:00) is the contract.
+            s = self._fn()
+            return "%s|%s|%d|%s" % (s[:4], s[10:11] == "T", s.count("."), s.endswith("+00:00"))
+        except BaseException as exc:
+            return "exc:%s" % type(exc).__name__
 
 
     def norm(self, c, result):

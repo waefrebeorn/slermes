@@ -1048,6 +1048,9 @@ static void ve_utc_now(char *out, size_t outsz) {
         snprintf(out, outsz, "%s+00:00", base);
 }
 
+/* Exported accessor for the watercup gate (mirrors Python _utc_now). */
+void verify_utc_now(char *out, size_t outsz) { ve_utc_now(out, outsz); }
+
 
 /* json_escape_string provided by libjson (hermes_json.h) — shared by all ports. */
 
