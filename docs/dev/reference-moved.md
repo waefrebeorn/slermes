@@ -129,3 +129,45 @@ Census before/after the pass: `RED 168 -> 122`, `QUARANTINED 16 -> 54`, `GREEN 2
 outside this list: they share the `transcription_common` resolver row). `oracle_load.tsv` no longer lists any of the 56
 areas as `UNMEASURED`. What this pass did **not** do is re-bake the C harnesses, so the 18 re-pointed areas keep their
 previously recorded verdict until the next grading run; the case counts they now measure are listed in the MANIFEST.
+
+## Class E — def-level moves and removals in watercup gates, 2026-12-08
+
+A 120-gate wc_fast sample (first WIRED gates of a fresh wc_census) returned 27 `PY TARGET GONE`. Verifying each
+label against the quarry (def search + `git log -S` on the named file, upstream raw fetched for the ACP split)
+split them three ways. The distinction matters: two of the three classes were phantom readings, not dead targets.
+
+**Moved, not dead — repaired by repointing the twin.** The DEAD_PATH labels were wrong.
+
+| gate | def now lives in | upstream move |
+|---|---|---|
+| `agent_anthropic_adapter_py___ensure_leading_user_turn`, `___is_bedrock_model_id`, `___safe_text` | `agent/anthropic_message_convert.py` | `7cbffdd125` (2026-08-27) adapter godfile split |
+| `agent_anthropic_adapter_py___get_hermes_oauth_file`, `___prefer_refreshable_claude_code_token`, `___write_claude_code_credentials` | `agent/anthropic_credentials.py` | `7cbffdd125` |
+| `agent_anthropic_adapter_py___is_deepseek_anthropic_endpoint`, `___is_kimi_family_endpoint` | `agent/anthropic_endpoints.py` | `7cbffdd125` |
+| `acp_adapter_server_py___is_image_resource`, `___is_text_resource` | `acp_adapter/content.py` | `e75ae38ff5` |
+
+After repointing, all 10 measure against the live successor (wc_fast: `PY TARGET GONE` 10 -> 0; verdicts are
+STUB_GATE-tier — placeholder fixtures, PORT/TWIN BLIND, NON-DISCRIMINATING — recorded as-is, no green claimed).
+
+**Phantom GONE — def alive in its named file.** Four `agent_agent_init` gates (`_custom_provider_model_matches`,
+`_normalize_custom_provider_name`, `_provider_default_routes`, `_resolve_compression_threshold`) read
+`PY TARGET GONE` only because stripped-env twin servers could not resolve a home directory and quarry
+`hermes_bootstrap` exited at import. Fixed in `watercup_paths.py` / `watercup_twin_runtime.py` (see commit
+`997cc40b4`); the poisoned sandbox `installs/` tree was removed. All four now take real verdicts.
+
+**Removed — no def anywhere in the current quarry.** These gates are out of parity scope until/unless a
+successor with the same contract appears; the C ports stay, the gate claim is withdrawn by this record.
+
+| gate fn (module) | removed/replaced by | date |
+|---|---|---|
+| `_is_connection_error`, `_is_invalid_aux_response_error`, `_is_timeout_error` (agent/auxiliary_client.py) | `49165bcaff` classify_api_error replaces the predicates | 2026-11-08 |
+| `_is_openrouter_client`, `_strict_vision_backend_available` (agent/auxiliary_client.py) | `7946921ff6` density pass | 2026-09-02 |
+| `_is_streaming_rejected_error` (agent/auxiliary_client.py) | `d7c6cef154` dropped zero-reference helpers (named in commit) | 2026-09-02 |
+| `_is_unsupported_temperature_error` (agent/auxiliary_client.py) | `127a179ae5` recovery-ladder refactor | 2026-09-02 |
+| `_obj_get` (agent/auxiliary_client.py) | `da388692e4` one `_field` accessor replaces it | 2026-09-02 |
+| `_is_codex_gpt55` (agent/auxiliary_client.py) | `948993cd62` (successor `_is_codex_gpt54_or_gpt55`, different contract) | 2026-07-06 |
+| `_moa_reference_output_allowed` (agent/agent_init.py) | `fcbe4acbef` | 2026-09-03 |
+| `agent_runtime_owns_post_tool_hook`, `intent_ack_continuation_enabled` (agent/agent_runtime_helpers.py) | `a5bd246865` plugin compat layer removed | 2026-09-28 |
+| `_try_nvidia_nim` (gate names agent/auxiliary_client.py) | no def anywhere in current quarry; no `git log -S` hit in the named file, so origin is unverified — recorded as absent, not as a dated removal | — |
+
+Dates are committer dates from `git log -S <fn> -- <file>` in the quarry, latest hit per fn.
+
