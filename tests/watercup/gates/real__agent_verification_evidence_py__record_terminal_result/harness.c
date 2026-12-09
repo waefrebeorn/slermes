@@ -63,8 +63,14 @@ int main(int argc, char **argv) {
             const char *root = cv_str(facts, "root", cwd);
             char dbdir[1024];
             char tmpl[1024];
+            char tpath[1024];
             const char *td = getenv("TMPDIR");
-            snprintf(tmpl, sizeof(tmpl), "%s/wc_rec_%d_%d", td ? td : ".", (int)i, (int)getpid());
+            if (!td || !td[0]) {
+                DWORD tl = GetTempPathA(sizeof(tpath), tpath);
+                td = (tl > 0 && tl < sizeof(tpath)) ? tpath : ".";
+                if (tl >= sizeof(tpath)) td = ".";
+            }
+            snprintf(tmpl, sizeof(tmpl), "%swc_rec_%d_%d", td, (int)i, (int)getpid());
             snprintf(dbdir, sizeof(dbdir), "%s", tmpl);
             _mkdir(dbdir);
             verification_evidence_t ev;

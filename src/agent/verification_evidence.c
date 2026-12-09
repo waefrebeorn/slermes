@@ -1169,16 +1169,60 @@ bool verification_mark_edited(const char *db_dir, const char *session_id,
 
     char now[64]; ve_utc_now(now, sizeof now);
 
+    /* Mirror mark_workspace_edited: merge with the previously
+     * recorded paths, drop empties, dedupe, sort, keep last 200. */
+    const char *merged[4096];
+    int nmerged = 0;
+    char *existing = NULL;
+    json_t *ej = NULL;
+    {
+        existing = db_load(db, ek, &err);
+        free(err); err = NULL;
+        if (existing) {
+            ej = json_parse(existing, &err);
+            free(err); err = NULL;
+            if (ej) {
+                const json_t *cp = json_obj_get(ej, "changed_paths");
+                if (cp && cp->type == JSON_ARRAY) {
+                    for (size_t k = 0; k < cp->c.count && nmerged < 4096; k++) {
+                        const json_t *e = cp->c.items[k];
+                        if (e && e->type == JSON_STRING && e->str_val && e->str_val[0])
+                            merged[nmerged++] = e->str_val;
+                    }
+                }
+            }
+        }
+    }
+    for (int i = 0; i < npaths && nmerged < 4096; i++) {
+        if (paths[i] && paths[i][0]) merged[nmerged++] = paths[i];
+    }
+    /* sort + dedupe (insertion sort; bounded inputs) */
+    for (int a = 1; a < nmerged; a++) {
+        const char *v = merged[a];
+        int b = a - 1;
+        while (b >= 0 && strcmp(merged[b], v) > 0) { merged[b + 1] = merged[b]; b--; }
+        merged[b + 1] = v;
+    }
+    int w = 0;
+    for (int a = 0; a < nmerged; a++) {
+        if (w == 0 || strcmp(merged[a], merged[w - 1]) != 0) merged[w++] = merged[a];
+    }
+    if (w > 200) {
+        memmove(merged, merged + (w - 200), 200 * sizeof(char *));
+        w = 200;
+    }
+    nmerged = w;
+
     char *paths_json;
-    if (npaths > 0) {
-        size_t cap = 8; for (int i=0;i<npaths;i++) cap += strlen(paths[i])+8;
+    {
+        size_t cap = 8; for (int i = 0; i < nmerged; i++) cap += strlen(merged[i]) + 8;
         paths_json = (char*)malloc(cap);
         int o = sprintf(paths_json, "[");
-        for (int i=0;i<npaths;i++){ char *e=json_escape_string(paths[i]); o+=sprintf(paths_json+o, "%s%s", i?",":"", e); free(e);}
+        for (int i = 0; i < nmerged; i++){ char *e=json_escape_string(merged[i]); o+=sprintf(paths_json+o, "%s%s", i?",":"", e); free(e);}
         o+=sprintf(paths_json+o, "]");
-    } else {
-        paths_json = (char*)malloc(8); strcpy(paths_json, "[]");
     }
+    if (ej) json_free(ej);
+    free(existing);
 
     size_t mcap = strlen(paths_json)+128;
     char *rec = (char*)malloc(mcap);
@@ -1226,24 +1270,58 @@ char *verification_status_json(const char *db_dir, const char *session_id,
     char *k = db_key(sid, r);
 
     char *events = db_load(db, k, &err);
-    free(err);
+    free(err); err = NULL;
     char *edited = NULL;
     {
         char *ek = (char*)malloc(strlen(k)+16);
         sprintf(ek, "%s:edited", k);
         edited = db_load(db, ek, &err);
-        free(err); free(ek);
+        free(err); err = NULL; free(ek);
     }
+
+    /* changed_paths from the edited record (Python surfaces the
+     * merged set; the port hardcoded []). Extract the raw array
+     * text with a quote-aware bracket scan. */
+    char *changed_json = NULL;
+    if (edited && edited[0]=='{') {
+        const char *cp = strstr(edited, "\"changed_paths\"");
+        if (cp) {
+            const char *q = strchr(cp, ':');
+            if (q) {
+                q++;
+                while (*q == ' ' || *q == '\t') q++;
+                if (*q == '[') {
+                    const char *p = q;
+                    int depth = 0;
+                    int in_str = 0;
+                    while (*p) {
+                        char c = *p;
+                        if (in_str) {
+                            if (c == '\\' && p[1]) p++;
+                            else if (c == '"') in_str = 0;
+                        } else if (c == '"') in_str = 1;
+                        else if (c == '[') depth++;
+                        else if (c == ']') { depth--; if (depth == 0) { p++; break; } }
+                        p++;
+                    }
+                    changed_json = (char*)malloc((size_t)(p - q) + 1);
+                    memcpy(changed_json, q, (size_t)(p - q));
+                    changed_json[p - q] = '\0';
+                }
+            }
+        }
+    }
+    if (!changed_json) changed_json = xstrdup("[]");
 
     char *result;
     if (!events || events[0] != '[' || strlen(events) < 3) {
         char *e2 = json_escape_string(r);
         char *s2 = json_escape_string(sid);
-        size_t cap = strlen(e2)+strlen(s2)+96;
+        size_t cap = strlen(e2)+strlen(s2)+strlen(changed_json)+96;
         result = (char*)malloc(cap);
         sprintf(result,
-            "{\"status\":\"unverified\",\"evidence\":null,\"root\":%s,\"session_id\":%s,\"changed_paths\":[]}",
-            e2, s2);
+            "{\"status\":\"unverified\",\"evidence\":null,\"root\":%s,\"session_id\":%s,\"changed_paths\":%s}",
+            e2, s2, changed_json);
         free(e2); free(s2);
     } else {
         /* last event = the LAST object in the array. The previous walk
@@ -1289,16 +1367,19 @@ char *verification_status_json(const char *db_dir, const char *session_id,
         }
         char *e2 = json_escape_string(r);
         char *s2 = json_escape_string(sid);
-        size_t cap = strlen(status)+strlen(ev_copy)+strlen(e2)+strlen(s2)+160;
+        size_t cap = strlen(status)+strlen(ev_copy)+strlen(e2)+strlen(s2)+strlen(changed_json)+192;
         result = (char*)malloc(cap);
+        char *st_esc = json_escape_string(status);
         sprintf(result,
-            "{\"status\":%s,\"evidence\":%s,\"root\":%s,\"session_id\":%s,\"changed_paths\":[]}",
-            json_escape_string(status), ev_copy, e2, s2);
+            "{\"status\":%s,\"evidence\":%s,\"root\":%s,\"session_id\":%s,\"changed_paths\":%s}",
+            st_esc, ev_copy, e2, s2, changed_json);
+        free(st_esc);
         free(e2); free(s2); free(ev_copy);
     }
     free(k);
     if (events) free(events);
     if (edited) free(edited);
+    free(changed_json);
     db_close(db);
     return result;
 }

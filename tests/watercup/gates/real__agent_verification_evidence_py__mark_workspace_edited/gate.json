@@ -7,7 +7,12 @@
   "py_module": "agent/verification_evidence.py",
   "py_fn": "mark_workspace_edited",
   "inputs": [
-    "{\"expected\": \"s:r:['a.py']\"}"
+    "{\"paths\":[\"b.py\",\"a.py\"],\"facts\":{\"root\":\"r\"}}",
+    "{\"paths\":[],\"facts\":{\"root\":\"r\"}}",
+    "{\"facts\":{\"root\":\"r\"}}",
+    "{\"paths\":[\"x.py\"],\"facts\":null}",
+    "{\"paths\":[\"x.py\"],\"ledger\":false,\"facts\":{\"root\":\"r\"}}",
+    "{\"paths\":[\"x.py\",\"x.py\",\"a.py\",\"\"],\"session_id\":\"s1\",\"facts\":{\"root\":\"r\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to verification_mark_edited in a fresh temp db_dir per case, reading stored changed_paths back through verification_status_json; twin strengthened (generated twin forced session 's'/paths ['a.py'] for every input) to stub _ledger_enabled/_project_facts/_db_path (fresh temp sqlite) and render sid|comma-joined changed_paths. 6 cases (sort order, empty paths, absent paths, facts=None None, ledger-off None, dedupe+empty-filter+explicit session). Port fixes found by measuring: mark_edited now merges with stored paths, drops empties, dedupes, sorts, caps at 200 (Python semantics; was overwrite-in-order); verification_status_json double-freed err (heap corruption) and hardcoded changed_paths=[] -- now surfaces the edited record's merged array. Sibling record_terminal_result re-measures MATCH.",
   "supersedes": [
     "agent_verification_evidence_py__mark_workspace_edited"
   ],
