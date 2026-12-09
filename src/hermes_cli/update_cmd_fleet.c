@@ -110,6 +110,73 @@ int ucf_receipt_looks_unfinished(const json_t *receipt, const char **exc_type) {
     return truthy(json_obj_get(receipt, "stop_reason")) && !succeeded ? 1 : 0;
 }
 
+/* PoP: _receipt_reports_stale_runtime @ hermes_cli/update_cmd_fleet.py
+ * receipt/expected/current are json values (NULL = Python None;
+ * current is the _current_checkout_sha seam return). Returns
+ * 1/0, or -1 with *exc_type set ("TypeError" for a scalar
+ * non-iterable plan.runtimes). row_is_external is the real
+ * update_receipt predicate: state == "external". */
+static void ucf_py_str(const json_t *v, char *buf, size_t bufsz) {
+    if (!v || v->type == JSON_NULL) { snprintf(buf, bufsz, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(buf, bufsz, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(buf, bufsz, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        if (v->num_val == (double)(long long)v->num_val)
+            snprintf(buf, bufsz, "%lld", (long long)v->num_val);
+        else
+            snprintf(buf, bufsz, "%.17g", v->num_val);
+        return;
+    }
+    snprintf(buf, bufsz, "?");
+}
+
+static int ucf_sha_mismatch(const json_t *code_sha, const char *expected_s) {
+    if (!truthy(code_sha)) return 0;
+    char buf[512];
+    ucf_py_str(code_sha, buf, sizeof(buf));
+    return strcmp(buf, expected_s) != 0;
+}
+
+int ucf_receipt_reports_stale_runtime(const json_t *receipt, const json_t *expected_arg,
+                                      const json_t *current_sha, const char **exc_type) {
+    if (exc_type) *exc_type = NULL;
+    if (!receipt || receipt->type != JSON_OBJECT) return 0;
+    const json_t *expected = truthy(expected_arg) ? expected_arg : current_sha;
+    if (!truthy(expected)) return 0;
+    char expected_s[512];
+    ucf_py_str(expected, expected_s, sizeof(expected_s));
+    const json_t *fleet = json_obj_get(receipt, "fleet");
+    if (fleet && fleet->type == JSON_ARRAY && fleet->c.count > 0) {
+        for (size_t i = 0; i < fleet->c.count; i++) {
+            const json_t *e = json_get(fleet, i);
+            if (!e || e->type != JSON_OBJECT) continue;
+            const json_t *st = json_obj_get(e, "state");
+            const char *sts = (st && st->type == JSON_STRING && st->str_val) ? st->str_val : NULL;
+            if (sts && strcmp(sts, "external") == 0) continue;
+            if (sts && strcmp(sts, "stale") == 0) return 1;
+            if (ucf_sha_mismatch(json_obj_get(e, "code_sha"), expected_s)) return 1;
+        }
+        return 0;
+    }
+    if (!ucf_receipt_looks_unfinished(receipt, NULL)) return 0;
+    const json_t *plan = json_obj_get(receipt, "plan");
+    if (!plan || plan->type != JSON_OBJECT) return 0;
+    const json_t *rts = json_obj_get(plan, "runtimes");
+    if (!rts || rts->type == JSON_NULL) return 0;
+    if (rts->type == JSON_ARRAY) {
+        for (size_t i = 0; i < rts->c.count; i++) {
+            const json_t *rt = json_get(rts, i);
+            if (rt && rt->type == JSON_OBJECT &&
+                ucf_sha_mismatch(json_obj_get(rt, "code_sha"), expected_s))
+                return 1;
+        }
+        return 0;
+    }
+    if (rts->type == JSON_STRING || rts->type == JSON_OBJECT) return 0;
+    if (exc_type) *exc_type = "TypeError";
+    return -1;
+}
+
 json_t *w15_updatecmd_1b7d31_restart_phase_failure_is_incomplete(const json_t *surviving,
                                                                 const json_t *pre_restart_pids) {
     if (is_none(surviving) || truthy(surviving)) return json_bool(true);

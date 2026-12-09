@@ -7,7 +7,18 @@
   "py_module": "hermes_cli/update_cmd_fleet.py",
   "py_fn": "_receipt_reports_stale_runtime",
   "inputs": [
-    "{\"expected\": \"True:True:False:False:True\"}"
+    "{\"receipt\":{\"fleet\":[{\"state\":\"stale\",\"code_sha\":\"sha-new\"}]},\"expected_sha\":\"sha-new\"}",
+    "{\"receipt\":{\"fleet\":[{\"state\":\"current\",\"code_sha\":\"sha-old\"}]},\"expected_sha\":\"sha-new\"}",
+    "{\"receipt\":{\"fleet\":[{\"state\":\"external\",\"code_sha\":\"sha-old\"}]},\"expected_sha\":\"sha-new\"}",
+    "{\"receipt\":{\"exit_code\":0,\"plan\":{\"runtimes\":[{\"code_sha\":\"sha-old\"}]}},\"expected_sha\":\"sha-new\"}",
+    "{\"receipt\":{\"exit_code\":1,\"plan\":{\"runtimes\":[{\"code_sha\":\"sha-old\"}]}},\"expected_sha\":\"sha-new\"}",
+    "{\"receipt\":{\"exit_code\":1,\"plan\":{\"runtimes\":[{\"code_sha\":\"sha-new\"}]}},\"expected_sha\":\"sha-new\"}",
+    "{\"receipt\":{\"fleet\":[{\"state\":\"current\",\"code_sha\":\"sha-new\"}]}}",
+    "{\"receipt\":{\"fleet\":[{\"state\":\"current\",\"code_sha\":\"sha-old\"}]},\"current_sha\":null}",
+    "{\"receipt\":null}",
+    "{\"receipt\":{\"exit_code\":1,\"plan\":{\"runtimes\":5}},\"expected_sha\":\"sha-new\"}",
+    "{\"receipt\":{\"fleet\":[],\"exit_code\":1,\"plan\":{\"runtimes\":[{\"code_sha\":\"old\"}]}},\"expected_sha\":\"sha-new\"}",
+    "{\"receipt\":{\"fleet\":[{\"state\":\"current\",\"code_sha\":\"\"}]},\"expected_sha\":\"sha-new\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -23,8 +34,8 @@
     "src"
   ],
   "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to ucf_receipt_reports_stale_runtime (update_cmd_fleet.c, new port) with twin strengthened to pass fixture receipt/expected_sha/current_sha seam (the generated twin rendered five fixed receipts and faked row_is_external as e.get('external'), diverging from the real state=='external' predicate -- the strengthened twin uses the real one); 12 cases (fleet stale state, fleet sha mismatch, external row skipped, finished receipt ignores plan, unfinished plan mismatch, plan sha match, seam-supplied expected sha, null seam -> False, null receipt -> False, scalar runtimes -> exc:TypeError, empty fleet falls through to plan arm, empty code_sha no mismatch). Sibling _receipt_looks_unfinished re-measures MATCH.",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___receipt_reports_stale_runtime"
   ],

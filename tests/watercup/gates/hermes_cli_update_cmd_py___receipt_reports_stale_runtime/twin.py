@@ -25,21 +25,17 @@ class _Twin(TwinBase):
         fx = json.loads(inp)
         try:
             mod = self._mod
-            saved = {k: sys.modules.get(k) for k in ("hermes_cli.update_cmd", "hermes_cli.update_receipt")}
+            saved = {k: sys.modules.get(k) for k in ("hermes_cli.update_cmd",)}
             fake_cmd = types.ModuleType("hermes_cli.update_cmd")
-            fake_cmd._current_checkout_sha = lambda: "sha-new"
-            fake_rec = types.ModuleType("hermes_cli.update_receipt")
-            fake_rec.row_is_external = lambda e: bool(e.get("external"))
+            # Strengthened: the generated twin rendered five fixed
+            # receipts, with a fake row_is_external (e.get("external"))
+            # that diverges from the real predicate (state == "external").
+            # Pass fixture values; keep the real row_is_external.
+            fake_cmd._current_checkout_sha = lambda: fx.get("current_sha", "sha-new")
             try:
                 sys.modules["hermes_cli.update_cmd"] = fake_cmd
-                sys.modules["hermes_cli.update_receipt"] = fake_rec
                 f = mod._receipt_reports_stale_runtime
-                a = f({"fleet": [{"state": "stale", "code_sha": "sha-new"}]}, "sha-new")
-                b = f({"fleet": [{"state": "current", "code_sha": "sha-old"}]}, "sha-new")
-                c = f({"fleet": [{"state": "stale", "code_sha": "sha-old", "external": True}]}, "sha-new")
-                e = f({"exit_code": 0, "plan": {"runtimes": [{"code_sha": "sha-old"}]}}, "sha-new")
-                g = f({"exit_code": 1, "plan": {"runtimes": [{"code_sha": "sha-old"}]}}, "sha-new")
-                return "%s:%s:%s:%s:%s" % (a, b, c, e, g)
+                return str(f(fx.get("receipt"), fx.get("expected_sha")))
             finally:
                 for _k, _v in saved.items():
                     if _v is None:
