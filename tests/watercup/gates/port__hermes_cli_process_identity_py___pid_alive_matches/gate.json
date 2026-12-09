@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "UNMEASURED",
-  "previous_classification": "REAL_GAP",
-  "relabel_note": "NOT MEASURABLE ON THIS HOST, and not a port gap that argv can settle. The C (process_identity.c:267) is /proc-based: it stats /proc/<pid>/stat and compares the start tick from sysconf(_SC_CLK_TCK). Windows has no /proc, so pi_file_exists() is false for every pid and it answers 0. LIVE Python asks psutil.Process(pid) and returns True / False / None depending on LIVE process state (create_time, is_running, status (zombie)), none of which argv can supply.\n\nContract differences to settle with a cross-platform source: C uses -1 as an 'unknown' sentinel where Python returns None, and Python distinguishes a zombie from a live process while the C only knows the stat file exists. The one-character cup difference on pid 0 is the text shape of the sentinel (0 vs False), not a formatting bug."
+  "classification": "STUB_GATE",
+  "previous_classification": "UNMEASURED",
+  "relabel_note": "STUB_GATE (measured PORT BLIND 2026-12-08): the C port reads /proc/<pid>/stat only, so on Windows it answers False for every pid while Python/psutil varies by pid (pid 1 exists). Parity needs a Windows GetProcessTimes birth-time arm plus _same_incarnation tolerance; recorded rather than papered over."
 }
