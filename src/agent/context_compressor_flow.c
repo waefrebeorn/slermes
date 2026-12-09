@@ -1597,3 +1597,82 @@ void cc_flow_bind_session_state(cc_flow_io_t *io, json_t *state,
         if (r) json_free(r);
     }
 }
+
+extern int is_hygiene_preagent_only_cooldown(const json_t *error);
+
+/* PoP: cc_flow_get_active_compression_failure_cooldown @ agent/context_compressor.py:get_active_compression_failure_cooldown */
+/* Store read goes through the "get_compression_failure_cooldown" seam
+ * (args {session_id}); a {"__raise__": true} result models a raised
+ * lookup. Returns NEW state dict or json_null(). */
+json_t *cc_flow_get_active_compression_failure_cooldown(cc_flow_io_t *io,
+                                                       json_t *state,
+                                                       double now_mono,
+                                                       double now_wall,
+                                                       int refresh) {
+    if (!state || state->type != JSON_OBJECT) return json_null();
+    if (refresh) cc_state_set_null(state, "_last_cooldown_refresh_was_authoritative");
+    double local_until = cc_state_num(state, "_summary_failure_cooldown_until", 0.0);
+    double local_remaining = local_until - now_mono;
+    json_t *local_state = NULL;
+    if (local_remaining > 0) {
+        local_state = json_object();
+        json_set(local_state, "cooldown_until", json_number(now_wall + local_remaining));
+        json_set(local_state, "remaining_seconds", json_number(local_remaining));
+        json_t *errv = cc_state_get(state, "_last_summary_error");
+        json_set(local_state, "error", errv ? json_copy(errv) : json_null());
+        if (!refresh) return local_state;
+    }
+    json_t *args = json_object();
+    const char *cur_sid = cc_state_str(state, "_session_id", "");
+    json_set(args, "session_id", json_string(cur_sid ? cur_sid : ""));
+    json_t *store_state = seam(io, "get_compression_failure_cooldown", args);
+    if (cc_flow_raised(store_state)) {
+        if (refresh) cc_state_set_bool(state, "_last_cooldown_refresh_was_authoritative", false);
+        json_free(store_state);
+        return local_state ? local_state : json_null();
+    }
+    if (refresh) cc_state_set_bool(state, "_last_cooldown_refresh_was_authoritative", true);
+    double remaining = 0.0;
+    if (store_state && store_state->type == JSON_OBJECT) {
+        json_t *rv = json_obj_get(store_state, "remaining_seconds");
+        if (cc_state_truthy(rv) && rv->type == JSON_NUMBER)
+            remaining = rv->num_val;
+    }
+    if (remaining <= 0) {
+        json_t *pf = cc_state_get(state, "_cooldown_persist_failed");
+        int persist_failed = cc_state_truthy(pf);
+        if (refresh && local_state && persist_failed) {
+            json_free(store_state);
+            return local_state;
+        }
+        if (refresh) {
+            cc_state_set_num(state, "_summary_failure_cooldown_until", 0.0);
+            cc_state_set_null(state, "_last_summary_error");
+        }
+        json_free(store_state);
+        json_free(local_state);
+        return json_null();
+    }
+    if (is_hygiene_preagent_only_cooldown(json_obj_get(store_state, "error"))) {
+        cc_state_set_num(state, "_summary_failure_cooldown_until", 0.0);
+        cc_state_set_null(state, "_last_summary_error");
+        json_free(store_state);
+        json_free(local_state);
+        return json_null();
+    }
+    cc_state_set_num(state, "_summary_failure_cooldown_until", now_mono + remaining);
+    json_t *errv = json_obj_get(store_state, "error");
+    if (errv) cc_state_set(state, "_last_summary_error", json_copy(errv));
+    else cc_state_set_null(state, "_last_summary_error");
+    cc_state_set_bool(state, "_cooldown_persist_failed", false);
+    json_t *out = json_object();
+    json_t *uv = json_obj_get(store_state, "cooldown_until");
+    double until = (uv && uv->type == JSON_NUMBER) ? uv->num_val : 0.0;
+    json_set(out, "cooldown_until", json_number(until));
+    json_set(out, "remaining_seconds", json_number(remaining));
+    json_t *le = cc_state_get(state, "_last_summary_error");
+    json_set(out, "error", le ? json_copy(le) : json_null());
+    json_free(store_state);
+    json_free(local_state);
+    return out;
+}

@@ -3,11 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_active_compression_failure_cooldown",
+  "c_fn": "cc_flow_get_active_compression_failure_cooldown",
   "py_module": "agent/context_compressor.py",
   "py_fn": "get_active_compression_failure_cooldown",
   "inputs": [
-    "{\"error\": \"boom\"}"
+    "{\"local_in\": 100, \"error\": \"boom\"}",
+    "{\"local_in\": 100, \"error\": \"boom\", \"refresh\": true, \"persist_failed\": true, \"session_id\": \"s1\"}",
+    "{\"local_in\": 100, \"error\": \"boom\", \"refresh\": true, \"session_id\": \"s1\"}",
+    "{\"session_id\": \"s1\", \"store\": {\"cooldown_until\": 1893456000, \"remaining_seconds\": 120, \"error\": \"rate limited\"}}",
+    "{\"session_id\": \"s1\", \"store\": {\"cooldown_until\": 1893456000, \"remaining_seconds\": 120, \"error\": \"session hygiene compression timed out\"}}",
+    "{\"local_in\": 100, \"error\": \"boom\", \"refresh\": true, \"raise\": true, \"session_id\": \"s1\"}",
+    "{}",
+    "{\"session_id\": \"s1\", \"store\": {\"cooldown_until\": 0, \"remaining_seconds\": 0, \"error\": \"x\"}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Active cooldown local-state read.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new cc_flow_get_active_compression_failure_cooldown (local/refresh/store/hygiene arms; store via seam). wc_fast MATCH, 8 fixtures. Store-interface (_persistence) path unmeasured -- gate drives the session_db getter path."
 }
