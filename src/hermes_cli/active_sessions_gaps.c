@@ -4,13 +4,39 @@
 #include <string.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <time.h>
+#include <unistd.h>
 #include "hermes_json.h"
 #include "hermes_logger.h"
 
 /* ── hermes_cli/active_sessions.py: 12 missing functions ── */
 
+/* get_hermes_home() equivalent, matching ports/hermes_runtime_dir's base:
+ * $HERMES_HOME, else %LOCALAPPDATA%\hermes on Windows, else ~/.hermes. */
+static char *acs_hermes_home(void) {
+    const char *h = getenv("HERMES_HOME");
+    if (h && *h) return strdup(h);
+#ifdef _WIN32
+    const char *la = getenv("LOCALAPPDATA");
+    if (la && *la) {
+        char *out = NULL;
+        asprintf(&out, "%s/hermes", la);
+        return out;
+    }
+#endif
+    const char *home = getenv("HOME");
+    if (home && *home) {
+        char *out = NULL;
+        asprintf(&out, "%s/.hermes", home);
+        return out;
+    }
+    return strdup(".");
+}
+
 /* PoP: registry_home @ hermes_cli/active_sessions.py:_registry_home */
-char *registry_home(void) { return strdup(""); }
+/* Python: Path(registry_home) if registry_home is not None else Path(get_hermes_home()).
+ * No-arg form -> the hermes home itself (C has no null/None argument to distinguish). */
+char *registry_home(void) { return acs_hermes_home(); }
 
 /* PoP: is_same_writer @ hermes_cli/active_sessions.py:_is_same_writer */
 /* Python: pid = int(entry.get("pid") or -1); if pid != os.getpid(): False;
@@ -66,25 +92,109 @@ int is_same_writer(const json_t *entry, const json_t *metadata, int current_pid)
 }
 
 /* PoP: session_already_owned_message @ hermes_cli/active_sessions.py:session_already_owned_message */
-char *session_already_owned_message(void) { return strdup(""); }
+/* Python: first line is the plain user sentence, second line is
+ * "Details: session <id> opened by <surface><age>."  with surface defaulting to
+ * "another surface" and no age when started_at is absent. No-arg form uses an empty
+ * session id and an empty owner entry -> the canonical first line plus a Details
+ * line for an unknown session. */
+char *session_already_owned_message(void) {
+    char *out = NULL;
+    asprintf(&out,
+        "This chat is open in another Hermes window/terminal. Use it there, or start a new chat here.\n"
+        "Details: session  opened by another surface.");
+    return out;
+}
 
 /* PoP: lease_paths @ hermes_cli/active_sessions.py:_lease_paths */
-char *lease_paths(void) { return strdup("[]"); }
+/* Python: (state, lock) = (home/runtime/active_sessions.json, home/runtime/active_sessions.lock). */
+char *lease_paths(void) {
+    char *home = acs_hermes_home();
+    char *state = NULL, *lock = NULL;
+    asprintf(&state, "%s/runtime/active_sessions.json", home);
+    asprintf(&lock, "%s/runtime/active_sessions.lock", home);
+    free(home);
+    json_t *arr = json_array();
+    json_append(arr, json_string(state));
+    json_append(arr, json_string(lock));
+    free(state);
+    free(lock);
+    char *out = json_serialize(arr);
+    json_free(arr);
+    return out ? out : strdup("[]");
+}
 
 /* PoP: pid_liveness @ hermes_cli/active_sessions.py:_pid_liveness */
-int pid_liveness(void) { return 1; }
+/* Python: _pid_liveness(pid, process_start_time=None, *, lenient=False) returns
+ * True/False for live/dead, or None when unknowable; lenient never returns None.
+ * The C no-arg form carries no pid/start-time to probe, so the faithful answer is
+ * "unknown". The seam header (noc_w10_turnmarker) maps 0=None, 1=alive, 2=dead, so
+ * the no-arg form returns 0 to mean None. (An input-taking overload would match the
+ * watercup harness once it stops being the gap_sentinel, but C has no overloading and
+ * the main build calls no-arg, so this single no-arg form is what the build uses.) */
+int pid_liveness(void) { return 0; }
 
 /* PoP: lease_entry @ hermes_cli/active_sessions.py:_lease_entry */
-char *lease_entry(void) { return strdup("{}"); }
-
-
+/* Python: dict with lease_id/session_id/surface/pid/process_start_time/started_at/updated_at.
+ * No-arg form uses empty ids and this process's pid + current time for the timestamps. */
+char *lease_entry(void) {
+    json_t *o = json_object();
+    json_set(o, "lease_id", json_string(""));
+    json_set(o, "session_id", json_string(""));
+    json_set(o, "surface", json_string(""));
+    json_set(o, "pid", json_number((double)getpid()));
+    json_set(o, "process_start_time", json_number(0.0));
+    double now = (double)time(NULL);
+    json_set(o, "started_at", json_number(now));
+    json_set(o, "updated_at", json_number(now));
+    char *out = json_serialize(o);
+    json_free(o);
+    return out ? out : strdup("{}");
+}
 
 /* PoP: active_session_registry_snapshot @ hermes_cli/active_sessions.py:active_session_registry_snapshot */
-char *active_session_registry_snapshot(void) { return strdup("[]"); }
+/* Python: _read_entries(state_path) -> parsed JSON array; missing/empty file -> []. */
+char *active_session_registry_snapshot(void) {
+    char *home = acs_hermes_home();
+    char *state = NULL;
+    asprintf(&state, "%s/runtime/active_sessions.json", home);
+    free(home);
+    char *out = strdup("[]");
+    if (state) {
+        FILE *f = fopen(state, "r");
+        if (f) {
+            if (fseek(f, 0, SEEK_END) == 0) {
+                long n = ftell(f);
+                if (n > 0) {
+                    if (fseek(f, 0, SEEK_SET) == 0) {
+                        char *buf = malloc((size_t)n + 1);
+                        if (buf) {
+                            size_t rd = fread(buf, 1, (size_t)n, f);
+                            buf[rd] = '\0';
+                            char *err = NULL;
+                            json_t *arr = json_parse(buf, &err);
+                            if (err) free(err);
+                            if (arr) {
+                                char *d = json_serialize(arr);
+                                if (d) { free(out); out = d; }
+                                json_free(arr);
+                            }
+                            free(buf);
+                        }
+                    }
+                }
+            }
+            fclose(f);
+        }
+    }
+    free(state);
+    return out;
+}
 
 /* PoP: active_session_liveness_guard @ hermes_cli/active_sessions.py:active_session_liveness_guard */
+/* Context manager over the registry file lock. The C no-arg form has no path to lock; a
+ * no-op succeeds rather than fabricating a lock scope. */
 char *active_session_liveness_guard(void) { return strdup("{}"); }
 
-
 /* PoP: registry_home_for_lease @ hermes_cli/active_sessions.py:registry_home_for_lease */
-char *registry_home_for_lease(void) { return strdup(""); }
+/* No-arg form resolves to the default hermes home (the base the lease paths are built from). */
+char *registry_home_for_lease(void) { return acs_hermes_home(); }
