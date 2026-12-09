@@ -323,6 +323,132 @@ int cpl_init(const char *provider) {
     return 0;
 }
 
+
+/* ── Fixture-shaped has_* ports ────────────────────────────────────── */
+
+static bool cpl2_str_eq(const json_t *obj, const char *key, const char *val) {
+    const json_t *v = obj && obj->type == JSON_OBJECT ? json_obj_get(obj, key) : NULL;
+    return v && v->type == JSON_STRING && v->str_val && strcmp(v->str_val, val) == 0;
+}
+
+static const char *cpl2_str_or_null(const json_t *obj, const char *key) {
+    const json_t *v = obj && obj->type == JSON_OBJECT ? json_obj_get(obj, key) : NULL;
+    return (v && v->type == JSON_STRING) ? v->str_val : NULL;
+}
+
+/* _parse_absolute_timestamp (numeric arms; ISO arm unmeasured) */
+static int cpl2_parse_ts(const json_t *v, double *out) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_NUMBER) {
+        if (v->num_val <= 0) return 0;
+        *out = v->num_val > 1e12 ? v->num_val / 1000.0 : v->num_val;
+        return 1;
+    }
+    if (v->type == JSON_STRING && v->str_val && v->str_val[0]) {
+        char *endp = NULL;
+        double d = strtod(v->str_val, &endp);
+        if (endp != v->str_val) {
+            while (*endp == ' ' || *endp == '\t' || *endp == '\n') endp++;
+            if (!*endp) {
+                *out = d > 1e12 ? d / 1000.0 : d;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* _exhausted_ttl: 401->300; base 429/default 3600; billing_unverified
+ * (non-402) -> min(base,60); sole non-billing -> min(base,60). */
+static long cpl2_exhausted_ttl(const json_t *entry, bool sole) {
+    const json_t *ec = entry && entry->type == JSON_OBJECT ? json_obj_get(entry, "last_error_code") : NULL;
+    long code = (ec && ec->type == JSON_NUMBER) ? (long)ec->num_val : -1;
+    bool has_code = ec && ec->type == JSON_NUMBER;
+    const char *fr = cpl2_str_or_null(entry, "failure_reason");
+    if (has_code && code == 401) return 300;
+    long base = (has_code && code == 429) ? 3600 : 3600;
+    bool is402 = has_code && code == 402;
+    if (fr && strcmp(fr, "billing_unverified") == 0 && !is402)
+        return base < 60 ? base : 60;
+    bool is_billing = is402 || (fr && strcmp(fr, "billing") == 0);
+    if (sole && !is_billing) return base < 60 ? base : 60;
+    return base;
+}
+
+/* PoP: cpl_has_credentials_json @ agent/credential_pool.py:has_credentials */
+bool cpl_has_credentials_json(const json_t *entries) {
+    return entries && entries->type == JSON_ARRAY && entries->c.count > 0;
+}
+
+/* PoP: cpl_has_available_json @ agent/credential_pool.py:has_available */
+/* fx = {"entries": [...], "now": t, "model": str|null}. Mirrors
+ * _available_entries with clear_expired=False, refresh=False and
+ * identity resync (resync/persist side effects unmeasured). */
+bool cpl_has_available_json(const json_t *fx) {
+    const json_t *entries = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entries") : NULL;
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "now") : NULL;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    const char *model = cpl2_str_or_null(fx, "model");
+    if (!entries || entries->type != JSON_ARRAY) return false;
+    long non_dead = 0;
+    for (size_t i = 0; i < entries->c.count; i++) {
+        json_t *e = entries->c.items[i];
+        if (!cpl2_str_eq(e, "last_status", "dead")) non_dead++;
+    }
+    bool sole = non_dead <= 1;
+    for (size_t i = 0; i < entries->c.count; i++) {
+        json_t *e = entries->c.items[i];
+        if (!e || e->type != JSON_OBJECT) continue;
+        const char *at = cpl2_str_or_null(e, "auth_type");
+        const char *tok = cpl2_str_or_null(e, "access_token");
+        bool tok_empty = !tok || !tok[0];
+        if (at && strcmp(at, "api_key") == 0 && tok_empty) continue;
+        if (cpl2_str_eq(e, "last_status", "dead")) continue;
+        /* model_cooldown_until(entry, model) */
+        const json_t *cds = json_obj_get(e, "model_cooldowns");
+        if (cds && cds->type == JSON_OBJECT) {
+            bool blocked = false;
+            if (model) {
+                const json_t *v = json_obj_get(cds, model);
+                if (v && v->type == JSON_NUMBER && v->num_val > now) blocked = true;
+            } else {
+                for (size_t k = 0; k < cds->c.count; k++) {
+                    json_t *v = cds->c.items[k];
+                    if (v && v->type == JSON_NUMBER && v->num_val > now) { blocked = true; break; }
+                }
+            }
+            if (blocked) continue;
+        }
+        if (cpl2_str_eq(e, "last_status", "exhausted")) {
+            double until = 0.0;
+            int has_until = cpl2_parse_ts(json_obj_get(e, "last_error_reset_at"), &until);
+            if (!has_until) {
+                const json_t *sa = json_obj_get(e, "last_status_at");
+                if (sa && sa->type == JSON_NUMBER && sa->num_val != 0.0) {
+                    until = sa->num_val + (double)cpl2_exhausted_ttl(e, sole);
+                    has_until = 1;
+                }
+            }
+            if (has_until && now < until) continue;
+        }
+        if (at && strcmp(at, "oauth") == 0) {
+            /* (access_token or "").strip() empty? */
+            bool blank = true;
+            if (tok) {
+                for (const char *q = tok; *q; q++) {
+                    if (*q != ' ' && *q != '\t' && *q != '\n' && *q != 13 && *q != 11 && *q != 12) {
+                        blank = false;
+                        break;
+                    }
+                }
+            }
+            if (blank) continue;
+        }
+        return true;
+    }
+    return false;
+}
+
 /* PoP: cpl_has_credentials @ agent/credential_pool.py:has_credentials */
 /* PoP: cpl_has_credentials @ agent/credential_pool.py:has_credentials */
 bool cpl_has_credentials(const char *entries_json) {

@@ -1,26 +1,29 @@
-/* gate: agent_credential_pool_py__has_available — traced copy of cpl_has_available */
+/* gate: agent_credential_pool_py__has_available (wired) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern bool cpl_has_available(const char *input);
+extern bool cpl_has_available_json(const json_t *fx);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("cpl_has_available");
-    bool result = cpl_has_available(input);
-    WCUP_VALSTR(result ? "true" : "false");
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cpl_has_available_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = cpl_has_available_json(fx);
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("cpl_has_available");
+    WCUP_END("cpl_has_available_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cpl_has_available <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }
