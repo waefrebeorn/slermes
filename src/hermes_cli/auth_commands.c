@@ -234,3 +234,265 @@ int hermes_cli_auth_commands_u_interactive_strategy(const char *arg) {
     printf("Set %s strategy to: %s\n", arg, t1 ? t1 + 1 : "fill_first");
     return 0;
 }
+
+/* ── Fixture-shaped exhausted-status port ──────────────────────────── */
+
+static bool ace_is_ws(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 11 || c == 12;
+}
+
+/* Python str() for scalars (dead-arm reason). Returns malloc'd. */
+static char *ace_py_str(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return strdup("");
+    if (v->type == JSON_STRING) return strdup(v->str_val ? v->str_val : "");
+    if (v->type == JSON_BOOL) return strdup(v->bool_val ? "True" : "False");
+    if (v->type == JSON_NUMBER) {
+        double x = v->num_val;
+        char tmp[64];
+        if (x == (double)(long long)x && x > -9.0e18 && x < 9.0e18) {
+            snprintf(tmp, sizeof(tmp), "%lld", (long long)x);
+            return strdup(tmp);
+        }
+        int prec;
+        for (prec = 15; prec <= 17; prec++) {
+            snprintf(tmp, sizeof(tmp), "%.*g", prec, x);
+            if (strtod(tmp, NULL) == x) break;
+        }
+        return strdup(tmp);
+    }
+    return strdup("");
+}
+
+static char *ace_strip_dup(const char *s) {
+    while (*s && ace_is_ws(*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && ace_is_ws(s[len - 1])) len--;
+    char *out = malloc(len + 1);
+    memcpy(out, s, len);
+    out[len] = '\0';
+    return out;
+}
+
+static char *ace_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    for (char *q = out; *q; q++)
+        if (*q >= 'A' && *q <= 'Z') *q = (char)(*q + 32);
+    return out;
+}
+
+static bool ace_parse_absolute(const json_t *v, double *out) {
+    if (!v || v->type == JSON_NULL) return false;
+    if (v->type == JSON_BOOL) return false;
+    if (v->type == JSON_NUMBER) {
+        double numeric = v->num_val;
+        if (numeric <= 0) return false;
+        *out = numeric > 1000000000000.0 ? numeric / 1000.0 : numeric;
+        return true;
+    }
+    if (v->type == JSON_STRING && v->str_val) {
+        char *raw = ace_strip_dup(v->str_val);
+        if (!*raw) { free(raw); return false; }
+        char *ep = NULL;
+        double numeric = strtod(raw, &ep);
+        if (ep && *ep == '\0' && ep != raw) {
+            free(raw);
+            *out = numeric > 1000000000000.0 ? numeric / 1000.0 : numeric;
+            return true;
+        }
+        /* ISO-8601 subset: YYYY-MM-DD[T ]HH:MM:SS[.frac][Z|+HH:MM|-HH:MM] */
+        int Y = 0, Mo = 0, D = 0, H = 0, Mi = 0;
+        double S = 0;
+        int off_h = 0, off_m = 0, sign = 1;
+        bool has_tz = false;
+        char extra = 0;
+        int consumed = 0;
+        int n = sscanf(raw, "%4d-%2d-%2d%c%2d:%2d:%lf%n", &Y, &Mo, &D, &extra, &H, &Mi, &S, &consumed);
+        bool ok = n >= 7 && consumed > 0;
+        const char *rest = ok ? raw + consumed : "";
+        if (ok && *rest == 'Z') {
+            has_tz = true;
+            rest++;
+        } else if (ok && (*rest == '+' || *rest == '-')) {
+            sign = (*rest == '-') ? -1 : 1;
+            int oh = 0, om = 0, oc = 0;
+            if (sscanf(rest + 1, "%2d:%2d%n", &oh, &om, &oc) == 2) {
+                off_h = oh;
+                off_m = om;
+                has_tz = true;
+                rest += 1 + oc;
+            }
+        }
+        if (ok && *rest != '\0') ok = false;
+        free(raw);
+        if (!ok || !has_tz) return false;
+        /* days from civil (Howard Hinnant algorithm) */
+        int y = (Mo <= 2) ? Y - 1 : Y;
+        int era = (y >= 0 ? y : y - 399) / 400;
+        unsigned yoe = (unsigned)(y - era * 400);
+        unsigned doy = (153u * (unsigned)(Mo > 2 ? Mo - 3 : Mo + 9) + 2) / 5 + (unsigned)(D - 1);
+        unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+        long days = (long)era * 146097 + (long)doe - 719468;
+        double epoch = (double)days * 86400.0 + H * 3600.0 + Mi * 60.0 + S
+                     - sign * (off_h * 3600.0 + off_m * 60.0);
+        *out = epoch;
+        return true;
+    }
+    return false;
+}
+
+static long ace_exhausted_ttl(const json_t *codev, const json_t *frv) {
+    long code = -1;
+    if (codev && codev->type == JSON_NUMBER) code = (long)codev->num_val;
+    const char *fr = (frv && frv->type == JSON_STRING && frv->str_val) ? frv->str_val : NULL;
+    if (code == 401) return 300;
+    long base = (code == 429) ? 3600 : 3600;
+    if (fr && strcmp(fr, "billing_unverified") == 0 && code != 402)
+        return base < 60 ? base : 60;
+    return base;
+}
+
+/* PoP: ac_format_exhausted_json @ hermes_cli/auth_commands.py:_format_exhausted_status */
+/* fx = {"entry": {...}, "now": float} → malloc'd status suffix string */
+char *ac_format_exhausted_json(const json_t *fx) {
+    const json_t *e = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entry") : NULL;
+    const json_t *ls = e && e->type == JSON_OBJECT ? json_obj_get(e, "last_status") : NULL;
+    const char *status = (ls && ls->type == JSON_STRING && ls->str_val) ? ls->str_val : "";
+    if (strcmp(status, "dead") == 0) {
+        const json_t *rv = e ? json_obj_get(e, "last_error_reason") : NULL;
+        char *rs = ace_py_str(rv);
+        char *stripped = ace_strip_dup(rs);
+        free(rs);
+        char *out = NULL;
+        asprintf(&out, " signed out%s (left rotation; sign in again)",
+                 *stripped ? " " : "");
+        if (*stripped) {
+            char *out2 = NULL;
+            asprintf(&out2, " signed out %s (left rotation; sign in again)", stripped);
+            free(out);
+            out = out2;
+        }
+        free(stripped);
+        return out;
+    }
+    if (strcmp(status, "exhausted") != 0) return strdup("");
+    /* classify */
+    const json_t *codev = e ? json_obj_get(e, "last_error_code") : NULL;
+    const json_t *reasonv = e ? json_obj_get(e, "last_error_reason") : NULL;
+    const json_t *msgv = e ? json_obj_get(e, "last_error_message") : NULL;
+    char *rs0 = ace_py_str(reasonv);
+    char *rs1 = ace_strip_dup(rs0);
+    free(rs0);
+    char *reason_low = ace_lower_dup(rs1);
+    free(rs1);
+    char *ms0 = ace_py_str(msgv);
+    char *ms1 = ace_strip_dup(ms0);
+    free(ms0);
+    char *msg_low = ace_lower_dup(ms1);
+    free(ms1);
+    static const char *const RL_TOKENS[] = {"rate_limit", "usage_limit", "quota", "exhausted", NULL};
+    static const char *const RL_MSG[] = {"rate limit", "usage limit", "quota", "too many requests", NULL};
+    static const char *const AF_REASON[] = {"invalid_token", "invalid_grant", "unauthorized", "forbidden", "auth", NULL};
+    static const char *const AF_MSG[] = {"unauthorized", "forbidden", "expired", "revoked", "invalid token", "authentication", NULL};
+    const char *label = "exhausted";
+    bool retry_window = true;
+    long code_num = -1;
+    bool code_is_num = codev && codev->type == JSON_NUMBER;
+    if (code_is_num) code_num = (long)codev->num_val;
+    bool rl = (code_is_num && code_num == 429);
+    for (int i = 0; RL_TOKENS[i] && !rl; i++) if (strstr(reason_low, RL_TOKENS[i])) rl = true;
+    for (int i = 0; RL_MSG[i] && !rl; i++) if (strstr(msg_low, RL_MSG[i])) rl = true;
+    if (rl) {
+        label = "rate-limited";
+        retry_window = true;
+    } else {
+        bool af = (code_is_num && (code_num == 401 || code_num == 403));
+        for (int i = 0; AF_REASON[i] && !af; i++) if (strstr(reason_low, AF_REASON[i])) af = true;
+        for (int i = 0; AF_MSG[i] && !af; i++) if (strstr(msg_low, AF_MSG[i])) af = true;
+        if (af) {
+            label = "auth failed";
+            retry_window = false;
+        }
+    }
+    free(reason_low);
+    free(msg_low);
+    /* head */
+    char reason_text[1024] = "";
+    if (reasonv && reasonv->type == JSON_STRING && reasonv->str_val) {
+        char *t = ace_strip_dup(reasonv->str_val);
+        if (*t) snprintf(reason_text, sizeof(reason_text), " %s", reasonv->str_val);
+        free(t);
+    }
+    char code_text[64] = "";
+    bool code_truthy = false;
+    if (codev) {
+        switch (codev->type) {
+        case JSON_BOOL: code_truthy = codev->bool_val; break;
+        case JSON_NUMBER: code_truthy = codev->num_val != 0.0; break;
+        case JSON_STRING: code_truthy = codev->str_val && codev->str_val[0] != '\0'; break;
+        default: code_truthy = false; break;
+        }
+    }
+    if (code_truthy) {
+        char *cs = ace_py_str(codev);
+        snprintf(code_text, sizeof(code_text), " (%s)", cs);
+        free(cs);
+    }
+    char head[1200];
+    snprintf(head, sizeof(head), " %s%s%s", label, reason_text, code_text);
+    if (!retry_window) {
+        char *out = NULL;
+        asprintf(&out, "%s (re-auth may be required)", head);
+        return out;
+    }
+    double until = 0;
+    bool has_until = false;
+    const json_t *resetv = e ? json_obj_get(e, "last_error_reset_at") : NULL;
+    if (ace_parse_absolute(resetv, &until)) {
+        has_until = true;
+    } else {
+        const json_t *sav = e ? json_obj_get(e, "last_status_at") : NULL;
+        bool sav_truthy = false;
+        if (sav) {
+            switch (sav->type) {
+            case JSON_BOOL: sav_truthy = sav->bool_val; break;
+            case JSON_NUMBER: sav_truthy = sav->num_val != 0.0; break;
+            case JSON_STRING: sav_truthy = sav->str_val && sav->str_val[0] != '\0'; break;
+            default: sav_truthy = sav->c.count > 0; break;
+            }
+        }
+        if (sav_truthy && sav->type == JSON_NUMBER) {
+            until = sav->num_val + (double)ace_exhausted_ttl(codev,
+                        e ? json_obj_get(e, "failure_reason") : NULL);
+            has_until = true;
+        }
+    }
+    if (!has_until) return strdup(head);
+    const json_t *nowv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "now") : NULL;
+    double now = (nowv && nowv->type == JSON_NUMBER) ? nowv->num_val : 0.0;
+    double diff = until - now;
+    long remaining = diff <= 0 ? 0 : (long)diff + ((double)(long)diff < diff ? 1 : 0);
+    if (remaining < 0) remaining = 0;
+    if (remaining <= 0) {
+        char *out = NULL;
+        asprintf(&out, "%s (ready to retry)", head);
+        return out;
+    }
+    long seconds = remaining % 60;
+    long minutes = (remaining / 60) % 60;
+    long hours = (remaining / 3600) % 24;
+    long days = remaining / 86400;
+    long vals[4] = {days, hours, minutes, seconds};
+    const char *units[4] = {"d", "h", "m", "s"};
+    int first = 3;
+    for (int i = 0; i < 4; i++) if (vals[i] || i == 3) { first = i; break; }
+    char wait[128] = "";
+    for (int i = first; i < first + 2 && i < 4; i++) {
+        char part[32];
+        snprintf(part, sizeof(part), "%ld%s", vals[i], units[i]);
+        if (i > first) strcat(wait, " ");
+        strcat(wait, part);
+    }
+    char *out = NULL;
+    asprintf(&out, "%s (%s left)", head, wait);
+    return out;
+}
