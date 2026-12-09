@@ -691,23 +691,44 @@ bool is_background_review_enabled(const json_t *task_cfg)
 
 /* PoP: snapshot_review_usage @ agent/background_review.py:snapshot_review_usage
  * Snapshot in-memory usage counters from a review fork (pre-close).
- * ``review_agent`` mirrors the fork counter fields. */
+ * Python: identity fields (model/provider/base_url) pass through with
+ * None default; counters are int(session_<key> or 0) -- floats
+ * truncate, numeric strings parse, bools are 1/0, missing/None/empty
+ * are 0, an unparseable string raises ValueError (NULL here, the
+ * harness renders the exception name); estimated_cost_usd passes
+ * through session_estimated_cost_usd with None default. */
 json_t *snapshot_review_usage(const json_t *review_agent)
 {
     json_t *out = json_object();
     if (!out) return NULL;
-    static const char *fields[] = {
-        "model", "provider", "base_url",
+    static const char *identity[] = { "model", "provider", "base_url" };
+    for (size_t i = 0; i < sizeof(identity) / sizeof(identity[0]); i++) {
+        const json_t *v = review_agent ? json_obj_get(review_agent, identity[i]) : NULL;
+        json_set(out, identity[i], v ? json_copy(v) : json_null());
+    }
+    static const char *counters[] = {
         "input_tokens", "output_tokens", "cache_read_tokens",
         "cache_write_tokens", "reasoning_tokens", "api_calls",
-        "estimated_cost_usd",
     };
-    for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); i++) {
-        const json_t *v = review_agent ? json_obj_get(review_agent, fields[i]) : NULL;
-        if (v) json_set(out, fields[i], json_copy(v));
-        else if (i >= 3)
-            json_set(out, fields[i], json_number(0));   /* numeric counters */
+    for (size_t i = 0; i < sizeof(counters) / sizeof(counters[0]); i++) {
+        char sfield[64];
+        snprintf(sfield, sizeof(sfield), "session_%s", counters[i]);
+        const json_t *v = review_agent ? json_obj_get(review_agent, sfield) : NULL;
+        long budget = 0;
+        if (v && v->type == JSON_NUMBER) {
+            budget = (long)v->num_val;
+        } else if (v && v->type == JSON_BOOL) {
+            budget = v->bool_val ? 1 : 0;
+        } else if (v && v->type == JSON_STRING && v->str_val) {
+            if (v->str_val[0] && !brv_py_int_of_string(v->str_val, &budget)) {
+                json_free(out);
+                return NULL;   /* Python ValueError */
+            }
+        }
+        json_set(out, counters[i], json_number((double)budget));
     }
+    const json_t *est = review_agent ? json_obj_get(review_agent, "session_estimated_cost_usd") : NULL;
+    json_set(out, "estimated_cost_usd", est ? json_copy(est) : json_null());
     return out;
 }
 

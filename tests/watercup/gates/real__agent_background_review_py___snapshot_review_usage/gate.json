@@ -7,7 +7,13 @@
   "py_module": "agent/background_review.py",
   "py_fn": "_snapshot_review_usage",
   "inputs": [
-    "{\"expected\": \"count:10\"}"
+    "{}",
+    "{\"agent\":{\"model\":\"m1\",\"provider\":\"anthropic\",\"base_url\":\"https://x\",\"session_input_tokens\":100,\"session_output_tokens\":50,\"session_cache_read_tokens\":10,\"session_cache_write_tokens\":5,\"session_reasoning_tokens\":3,\"session_api_calls\":2,\"session_estimated_cost_usd\":2.5}}",
+    "{\"agent\":{\"session_input_tokens\":\"42\"}}",
+    "{\"agent\":{\"session_input_tokens\":5.9}}",
+    "{\"agent\":{\"session_input_tokens\":\"abc\"}}",
+    "{\"agent\":{\"model\":123}}",
+    "{\"agent\":{\"session_estimated_cost_usd\":\"0.001\",\"session_api_calls\":3}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): harness wired to snapshot_review_usage (background_review_ports.c) with twin strengthened to materialize the agent from the fixture and render snapshot values (the generated twin passed a fixed namespace and rendered only key count); 7 cases (absent agent defaults, full counters + estimated cost passthrough, numeric-string counter, float truncation, unparseable string -> exc:ValueError both sides, numeric model passthrough, string estimated cost passthrough). Port fixes: counters are now sourced from session_<key> fields (was plain keys), coerced via Python int() semantics (float trunc, bool 1/0, strict string parse; unparseable -> NULL mirroring ValueError), identity fields default to null instead of being omitted, and estimated_cost_usd reads session_estimated_cost_usd with null default (was 0).",
   "note": "PORTED (measured shape). Snapshot review usage arm (probe-adjusted)."
 }
