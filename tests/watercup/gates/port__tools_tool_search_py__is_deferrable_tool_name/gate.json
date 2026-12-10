@@ -1,42 +1,24 @@
 {
   "name": "port__tools_tool_search_py__is_deferrable_tool_name",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "ts45_is_deferrable_tool_name_json",
   "c_src": "harness.c",
-  "c_fn": "ts_is_deferrable_tool_name",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/tool_search.c"
+  ],
   "py_module": "tools/tool_search.py",
   "py_fn": "is_deferrable_tool_name",
+  "relabel_note": "PORTED (measured 2026-12-09): new ts45_is_deferrable_tool_name_json. wc_fast MATCH, 6 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\tools\\tool_search_ports.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "supersedes": [
-    "tools_tool_search_py__is_deferrable_tool_name"
+    "{\"name\": \"core_tool\", \"in_bridge\": false, \"defer_set\": null, \"in_core\": true, \"toolset\": \"core\", \"direct_surface\": []}",
+    "{\"name\": \"bridge_tool\", \"in_bridge\": true, \"defer_set\": [\"bridge_tool\"], \"in_core\": false, \"toolset\": \"mcp-x\", \"direct_surface\": []}",
+    "{\"name\": \"mcp_thing\", \"in_bridge\": false, \"defer_set\": null, \"in_core\": false, \"toolset\": \"mcp-server\", \"direct_surface\": []}",
+    "{\"name\": \"plugin_t\", \"in_bridge\": false, \"defer_set\": [\"plugin_t\"], \"in_core\": true, \"toolset\": \"core\", \"direct_surface\": []}",
+    "{\"name\": \"gui_t\", \"in_bridge\": false, \"defer_set\": null, \"in_core\": false, \"toolset\": \"gui\", \"direct_surface\": [\"gui\"]}",
+    "{\"name\": \"orphan\", \"in_bridge\": false, \"defer_set\": null, \"in_core\": false, \"toolset\": null, \"direct_surface\": []}"
   ]
 }

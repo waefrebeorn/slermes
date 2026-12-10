@@ -1645,3 +1645,47 @@ int tools_tool_search_u_safe_float(const char *arg) {
     printf("%g\n", d);
     return 0;
 }
+
+/* ── Fixture-shaped tool-search port (batch 45) ────────────────────── */
+
+/* PoP: ts45_is_deferrable_tool_name_json @ tools/tool_search.py:is_deferrable_tool_name */
+/* fx = {"name": str, "in_bridge": bool, "defer_set": [str]|null, "in_core": bool,
+ *       "toolset": str|null, "direct_surface": [str]} */
+bool ts45_is_deferrable_tool_name_json(const json_t *fx) {
+    const char *name = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(fx, "name");
+        if (v && v->type == JSON_STRING && v->str_val) name = v->str_val;
+        bool in_bridge = false, in_core = false;
+        v = json_obj_get(fx, "in_bridge");
+        if (v && v->type == JSON_BOOL) in_bridge = v->bool_val;
+        if (in_bridge) return false;
+        const json_t *defer_set = json_obj_get(fx, "defer_set");
+        if (defer_set && defer_set->type == JSON_ARRAY) {
+            for (size_t i = 0; i < defer_set->c.count; i++) {
+                const json_t *t = defer_set->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val &&
+                    strcmp(t->str_val, name) == 0)
+                    return true;
+            }
+        }
+        v = json_obj_get(fx, "in_core");
+        if (v && v->type == JSON_BOOL) in_core = v->bool_val;
+        if (in_core) return false;
+        const json_t *tsv = json_obj_get(fx, "toolset");
+        if (!tsv || tsv->type != JSON_STRING || !tsv->str_val) return false;
+        const char *toolset = tsv->str_val;
+        if (strncmp(toolset, "mcp-", 4) == 0) return true;
+        const json_t *ds = json_obj_get(fx, "direct_surface");
+        if (ds && ds->type == JSON_ARRAY) {
+            for (size_t i = 0; i < ds->c.count; i++) {
+                const json_t *t = ds->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val &&
+                    strcmp(t->str_val, toolset) == 0)
+                    return false;
+            }
+        }
+        return true;
+    }
+    return false;
+}

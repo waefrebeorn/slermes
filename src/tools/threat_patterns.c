@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * port_tools_threat_patterns.c — faithful C port of tools/threat_patterns.py.
  *
@@ -281,4 +283,25 @@ char *cli_tools_threat_patterns_first_threat_message(const char *content, const 
 
     free(pid);
     return msg;
+}
+
+/* ── Fixture-shaped threat-pattern port (batch 45) ─────────────────── */
+
+/* PoP: tp45_first_threat_message_json @ tools/threat_patterns.py:first_threat_message */
+/* fx = {"findings": [str]} — scan_for_threats seam */
+char *tp45_first_threat_message_json(const json_t *fx) {
+    const json_t *fv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "findings") : NULL;
+    if (!fv || fv->type != JSON_ARRAY || fv->c.count == 0) return strdup("null");
+    const json_t *f0 = fv->c.items[0];
+    const char *pid = (f0 && f0->type == JSON_STRING && f0->str_val) ? f0->str_val : "";
+    const char *prefix = "invisible_unicode_";
+    size_t pl = strlen(prefix);
+    if (strncmp(pid, prefix, pl) == 0) {
+        char *out = NULL;
+        asprintf(&out, "Blocked: content contains invisible unicode character %s (possible injection).", pid + pl);
+        return out;
+    }
+    char *out = NULL;
+    asprintf(&out, "Blocked: content matches threat pattern '%s'. Content is injected into the system prompt and must not contain injection or exfiltration payloads.", pid);
+    return out;
 }

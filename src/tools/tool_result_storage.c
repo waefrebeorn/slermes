@@ -511,3 +511,56 @@ char *tools_tool_result_storage_sandbox_visible_spillover_path(
     fclose(fp);
     return strdup(marker + 1); /* cache/spillover/<file>, relative to mount */
 }
+
+/* ── Fixture-shaped result-storage ports (batch 45) ────────────────── */
+
+/* PoP: trs45_resolve_storage_dir_json @ tools/results.py:_resolve_storage_dir */
+/* fx = {"has_getter": bool, "temp_dir": str|null, "raises": bool, "storage_dir": str} */
+char *trs45_resolve_storage_dir_json(const json_t *fx) {
+    const char *temp_dir = NULL;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *hv = json_obj_get(fx, "has_getter");
+        const json_t *rv = json_obj_get(fx, "raises");
+        bool has_getter = hv && hv->type == JSON_BOOL && hv->bool_val;
+        bool raises = rv && rv->type == JSON_BOOL && rv->bool_val;
+        if (has_getter && !raises) {
+            const json_t *tv = json_obj_get(fx, "temp_dir");
+            if (tv && tv->type == JSON_STRING && tv->str_val && tv->str_val[0])
+                temp_dir = tv->str_val;
+        }
+    }
+    if (temp_dir) {
+        char trimmed[1600];
+        snprintf(trimmed, sizeof(trimmed), "%s", temp_dir);
+        size_t len = strlen(trimmed);
+        while (len > 0 && trimmed[len - 1] == '/') trimmed[--len] = '\0';
+        const char *base = len ? trimmed : "/";
+        char *out = NULL;
+        asprintf(&out, "%s/hermes-results", base);
+        return out;
+    }
+    const json_t *sv = fx ? json_obj_get(fx, "storage_dir") : NULL;
+    const char *sd = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    return strdup(sd);
+}
+
+/* PoP: trs45_get_spillover_dir_json @ tools/results.py:get_spillover_dir */
+/* fx = {"home": str, "subdir": str} */
+char *trs45_get_spillover_dir_json(const json_t *fx) {
+    const char *home = "", *subdir = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "home");
+        if (v && v->type == JSON_STRING && v->str_val) home = v->str_val;
+        v = json_obj_get(fx, "subdir");
+        if (v && v->type == JSON_STRING && v->str_val) subdir = v->str_val;
+    }
+    char hn[1600], sn[512];
+    snprintf(hn, sizeof(hn), "%s", home);
+    snprintf(sn, sizeof(sn), "%s", subdir);
+    for (size_t i = 0; hn[i]; i++) if (hn[i] == '/') hn[i] = '\\';
+    for (size_t i = 0; sn[i]; i++) if (sn[i] == '/') sn[i] = '\\';
+    char *out = NULL;
+    asprintf(&out, "%s\\%s", hn, sn);
+    return out;
+}

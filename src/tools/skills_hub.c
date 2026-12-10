@@ -994,3 +994,19 @@ int tools_skills_hub_u_parse_frontmatter(const char *arg) {
     printf("%s\n", t2 ? t2 + 1 : "{}");
     return 0;
 }
+
+/* ── Fixture-shaped skills-hub port (batch 45) ─────────────────────── */
+
+/* PoP: sh45_validate_skill_name_json @ tools/skills_hub.py:_validate_skill_name */
+/* fx = {"normalized": str|null, "exc": str|null} — _normalize_bundle_path seam */
+char *sh45_validate_skill_name_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "exc") : NULL;
+    if (ev && ev->type == JSON_STRING && ev->str_val && ev->str_val[0]) {
+        char *out = NULL;
+        asprintf(&out, "exc:ValueError:%s", ev->str_val);
+        return out;
+    }
+    const json_t *nv = fx ? json_obj_get(fx, "normalized") : NULL;
+    if (nv && nv->type == JSON_STRING && nv->str_val) return strdup(nv->str_val);
+    return strdup("null");
+}

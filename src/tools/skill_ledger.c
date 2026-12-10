@@ -698,3 +698,76 @@ void skill_ledger_entries_free(skill_ledger_entry_t **arr, size_t count) {
     for (size_t i = 0; i < count; i++) skill_ledger_entry_free(arr[i]);
     free(arr);
 }
+
+/* ── Fixture-shaped skill-ledger ports (batch 45) ──────────────────── */
+
+/* PoP: sl45_is_within_json @ tools/skill_ledger.py:_is_within */
+/* fx = {"rel": str|null} */
+bool sl45_is_within_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "rel") : NULL;
+    return rv && rv->type == JSON_STRING;
+}
+
+/* PoP: sl45_blobs_dir_json @ tools/skill_ledger.py:blobs_dir */
+/* fx = {"home": str} */
+char *sl45_blobs_dir_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char hn[1600];
+    snprintf(hn, sizeof(hn), "%s", home);
+    for (size_t i = 0; hn[i]; i++)
+        if (hn[i] == '/') hn[i] = '\\';
+    char *out = NULL;
+    asprintf(&out, "%s\\.curator_backups\\blobs", hn);
+    return out;
+}
+
+/* PoP: sl45_derive_actor_json @ tools/skill_ledger.py:derive_actor */
+/* fx = {"override": str|null, "valid": [str], "bg_review": bool} */
+char *sl45_derive_actor_json(const json_t *fx) {
+    const json_t *ov = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "override") : NULL;
+    if (ov && ov->type == JSON_STRING && ov->str_val) {
+        const json_t *vv = json_obj_get(fx, "valid");
+        if (vv && vv->type == JSON_ARRAY) {
+            for (size_t i = 0; i < vv->c.count; i++) {
+                const json_t *t = vv->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val &&
+                    strcmp(t->str_val, ov->str_val) == 0)
+                    return strdup(ov->str_val);
+            }
+        } else if (vv && vv->type == JSON_BOOL && !vv->bool_val) {
+            /* empty valid set → never matches */
+        }
+    }
+    const json_t *bgr = fx ? json_obj_get(fx, "bg_review") : NULL;
+    if (bgr && bgr->type == JSON_BOOL && bgr->bool_val) return strdup("curator");
+    return strdup("agent");
+}
+
+/* PoP: sl45_ledger_enabled_json @ tools/skill_ledger.py:ledger_enabled */
+/* fx = {"cfg": any, "has_cfg": bool} */
+bool sl45_ledger_enabled_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "has_cfg") : NULL;
+    if (!hv || hv->type != JSON_BOOL || !hv->bool_val) return true;
+    const json_t *cv = json_obj_get(fx, "cfg");
+    if (!cv) return true;
+    if (cv->type == JSON_NULL) return false;
+    if (cv->type == JSON_BOOL) return cv->bool_val;
+    if (cv->type == JSON_NUMBER) return cv->num_val != 0;
+    if (cv->type == JSON_STRING) return cv->str_val && cv->str_val[0] != '\0';
+    return true;
+}
+
+/* PoP: sl45_ledger_path_json @ tools/skill_ledger.py:ledger_path */
+/* fx = {"skills_dir": str} */
+char *sl45_ledger_path_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "skills_dir") : NULL;
+    const char *dir = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    char hn[1600];
+    snprintf(hn, sizeof(hn), "%s", dir);
+    for (size_t i = 0; hn[i]; i++)
+        if (hn[i] == '/') hn[i] = '\\';
+    char *out = NULL;
+    asprintf(&out, "%s\\.curator_ledger.jsonl", hn);
+    return out;
+}

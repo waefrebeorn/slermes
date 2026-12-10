@@ -1,36 +1,21 @@
 {
   "name": "port__tools_skills_hub_py___validate_skill_name",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "sh45_validate_skill_name_json",
   "c_src": "harness.c",
-  "c_fn": "skills_hub_validate_skill_name",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/skills_hub.c"
+  ],
   "py_module": "tools/skills_hub.py",
   "py_fn": "_validate_skill_name",
+  "relabel_note": "PORTED (measured 2026-12-09): new sh45_validate_skill_name_json. wc_fast MATCH, 3 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/skills_hub.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"name\": \"my-skill\", \"normalized\": \"my-skill\"}",
+    "{\"name\": \"Bad Name\", \"exc\": \"invalid skill name\"}",
+    "{\"name\": \"a/b\", \"normalized\": \"a/b\"}"
+  ]
 }

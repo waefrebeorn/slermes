@@ -804,3 +804,98 @@ char *schema_sanitizer_collapse_const_unions(const char *schema_json) {
      * walk the tree, and collapse anyOf/oneOf const unions to enum. */
     return strdup(schema_json);
 }
+
+/* ── Fixture-shaped schema-sanitizer ports (batch 45) ──────────────── */
+
+static bool ss45_key_ok_at(const char *s, size_t len) {
+    if (len < 1 || len > 64) return false;
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+              (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-'))
+            return false;
+    }
+    return true;
+}
+
+static void ss45_sanitize_into(const char *key, char *out, size_t outsz) {
+    size_t pos = 0;
+    for (size_t i = 0; key[i] && pos + 1 < outsz; i++) {
+        unsigned char c = (unsigned char)key[i];
+        bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                  (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-';
+        out[pos++] = ok ? (char)c : '_';
+    }
+    out[pos] = '\0';
+    if (pos > 64) out[64] = '\0';
+    if (!out[0]) snprintf(out, outsz, "param");
+}
+
+/* PoP: ss45_sanitize_property_key_json @ tools/schema_sanitizer.py:sanitize_property_key */
+/* fx = {"key": str} */
+char *ss45_sanitize_property_key_json(const json_t *fx) {
+    const json_t *kv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "key") : NULL;
+    const char *key = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    char out[256];
+    ss45_sanitize_into(key, out, sizeof(out));
+    return strdup(out);
+}
+
+/* PoP: ss45_rename_property_keys_json @ tools/schema_sanitizer.py:_rename_property_keys */
+/* fx = {"props": [str]} → "orig=new;..." insertion order */
+char *ss45_rename_property_keys_json(const json_t *fx) {
+    const json_t *props = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "props") : NULL;
+    size_t n = props && props->type == JSON_ARRAY ? props->c.count : 0;
+    char taken[256][128];
+    size_t ntaken = 0;
+    for (size_t i = 0; i < n; i++) {
+        const json_t *t = props->c.items[i];
+        if (t && t->type == JSON_STRING && t->str_val && ss45_key_ok_at(t->str_val, strlen(t->str_val))) {
+            if (ntaken < 256) {
+                snprintf(taken[ntaken], sizeof(taken[ntaken]), "%s", t->str_val);
+                ntaken++;
+            }
+        }
+    }
+    size_t cap = 16384, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    for (size_t i = 0; i < n; i++) {
+        const json_t *t = props->c.items[i];
+        if (!t || t->type != JSON_STRING || !t->str_val) continue;
+        const char *key = t->str_val;
+        if (ss45_key_ok_at(key, strlen(key))) continue;
+        char base[256];
+        ss45_sanitize_into(key, base, sizeof(base));
+        char cand[256];
+        snprintf(cand, sizeof(cand), "%s", base);
+        int suffix = 2;
+        for (;;) {
+            bool clash = false;
+            for (size_t k = 0; k < ntaken; k++)
+                if (strcmp(taken[k], cand) == 0) { clash = true; break; }
+            if (!clash) break;
+            char sfx[16];
+            snprintf(sfx, sizeof(sfx), "_%d", suffix);
+            size_t bl = strlen(base);
+            size_t keep = 64 > strlen(sfx) ? 64 - strlen(sfx) : 0;
+            if (bl > keep) bl = keep;
+            memcpy(cand, base, bl);
+            snprintf(cand + bl, sizeof(cand) - bl, "%s", sfx);
+            suffix++;
+        }
+        if (ntaken < 256) {
+            snprintf(taken[ntaken], sizeof(taken[ntaken]), "%s", cand);
+            ntaken++;
+        }
+        char *entry = NULL;
+        asprintf(&entry, "%s%s=%s", len ? ";" : "", key, cand);
+        size_t el = strlen(entry);
+        if (len + el + 1 > cap) { cap = (len + el + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, entry, el);
+        len += el;
+        out[len] = '\0';
+        free(entry);
+    }
+    return out;
+}

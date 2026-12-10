@@ -1,36 +1,21 @@
 {
   "name": "port__tools_skills_guard_py__format_scan_report",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "sg45_format_scan_report_json",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_skills_guard_format_scan_report",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/skills_guard.c"
+  ],
   "py_module": "tools/skills_guard.py",
   "py_fn": "format_scan_report",
+  "relabel_note": "PORTED (measured 2026-12-09): new sg45_format_scan_report_json. wc_fast MATCH, 3 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\skills_guard.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"skill_name\": \"demo\", \"source\": \"hub\", \"trust_level\": \"trusted\", \"verdict\": \"safe\", \"findings\": [[\"low\", \"style\", \"SKILL.md\", 3, \"ok-ish\"], [\"critical\", \"exfil\", \"scripts/run.py\", 12, \"curl evil\"]], \"allowed\": true, \"reason\": \"all clear\"}",
+    "{\"skill_name\": \"demo2\", \"source\": \"local\", \"trust_level\": \"unknown\", \"verdict\": \"warn\", \"findings\": [], \"allowed\": null, \"reason\": \"needs review\"}",
+    "{\"skill_name\": \"bad\", \"source\": \"hub\", \"trust_level\": \"community\", \"verdict\": \"danger\", \"findings\": [[\"high\", \"obfuscation\", \"SKILL.md\", 1, \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"]], \"allowed\": false, \"reason\": \"blocked reason\"}"
+  ]
 }

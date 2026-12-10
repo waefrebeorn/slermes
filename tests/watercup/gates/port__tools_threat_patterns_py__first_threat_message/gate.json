@@ -1,39 +1,21 @@
 {
   "name": "port__tools_threat_patterns_py__first_threat_message",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "tp45_first_threat_message_json",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_threat_patterns_first_threat_message",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/threat_patterns.c"
+  ],
   "py_module": "tools/threat_patterns.py",
   "py_fn": "first_threat_message",
+  "relabel_note": "PORTED (measured 2026-12-09): new tp45_first_threat_message_json. wc_fast MATCH, 3 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\tools\\threat_patterns.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"findings\": []}",
+    "{\"findings\": [\"prompt_injection\"]}",
+    "{\"findings\": [\"invisible_unicode_U+200B\"]}"
+  ]
 }

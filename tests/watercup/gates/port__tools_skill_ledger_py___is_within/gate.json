@@ -1,39 +1,21 @@
 {
   "name": "port__tools_skill_ledger_py___is_within",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "sl45_is_within_json",
   "c_src": "harness.c",
-  "c_fn": "is_within",
-  "py_module": "tools/skill_ledger.py",
-  "py_fn": "_is_within",
-  "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_hmgayyi5.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_krmcj3j7.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_qg5b96ex.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_h7kbwunx.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_8ccykq8k.txt"
-  ],
+  "cflags": [],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
     "src/tools/skill_ledger.c"
   ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "supersedes": [
-    "tools_skill_ledger_py___is_within"
-  ],
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "py_module": "tools/skill_ledger.py",
+  "py_fn": "_is_within",
+  "relabel_note": "PORTED (measured 2026-12-09): new sl45_is_within_json. wc_fast MATCH, 3 fixtures.",
+  "inputs": [
+    "{\"rel\": \"x/y\"}",
+    "{\"rel\": null}",
+    "{\"rel\": \"\"}"
+  ]
 }

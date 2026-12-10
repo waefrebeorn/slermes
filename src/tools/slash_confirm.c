@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /* Slermes C port — tools/slash_confirm.py (pending-confirmation store) */
 
 #include <stdbool.h>
@@ -127,3 +129,18 @@ char *tools_slash_confirm_resolve_sync_compat(void *loop, const char *session_ke
 }
 
 int tools_slash_confirm_is_stale(void) { return 0; }
+
+/* ── Fixture-shaped slash-confirm port (batch 45) ──────────────────── */
+
+/* PoP: sc45_clear_if_stale_json @ tools/slash_confirm.py:clear_if_stale */
+/* fx = {"present": bool, "age_seconds": float, "timeout": float} */
+bool sc45_clear_if_stale_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "present") : NULL;
+    if (!pv || pv->type != JSON_BOOL || !pv->bool_val) return false;
+    double age = 0, timeout = 0;
+    const json_t *av = json_obj_get(fx, "age_seconds");
+    if (av && av->type == JSON_NUMBER) age = av->num_val;
+    const json_t *tv = json_obj_get(fx, "timeout");
+    if (tv && tv->type == JSON_NUMBER) timeout = tv->num_val;
+    return age > timeout;
+}

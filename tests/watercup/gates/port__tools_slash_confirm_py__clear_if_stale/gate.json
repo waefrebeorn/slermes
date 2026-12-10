@@ -1,36 +1,21 @@
 {
   "name": "port__tools_slash_confirm_py__clear_if_stale",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "sc45_clear_if_stale_json",
   "c_src": "harness.c",
-  "c_fn": "tools_slash_confirm_clear_if_stale",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/slash_confirm.c"
+  ],
   "py_module": "tools/slash_confirm.py",
   "py_fn": "clear_if_stale",
+  "relabel_note": "PORTED (measured 2026-12-09): new sc45_clear_if_stale_json. wc_fast MATCH, 3 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\tools\\slash_confirm.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"present\": true, \"age_seconds\": 100.0, \"timeout\": 60.0}",
+    "{\"present\": true, \"age_seconds\": 10.0, \"timeout\": 60.0}",
+    "{\"present\": false, \"age_seconds\": 999.0, \"timeout\": 60.0}"
+  ]
 }

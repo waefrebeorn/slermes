@@ -443,3 +443,175 @@ int tools_skills_guard_scan_file(const char *arg) {
     printf("%s\n", t2 ? t2 + 1 : "[]");
     return 0;
 }
+
+/* ── Fixture-shaped skills-guard ports (batch 45) ──────────────────── */
+
+/* PoP: sg45_unicode_char_name_json @ tools/skills_guard.py:_unicode_char_name */
+/* fx = {"char": str, "names": {char: name}} */
+char *sg45_unicode_char_name_json(const json_t *fx) {
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "char") : NULL;
+    const char *ch = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    const json_t *names = fx ? json_obj_get(fx, "names") : NULL;
+    if (names && names->type == JSON_OBJECT) {
+        /* single-char keys: match on first codepoint bytes */
+        unsigned char c0 = (unsigned char)ch[0];
+        size_t adv = 1;
+        if ((c0 & 0xE0) == 0xC0) adv = 2;
+        else if ((c0 & 0xF0) == 0xE0) adv = 3;
+        else if ((c0 & 0xF8) == 0xF0) adv = 4;
+        if (strlen(ch) < adv) adv = strlen(ch);
+        char key[8];
+        size_t kl = adv < sizeof(key) ? adv : sizeof(key) - 1;
+        memcpy(key, ch, kl);
+        key[kl] = '\0';
+        const json_t *nv = json_obj_get(names, key);
+        if (nv && nv->type == JSON_STRING && nv->str_val) return strdup(nv->str_val);
+    }
+    /* ord of first codepoint */
+    unsigned char c = (unsigned char)ch[0];
+    unsigned long cp = c;
+    if (c >= 0xF0 && ch[1] && ch[2] && ch[3])
+        cp = ((c & 7) << 18) | (((unsigned char)ch[1] & 63) << 12) |
+             (((unsigned char)ch[2] & 63) << 6) | ((unsigned char)ch[3] & 63);
+    else if (c >= 0xE0 && ch[1] && ch[2])
+        cp = ((c & 15) << 12) | (((unsigned char)ch[1] & 63) << 6) |
+             ((unsigned char)ch[2] & 63);
+    else if (c >= 0xC0 && ch[1])
+        cp = ((c & 31) << 6) | ((unsigned char)ch[1] & 63);
+    char *out = NULL;
+    asprintf(&out, "U+%04lX", cp);
+    return out;
+}
+
+/* PoP: sg45_format_scan_report_json @ tools/skills_guard.py:format_scan_report */
+/* fx = {"skill_name","source","trust_level","verdict","findings":[[sev,cat,file,line,match]],
+ *       "allowed": bool|null, "reason": str} */
+static void sg45_pad(char *dst, size_t dstsz, const char *src, size_t width) {
+    snprintf(dst, dstsz, "%s", src ? src : "");
+    size_t len = strlen(dst);
+    while (len < width && len + 1 < dstsz) dst[len++] = ' ';
+    dst[len] = '\0';
+}
+
+char *sg45_format_scan_report_json(const json_t *fx) {
+    const char *skill_name = "", *source = "", *trust = "", *verdict = "";
+    const json_t *findings = NULL;
+    bool allowed_is_true = false, allowed_is_none = false;
+    const char *reason = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "skill_name");
+        if (v && v->type == JSON_STRING && v->str_val) skill_name = v->str_val;
+        v = json_obj_get(fx, "source");
+        if (v && v->type == JSON_STRING && v->str_val) source = v->str_val;
+        v = json_obj_get(fx, "trust_level");
+        if (v && v->type == JSON_STRING && v->str_val) trust = v->str_val;
+        v = json_obj_get(fx, "verdict");
+        if (v && v->type == JSON_STRING && v->str_val) verdict = v->str_val;
+        v = json_obj_get(fx, "allowed");
+        if (!v || v->type == JSON_NULL) allowed_is_none = true;
+        else if (v->type == JSON_BOOL && v->bool_val) allowed_is_true = true;
+        v = json_obj_get(fx, "reason");
+        if (v && v->type == JSON_STRING && v->str_val) reason = v->str_val;
+        findings = json_obj_get(fx, "findings");
+    }
+    char verdict_up[256];
+    {
+        size_t pos = 0;
+        for (size_t i = 0; verdict[i] && pos + 1 < sizeof(verdict_up); i++) {
+            unsigned char c = (unsigned char)verdict[i];
+            verdict_up[pos++] = (char)((c >= 'a' && c <= 'z') ? c - 32 : c);
+        }
+        verdict_up[pos] = '\0';
+    }
+    size_t cap = 16384, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    {
+        char *line = NULL;
+        asprintf(&line, "Scan: %s (%s/%s)  Verdict: %s", skill_name, source, trust, verdict_up);
+        size_t ll = strlen(line);
+        memcpy(out + len, line, ll);
+        len += ll;
+        out[len] = '\0';
+        free(line);
+    }
+    size_t nf = findings && findings->type == JSON_ARRAY ? findings->c.count : 0;
+    if (nf > 0) {
+        /* stable sort by severity rank */
+        int idxs[128];
+        size_t nidx = nf < 128 ? nf : 128;
+        for (size_t i = 0; i < nidx; i++) idxs[i] = (int)i;
+        for (size_t i = 0; i < nidx; i++) {
+            for (size_t j = i + 1; j < nidx; j++) {
+                const json_t *fa = findings->c.items[idxs[i]];
+                const json_t *fb = findings->c.items[idxs[j]];
+                const char *sa = "", *sb = "";
+                if (fa && fa->type == JSON_ARRAY && fa->c.count > 0 &&
+                    fa->c.items[0] && fa->c.items[0]->type == JSON_STRING) sa = fa->c.items[0]->str_val;
+                if (fb && fb->type == JSON_ARRAY && fb->c.count > 0 &&
+                    fb->c.items[0] && fb->c.items[0]->type == JSON_STRING) sb = fb->c.items[0]->str_val;
+                int ra = strcmp(sa, "critical") == 0 ? 0 : strcmp(sa, "high") == 0 ? 1 :
+                         strcmp(sa, "medium") == 0 ? 2 : strcmp(sa, "low") == 0 ? 3 : 4;
+                int rb = strcmp(sb, "critical") == 0 ? 0 : strcmp(sb, "high") == 0 ? 1 :
+                         strcmp(sb, "medium") == 0 ? 2 : strcmp(sb, "low") == 0 ? 3 : 4;
+                if (rb < ra) { int tmp = idxs[i]; idxs[i] = idxs[j]; idxs[j] = tmp; }
+            }
+        }
+        for (size_t ii = 0; ii < nidx; ii++) {
+            const json_t *f = findings->c.items[idxs[ii]];
+            const char *sev = "", *cat = "", *file = "", *match = "";
+            long long line_no = 0;
+            if (f && f->type == JSON_ARRAY && f->c.count >= 5) {
+                if (f->c.items[0] && f->c.items[0]->type == JSON_STRING) sev = f->c.items[0]->str_val;
+                if (f->c.items[1] && f->c.items[1]->type == JSON_STRING) cat = f->c.items[1]->str_val;
+                if (f->c.items[2] && f->c.items[2]->type == JSON_STRING) file = f->c.items[2]->str_val;
+                if (f->c.items[3] && f->c.items[3]->type == JSON_NUMBER) line_no = (long long)f->c.items[3]->num_val;
+                if (f->c.items[4] && f->c.items[4]->type == JSON_STRING) match = f->c.items[4]->str_val;
+            }
+            char sev_up[64], sev_pad[72], cat_pad[80], loc[512], loc_pad[544], match60[256];
+            {
+                size_t pos = 0;
+                for (size_t i = 0; sev[i] && pos + 1 < sizeof(sev_up); i++) {
+                    unsigned char c = (unsigned char)sev[i];
+                    sev_up[pos++] = (char)((c >= 'a' && c <= 'z') ? c - 32 : c);
+                }
+                sev_up[pos] = '\0';
+            }
+            sg45_pad(sev_pad, sizeof(sev_pad), sev_up, 8);
+            sg45_pad(cat_pad, sizeof(cat_pad), cat, 14);
+            snprintf(loc, sizeof(loc), "%s:%lld", file, line_no);
+            sg45_pad(loc_pad, sizeof(loc_pad), loc, 30);
+            {
+                size_t ml = strlen(match);
+                if (ml > 60) ml = 60;
+                memcpy(match60, match, ml);
+                match60[ml] = '\0';
+            }
+            char *row = NULL;
+            asprintf(&row, "\n  %s %s %s \"%s\"", sev_pad, cat_pad, loc_pad, match60);
+            size_t rl = strlen(row);
+            if (len + rl + 1 > cap) { cap = (len + rl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+            memcpy(out + len, row, rl);
+            len += rl;
+            out[len] = '\0';
+            free(row);
+        }
+        if (len + 2 > cap) { cap = len + 64; out = (char *)realloc(out, cap); }
+        out[len++] = '\n';
+        out[len] = '\0';
+    }
+    const char *status = allowed_is_true ? "ALLOWED" :
+                         allowed_is_none ? "NEEDS CONFIRMATION" : "BLOCKED";
+    {
+        char *tail = NULL;
+        asprintf(&tail, "\nDecision: %s \xe2\x80\x94 %s", status, reason);
+        size_t tl = strlen(tail);
+        if (len + tl + 1 > cap) { cap = (len + tl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, tail, tl);
+        len += tl;
+        out[len] = '\0';
+        free(tail);
+    }
+    return out;
+}
