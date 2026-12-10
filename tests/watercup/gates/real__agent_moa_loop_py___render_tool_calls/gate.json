@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_render_tool_calls",
+  "c_fn": "cc117_render_tool_calls_json",
   "py_module": "agent/moa_loop.py",
   "py_fn": "_render_tool_calls",
   "inputs": [
-    "{\"tool_calls\": [], \"expected\": \"empty\"}"
+    "{\"fx_hex\": \"7b22746f6f6c5f63616c6c73223a205b7b2266756e6374696f6e223a207b226e616d65223a2022726561645f66696c65222c2022617267756d656e7473223a207b2270617468223a2022612e7079227d7d7d5d7d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c5f63616c6c73223a205b7b226e616d65223a202262617368222c2022617267756d656e7473223a20227b5c22636f6d6d616e645c223a205c226c735c227d227d5d7d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c5f63616c6c73223a205b7b2266756e6374696f6e223a207b226e616d65223a20226e6f6f70227d7d5d7d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c5f63616c6c73223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,12 +26,13 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc117_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; reasoning-config seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_moa_loop_py___render_tool_calls",
     "hermes_cli_session_export_md_py___render_tool_calls",
     "real__hermes_cli_session_export_md_py___render_tool_calls"
   ],
-  "note": "PORTED (measured shape). Render tool calls empty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Render tool calls empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

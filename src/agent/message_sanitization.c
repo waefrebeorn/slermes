@@ -4037,3 +4037,200 @@ char *cc116_field_json(const json_t *fx) {
     /* getattr fallback: fixtures use attribute names absent on the value */
     return strdup("None");
 }
+
+/* ---- batch117: aggregator config / render tool calls / redact content ---- */
+
+static int cc117_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc117_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc117_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* insertion-order json render (json.dumps default separators, ensure_ascii=False;
+ * fixtures keep strings ASCII-printable) */
+static void cc117_render_plain(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    } else if (v->type == JSON_BOOL) {
+        const char *t = v->bool_val ? "true" : "false";
+        size_t tl = strlen(t);
+        if (p + tl < cap) { memcpy(out + p, t, tl); p += tl; }
+    } else if (v->type == JSON_STRING) {
+        const char *s = v->str_val ? v->str_val : "";
+        if (p + 1 < cap) out[p++] = '"';
+        for (size_t i = 0; s && s[i]; i++) {
+            unsigned char c = (unsigned char)s[i];
+            char tmp[8];
+            const char *rep = NULL;
+            char one[2];
+            one[0] = (char)c; one[1] = 0;
+            if (c == '"') rep = "\\\"";
+            else if (c == 92) rep = "\\\\";
+            else if (c == 10) rep = "\\n";
+            else if (c == 13) rep = "\\r";
+            else if (c == 9) rep = "\\t";
+            else if (c == 8) rep = "\\b";
+            else if (c == 12) rep = "\\f";
+            else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+            else rep = one;
+            size_t rl = strlen(rep);
+            if (p + rl < cap) { memcpy(out + p, rep, rl); p += rl; }
+        }
+        if (p + 1 < cap) out[p++] = '"';
+    } else if (v->type == JSON_NUMBER) {
+        char nb[64];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(nb, sizeof nb, "%lld", iv);
+        else snprintf(nb, sizeof nb, "%.17g", d);
+        size_t nl = strlen(nb);
+        if (p + nl < cap) { memcpy(out + p, nb, nl); p += nl; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) { if (p + 2 < cap) { out[p++] = ','; out[p++] = ' '; } }
+            cc117_render_plain(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        if (p + 1 < cap) out[p++] = '{';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) { if (p + 2 < cap) { out[p++] = ','; out[p++] = ' '; } }
+            json_t *keyv = json_string(v->c.keys[i]);
+            cc117_render_plain(out, cap, &p, keyv);
+            json_free(keyv);
+            if (p + 2 < cap) { out[p++] = ':'; out[p++] = ' '; }
+            cc117_render_plain(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = '}';
+    }
+    out[p] = 0;
+    *pos = p;
+}
+
+static const json_t *cc117_field(const json_t *obj, const char *name) {
+    if (!obj || obj->type == JSON_NULL) return NULL;
+    if (obj->type == JSON_OBJECT) return json_obj_get(obj, name);
+    return NULL;
+}
+
+/* PoP: cc117_aggregator_reasoning_json @ _aggregator_reasoning_config
+ * fx = {slot_cfg:any, resolved:any, resolve_raises:bool} (seams) */
+char *cc117_aggregator_reasoning_json(const json_t *fx) {
+    const json_t *slot_cfg = json_obj_get(fx, "slot_cfg");
+    if (slot_cfg && slot_cfg->type != JSON_NULL) return cc117_render_any(slot_cfg);
+    const json_t *rv = json_obj_get(fx, "resolve_raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("None");
+    const json_t *resolved = json_obj_get(fx, "resolved");
+    if (!resolved || resolved->type == JSON_NULL) return strdup("None");
+    return cc117_render_any(resolved);
+}
+
+/* PoP: cc117_render_tool_calls_json @ _render_tool_calls; fx = {tool_calls:any} */
+char *cc117_render_tool_calls_json(const json_t *fx) {
+    const json_t *tool_calls = json_obj_get(fx, "tool_calls");
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    out[0] = 0;
+    if (tool_calls && tool_calls->type == JSON_ARRAY) {
+        for (size_t i = 0; i < tool_calls->c.count; i++) {
+            const json_t *tc = tool_calls->c.items[i];
+            const json_t *fn = cc117_field(tc, "function");
+            const json_t *name = cc117_field(fn, "name");
+            if (!cc117_truthy(name)) name = cc117_field(tc, "name");
+            if (!cc117_truthy(name)) name = NULL;
+            char namebuf[8192];
+            if (name) cc117_py_str(namebuf, sizeof namebuf, name);
+            else snprintf(namebuf, sizeof namebuf, "tool");
+            const json_t *fn_args = cc117_field(fn, "arguments");
+            char argsbuf[32768];
+            argsbuf[0] = 0;
+            if (!fn_args || fn_args->type == JSON_NULL) {
+                argsbuf[0] = 0;
+            } else if (fn_args->type == JSON_STRING) {
+                snprintf(argsbuf, sizeof argsbuf, "%s", fn_args->str_val ? fn_args->str_val : "");
+            } else {
+                size_t apos = 0;
+                cc117_render_plain(argsbuf, sizeof argsbuf, &apos, fn_args);
+            }
+            if (i > 0) out[pos++] = 10;
+            int w;
+            if (argsbuf[0]) {
+                w = snprintf(out + pos, 65536 - pos, "[called tool: %s(%s)]", namebuf, argsbuf);
+            } else {
+                w = snprintf(out + pos, 65536 - pos, "[called tool: %s]", namebuf);
+            }
+            if (w > 0) pos += (size_t)w;
+        }
+    }
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: cc117_redact_message_content_json @ _redact_message_content
+ * fx = {content:any} (_redact_reference_text seam renders "R<text>") */
+char *cc117_redact_message_content_json(const json_t *fx) {
+    const json_t *content = json_obj_get(fx, "content");
+    if (content && content->type == JSON_STRING) {
+        char *out = (char *)malloc(strlen(content->str_val ? content->str_val : "") + 8);
+        if (!out) return strdup("");
+        sprintf(out, "R<%s>", content->str_val ? content->str_val : "");
+        /* render through sorted renderer for quote consistency with twin dumps */
+        json_t *sv = json_string(out);
+        free(out);
+        return cc117_render_any(sv);
+    }
+    if (content && content->type == JSON_ARRAY) {
+        json_t *copy = json_array();
+        for (size_t i = 0; i < content->c.count; i++) {
+            const json_t *part = content->c.items[i];
+            const json_t *tv = (part && part->type == JSON_OBJECT) ? json_obj_get(part, "text") : NULL;
+            if (tv && tv->type == JSON_STRING) {
+                json_t *np = json_copy(part);
+                char *buf = (char *)malloc(strlen(tv->str_val ? tv->str_val : "") + 8);
+                if (buf) {
+                    sprintf(buf, "R<%s>", tv->str_val ? tv->str_val : "");
+                    json_set(np, "text", json_string(buf));
+                    free(buf);
+                }
+                json_append(copy, np);
+            } else {
+                json_append(copy, json_copy(part));
+            }
+        }
+        char *out = cc117_render_any(copy);
+        json_free(copy);
+        return out;
+    }
+    return cc117_render_any(content);
+}
