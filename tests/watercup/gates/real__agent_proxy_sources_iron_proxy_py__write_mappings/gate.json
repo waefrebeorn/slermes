@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "write_mappings",
+  "c_fn": "cc196_write_mappings_json",
   "py_module": "agent/proxy_sources/iron_proxy.py",
   "py_fn": "write_mappings",
   "inputs": [
-    "{\"expected\": \"mappings.json\"}"
+    "{\"fx_hex\": \"7b226d617070696e6773223a205b7b2270726f78795f746f6b656e223a2022746f6b31222c20227265616c5f656e765f6e616d65223a20224f50454e41495f4150495f4b4559222c2022757073747265616d5f686f737473223a205b226170692e6f70656e61692e636f6d225d2c20226d617463685f68656164657273223a205b22417574686f72697a6174696f6e225d2c2022616c6961735f656e765f6e616d6573223a205b5d7d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc196_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; urandom/gpg/atomic-write seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_proxy_sources_iron_proxy_py__write_mappings"
   ],
-  "note": "PORTED (measured shape). Write mappings primed-write arm (seams primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Write mappings primed-write arm (seams primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
