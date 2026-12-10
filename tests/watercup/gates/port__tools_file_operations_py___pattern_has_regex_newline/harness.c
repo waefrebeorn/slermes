@@ -1,25 +1,29 @@
-/* gate: {'name': 'port__tools_file_operations_py___pattern_has_regex_newline', 'subsystem': 'auto', 'kind': 'cup', 'c_src': 'harness.c', 'c_fn': 'backslashes', 'py_module': 'tools/file_operations.py', 'py_fn': '_pattern_has_regex_newline', 'inputs': ['hello', 'world', '', 'test123', 'NULL'], 'extra_src': ['lib/libjson/json.c', 'src/agent/logger.c', 'src/cli/paths.c', 'src/hermes_cli/fs_replace.c', 'src/tools/file_pagination_ops.c'], 'cflags': ['-I', 'include', '-I', 'lib', '-I', 'lib/libjson', '-I', 'src'], 'classification': 'PORTED'} — GAP sentinel for _pattern_has_regex_newline */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-/* No C port exists — this is a REAL_GAP function */
-static const char *gap_sentinel(const char *input) {
-    (void)input;
-    return "_pattern_has_regex_newline";
+
+extern bool fos43_pattern_has_regex_newline_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("fos43_pattern_has_regex_newline_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = fos43_pattern_has_regex_newline_json(fx);
+    WCUP_VALSTR(r ? "true" : "false");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("fos43_pattern_has_regex_newline_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s _pattern_has_regex_newline <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_pattern_has_regex_newline");
-        const char *result = gap_sentinel(argv[i]);
-        WCUP_VALSTR(result);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_pattern_has_regex_newline");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

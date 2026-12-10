@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_split_segments",
+  "c_fn": "fo43_split_segments_json",
   "py_module": "tools/file_operations.py",
   "py_fn": "_split_segments",
   "inputs": [
-    "{\"output\": \"aS\\nbS\\nc\", \"sentinel\": \"S\", \"expected\": \"a|b|c\"}"
+    "{\"output\": \"aaa\\n__SENT__\\nbbb\\n__SENT__\\nccc\", \"sentinel\": \"__SENT__\"}",
+    "{\"output\": \"no sentinel here\", \"sentinel\": \"__SENT__\"}",
+    "{\"output\": \"__SENT__\\nrest\", \"sentinel\": \"__SENT__\"}",
+    "{\"output\": \"\", \"sentinel\": \"__SENT__\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -25,7 +28,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Split segments arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new fo43_split_segments_json. wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Split segments arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

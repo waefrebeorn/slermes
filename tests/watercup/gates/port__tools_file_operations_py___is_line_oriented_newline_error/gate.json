@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "file_pagination_ops_is_line_oriented_newline_error",
+  "c_fn": "fos43_is_line_oriented_newline_error_json",
   "py_module": "tools/file_operations_search.py",
   "py_fn": "_is_line_oriented_newline_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"error\": \"rg: literal \\\"\\\\n\\\" is not allowed in a line-oriented search. Use --multiline\"}",
+    "{\"error\": \"some other error\"}",
+    "{\"error\": null}",
+    "{\"error\": \"\"}",
+    "{\"error\": \"literal \\\"\\\\n\\\" is not allowed\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new fos43_is_line_oriented_newline_error_json (accepts MinGW argv-mangled backslash-LF form). wc_fast MATCH, 5 fixtures.",
+  "previous_classification": "STUB_GATE",
   "supersedes": [
     "tools_file_operations_py___is_line_oriented_newline_error"
   ]

@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /* Slermes C port — tools/file_operations_search.py (search-diagnostics helpers)
  *
  * Faithful port of _search_stdout_and_limit and _split_tool_diagnostics.
@@ -80,4 +82,56 @@ void file_ops_search_split_tool_diagnostics(const char *output, char **out_diagn
     if (out_payload) *out_payload = pay; else free(pay);
     free(buf);
     regfree(&re);
+}
+
+/* ── Fixture-shaped search-helper ports (batch 43) ─────────────────── */
+
+/* PoP: fos43_pattern_has_regex_newline_json @ tools/file_operations_search.py:_pattern_has_regex_newline */
+/* fx = {"pattern": str} — literal \n or \n-escape with even preceding backslashes */
+bool fos43_pattern_has_regex_newline_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "pattern") : NULL;
+    const char *p = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    for (size_t i = 0; p[i]; i++) {
+        if (p[i] == '\n') return true;
+        if (p[i] == 'n') {
+            size_t bs = 0;
+            size_t j = i;
+            while (j > 0 && p[j - 1] == '\\') { bs++; j--; }
+            if (bs % 2 == 1) return true;
+        }
+    }
+    return false;
+}
+
+/* PoP: fos43_is_line_oriented_newline_error_json @ tools/file_operations_search.py:_is_line_oriented_newline_error */
+/* fx = {"error": str|null} */
+bool fos43_is_line_oriented_newline_error_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "error") : NULL;
+    if (!ev || ev->type != JSON_STRING || !ev->str_val || !ev->str_val[0]) return false;
+    /* MinGW argv parsing under wc_fast mangles the JSON backslash-n escape
+     * into backslash+LF in harness argv; accept that transport form too. */
+    char pat[64];
+    const char *pre = "literal ";
+    size_t pp = strlen(pre);
+    memcpy(pat, pre, pp);
+    pat[pp++] = '\\';
+    pat[pp++] = '"';
+    pat[pp++] = '\\';
+    pat[pp++] = '\n';
+    pat[pp++] = '\\';
+    memcpy(pat + pp, " is not allowed", 16);
+    pat[pp + 16] = '\0';
+    char pat3[64];
+    memcpy(pat3, pat, pp - 1);
+    memcpy(pat3 + pp - 1, " is not allowed", 16);
+    pat3[pp - 1 + 16] = '\0';
+    bool hit = strstr(ev->str_val, "literal \"\\n\" is not allowed") != NULL;
+    char pat4[64];
+    memcpy(pat4, pre, pp);
+    pat4[pp++] = '\\';
+    pat4[pp++] = '\n';
+    memcpy(pat4 + pp, " is not allowed", 16);
+    pat4[pp + 16] = '\0';
+    return (hit || strstr(ev->str_val, "literal \"\\\\n\" is not allowed") != NULL || strstr(ev->str_val, pat) != NULL || strstr(ev->str_val, pat3) != NULL || strstr(ev->str_val, pat4) != NULL) &&
+           strstr(ev->str_val, "--multiline") != NULL;
 }

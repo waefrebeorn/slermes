@@ -333,3 +333,66 @@ json_t *fileopscommon_lint_result_to_dict(int success, int skipped,
     if (message && *message) json_set(r, "message", json_string(message));
     return r;
 }
+
+/* ── Fixture-shaped pagination ports (batch 43) ────────────────────── */
+
+static long long foc43_coerce_int(const json_t *v, long long dflt) {
+    if (!v || v->type == JSON_NULL) return dflt;
+    if (v->type == JSON_NUMBER) return (long long)v->num_val;
+    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    if (v->type == JSON_STRING && v->str_val) {
+        /* int(value): strip ws, optional sign, digits (underscores allowed by int()) */
+        const char *q = v->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        bool neg = false;
+        if (*q == '+' || *q == '-') { neg = (*q == '-'); q++; }
+        if (!*q) return dflt;
+        long long n = 0;
+        bool any = false;
+        for (size_t i = 0; q[i]; i++) {
+            if (q[i] == '_') continue;
+            if (q[i] < '0' || q[i] > '9') {
+                /* trailing ws ok */
+                bool rest_ws = true;
+                for (size_t j = i; q[j]; j++)
+                    if (q[j] != ' ' && q[j] != '\t' && q[j] != '\n' && q[j] != '\r') rest_ws = false;
+                return (any && rest_ws) ? (neg ? -n : n) : dflt;
+            }
+            any = true;
+            n = n * 10 + (q[i] - '0');
+        }
+        return any ? (neg ? -n : n) : dflt;
+    }
+    return dflt;
+}
+
+/* PoP: foc43_normalize_read_pagination_json @ tools/file_operations_common.py:normalize_read_pagination */
+/* fx = {"offset": any, "limit": any, "max_lines": int} → "offset|limit" */
+char *foc43_normalize_read_pagination_json(const json_t *fx) {
+    const json_t *ov = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "offset") : NULL;
+    const json_t *lv = fx ? json_obj_get(fx, "limit") : NULL;
+    const json_t *mv = fx ? json_obj_get(fx, "max_lines") : NULL;
+    long long max_lines = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 2000;
+    long long off = foc43_coerce_int(ov, 1);
+    if (off < 1) off = 1;
+    long long lim = foc43_coerce_int(lv, 2000);
+    if (lim > max_lines) lim = max_lines;
+    if (lim < 1) lim = 1;
+    char *out = NULL;
+    asprintf(&out, "%lld|%lld", off, lim);
+    return out;
+}
+
+/* PoP: foc43_normalize_search_pagination_json @ tools/file_operations_common.py:normalize_search_pagination */
+/* fx = {"offset": any, "limit": any} → "offset|limit" */
+char *foc43_normalize_search_pagination_json(const json_t *fx) {
+    const json_t *ov = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "offset") : NULL;
+    const json_t *lv = fx ? json_obj_get(fx, "limit") : NULL;
+    long long off = foc43_coerce_int(ov, 0);
+    if (off < 0) off = 0;
+    long long lim = foc43_coerce_int(lv, 50);
+    if (lim < 1) lim = 1;
+    char *out = NULL;
+    asprintf(&out, "%lld|%lld", off, lim);
+    return out;
+}

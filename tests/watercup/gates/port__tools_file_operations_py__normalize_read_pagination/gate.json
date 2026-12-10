@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "file_pagination_ops_normalize_read_pagination",
+  "c_fn": "foc43_normalize_read_pagination_json",
   "py_module": "tools/file_operations.py",
   "py_fn": "normalize_read_pagination",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"offset\": 5, \"limit\": 10, \"max_lines\": 500}",
+    "{\"offset\": 0, \"limit\": 0, \"max_lines\": 500}",
+    "{\"offset\": -3, \"limit\": 99999, \"max_lines\": 100}",
+    "{\"offset\": \"abc\", \"limit\": \"12\", \"max_lines\": 500}",
+    "{\"offset\": null, \"limit\": null, \"max_lines\": 500}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new foc43_normalize_read_pagination_json. wc_fast MATCH, 5 fixtures."
 }

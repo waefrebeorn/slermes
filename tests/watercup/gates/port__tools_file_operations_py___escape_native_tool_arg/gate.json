@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_escape_native_tool_arg",
+  "c_fn": "fo43_escape_native_tool_arg_json",
   "py_module": "tools/file_operations.py",
   "py_fn": "_escape_native_tool_arg",
   "inputs": [
-    "{\"arg\": \"x\", \"expected\": \"'x'\"}"
+    "{\"arg\": \"/c/Users/x\", \"is_windows\": true, \"converted\": \"C:\\\\\\\\Users\\\\\\\\x\"}",
+    "{\"arg\": \"/plain/path\", \"is_windows\": false, \"converted\": null}",
+    "{\"arg\": \"\", \"is_windows\": true, \"converted\": \"zzz\"}",
+    "{\"arg\": \"it's\", \"is_windows\": false, \"converted\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -25,7 +28,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Escape native tool arg plain arm (owner located, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new fo43_escape_native_tool_arg_json. wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Escape native tool arg plain arm (owner located, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "file_text_ops_escape_shell_arg",
+  "c_fn": "fo43_escape_shell_arg_json",
   "py_module": "tools/file_operations.py",
   "py_fn": "ShellFileOperations._escape_shell_arg",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"arg\": \"plain\", \"translate\": true, \"translated\": \"plain\"}",
+    "{\"arg\": \"C:\\\\\\\\Users\\\\\\\\x\", \"translate\": true, \"translated\": \"/c/Users/x\"}",
+    "{\"arg\": \"it's\", \"translate\": true, \"translated\": \"it's\"}",
+    "{\"arg\": \"a\\\\b\", \"translate\": false, \"is_windows\": true, \"is_local\": true}",
+    "{\"arg\": \"a\\\\b\", \"translate\": false, \"is_windows\": false, \"is_local\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,8 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_escape_shell_arg",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new fo43_escape_shell_arg_json. wc_fast MATCH, 5 fixtures."
 }

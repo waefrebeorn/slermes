@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "backslashes",
+  "c_fn": "fos43_pattern_has_regex_newline_json",
   "py_module": "tools/file_operations_search.py",
   "py_fn": "_pattern_has_regex_newline",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"pattern\": \"foo\\nbar\"}",
+    "{\"pattern\": \"foo\\\\nbar\"}",
+    "{\"pattern\": \"foo\\\\\\\\nbar\"}",
+    "{\"pattern\": \"plain\"}",
+    "{\"pattern\": \"a\\\\\\\\\\\\n\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict PORT BLIND (mismatches 4). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new fos43_pattern_has_regex_newline_json. wc_fast MATCH, 5 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false",
   "supersedes": [
     "tools_file_operations_py___pattern_has_regex_newline"

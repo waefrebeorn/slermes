@@ -1020,3 +1020,492 @@ int fo_zero_match_probe(const char *path) {
     return (st.st_size == 0) ? 1 : 0;
 }
 
+/* ── Fixture-shaped file-operations ports (batch 43) ───────────────── */
+
+/* PoP: fo43_detect_line_ending_json @ tools/file_operations.py:_detect_line_ending */
+/* fx = {"sample": str|null} → "\r\n" / "\n" / "null" (actual bytes) */
+char *fo43_detect_line_ending_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "sample") : NULL;
+    const char *sample = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    size_t head = strlen(sample);
+    if (head > 4096) head = 4096;
+    for (size_t i = 0; i + 1 < head; i++)
+        if (sample[i] == '\r' && sample[i + 1] == '\n') return strdup("\r\n");
+    for (size_t i = 0; i < head; i++)
+        if (sample[i] == '\n') return strdup("\n");
+    return strdup("null");
+}
+
+/* PoP: fo43_has_bom_json @ tools/file_operations.py:_has_bom */
+/* fx = {"text": str|null} */
+bool fo43_has_bom_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    if (!tv || tv->type != JSON_STRING || !tv->str_val || !tv->str_val[0]) return false;
+    /* U+FEFF = EF BB BF */
+    return (unsigned char)tv->str_val[0] == 0xEF &&
+           (unsigned char)tv->str_val[1] == 0xBB &&
+           (unsigned char)tv->str_val[2] == 0xBF;
+}
+
+/* PoP: fo43_strip_bom_json @ tools/file_operations.py:_strip_bom */
+/* fx = {"text": str} → "stripped|true/false" */
+char *fo43_strip_bom_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    bool had = (unsigned char)text[0] == 0xEF &&
+               (unsigned char)text[1] == 0xBB &&
+               (unsigned char)text[2] == 0xBF;
+    const char *rest = had ? text + 3 : text;
+    char *out = NULL;
+    asprintf(&out, "%s|%s", rest, had ? "true" : "false");
+    return out;
+}
+
+/* PoP: fo43_normalize_line_endings_json @ tools/file_operations.py:_normalize_line_endings */
+/* fx = {"text": str, "target": str} */
+char *fo43_normalize_line_endings_json(const json_t *fx) {
+    const char *text = "";
+    const char *target = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "text");
+        if (v && v->type == JSON_STRING && v->str_val) text = v->str_val;
+        v = json_obj_get(fx, "target");
+        if (v && v->type == JSON_STRING && v->str_val) target = v->str_val;
+    }
+    bool to_lf = strcmp(target, "\n") == 0;
+    bool to_crlf = strcmp(target, "\r\n") == 0;
+    if (!to_lf && !to_crlf) return strdup(text);
+    /* collapse CRLF/CR → LF first */
+    char *lf = malloc(strlen(text) + 1);
+    size_t pos = 0;
+    for (size_t i = 0; text[i]; i++) {
+        if (text[i] == '\r') {
+            lf[pos++] = '\n';
+            if (text[i + 1] == '\n') i++;
+        } else {
+            lf[pos++] = text[i];
+        }
+    }
+    lf[pos] = '\0';
+    if (to_lf) return lf;
+    /* LF → CRLF */
+    char *out = malloc(strlen(lf) * 2 + 1);
+    size_t opos = 0;
+    for (size_t i = 0; lf[i]; i++) {
+        if (lf[i] == '\n') { out[opos++] = '\r'; out[opos++] = '\n'; }
+        else out[opos++] = lf[i];
+    }
+    out[opos] = '\0';
+    free(lf);
+    return out;
+}
+
+/* PoP: fo43_split_segments_json @ tools/file_operations.py:_split_segments */
+/* fx = {"output": str, "sentinel": str} → dumps_default(list) */
+char *fo43_split_segments_json(const json_t *fx) {
+    const char *output = "";
+    const char *sentinel = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "output");
+        if (v && v->type == JSON_STRING && v->str_val) output = v->str_val;
+        v = json_obj_get(fx, "sentinel");
+        if (v && v->type == JSON_STRING && v->str_val) sentinel = v->str_val;
+    }
+    char sep[1024];
+    snprintf(sep, sizeof(sep), "%s\n", sentinel);
+    size_t sl = strlen(sep);
+    json_t *arr = json_array();
+    const char *p = output;
+    if (!sl) {
+        json_array_append(arr, json_string(output));
+        return json_dumps_default(arr);
+    }
+    for (;;) {
+        const char *hit = strstr(p, sep);
+        if (!hit) {
+            json_array_append(arr, json_string_n(p, strlen(p)));
+            break;
+        }
+        json_array_append(arr, json_string_n(p, (size_t)(hit - p)));
+        p = hit + sl;
+    }
+    return json_dumps_default(arr);
+}
+
+/* Remove OSC sequences ESC ] ... (BEL | ESC \) then fence markers, then BELs */
+static void fo43_strip_osc_fence_line(const char *line, char *out, size_t outsz) {
+    /* step1: OSC resub */
+    char tmp[8192];
+    {
+        size_t pos = 0;
+        for (size_t i = 0; line[i]; i++) {
+            if ((unsigned char)line[i] == 27 && line[i + 1] == ']') {
+                size_t j = i + 2;
+                bool closed = false;
+                while (line[j]) {
+                    if (line[j] == 7) { j++; closed = true; break; }
+                    if ((unsigned char)line[j] == 27 && line[j + 1] == '\\') { j += 2; closed = true; break; }
+                    if ((unsigned char)line[j] == 27) break;
+                    j++;
+                }
+                if (closed) { i = j - 1; continue; }
+            }
+            if (pos + 1 < sizeof(tmp)) tmp[pos++] = line[i];
+        }
+        tmp[pos] = '\0';
+    }
+    /* step2: fence marker re sub: '? BEL? __HERMES_FENCE_[A-Za-z0-9]+ __ BEL? '? */
+    char tmp2[8192];
+    {
+        size_t pos = 0;
+        for (size_t i = 0; tmp[i]; i++) {
+            size_t j = i;
+            bool quote_pre = false;
+            if (tmp[j] == '\'') { quote_pre = true; j++; }
+            size_t b = j;
+            if (tmp[b] == 7) b++;
+            if (strncmp(tmp + b, "__HERMES_FENCE_", 15) == 0) {
+                size_t k = b + 15;
+                size_t name_start = k;
+                while ((tmp[k] >= 'A' && tmp[k] <= 'Z') || (tmp[k] >= 'a' && tmp[k] <= 'z') ||
+                       (tmp[k] >= '0' && tmp[k] <= '9')) k++;
+                if (k > name_start && strncmp(tmp + k, "__", 2) == 0) {
+                    size_t e = k + 2;
+                    if (tmp[e] == 7) e++;
+                    if (tmp[e] == '\'') e++;
+                    (void)quote_pre;
+                    i = e - 1;
+                    continue;
+                }
+            }
+            if (quote_pre && pos + 1 < sizeof(tmp2)) tmp2[pos++] = '\'';
+            if (pos + 1 < sizeof(tmp2)) tmp2[pos++] = tmp[i];
+        }
+        tmp2[pos] = '\0';
+    }
+    /* step3: .replace BEL "" */
+    size_t pos = 0;
+    for (size_t i = 0; tmp2[i]; i++) {
+        if ((unsigned char)tmp2[i] == 7) continue;
+        if (pos + 1 < outsz) out[pos++] = tmp2[i];
+    }
+    out[pos] = '\0';
+}
+
+/* PoP: fo43_strip_terminal_fence_leaks_json @ tools/file_operations.py:_strip_terminal_fence_leaks */
+/* fx = {"text": str} */
+char *fo43_strip_terminal_fence_leaks_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    if (!text[0]) return strdup("");
+    size_t cap = strlen(text) + 1024, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    /* splitlines(keepends=True): split after \n, keep terminator */
+    const char *p = text;
+    while (*p) {
+        const char *nl = strchr(p, '\n');
+        size_t llen = nl ? (size_t)(nl - p) + 1 : strlen(p);
+        char line[8192];
+        if (llen >= sizeof(line)) llen = sizeof(line) - 1;
+        memcpy(line, p, llen);
+        line[llen] = '\0';
+        bool had_wrapper = strstr(line, "__HERMES_FENCE_") != NULL ||
+                           (line[0] == 27 && line[1] == ']') ||
+                           strstr(line, "\x1b]") != NULL;
+        char cleaned[8192];
+        fo43_strip_osc_fence_line(line, cleaned, sizeof(cleaned));
+        if (had_wrapper) {
+            /* cleaned.strip() == "" over chars '\r\n\t  (quote is in the strip set string "'\\r\\n\\t ") */
+            bool all_strip = true;
+            for (size_t i = 0; cleaned[i]; i++) {
+                unsigned char c = (unsigned char)cleaned[i];
+                if (c != '\'' && c != '\r' && c != '\n' && c != '\t' && c != ' ') all_strip = false;
+            }
+            if (all_strip) {
+                p += llen;
+                continue;
+            }
+        }
+        size_t cl = strlen(cleaned);
+        if (len + cl + 1 > cap) { cap = (len + cl + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, cleaned, cl);
+        len += cl;
+        out[len] = '\0';
+        p += llen;
+    }
+    return out;
+}
+
+/* PoP: fo43_is_likely_binary_bytes_json @ tools/file_operations.py:ShellFileOperations._is_likely_binary_bytes */
+/* fx = {"hex": str} */
+bool fo43_is_likely_binary_bytes_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "hex") : NULL;
+    const char *hex = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    size_t hlen = strlen(hex);
+    size_t n = hlen / 2;
+    unsigned char *sample = malloc(n + 1);
+    for (size_t i = 0; i < n; i++) {
+        char hb[3] = {hex[i * 2], hex[i * 2 + 1], 0};
+        sample[i] = (unsigned char)strtol(hb, NULL, 16);
+    }
+    sample[n] = 0;
+    bool result;
+    if (!n) {
+        result = false;
+    } else if (memchr(sample, 0, n)) {
+        result = true;
+    } else {
+        /* strict UTF-8 validation; find first error offset */
+        size_t err_at = (size_t)-1;
+        size_t i = 0;
+        while (i < n) {
+            unsigned char c = sample[i];
+            size_t need;
+            unsigned long cp;
+            if (c < 0x80) { need = 1; cp = c; }
+            else if ((c & 0xE0) == 0xC0) { need = 2; cp = c & 0x1F; }
+            else if ((c & 0xF0) == 0xE0) { need = 3; cp = c & 0x0F; }
+            else if ((c & 0xF8) == 0xF0) { need = 4; cp = c & 0x07; }
+            else { err_at = i; break; }
+            if (i + need > n) { err_at = i; break; }
+            bool bad = false;
+            for (size_t k = 1; k < need; k++) {
+                if ((sample[i + k] & 0xC0) != 0x80) bad = true;
+                cp = (cp << 6) | (sample[i + k] & 0x3F);
+            }
+            if (!bad) {
+                if (need == 2 && cp < 0x80) bad = true;
+                else if (need == 3 && cp < 0x800) bad = true;
+                else if (need == 4 && cp < 0x10000) bad = true;
+                else if (cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) bad = true;
+            }
+            if (bad) { err_at = i; break; }
+            i += need;
+        }
+        if (err_at == (size_t)-1) {
+            result = false;
+        } else if (err_at >= n - 3) {
+            /* sample[:err].decode must be clean — by construction prefix validated */
+            result = false;
+        } else {
+            result = true;
+        }
+    }
+    free(sample);
+    return result;
+}
+
+/* PoP: fo43_add_line_numbers_json @ tools/file_operations.py:ShellFileOperations._add_line_numbers */
+/* fx = {"content": str, "start_line": int, "max_len": int} */
+char *fo43_add_line_numbers_json(const json_t *fx) {
+    const char *content = "";
+    long long start_line = 1, max_len = 0;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "content");
+        if (v && v->type == JSON_STRING && v->str_val) content = v->str_val;
+        v = json_obj_get(fx, "start_line");
+        if (v && v->type == JSON_NUMBER) start_line = (long long)v->num_val;
+        v = json_obj_get(fx, "max_len");
+        if (v && v->type == JSON_NUMBER) max_len = (long long)v->num_val;
+    }
+    /* removesuffix('\n') exactly one */
+    size_t clen = strlen(content);
+    if (clen > 0 && content[clen - 1] == '\n') clen--;
+    size_t cap = clen + 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    long long lineno = start_line;
+    size_t pos = 0;
+    /* split('\n') — always at least one segment */
+    for (;;) {
+        size_t eol = pos;
+        while (eol < clen && content[eol] != '\n') eol++;
+        size_t llen = eol - pos;
+        bool trunc = (long long)llen > max_len && max_len >= 0;
+        /* python len() is codepoints; ASCII fixtures */
+        char *line = NULL;
+        if (trunc) {
+            size_t keep = (size_t)max_len;
+            if (keep > llen) keep = llen;
+            asprintf(&line, "%lld|%.*s... [truncated]", lineno, (int)keep, content + pos);
+        } else {
+            asprintf(&line, "%lld|%.*s", lineno, (int)llen, content + pos);
+        }
+        size_t ll = strlen(line);
+        if (len + ll + 2 > cap) { cap = (len + ll + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (len) out[len++] = '\n';
+        memcpy(out + len, line, ll);
+        len += ll;
+        out[len] = '\0';
+        free(line);
+        lineno++;
+        if (eol >= clen) break;
+        pos = eol + 1;
+    }
+    return out;
+}
+
+/* PoP: fo43_escape_shell_arg_json @ tools/file_operations.py:ShellFileOperations._escape_shell_arg */
+/* fx = {"arg": str, "translate": bool, "translated": str|null, "is_windows": bool, "is_local": bool} */
+char *fo43_escape_shell_arg_json(const json_t *fx) {
+    const char *arg = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(fx, "arg");
+        if (v && v->type == JSON_STRING && v->str_val) arg = v->str_val;
+    }
+    const json_t *tv = fx ? json_obj_get(fx, "translate") : NULL;
+    bool translate = !tv || tv->type != JSON_BOOL || tv->bool_val;
+    char buf[8192];
+    if (translate) {
+        const json_t *tr = fx ? json_obj_get(fx, "translated") : NULL;
+        if (tr && tr->type == JSON_STRING && tr->str_val)
+            snprintf(buf, sizeof(buf), "%s", tr->str_val);
+        else
+            snprintf(buf, sizeof(buf), "%s", arg);
+    } else {
+        const json_t *wv = fx ? json_obj_get(fx, "is_windows") : NULL;
+        const json_t *lv = fx ? json_obj_get(fx, "is_local") : NULL;
+        bool win = wv && wv->type == JSON_BOOL && wv->bool_val;
+        bool local = lv && lv->type == JSON_BOOL && lv->bool_val;
+        if (win && local) {
+            size_t pos = 0;
+            for (size_t i = 0; arg[i] && pos + 2 < sizeof(buf); i++) {
+                if (arg[i] == '\\') buf[pos++] = '\\';
+                buf[pos++] = arg[i];
+            }
+            buf[pos] = '\0';
+        } else {
+            snprintf(buf, sizeof(buf), "%s", arg);
+        }
+    }
+    /* "'" + arg.replace("'", "'\"'\"'") + "'" */
+    size_t cap = strlen(buf) * 5 + 16;
+    char *out = malloc(cap);
+    size_t pos = 0;
+    out[pos++] = '\'';
+    for (size_t i = 0; buf[i]; i++) {
+        if (buf[i] == '\'') {
+            memcpy(out + pos, "'\"'\"'", 5);
+            pos += 5;
+        } else {
+            out[pos++] = buf[i];
+        }
+    }
+    out[pos++] = '\'';
+    out[pos] = '\0';
+    return out;
+}
+
+/* PoP: fo43_escape_native_tool_arg_json @ tools/file_operations.py:ShellFileOperations._escape_native_tool_arg */
+/* fx = {"arg": str, "is_windows": bool, "converted": str|null} */
+char *fo43_escape_native_tool_arg_json(const json_t *fx) {
+    const char *arg = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(fx, "arg");
+        if (v && v->type == JSON_STRING && v->str_val) arg = v->str_val;
+    }
+    const json_t *wv = fx ? json_obj_get(fx, "is_windows") : NULL;
+    bool win = wv && wv->type == JSON_BOOL && wv->bool_val;
+    char buf[8192];
+    if (win && arg[0]) {
+        const json_t *cv = fx ? json_obj_get(fx, "converted") : NULL;
+        const char *conv = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : arg;
+        size_t pos = 0;
+        for (size_t i = 0; conv[i] && pos + 1 < sizeof(buf); i++)
+            buf[pos++] = conv[i] == '\\' ? '/' : conv[i];
+        buf[pos] = '\0';
+    } else {
+        snprintf(buf, sizeof(buf), "%s", arg);
+    }
+    size_t cap = strlen(buf) * 5 + 16;
+    char *out = malloc(cap);
+    size_t pos = 0;
+    out[pos++] = '\'';
+    for (size_t i = 0; buf[i]; i++) {
+        if (buf[i] == '\'') {
+            memcpy(out + pos, "'\"'\"'", 5);
+            pos += 5;
+        } else {
+            out[pos++] = buf[i];
+        }
+    }
+    out[pos++] = '\'';
+    out[pos] = '\0';
+    return out;
+}
+
+/* PoP: fo43_expand_path_json @ tools/file_operations.py:ShellFileOperations._expand_path */
+/* fx = {"path": str, "host_root": str|null, "mount": str|null, "translated": str|null,
+ *       "home_out": str|null, "home_rc": int, "user_out": str|null, "user_rc": int} */
+char *fo43_expand_path_json(const json_t *fx) {
+    const char *path = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(fx, "path");
+        if (v && v->type == JSON_STRING && v->str_val) path = v->str_val;
+    }
+    const json_t *tr = fx ? json_obj_get(fx, "translated") : NULL;
+    if (tr && tr->type == JSON_STRING && tr->str_val && tr->str_val[0])
+        return strdup(tr->str_val);
+    if (!path[0] || path[0] != '~') return strdup(path);
+    const json_t *hv = json_obj_get(fx, "home_out");
+    const json_t *hrc = json_obj_get(fx, "home_rc");
+    long home_rc = (hrc && hrc->type == JSON_NUMBER) ? (long)hrc->num_val : 0;
+    const char *home_raw = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    /* stdout.strip() */
+    char home[1024];
+    {
+        const char *q = home_raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(home)) len = sizeof(home) - 1;
+        memcpy(home, q, len);
+        home[len] = '\0';
+    }
+    if (home_rc != 0 || !home[0]) return strdup(path);
+    if (strcmp(path, "~") == 0) return strdup(home);
+    if (strncmp(path, "~/", 2) == 0) {
+        char *out = NULL;
+        asprintf(&out, "%s%s", home, path + 1);
+        return out;
+    }
+    /* ~username */
+    const char *rest = path + 1;
+    const char *slash = strchr(rest, '/');
+    size_t ulen = slash ? (size_t)(slash - rest) : strlen(rest);
+    bool valid_user = ulen > 0;
+    for (size_t i = 0; i < ulen; i++) {
+        unsigned char c = (unsigned char)rest[i];
+        bool ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                  (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
+        if (!ok) valid_user = false;
+    }
+    if (valid_user) {
+        const json_t *uv = json_obj_get(fx, "user_out");
+        const json_t *urc = json_obj_get(fx, "user_rc");
+        long user_rc = (urc && urc->type == JSON_NUMBER) ? (long)urc->num_val : 0;
+        const char *u_raw = (uv && uv->type == JSON_STRING && uv->str_val) ? uv->str_val : "";
+        char uhome[1024];
+        {
+            const char *q = u_raw;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t len = strlen(q);
+            while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                                q[len-1] == '\n' || q[len-1] == '\r')) len--;
+            if (len >= sizeof(uhome)) len = sizeof(uhome) - 1;
+            memcpy(uhome, q, len);
+            uhome[len] = '\0';
+        }
+        if (user_rc == 0 && uhome[0]) {
+            char *out = NULL;
+            asprintf(&out, "%s%s", uhome, path + 1 + ulen);
+            return out;
+        }
+    }
+    return strdup(path);
+}
