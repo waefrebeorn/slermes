@@ -18011,3 +18011,81 @@ char *cc205_mark_grace_json(const json_t *fx) {
     double cand = cc205_num(fx, "now", 0.0) - cc205_num(fx, "ttl", 14400.0) + cc205_num(fx, "delay", 300.0);
     return cc205_fmt_float(cur > cand ? cur : cand);
 }
+
+/* ---- batch206: models_dev lookup/info ---- */
+
+static int cc206_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc206_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc206_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc206_int_or_none(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    char buf[64];
+    if (v->type == JSON_NUMBER) {
+        long long iv = (long long)v->num_val;
+        if ((double)iv == v->num_val) snprintf(buf, sizeof buf, "%lld", iv);
+        else snprintf(buf, sizeof buf, "%.17g", v->num_val);
+        return strdup(buf);
+    }
+    if (v->type == JSON_BOOL) return strdup(v->bool_val ? "True" : "False");
+    return strdup(cc206_str_or_empty(v));
+}
+
+/* PoP: cc206_lookup_context_json @ lookup_models_dev_context
+ * fx = {override_ctx:int|null, declared_ctx:int|null, models:any,
+ *       entries:[[mid, ctx|null]], default_ctx:int|null}
+ * (override/caps/catalog seams) */
+char *cc206_lookup_context_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "override_ctx");
+    if (ov && ov->type != JSON_NULL) return cc206_int_or_none(ov);
+    const json_t *dc = json_obj_get(fx, "declared_ctx");
+    if (dc && dc->type != JSON_NULL) return cc206_int_or_none(dc);
+    const json_t *models = json_obj_get(fx, "models");
+    if (models && models->type != JSON_NULL) {
+        const json_t *entries = json_obj_get(fx, "entries");
+        if (entries && entries->type == JSON_ARRAY) {
+            for (size_t i = 0; i < entries->c.count; i++) {
+                const json_t *e = entries->c.items[i];
+                if (!e || e->type != JSON_ARRAY || e->c.count < 2) continue;
+                const json_t *ctx = e->c.items[1];
+                if (ctx && ctx->type != JSON_NULL &&
+                    !(ctx->type == JSON_NUMBER && ctx->num_val == 0)) {
+                    return cc206_int_or_none(ctx);
+                }
+            }
+        }
+    }
+    return cc206_int_or_none(json_obj_get(fx, "default_ctx"));
+}
+
+/* PoP: cc206_provider_info_json @ get_provider_info
+ * fx = {mdev_id:str|null, raw:any, parsed:{...}|null}
+ * (_models_dev_id/_registry_provider/_parse_provider_info seams) */
+char *cc206_provider_info_json(const json_t *fx) {
+    const json_t *raw = json_obj_get(fx, "raw");
+    if (!raw || raw->type == JSON_NULL) return strdup("None");
+    return cc206_render_any(json_obj_get(fx, "parsed"));
+}
+
+/* PoP: cc206_model_info_json @ get_model_info
+ * fx = {models:any, raw:any, parsed:{...}|null}
+ * (_registry_models/_iter_model_entries/_apply_overrides/_parse_model_info seams) */
+char *cc206_model_info_json(const json_t *fx) {
+    const json_t *raw = json_obj_get(fx, "raw");
+    if (!raw || raw->type == JSON_NULL) return strdup("None");
+    return cc206_render_any(json_obj_get(fx, "parsed"));
+}

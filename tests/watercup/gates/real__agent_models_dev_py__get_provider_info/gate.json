@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_provider_info",
+  "c_fn": "cc206_provider_info_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "get_provider_info",
   "inputs": [
-    "{\"provider_id\": \"nope\", \"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b226d6465765f6964223a20226f70656e6169222c2022726177223a207b226964223a20226f70656e6169227d2c2022706172736564223a207b226964223a20226f70656e6169222c20226e616d65223a20224f70656e4149227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Get provider info no-raw-provider arm (seams primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc206_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; override/catalog seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Get provider info no-raw-provider arm (seams primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
