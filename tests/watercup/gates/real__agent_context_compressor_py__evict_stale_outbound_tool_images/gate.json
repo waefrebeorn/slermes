@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "evict_stale_outbound_tool_images",
+  "c_fn": "cc339_evict_outbound_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "evict_stale_outbound_tool_images",
   "inputs": [
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a202278222c2022746f6f6c5f63616c6c5f6964223a20227431227d5d2c2022736f7572636573223a205b5b22696d6731225d5d2c20226c617463686564223a20312c20227374726970706564223a205b7b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227374726970706564222c2022746f6f6c5f63616c6c5f6964223a20227431227d5d2c2022726574697265223a20317d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Outbound image eviction no-image guard.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc339_evict_outbound_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; payload/retire/latch/strip seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

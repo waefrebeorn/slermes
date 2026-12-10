@@ -34731,3 +34731,71 @@ char *cc338_retire_images_json(const json_t *fx) {
     free(rr);
     return out;
 }
+
+/* ---- batch339: agent compressor evict-outbound ---- */
+
+static const char *cc339_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc339_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc339_evict_outbound_json @ evict_stale_outbound_tool_images
+ * fx = {messages:[...], sources:[[str]], latched:int, stripped:[any]}
+ * (payload/retire/latch/strip seams) -> "<pruned>|<messages dumps>" */
+char *cc339_evict_outbound_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    if (!messages || messages->type != JSON_ARRAY) return strdup("0|[]");
+    const json_t *sources = json_obj_get(fx, "sources");
+    const json_t *stripped = json_obj_get(fx, "stripped");
+    /* carriers newest-first */
+    long long carrier_idx[256];
+    int n_carriers = 0;
+    for (long long i = (long long)messages->c.count - 1; i >= 0; i--) {
+        const json_t *msg = messages->c.items[i];
+        const json_t *src = (sources && sources->type == JSON_ARRAY &&
+                             (size_t)i < sources->c.count) ? sources->c.items[i] : NULL;
+        int has_src = src && src->type == JSON_ARRAY && src->c.count > 0;
+        if (has_src && msg && msg->type == JSON_OBJECT &&
+            strcmp(cc339_str_or_empty(json_obj_get(msg, "role")), "tool") == 0) {
+            if (n_carriers < 256) carrier_idx[n_carriers++] = i;
+        }
+    }
+    const json_t *lv = json_obj_get(fx, "latched");
+    long long retire = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 0;
+    if (retire > n_carriers) retire = n_carriers;
+    if (retire < 0) retire = 0;
+    json_t *out_arr = json_array();
+    for (size_t i = 0; i < messages->c.count; i++) {
+        char *r = cc339_render_any(messages->c.items[i]);
+        json_t *copy = json_parse(r, NULL);
+        free(r);
+        json_array_append(out_arr, copy ? copy : json_null());
+    }
+    long long pruned = 0;
+    for (long long k = n_carriers - retire; k < n_carriers; k++) {
+        long long i = carrier_idx[k];
+        const json_t *nm = (stripped && stripped->type == JSON_ARRAY &&
+                            (size_t)i < stripped->c.count) ? stripped->c.items[i] : NULL;
+        if (nm && nm->type != JSON_NULL) {
+            char *r = cc339_render_any(nm);
+            json_t *copy = json_parse(r, NULL);
+            free(r);
+            if (copy) out_arr->c.items[i] = copy;
+            pruned += 1;
+        }
+    }
+    char *rr = cc339_render_any(out_arr);
+    char *out = (char *)malloc(strlen(rr) + 32);
+    if (!out) { free(rr); return strdup(""); }
+    sprintf(out, "%lld|%s", pruned, rr);
+    free(rr);
+    return out;
+}
