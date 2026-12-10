@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "start",
-  "py_module": "tools/computer_use/tool.py",
+  "py_module": "gateway/control_socket.py",
   "py_fn": "start",
   "inputs": [
     "hello",
@@ -30,8 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry via PoP repoint to gateway/control_socket.py; wc_fast verdict GATE DEFECT - tier-4 rewiring required.",
   "previous_classification": "DEAD_PATH",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
+  "previous_py_module": "tools/computer_use/tool.py"
 }

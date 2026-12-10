@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "fo_maybe_lsp_diagnostics",
-  "py_module": "tools/file_operations.py",
+  "py_module": "tools/file_operations_lint.py",
   "py_fn": "_maybe_lsp_diagnostics",
   "inputs": [
     "hello",
@@ -33,7 +33,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: tools/file_operations.py does not expose _maybe_lsp_diagnostics (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "PORTED"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry via PoP repoint to tools/file_operations_lint.py; wc_fast verdict NON-DISCRIMINATING - tier-4 rewiring required.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "tools/file_operations.py",
+  "previous_relabel_note": "phantom py_fn: tools/file_operations.py does not expose _maybe_lsp_diagnostics (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

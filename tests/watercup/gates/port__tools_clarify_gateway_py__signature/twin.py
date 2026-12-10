@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/clarify_gateway.py"
+    PY_MODULE = "agent/empty_response_guard.py"
     PY_FN = "signature"
     C_FN = "cli_tools_clarify_gateway_resolve_gateway_clarify"
 
