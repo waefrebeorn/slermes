@@ -33,7 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
-  "previous_classification": "DEAD_PATH"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict GATE DEFECT - tier-4 rewiring required.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
 }

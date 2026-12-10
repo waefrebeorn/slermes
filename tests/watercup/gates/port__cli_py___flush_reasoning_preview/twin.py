@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
+    PY_MODULE = "hermes_cli/cli_stream_mixin.py"
     PY_FN = "_flush_reasoning_preview"
     C_FN = "hcli_flush_reasoning_preview"
 
