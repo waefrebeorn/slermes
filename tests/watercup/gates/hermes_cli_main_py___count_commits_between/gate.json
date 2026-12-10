@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main_u_count_commits_between",
+  "c_fn": "ug77_count_commits_json",
   "py_module": "hermes_cli/update_cmd_git.py",
   "py_fn": "_count_commits_between",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b227374646f7574223a20223432227d\"}",
+    "{\"fx_hex\": \"7b227374646f7574223a2022203720227d\"}",
+    "{\"fx_hex\": \"7b227374646f7574223a2022616263227d\"}",
+    "{\"fx_hex\": \"7b227374646f7574223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b227374646f7574223a202230227d\"}",
+    "{\"fx_hex\": \"7b227374646f7574223a2022315f303030227d\"}",
+    "{\"fx_hex\": \"7b227374646f7574223a202235222c2022726169736573223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/update_cmd_git.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module hermes_cli/update_cmd_git.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ug77_*_json fixture ports in src/hermes_cli/update_cmd_git.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. Spot-checks of pre-existing PORTED siblings also MATCH.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "previous_py_module": "hermes_cli/main.py"
 }

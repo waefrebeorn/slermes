@@ -83,3 +83,165 @@ json_t *w12_updatecmd_c8ed08_classify_fetch_failure(const char *stderr_text) {
 }
 
 void hermes_cli_update_cmd_git_port_pending(void) { (void)0; }
+
+/* ---- batch77: update_cmd_git pure helpers ---- */
+
+static void ug77_norm_url(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && s[len - 1] == '/') len--;
+    if (len >= 4 && strcmp(s + len - 4, ".git") == 0) len -= 4;
+    if (len >= cap) len = cap - 1;
+    memcpy(out, s, len);
+    out[len] = 0;
+}
+
+/* PoP: ug77_is_fork_json @ hermes_cli/update_cmd_git.py:_is_fork
+ * fx = {origin_url:str|null} */
+char *ug77_is_fork_json(const json_t *fx) {
+    const json_t *v = fx ? json_obj_get(fx, "origin_url") : NULL;
+    if (!v || v->type != JSON_STRING || !v->str_val || v->str_val[0] == 0) {
+        return strdup("False");
+    }
+    char norm[1024];
+    ug77_norm_url(norm, sizeof norm, v->str_val);
+    static const char *const official[] = {
+        "https://github.com/NousResearch/hermes-agent",
+        "git@github.com:NousResearch/hermes-agent", NULL};
+    for (int i = 0; official[i]; i++) {
+        if (strcmp(norm, official[i]) == 0) return strdup("False");
+    }
+    return strdup("True");
+}
+
+static int ug77_py_int_str(const char *s, long long *out) {
+    const char *p = s;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13 || *p == 11 || *p == 12) p++;
+    const char *e = p + strlen(p);
+    while (e > p && (e[-1] == ' ' || e[-1] == 9 || e[-1] == 10 || e[-1] == 13 || e[-1] == 11 || e[-1] == 12)) e--;
+    if (e <= p) return 0;
+    int neg = 0;
+    if (*p == '+' || *p == '-') { neg = (*p == '-'); p++; }
+    if (p >= e) return 0;
+    long long v = 0;
+    int digits = 0;
+    int prev_us = 1;
+    for (const char *q = p; q < e; q++) {
+        if (*q >= '0' && *q <= '9') {
+            if (digits > 17) return 0;
+            v = v * 10 + (*q - '0');
+            digits++;
+            prev_us = 0;
+        } else if (*q == '_') {
+            if (prev_us) return 0;
+            prev_us = 1;
+        } else {
+            return 0;
+        }
+    }
+    if (digits == 0 || prev_us) return 0;
+    *out = neg ? -v : v;
+    return 1;
+}
+
+/* PoP: ug77_count_commits_json @ hermes_cli/update_cmd_git.py:_count_commits_between
+ * fx = {stdout:str|null, raises:bool} (the _git_stdout seam result) */
+char *ug77_count_commits_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("-1");
+    const json_t *sv = json_obj_get(fx, "stdout");
+    if (!sv || sv->type != JSON_STRING || !sv->str_val) return strdup("-1");
+    long long v = 0;
+    if (!ug77_py_int_str(sv->str_val, &v)) return strdup("-1");
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", v);
+    return strdup(buf);
+}
+
+/* PoP: ug77_get_origin_url_json @ hermes_cli/update_cmd_git.py:_get_origin_url
+ * fx = {stdout:str|null, raises:bool} (the _git_stdout seam result) */
+char *ug77_get_origin_url_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("None");
+    const json_t *sv = json_obj_get(fx, "stdout");
+    if (!sv || sv->type != JSON_STRING || !sv->str_val) return strdup("None");
+    return strdup(sv->str_val);
+}
+
+/* PoP: ug77_has_upstream_json @ hermes_cli/update_cmd_git.py:_has_upstream_remote
+ * fx = {ok:bool} (the _git_ok seam result) */
+char *ug77_has_upstream_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "ok");
+    return strdup((ov && ov->type == JSON_BOOL && ov->bool_val) ? "True" : "False");
+}
+
+/* PoP: ug77_resolve_stash_json @ hermes_cli/update_cmd_stash.py:_resolve_stash_selector
+ * fx = {listing:str, stash_ref:str, run_raises:bool} */
+char *ug77_resolve_stash_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "run_raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("ERROR:CalledProcessError");
+    const json_t *lv = json_obj_get(fx, "listing");
+    const char *listing = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    const json_t *sv = json_obj_get(fx, "stash_ref");
+    const char *stash_ref = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    size_t n = strlen(listing);
+    size_t i = 0;
+    while (i <= n) {
+        size_t start = i;
+        while (i < n && listing[i] != 10) i++;
+        size_t linelen = i - start;
+        i++;
+        if (linelen == 0) continue;
+        char line[2048];
+        if (linelen >= sizeof line) linelen = sizeof line - 1;
+        memcpy(line, listing + start, linelen);
+        line[linelen] = 0;
+        char *sp = strchr(line, ' ');
+        const char *selector = line;
+        const char *commit = "";
+        char selbuf[1024];
+        if (sp) {
+            size_t sl = (size_t)(sp - line);
+            if (sl >= sizeof selbuf) sl = sizeof selbuf - 1;
+            memcpy(selbuf, line, sl);
+            selbuf[sl] = 0;
+            selector = selbuf;
+            commit = sp + 1;
+        } else {
+            snprintf(selbuf, sizeof selbuf, "%s", line);
+            selector = selbuf;
+        }
+        /* commit.strip() == stash_ref */
+        const char *cp = commit;
+        while (*cp && (*cp == ' ' || *cp == 9 || *cp == 10 || *cp == 13)) cp++;
+        size_t cl = strlen(cp);
+        while (cl > 0 && (cp[cl - 1] == ' ' || cp[cl - 1] == 9 || cp[cl - 1] == 10 || cp[cl - 1] == 13)) cl--;
+        if (strlen(stash_ref) == cl && strncmp(cp, stash_ref, cl) == 0) {
+            /* selector.strip() then fullmatch stash@{(\d+)} */
+            const char *sel = selector;
+            while (*sel && (*sel == ' ' || *sel == 9 || *sel == 10 || *sel == 13)) sel++;
+            size_t sel_len = strlen(sel);
+            while (sel_len > 0 && (sel[sel_len - 1] == ' ' || sel[sel_len - 1] == 9 ||
+                                   sel[sel_len - 1] == 10 || sel[sel_len - 1] == 13)) sel_len--;
+            char seltrim[1024];
+            if (sel_len >= sizeof seltrim) sel_len = sizeof seltrim - 1;
+            memcpy(seltrim, sel, sel_len);
+            seltrim[sel_len] = 0;
+            if (strncmp(seltrim, "stash@{", 7) == 0 && sel_len > 8 && seltrim[sel_len - 1] == '}') {
+                int all_digits = 1;
+                for (size_t k = 7; k + 1 < sel_len; k++) {
+                    if (!(seltrim[k] >= '0' && seltrim[k] <= '9')) { all_digits = 0; break; }
+                }
+                if (all_digits) {
+                    char *out = (char *)malloc(sel_len);
+                    if (!out) return strdup("None");
+                    memcpy(out, seltrim + 7, sel_len - 8);
+                    out[sel_len - 8] = 0;
+                    return out;
+                }
+            }
+            return strdup(seltrim);
+        }
+        if (i > n) break;
+    }
+    return strdup("None");
+}
