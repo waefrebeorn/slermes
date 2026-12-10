@@ -30451,3 +30451,144 @@ char *cc288_busy_cmd_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch289: hermes_cli cli_commands_mixin focus ---- */
+
+static int cc289_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc289_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc289_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc289_focus_cmd_json @ CLICommandsMixin._handle_focus_command
+ * fx = {cmd:str, enabled:bool, saved_mode:str|null, action:str, target:bool,
+ *       restore_mode:str, status_text:str, toggle_message:str,
+ *       focus_mode_const:str, config_key:str}
+ * (focus_view/colors/_cp/_save seams) -> "<enabled>|<saved>|<calls>" */
+char *cc289_focus_cmd_json(const json_t *fx) {
+    int current = cc289_bool_field(fx, "enabled");
+    const json_t *sv = json_obj_get(fx, "saved_mode");
+    const char *saved_raw = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : NULL;
+    const char *action = cc289_str_or_empty(json_obj_get(fx, "action"));
+    int target = cc289_bool_field(fx, "target");
+    const char *restore_mode = cc289_str_or_empty(json_obj_get(fx, "restore_mode"));
+    json_t *calls = json_array();
+    int enabled_after = current;
+    char saved_after[8192];
+    snprintf(saved_after, sizeof saved_after, "%s", saved_raw ? saved_raw : "None");
+    if (strcmp(action, "usage") == 0) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string("  focus.usage"));
+        json_array_append(calls, c);
+    } else if (strcmp(action, "status") == 0) {
+        const char *st = cc289_str_or_empty(json_obj_get(fx, "status_text"));
+        const char *nl = strchr(st, '\n');
+        size_t hlen = nl ? (size_t)(nl - st) : strlen(st);
+        char head[8192];
+        char tail_buf[8192];
+        snprintf(head, sizeof head, "%.*s", (int)hlen, st);
+        snprintf(tail_buf, sizeof tail_buf, "%s", nl ? nl + 1 : "");
+        char label[8192];
+        const char *colon = strchr(head, ':');
+        const char *rest = "";
+        if (colon) {
+            snprintf(label, sizeof label, "%.*s", (int)(colon - head), head);
+            rest = colon + 1;
+        } else {
+            snprintf(label, sizeof label, "%s", head);
+        }
+        const char *state_color = current ? "<GREEN>" : "<DIM>";
+        char msg[16384];
+        /* tail.strip() */
+        char tail_stripped[8192];
+        {
+            size_t a = 0, b = strlen(tail_buf);
+            while (a < b && (tail_buf[a] == ' ' || tail_buf[a] == 9 || tail_buf[a] == 10 || tail_buf[a] == 13)) a++;
+            while (b > a && (tail_buf[b - 1] == ' ' || tail_buf[b - 1] == 9 || tail_buf[b - 1] == 10 || tail_buf[b - 1] == 13)) b--;
+            size_t n = 0;
+            for (size_t i = a; i < b; i++) tail_stripped[n++] = tail_buf[i];
+            tail_stripped[n] = 0;
+        }
+        if (tail_buf[0]) {
+            snprintf(msg, sizeof msg, "  <BOLD>%s:<RESET>%s%s<RESET>\n<DIM>  %s<RESET>", label, state_color, rest, tail_stripped);
+        } else {
+            snprintf(msg, sizeof msg, "  <BOLD>%s:<RESET>%s%s<RESET>", label, state_color, rest);
+        }
+        json_t *c = json_array();
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(msg));
+        json_array_append(calls, c);
+    } else if (target == current) {
+        json_t *c = json_array();
+        char msg[8192];
+        snprintf(msg, sizeof msg, "  %s", cc289_str_or_empty(json_obj_get(fx, "toggle_message")));
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(msg));
+        json_array_append(calls, c);
+    } else {
+        if (target) {
+            snprintf(saved_after, sizeof saved_after, "%s", restore_mode);
+            json_t *c = json_array();
+            json_array_append(c, json_string("set_mode"));
+            json_array_append(c, json_string(cc289_str_or_empty(json_obj_get(fx, "focus_mode_const"))));
+            json_array_append(calls, c);
+        } else {
+            json_t *c = json_array();
+            json_array_append(c, json_string("set_mode"));
+            json_array_append(c, json_string(restore_mode));
+            json_array_append(calls, c);
+            snprintf(saved_after, sizeof saved_after, "None");
+        }
+        enabled_after = target;
+        {
+            json_t *c = json_array();
+            json_array_append(c, json_string("save"));
+            json_array_append(c, json_string(cc289_str_or_empty(json_obj_get(fx, "config_key"))));
+            json_array_append(c, json_bool(target));
+            json_array_append(calls, c);
+        }
+        char message[8192];
+        snprintf(message, sizeof message, "%s", cc289_str_or_empty(json_obj_get(fx, "toggle_message")));
+        const char *colour = target ? "<GREEN>" : "<DIM>";
+        const char *words[2] = {"enabled", "disabled"};
+        for (int w = 0; w < 2; w++) {
+            char *hit = strstr(message, words[w]);
+            if (hit) {
+                size_t wl = strlen(words[w]);
+                char colored[8192];
+                size_t pre = (size_t)(hit - message);
+                char tail[8192];
+                snprintf(tail, sizeof tail, "%s", hit + wl);
+                snprintf(colored, sizeof colored, "%.*s%s%s<RESET>%s", (int)pre, message, colour, words[w], tail);
+                snprintf(message, sizeof message, "%s", colored);
+                break;
+            }
+        }
+        json_t *c = json_array();
+        char msg[16384];
+        snprintf(msg, sizeof msg, "  %s", message);
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(msg));
+        json_array_append(calls, c);
+    }
+    char *cr = cc289_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + strlen(saved_after) + 16);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s|%s", enabled_after ? "True" : "False", saved_after, cr);
+    free(cr);
+    return out;
+}
