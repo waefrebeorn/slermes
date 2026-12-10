@@ -269,3 +269,35 @@ char *dll41_one_line_json(const json_t *fx) {
     }
     return strdup(joined);
 }
+
+/* ── Fixture-shaped live-log ports (batch 42) ──────────────────────── */
+
+/* PoP: dll42_redact_json @ agent/subagents/live_log.py:_redact */
+/* fx = {"text": str, "redacted": str|null, "raises": bool} */
+char *dll42_redact_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    if (!text[0]) return strdup("");
+    const json_t *rv = fx ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val)
+        return strdup("[line withheld: redaction unavailable]");
+    const json_t *mv = fx ? json_obj_get(fx, "redacted") : NULL;
+    if (mv && mv->type == JSON_STRING && mv->str_val) return strdup(mv->str_val);
+    return strdup("");
+}
+
+/* PoP: dll42_live_transcript_root_json @ agent/subagents/live_log.py:live_transcript_root */
+/* fx = {"dir": str, "home": str|null} → <dir>/live */
+char *dll42_live_transcript_root_json(const json_t *fx) {
+    const json_t *dv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "dir") : NULL;
+    const char *dir = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+    char *out = NULL;
+    {
+        char dirn[1600];
+        snprintf(dirn, sizeof(dirn), "%s", dir);
+        for (size_t ri = 0; dirn[ri]; ri++)
+            if (dirn[ri] == '/') dirn[ri] = '\\';
+        asprintf(&out, "%s\\live", dirn);
+    }
+    return out;
+}

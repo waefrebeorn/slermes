@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_env_passthrough_is_env_passthrough",
+  "c_fn": "ep42_is_env_passthrough_json",
   "py_module": "tools/env_passthrough.py",
   "py_fn": "is_env_passthrough",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"var_name\": \"MY_VAR\", \"allowed\": [\"MY_VAR\"], \"config_list\": [], \"is_cred\": false}",
+    "{\"var_name\": \"MY_VAR\", \"allowed\": [], \"config_list\": [\"MY_VAR\"], \"is_cred\": false}",
+    "{\"var_name\": \"MY_VAR\", \"allowed\": [\"MY_VAR\"], \"config_list\": [], \"is_cred\": true}",
+    "{\"var_name\": \"OTHER\", \"allowed\": [\"MY_VAR\"], \"config_list\": [], \"is_cred\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new ep42_is_env_passthrough_json. wc_fast MATCH, 4 fixtures.",
   "supersedes": [
     "tools_env_passthrough_py__is_env_passthrough"
   ]

@@ -3,15 +3,11 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "envb_additional_profile_scoped_passthrough_names",
+  "c_fn": "be42_additional_profile_scoped_passthrough_names_json",
   "py_module": "tools/environments/base.py",
   "py_fn": "BaseEnvironment._additional_profile_scoped_passthrough_names",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,8 +30,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_additional_profile_scoped_passthrough_names",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new be42_additional_profile_scoped_passthrough_names_json. wc_fast MATCH, 1 fixtures."
 }

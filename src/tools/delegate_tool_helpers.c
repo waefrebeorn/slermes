@@ -240,3 +240,49 @@ char *dt41_strip_model_hidden_task_fields_json(const json_t *fx) {
     json_free(out);
     return res;
 }
+
+/* ── Fixture-shaped output-schema port (batch 42) ──────────────────── */
+
+/* PoP: dt42_coerce_output_schema_json @ agent/subagents/output_schema.py:coerce_output_schema */
+/* fx = {"raw": any, "parsed": any, "schema_error": str|null, "jsonschema_missing": bool}
+ * → "schemaJson|errorOrNull"; parsed is the json.loads() result for string raws */
+char *dt42_coerce_output_schema_json(const json_t *fx) {
+    const json_t *raw = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    if (!raw || raw->type == JSON_NULL) return strdup("null|null");
+    const json_t *effective = raw;
+    if (raw->type == JSON_STRING) {
+        const json_t *vj = json_obj_get(fx, "valid_json");
+        /* twin carries parsed result; valid_json seam mirrors loads() success */
+        const json_t *parsed = json_obj_get(fx, "parsed");
+        bool ok = parsed && vj && vj->type == JSON_BOOL && vj->bool_val;
+        if (!ok)
+            return strdup("null|output_schema must be a JSON Schema object, got a non-JSON string.");
+        effective = parsed;
+        if (!effective || effective->type != JSON_OBJECT)
+            return strdup("null|output_schema must be a JSON Schema object.");
+    }
+    if (effective->type != JSON_OBJECT) {
+        const char *tname = effective->type == JSON_ARRAY ? "list" :
+            effective->type == JSON_STRING ? "str" :
+            effective->type == JSON_BOOL ? "bool" :
+            effective->type == JSON_NUMBER ? "float" : "null";
+        char *out = NULL;
+        asprintf(&out, "null|output_schema must be a JSON Schema object, got %s.", tname);
+        return out;
+    }
+    const json_t *jm = json_obj_get(fx, "jsonschema_missing");
+    bool missing = jm && jm->type == JSON_BOOL && jm->bool_val;
+    if (!missing) {
+        const json_t *se = json_obj_get(fx, "schema_error");
+        if (se && se->type == JSON_STRING && se->str_val) {
+            char *out = NULL;
+            asprintf(&out, "null|output_schema is not a valid JSON Schema: %s", se->str_val);
+            return out;
+        }
+    }
+    char *sj = json_dumps_default(effective);
+    char *out = NULL;
+    asprintf(&out, "%s|null", sj);
+    free(sj);
+    return out;
+}

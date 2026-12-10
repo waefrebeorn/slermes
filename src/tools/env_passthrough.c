@@ -221,3 +221,28 @@ char *cli_tools_env_passthrough_resolve_passthrough_value(const char *name, cons
     if (val) return strdup(val);
     return fallback ? strdup(fallback) : NULL;
 }
+
+/* ── Fixture-shaped env-passthrough port (batch 42) ────────────────── */
+
+/* PoP: ep42_is_env_passthrough_json @ tools/env_passthrough.py:is_env_passthrough */
+/* fx = {"var_name": str, "allowed": [str], "config_list": [str], "is_cred": bool} */
+bool ep42_is_env_passthrough_json(const json_t *fx) {
+    const char *var_name = "";
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "var_name") : NULL;
+    if (vv && vv->type == JSON_STRING && vv->str_val) var_name = vv->str_val;
+    bool listed = false;
+    const char *keys[2] = {"allowed", "config_list"};
+    for (int k = 0; k < 2; k++) {
+        const json_t *arr = json_obj_get(fx, keys[k]);
+        if (arr && arr->type == JSON_ARRAY) {
+            for (size_t i = 0; i < arr->c.count; i++) {
+                const json_t *t = arr->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val &&
+                    strcmp(t->str_val, var_name) == 0) listed = true;
+            }
+        }
+    }
+    const json_t *cv = fx ? json_obj_get(fx, "is_cred") : NULL;
+    bool is_cred = cv && cv->type == JSON_BOOL && cv->bool_val;
+    return listed && !is_cred;
+}

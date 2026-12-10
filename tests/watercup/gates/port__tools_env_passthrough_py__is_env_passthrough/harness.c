@@ -1,32 +1,29 @@
-/* gate: port__tools_env_passthrough_py__is_env_passthrough — traced copy of cli_tools_env_passthrough_is_env_passthrough (int_str) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern int cli_tools_env_passthrough_is_env_passthrough(const char *var_name);
+extern bool ep42_is_env_passthrough_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("ep42_is_env_passthrough_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = ep42_is_env_passthrough_json(fx);
+    WCUP_VALSTR(r ? "true" : "false");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("ep42_is_env_passthrough_json");
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cli_tools_env_passthrough_is_env_passthrough <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("cli_tools_env_passthrough_is_env_passthrough");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    int result = cli_tools_env_passthrough_is_env_passthrough(argv[i]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", result);
-    WCUP_VALSTR(buf);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("cli_tools_env_passthrough_is_env_passthrough");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

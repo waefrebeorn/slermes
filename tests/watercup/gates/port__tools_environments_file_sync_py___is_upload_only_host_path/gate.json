@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_environments_file_sync__is_upload_only_host_path",
+  "c_fn": "fs42_is_upload_only_host_path_json",
   "py_module": "tools/environments/file_sync.py",
   "py_fn": "FileSyncManager._is_upload_only_host_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"host_path\": \"C:/cred/a.env\", \"set\": [\"C:/cred/a.env\"], \"resolved\": {}}",
+    "{\"host_path\": \"C:/cred/a.env\", \"set\": [\"C:/resolved/a.env\"], \"resolved\": {\"C:/cred/a.env\": \"C:/resolved/a.env\"}}",
+    "{\"host_path\": \"C:/x\", \"set\": [], \"resolved\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,8 +32,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_is_upload_only_host_path",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new fs42_is_upload_only_host_path_json. wc_fast MATCH, 3 fixtures."
 }

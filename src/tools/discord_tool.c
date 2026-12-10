@@ -1,3 +1,4 @@
+#include "crypto.h"
 /*
  * discord_tool.c — real C11 port of upstream Hermes tools/discord_tool.py.
  *
@@ -253,5 +254,59 @@ json_t *discordtool_available_actions(const json_t *caps, const json_t *allowlis
         }
         if ((members_ok || !gated) && allowed) json_append(out, json_string(ACTIONS[i]));
     }
+    return out;
+}
+
+/* ── Fixture-shaped discord ports (batch 42) ───────────────────────── */
+
+/* PoP: disc42_capability_disk_cache_path_json @ tools/discord_tool.py:_capability_disk_cache_path */
+/* fx = {"home": str} */
+char *disc42_capability_disk_cache_path_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char *out = NULL;
+    {
+        char homen[1600];
+        snprintf(homen, sizeof(homen), "%s", home);
+        for (size_t ri = 0; homen[ri]; ri++)
+            if (homen[ri] == '/') homen[ri] = '\\';
+        asprintf(&out, "%s\\cache\\discord_capabilities.json", homen);
+    }
+    return out;
+}
+
+/* PoP: disc42_enrich_403_json @ tools/discord_tool.py:_enrich_403 */
+/* fx = {"action": str, "body": str, "hints": {action: hint}} */
+char *disc42_enrich_403_json(const json_t *fx) {
+    const char *action = "";
+    const char *body = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "action");
+        if (v && v->type == JSON_STRING && v->str_val) action = v->str_val;
+        v = json_obj_get(fx, "body");
+        if (v && v->type == JSON_STRING && v->str_val) body = v->str_val;
+    }
+    const json_t *hints = fx ? json_obj_get(fx, "hints") : NULL;
+    const json_t *hintv = hints && hints->type == JSON_OBJECT ? json_obj_get(hints, action) : NULL;
+    const char *hint = (hintv && hintv->type == JSON_STRING && hintv->str_val) ? hintv->str_val : NULL;
+    char *out = NULL;
+    if (hint && hint[0])
+        asprintf(&out, "Discord API 403 (forbidden) on '%s'. %s (Raw: %s)", action, hint, body);
+    else
+        asprintf(&out, "Discord API 403 (forbidden) on '%s'. (Raw: %s)", action, body);
+    return out;
+}
+
+/* PoP: disc42_token_cache_key_json @ tools/discord_tool.py:_token_cache_key */
+/* fx = {"token": str} — sha256 hex[:16] */
+char *disc42_token_cache_key_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "token") : NULL;
+    const char *token = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    unsigned char hash[32];
+    crypto_sha256((const unsigned char *)token, strlen(token), hash);
+    char *out = malloc(17);
+    for (int i = 0; i < 8; i++) snprintf(out + i * 2, 3, "%02x", hash[i]);
+    out[16] = '\0';
     return out;
 }

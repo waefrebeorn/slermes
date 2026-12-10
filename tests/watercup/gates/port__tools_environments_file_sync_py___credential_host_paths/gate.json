@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_environments_file_sync__credential_host_paths",
+  "c_fn": "fs42_credential_host_paths_json",
   "py_module": "tools/environments/file_sync.py",
   "py_fn": "_credential_host_paths",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"mounts\": [{\"host_path\": \"C:/cred/a.env\"}, {\"host_path\": \"C:/cred/b.key\"}, {\"other\": 1}], \"resolved\": {\"C:/cred/a.env\": \"C:/cred/a.env\"}}",
+    "{\"mounts\": [], \"resolved\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new fs42_credential_host_paths_json. wc_fast MATCH, 2 fixtures."
 }

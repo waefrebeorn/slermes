@@ -1447,3 +1447,12 @@ json_t *w30_base_0c99d4_bootstrap_script(const json_t *in) {
         return out;
     }
 }
+
+/* ── Fixture-shaped base-environment port (batch 42) ───────────────── */
+
+/* PoP: be42_additional_profile_scoped_passthrough_names_json @ tools/environments/base.py:BaseEnvironment._additional_profile_scoped_passthrough_names */
+/* Base implementation returns () — fx = {} → "" */
+char *be42_additional_profile_scoped_passthrough_names_json(const json_t *fx) {
+    (void)fx;
+    return strdup("");
+}

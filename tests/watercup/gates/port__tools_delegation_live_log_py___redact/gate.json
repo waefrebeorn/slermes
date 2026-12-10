@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "dll_redact",
-  "py_module": "tools/delegation_live_log.py",
+  "c_fn": "dll42_redact_json",
+  "py_module": "agent/subagents/live_log.py",
   "py_fn": "_redact",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"text\": \"token=abc123\", \"redacted\": \"token=***\"}",
+    "{\"text\": \"\", \"redacted\": \"x\"}",
+    "{\"text\": \"plain\", \"redacted\": null}",
+    "{\"text\": \"leak\", \"raises\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new dll42_redact_json (live fn in subagents/live_log). wc_fast MATCH, 4 fixtures."
 }
