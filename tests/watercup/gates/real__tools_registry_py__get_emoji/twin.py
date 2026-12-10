@@ -1,37 +1,24 @@
-"""twin for tools/registry.py:get_emoji."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch315:get_emoji.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "get_emoji"
-    C_FN = "get_emoji"
+    PY_MODULE = 'tools/registry.py'
+    PY_FN = 'get_emoji'
+    C_FN = 'cc315_get_emoji_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "get_emoji" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        import threading as _th
-        obj._lock = _th.RLock()
-        obj._scoped_tools = {}
-        e = types.SimpleNamespace(name="a", emoji="E1")
-        obj._tools = {"a": e}
-        r = obj.get_emoji(fx.get("name") or "a")
-        return str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        class _Self(mod.ToolRegistry):
+            def _attr(self, name, field):
+                return fx.get('emoji')
+        _self = _Self.__new__(_Self)
+        return _self.get_emoji('toolx', fx.get('default') or '')
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

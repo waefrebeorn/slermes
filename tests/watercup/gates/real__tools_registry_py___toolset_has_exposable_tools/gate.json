@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_toolset_has_exposable_tools",
+  "c_fn": "cc315_exposable_tools_json",
   "py_module": "tools/registry.py",
   "py_fn": "_toolset_has_exposable_tools",
   "inputs": [
-    "{\"toolset\": \"ts\", \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b2273636f706573223a205b226865726d65735f706c7567696e732e666f6f225d2c20226d6f64756c655f6e616d657370616365223a20226865726d65735f706c7567696e732e666f6f2e626172222c2022746f6f6c736574223a20227465726d696e616c222c2022656e7472696573223a205b7b22746f6f6c736574223a20227465726d696e616c222c2022636865636b223a20747275657d5d2c2022656d6f6a69223a206e756c6c2c202264656661756c74223a202244227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Toolset exposable any-member arm (owner located, seams primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc315_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; scopes/entries/attr seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Toolset exposable any-member arm (owner located, seams primed).",
+  "previous_classification": "STUB_GATE"
 }

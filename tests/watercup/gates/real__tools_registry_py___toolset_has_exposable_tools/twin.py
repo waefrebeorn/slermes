@@ -1,34 +1,29 @@
-"""twin for tools/registry.py:_toolset_has_exposable_tools."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch315:_toolset_has_exposable_tools.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "_toolset_has_exposable_tools"
-    C_FN = "_toolset_has_exposable_tools"
+    PY_MODULE = 'tools/registry.py'
+    PY_FN = '_toolset_has_exposable_tools'
+    C_FN = 'cc315_exposable_tools_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_toolset_has_exposable_tools" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
-        e1 = types.SimpleNamespace(toolset="ts", check_fn=None)
-        e2 = types.SimpleNamespace(toolset="other", check_fn=None)
-        r = obj._toolset_has_exposable_tools(fx.get("toolset") or "ts", [e1, e2])
-        return str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types, copy as _copy
+        _entries = []
+        for _e in _copy.deepcopy(fx.get('entries') or []):
+            _chk = _e.get('check')
+            _entries.append(_types.SimpleNamespace(toolset=_e.get('toolset') or '', check_fn=(lambda v=_chk: bool(v)) if _chk is not None else None))
+        class _Self(mod.ToolRegistry):
+            pass
+        _fn = getattr(_Self, '_toolset_has_exposable_tools')
+        _self = _Self.__new__(_Self)
+        return str(_fn(_self, fx.get('toolset') or '', _entries))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

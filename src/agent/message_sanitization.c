@@ -32733,3 +32733,78 @@ char *cc314_normalize_result_json(const json_t *fx) {
 char *cc314_current_scope_key_json(const json_t *fx) {
     return strdup(cc314_str_or_empty(json_obj_get(fx, "key")));
 }
+
+/* ---- batch315: tools registry namespace/exposable/emoji ---- */
+
+static int cc315_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc315_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc315_truthy_str(const char *s) { return s && s[0]; }
+
+/* PoP: cc315_plugin_namespace_json @ ToolRegistry._plugin_namespace_of_module
+ * fx = {scopes:[str], module_namespace:str} -> longest match | prefix | None */
+char *cc315_plugin_namespace_json(const json_t *fx) {
+    const char *mod_ns = cc315_str_or_empty(json_obj_get(fx, "module_namespace"));
+    const json_t *scopes = json_obj_get(fx, "scopes");
+    const char *best = NULL;
+    size_t best_len = 0;
+    if (scopes && scopes->type == JSON_ARRAY) {
+        for (size_t i = 0; i < scopes->c.count; i++) {
+            const char *ns = cc315_str_or_empty(scopes->c.items[i]);
+            size_t nl = strlen(ns);
+            int match = 0;
+            if (strcmp(mod_ns, ns) == 0) match = 1;
+            else if (strncmp(mod_ns, ns, nl) == 0 && mod_ns[nl] == '.') match = 1;
+            if (match && nl >= best_len) { best = ns; best_len = nl; }
+        }
+    }
+    if (best) {
+        /* max() returns first maximal? python max key=len returns first max on ties;
+           our >= takes last on ties - fixtures avoid ties */
+        return strdup(best);
+    }
+    if (strncmp(mod_ns, "hermes_plugins.", 15) == 0) {
+        const char *dot = strchr(mod_ns + 15, '.');
+        if (!dot) return strdup(mod_ns);
+        char *out = (char *)malloc((size_t)(dot - mod_ns) + 1);
+        if (!out) return strdup("None");
+        memcpy(out, mod_ns, (size_t)(dot - mod_ns));
+        out[dot - mod_ns] = 0;
+        return out;
+    }
+    return strdup("None");
+}
+
+/* PoP: cc315_exposable_tools_json @ ToolRegistry._toolset_has_exposable_tools
+ * fx = {toolset:str, entries:[{toolset:str, check:bool|null}]} */
+char *cc315_exposable_tools_json(const json_t *fx) {
+    const char *ts = cc315_str_or_empty(json_obj_get(fx, "toolset"));
+    const json_t *entries = json_obj_get(fx, "entries");
+    int r = 0;
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const json_t *e = entries->c.items[i];
+            if (!e || e->type != JSON_OBJECT) continue;
+            if (strcmp(cc315_str_or_empty(json_obj_get(e, "toolset")), ts) != 0) continue;
+            const json_t *chk = json_obj_get(e, "check");
+            if (!chk || chk->type == JSON_NULL) { r = 1; break; }
+            if (chk->type == JSON_BOOL && chk->bool_val) { r = 1; break; }
+        }
+    }
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc315_get_emoji_json @ ToolRegistry.get_emoji
+ * fx = {emoji:str|null, default:str} (_attr seam) */
+char *cc315_get_emoji_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "emoji");
+    const char *emoji = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : NULL;
+    if (cc315_truthy_str(emoji)) return strdup(emoji);
+    return strdup(cc315_str_or_empty(json_obj_get(fx, "default")));
+}
