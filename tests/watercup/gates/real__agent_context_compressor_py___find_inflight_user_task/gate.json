@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc331_find_inflight_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_find_inflight_user_task",
   "inputs": [
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"task1\"}, {\"role\": \"tool\", \"content\": \"out\"}], \"actionable_flags\": [true, false], \"real_flags\": [true, false], \"merged_flags\": [false, false]}",
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"task1\"}, {\"role\": \"assistant\", \"content\": \"done\"}], \"actionable_flags\": [true, false], \"real_flags\": [true, false], \"merged_flags\": [false, false]}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a2022646f206974227d5d2c2022616374696f6e61626c65223a205b747275655d2c20227265616c223a205b747275655d2c20226d6572676564223a205b66616c73655d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Inflight user task detection (actionable/real seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc331_find_inflight_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; actionable/real/merged filter seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

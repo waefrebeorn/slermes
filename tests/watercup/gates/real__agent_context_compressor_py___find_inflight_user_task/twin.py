@@ -1,49 +1,45 @@
-"""twin for agent/context_compressor.py:_find_inflight_user_task."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch331:_find_inflight_user_task.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_find_inflight_user_task"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_find_inflight_user_task'
+    C_FN = 'cc331_find_inflight_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
+        import copy as _copy, json as _j
+        import agent.conversation_compression as _cc
+        _msgs = _copy.deepcopy(fx.get('messages') or [])
+        _idx_by_id = {id(m): i for i, m in enumerate(_msgs)}
+        def _pick(key):
+            def _f(msg):
+                _src = fx.get(key) or []
+                _i = _idx_by_id.get(id(msg), -1)
+                return bool(_src[_i]) if 0 <= _i < len(_src) else False
+            return _f
         class _Sub(mod.ContextCompressor):
-            pass
-        act = list(fx.get("actionable_flags") or [])
-        realf = list(fx.get("real_flags") or [])
-        merg = list(fx.get("merged_flags") or [])
-        _Sub._is_actionable_user_turn = classmethod(lambda cls, m: bool(act[m.get("i")]) if isinstance(m, dict) and m.get("i") is not None else False)
-        _Sub._has_merged_inflight_replay = classmethod(lambda cls, m: bool(merg[m.get("i")]) if isinstance(m, dict) and m.get("i") is not None else False)
-        stub = types.ModuleType("agent.conversation_compression")
-        stub._is_real_user_message = lambda m: bool(realf[m.get("i")]) if isinstance(m, dict) and m.get("i") is not None else False
-        saved = sys.modules.get("agent.conversation_compression")
+            @classmethod
+            def _is_actionable_user_turn(cls, msg):
+                return _pick('actionable')(msg)
+            @classmethod
+            def _has_merged_inflight_replay(cls, msg):
+                return _pick('merged')(msg)
+        _o1 = getattr(_cc, '_is_real_user_message', None)
+        if _o1 is not None:
+            _cc._is_real_user_message = _pick('real')
         try:
-            sys.modules["agent.conversation_compression"] = stub
-            msgs = []
-            for i, m in enumerate(fx.get("messages") or []):
-                mm = dict(m)
-                mm["i"] = i
-                msgs.append(mm)
-            r = _Sub._find_inflight_user_task(msgs)
-            return (r.get("content") if isinstance(r, dict) else "none") if r else "none"
+            _r = _Sub._find_inflight_user_task(_msgs)
+            return _j.dumps(_r, sort_keys=True) if _r is not None else 'None'
         finally:
-            if saved is None:
-                sys.modules.pop("agent.conversation_compression", None)
-            else:
-                sys.modules["agent.conversation_compression"] = saved
+            if _o1 is not None:
+                _cc._is_real_user_message = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

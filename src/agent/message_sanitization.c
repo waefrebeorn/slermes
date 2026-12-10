@@ -34161,3 +34161,79 @@ char *cc330_summarize_tool_json(const json_t *fx) {
     sprintf(out, "[%s] (%s chars result)", cc330_str_or_empty(json_obj_get(fx, "tool_name")), grouped);
     return out;
 }
+
+/* ---- batch331: agent compressor inflight task ---- */
+
+static const char *cc331_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc331_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc331_bool_at(const json_t *fx, const char *key, size_t idx) {
+    const json_t *arr = json_obj_get(fx, key);
+    if (!arr || arr->type != JSON_ARRAY || idx >= arr->c.count) return 0;
+    const json_t *v = arr->c.items[idx];
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc331_find_inflight_json @ ContextCompressor._find_inflight_user_task
+ * fx = {messages:[...], actionable:[bool], real:[bool], merged:[bool]}
+ * (filter seams) -> message dumps | None */
+char *cc331_find_inflight_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    if (!messages || messages->type != JSON_ARRAY) return strdup("None");
+    long long last_user_idx = -1;
+    for (long long i = (long long)messages->c.count - 1; i >= 0; i--) {
+        if (cc331_bool_at(fx, "actionable", (size_t)i) && cc331_bool_at(fx, "real", (size_t)i)) {
+            last_user_idx = i;
+            break;
+        }
+        if (cc331_bool_at(fx, "merged", (size_t)i)) {
+            last_user_idx = i;
+            break;
+        }
+    }
+    if (last_user_idx < 0) return strdup("None");
+    for (long long i = (long long)messages->c.count - 1; i > last_user_idx; i--) {
+        const json_t *msg = messages->c.items[i];
+        if (!msg || msg->type != JSON_OBJECT) break;
+        if (strcmp(cc331_str_or_empty(json_obj_get(msg, "role")), "assistant") != 0) break;
+        const json_t *tc = json_obj_get(msg, "tool_calls");
+        int has_tc = tc && !(tc->type == JSON_NULL ||
+                             (tc->type == JSON_ARRAY && tc->c.count == 0) ||
+                             (tc->type == JSON_STRING && !tc->str_val[0]));
+        if (has_tc) break;
+        const json_t *content = json_obj_get(msg, "content");
+        char textbuf[8192];
+        textbuf[0] = 0;
+        if (content && content->type == JSON_STRING && content->str_val) {
+            snprintf(textbuf, sizeof textbuf, "%s", content->str_val);
+        } else if (content && content->type == JSON_ARRAY) {
+            textbuf[0] = 0;
+            for (size_t j = 0; j < content->c.count; j++) {
+                const json_t *part = content->c.items[j];
+                if (part && part->type == JSON_OBJECT) {
+                    const char *t = cc331_str_or_empty(json_obj_get(part, "text"));
+                    if (!t[0]) t = cc331_str_or_empty(json_obj_get(part, "content"));
+                    strncat(textbuf, t, sizeof textbuf - strlen(textbuf) - 1);
+                }
+            }
+        }
+        /* strip check */
+        int nonempty = 0;
+        for (size_t k = 0; textbuf[k]; k++) {
+            char c = textbuf[k];
+            if (c != ' ' && c != 9 && c != 10 && c != 13) { nonempty = 1; break; }
+        }
+        if (nonempty) return strdup("None");
+    }
+    return cc331_render_any(messages->c.items[last_user_idx]);
+}
