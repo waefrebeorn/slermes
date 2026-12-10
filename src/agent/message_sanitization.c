@@ -12448,3 +12448,292 @@ char *cc170_resolve_ownership_json(const json_t *fx) {
     cc170_py_str(buf, sizeof buf, json_obj_get(fx, "path"));
     return strdup(buf);
 }
+
+/* ---- batch171: disabled names / quarantined / project root / create dir ---- */
+
+static int cc171_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc171_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc171_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc171_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc171_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc171_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc171_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc171_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc171_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* mirror parse_config_string_list + strip + drop-empty into out json array (unique, insertion order) */
+static void cc171_normalize_into(json_t *out_arr, const json_t *v) {
+    json_t *items = NULL;
+    int own = 0;
+    if (v && v->type == JSON_STRING && v->str_val) {
+        char *stripped = cc171_strip_dup(v->str_val);
+        if (stripped[0] == '[') {
+            char *rendered = cc167_eval_list_render(stripped);
+            if (rendered) {
+                char *err = NULL;
+                items = json_parse(rendered, &err);
+                free(err);
+                free(rendered);
+                own = 1;
+            }
+        }
+        free(stripped);
+        if (!items) {
+            items = json_array();
+            json_append(items, json_string(v->str_val));
+            own = 1;
+        }
+    } else if (v && v->type == JSON_ARRAY) {
+        items = json_array();
+        for (size_t i = 0; i < v->c.count; i++) {
+            char buf[8192];
+            /* str(item) via cc167 py_str semantics: reuse cc170_py_str equivalent inline */
+            const json_t *it = v->c.items[i];
+            buf[0] = 0;
+            if (!it || it->type == JSON_NULL) snprintf(buf, sizeof buf, "None");
+            else if (it->type == JSON_STRING) snprintf(buf, sizeof buf, "%s", it->str_val ? it->str_val : "");
+            else if (it->type == JSON_BOOL) snprintf(buf, sizeof buf, "%s", it->bool_val ? "True" : "False");
+            else if (it->type == JSON_NUMBER) {
+                double d = it->num_val;
+                long long iv = (long long)d;
+                if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(buf, sizeof buf, "%lld", iv);
+                else snprintf(buf, sizeof buf, "%.17g", d);
+            }
+            json_append(items, json_string(buf));
+        }
+        own = 1;
+    } else {
+        return;
+    }
+    for (size_t i = 0; i < items->c.count; i++) {
+        const json_t *it = items->c.items[i];
+        if (!it || it->type != JSON_STRING || !it->str_val) continue;
+        char *st = cc171_strip_dup(it->str_val);
+        if (st[0] && !cc170_in_str_array(out_arr, st, strlen(st))) json_append(out_arr, json_string(st));
+        free(st);
+    }
+    if (own) json_free(items);
+}
+
+/* PoP: cc171_disabled_names_json @ get_disabled_skill_names
+ * fx = {cfg:any, platform:any, env_platform:any, session_env:any, essential:[str]}
+ * (_skills_cfg/ESSENTIAL_SKILLS/get_session_env seams) -> sorted list render */
+char *cc171_disabled_names_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    if (!cfg || cfg->type == JSON_NULL) return strdup("[]");
+    if (cfg->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    const json_t *platform_v = json_obj_get(fx, "platform");
+    const json_t *resolved = NULL;
+    if (cc171_truthy(platform_v)) resolved = platform_v;
+    else if (cc171_truthy(json_obj_get(fx, "env_platform"))) resolved = json_obj_get(fx, "env_platform");
+    else resolved = json_obj_get(fx, "session_env");
+    json_t *disabled = json_array();
+    cc171_normalize_into(disabled, json_obj_get(cfg, "disabled"));
+    if (cc171_truthy(resolved)) {
+        const json_t *pd_map = json_obj_get(cfg, "platform_disabled");
+        const json_t *pd = NULL;
+        if (pd_map && pd_map->type != JSON_NULL) {
+            if (pd_map->type != JSON_OBJECT) {
+                json_free(disabled);
+                return strdup("ERROR:AttributeError");
+            }
+            char buf[8192];
+            const char *rk = cc171_str_or_empty(resolved);
+            if (resolved->type != JSON_STRING) {
+                /* py_str key */
+                if (!resolved || resolved->type == JSON_NULL) snprintf(buf, sizeof buf, "None");
+                else if (resolved->type == JSON_BOOL) snprintf(buf, sizeof buf, "%s", resolved->bool_val ? "True" : "False");
+                else if (resolved->type == JSON_NUMBER) snprintf(buf, sizeof buf, "%.17g", resolved->num_val);
+                else snprintf(buf, sizeof buf, "%s", rk);
+                rk = buf;
+            }
+            pd = json_obj_get(pd_map, rk);
+        }
+        if (pd) cc171_normalize_into(disabled, pd);
+    }
+    /* subtract essential */
+    const json_t *essential = json_obj_get(fx, "essential");
+    json_t *kept = json_array();
+    for (size_t i = 0; i < disabled->c.count; i++) {
+        const json_t *it = disabled->c.items[i];
+        if (it && it->type == JSON_STRING && it->str_val && !cc170_in_str_array(essential, it->str_val, strlen(it->str_val))) {
+            json_append(kept, json_copy(it));
+        }
+    }
+    json_free(disabled);
+    /* sorted(set) render: sort strings */
+    for (size_t i = 0; i < kept->c.count; i++) {
+        for (size_t k = i + 1; k < kept->c.count; k++) {
+            if (strcmp(kept->c.items[k]->str_val, kept->c.items[i]->str_val) < 0) {
+                json_t *tmp = kept->c.items[i];
+                kept->c.items[i] = kept->c.items[k];
+                kept->c.items[k] = tmp;
+            }
+        }
+    }
+    char *out = cc171_render_any(kept);
+    json_free(kept);
+    return out;
+}
+
+/* PoP: cc171_quarantined_json @ is_quarantined_project_skill
+ * fx = {cache:{str:bool}, resolved_dir:str, resolve_raises:bool,
+ *       verdict:str, scan_raises:bool}
+ * (cache/scan_skill_cached/Path seams) -> "<bool>|<sorted cache after>" */
+char *cc171_quarantined_json(const json_t *fx) {
+    json_t *cache = json_copy(json_obj_get(fx, "cache"));
+    if (!cache || cache->type != JSON_OBJECT) {
+        if (cache) json_free(cache);
+        cache = json_object();
+    }
+    const char *key;
+    char keybuf[8192];
+    if (cc171_bool_field(fx, "resolve_raises")) {
+        key = "PARENT";
+        snprintf(keybuf, sizeof keybuf, "PARENT");
+    } else {
+        const json_t *rv = json_obj_get(fx, "resolved_dir");
+        snprintf(keybuf, sizeof keybuf, "%s", cc171_str_or_empty(rv));
+        key = keybuf;
+    }
+    const json_t *cached = json_obj_get(cache, key);
+    int result;
+    if (cached) {
+        result = cached->type == JSON_BOOL && cached->bool_val;
+    } else {
+        if (cc171_bool_field(fx, "scan_raises")) result = 1;
+        else {
+            const char *verdict = cc171_str_or_empty(json_obj_get(fx, "verdict"));
+            result = strcmp(verdict, "dangerous") == 0;
+        }
+        json_set(cache, key, json_bool(result ? 1 : 0));
+    }
+    char *cr = cc171_render_any(cache);
+    char *out = (char *)malloc(strlen(cr) + 16);
+    if (out) sprintf(out, "%s|%s", result ? "True" : "False", cr);
+    free(cr);
+    json_free(cache);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc171_project_root_json @ find_project_root
+ * fx = {start_arg:any, cwd_path:str, git_dirs:[str], home:str, start_raises:bool}
+ * (resolve_agent_cwd/Path seams) -> path or "None" */
+char *cc171_project_root_json(const json_t *fx) {
+    if (cc171_bool_field(fx, "start_raises")) return strdup("None");
+    const json_t *start_arg = json_obj_get(fx, "start_arg");
+    char curbuf[8192];
+    if (!start_arg || start_arg->type == JSON_NULL) {
+        snprintf(curbuf, sizeof curbuf, "%s", cc171_str_or_empty(json_obj_get(fx, "cwd_path")));
+    } else if (start_arg->type == JSON_STRING) {
+        snprintf(curbuf, sizeof curbuf, "%s", start_arg->str_val ? start_arg->str_val : "");
+    } else {
+        snprintf(curbuf, sizeof curbuf, "%s", cc171_str_or_empty(json_obj_get(fx, "cwd_path")));
+    }
+    char *cur = strdup(curbuf);
+    if (!cur) return strdup("None");
+    const char *home = cc171_str_or_empty(json_obj_get(fx, "home"));
+    const json_t *git_dirs = json_obj_get(fx, "git_dirs");
+    for (int depth = 0; depth < 64; depth++) {
+        /* check cur + "/.git" in git_dirs (dirs whose .git exists) */
+        int has_git = 0;
+        if (git_dirs && git_dirs->type == JSON_ARRAY) {
+            for (size_t i = 0; i < git_dirs->c.count; i++) {
+                const json_t *g = git_dirs->c.items[i];
+                if (g && g->type == JSON_STRING && g->str_val && strcmp(g->str_val, cur) == 0) has_git = 1;
+            }
+        }
+        if (has_git) {
+            int at_home = strcmp(cur, home) == 0;
+            char *out = strdup(at_home ? "None" : cur);
+            free(cur);
+            return out ? out : strdup("None");
+        }
+        /* parent */
+        char *slash = strrchr(cur, '/');
+        char *bslash = strrchr(cur, 92);
+        char *sep = slash;
+        if (bslash && (!sep || bslash > sep)) sep = bslash;
+        if (!sep || sep == cur) {
+            free(cur);
+            return strdup("None");
+        }
+        *sep = 0;
+        if (cur[0] == 0) {
+            free(cur);
+            return strdup("None");
+        }
+    }
+    free(cur);
+    return strdup("None");
+}
+
+/* PoP: cc171_create_dir_json @ get_skill_create_dir
+ * fx = {raw:any, expanded:str, home_rel:str, resolved:str, resolve_raises:bool,
+ *       skills_dir_resolved:str, skills_dir_raises:bool}
+ * (_skills_cfg_get/_expand_path/_home_relative/get_skills_dir seams)
+ * -> resolved path or "None" */
+char *cc171_create_dir_json(const json_t *fx) {
+    const json_t *raw = json_obj_get(fx, "raw");
+    if (!cc171_truthy(raw) || !raw || raw->type != JSON_STRING) return strdup("None");
+    char *entry = cc171_strip_dup(raw->str_val);
+    if (!entry[0]) {
+        free(entry);
+        return strdup("None");
+    }
+    const char *resolved = cc171_str_or_empty(json_obj_get(fx, "resolved"));
+    if (cc171_bool_field(fx, "resolve_raises")) resolved = cc171_str_or_empty(json_obj_get(fx, "home_rel"));
+    if (!cc171_bool_field(fx, "skills_dir_raises")) {
+        const char *sd = cc171_str_or_empty(json_obj_get(fx, "skills_dir_resolved"));
+        if (resolved[0] && strcmp(resolved, sd) == 0) {
+            free(entry);
+            return strdup("None");
+        }
+    }
+    char *out = strdup(resolved);
+    free(entry);
+    return out ? out : strdup("None");
+}

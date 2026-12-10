@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_disabled_skill_names",
+  "c_fn": "cc171_disabled_names_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "get_disabled_skill_names",
   "inputs": [
-    "{\"expected\": \"count:0\"}"
+    "{\"fx_hex\": \"7b22636667223a207b2264697361626c6564223a205b2261222c202262225d2c2022706c6174666f726d5f64697361626c6564223a207b22636c69223a205b2263225d7d7d2c2022706c6174666f726d223a2022636c69222c2022656e765f706c6174666f726d223a206e756c6c2c202273657373696f6e5f656e76223a206e756c6c2c2022657373656e7469616c223a205b2262225d7d\"}",
+    "{\"fx_hex\": \"7b22636667223a206e756c6c2c2022706c6174666f726d223a206e756c6c2c2022656e765f706c6174666f726d223a206e756c6c2c202273657373696f6e5f656e76223a206e756c6c2c2022657373656e7469616c223a205b5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc171_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config/cache/scan/cwd seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_skill_utils_py__get_disabled_skill_names"
   ],
-  "note": "PORTED (measured shape). Get disabled skill names no-cfg arm (seam primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Get disabled skill names no-cfg arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
