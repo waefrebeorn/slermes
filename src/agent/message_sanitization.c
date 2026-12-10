@@ -9194,3 +9194,278 @@ char *cc148_print_guidance_json(const json_t *fx) {
     sprintf(out, "%s|%s", cc148_bool_field(fx, "print_result") ? "True" : "False", message);
     return out;
 }
+
+/* ---- batch149: image max dimension / nous refresh / redecorate / ensure static ---- */
+
+static int cc149_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc149_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc149_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static void cc149_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc149_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static char *cc149_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return NULL;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+    }
+    return out;
+}
+
+static long long cc149_isqrt_ll(long long n) {
+    long long r = 0;
+    while ((r + 1) * (r + 1) <= n) r++;
+    return r;
+}
+
+/* PoP: cc149_image_max_dimension_json @ _image_error_max_dimension (agent/turn_recovery.py)
+ * fx = {error:any, message:any, body:any} (exception str/.message/.body seam) */
+char *cc149_image_max_dimension_json(const json_t *fx) {
+    char *text = (char *)malloc(65536);
+    if (!text) return strdup("None");
+    size_t pos = 0;
+    text[0] = 0;
+    const char *keys[3] = {"error", "message", "body"};
+    for (int i = 0; i < 3; i++) {
+        const json_t *v = json_obj_get(fx, keys[i]);
+        if (!cc149_truthy(v)) continue;
+        char buf[8192];
+        cc149_py_str(buf, sizeof buf, v);
+        size_t bl = strlen(buf);
+        if (pos + bl + 1 < 65536) {
+            memcpy(text + pos, buf, bl);
+            pos += bl;
+            text[pos++] = ' ';
+        }
+    }
+    text[pos] = 0;
+    char *lowered = cc149_lower_dup(text);
+    free(text);
+    if (!lowered) return strdup("None");
+    char *result_none = strdup("None");
+    const char *patches = strstr(lowered, "patches after processing");
+    if (patches) {
+        const char *anchor = "exceeding the limit of";
+        const char *m = strstr(lowered, anchor);
+        if (!m) { free(lowered); return result_none; }
+        const char *p = m + strlen(anchor);
+        while (*p && cc149_is_ws((unsigned char)*p)) p++;
+        if (!(p[0] >= '0' && p[0] <= '9') || !(p[1] >= '0' && p[1] <= '9')) {
+            free(lowered);
+            return result_none;
+        }
+        long long n = 0;
+        int digits = 0;
+        while (p[digits] >= '0' && p[digits] <= '9' && digits < 7) {
+            n = n * 10 + (p[digits] - '0');
+            digits++;
+        }
+        long long maxd = cc149_isqrt_ll(n) * 32;
+        char buf[32];
+        free(lowered);
+        if (maxd >= 512 && maxd <= 8000) {
+            snprintf(buf, sizeof buf, "%lld", maxd);
+            free(result_none);
+            return strdup(buf);
+        }
+        return result_none;
+    }
+    if (!strstr(lowered, "image") || !strstr(lowered, "dimension") || !strstr(lowered, "max allowed size")) {
+        free(lowered);
+        return result_none;
+    }
+    const char *anchor = "max allowed size";
+    const char *m = strstr(lowered, anchor);
+    const char *p = m + strlen(anchor);
+    /* optional (?:\s+for [^:]+)? then ':' */
+    const char *q = p;
+    while (*q && cc149_is_ws((unsigned char)*q)) q++;
+    if (strncmp(q, "for ", 4) == 0) {
+        const char *colon = strchr(q + 4, ':');
+        if (!colon) { free(lowered); return result_none; }
+        p = colon;
+    }
+    if (*p != ':') { free(lowered); return result_none; }
+    p++;
+    while (*p && cc149_is_ws((unsigned char)*p)) p++;
+    if (!(p[0] >= '0' && p[0] <= '9') || !(p[1] >= '0' && p[1] <= '9') || !(p[2] >= '0' && p[2] <= '9')) {
+        free(lowered);
+        return result_none;
+    }
+    long long n = 0;
+    int digits = 0;
+    while (p[digits] >= '0' && p[digits] <= '9' && digits < 5) {
+        n = n * 10 + (p[digits] - '0');
+        digits++;
+    }
+    const char *after = p + digits;
+    while (*after && cc149_is_ws((unsigned char)*after)) after++;
+    int ok_suffix = strncmp(after, "pixel", 5) == 0;
+    free(lowered);
+    if (!ok_suffix) return result_none;
+    if (n < 512 || n > 8000) return result_none;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", n);
+    free(result_none);
+    return strdup(buf);
+}
+
+/* PoP: cc149_try_refresh_json @ _try_refresh_nous_paid_entitlement_credentials
+ * (agent/turn_recovery.py) fx = {paid_is_true:bool, account_raises:bool,
+ * refresh_result:any, refresh_raises:bool} */
+char *cc149_try_refresh_json(const json_t *fx) {
+    if (cc149_bool_field(fx, "account_raises")) return strdup("False");
+    if (!cc149_bool_field(fx, "paid_is_true")) return strdup("False");
+    if (cc149_bool_field(fx, "refresh_raises")) return strdup("False");
+    char buf[8192];
+    cc149_py_str(buf, sizeof buf, json_obj_get(fx, "refresh_result"));
+    return strdup(buf);
+}
+
+/* PoP: cc149_redecorate_json @ _redecorate_prompt_cache_for_provider
+ * fx = {api_messages:[...], prepared:any, tools_for_api:any|null, agent_tools:any,
+ *       provider:str, use_caching:bool, cached_static:str|null, cached_prompt:str|null,
+ *       strip_tools:any, plan_messages:any, plan_tools:any, rebase_messages:any|null,
+ *       has_rebase:bool} (strip/plan/effective/peel seams; peel runs the real _peel_moa_guidance)
+ * -> "<sorted messages>|<sorted prepared>|<sorted planned_tools>" */
+char *cc149_redecorate_json(const json_t *fx) {
+    const json_t *api_messages = json_obj_get(fx, "api_messages");
+    json_t *messages = json_array();
+    if (api_messages && api_messages->type == JSON_ARRAY) {
+        for (size_t i = 0; i < api_messages->c.count; i++) {
+            json_append(messages, json_copy(api_messages->c.items[i]));
+        }
+    }
+    json_t *prepared = json_copy(json_obj_get(fx, "prepared"));
+    const json_t *guidance = NULL;
+    if (prepared && prepared->type == JSON_OBJECT) guidance = json_obj_get(prepared, "guidance");
+    if (cc149_truthy(guidance)) {
+        /* peel_reference_guidance semantics (messages are clones; peel returns new list) */
+        json_t *peeled = json_array();
+        for (size_t i = 0; i < messages->c.count; i++) {
+            json_append(peeled, json_copy(messages->c.items[i]));
+        }
+        /* guidance drop-last rule */
+        char gbuf[8192];
+        cc149_py_str(gbuf, sizeof gbuf, guidance);
+        if (peeled->c.count > 0) {
+            json_t *last = peeled->c.items[peeled->c.count - 1];
+            if (last && last->type == JSON_OBJECT) {
+                const json_t *role = json_obj_get(last, "role");
+                if (role && role->type == JSON_STRING && role->str_val && strcmp(role->str_val, "user") == 0) {
+                    const json_t *content = json_obj_get(last, "content");
+                    int drop = 0;
+                    if (content && content->type == JSON_STRING && content->str_val &&
+                        strcmp(content->str_val, gbuf) == 0) {
+                        drop = 1;
+                    } else if (content && content->type == JSON_ARRAY && content->c.count == 1) {
+                        const json_t *part = content->c.items[0];
+                        if (part && part->type == JSON_OBJECT) {
+                            const json_t *pt = json_obj_get(part, "type");
+                            const char *pt_s = (pt && pt->type == JSON_STRING && pt->str_val) ? pt->str_val : "text";
+                            const json_t *ptext = json_obj_get(part, "text");
+                            const char *ptext_s = (ptext && ptext->type == JSON_STRING && ptext->str_val) ? ptext->str_val : "";
+                            if (strcmp(pt_s, "text") == 0 && strcmp(ptext_s, gbuf) == 0) drop = 1;
+                        }
+                    }
+                    if (drop) {
+                        json_free(last);
+                        peeled->c.count--;
+                    }
+                }
+            }
+        }
+        json_free(messages);
+        messages = peeled;
+    }
+    /* strip_anthropic_cache_control: identity seam */
+    const json_t *tools_src = json_obj_get(fx, "tools_for_api");
+    json_t *planned_tools;
+    if (tools_src && tools_src->type != JSON_NULL) {
+        planned_tools = json_copy(json_obj_get(fx, "strip_tools"));
+    } else {
+        planned_tools = json_copy(json_obj_get(fx, "strip_tools"));
+    }
+    if (!planned_tools) planned_tools = json_null();
+    const char *provider = "";
+    const json_t *pv = json_obj_get(fx, "provider");
+    if (pv && pv->type == JSON_STRING && pv->str_val) provider = pv->str_val;
+    int is_moa_prepared = prepared && prepared->type != JSON_NULL && strcmp(provider, "moa") == 0;
+    if (is_moa_prepared && cc149_bool_field(fx, "has_rebase")) {
+        json_t *new_prepared = json_copy(prepared);
+        json_set(new_prepared, "messages", json_copy(json_obj_get(fx, "rebase_messages")));
+        json_free(prepared);
+        prepared = new_prepared;
+        json_free(messages);
+        messages = json_copy(json_obj_get(fx, "rebase_messages"));
+        if (!messages) messages = json_null();
+    } else if (!is_moa_prepared && cc149_bool_field(fx, "use_caching")) {
+        json_free(messages);
+        messages = json_copy(json_obj_get(fx, "plan_messages"));
+        if (!messages) messages = json_null();
+        json_free(planned_tools);
+        planned_tools = json_copy(json_obj_get(fx, "plan_tools"));
+        if (!planned_tools) planned_tools = json_null();
+    }
+    char *m_out = cc149_render_any(messages);
+    char *p_out = cc149_render_any(prepared);
+    char *t_out = cc149_render_any(planned_tools);
+    char *out = (char *)malloc(strlen(m_out) + strlen(p_out) + strlen(t_out) + 4);
+    if (out) sprintf(out, "%s|%s|%s", m_out, p_out, t_out);
+    free(m_out);
+    free(p_out);
+    free(t_out);
+    json_free(messages);
+    if (prepared) json_free(prepared);
+    json_free(planned_tools);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc149_ensure_static_json @ _ensure_cached_system_prompt_static
+ * fx = {system_message:any} (reconstruct_static_prefix seam)
+ * -> "failover redecoration|<sorted system_message>" */
+char *cc149_ensure_static_json(const json_t *fx) {
+    char *sm = cc149_render_any(json_obj_get(fx, "system_message"));
+    char *out = (char *)malloc(strlen(sm) + 32);
+    if (!out) { free(sm); return strdup(""); }
+    sprintf(out, "failover redecoration|%s", sm);
+    free(sm);
+    return out;
+}

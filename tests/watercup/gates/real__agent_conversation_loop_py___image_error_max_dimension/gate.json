@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_image_error_max_dimension",
+  "c_fn": "cc149_image_max_dimension_json",
   "py_module": "agent/turn_recovery.py",
   "py_fn": "_image_error_max_dimension",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226572726f72223a2022496d6167652064696d656e73696f6e206578636565647320746865206d617820616c6c6f7765642073697a6520666f7220612073696e676c6520696d6167653a203430393620706978656c73222c20226d657373616765223a206e756c6c2c2022626f6479223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226572726f72223a2022696d61676520746f6f206c617267653a203832353735333620706174636865732061667465722070726f63657373696e6720657863656564696e6720746865206c696d6974206f662033303030302070617463686573222c20226d657373616765223a206e756c6c2c2022626f6479223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226572726f72223a2022736f6d65206f74686572206572726f72222c20226d657373616765223a206e756c6c2c2022626f6479223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _image_error_max_dimension has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc149_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; growth/account/strip/plan seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP",
   "supersedes": [
     "conversation_loop_image_error_max_dimension"
   ]

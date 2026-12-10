@@ -1,43 +1,33 @@
-"""twin for agent/conversation_loop.py:_ensure_cached_system_prompt_static."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch149:_ensure_cached_system_prompt_static.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
-    PY_FN = "_ensure_cached_system_prompt_static"
-    C_FN = "_ensure_cached_system_prompt_static"
+    PY_MODULE = 'agent/conversation_loop.py'
+    PY_FN = '_ensure_cached_system_prompt_static'
+    C_FN = 'cc149_ensure_static_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("agent.system_prompt")
-        calls = []
-        stub.reconstruct_static_prefix = lambda agent, system_message=None, log_label="": calls.append(log_label)
-        saved_sp = sys.modules.get("agent.system_prompt")
-        agent = types.SimpleNamespace()
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        import json as _j
+        import agent.system_prompt as _sp
+        _o1 = _sp.reconstruct_static_prefix
+        _cap = {}
+        def _fake(agent, system_message=None, log_label=''):
+            _cap['system_message'] = system_message
+            _cap['log_label'] = log_label
+        _sp.reconstruct_static_prefix = _fake
         try:
-            if saved_sp is not None:
-                _saved_fn = getattr(saved_sp, "reconstruct_static_prefix", None)
-                saved_sp.reconstruct_static_prefix = stub.reconstruct_static_prefix
-            else:
-                sys.modules["agent.system_prompt"] = stub
-                _saved_fn = None
-            r = self._fn(agent)
-            return "called" if calls else "silent"
+            mod._ensure_cached_system_prompt_static(_types.SimpleNamespace(), system_message=fx.get('system_message'))
+            return f"{_cap.get('log_label')}|{_j.dumps(_cap.get('system_message'), sort_keys=True)}"
         finally:
-            if saved_sp is None:
-                sys.modules.pop("agent.system_prompt", None)
-            elif _saved_fn is not None:
-                saved_sp.reconstruct_static_prefix = _saved_fn
+            _sp.reconstruct_static_prefix = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
