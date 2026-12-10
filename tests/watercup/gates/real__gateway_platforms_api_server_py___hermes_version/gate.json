@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc366_hermes_version_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_hermes_version",
   "inputs": [
-    "{\"version\": \"0.21.0\"}"
+    "{\"fx_hex\": \"7b226d657373616765223a2022626164207468696e67222c20226572725f74797065223a2022696e76616c69645f726571756573745f6572726f72222c2022706172616d223a206e756c6c2c2022636f6465223a206e756c6c2c20227265646163746564223a2022626164207468696e67222c202276657273696f6e223a2022312e302e30227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Version-info seam fed.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc366_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; redact/version seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

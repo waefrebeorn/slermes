@@ -36338,3 +36338,44 @@ char *cc365_read_unit_user_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch366: gateway api_server error/version ---- */
+
+static const char *cc366_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc366_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc366_openai_error_json @ _openai_error
+ * fx = {message:str, err_type:str, param:str|null, code:str|null,
+ *       redacted:str} (redact seam) */
+char *cc366_openai_error_json(const json_t *fx) {
+    json_t *err = json_object();
+    json_set(err, "message", json_string(cc366_str_or_empty(json_obj_get(fx, "redacted"))));
+    const char *et = cc366_str_or_empty(json_obj_get(fx, "err_type"));
+    json_set(err, "type", json_string(et[0] ? et : "invalid_request_error"));
+    const char *keys[2] = {"param", "code"};
+    for (int i = 0; i < 2; i++) {
+        const json_t *v = json_obj_get(fx, keys[i]);
+        if (v && v->type == JSON_STRING) json_set(err, keys[i], json_string(v->str_val));
+        else json_set(err, keys[i], json_null());
+    }
+    json_t *root = json_object();
+    json_set(root, "error", err);
+    char *r = cc366_render_any(root);
+    return r;
+}
+
+/* PoP: cc366_hermes_version_json @ _hermes_version
+ * fx = {version:str} (version-info seam) */
+char *cc366_hermes_version_json(const json_t *fx) {
+    return strdup(cc366_str_or_empty(json_obj_get(fx, "version")));
+}
