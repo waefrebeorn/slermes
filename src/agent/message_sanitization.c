@@ -32808,3 +32808,49 @@ char *cc315_get_emoji_json(const json_t *fx) {
     if (cc315_truthy_str(emoji)) return strdup(emoji);
     return strdup(cc315_str_or_empty(json_obj_get(fx, "default")));
 }
+
+/* ---- batch316: tools registry plugin scope ---- */
+
+static const char *cc316_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc316_plugin_scope_json @ ToolRegistry._plugin_scope_of
+ * fx = {scopes_map:{mod:[str]}, module_namespace:str, active:str}
+ * (scope-map/active seams) -> scope|None|ERROR:PermissionError */
+char *cc316_plugin_scope_json(const json_t *fx) {
+    const json_t *map_o = json_obj_get(fx, "scopes_map");
+    const char *mod_ns = cc316_str_or_empty(json_obj_get(fx, "module_namespace"));
+    const json_t *scopes = (map_o && map_o->type == JSON_OBJECT) ? json_obj_get(map_o, mod_ns) : NULL;
+    if (!scopes || scopes->type != JSON_ARRAY || scopes->c.count == 0) return strdup("None");
+    const char *active = cc316_str_or_empty(json_obj_get(fx, "active"));
+    for (size_t i = 0; i < scopes->c.count; i++) {
+        if (strcmp(cc316_str_or_empty(scopes->c.items[i]), active) == 0) {
+            return strdup(active);
+        }
+    }
+    if (scopes->c.count == 1) return strdup(cc316_str_or_empty(scopes->c.items[0]));
+    return strdup("ERROR:PermissionError");
+}
+
+/* PoP: cc316_scope_for_module_json @ ToolRegistry.plugin_scope_for_module
+ * fx = {scopes_map:{...}, module_namespace:str, active:str, owner:str|null} */
+char *cc316_scope_for_module_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "owner");
+    const char *owner = (ov && ov->type == JSON_STRING && ov->str_val && ov->str_val[0]) ? ov->str_val : NULL;
+    const char *target = owner ? owner : cc316_str_or_empty(json_obj_get(fx, "module_namespace"));
+    const json_t *map_o = json_obj_get(fx, "scopes_map");
+    const json_t *scopes = (map_o && map_o->type == JSON_OBJECT) ? json_obj_get(map_o, target) : NULL;
+    char *r;
+    if (!scopes || scopes->type != JSON_ARRAY || scopes->c.count == 0) r = strdup("None");
+    else {
+        const char *active = cc316_str_or_empty(json_obj_get(fx, "active"));
+        int found = 0;
+        for (size_t i = 0; i < scopes->c.count; i++)
+            if (strcmp(cc316_str_or_empty(scopes->c.items[i]), active) == 0) found = 1;
+        if (found) r = strdup(active);
+        else if (scopes->c.count == 1) r = strdup(cc316_str_or_empty(scopes->c.items[0]));
+        else r = strdup("ERROR:PermissionError");
+    }
+    return r;
+}

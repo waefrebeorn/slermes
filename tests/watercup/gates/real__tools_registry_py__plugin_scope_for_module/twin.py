@@ -1,36 +1,33 @@
-"""twin for tools/registry.py:plugin_scope_for_module."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch316:plugin_scope_for_module.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "plugin_scope_for_module"
-    C_FN = "plugin_scope_for_module"
+    PY_MODULE = 'tools/registry.py'
+    PY_FN = 'plugin_scope_for_module'
+    C_FN = 'cc316_scope_for_module_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "plugin_scope_for_module" in vars(_v):
-                owner_cls = _v
-                break
-        obj = object.__new__(owner_cls)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
         import threading as _th
-        obj._lock = _th.RLock()
-        obj._plugin_module_scopes = {"hermes_plugins.foo": {"scope1"}}
-        obj.current_scope_key = lambda: None
-        r = obj.plugin_scope_for_module(fx.get("module_namespace") or "hermes_plugins.foo")
-        return str(r)
+        class _Self(mod.ToolRegistry):
+            def current_scope_key(self):
+                return fx.get('active') or ''
+            def _plugin_namespace_of_module(self, module_namespace):
+                return fx.get('owner')
+        _self = _Self.__new__(_Self)
+        _self._plugin_module_scopes = {k: set(v) for k, v in (fx.get('scopes_map') or {}).items()}
+        _self._lock = _th.Lock()
+        try:
+            _r = _self.plugin_scope_for_module(fx.get('module_namespace') or '')
+            return str(_r) if _r is not None else 'None'
+        except Exception as e:
+            return f"ERROR:{type(e).__name__}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
