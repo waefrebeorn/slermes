@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "current_profile_key",
+  "c_fn": "cc121_current_profile_key_json",
   "py_module": "agent/relay_runtime.py",
   "py_fn": "current_profile_key",
   "inputs": [
-    "{\"home\": \"/home/u/.hermes\", \"expected\": \"C:/home/u/.hermes\"}"
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f686f6d652f752f2e6865726d6573222c2022686f6d655f6b6579223a2022433a5c5c686f6d655c5c755c5c2e6865726d6573222c202269735f6162736f6c757465223a20747275652c20227265736f6c766564223a2022433a2f7265736f6c7665642f6865726d6573222c20227265736f6c7665645f6b6579223a2022433a5c5c7265736f6c7665645c5c6865726d6573222c20226361636865223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f686f6d652f752f2e6865726d6573222c2022686f6d655f6b6579223a2022433a5c5c686f6d655c5c755c5c2e6865726d6573222c202269735f6162736f6c757465223a20747275652c20227265736f6c766564223a2022433a2f7265736f6c7665642f6865726d6573222c20227265736f6c7665645f6b6579223a2022433a5c5c7265736f6c7665645c5c6865726d6573222c20226361636865223a207b22433a5c5c686f6d655c5c755c5c2e6865726d6573223a20222f6361636865642f6b6579227d7d\"}",
+    "{\"fx_hex\": \"7b22686f6d65223a202272656c61746976652f70617468222c2022686f6d655f6b6579223a2022222c202269735f6162736f6c757465223a2066616c73652c20227265736f6c766564223a20222f6162732f7265736f6c766564222c20227265736f6c7665645f6b6579223a20225c5c6162735c5c7265736f6c766564222c20226361636865223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Current profile key home resolution (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc121_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/resolve/cache seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Current profile key home resolution (seam primed).",
+  "previous_classification": "STUB_GATE"
 }

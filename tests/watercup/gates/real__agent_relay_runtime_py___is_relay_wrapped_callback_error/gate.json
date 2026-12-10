@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_relay_wrapped_callback_error",
+  "c_fn": "cc121_is_relay_wrapped_json",
   "py_module": "agent/relay_runtime.py",
   "py_fn": "_is_relay_wrapped_callback_error",
   "inputs": [
-    "{\"mode\": \"same\", \"expected\": true}",
-    "{\"mode\": \"different\", \"expected\": false}"
+    "{\"fx_hex\": \"7b2273616d65223a20747275652c202272656c61795f69735f72756e74696d65223a20747275652c202272656c61795f6d7367223a202278222c202263625f6e616d65223a202256616c75654572726f72222c202263625f6d6f64756c65223a20226275696c74696e73222c202263625f6d7367223a2022626164227d\"}",
+    "{\"fx_hex\": \"7b2273616d65223a2066616c73652c202272656c61795f69735f72756e74696d65223a20747275652c202272656c61795f6d7367223a2022696e7465726e616c206572726f723a2056616c75654572726f723a2062616420696e707574222c202263625f6e616d65223a202256616c75654572726f72222c202263625f6d6f64756c65223a20226275696c74696e73222c202263625f6d7367223a202262616420696e707574227d\"}",
+    "{\"fx_hex\": \"7b2273616d65223a2066616c73652c202272656c61795f69735f72756e74696d65223a20747275652c202272656c61795f6d7367223a2022696e7465726e616c206572726f723a206275696c74696e732e56616c75654572726f723a2062616420696e707574222c202263625f6e616d65223a202256616c75654572726f72222c202263625f6d6f64756c65223a20226275696c74696e73222c202263625f6d7367223a202262616420696e707574227d\"}",
+    "{\"fx_hex\": \"7b2273616d65223a2066616c73652c202272656c61795f69735f72756e74696d65223a2066616c73652c202272656c61795f6d7367223a2022696e7465726e616c206572726f723a2056616c75654572726f723a2062616420696e707574222c202263625f6e616d65223a202256616c75654572726f72222c202263625f6d6f64756c65223a20226275696c74696e73222c202263625f6d7367223a202262616420696e707574227d\"}",
+    "{\"fx_hex\": \"7b2273616d65223a2066616c73652c202272656c61795f69735f72756e74696d65223a20747275652c202272656c61795f6d7367223a20226f74686572206661696c757265222c202263625f6e616d65223a20224b65794572726f72222c202263625f6d6f64756c65223a20226275696c74696e73222c202263625f6d7367223a20226b227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Relay wrapped callback error matching."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc121_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/resolve/cache seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Relay wrapped callback error matching.",
+  "previous_classification": "STUB_GATE"
 }

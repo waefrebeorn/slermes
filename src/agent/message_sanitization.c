@@ -4898,3 +4898,119 @@ char *cc120_stream_chunk_json(const json_t *fx) {
     json_free(result);
     return out;
 }
+
+/* ---- batch121: relay runtime pure helpers ---- */
+
+static int cc121_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static const char *cc121_str_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc121_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc121_is_relay_wrapped_json @ _is_relay_wrapped_callback_error
+ * fx = {same:bool, relay_is_runtime:bool, relay_msg:str, cb_name:str, cb_module:str, cb_msg:str} */
+char *cc121_is_relay_wrapped_json(const json_t *fx) {
+    if (cc121_bool_field(fx, "same")) return strdup("True");
+    if (!cc121_bool_field(fx, "relay_is_runtime")) return strdup("False");
+    const char *relay_msg = cc121_str_field(fx, "relay_msg");
+    const char *cb_name = cc121_str_field(fx, "cb_name");
+    const char *cb_module = cc121_str_field(fx, "cb_module");
+    const char *cb_msg = cc121_str_field(fx, "cb_msg");
+    char modname[1024];
+    snprintf(modname, sizeof modname, "%s.%s", cb_module, cb_name);
+    const char *names[3];
+    names[0] = cb_name;
+    names[1] = cb_name;
+    names[2] = modname;
+    for (int i = 0; i < 3; i++) {
+        char prefix[8192];
+        snprintf(prefix, sizeof prefix, "internal error: %s: %s", names[i], cb_msg);
+        if (strncmp(relay_msg, prefix, strlen(prefix)) == 0) return strdup("True");
+    }
+    return strdup("False");
+}
+
+/* PoP: cc121_current_profile_key_json @ current_profile_key
+ * fx = {home:str, is_absolute:bool, resolved:str, cache:{...}} (get_hermes_home/resolve seams)
+ * -> "<key>|<sorted cache after>" */
+char *cc121_current_profile_key_json(const json_t *fx) {
+    const char *home = cc121_str_field(fx, "home");
+    const char *home_key_field = cc121_str_field(fx, "home_key");
+    if (home_key_field[0]) home = home_key_field;
+    const char *resolved = cc121_str_field(fx, "resolved");
+    const char *resolved_key_field = cc121_str_field(fx, "resolved_key");
+    if (resolved_key_field[0]) resolved = resolved_key_field;
+    json_t *cache = json_copy(json_obj_get(fx, "cache"));
+    if (!cache || cache->type != JSON_OBJECT) {
+        if (cache) json_free(cache);
+        cache = json_object();
+    }
+    const char *key;
+    char keybuf[8192];
+    keybuf[0] = 0;
+    if (!cc121_bool_field(fx, "is_absolute")) {
+        key = resolved;
+    } else {
+        const json_t *cached = json_obj_get(cache, home);
+        if (cached && cached->type == JSON_STRING && cached->str_val && cached->str_val[0]) {
+            key = cached->str_val;
+        } else if (cached) {
+            /* setdefault returns the existing (falsy) value rendered via str() */
+            if (cached->type == JSON_STRING) key = cached->str_val ? cached->str_val : "";
+            else key = "";
+        } else {
+            json_set(cache, home, json_string(resolved));
+            key = resolved;
+        }
+        snprintf(keybuf, sizeof keybuf, "%s", key);
+        key = keybuf;
+    }
+    char *cache_rendered = (char *)malloc(65536);
+    if (!cache_rendered) return strdup("");
+    size_t pos = 0;
+    cache_rendered[0] = 0;
+    ms96_render_sorted(cache_rendered, 65536, &pos, cache);
+    char *out = (char *)malloc(strlen(key) + strlen(cache_rendered) + 2);
+    if (!out) { free(cache_rendered); json_free(cache); return strdup(""); }
+    sprintf(out, "%s|%s", key, cache_rendered);
+    free(cache_rendered);
+    json_free(cache);
+    return out;
+}
+
+/* PoP: cc121_has_active_turn_json @ RelayRuntime.has_active_turn
+ * fx = {profile_key:str, session_id:str, entries:[[pk, sid, value]...]} */
+char *cc121_has_active_turn_json(const json_t *fx) {
+    const char *pk = cc121_str_field(fx, "profile_key");
+    const char *sid = cc121_str_field(fx, "session_id");
+    const json_t *entries = json_obj_get(fx, "entries");
+    int result = 0;
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const json_t *e = entries->c.items[i];
+            if (!e || e->type != JSON_ARRAY || e->c.count < 3) continue;
+            const json_t *epk = e->c.items[0];
+            const json_t *esid = e->c.items[1];
+            if (epk && epk->type == JSON_STRING && epk->str_val && strcmp(epk->str_val, pk) == 0 &&
+                esid && esid->type == JSON_STRING && esid->str_val && strcmp(esid->str_val, sid) == 0) {
+                result = cc121_truthy(e->c.items[2]);
+                break;
+            }
+        }
+    }
+    return strdup(result ? "True" : "False");
+}
