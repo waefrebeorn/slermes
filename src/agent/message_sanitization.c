@@ -26693,3 +26693,201 @@ char *cc260_assert_mutation_json(const json_t *fx) {
     sprintf(out, "%s|%s", abuf, cc260_bool_field(fx, "fenced") ? "ERROR:PermissionError" : "None");
     return out;
 }
+
+/* ---- batch261: relay adapter keys/evict/slack-flags ---- */
+
+static int cc261_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc261_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc261_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc261_md_get_str(const json_t *md, const char *key) {
+    if (!md || md->type != JSON_OBJECT) return NULL;
+    const json_t *v = json_obj_get(md, key);
+    if (!cc261_truthy(v)) return NULL;
+    if (v->type == JSON_STRING) return strdup(v->str_val ? v->str_val : "");
+    /* non-string truthy values render via py str in f-string */
+    char buf[8192];
+    if (v->type == JSON_BOOL) snprintf(buf, sizeof buf, "%s", v->bool_val ? "True" : "False");
+    else if (v->type == JSON_NUMBER) {
+        long long iv = (long long)v->num_val;
+        if ((double)iv == v->num_val) snprintf(buf, sizeof buf, "%lld", iv);
+        else snprintf(buf, sizeof buf, "%.17g", v->num_val);
+    } else snprintf(buf, sizeof buf, "None");
+    return strdup(buf);
+}
+
+/* PoP: cc261_card_key_json @ _card_key fx={reply_to:any, metadata:any} */
+char *cc261_card_key_json(const json_t *fx) {
+    const json_t *md = json_obj_get(fx, "metadata");
+    const json_t *rt = json_obj_get(fx, "reply_to");
+    char *anchor = NULL;
+    if (cc261_truthy(rt)) {
+        if (rt->type == JSON_STRING) anchor = strdup(rt->str_val ? rt->str_val : "");
+        else anchor = cc261_md_get_str(fx, "__none__");
+    }
+    if (!anchor) {
+        static const char *const keys[4] = {"message_id", "reply_to_message_id", "thread_ts", "thread_id"};
+        for (int i = 0; i < 4 && !anchor; i++) anchor = cc261_md_get_str(md, keys[i]);
+    }
+    if (!anchor) anchor = strdup("root");
+    char *out = (char *)malloc(strlen(anchor) + 8);
+    if (!out) { free(anchor); return strdup(""); }
+    sprintf(out, "turn:%s", anchor);
+    free(anchor);
+    return out;
+}
+
+/* PoP: cc261_draft_key_json @ _draft_key fx={chat_id:str, metadata:any} */
+char *cc261_draft_key_json(const json_t *fx) {
+    const char *chat_id = cc261_str_or_empty(json_obj_get(fx, "chat_id"));
+    const json_t *md = json_obj_get(fx, "metadata");
+    char *turn = cc261_md_get_str(md, "message_id");
+    if (!turn) turn = cc261_md_get_str(md, "reply_to_message_id");
+    char *out;
+    if (turn) {
+        out = (char *)malloc(strlen(chat_id) + strlen(turn) + 8);
+        if (!out) { free(turn); return strdup(""); }
+        sprintf(out, "%s:turn:%s", chat_id, turn);
+        free(turn);
+        return out;
+    }
+    char *anchor = cc261_md_get_str(md, "thread_ts");
+    if (!anchor) anchor = cc261_md_get_str(md, "thread_id");
+    const char *a = anchor ? anchor : "";
+    out = (char *)malloc(strlen(chat_id) + strlen(a) + 4);
+    if (!out) { free(anchor); return strdup(""); }
+    sprintf(out, "%s:%s", chat_id, a);
+    free(anchor);
+    return out;
+}
+
+/* PoP: cc261_evict_oldest_json @ _evict_oldest fx={entries:[str], cap:int|null} */
+char *cc261_evict_oldest_json(const json_t *fx) {
+    const json_t *cap_v = json_obj_get(fx, "cap");
+    long long cap = 512;
+    if (cap_v && cap_v->type == JSON_NUMBER) cap = (long long)cap_v->num_val;
+    const json_t *entries = json_obj_get(fx, "entries");
+    size_t total = (entries && entries->type == JSON_ARRAY) ? entries->c.count : 0;
+    size_t skip = 0;
+    if (cap >= 0 && (long long)total > cap) skip = total - (size_t)cap;
+    json_t *remaining = json_array();
+    for (size_t i = skip; i < total; i++) {
+        json_array_append(remaining, json_copy(entries->c.items[i]));
+    }
+    char *out = (char *)malloc(65536);
+    if (!out) { json_free(remaining); return strdup("[]"); }
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, remaining);
+    json_free(remaining);
+    return out;
+}
+
+/* PoP: cc261_dedupe_key_json @ _inbound_dedupe_key
+ * fx = {platform:str|null, chat_id:any, message_id:any} */
+char *cc261_dedupe_key_json(const json_t *fx) {
+    const json_t *mid = json_obj_get(fx, "message_id");
+    const json_t *cid = json_obj_get(fx, "chat_id");
+    if (!cc261_truthy(mid) || !cc261_truthy(cid)) return strdup("None");
+    const char *plat = cc261_str_or_empty(json_obj_get(fx, "platform"));
+    char cbuf[4096], mbuf[4096];
+    if (cid->type == JSON_STRING) snprintf(cbuf, sizeof cbuf, "%s", cid->str_val ? cid->str_val : "");
+    else if (cid->type == JSON_NUMBER) {
+        long long iv = (long long)cid->num_val;
+        if ((double)iv == cid->num_val) snprintf(cbuf, sizeof cbuf, "%lld", iv);
+        else snprintf(cbuf, sizeof cbuf, "%.17g", cid->num_val);
+    } else snprintf(cbuf, sizeof cbuf, "None");
+    if (mid->type == JSON_STRING) snprintf(mbuf, sizeof mbuf, "%s", mid->str_val ? mid->str_val : "");
+    else if (mid->type == JSON_NUMBER) {
+        long long iv = (long long)mid->num_val;
+        if ((double)iv == mid->num_val) snprintf(mbuf, sizeof mbuf, "%lld", iv);
+        else snprintf(mbuf, sizeof mbuf, "%.17g", mid->num_val);
+    } else snprintf(mbuf, sizeof mbuf, "None");
+    char *out = (char *)malloc(strlen(plat) + strlen(cbuf) + strlen(mbuf) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s:%s:%s", plat, cbuf, mbuf);
+    return out;
+}
+
+static int cc261_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static void cc261_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        long long iv = (long long)v->num_val;
+        if ((double)iv == v->num_val) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", v->num_val);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* _coerce_flag(raw, default) */
+static int cc261_coerce_flag(const json_t *raw, int dflt) {
+    if (!raw || raw->type == JSON_NULL) return dflt;
+    if (raw->type == JSON_BOOL) return raw->bool_val;
+    char buf[8192];
+    cc261_py_str(buf, sizeof buf, raw);
+    /* strip + lower */
+    size_t len = strlen(buf);
+    size_t start = 0;
+    while (start < len && cc261_is_ws((unsigned char)buf[start])) start++;
+    while (len > start && cc261_is_ws((unsigned char)buf[len - 1])) len--;
+    char low[8192];
+    size_t o = 0;
+    for (size_t i = start; i < len && o < sizeof low - 1; i++) {
+        char c = buf[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        low[o++] = c;
+    }
+    low[o] = 0;
+    return strcmp(low, "1") == 0 || strcmp(low, "true") == 0 ||
+           strcmp(low, "yes") == 0 || strcmp(low, "on") == 0;
+}
+
+/* PoP: cc261_coerce_flag_json @ _coerce_flag fx={raw:any, default:bool} */
+char *cc261_coerce_flag_json(const json_t *fx) {
+    int r = cc261_coerce_flag(json_obj_get(fx, "raw"), cc261_bool_field(fx, "default"));
+    return strdup(r ? "True" : "False");
+}
+
+static int cc261_slack_flag(const json_t *fx, const char *knob) {
+    const json_t *extra = json_obj_get(fx, "extra");
+    const json_t *raw = NULL;
+    if (extra && extra->type == JSON_OBJECT) {
+        const json_t *sub = json_obj_get(extra, "slack");
+        if (sub && sub->type == JSON_OBJECT) raw = json_obj_get(sub, knob);
+        else raw = json_obj_get(extra, knob);
+    }
+    return cc261_coerce_flag(raw, 1);
+}
+
+/* PoP: cc261_reply_in_thread_json @ _effective_reply_in_thread fx={extra:any} */
+char *cc261_reply_in_thread_json(const json_t *fx) {
+    return strdup(cc261_slack_flag(fx, "reply_in_thread") ? "True" : "False");
+}
+
+/* PoP: cc261_dm_threads_json @ _dm_top_level_threads_as_sessions fx={extra:any} */
+char *cc261_dm_threads_json(const json_t *fx) {
+    return strdup(cc261_slack_flag(fx, "dm_top_level_threads_as_sessions") ? "True" : "False");
+}

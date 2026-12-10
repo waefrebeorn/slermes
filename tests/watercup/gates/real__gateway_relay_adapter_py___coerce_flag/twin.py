@@ -1,26 +1,21 @@
-"""twin for gateway/relay/adapter.py:_coerce_flag."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch261:RelayAdapter._coerce_flag.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "_coerce_flag"
-    C_FN = "_coerce_flag"
+    PY_MODULE = 'gateway/relay/adapter.py'
+    PY_FN = 'RelayAdapter._coerce_flag'
+    C_FN = 'cc261_coerce_flag_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        return "1" if mod.RelayAdapter._coerce_flag(fx.get("raw"), bool(fx.get("default"))) else "0"
+        import copy as _copy
+        return str(mod.RelayAdapter._coerce_flag(_copy.deepcopy(fx.get('raw')), bool(fx.get('default'))))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

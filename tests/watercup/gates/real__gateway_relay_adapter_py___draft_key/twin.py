@@ -1,26 +1,21 @@
-"""twin for gateway/relay/adapter.py:_draft_key."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch261:RelayAdapter._draft_key.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "_draft_key"
-    C_FN = "_draft_key"
+    PY_MODULE = 'gateway/relay/adapter.py'
+    PY_FN = 'RelayAdapter._draft_key'
+    C_FN = 'cc261_draft_key_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        return mod.RelayAdapter._draft_key(fx.get("chat_id") or "", fx.get("metadata"))
+        import copy as _copy
+        return mod.RelayAdapter._draft_key(fx.get('chat_id') or '', _copy.deepcopy(fx.get('metadata')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

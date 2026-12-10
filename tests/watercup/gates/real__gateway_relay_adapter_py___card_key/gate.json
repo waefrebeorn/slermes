@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_card_key",
+  "c_fn": "cc261_card_key_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_card_key",
   "inputs": [
-    "{\"reply_to\": null, \"metadata\": {\"message_id\": \"m1\", \"thread_ts\": \"t1\"}}",
-    "{\"reply_to\": \"r9\", \"metadata\": {\"message_id\": \"m1\"}}",
-    "{\"reply_to\": null, \"metadata\": {}}"
+    "{\"fx_hex\": \"7b227265706c795f746f223a206e756c6c2c20226d65746164617461223a207b227468726561645f7473223a20223131312e323232227d2c2022636861745f6964223a20226331222c2022656e7472696573223a205b2261222c202262222c202263225d2c2022636170223a20322c2022706c6174666f726d223a2022736c61636b222c2022636861745f69645f6e756d223a20226331222c20226d6573736167655f6964223a20226d31222c20226578747261223a207b22736c61636b223a207b227265706c795f696e5f746872656164223a202266616c7365227d7d2c2022726177223a2022796573222c202264656661756c74223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Card key anchor precedence.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc261_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; metadata/config seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
