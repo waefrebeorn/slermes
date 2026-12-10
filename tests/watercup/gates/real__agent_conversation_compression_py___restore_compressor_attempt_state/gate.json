@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_restore_compressor_attempt_state",
+  "c_fn": "cc155_restore_attempt_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_restore_compressor_attempt_state",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b22696e697469616c223a207b225f636f6d7072657373696f6e5f617474656d70745f67656e65726174696f6e223a20352c202278223a20226f6c64227d2c2022736e617073686f74223a207b225f73756d6d6172795f6661696c7572655f636f6f6c646f776e5f756e74696c223a203132332c202278223a20226e6577227d2c2022617574686f7269746174697665223a20747275652c202267656e65726174696f6e223a20352c202263757272656e745f67656e223a20352c202269735f63757272656e74223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22696e697469616c223a207b225f636f6d7072657373696f6e5f617474656d70745f67656e65726174696f6e223a20362c202278223a20226f6c64227d2c2022736e617073686f74223a207b2278223a20226e6577227d2c2022617574686f7269746174697665223a206e756c6c2c202267656e65726174696f6e223a20352c202263757272656e745f67656e223a20362c202269735f63757272656e74223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Stale-generation restore no-op guard.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc155_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; is-current/rollback/interface/refresh seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

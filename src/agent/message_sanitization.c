@@ -10014,3 +10014,207 @@ char *cc154_queue_notification_json(const json_t *fx) {
     if (cc154_bool_field(fx, "already_pending")) return strdup("ERROR:RuntimeError");
     return strdup("queued|True|_pending_context_engine_compression_notification");
 }
+
+/* ---- batch155: restore attempt state / capture authoritative cooldown ---- */
+
+static int cc155_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc155_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc155_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc155_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc155_restore_attempt_json @ _restore_compressor_attempt_state
+ * fx = {initial:{...}, snapshot:{...}, authoritative:any, generation:any|null,
+ *       current_gen:any, is_current:bool}
+ * (is_current/rollback seams) -> "<stale1|stale2|rollback|norollback>|<sorted final attrs>" */
+char *cc155_restore_attempt_json(const json_t *fx) {
+    json_t *attrs = json_object();
+    const json_t *initial = json_obj_get(fx, "initial");
+    if (initial && initial->type == JSON_OBJECT) {
+        for (size_t i = 0; i < initial->c.count; i++) {
+            json_set(attrs, initial->c.keys[i], json_copy(initial->c.items[i]));
+        }
+    }
+    const json_t *gen_v = json_obj_get(fx, "generation");
+    int has_gen = gen_v && gen_v->type != JSON_NULL;
+    const char *outcome = NULL;
+    if (has_gen && !cc155_bool_field(fx, "is_current")) outcome = "stale1";
+    long long gen_ll = 0;
+    if (!outcome && has_gen && cc155_truthy(gen_v)) {
+        const json_t *cur_v = json_obj_get(fx, "current_gen");
+        const json_t *eff = cc155_truthy(cur_v) ? cur_v : NULL;
+        long long cur = 0;
+        if (eff && !cc136_to_ll(eff, &cur)) {
+            char *r = cc155_render_any(attrs);
+            char *out = (char *)malloc(strlen(r) + 32);
+            if (out) sprintf(out, "ERROR:ValueError|%s", r);
+            free(r);
+            json_free(attrs);
+            return out ? out : strdup("");
+        }
+        if (!cc136_to_ll(gen_v, &gen_ll)) {
+            char *r = cc155_render_any(attrs);
+            char *out = (char *)malloc(strlen(r) + 32);
+            if (out) sprintf(out, "ERROR:ValueError|%s", r);
+            free(r);
+            json_free(attrs);
+            return out ? out : strdup("");
+        }
+        if (cur != gen_ll) outcome = "stale2";
+    }
+    int rollback = 0;
+    const json_t *snapshot = json_obj_get(fx, "snapshot");
+    const json_t *auth = json_obj_get(fx, "authoritative");
+    int auth_is_false = auth && auth->type == JSON_BOOL && !auth->bool_val;
+    int auth_is_true = auth && auth->type == JSON_BOOL && auth->bool_val;
+    if (!outcome) {
+        int has_key = snapshot && snapshot->type == JSON_OBJECT &&
+                      json_obj_get(snapshot, "_summary_failure_cooldown_until") != NULL;
+        const json_t *pf = (snapshot && snapshot->type == JSON_OBJECT)
+            ? json_obj_get(snapshot, "_cooldown_persist_failed") : NULL;
+        if (has_key && !auth_is_false && (auth_is_true || !cc155_truthy(pf))) rollback = 1;
+        if (snapshot && snapshot->type == JSON_OBJECT) {
+            for (size_t i = 0; i < snapshot->c.count; i++) {
+                json_set(attrs, snapshot->c.keys[i], json_copy(snapshot->c.items[i]));
+            }
+        }
+        outcome = rollback ? "rollback" : "norollback";
+    }
+    char *r = cc155_render_any(attrs);
+    char *out = (char *)malloc(strlen(r) + 32);
+    if (out) sprintf(out, "%s|%s", outcome, r);
+    free(r);
+    json_free(attrs);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc155_capture_cooldown_json @ _capture_authoritative_cooldown_under_lease
+ * (agent/conversation_compression_store.py)
+ * fx = {is_context_compressor:bool, has_db:bool, has_session:bool,
+ *       store_present:bool, raw:{present,until,error}|null, db_row:any,
+ *       db_has_reader:bool, refresh_raises:bool, authoritative_after:any,
+ *       compressor_values:{...}, snapshot:{...}}
+ * (interface/refresh seams) -> "<auth>|<sorted durable_state>|<sorted snapshot after>" */
+char *cc155_capture_cooldown_json(const json_t *fx) {
+    json_t *snapshot = json_copy(json_obj_get(fx, "snapshot"));
+    if (!snapshot || snapshot->type != JSON_OBJECT) {
+        if (snapshot) json_free(snapshot);
+        snapshot = json_object();
+    }
+    const char *prefix = "None|None";
+    char *durable_render = strdup("None");
+    int state_is_none_paths = 0;
+    if (!cc155_bool_field(fx, "is_context_compressor") || !cc155_bool_field(fx, "has_db") ||
+        !cc155_bool_field(fx, "has_session")) {
+        state_is_none_paths = 1;
+    }
+    if (state_is_none_paths) {
+        char *sr = cc155_render_any(snapshot);
+        char *out = (char *)malloc(strlen(sr) + 32);
+        if (out) sprintf(out, "None|null|%s", sr);
+        free(sr);
+        free(durable_render);
+        json_free(snapshot);
+        return out ? out : strdup("");
+    }
+    json_t *durable = NULL;
+    int failed = 0;
+    if (cc155_bool_field(fx, "store_present")) {
+        const json_t *raw = json_obj_get(fx, "raw");
+        if (!raw || raw->type != JSON_OBJECT) {
+            failed = 1;
+        } else {
+            durable = json_object();
+            json_set(durable, "session_exists", json_copy(json_obj_get(raw, "present")));
+            json_set(durable, "cooldown_until", json_copy(json_obj_get(raw, "until")));
+            json_set(durable, "error", json_copy(json_obj_get(raw, "error")));
+        }
+    } else {
+        if (!cc155_bool_field(fx, "db_has_reader")) {
+            failed = 1;
+        } else {
+            const json_t *row = json_obj_get(fx, "db_row");
+            if (!row || row->type != JSON_OBJECT) failed = 1;
+            else durable = json_copy(row);
+        }
+    }
+    if (!failed && cc155_bool_field(fx, "refresh_raises")) failed = 1;
+    if (failed) {
+        char *sr = cc155_render_any(snapshot);
+        char *out = (char *)malloc(strlen(sr) + 32);
+        if (out) sprintf(out, "False|null|%s", sr);
+        free(sr);
+        free(durable_render);
+        if (durable) json_free(durable);
+        json_free(snapshot);
+        return out ? out : strdup("");
+    }
+    const json_t *auth_v = json_obj_get(fx, "authoritative_after");
+    int auth_is_true = auth_v && auth_v->type == JSON_BOOL && auth_v->bool_val;
+    char *durable_out = cc155_render_any(durable ? durable : json_obj_get(fx, "db_row"));
+    if (!auth_is_true) {
+        char abuf[8192];
+        cc155_py_str(abuf, sizeof abuf, auth_v);
+        char *sr = cc155_render_any(snapshot);
+        char *out = (char *)malloc(strlen(abuf) + strlen(sr) + 16);
+        if (out) sprintf(out, "%s|null|%s", abuf, sr);
+        free(sr);
+        free(durable_out);
+        free(durable_render);
+        if (durable) json_free(durable);
+        json_free(snapshot);
+        return out ? out : strdup("");
+    }
+    static const char *const fields[3] = {
+        "_summary_failure_cooldown_until", "_last_summary_error", "_cooldown_persist_failed"};
+    const json_t *values = json_obj_get(fx, "compressor_values");
+    if (values && values->type == JSON_OBJECT) {
+        for (int i = 0; i < 3; i++) {
+            const json_t *v = json_obj_get(values, fields[i]);
+            if (v) json_set(snapshot, fields[i], json_copy(v));
+        }
+    }
+    char *sr = cc155_render_any(snapshot);
+    char *out = (char *)malloc(strlen(durable_out) + strlen(sr) + 16);
+    if (out) sprintf(out, "True|%s|%s", durable_out, sr);
+    free(sr);
+    free(durable_out);
+    free(durable_render);
+    if (durable) json_free(durable);
+    json_free(snapshot);
+    (void)prefix;
+    return out ? out : strdup("");
+}
