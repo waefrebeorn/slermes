@@ -32621,3 +32621,115 @@ char *cc313_pid_record_belongs_json(const json_t *fx) {
     if (!cc313_truthy(rh)) return strdup("True");
     return strdup(cc313_bool_field(fx, "same_home") ? "True" : "False");
 }
+
+/* ---- batch314: tools registry result helpers ---- */
+
+static const char *cc314_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc314_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static char *cc314_bound_error_text(const char *text) {
+    if (strlen(text) <= 2048) return strdup(text);
+    char *out = (char *)malloc(2048 + 32);
+    if (!out) return strdup("");
+    memcpy(out, text, 2048);
+    size_t n = 2048;
+    out[n++] = (char)0xE2;
+    out[n++] = (char)0x80;
+    out[n++] = (char)0xA6;
+    memcpy(out + n, " [truncated]", 13);
+    n += 13;
+    out[n] = 0;
+    return out;
+}
+
+/* PoP: cc314_bound_result_json @ _bound_json_error_result fx={result:str} */
+char *cc314_bound_result_json(const json_t *fx) {
+    const char *result = cc314_str_or_empty(json_obj_get(fx, "result"));
+    if (strlen(result) <= 2048 || !strstr(result, "\"error\"")) return strdup(result);
+    json_t *payload = json_parse(result, NULL);
+    if (!payload) return strdup(result);
+    if (payload->type != JSON_OBJECT) { json_free(payload); return strdup(result); }
+    const json_t *err = json_obj_get(payload, "error");
+    if (!err || err->type != JSON_STRING || !err->str_val || strlen(err->str_val) <= 2048) {
+        json_free(payload);
+        return strdup(result);
+    }
+    char *bounded = cc314_bound_error_text(err->str_val);
+    json_set(payload, "error", json_string(bounded));
+    free(bounded);
+    char *r = cc314_render_any(payload);
+    json_free(payload);
+    return r;
+}
+
+/* PoP: cc314_normalize_result_json @ ToolRegistry._normalize_handler_result
+ * fx = {name:str, result:any} -> bounded str / dict dumps / error dumps */
+char *cc314_normalize_result_json(const json_t *fx) {
+    const json_t *result = json_obj_get(fx, "result");
+    const char *name = cc314_str_or_empty(json_obj_get(fx, "name"));
+    if (result && result->type == JSON_STRING && result->str_val) {
+        const char *sval = result->str_val;
+        if (strlen(sval) <= 2048 || !strstr(sval, "\"error\"")) return strdup(sval);
+        json_t *payload = json_parse(sval, NULL);
+        if (!payload) return strdup(sval);
+        if (payload->type != JSON_OBJECT) { json_free(payload); return strdup(sval); }
+        const json_t *errv = json_obj_get(payload, "error");
+        if (!errv || errv->type != JSON_STRING || !errv->str_val || strlen(errv->str_val) <= 2048) {
+            json_free(payload);
+            return strdup(sval);
+        }
+        char *bounded2 = cc314_bound_error_text(errv->str_val);
+        json_set(payload, "error", json_string(bounded2));
+        free(bounded2);
+        char *rr = cc314_render_any(payload);
+        json_free(payload);
+        return rr;
+    }
+    if (result && result->type == JSON_OBJECT) {
+        const json_t *mm = json_obj_get(result, "_multimodal");
+        const json_t *content = json_obj_get(result, "content");
+        if (mm && mm->type == JSON_BOOL && mm->bool_val &&
+            content && content->type == JSON_ARRAY) {
+            return cc314_render_any(result);
+        }
+    }
+    const char *rtype = "NoneType";
+    if (result) {
+        if (result->type == JSON_OBJECT) rtype = "dict";
+        else if (result->type == JSON_ARRAY) rtype = "list";
+        else if (result->type == JSON_BOOL) rtype = "bool";
+        else if (result->type == JSON_NUMBER) {
+            double d = result->num_val;
+            rtype = ((double)(long long)d == d) ? "int" : "float";
+        }
+        else if (result->type == JSON_STRING) rtype = "str";
+    }
+    json_t *o = json_object();
+    char msg[8192];
+    snprintf(msg, sizeof msg, "Tool handler returned unsupported result type: %s", rtype);
+    char *bounded = cc314_bound_error_text(msg);
+    json_set(o, "error", json_string(bounded));
+    free(bounded);
+    json_set(o, "error_type", json_string("tool_result_contract"));
+    json_set(o, "tool", json_string(name));
+    json_set(o, "result_type", json_string(rtype));
+    char *r = cc314_render_any(o);
+    json_free(o);
+    return r;
+}
+
+/* PoP: cc314_current_scope_key_json @ ToolRegistry.current_scope_key
+ * fx = {key:str} (hermes_home_key seam) */
+char *cc314_current_scope_key_json(const json_t *fx) {
+    return strdup(cc314_str_or_empty(json_obj_get(fx, "key")));
+}

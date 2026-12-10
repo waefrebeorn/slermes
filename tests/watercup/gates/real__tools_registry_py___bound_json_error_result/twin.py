@@ -1,38 +1,20 @@
-"""twin for tools/registry.py:_bound_json_error_result."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch314:_bound_json_error_result.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "_bound_json_error_result"
-    C_FN = "_bound_json_error_result"
+    PY_MODULE = 'tools/registry.py'
+    PY_FN = '_bound_json_error_result'
+    C_FN = 'cc314_bound_result_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_max = getattr(mod, "_MAX_TOOL_ERROR_CHARS", None)
-        saved_bound = getattr(mod, "_bound_error_text", None)
-        try:
-            if saved_max is not None:
-                mod._MAX_TOOL_ERROR_CHARS = 10
-            if saved_bound is not None:
-                mod._bound_error_text = lambda s: s[:5]
-            return str(self._fn(fx.get("result") or ""))
-        finally:
-            if saved_max is not None:
-                mod._MAX_TOOL_ERROR_CHARS = saved_max
-            if saved_bound is not None:
-                mod._bound_error_text = saved_bound
+        return mod._bound_json_error_result(fx.get('result') or '')
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

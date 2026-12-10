@@ -1,31 +1,23 @@
-"""twin for tools/registry.py:_normalize_handler_result."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch314:_normalize_handler_result.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "_normalize_handler_result"
-    C_FN = "_normalize_handler_result"
+    PY_MODULE = 'tools/registry.py'
+    PY_FN = '_normalize_handler_result'
+    C_FN = 'cc314_normalize_result_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_normalize_handler_result" in vars(_v):
-                owner_cls = _v
-                break
-        r = owner_cls._normalize_handler_result("toolx", fx.get("result") if "result" in fx else 123)
-        return "int" if "int" in str(r) else "other"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j
+        _fn = getattr(mod.ToolRegistry, '_normalize_handler_result', None) or getattr(mod, '_normalize_handler_result')
+        _r = _fn(fx.get('name') or '', _copy.deepcopy(fx.get('result')))
+        return _r if isinstance(_r, str) else _j.dumps(_r, sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

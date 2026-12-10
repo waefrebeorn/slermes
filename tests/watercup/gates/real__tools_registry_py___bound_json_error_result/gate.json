@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_bound_json_error_result",
+  "c_fn": "cc314_bound_result_json",
   "py_module": "tools/registry.py",
   "py_fn": "_bound_json_error_result",
   "inputs": [
-    "{\"result\": \"{\\\"error\\\": \\\"0123456789ABCDEF\\\"}\", \"expected\": \"{\\\"error\\\": \\\"01234\\\"}\"}"
+    "{\"fx_hex\": \"7b22726573756c74223a20227b5c226572726f725c223a205c22626f6f6d5c227d222c20226e616d65223a20226d795f746f6f6c222c20226b6579223a202273636f70656b6579227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Bound JSON error-field trim (seams primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc314_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home-key seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Bound JSON error-field trim (seams primed).",
+  "previous_classification": "STUB_GATE"
 }

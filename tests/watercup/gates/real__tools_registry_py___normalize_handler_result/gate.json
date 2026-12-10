@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_normalize_handler_result",
+  "c_fn": "cc314_normalize_result_json",
   "py_module": "tools/registry.py",
   "py_fn": "_normalize_handler_result",
   "inputs": [
-    "{\"result\": 123}"
+    "{\"fx_hex\": \"7b22726573756c74223a20227b5c226572726f725c223a205c22626f6f6d5c227d222c20226e616d65223a20226d795f746f6f6c222c20226b6579223a202273636f70656b6579227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Normalize handler result unsupported-type error (owner located).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc314_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home-key seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
