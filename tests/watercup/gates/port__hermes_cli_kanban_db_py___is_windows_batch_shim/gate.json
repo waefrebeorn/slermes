@@ -3,24 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_windows_batch_shim",
+  "c_fn": "kd83_batch_shim_json",
   "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "_is_windows_batch_shim",
   "inputs": [
-    "foo.cmd",
-    "foo.bat",
-    "foo.CMD",
-    "foo.ps1",
-    "foo",
-    "run.BaT"
+    "{\"fx_hex\": \"7b2270617468223a202272756e2e434d44227d\"}",
+    "{\"fx_hex\": \"7b2270617468223a202272756e2e626174227d\"}",
+    "{\"fx_hex\": \"7b2270617468223a202272756e2e657865227d\"}",
+    "{\"fx_hex\": \"7b2270617468223a2022636d64227d\"}",
+    "{\"fx_hex\": \"7b2270617468223a2022612e636d6478227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_db.c",
-    "src/hermes_cli/lifecycle.c"
+    "src/hermes_cli/kanban_db_dispatch.c"
   ],
   "cflags": [
     "-I",

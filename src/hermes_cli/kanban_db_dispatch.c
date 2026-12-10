@@ -603,3 +603,160 @@ char *kbd31_resolve_hermes_argv_json(const json_t *fx) {
     #undef KBD31_MODULE_ARGV
     #undef KBD31_PATH_ARGV
 }
+
+/* ---- batch83: kanban pure helpers ---- */
+
+static int kd83_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: kd83_display_name_json @ hermes_cli/kanban_db_boards.py:_default_board_display_name
+ * fx = {slug:str} */
+char *kd83_display_name_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "slug");
+    const char *slug = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    char buf[1024];
+    size_t len = strlen(slug);
+    if (len >= sizeof buf) len = sizeof buf - 1;
+    memcpy(buf, slug, len);
+    buf[len] = 0;
+    for (size_t i = 0; i < len; i++) if (buf[i] == '_') buf[i] = '-';
+    char *out = (char *)malloc(1024);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    out[0] = 0;
+    int any = 0;
+    size_t i = 0;
+    while (i <= len) {
+        size_t start = i;
+        while (i < len && buf[i] != '-') i++;
+        size_t plen = i - start;
+        i++;
+        if (plen == 0) continue;
+        if (any && pos + 1 < 1024) out[pos++] = ' ';
+        for (size_t k = 0; k < plen && pos + 1 < 1024; k++) {
+            char c = buf[start + k];
+            if (k == 0) {
+                if (c >= 'a' && c <= 'z') c = (char)(c - 32);
+            } else {
+                if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+            }
+            out[pos++] = c;
+        }
+        any = 1;
+        if (i > len) break;
+    }
+    out[pos] = 0;
+    if (!any) {
+        free(out);
+        return strdup(slug);
+    }
+    return out;
+}
+
+/* PoP: kd83_worker_survived_json @ hermes_cli/kanban_db_dispatch.py:_worker_survived_termination
+ * fx = {termination:{...}} */
+char *kd83_worker_survived_json(const json_t *fx) {
+    const json_t *t = json_obj_get(fx, "termination");
+    if (!t || t->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    int host_local = kd83_truthy(json_obj_get(t, "host_local"));
+    int attempted = kd83_truthy(json_obj_get(t, "termination_attempted"));
+    int refused = kd83_truthy(json_obj_get(t, "signal_refused"));
+    int terminated = kd83_truthy(json_obj_get(t, "terminated"));
+    return strdup((host_local && (attempted || refused) && !terminated) ? "True" : "False");
+}
+
+static int kd83_has_ext(const char *command) {
+    /* ntpath.splitext-like: last dot in final component, leading-dot basenames have no ext */
+    const char *base = command;
+    for (const char *p = command; *p; p++) {
+        if (*p == '/' || *p == 92) base = p + 1;
+    }
+    const char *dot = NULL;
+    for (const char *p = base; *p; p++) {
+        if (*p == '.') dot = p;
+    }
+    if (!dot || dot == base) return 0;
+    return 1;
+}
+
+/* PoP: kd83_path_search_names_json @ hermes_cli/kanban_db_dispatch.py:_path_search_names
+ * fx = {command:str, is_windows:bool, pathext:str|null} */
+char *kd83_path_search_names_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "command");
+    const char *command = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    const json_t *wv = json_obj_get(fx, "is_windows");
+    int is_windows = wv && wv->type == JSON_BOOL && wv->bool_val;
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[pos++] = '[';
+    int first = 1;
+    if (!is_windows || kd83_has_ext(command)) {
+        /* single-element list [command] with json escaping minimal (fixture-safe) */
+        const char *s = command;
+        if (pos + 1 < 8192) out[pos++] = '"';
+        for (size_t i = 0; s[i] && pos + 3 < 8192; i++) {
+            unsigned char c = (unsigned char)s[i];
+            if (c == '"' || c == 92) { out[pos++] = 92; out[pos++] = (char)c; }
+            else out[pos++] = (char)c;
+        }
+        if (pos + 1 < 8192) out[pos++] = '"';
+    } else {
+        const json_t *pv = json_obj_get(fx, "pathext");
+        const char *raw = (pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0]) ? pv->str_val : ".COM;.EXE;.BAT;.CMD";
+        size_t start = 0;
+        size_t rlen = strlen(raw);
+        for (size_t i = 0; i <= rlen; i++) {
+            if (i == rlen || raw[i] == ';') {
+                size_t elen = i - start;
+                if (elen > 0) {
+                    if (!first && pos + 2 < 8192) { out[pos++] = ','; out[pos++] = ' '; }
+                    first = 0;
+                    if (pos + 1 < 8192) out[pos++] = '"';
+                    for (size_t k = 0; k < strlen(command) && pos + 3 < 8192; k++) {
+                        char c = command[k];
+                        if (c == '"' || c == 92) { out[pos++] = 92; out[pos++] = c; }
+                        else out[pos++] = c;
+                    }
+                    for (size_t k = start; k < i && pos + 3 < 8192; k++) {
+                        char c = raw[k];
+                        if (c == '"' || c == 92) { out[pos++] = 92; out[pos++] = c; }
+                        else out[pos++] = c;
+                    }
+                    if (pos + 1 < 8192) out[pos++] = '"';
+                }
+                start = i + 1;
+            }
+        }
+    }
+    out[pos++] = ']';
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: kd83_batch_shim_json @ hermes_cli/kanban_db_dispatch.py:_is_windows_batch_shim
+ * fx = {path:str} */
+char *kd83_batch_shim_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "path");
+    const char *path = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    size_t len = strlen(path);
+    if (len >= 4) {
+        const char *tail = path + len - 4;
+        char low[5];
+        for (int i = 0; i < 4; i++) {
+            char c = tail[i];
+            if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+            low[i] = c;
+        }
+        low[4] = 0;
+        if (strcmp(low, ".cmd") == 0 || strcmp(low, ".bat") == 0) return strdup("True");
+    }
+    return strdup("False");
+}

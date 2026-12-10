@@ -3,23 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_default_board_display_name",
+  "c_fn": "kd83_display_name_json",
   "py_module": "hermes_cli/kanban_db_boards.py",
   "py_fn": "_default_board_display_name",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22736c7567223a202261746d31302d736572766572227d\"}",
+    "{\"fx_hex\": \"7b22736c7567223a20226d795f626f617264227d\"}",
+    "{\"fx_hex\": \"7b22736c7567223a202255505045522d63617365227d\"}",
+    "{\"fx_hex\": \"7b22736c7567223a2022227d\"}",
+    "{\"fx_hex\": \"7b22736c7567223a20222d2d2d227d\"}",
+    "{\"fx_hex\": \"7b22736c7567223a2022612d2d62227d\"}",
+    "{\"fx_hex\": \"7b22736c7567223a20222d6c656164227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_db.c",
-    "src/hermes_cli/lifecycle.c"
+    "src/hermes_cli/kanban_db_dispatch.c"
   ],
   "cflags": [
     "-I",
@@ -34,8 +32,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/kanban_db_boards.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new kd83_*_json fixture ports in src/hermes_cli/kanban_db_dispatch.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "py_module re-pointed to hermes_cli/kanban_db_boards.py: the gate named a module that does not def _default_board_display_name (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED"
+  "previous_classification": "REAL_GAP"
 }
