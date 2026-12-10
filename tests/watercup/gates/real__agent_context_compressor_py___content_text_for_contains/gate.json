@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_content_text_for_contains",
+  "c_fn": "cc101_content_text_json",
   "py_module": "session_rules/turns.py",
   "py_fn": "_content_text_for_contains",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22636f6e74656e74223a205b7b2274797065223a202274657874222c202274657874223a202268656c6c6f227d2c2022706c61696e2070617274222c207b2274797065223a2022696d616765227d2c207b2274657874223a2022227d2c2034325d7d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a20226a7573742074657874227d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a203132337d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a205b2261222c202262225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,11 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "contentcompressor_content_text_for_contains"
   ],
   "note": "py_module re-pointed to session_rules/turns.py: the gate named a module that does not def _content_text_for_contains (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in session_rules/turns.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc101_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; class/instance seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

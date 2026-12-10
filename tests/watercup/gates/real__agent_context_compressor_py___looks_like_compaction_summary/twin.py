@@ -1,25 +1,20 @@
-"""twin for agent/context_compressor.py:_looks_like_compaction_summary."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch101:_looks_like_compaction_summary.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_looks_like_compaction_summary"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_looks_like_compaction_summary'
+    C_FN = 'cc101_looks_like_summary_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return "1" if self._fn(fx.get("msg") or {}, fx.get("content") or "") else "0"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        return str(self._mod._looks_like_compaction_summary(_copy.deepcopy(fx.get('msg') or {}), fx.get('content')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc101_last_assistant_index_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_last_assistant_index",
   "inputs": [
-    "{\"messages\": [], \"idx\": 3}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572227d2c207b22726f6c65223a2022617373697374616e74227d2c207b22726f6c65223a2022746f6f6c227d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572227d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022617373697374616e74227d2c207b22726f6c65223a2022617373697374616e74227d5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Last-assistant delegate to role scan.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc101_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; class/instance seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

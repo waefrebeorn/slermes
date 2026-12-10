@@ -1,36 +1,20 @@
-"""twin for agent/context_compressor.py:_last_assistant_index."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch101:_last_assistant_index.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_last_assistant_index"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_last_assistant_index'
+    C_FN = 'cc101_last_assistant_index_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved = mod._last_index_with_role
-        seen = {}
-        def _fake(messages, role):
-            seen["role"] = role
-            return int(fx.get("idx"))
-        try:
-            mod._last_index_with_role = _fake
-            r = self._fn(list(fx.get("messages") or []))
-            return str(r)
-        finally:
-            mod._last_index_with_role = saved
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        return str(self._mod._last_assistant_index(_copy.deepcopy(fx.get('messages') or [])))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

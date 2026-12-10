@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_merge_adjacent_user_turns",
+  "c_fn": "cc101_merge_adjacent_users_json",
   "py_module": "agent/micro_compaction.py",
   "py_fn": "_merge_adjacent_user_turns",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22726573756c74223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20226669727374222c20225f64625f706572736973746564223a20747275652c20226170695f636f6e74656e74223a202273696465227d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a20227365636f6e64227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a2022616e73227d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a20227468697264222c2022646973706c61795f6d65746164617461223a207b226b656570223a20317d7d5d7d\"}",
+    "{\"fx_hex\": \"7b22726573756c74223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20226f6e6c79227d5d7d\"}",
+    "{\"fx_hex\": \"7b22726573756c74223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202261222c20225f636f6d707265737365645f73756d6d617279223a20747275657d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a202262227d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict RETURN SHAPE - tier-4 rewiring required.",
-  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc101_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; class/instance seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "phantom py_fn: agent/context_compressor.py does not expose _merge_adjacent_user_turns (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

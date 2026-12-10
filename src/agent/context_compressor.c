@@ -544,3 +544,4 @@ static bool cc_is_assistant_with_output(const json_t *m) {
         || (tc && tc->type == JSON_ARRAY && json_len(tc) > 0);
 }
 
+

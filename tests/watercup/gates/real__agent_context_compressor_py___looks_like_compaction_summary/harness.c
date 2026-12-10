@@ -1,59 +1,54 @@
-/* gate: _looks_like_compaction_summary */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <strings.h>
-#include <ctype.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
+#include "hermes_json.h"
+
+
+extern char *cc101_looks_like_summary_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc101_looks_like_summary_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc101_looks_like_summary_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_looks_like_compaction_summary");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char pack[128];
-        {
-            json_t *msg = json_obj_get(fx, "msg");
-            const char *content = (json_obj_get(fx, "content") && json_obj_get(fx, "content")->type == JSON_STRING ? json_obj_get(fx, "content")->str_val : NULL);
-            const char *role = (msg && msg->type == JSON_OBJECT && json_obj_get(msg, "role") && json_obj_get(msg, "role")->type == JSON_STRING) ? json_obj_get(msg, "role")->str_val : NULL;
-            int has_meta = 0;
-            if (msg && msg->type == JSON_OBJECT) {
-                json_t *mv = json_obj_get(msg, "_compressed_summary");
-                has_meta = mv && mv->type != JSON_NULL && !(mv->type == JSON_BOOL && !mv->bool_val) && !(mv->type == JSON_STRING && !*mv->str_val);
-            }
-            const char *end_marker = "--- END OF CONTEXT SUMMARY \xe2\x80\x94 respond to the message below, not the summary above ---";
-            const char *merged_hdr = "[PRIOR CONTEXT \xe2\x80\x94 for reference only; not a new message]";
-            int ok = 0;
-            if (content) {
-                size_t cl = strlen(content);
-                while (cl > 0 && isspace((unsigned char)content[cl - 1])) cl--;
-                size_t el = strlen(end_marker);
-                int ends = cl >= el && strncmp(content + cl - el, end_marker, el) == 0;
-                int merged = strncmp(content, merged_hdr, strlen(merged_hdr)) == 0;
-                int role_block = role && !strcmp(role, "tool");
-                int ua_block = role && (!strcmp(role, "user") || !strcmp(role, "assistant")) && !has_meta;
-                if (ends && !merged && !role_block && !ua_block) {
-                    char head[512];
-                    size_t hl = cl < 280 ? cl : 280;
-                    if (hl >= sizeof(head)) hl = sizeof(head) - 1;
-                    memcpy(head, content, hl);
-                    head[hl] = '\0';
-                    ok = has_meta || strstr(head, "CONTEXT COMPACTION") != NULL || strstr(head, "Conversation Summary") != NULL;
-                }
-            }
-            snprintf(pack, sizeof(pack), "%d", ok ? 1 : 0);
-        }
-        WCUP_VALSTR(pack);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_looks_like_compaction_summary");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

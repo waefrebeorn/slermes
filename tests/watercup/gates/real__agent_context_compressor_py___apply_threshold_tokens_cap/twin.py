@@ -1,34 +1,31 @@
-"""twin for agent/context_compressor.py:_apply_threshold_tokens_cap."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch101:_apply_threshold_tokens_cap.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_apply_threshold_tokens_cap"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_apply_threshold_tokens_cap'
+    C_FN = 'cc101_apply_threshold_cap_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.ContextCompressor):
-            pass
-        R = object.__new__(_Sub)
-        R.context_length = int(fx.get("context_length") or 0)
-        R.threshold_tokens = int(fx.get("threshold") or 0)
-        R._effective_threshold_cap = lambda ctx: (int(fx["cap"]) if fx.get("has_cap") else None)
-        R._aux_context_ceiling = fx.get("aux_ceiling") if fx.get("has_cap") else None
-        R._apply_threshold_tokens_cap()
-        return str(R.threshold_tokens)
+        _cls = None
+        for _c in vars(mod).values():
+            if isinstance(_c, type) and hasattr(_c, '_apply_threshold_tokens_cap'):
+                _cls = _c
+                break
+        obj = object.__new__(_cls)
+        obj.context_length = fx.get('context_length')
+        obj.threshold_tokens = fx.get('threshold_tokens')
+        obj._aux_context_ceiling = fx.get('aux_ceiling')
+        obj._effective_threshold_cap = lambda ctx=None: fx.get('cap')
+        obj._apply_threshold_tokens_cap()
+        return str(obj.threshold_tokens)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

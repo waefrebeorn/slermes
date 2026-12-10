@@ -3,17 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc101_apply_threshold_cap_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_apply_threshold_tokens_cap",
   "inputs": [
-    "{\"threshold\": 100000, \"cap\": 80000, \"aux_ceiling\": 90000, \"has_cap\": true, \"context_length\": 200000}",
-    "{\"threshold\": 100000, \"cap\": 120000, \"aux_ceiling\": 50000, \"has_cap\": true, \"context_length\": 200000}",
-    "{\"threshold\": 100000, \"cap\": 0, \"aux_ceiling\": 50000, \"has_cap\": false, \"context_length\": 200000}"
+    "{\"fx_hex\": \"7b22636f6e746578745f6c656e677468223a203230303030302c20227468726573686f6c645f746f6b656e73223a203130303030302c2022636170223a2038303030302c20226175785f6365696c696e67223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e746578745f6c656e677468223a203230303030302c20227468726573686f6c645f746f6b656e73223a203130303030302c2022636170223a206e756c6c2c20226175785f6365696c696e67223a2036303030307d\"}",
+    "{\"fx_hex\": \"7b22636f6e746578745f6c656e677468223a203230303030302c20227468726573686f6c645f746f6b656e73223a2035303030302c2022636170223a2039303030302c20226175785f6365696c696e67223a2038303030307d\"}",
+    "{\"fx_hex\": \"7b22636f6e746578745f6c656e677468223a203230303030302c20227468726573686f6c645f746f6b656e73223a203130303030302c2022636170223a203132303030302c20226175785f6365696c696e67223a2022626967227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -25,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Threshold clamped by cap then aux ceiling.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc101_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; class/instance seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

@@ -1,65 +1,44 @@
-"""twin for agent/context_compressor.py:_merge_adjacent_user_turns (thin: shared runtime, cross-OS)."""
+'''twin for batch101:_merge_adjacent_user_turns.'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/micro_compaction.py"
-    PY_FN = "_merge_adjacent_user_turns"
-    C_FN = "messages"
+    PY_MODULE = 'agent/micro_compaction.py'
+    PY_FN = '_merge_adjacent_user_turns'
+    C_FN = 'cc101_merge_adjacent_users_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        import json as _j
+        import session_rules.turns as _turns
+        _cls = None
+        for _c in vars(mod).values():
+            if isinstance(_c, type) and hasattr(_c, '_merge_adjacent_user_turns'):
+                _cls = _c
+                break
+        _T = type('T101', (_cls,), {m: (lambda *a, **k: None) for m in getattr(_cls, '__abstractmethods__', ())})
+        obj = object.__new__(_T)
+        obj._flush_scan_cursor_invalidated = False
+        _o1 = _turns.drop_stale_api_content
+        _turns.drop_stale_api_content = lambda m: (m.pop('api_content', None), m.pop('codex_message_items', None))
+        _saves = []
+        if hasattr(mod, 'record_absorbed_message'):
+            _saves.append(('record_absorbed_message', mod.record_absorbed_message))
+            mod.record_absorbed_message = lambda prev, msg: None
+        _res = _copy.deepcopy(fx.get('result') or [])
+        try:
+            _out = obj._merge_adjacent_user_turns(_res)
+            return f"{_j.dumps(_out, sort_keys=True)}|cursor={obj._flush_scan_cursor_invalidated}"
+        finally:
+            _turns.drop_stale_api_content = _o1
+            for _n, _v in _saves:
+                setattr(mod, _n, _v)
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
