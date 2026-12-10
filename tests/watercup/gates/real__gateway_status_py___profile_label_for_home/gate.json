@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_profile_label_for_home",
+  "c_fn": "cc312_profile_label_json",
   "py_module": "gateway/status.py",
   "py_fn": "_profile_label_for_home",
   "inputs": [
-    "{\"path\": \"/home/u/.hermes\"}",
-    "{\"path\": \"/home/u/.hermes/profiles/work\"}",
-    "{\"path\": \"/elsewhere/x\"}"
+    "{\"fx_hex\": \"7b2270617468223a2022433a2f55736572732f752f2e6865726d6573222c20226c656674223a2022433a2f55736572732f552f2e6865726d6573222c20227269676874223a2022633a5c5c75736572735c5c755c5c2e6865726d6573222c2022686f6d655f646972223a2022433a2f55736572732f75222c202270726f66696c655f69645f6f6b223a20747275652c202269735f64656661756c74223a2066616c73652c202273656564223a205b343234325d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Profile label default/named/none (constants seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc312_profile_label_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; canonical/default seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

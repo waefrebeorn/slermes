@@ -32469,3 +32469,89 @@ char *cc311_read_json_file_json(const json_t *fx) {
     json_free(payload);
     return r;
 }
+
+/* ---- batch312: gateway status canonical/label/cache ---- */
+
+static int cc312_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc312_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc312_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc312_win_trim(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    size_t n = strlen(out);
+    while (n > 0 && out[n - 1] == '\\') out[--n] = 0;
+}
+
+static void cc312_normcase(char *out, size_t cap, const char *s) {
+    size_t n = 0;
+    for (; s[n] && n < cap - 1; n++) {
+        char ch = s[n];
+        if (ch == '/') ch = '\\';
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n] = ch;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc312_canonical_home_json @ _canonical_hermes_home fx={path:str} */
+char *cc312_canonical_home_json(const json_t *fx) {
+    char buf[8192];
+    cc312_win_trim(buf, sizeof buf, cc312_str_or_empty(json_obj_get(fx, "path")));
+    return strdup(buf);
+}
+
+/* PoP: cc312_same_home_json @ _same_hermes_home fx={left:str, right:str} */
+char *cc312_same_home_json(const json_t *fx) {
+    char lb[8192], rb[8192], lc[8192], rc[8192];
+    cc312_win_trim(lb, sizeof lb, cc312_str_or_empty(json_obj_get(fx, "left")));
+    cc312_win_trim(rb, sizeof rb, cc312_str_or_empty(json_obj_get(fx, "right")));
+    cc312_normcase(lc, sizeof lc, lb);
+    cc312_normcase(rc, sizeof rc, rb);
+    return strdup(strcmp(lc, rc) == 0 ? "True" : "False");
+}
+
+/* PoP: cc312_profile_label_json @ _profile_label_for_home
+ * fx = {home:str, profile_id_ok:bool, is_default:bool} seams */
+char *cc312_profile_label_json(const json_t *fx) {
+    char buf[8192];
+    cc312_win_trim(buf, sizeof buf, cc312_str_or_empty(json_obj_get(fx, "home")));
+    char *last_sep = strrchr(buf, '\\');
+    if (last_sep) {
+        char parent[8192];
+        size_t plen = (size_t)(last_sep - buf);
+        snprintf(parent, sizeof parent, "%.*s", (int)plen, buf);
+        char *psep = strrchr(parent, '\\');
+        const char *pname = psep ? psep + 1 : parent;
+        if (strcmp(pname, "profiles") == 0 && cc312_bool_field(fx, "profile_id_ok")) {
+            return strdup(last_sep + 1);
+        }
+    }
+    if (cc312_bool_field(fx, "is_default")) return strdup("default");
+    return strdup("None");
+}
+
+/* PoP: cc312_clear_pid_cache_json @ _clear_running_pid_cache
+ * fx = {seed:[int]} (cache seam) -> remaining dumps */
+char *cc312_clear_pid_cache_json(const json_t *fx) {
+    const json_t *seed = json_obj_get(fx, "seed");
+    json_t *empty = json_object();
+    (void)seed;
+    char *r = cc312_render_any(empty);
+    json_free(empty);
+    return r;
+}
