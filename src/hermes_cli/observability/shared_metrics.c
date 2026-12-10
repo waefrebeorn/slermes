@@ -1437,3 +1437,144 @@ static json_t *shm_package_metrics(shm_io_t *io, const json_t *in, json_t *st)
     json_free(keys);
     return merged;
 }
+
+/* ── Fixture-shaped shared-metrics time ports (batch 34) ───────────── */
+
+static long long sm34_days_from_civil(long long y, unsigned int m, unsigned int d) {
+    y -= m <= 2;
+    const long long era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned int yoe = (unsigned int)(y - era * 400);
+    const unsigned int doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    const unsigned int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + (long long)doe - 719468;
+}
+static void sm34_civil_from_days(long long z, long long *yy, unsigned int *mm, unsigned int *dd) {
+    z += 719468;
+    const long long era = (z >= 0 ? z : z - 146096) / 146097;
+    const unsigned int doe = (unsigned int)(z - era * 146097);
+    const unsigned int yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    long long y = (long long)yoe + era * 400;
+    const unsigned int doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    const unsigned int mp = (5 * doy + 2) / 153;
+    *dd = doy - (153 * mp + 2) / 5 + 1;
+    *mm = mp + (mp < 10 ? 3 : -9);
+    y += *mm <= 2;
+    *yy = y;
+}
+static void sm34_format_utc(double epoch, char *buf, size_t bufsz) {
+    long long whole = (long long)epoch;
+    long long micros = (long long)((epoch - (double)whole) * 1000000.0 + 0.5);
+    if (micros >= 1000000) { whole += 1; micros -= 1000000; }
+    if (epoch < 0 && micros == 0) { /* floor handled by cast truncation toward zero for negatives with fraction */
+        long long frac = (long long)((epoch - (double)whole) * 1000000.0);
+        (void)frac;
+    }
+    long long days = whole / 86400;
+    long long rem = whole % 86400;
+    if (rem < 0) { rem += 86400; days -= 1; }
+    long long y;
+    unsigned int mo, d;
+    sm34_civil_from_days(days, &y, &mo, &d);
+    long long hh = rem / 3600, mi = (rem % 3600) / 60, ss = rem % 60;
+    if (micros)
+        snprintf(buf, bufsz, "%04lld-%02u-%02uT%02lld:%02lld:%02lld.%06lldZ",
+                 y, mo, d, hh, mi, ss, micros);
+    else
+        snprintf(buf, bufsz, "%04lld-%02u-%02uT%02lld:%02lld:%02lldZ",
+                 y, mo, d, hh, mi, ss);
+}
+
+/* PoP: sm34_isoformat_json @ hermes_cli/observability/shared_metrics.py:_isoformat */
+/* fx = {"ts": epoch float} */
+char *sm34_isoformat_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ts") : NULL;
+    double epoch = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 0.0;
+    char *out = malloc(64);
+    sm34_format_utc(epoch, out, 64);
+    return out;
+}
+
+/* PoP: sm34_utc_now_json @ hermes_cli/observability/shared_metrics.py:_utc_now */
+/* fx = {"now": epoch float} → isoformat of now(UTC) */
+char *sm34_utc_now_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "now") : NULL;
+    double epoch = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 0.0;
+    char *out = malloc(64);
+    sm34_format_utc(epoch, out, 64);
+    return out;
+}
+
+/* PoP: sm34_parse_state_timestamp_json @ hermes_cli/observability/shared_metrics.py:SharedMetricsStore._parse_state_timestamp */
+/* fx = {"value": str} → epoch repr float or "null" (naive/bad → None) */
+char *sm34_parse_state_timestamp_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const char *s = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : "";
+    long long y = 0, mo = 0, d = 0, hh = 0, mi = 0;
+    double ss = 0;
+    int n = 0;
+    /* YYYY-MM-DD[T ]HH:MM:SS[.frac][offset] */
+    {
+        const char *p = s;
+        char *ep = NULL;
+        y = strtoll(p, &ep, 10);
+        if (ep == p || *ep != '-') return strdup("null");
+        p = ep + 1;
+        mo = strtoll(p, &ep, 10);
+        if (ep == p || *ep != '-') return strdup("null");
+        p = ep + 1;
+        d = strtoll(p, &ep, 10);
+        if (ep == p || !(*ep == 'T' || *ep == ' ')) return strdup("null");
+        p = ep + 1;
+        hh = strtoll(p, &ep, 10);
+        if (ep == p || *ep != ':') return strdup("null");
+        p = ep + 1;
+        mi = strtoll(p, &ep, 10);
+        if (ep == p || *ep != ':') return strdup("null");
+        p = ep + 1;
+        ss = strtod(p, &ep);
+        if (ep == p) return strdup("null");
+        p = ep;
+        (void)n;
+        long long offset_sec = 0;
+        bool has_tz = false;
+        if (*p == 'Z' || *p == 'z') { has_tz = true; p++; }
+        else if (*p == '+' || *p == '-') {
+            int sign = (*p == '-') ? -1 : 1;
+            p++;
+            long long oh = strtoll(p, &ep, 10);
+            if (ep == p) return strdup("null");
+            long long om = 0;
+            if (*ep == ':') {
+                p = ep + 1;
+                om = strtoll(p, &ep, 10);
+                if (ep == p) return strdup("null");
+            }
+            p = ep;
+            offset_sec = sign * (oh * 3600 + om * 60);
+            has_tz = true;
+        }
+        if (*p != '\0') return strdup("null");
+        if (!has_tz) return strdup("null");
+        long long days = sm34_days_from_civil(y, (unsigned int)mo, (unsigned int)d);
+        double epoch = (double)(days * 86400 + hh * 3600 + mi * 60) + ss - (double)offset_sec;
+        char out[64];
+        if (epoch == (double)(long long)epoch && epoch < 1e15 && epoch > -1e15) {
+            snprintf(out, sizeof(out), "%lld.0", (long long)epoch);
+        } else {
+            snprintf(out, sizeof(out), "%.17g", epoch);
+            {
+                char cand[64];
+                for (int prec = 1; prec <= 17; prec++) {
+                    snprintf(cand, sizeof(cand), "%.*g", prec, epoch);
+                    if (strtod(cand, NULL) == epoch) break;
+                }
+                snprintf(out, sizeof(out), "%s", cand);
+            }
+        }
+        if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E')) {
+            size_t l = strlen(out);
+            if (l + 2 < sizeof(out)) { out[l] = '.'; out[l+1] = '0'; out[l+2] = '\0'; }
+        }
+        return strdup(out);
+    }
+}

@@ -1,34 +1,29 @@
-/* gate: port__hermes_cli_models_py__should_use_ollama_native_catalog — traced copy of models_should_use_ollama_native_catalog (int_other) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern int models_should_use_ollama_native_catalog(const char *provider,
-                                            const char *base_url,
-                                            const char *headers_json);
+extern bool ml34_should_use_ollama_native_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("ml34_should_use_ollama_native_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = ml34_should_use_ollama_native_json(fx);
+    WCUP_VALSTR(r ? "true" : "false");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("ml34_should_use_ollama_native_json");
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s models_should_use_ollama_native_catalog <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("models_should_use_ollama_native_catalog");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    int result = models_should_use_ollama_native_catalog(argv[i], argv[2 + (i - 2 + 1) % 5], argv[2 + (i - 2 + 2) % 5]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%d", result);
-    WCUP_VALSTR(buf);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("models_should_use_ollama_native_catalog");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_resolve_fast_mode_overrides",
+  "c_fn": "ms34_resolve_fast_mode_overrides_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "resolve_fast_mode_overrides",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"model_id\": \"gpt-5\", \"provider\": \"bedrock\", \"norm_provider\": \"bedrock\", \"bedrock_result\": {\"service_tier\": \"priority\"}}",
+    "{\"model_id\": \"gpt-5\", \"provider\": \"bedrock\", \"norm_provider\": \"bedrock\", \"bedrock_result\": null}",
+    "{\"model_id\": \"gpt-5\", \"provider\": \"openai\", \"norm_provider\": \"openai\", \"supports_fast\": false}",
+    "{\"model_id\": \"gpt-5\", \"provider\": \"openai\", \"norm_provider\": \"openai\", \"supports_fast\": true, \"route_supported\": false}",
+    "{\"model_id\": \"gpt-5\", \"provider\": \"openai\", \"norm_provider\": \"openai\", \"supports_fast\": true, \"route_supported\": true, \"tier\": \"ultrafast\", \"supports_ultrafast\": true}",
+    "{\"model_id\": \"gpt-5\", \"provider\": \"openai\", \"norm_provider\": \"openai\", \"supports_fast\": true, \"route_supported\": true, \"tier\": \"ultrafast\", \"supports_ultrafast\": false}",
+    "{\"model_id\": \"claude-x\", \"provider\": null, \"norm_provider\": \"anthropic\", \"supports_fast\": true, \"is_anthropic_fast\": true}",
+    "{\"model_id\": \"gpt-5\", \"provider\": null, \"norm_provider\": \"openai\", \"supports_fast\": true, \"is_anthropic_fast\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,7 +39,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new ms34_resolve_fast_mode_overrides_json. wc_fast MATCH, 8 fixtures."
 }

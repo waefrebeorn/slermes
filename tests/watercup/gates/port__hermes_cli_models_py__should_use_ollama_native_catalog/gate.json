@@ -3,15 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_should_use_ollama_native_catalog",
+  "c_fn": "ml34_should_use_ollama_native_json",
   "py_module": "hermes_cli/models_local.py",
   "py_fn": "should_use_ollama_native_catalog",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"provider\": \"ollama\", \"base_url\": \"http://localhost:11434\", \"root\": \"http://localhost:11434\", \"configured_base\": null, \"probe_ok\": false, \"port\": 11434}",
+    "{\"provider\": \"ollama\", \"base_url\": \"\", \"root\": null, \"configured_base\": null, \"probe_ok\": true, \"port\": 11434}",
+    "{\"provider\": \"openai\", \"base_url\": \"http://localhost:11434\", \"root\": \"http://localhost:11434\", \"configured_base\": null, \"probe_ok\": true, \"port\": 11434}",
+    "{\"provider\": \"custom\", \"base_url\": \"http://localhost:11434\", \"root\": \"http://localhost:11434\", \"configured_base\": null, \"probe_ok\": true, \"port\": 11434}",
+    "{\"provider\": \"custom\", \"base_url\": \"http://localhost:9999\", \"root\": \"http://localhost:9999\", \"configured_base\": null, \"probe_ok\": true, \"port\": 9999}",
+    "{\"provider\": \"anthropic\", \"base_url\": \"http://localhost:11434\", \"root\": \"http://localhost:11434\", \"configured_base\": null, \"probe_ok\": true, \"port\": 11434}",
+    "{\"provider\": \"custom:ollama\", \"base_url\": \"http://x:5\", \"root\": \"http://x:5\", \"configured_base\": null, \"probe_ok\": false, \"port\": 5}",
+    "{\"provider\": \"custom\", \"base_url\": \"https://api.ollama.com\", \"root\": \"https://api.ollama.com\", \"configured_base\": null, \"probe_ok\": true, \"port\": 11434}",
+    "{\"provider\": \"local\", \"base_url\": \"http://localhost:11434\", \"root\": \"http://localhost:11434\", \"configured_base\": \"http://localhost:11434\", \"same_root\": true, \"probe_ok\": false, \"port\": 11434}",
+    "{\"provider\": \"ollama\", \"base_url\": \"http://localhost:11434\", \"root\": \"http://localhost:11434\", \"configured_base\": \"http://other:11434\", \"same_root\": false, \"probe_ok\": true, \"port\": 11434}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -36,7 +41,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new ml34_should_use_ollama_native_json. wc_fast MATCH, 10 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

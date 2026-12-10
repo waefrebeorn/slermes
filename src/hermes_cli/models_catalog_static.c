@@ -1257,3 +1257,32 @@ json_t *w30_modelscata_4ee086_group_members(const json_t *gid) {
     }
     return json_null();
 }
+
+/* ── Fixture-shaped catalog-static port (batch 34) ─────────────────── */
+
+/* PoP: mcs34_provider_group_for_slug_json @ hermes_cli/models_catalog_static.py:provider_group_for_slug */
+/* fx = {"slug": str|null, "slug_map": {lower_slug: group}} */
+char *mcs34_provider_group_for_slug_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "slug") : NULL;
+    const char *raw = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    char low[512];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(low); i++) {
+            unsigned char c = (unsigned char)q[i];
+            low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        low[pos] = '\0';
+    }
+    const json_t *map = fx ? json_obj_get(fx, "slug_map") : NULL;
+    if (map && map->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(map, low);
+        if (v && v->type == JSON_STRING && v->str_val) return strdup(v->str_val);
+    }
+    return strdup("");
+}

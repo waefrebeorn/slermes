@@ -54,3 +54,46 @@ char *na_coerce_bool_json(const json_t *fx) {
     if (!v || v->type != JSON_BOOL) return strdup("null");
     return strdup(v->bool_val ? "true" : "false");
 }
+
+/* ── Fixture-shaped nous-account ports (batch 34) ──────────────────── */
+
+/* PoP: na34_is_paid_json @ hermes_cli/nous_account.py:NousAccountState.is_paid */
+/* fx = {"paid_service_access": bool|null} */
+bool na34_is_paid_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "paid_service_access") : NULL;
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: na34_policy_present_json @ hermes_cli/nous_account.py:nous_policy_present */
+/* fx = {"access_token": str|null, "claims": {...}|null, "raises": bool}
+ * → "true"/"false"/"null" */
+char *na34_policy_present_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("null");
+    const json_t *tv = fx ? json_obj_get(fx, "access_token") : NULL;
+    bool nonblank = tv && tv->type == JSON_STRING && tv->str_val && tv->str_val[0];
+    if (nonblank) {
+        const char *q = tv->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        if (!*q) nonblank = false;
+    }
+    if (!nonblank) return strdup("null");
+    const json_t *claims = fx ? json_obj_get(fx, "claims") : NULL;
+    if (!claims || claims->type != JSON_OBJECT) return strdup("null");
+    const json_t *pp = json_obj_get(claims, "policy_present");
+    /* _coerce_bool: value if bool else None */
+    if (pp && pp->type == JSON_BOOL) return strdup(pp->bool_val ? "true" : "false");
+    return strdup("null");
+}
+
+/* PoP: na34_policy_notice_json @ hermes_cli/nous_account.py:nous_policy_notice */
+/* fx = {"removed": bool, "present": bool|null} */
+char *na34_policy_notice_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "removed") : NULL;
+    const json_t *pv = fx ? json_obj_get(fx, "present") : NULL;
+    bool removed = rv && rv->type == JSON_BOOL && rv->bool_val;
+    bool present = pv && pv->type == JSON_BOOL && pv->bool_val;
+    if (!removed || !present) return strdup("");
+    return strdup("Your organization restricts which models are available \xe2\x80\x94 "
+                   "models outside its policy are not listed.");
+}

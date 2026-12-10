@@ -3,11 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_parse_state_timestamp",
+  "c_fn": "sm34_parse_state_timestamp_json",
   "py_module": "hermes_cli/observability/shared_metrics.py",
   "py_fn": "_parse_state_timestamp",
   "inputs": [
-    "{\"value\": \"2026-01-02T03:04:05Z\", \"expected\": \"2026-01-02T03:04:05+00:00\"}"
+    "{\"value\": \"2023-11-14T22:13:20Z\"}",
+    "{\"value\": \"2023-11-14T22:13:20+02:00\"}",
+    "{\"value\": \"2023-11-14T22:13:20\"}",
+    "{\"value\": \"not-a-date\"}",
+    "{\"value\": \"2023-11-14T22:13:20.5-05:30\"}",
+    "{\"value\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Parse state timestamp Z arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new sm34_parse_state_timestamp_json. wc_fast MATCH, 6 fixtures.",
+  "note": "PORTED (measured shape). Parse state timestamp Z arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

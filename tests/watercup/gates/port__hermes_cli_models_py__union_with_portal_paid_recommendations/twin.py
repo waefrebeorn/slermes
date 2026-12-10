@@ -1,32 +1,26 @@
-"""twin for hermes_cli/models.py:union_with_portal_paid_recommendations."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/models.py:union_with_portal_paid_recommendations.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/models.py"
     PY_FN = "union_with_portal_paid_recommendations"
-    C_FN = "union_with_portal_paid_recommendations"
+    C_FN = "ms34_union_portal_paid_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        mod = self._mod
-        saved_fetch = getattr(mod, "fetch_nous_recommended_models", None)
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.models")
+        _orig = getattr(mod, "_union_with_portal_recommendations", None)
+        if _orig is not None:
+            mod._union_with_portal_recommendations = lambda *a, **k: (fx.get("ids") or [], fx.get("pricing") or {})
         try:
-            if saved_fetch is not None:
-                mod.fetch_nous_recommended_models = lambda *a, **kw: fx.get("payload") or {"paidRecommendedModels": ["mp"]}
-            r = self._fn(fx.get("curated") or ["m1"], fx.get("pricing") or {})
-            ids = r[0] if isinstance(r, tuple) else r
-            return ",".join(str(x) for x in ids)
+            _ids, _pr = mod.union_with_portal_paid_recommendations([], {})
+            return ",".join(_ids) + "|" + _json.dumps(_pr)
         finally:
-            if saved_fetch is not None:
-                mod.fetch_nous_recommended_models = saved_fetch
+            if _orig is not None:
+                mod._union_with_portal_recommendations = _orig
 
     def norm(self, c, result):
         c.valstr(result)

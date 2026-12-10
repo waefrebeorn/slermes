@@ -1,29 +1,19 @@
-"""twin for hermes_cli/observability/shared_metrics.py:_parse_state_timestamp."""
-import json
-import os
-import sqlite3
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone, UTC
-from pathlib import Path
-
+'''twin for hermes_cli/observability/shared_metrics.py:SharedMetricsStore._parse_state_timestamp.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/observability/shared_metrics.py"
-    PY_FN = "_parse_state_timestamp"
-    C_FN = "_parse_state_timestamp"
+    PY_FN = "SharedMetricsStore._parse_state_timestamp"
+    C_FN = "sm34_parse_state_timestamp_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("SharedMetricsStore")
-        if owner_cls is None:
-            return "noclass"
-        r = owner_cls._parse_state_timestamp(fx.get("value") or "2026-01-02T03:04:05Z")
-        return str(r.isoformat()) if r is not None else "none"
-
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        import hermes_cli.observability.shared_metrics as _sm
+        r = _sm.SharedMetricsStore._parse_state_timestamp(fx.get("value"))
+        return "null" if r is None else repr(r.timestamp())
 
     def norm(self, c, result):
         c.valstr(result)

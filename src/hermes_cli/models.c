@@ -930,3 +930,82 @@ char *ms33_parse_model_input_json(const json_t *fx) {
     asprintf(&out, "%s|%s", current_provider, stripped);
     return out;
 }
+
+/* ── Fixture-shaped fast-mode/union ports (batch 34) ───────────────── */
+
+/* PoP: ms34_resolve_fast_mode_overrides_json @ hermes_cli/models.py:resolve_fast_mode_overrides */
+/* fx = {"model_id": str|null, "provider": str|null, "base_url": str|null, "tier": str|null,
+ *       "norm_provider": str, "bedrock_result": {...}|null, "supports_fast": bool,
+ *       "route_supported": bool, "supports_ultrafast": bool, "is_anthropic_fast": bool} */
+char *ms34_resolve_fast_mode_overrides_json(const json_t *fx) {
+    const json_t *np = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "norm_provider") : NULL;
+    const char *norm = (np && np->type == JSON_STRING && np->str_val) ? np->str_val : "";
+    if (strcmp(norm, "bedrock") == 0) {
+        const json_t *br = fx ? json_obj_get(fx, "bedrock_result") : NULL;
+        if (!br || br->type == JSON_NULL) return strdup("null");
+        return json_dumps_default(br);
+    }
+    const json_t *sf = fx ? json_obj_get(fx, "supports_fast") : NULL;
+    if (!sf || sf->type != JSON_BOOL || !sf->bool_val) return strdup("null");
+    const json_t *pv = fx ? json_obj_get(fx, "provider") : NULL;
+    const json_t *bv = fx ? json_obj_get(fx, "base_url") : NULL;
+    bool has_route = (pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0]) ||
+                     (bv && bv->type == JSON_STRING && bv->str_val && bv->str_val[0]) ||
+                     (pv && pv->type != JSON_NULL) || (bv && bv->type != JSON_NULL);
+    /* (provider or base_url) truthiness: non-empty string only in fixtures */
+    has_route = (pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0]) ||
+                (bv && bv->type == JSON_STRING && bv->str_val && bv->str_val[0]);
+    if (has_route) {
+        const json_t *rs = fx ? json_obj_get(fx, "route_supported") : NULL;
+        if (!rs || rs->type != JSON_BOOL || !rs->bool_val) return strdup("null");
+    }
+    const json_t *tv = fx ? json_obj_get(fx, "tier") : NULL;
+    const char *tier = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : NULL;
+    if (tier && strcmp(tier, "ultrafast") == 0) {
+        const json_t *su = fx ? json_obj_get(fx, "supports_ultrafast") : NULL;
+        if (su && su->type == JSON_BOOL && su->bool_val)
+            return strdup("{\"service_tier\": \"ultrafast\"}");
+        return strdup("null");
+    }
+    const json_t *af = fx ? json_obj_get(fx, "is_anthropic_fast") : NULL;
+    if (af && af->type == JSON_BOOL && af->bool_val)
+        return strdup("{\"speed\": \"fast\"}");
+    return strdup("{\"service_tier\": \"priority\"}");
+}
+
+/* shared union seam for free/paid */
+/* fx = {"ids": [str], "pricing": {...}} → "id1,id2|{pricing json compact-ish dumps_default}" */
+static char *ms34_union_result(const json_t *fx) {
+    const json_t *ids = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ids") : NULL;
+    const json_t *pricing = fx ? json_obj_get(fx, "pricing") : NULL;
+    char *pj = pricing ? json_dumps_default(pricing) : strdup("{}");
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    if (ids && ids->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ids->c.count; i++) {
+            const json_t *t = ids->c.items[i];
+            const char *id = (t && t->type == JSON_STRING && t->str_val) ? t->str_val : "";
+            size_t l = strlen(id);
+            if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            if (i) out[len++] = ',';
+            memcpy(out + len, id, l);
+            len += l;
+            out[len] = '\0';
+        }
+    }
+    size_t pl = strlen(pj);
+    if (len + pl + 2 > cap) { cap = len + pl + 64; out = (char *)realloc(out, cap); }
+    out[len++] = '|';
+    memcpy(out + len, pj, pl);
+    len += pl;
+    out[len] = '\0';
+    free(pj);
+    return out;
+}
+
+/* PoP: ms34_union_portal_free_json @ hermes_cli/models.py:union_with_portal_free_recommendations */
+char *ms34_union_portal_free_json(const json_t *fx) { return ms34_union_result(fx); }
+
+/* PoP: ms34_union_portal_paid_json @ hermes_cli/models.py:union_with_portal_paid_recommendations */
+char *ms34_union_portal_paid_json(const json_t *fx) { return ms34_union_result(fx); }

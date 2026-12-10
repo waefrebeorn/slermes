@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_isoformat",
+  "c_fn": "sm34_isoformat_json",
   "py_module": "hermes_cli/observability/shared_metrics.py",
   "py_fn": "_isoformat",
   "inputs": [
-    "{\"expected\": \"2026-01-02T03:04:05Z\"}"
+    "{\"ts\": 1700000000.0}",
+    "{\"ts\": 1700000000.5}",
+    "{\"ts\": 0.0}",
+    "{\"ts\": 1700000000.123456}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,10 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new sm34_isoformat_json. wc_fast MATCH, 4 fixtures.",
   "note": "PORTED (measured shape). Isoformat Z arm (probe-adjusted).",
   "supersedes": [
     "port__hermes_cli_observability_shared_metrics_sender_py___isoformat"
-  ]
+  ],
+  "previous_classification": "STUB_GATE"
 }

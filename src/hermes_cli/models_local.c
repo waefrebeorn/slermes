@@ -216,3 +216,79 @@ struct json_t *w9_modelslocal_6756db_positive_int(const json_t *value) {
     if (v > 0 && v == (double)(long long)v) return json_number(v);
     return json_null();
 }
+
+/* ── Fixture-shaped ollama-catalog port (batch 34) ─────────────────── */
+
+/* PoP: ml34_should_use_ollama_native_json @ hermes_cli/models_local.py:should_use_ollama_native_catalog */
+/* fx = {"provider": str|null, "root": str|null, "configured_base": str|null,
+ *       "same_root": bool, "probe_ok": bool, "port": int|null} */
+bool ml34_should_use_ollama_native_json(const json_t *fx) {
+    char requested[512];
+    requested[0] = '\0';
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider") : NULL;
+    if (pv && pv->type == JSON_STRING && pv->str_val) {
+        const char *q = pv->str_val;
+        while (*q == ' ' || *q == '\t') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(requested); i++) {
+            unsigned char c = (unsigned char)q[i];
+            requested[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        requested[pos] = '\0';
+    }
+    const json_t *rv = fx ? json_obj_get(fx, "root") : NULL;
+    const char *root = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : NULL;
+    bool has_root = root && *root;
+    /* ollama.com host check */
+    if (has_root) {
+        const char *hp = strstr(root, "://");
+        const char *host_start = hp ? hp + 3 : root;
+        char host[512];
+        size_t pos = 0;
+        for (size_t i = 0; host_start[i] && host_start[i] != '/' && host_start[i] != ':' &&
+             host_start[i] != '?' && pos + 1 < sizeof(host); i++) {
+            unsigned char c = (unsigned char)host_start[i];
+            /* strip userinfo: reset at '@' */
+            if (c == '@') { pos = 0; continue; }
+            host[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        host[pos] = '\0';
+        if (strcmp(host, "ollama.com") == 0 ||
+            (strlen(host) > 11 && strcmp(host + strlen(host) - 11, ".ollama.com") == 0))
+            return false;
+    }
+    static const char *const NEVER[] = {
+        "anthropic", "gemini", "ollama-cloud", "openai", "openai-codex",
+        "nous", "openrouter", NULL};
+    for (int i = 0; NEVER[i]; i++)
+        if (strcmp(requested, NEVER[i]) == 0) return false;
+    const json_t *cv = fx ? json_obj_get(fx, "configured_base") : NULL;
+    bool has_configured = cv && cv->type == JSON_STRING && cv->str_val && cv->str_val[0];
+    const json_t *sv = fx ? json_obj_get(fx, "same_root") : NULL;
+    bool same_root = sv && sv->type == JSON_BOOL && sv->bool_val;
+    const json_t *pr = fx ? json_obj_get(fx, "probe_ok") : NULL;
+    bool probe_ok = pr && pr->type == JSON_BOOL && pr->bool_val;
+    if (strcmp(requested, "ollama") == 0) {
+        if (!has_root) return false;
+        if (has_configured && !same_root) return probe_ok;
+        return true;
+    }
+    if (has_configured && same_root) return true;
+    if (!has_root) return false;
+    static const char *const LOCAL_LIKE[] = {
+        "", "llamacpp", "llama.cpp", "local", "vllm", "llama-cpp", "custom", NULL};
+    bool local_like = false;
+    for (int i = 0; LOCAL_LIKE[i]; i++)
+        if (strcmp(requested, LOCAL_LIKE[i]) == 0) local_like = true;
+    if (!local_like && strncmp(requested, "custom:", 7) != 0) return false;
+    if (strcmp(requested, "custom:ollama") == 0) return true;
+    size_t rl = strlen(requested);
+    if (rl >= 7 && strcmp(requested + rl - 7, "-ollama") == 0) return true;
+    const json_t *portv = fx ? json_obj_get(fx, "port") : NULL;
+    long port = -1;
+    if (portv && portv->type == JSON_NUMBER) port = (long)portv->num_val;
+    if (port != 11434) return false;
+    return probe_ok;
+}

@@ -3,22 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "nb2_retry_after_seconds",
+  "c_fn": "nb34_retry_after_seconds_json",
   "py_module": "hermes_cli/nous_billing.py",
   "py_fn": "_retry_after_seconds",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"seconds\": 30.0}",
+    "{\"seconds\": 5.9}",
+    "{\"seconds\": null}",
+    "{\"seconds\": 0.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\nous_billing_ports.c"
+    "src/hermes_cli/fs_replace.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new nb34_retry_after_seconds_json; stale extra_src dropped. wc_fast MATCH, 4 fixtures."
 }

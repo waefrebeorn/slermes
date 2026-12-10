@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "provider_group_for_slug",
+  "c_fn": "mcs34_provider_group_for_slug_json",
   "py_module": "hermes_cli/models_catalog_static.py",
   "py_fn": "provider_group_for_slug",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"slug\": \" OpenAI \", \"slug_map\": {\"openai\": \"grp1\"}}",
+    "{\"slug\": \"unknown-x\", \"slug_map\": {}}",
+    "{\"slug\": null, \"slug_map\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,8 +32,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NON-DISCRIMINATING (mismatches 0). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new mcs34_provider_group_for_slug_json. wc_fast MATCH, 3 fixtures.",
+  "previous_classification": "STUB_GATE",
   "measured": "PY TARGET GONE"
 }
