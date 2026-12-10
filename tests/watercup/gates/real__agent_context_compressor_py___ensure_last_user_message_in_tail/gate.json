@@ -3,17 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc106_ensure_user_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_ensure_last_user_message_in_tail",
   "inputs": [
-    "{\"messages\": [], \"last_user_idx\": 2, \"cut_idx\": 5, \"head_end\": 0, \"pair_end\": 4}",
-    "{\"messages\": [], \"last_user_idx\": 5, \"cut_idx\": 2, \"head_end\": 0, \"pair_end\": 9}",
-    "{\"messages\": [], \"last_user_idx\": 1, \"cut_idx\": 5, \"head_end\": 3, \"pair_end\": 4}"
+    "{\"fx_hex\": \"7b226375745f696478223a2031302c2022686561645f656e64223a20322c20226c6173745f757365725f696478223a202d312c2022706169725f656e64223a20307d\"}",
+    "{\"fx_hex\": \"7b226375745f696478223a2031302c2022686561645f656e64223a20322c20226c6173745f757365725f696478223a2031322c2022706169725f656e64223a20307d\"}",
+    "{\"fx_hex\": \"7b226375745f696478223a2031302c2022686561645f656e64223a20322c20226c6173745f757365725f696478223a20352c2022706169725f656e64223a20387d\"}",
+    "{\"fx_hex\": \"7b226375745f696478223a2031302c2022686561645f656e64223a20362c20226c6173745f757365725f696478223a20352c2022706169725f656e64223a20397d\"}",
+    "{\"fx_hex\": \"7b226375745f696478223a2031302c2022686561645f656e64223a20362c20226c6173745f757365725f696478223a20352c2022706169725f656e64223a20347d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

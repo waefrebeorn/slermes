@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_strip_persistence_markers",
+  "c_fn": "cc106_strip_persistence_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_strip_persistence_markers",
   "inputs": [
-    "{\"messages\": [{\"role\": \"user\", \"_db_persisted\": true, \"content\": \"a\"}, {\"role\": \"assistant\", \"content\": \"b\"}]}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202261222c20225f64625f706572736973746564223a20747275657d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202262227d2c2022726177225d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

@@ -3,16 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc106_last_template_role_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_last_template_visible_role",
   "inputs": [
-    "{\"visible_roles\": [\"user\", null, \"assistant\"]}",
-    "{\"visible_roles\": [null, null]}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572227d2c207b22726f6c65223a2022746f6f6c227d2c207b22726f6c65223a2022617373697374616e74222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231227d5d7d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022746f6f6c227d2c207b22726f6c65223a2022617373697374616e74222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231227d5d7d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022617373697374616e74227d2c207b22726f6c65223a202275736572227d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22636f6e74656e74223a20226e6f726f6c65227d2c207b22726f6c65223a202273797374656d227d5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
