@@ -2799,3 +2799,189 @@ char *auth62_snapshot_pool_status_json(const json_t *fx) {
     auth53_render_sorted(out, 8192, &pos, status);
     return out;
 }
+
+/* ---- batch63: Nous agent key from invoke JWT ---- */
+
+extern long auth_coerce_ttl_seconds_json(const json_t *v);
+
+static int auth63_nonempty_str(const json_t *v) {
+    if (!v || v->type != JSON_STRING || !v->str_val) return 0;
+    const char *p = v->str_val;
+    while (*p && auth51_is_ws((unsigned char)*p)) p++;
+    return p[0] != 0;
+}
+
+static int auth63_iso_from_epoch(double d, char *out, size_t cap) {
+    if (d < 0.0 || d > 253402300799.0) return 0;
+    double fl = (double)(long long)d;
+    long long sec = (long long)d;
+    double frac = d - fl;
+    if (frac < 0) { sec -= 1; frac += 1.0; }
+    long long us = (long long)(frac * 1000000.0 + 0.5);
+    if (us >= 1000000) { us = 0; sec += 1; }
+    time_t t = (time_t)sec;
+    struct tm *tmv = gmtime(&t);
+    if (!tmv) return 0;
+    char base[64];
+    strftime(base, sizeof base, "%Y-%m-%dT%H:%M:%S", tmv);
+    if (us > 0) snprintf(out, cap, "%s.%06lld+00:00", base, us);
+    else snprintf(out, cap, "%s+00:00", base);
+    return 1;
+}
+
+/* _nous_jwt_expires_at(access, fallback=state.expires_at, obtained=state.obtained_at):
+ * writes iso into buf and returns 1 when a deadline resolved to an ISO string;
+ * else returns 0 and sets *fallback_out to the fallback node (string or NULL). */
+static int auth63_jwt_expires_at(const char *token, const json_t *fallback,
+                                 const json_t *obtained_at, char *buf, size_t cap) {
+    json_t *claims = NULL;
+    if (token) {
+        const char *d1 = strchr(token, '.');
+        const char *d2 = d1 ? strchr(d1 + 1, '.') : NULL;
+        const char *d3 = d2 ? strchr(d2 + 1, '.') : NULL;
+        if (d1 && d2 && !d3) {
+            char *dec = auth52_b64url_decode_str(d1 + 1, (size_t)(d2 - d1 - 1));
+            if (dec) {
+                claims = json_parse(dec, NULL);
+                free(dec);
+            }
+        }
+    }
+    double exp = 0, iat = 0, deadline = 0;
+    int has_deadline = 0;
+    if (claims && claims->type == JSON_OBJECT && claims->c.count > 0) {
+        if (auth52_claim_num(claims, "exp", &exp)) {
+            double received = 0;
+            int has_recv = auth52_parse_epoch(obtained_at, &received);
+            if (auth52_claim_num(claims, "iat", &iat) && has_recv && exp > iat) {
+                deadline = received + (exp - iat);
+            } else {
+                deadline = exp;
+            }
+            has_deadline = 1;
+        }
+    }
+    if (claims) json_free(claims);
+    if (has_deadline && auth63_iso_from_epoch(deadline, buf, cap)) return 1;
+    return 0;
+}
+
+static json_t *auth63_num_node(long long v) {
+    char nb[32];
+    snprintf(nb, sizeof nb, "%lld", v);
+    return json_parse(nb, NULL);
+}
+
+/* shared _set_nous_agent_key_from_invoke_jwt body on a mutable state copy.
+ * obtained_arg: the explicit obtained_at kwarg node or NULL (python None). */
+static void auth63_apply_set(json_t *state, const json_t *obtained_arg, const json_t *fx) {
+    const json_t *nowv = json_obj_get(fx, "now");
+    double now = (nowv && nowv->type == JSON_NUMBER) ? nowv->num_val : 0.0;
+    const json_t *accessv = json_obj_get(state, "access_token");
+    if (!auth63_nonempty_str(accessv)) return;
+    const char *access = accessv->str_val;
+    json_t *obtained_owned = NULL;
+    const json_t *obtained = NULL;
+    int have_arg = obtained_arg && obtained_arg->type == JSON_STRING &&
+                   obtained_arg->str_val && obtained_arg->str_val[0] != 0;
+    if (have_arg) {
+        obtained = obtained_arg;
+    } else {
+        const json_t *existing = json_obj_get(state, "agent_key_obtained_at");
+        const json_t *ak = json_obj_get(state, "agent_key");
+        int reuse = ak && ak->type == JSON_STRING && ak->str_val &&
+                    accessv->str_val && strcmp(ak->str_val, accessv->str_val) == 0 &&
+                    auth63_nonempty_str(existing);
+        if (reuse) {
+            obtained = existing;
+        } else {
+            const json_t *so = json_obj_get(state, "obtained_at");
+            if (auth60_truthy(so)) {
+                obtained = so;
+            } else {
+                const json_t *ni = json_obj_get(fx, "now_iso");
+                obtained_owned = json_string((ni && ni->type == JSON_STRING && ni->str_val) ? ni->str_val : "");
+                obtained = obtained_owned;
+            }
+        }
+    }
+    const json_t *fallback = json_obj_get(state, "expires_at");
+    char iso[64];
+    int has_iso = auth63_jwt_expires_at(access, fallback, json_obj_get(state, "obtained_at"), iso, sizeof iso);
+    const char *expires_at_str = NULL;
+    const json_t *expires_at_node = NULL;
+    json_t *expires_at_owned = NULL;
+    if (has_iso) {
+        expires_at_str = iso;
+    } else if (fallback && fallback->type == JSON_STRING) {
+        expires_at_node = fallback;
+        expires_at_str = fallback->str_val;
+    }
+    /* _remaining_ttl(expires_at, state.expires_in) */
+    long long expires_in = 0;
+    {
+        json_t *probe = json_object();
+        int have_epoch = 0;
+        double epoch = 0;
+        if (expires_at_node) {
+            have_epoch = auth52_parse_epoch(expires_at_node, &epoch);
+        } else if (has_iso) {
+            json_set(probe, "value", json_string(iso));
+            have_epoch = auth52_parse_epoch(json_obj_get(probe, "value"), &epoch);
+        }
+        (void)probe;
+        if (have_epoch) {
+            double diff = epoch - now;
+            long long iv = (long long)diff;
+            expires_in = iv < 0 ? 0 : iv;
+        } else {
+            expires_in = auth_coerce_ttl_seconds_json(json_obj_get(state, "expires_in"));
+        }
+    }
+    if (expires_at_str && expires_at_str[0] != 0) {
+        if (has_iso) json_set(state, "expires_at", json_string(iso));
+        json_set(state, "expires_in", auth63_num_node(expires_in));
+    }
+    json_set(state, "agent_key", json_string(access));
+    json_set(state, "agent_key_id", json_new_null());
+    if (has_iso) json_set(state, "agent_key_expires_at", json_string(iso));
+    else if (expires_at_node) json_set(state, "agent_key_expires_at", json_copy(expires_at_node));
+    else json_set(state, "agent_key_expires_at", json_new_null());
+    json_set(state, "agent_key_expires_in", auth63_num_node(expires_in));
+    json_set(state, "agent_key_reused", json_bool(0));
+    if (obtained_owned) json_set(state, "agent_key_obtained_at", obtained_owned);
+    else if (obtained) json_set(state, "agent_key_obtained_at", json_copy(obtained));
+    else json_set(state, "agent_key_obtained_at", json_new_null());
+    if (expires_at_owned) json_free(expires_at_owned);
+}
+
+static char *auth63_render_state(json_t *state) {
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    auth53_render_sorted(out, 16384, &pos, state);
+    return out;
+}
+
+/* PoP: auth63_set_agent_key_json @ hermes_cli/auth_nous.py:_set_nous_agent_key_from_invoke_jwt
+ * fx = {state:{...}, obtained_at:str|null, now:num, now_iso:str} */
+char *auth63_set_agent_key_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "state");
+    json_t *state = (sv && sv->type == JSON_OBJECT) ? json_copy(sv) : json_object();
+    auth63_apply_set(state, json_obj_get(fx, "obtained_at"), fx);
+    return auth63_render_state(state);
+}
+
+/* PoP: auth63_select_jwt_json @ hermes_cli/auth_nous.py:_select_nous_invoke_jwt
+ * fx = {state:{...}, access_token:str|null, now:num, now_iso:str} */
+char *auth63_select_jwt_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "state");
+    json_t *state = (sv && sv->type == JSON_OBJECT) ? json_copy(sv) : json_object();
+    const json_t *at = json_obj_get(fx, "access_token");
+    if (auth63_nonempty_str(at)) {
+        json_set(state, "access_token", json_string(at->str_val));
+    }
+    auth63_apply_set(state, NULL, fx);
+    return auth63_render_state(state);
+}
