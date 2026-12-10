@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "skill_matches_platform",
+  "c_fn": "cc169_matches_platform_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "skill_matches_platform",
   "inputs": [
-    "{\"frontmatter\": {}, \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b22706c6174666f726d73223a205b226c696e7578222c202264617277696e225d2c20227379735f706c6174666f726d223a20226c696e7578222c2022706c6174666f726d5f6d6170223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b22706c6174666f726d73223a205b22706c616e39225d2c20227379735f706c6174666f726d223a20226c696e7578222c2022706c6174666f726d5f6d6170223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +24,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc169_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; yaml-load/config/expand/platform seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_skill_utils_py__skill_matches_platform",
     "real__tools_skills_tool_py__skill_matches_platform"
   ],
-  "note": "PORTED (measured shape). Skill matches platform absent arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Skill matches platform absent arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

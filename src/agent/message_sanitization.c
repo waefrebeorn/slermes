@@ -12109,3 +12109,206 @@ char *cc168_extract_config_vars_json(const json_t *fx) {
     json_free(result);
     return out;
 }
+
+/* ---- batch169: parse frontmatter / resolve config values / matches platform ---- */
+
+static int cc169_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc169_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc169_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc169_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc169_parse_frontmatter_json @ parse_frontmatter
+ * fx = {content:any, parsed:any, yaml_raises:bool} (yaml_load seam)
+ * -> "<sorted frontmatter>|<body>" */
+char *cc169_parse_frontmatter_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "content");
+    if (!cv || cv->type != JSON_STRING || !cv->str_val) return strdup("ERROR:AttributeError");
+    const char *content = cv->str_val;
+    /* strip UTF-8 BOM (EF BB BF) */
+    if (strncmp(content, "\xef\xbb\xbf", 3) == 0) content += 3;
+    const char *end_match = NULL;
+    const char *after_end = NULL;
+    if (strncmp(content, "---", 3) == 0) {
+        const char *slice = content + 3;
+        const char *hit = strstr(slice, "\n---");
+        if (hit) {
+            const char *p = hit + 4;
+            while (*p == ' ' || *p == 9 || *p == 13) p++;
+            if (*p == 10) {
+                end_match = hit;
+                after_end = p + 1;
+            }
+        }
+    }
+    if (!end_match) {
+        char *out = (char *)malloc(strlen(content) + 8);
+        if (!out) return strdup("");
+        sprintf(out, "{}|%s", content);
+        return out;
+    }
+    size_t yaml_len = (size_t)(end_match - content) + 3 - 3;
+    /* yaml_content = content[3 : match.start()+3] where match is in content[3:] */
+    yaml_len = (size_t)(end_match - (content + 3)) + 3;
+    char *yaml_content = (char *)malloc(yaml_len + 1);
+    if (!yaml_content) return strdup("");
+    memcpy(yaml_content, content + 3, yaml_len);
+    yaml_content[yaml_len] = 0;
+    const char *body = after_end;
+    json_t *frontmatter = json_object();
+    if (cc169_bool_field(fx, "yaml_raises")) {
+        /* fallback: key:value line splitting over stripped yaml_content */
+        char *copy = strdup(yaml_content);
+        if (copy) {
+            char *stripped = copy;
+            while (*stripped == ' ' || *stripped == 9 || *stripped == 10 || *stripped == 13) stripped++;
+            size_t sl = strlen(stripped);
+            while (sl > 0 && (stripped[sl - 1] == ' ' || stripped[sl - 1] == 9 || stripped[sl - 1] == 10 || stripped[sl - 1] == 13)) stripped[--sl] = 0;
+            char *save = NULL;
+            for (char *line = strtok_r(stripped, "\n", &save); line; line = strtok_r(NULL, "\n", &save)) {
+                char *colon = strchr(line, ':');
+                if (!colon) continue;
+                *colon = 0;
+                char *k = line;
+                while (*k == ' ' || *k == 9) k++;
+                char *kend = k + strlen(k);
+                while (kend > k && (kend[-1] == ' ' || kend[-1] == 9)) *--kend = 0;
+                char *val = colon + 1;
+                while (*val == ' ' || *val == 9) val++;
+                char *vend = val + strlen(val);
+                while (vend > val && (vend[-1] == ' ' || vend[-1] == 9 || vend[-1] == 13)) *--vend = 0;
+                json_set(frontmatter, k, json_string(val));
+            }
+            free(copy);
+        }
+    } else {
+        const json_t *parsed = json_obj_get(fx, "parsed");
+        if (parsed && parsed->type == JSON_OBJECT) {
+            json_free(frontmatter);
+            frontmatter = json_copy(parsed);
+        }
+    }
+    free(yaml_content);
+    char *fr = cc169_render_any(frontmatter);
+    char *out = (char *)malloc(strlen(fr) + strlen(body) + 4);
+    if (out) sprintf(out, "%s|%s", fr, body);
+    free(fr);
+    json_free(frontmatter);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc169_resolve_config_values_json @ resolve_skill_config_values
+ * fx = {config_vars:[...], config:any, expanded_map:{str:str}}
+ * (_load_raw_config/_expand_skill_config_path seams; _resolve_dotpath real logic) */
+char *cc169_resolve_config_values_json(const json_t *fx) {
+    const json_t *config_vars = json_obj_get(fx, "config_vars");
+    const json_t *config = json_obj_get(fx, "config");
+    const json_t *expanded = json_obj_get(fx, "expanded_map");
+    json_t *resolved = json_object();
+    if (config_vars && config_vars->type == JSON_ARRAY) {
+        for (size_t i = 0; i < config_vars->c.count; i++) {
+            const json_t *var = config_vars->c.items[i];
+            const json_t *key_v = (var && var->type == JSON_OBJECT) ? json_obj_get(var, "key") : NULL;
+            if (!key_v) {
+                char *r = cc169_render_any(resolved);
+                char *out = (char *)malloc(strlen(r) + 24);
+                if (out) sprintf(out, "ERROR:KeyError|%s", r);
+                free(r);
+                json_free(resolved);
+                return out ? out : strdup("");
+            }
+            /* _resolve_dotpath(config, "skills.config." + key) */
+            char pathbuf[8192];
+            const char *key_s = cc169_str_or_empty(key_v);
+            snprintf(pathbuf, sizeof pathbuf, "skills.config.%s", key_s);
+            const json_t *current = config;
+            const char *part = pathbuf;
+            const json_t *value = NULL;
+            int missing = 0;
+            for (;;) {
+                const char *dot = strchr(part, '.');
+                size_t plen = dot ? (size_t)(dot - part) : strlen(part);
+                if (!current || current->type != JSON_OBJECT) { missing = 1; break; }
+                const json_t *next = NULL;
+                for (size_t k = 0; k < current->c.count; k++) {
+                    if (strlen(current->c.keys[k]) == plen && strncmp(current->c.keys[k], part, plen) == 0) {
+                        next = current->c.items[k];
+                        break;
+                    }
+                }
+                if (!next) { missing = 1; break; }
+                current = next;
+                if (!dot) break;
+                part = dot + 1;
+            }
+            if (!missing) value = current;
+            const json_t *use_v = value;
+            int use_default = 0;
+            if (!use_v || use_v->type == JSON_NULL) use_default = 1;
+            else if (use_v->type == JSON_STRING) {
+                const char *s = use_v->str_val;
+                while (*s == ' ' || *s == 9 || *s == 10 || *s == 13) s++;
+                if (!*s) use_default = 1;
+            }
+            json_t *final_v = NULL;
+            int own_final = 0;
+            if (use_default) {
+                const json_t *dv = json_obj_get(var, "default");
+                if (dv) final_v = json_copy(dv);
+                else { final_v = json_string(""); }
+                own_final = 1;
+            } else {
+                final_v = json_copy(use_v);
+                own_final = 1;
+            }
+            if (final_v && final_v->type == JSON_STRING && final_v->str_val &&
+                (strchr(final_v->str_val, '~') || strchr(final_v->str_val, '$'))) {
+                const json_t *ev = (expanded && expanded->type == JSON_OBJECT)
+                    ? json_obj_get(expanded, final_v->str_val) : NULL;
+                if (ev && ev->type == JSON_STRING && ev->str_val) {
+                    json_free(final_v);
+                    final_v = json_string(ev->str_val);
+                }
+            }
+            (void)own_final;
+            json_set(resolved, key_s, final_v);
+        }
+    }
+    char *out = cc169_render_any(resolved);
+    json_free(resolved);
+    return out;
+}
+
+/* PoP: cc169_matches_platform_json @ skill_matches_platform
+ * fx = {platforms:any, sys_platform:str, platform_map:{str:str}} */
+char *cc169_matches_platform_json(const json_t *fx) {
+    json_t *sub = json_object();
+    json_set(sub, "platforms", json_copy(json_obj_get(fx, "platforms")));
+    json_set(sub, "sys_platform", json_copy(json_obj_get(fx, "sys_platform")));
+    json_set(sub, "platform_map", json_copy(json_obj_get(fx, "platform_map")));
+    char *out = cc167_matches_platform_list_json(sub);
+    json_free(sub);
+    return out;
+}

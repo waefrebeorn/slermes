@@ -1,34 +1,31 @@
-"""twin for agent/skill_utils.py:resolve_skill_config_values."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch169:resolve_skill_config_values.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/skill_utils.py"
-    PY_FN = "resolve_skill_config_values"
-    C_FN = "resolve_skill_config_values"
+    PY_MODULE = 'agent/skill_utils.py'
+    PY_FN = 'resolve_skill_config_values'
+    C_FN = 'cc169_resolve_config_values_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = getattr(mod, "_load_raw_config", None)
+        import copy as _copy
+        import json as _j
+        _o1 = mod._load_raw_config
+        _o2 = mod._expand_skill_config_path
+        mod._load_raw_config = lambda: _copy.deepcopy(fx.get('config') or {})
+        mod._expand_skill_config_path = lambda v: (fx.get('expanded_map') or {}).get(v, v)
         try:
-            if saved is not None:
-                mod._load_raw_config = lambda: {}
-            r = self._fn(fx.get("config_vars") or [{"key": "k1", "default": "d1"}])
-            return str(r.get("k1")) if isinstance(r, dict) else str(r)
+            _r = mod.resolve_skill_config_values(_copy.deepcopy(fx.get('config_vars') or []))
+            return _j.dumps(_r, sort_keys=True)
         finally:
-            if saved is not None:
-                mod._load_raw_config = saved
+            mod._load_raw_config = _o1
+            mod._expand_skill_config_path = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
