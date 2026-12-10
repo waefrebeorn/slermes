@@ -33655,3 +33655,63 @@ char *cc324_assert_windows_json(const json_t *fx) {
     if (strcmp(plat, "win32") == 0) return strdup("ok");
     return strdup("ERROR:RuntimeError");
 }
+
+/* ---- batch325: hermes_cli gateway_windows sanitize/startup/home ---- */
+
+static const char *cc325_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc325_win_trim(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    size_t n = strlen(out);
+    while (n > 0 && out[n - 1] == '\\') out[--n] = 0;
+}
+
+/* PoP: cc325_sanitize_filename_json @ _sanitize_filename fx={value:str} */
+char *cc325_sanitize_filename_json(const json_t *fx) {
+    const char *value = cc325_str_or_empty(json_obj_get(fx, "value"));
+    char *out = strdup(value);
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        unsigned char c = (unsigned char)out[i];
+        if (c < 0x20 || c == '<' || c == '>' || c == ':' || c == '"' ||
+            c == '/' || c == '\\' || c == '|' || c == '?' || c == '*') out[i] = '_';
+    }
+    return out;
+}
+
+/* PoP: cc325_startup_dir_json @ _startup_dir
+ * fx = {appdata:str|null, userprofile:str|null, home:str|null} (environ seam)
+ * -> path | ERROR:RuntimeError */
+char *cc325_startup_dir_json(const json_t *fx) {
+    const char *keys[3] = {"appdata", "userprofile", "home"};
+    char vals[3][8192];
+    const char *raws[3];
+    for (int i = 0; i < 3; i++) {
+        const json_t *v = json_obj_get(fx, keys[i]);
+        raws[i] = (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+        /* strip */
+        const char *s = raws[i];
+        size_t a = 0, b = strlen(s);
+        while (a < b && (s[a] == ' ' || s[a] == 9)) a++;
+        while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+        size_t n = 0;
+        for (size_t j = a; j < b && n < sizeof vals[i] - 1; j++) vals[i][n++] = s[j];
+        vals[i][n] = 0;
+    }
+    char buf[16384];
+    if (vals[0][0]) {
+        char base[8192];
+        cc325_win_trim(base, sizeof base, vals[0]);
+        snprintf(buf, sizeof buf, "%s\\Microsoft\\Windows\\Start Menu\\Programs\\Startup", base);
+        return strdup(buf);
+    }
+    const char *up = vals[1][0] ? vals[1] : vals[2];
+    if (!up[0]) return strdup("ERROR:RuntimeError");
+    char base[8192];
+    cc325_win_trim(base, sizeof base, up);
+    snprintf(buf, sizeof buf, "%s\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup", base);
+    return strdup(buf);
+}
