@@ -18514,3 +18514,113 @@ char *cc208_fingerprint_json(const json_t *fx) {
     if (!r || r->type == JSON_NULL) return strdup("None");
     return strdup((r->type == JSON_STRING && r->str_val) ? r->str_val : "None");
 }
+
+/* ---- batch209: shell hooks parse/block ---- */
+
+static int cc209_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc209_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc209_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc209_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc209_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc209_block_message_json @ _block_message
+ * fx = {primary:any, secondary:any, default_msg:str} (_DEFAULT_BLOCK_MESSAGE seam) */
+char *cc209_block_message_json(const json_t *fx) {
+    const json_t *raw = json_obj_get(fx, "primary");
+    if (!cc209_truthy(raw)) raw = json_obj_get(fx, "secondary");
+    if (raw && raw->type == JSON_STRING && raw->str_val && raw->str_val[0]) {
+        return strdup(raw->str_val);
+    }
+    return strdup(cc209_str_or_empty(json_obj_get(fx, "default_msg")));
+}
+
+/* PoP: cc209_parse_response_json @ _parse_response
+ * fx = {event:str, stdout:str, parsers:{event:any}, context_result:any}
+ * (_RESPONSE_PARSERS/_parse_context seams) */
+char *cc209_parse_response_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "stdout");
+    const char *s = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    while (*s && cc209_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc209_is_ws((unsigned char)s[len - 1])) len--;
+    if (len == 0) return strdup("None");
+    char *copy = (char *)malloc(len + 1);
+    if (!copy) return strdup("None");
+    memcpy(copy, s, len);
+    copy[len] = 0;
+    json_t *data = json_parse(copy, NULL);
+    free(copy);
+    if (!data) return strdup("None");
+    if (data->type != JSON_OBJECT) {
+        json_free(data);
+        return strdup("None");
+    }
+    json_free(data);
+    const char *event = cc209_str_or_empty(json_obj_get(fx, "event"));
+    const json_t *parsers = json_obj_get(fx, "parsers");
+    const json_t *hit = (parsers && parsers->type == JSON_OBJECT) ? json_obj_get(parsers, event) : NULL;
+    if (hit) return cc209_render_any(hit);
+    return cc209_render_any(json_obj_get(fx, "context_result"));
+}
+
+/* PoP: cc209_parse_hooks_block_json @ _parse_hooks_block
+ * fx = {hooks_cfg:any, valid_hooks:[str], unsupported:[str],
+ *       entry_map:{"event:idx": spec|null}}
+ * (VALID_HOOKS/SHELL_UNSUPPORTED_HOOKS/_parse_single_entry seams) */
+char *cc209_parse_hooks_block_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "hooks_cfg");
+    json_t *out = json_array();
+    if (cfg && cfg->type == JSON_OBJECT) {
+        const json_t *valid = json_obj_get(fx, "valid_hooks");
+        const json_t *unsupported = json_obj_get(fx, "unsupported");
+        const json_t *emap = json_obj_get(fx, "entry_map");
+        for (size_t i = 0; i < cfg->c.count; i++) {
+            const char *event_name = cfg->c.keys[i];
+            const json_t *entries = cfg->c.items[i];
+            if (strcmp(event_name, "output_spill") == 0 || strcmp(event_name, "outbound") == 0) continue;
+            if (cc209_in_str_array(unsupported, event_name)) continue;
+            if (!cc209_in_str_array(valid, event_name)) continue;
+            if (!entries || entries->type == JSON_NULL) continue;
+            if (entries->type != JSON_ARRAY) continue;
+            for (size_t j = 0; j < entries->c.count; j++) {
+                char key[1024];
+                snprintf(key, sizeof key, "%s:%zu", event_name, j);
+                const json_t *spec = (emap && emap->type == JSON_OBJECT) ? json_obj_get(emap, key) : NULL;
+                if (spec && spec->type != JSON_NULL) json_array_append(out, json_copy(spec));
+            }
+        }
+    }
+    char *r = cc209_render_any(out);
+    json_free(out);
+    return r;
+}

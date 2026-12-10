@@ -1,31 +1,33 @@
-"""twin for agent/shell_hooks.py:_parse_hooks_block."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch209:_parse_hooks_block.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/shell_hooks.py"
-    PY_FN = "_parse_hooks_block"
-    C_FN = "_parse_hooks_block"
+    PY_MODULE = 'agent/shell_hooks.py'
+    PY_FN = '_parse_hooks_block'
+    C_FN = 'cc209_parse_hooks_block_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j
+        import hermes_cli.plugins as _pl
+        _o1 = _pl.VALID_HOOKS
+        _o2 = _pl.SHELL_UNSUPPORTED_HOOKS
+        _o3 = mod._parse_single_entry
+        _pl.VALID_HOOKS = list(fx.get('valid_hooks') or [])
+        _pl.SHELL_UNSUPPORTED_HOOKS = list(fx.get('unsupported') or [])
+        mod._parse_single_entry = lambda event, i, raw: _copy.deepcopy((fx.get('entry_map') or {}).get(f"{event}:{i}"))
         try:
-            r = self._fn(fx.get("hooks") if "hooks" in fx else None)
-            return "count:%d" % len(r) if isinstance(r, list) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+            return _j.dumps(mod._parse_hooks_block(_copy.deepcopy(fx.get('hooks_cfg'))), sort_keys=True)
+        finally:
+            _pl.VALID_HOOKS = _o1
+            _pl.SHELL_UNSUPPORTED_HOOKS = _o2
+            mod._parse_single_entry = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
