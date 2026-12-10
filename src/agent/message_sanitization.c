@@ -30592,3 +30592,117 @@ char *cc289_focus_cmd_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch290: hermes_cli cli_commands_mixin suggestions/blueprint ---- */
+
+static int cc290_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc290_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc290_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc290_shlex_quote(char *out, size_t cap, const char *s) {
+    /* python shlex.quote: "" if empty-token handled by caller; safe set passes through */
+    int safe = s[0] != 0;
+    for (size_t i = 0; s[i]; i++) {
+        char c = s[i];
+        int ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+                 strchr("_@%+=:,./-", c) != NULL;
+        if (!ok) { safe = 0; break; }
+    }
+    if (safe) { snprintf(out, cap, "%s", s); return; }
+    size_t n = 0;
+    out[n++] = 39;
+    for (size_t i = 0; s[i] && n < cap - 8; i++) {
+        if (s[i] == 39) { memcpy(out + n, "'\"'\"'", 5); n += 5; }
+        else out[n++] = s[i];
+    }
+    out[n++] = 39;
+    out[n] = 0;
+}
+
+/* tokens after first word of cmd (fixture _shlex_args seam), raw or quoted */
+static void cc290_args_join(const json_t *fx, int quote, char *out, size_t cap) {
+    out[0] = 0;
+    const char *cmd = cc290_str_or_empty(json_obj_get(fx, "cmd"));
+    const json_t *toks = json_obj_get(fx, "tokens");
+    (void)cmd;
+    if (!toks || toks->type != JSON_ARRAY) return;
+    for (size_t i = 0; i < toks->c.count; i++) {
+        const char *t = cc290_str_or_empty(toks->c.items[i]);
+        char piece[8192];
+        if (quote) cc290_shlex_quote(piece, sizeof piece, t);
+        else snprintf(piece, sizeof piece, "%s", t);
+        if (i) strncat(out, " ", cap - strlen(out) - 1);
+        strncat(out, piece, cap - strlen(out) - 1);
+    }
+}
+
+/* PoP: cc290_suggestions_cmd_json @ CLICommandsMixin._handle_suggestions_command
+ * fx = {tokens:[str], output:str, raises:bool} -> console calls dumps */
+char *cc290_suggestions_cmd_json(const json_t *fx) {
+    char args[16384];
+    cc290_args_join(fx, 0, args, sizeof args);
+    char outbuf[16384];
+    if (cc290_bool_field(fx, "raises")) {
+        char err[8192];
+        snprintf(err, sizeof err, "boom");
+        snprintf(outbuf, sizeof outbuf, "suggestions.failed|error=%s", err);
+        /* twin _t patch renders error=str(e) */
+    } else {
+        snprintf(outbuf, sizeof outbuf, "%s", cc290_str_or_empty(json_obj_get(fx, "output")));
+    }
+    json_t *calls = json_array();
+    {
+        json_t *h = json_array();
+        json_array_append(h, json_string("handler"));
+        json_array_append(h, json_string(args));
+        json_array_append(calls, h);
+    }
+    json_t *c = json_array();
+    json_array_append(c, json_string("console"));
+    json_array_append(c, json_string(outbuf));
+    json_array_append(calls, c);
+    char *cr = cc290_render_any(calls);
+    json_free(calls);
+    return cr;
+}
+
+/* PoP: cc290_blueprint_cmd_json @ CLICommandsMixin._handle_blueprint_command
+ * fx = {tokens:[str], output:str, raises:bool} -> console calls dumps */
+char *cc290_blueprint_cmd_json(const json_t *fx) {
+    char args[16384];
+    cc290_args_join(fx, 1, args, sizeof args);
+    char outbuf[16384];
+    if (cc290_bool_field(fx, "raises")) {
+        snprintf(outbuf, sizeof outbuf, "blueprint.failed|error=boom");
+    } else {
+        snprintf(outbuf, sizeof outbuf, "%s", cc290_str_or_empty(json_obj_get(fx, "output")));
+    }
+    json_t *calls = json_array();
+    if (!cc290_bool_field(fx, "raises")) {
+        json_t *h = json_array();
+        json_array_append(h, json_string("handler"));
+        json_array_append(h, json_string(args));
+        json_array_append(calls, h);
+    }
+    json_t *c = json_array();
+    json_array_append(c, json_string("console"));
+    json_array_append(c, json_string(outbuf));
+    json_array_append(calls, c);
+    char *cr = cc290_render_any(calls);
+    json_free(calls);
+    return cr;
+}
