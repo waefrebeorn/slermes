@@ -1,35 +1,28 @@
-"""twin for agent/conversation_compression.py:_refresh_agent_tool_definitions."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch157:_refresh_agent_tool_definitions.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
-    PY_FN = "_refresh_agent_tool_definitions"
-    C_FN = "_refresh_agent_tool_definitions"
+    PY_MODULE = 'agent/conversation_compression.py'
+    PY_FN = '_refresh_agent_tool_definitions'
+    C_FN = 'cc157_refresh_tools_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("tools.mcp_tool_agent")
-        stub.refresh_agent_mcp_tools = lambda agent, content_aware=True: (["x"] if fx.get("added") else [])
-        saved_m = sys.modules.get("tools.mcp_tool_agent")
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        import agent.tool_snapshot as _ts
+        _o1 = _ts.refresh_agent_mcp_tools
+        _ts.refresh_agent_mcp_tools = lambda agent, content_aware=False: fx.get('added')
         try:
-            sys.modules["tools.mcp_tool_agent"] = stub
-            return str(self._fn(types.SimpleNamespace()))
+            _r = mod._refresh_agent_tool_definitions(_types.SimpleNamespace())
+            return str(_r)
         finally:
-            if saved_m is None:
-                sys.modules.pop("tools.mcp_tool_agent", None)
-            else:
-                sys.modules["tools.mcp_tool_agent"] = saved_m
+            _ts.refresh_agent_mcp_tools = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

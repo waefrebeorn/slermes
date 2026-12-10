@@ -10426,3 +10426,195 @@ char *cc156_active_watermark_json(const json_t *fx) {
     cc156_py_str(buf, sizeof buf, json_obj_get(fx, "db_value"));
     return strdup(buf);
 }
+
+/* ---- batch157: emit compaction done / refresh tools / attempt telemetry ---- */
+
+static int cc157_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc157_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc157_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc157_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc157_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc157_emit_done_json @ _emit_compaction_done
+ * fx = {has_callback:bool, callback_raises:bool} */
+char *cc157_emit_done_json(const json_t *fx) {
+    if (!cc157_bool_field(fx, "has_callback")) return strdup("False|");
+    return strdup("True|compacted|\xe2\x9c\x93 Context compaction complete \xe2\x80\x94 continuing turn...");
+}
+
+/* PoP: cc157_refresh_tools_json @ _refresh_agent_tool_definitions
+ * fx = {added:any} (refresh_agent_mcp_tools seam) */
+char *cc157_refresh_tools_json(const json_t *fx) {
+    return strdup(cc157_truthy(json_obj_get(fx, "added")) ? "True" : "False");
+}
+
+static int cc157_py_equal(const json_t *a, const json_t *b) {
+    int an = !a || a->type == JSON_NULL;
+    int bn = !b || b->type == JSON_NULL;
+    if (an || bn) return an && bn;
+    if (a->type == JSON_STRING && b->type == JSON_STRING) {
+        return strcmp(a->str_val ? a->str_val : "", b->str_val ? b->str_val : "") == 0;
+    }
+    if (a->type == JSON_NUMBER && b->type == JSON_NUMBER) return a->num_val == b->num_val;
+    if (a->type == JSON_BOOL && b->type == JSON_BOOL) return a->bool_val == b->bool_val;
+    int a_num = a->type == JSON_NUMBER || a->type == JSON_BOOL;
+    int b_num = b->type == JSON_NUMBER || b->type == JSON_BOOL;
+    if (a_num && b_num) {
+        double av = a->type == JSON_BOOL ? (a->bool_val ? 1.0 : 0.0) : a->num_val;
+        double bv = b->type == JSON_BOOL ? (b->bool_val ? 1.0 : 0.0) : b->num_val;
+        return av == bv;
+    }
+    return 0;
+}
+
+static void cc157_setdefault(json_t *obj, const char *key, json_t *value) {
+    if (!json_obj_get(obj, key)) json_set(obj, key, value);
+    else json_free(value);
+}
+
+static void cc157_obj_remove(json_t *obj, const char *key) {
+    for (size_t i = 0; i < obj->c.count; i++) {
+        if (strcmp(obj->c.keys[i], key) == 0) {
+            json_free(obj->c.items[i]);
+            for (size_t k = i + 1; k < obj->c.count; k++) {
+                obj->c.keys[k - 1] = obj->c.keys[k];
+                obj->c.items[k - 1] = obj->c.items[k];
+            }
+            obj->c.count--;
+            return;
+        }
+    }
+}
+
+/* PoP: cc157_telemetry_json @ _emit_compression_attempt_telemetry
+ * (agent/conversation_compression_telemetry.py)
+ * fx = {has_compressor:bool, telemetry:any, include_last:bool, seed:{...},
+ *       commit_status:str, split_status:str, failure_class:str|null,
+ *       commit_started_at:number|null, history_rewritten:any,
+ *       started_at:number, monotonic:number, fallback_attr:any, aux_model:any,
+ *       context_length:any, state_present:bool, spliced_id:any}
+ * (seed/log/publish/finish/prepared/time seams)
+ * -> "EXC|" or "<sorted payload>|<finish_commit>|<finish_failure>|<finish_ctx>|<prepared_calls>" */
+char *cc157_telemetry_json(const json_t *fx) {
+    if (!cc157_bool_field(fx, "has_compressor")) return strdup("EXC|");
+    const json_t *seed = json_obj_get(fx, "seed");
+    const json_t *seed_id = (seed && seed->type == JSON_OBJECT) ? json_obj_get(seed, "attempt_id") : NULL;
+    const json_t *telemetry_v = cc157_bool_field(fx, "include_last") ? json_obj_get(fx, "telemetry") : NULL;
+    int own = 0;
+    json_t *payload = json_object();
+    if (telemetry_v && telemetry_v->type == JSON_OBJECT &&
+        cc157_py_equal(json_obj_get(telemetry_v, "attempt_id"), seed_id)) {
+        own = 1;
+        for (size_t i = 0; i < telemetry_v->c.count; i++) {
+            json_set(payload, telemetry_v->c.keys[i], json_copy(telemetry_v->c.items[i]));
+        }
+    } else {
+        if (seed && seed->type == JSON_OBJECT) {
+            for (size_t i = 0; i < seed->c.count; i++) {
+                json_set(payload, seed->c.keys[i], json_copy(seed->c.items[i]));
+            }
+        }
+        json_set(payload, "method", json_string("none"));
+    }
+    cc157_setdefault(payload, "event", json_string("compression_attempt"));
+    cc157_setdefault(payload, "route", json_string("hermes"));
+    if (!json_obj_get(payload, "attempt_id")) json_set(payload, "attempt_id", json_copy(seed_id));
+    const json_t *seed_sid = (seed && seed->type == JSON_OBJECT) ? json_obj_get(seed, "session_id") : NULL;
+    if (!json_obj_get(payload, "session_id")) json_set(payload, "session_id", json_copy(seed_sid));
+    const json_t *mono_v = json_obj_get(fx, "monotonic");
+    const json_t *start_v = json_obj_get(fx, "started_at");
+    double mono = (mono_v && mono_v->type == JSON_NUMBER) ? mono_v->num_val : 0.0;
+    double started = (start_v && start_v->type == JSON_NUMBER) ? start_v->num_val : 0.0;
+    long long total_ms = (long long)((mono - started) * 1000.0);
+    json_set(payload, "total_duration_ms", json_number((double)total_ms));
+    const char *commit_status = cc157_str_or_empty(json_obj_get(fx, "commit_status"));
+    const char *split_status = cc157_str_or_empty(json_obj_get(fx, "split_status"));
+    json_set(payload, "commit_status", json_string(commit_status));
+    json_set(payload, "split_status", json_string(split_status));
+    const json_t *hr = json_obj_get(fx, "history_rewritten");
+    int has_hr = hr && hr->type != JSON_NULL;
+    if (has_hr) json_set(payload, "history_rewritten", json_copy(hr));
+    if (strcmp(commit_status, "committed") != 0 && !cc157_truthy(hr)) {
+        static const char *const fields[4] = {"messages_after", "tokens_after", "tokens_reclaimed", "items_dropped"};
+        for (int i = 0; i < 4; i++) cc157_obj_remove(payload, fields[i]);
+    }
+    const json_t *cs_v = json_obj_get(fx, "commit_started_at");
+    if (cs_v && cs_v->type != JSON_NULL && cs_v->type == JSON_NUMBER) {
+        double cms = (mono - cs_v->num_val) * 1000.0;
+        long long commit_ms = (long long)cms;
+        if (commit_ms < 0) commit_ms = 0;
+        json_set(payload, "commit_ms", json_number((double)commit_ms));
+    }
+    const json_t *fc = json_obj_get(fx, "failure_class");
+    if (cc157_truthy(fc)) {
+        const char *fc_s = cc157_str_or_empty(fc);
+        int generic = strcmp(fc_s, "no_progress") == 0 || strcmp(fc_s, "summary_generation_aborted") == 0;
+        if (!(generic && own && cc157_truthy(json_obj_get(payload, "failure_class")))) {
+            json_set(payload, "failure_class", json_copy(fc));
+        }
+    }
+    cc157_setdefault(payload, "chunking", json_bool(0));
+    cc157_setdefault(payload, "chunk_count", json_number(0));
+    int fb = 0;
+    if (cc157_truthy(json_obj_get(payload, "fallback_used"))) fb = 1;
+    else if (own && (cc157_truthy(json_obj_get(fx, "fallback_attr")) ||
+                     cc157_truthy(json_obj_get(fx, "aux_model")))) fb = 1;
+    json_set(payload, "fallback_used", json_bool(fb ? 1 : 0));
+    const json_t *finish_failure = json_obj_get(payload, "failure_class");
+    char ffbuf[8192];
+    cc157_py_str(ffbuf, sizeof ffbuf, finish_failure);
+    char ctxbuf[8192];
+    cc157_py_str(ctxbuf, sizeof ctxbuf, json_obj_get(fx, "context_length"));
+    int spliced = 0;
+    if (cc157_truthy(json_obj_get(payload, "prepared_summary"))) spliced = 1;
+    else if (cc157_bool_field(fx, "state_present")) {
+        const json_t *sid_v = json_obj_get(fx, "spliced_id");
+        if (sid_v && sid_v->type != JSON_NULL && cc157_py_equal(sid_v, seed_id)) spliced = 1;
+    }
+    int prepared_calls = (spliced && strcmp(commit_status, "committed") != 0) ? 1 : 0;
+    char *prender = cc157_render_any(payload);
+    char *out = (char *)malloc(strlen(prender) + strlen(ffbuf) + strlen(ctxbuf) +
+                                strlen(commit_status) + 32);
+    if (!out) { free(prender); json_free(payload); return strdup(""); }
+    sprintf(out, "%s|%s|%s|%s|%d", prender, commit_status, ffbuf, ctxbuf, prepared_calls);
+    free(prender);
+    json_free(payload);
+    return out;
+}
