@@ -20655,3 +20655,359 @@ char *cc221_auto_transitions_json(const json_t *fx) {
     free(clr);
     return out;
 }
+
+/* ---- batch222: curator resolve runtime / write run report ---- */
+
+static int cc222_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc222_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc222_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc222_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc222_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc222_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static const json_t *cc222_subdict(const json_t *node, const char *k1, const char *k2) {
+    static const json_t *empty_obj = NULL;
+    (void)empty_obj;
+    const json_t *cur = node;
+    const char *keys[2];
+    keys[0] = k1;
+    keys[1] = k2;
+    int n = k2 ? 2 : 1;
+    for (int i = 0; i < n; i++) {
+        if (!cur || cur->type != JSON_OBJECT) return NULL;
+        cur = json_obj_get(cur, keys[i]);
+    }
+    return (cur && cur->type == JSON_OBJECT) ? cur : NULL;
+}
+
+static char *cc222_slot_render(const char *provider, const char *model, const json_t *slot) {
+    /* api_key/base_url: str(v).strip() or None for v not None */
+    char ak[4096], bu[4096];
+    const json_t *akv = slot ? json_obj_get(slot, "api_key") : NULL;
+    const json_t *buv = slot ? json_obj_get(slot, "base_url") : NULL;
+    if (!akv || akv->type == JSON_NULL) snprintf(ak, sizeof ak, "None");
+    else {
+        char tmp[4096];
+        cc222_py_str(tmp, sizeof tmp, akv);
+        char *st = cc222_strip_dup(tmp);
+        snprintf(ak, sizeof ak, "%s", st[0] ? st : "None");
+        free(st);
+    }
+    if (!buv || buv->type == JSON_NULL) snprintf(bu, sizeof bu, "None");
+    else {
+        char tmp[4096];
+        cc222_py_str(tmp, sizeof tmp, buv);
+        char *st = cc222_strip_dup(tmp);
+        snprintf(bu, sizeof bu, "%s", st[0] ? st : "None");
+        free(st);
+    }
+    /* request_overrides = _merge_request_overrides({}, slot.extra_body) */
+    json_t *merged = json_object();
+    const json_t *eb = slot ? json_obj_get(slot, "extra_body") : NULL;
+    if (eb && eb->type == JSON_OBJECT && eb->c.count > 0) {
+        json_t *copy = json_object();
+        for (size_t i = 0; i < eb->c.count; i++) {
+            json_set(copy, eb->c.keys[i], json_copy(eb->c.items[i]));
+        }
+        json_set(merged, "extra_body", copy);
+    } else if (eb && eb->type != JSON_OBJECT && eb->type != JSON_NULL && cc222_truthy(eb)) {
+        json_free(merged);
+        return strdup("ERROR:TypeError");
+    }
+    char *rr = cc222_render_any(merged);
+    json_free(merged);
+    char *out = (char *)malloc(strlen(provider) + strlen(model) + strlen(ak) + strlen(bu) + strlen(rr) + 8);
+    if (!out) { free(rr); return strdup(""); }
+    sprintf(out, "%s|%s|%s|%s|%s", provider, model, ak, bu, rr);
+    free(rr);
+    return out;
+}
+
+/* PoP: cc222_resolve_runtime_json @ _resolve_review_runtime
+ * fx = {cfg:{...}} */
+char *cc222_resolve_runtime_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    const json_t *task = cc222_subdict(cfg, "auxiliary", "curator");
+    char tp_buf[4096], tm_buf[4096];
+    tp_buf[0] = 0;
+    tm_buf[0] = 0;
+    int has_tp = 0, has_tm = 0;
+    if (task) {
+        const json_t *pv = json_obj_get(task, "provider");
+        const json_t *mv = json_obj_get(task, "model");
+        if (pv && pv->type == JSON_STRING && pv->str_val) {
+            char *st = cc222_strip_dup(pv->str_val);
+            if (st[0]) { snprintf(tp_buf, sizeof tp_buf, "%s", st); has_tp = 1; }
+            free(st);
+        } else if (cc222_truthy(pv)) {
+            return strdup("ERROR:AttributeError");
+        }
+        if (mv && mv->type == JSON_STRING && mv->str_val) {
+            char *st = cc222_strip_dup(mv->str_val);
+            if (st[0]) { snprintf(tm_buf, sizeof tm_buf, "%s", st); has_tm = 1; }
+            free(st);
+        } else if (cc222_truthy(mv)) {
+            return strdup("ERROR:AttributeError");
+        }
+    }
+    if (has_tp && strcmp(tp_buf, "auto") != 0 && has_tm) {
+        return cc222_slot_render(tp_buf, tm_buf, task);
+    }
+    const json_t *legacy = cc222_subdict(cfg, "curator", "auxiliary");
+    if (legacy) {
+        const json_t *lp = json_obj_get(legacy, "provider");
+        const json_t *lm = json_obj_get(legacy, "model");
+        if (cc222_truthy(lp) && cc222_truthy(lm)) {
+            char pb[4096], mb[4096];
+            cc222_py_str(pb, sizeof pb, lp);
+            cc222_py_str(mb, sizeof mb, lm);
+            return cc222_slot_render(pb, mb, legacy);
+        }
+    }
+    const json_t *main = cc222_subdict(cfg, "model", NULL);
+    char pb[4096], mb[4096];
+    const json_t *mp = main ? json_obj_get(main, "provider") : NULL;
+    if (cc222_truthy(mp)) cc222_py_str(pb, sizeof pb, mp);
+    else snprintf(pb, sizeof pb, "auto");
+    const json_t *md = main ? json_obj_get(main, "default") : NULL;
+    const json_t *mm = main ? json_obj_get(main, "model") : NULL;
+    if (cc222_truthy(md)) cc222_py_str(mb, sizeof mb, md);
+    else if (cc222_truthy(mm)) cc222_py_str(mb, sizeof mb, mm);
+    else snprintf(mb, sizeof mb, "");
+    char *out = (char *)malloc(strlen(pb) + strlen(mb) + 32);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s|None|None|{}", pb, mb);
+    return out;
+}
+
+static int cc222_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+static const json_t *cc222_by_name(const json_t *arr, const char *name) {
+    if (!arr || arr->type != JSON_ARRAY) return NULL;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *e = arr->c.items[i];
+        if (e && e->type == JSON_OBJECT) {
+            const json_t *nv = json_obj_get(e, "name");
+            if (nv && nv->type == JSON_STRING && nv->str_val && strcmp(nv->str_val, name) == 0) return e;
+        }
+    }
+    return NULL;
+}
+
+/* PoP: cc222_write_report_json @ _write_run_report
+ * fx = {root:str, stamp:str, started_iso:str, existing_stamp:bool,
+ *       elapsed:float, auto_counts:{...}, auto_summary:str,
+ *       before_report:[{...}], before_names:[str], after_report:[{...}],
+ *       llm_meta:{...}, diff_after:[str], diff_removed:list, diff_added:list,
+ *       diff_consolidated:list, diff_pruned:[{name,...}], cron_rewrites:{...}}
+ * (reports_root/diff/cron/write-file seams; renders in-memory) */
+char *cc222_write_report_json(const json_t *fx) {
+    const char *root_raw = cc222_str_or_empty(json_obj_get(fx, "root"));
+    char root_buf[8192];
+    snprintf(root_buf, sizeof root_buf, "%s", root_raw);
+    for (size_t ri2 = 0; root_buf[ri2]; ri2++) {
+        if (root_buf[ri2] == '/') root_buf[ri2] = '\\';
+    }
+    const char *root = root_buf;
+    const char *stamp = cc222_str_or_empty(json_obj_get(fx, "stamp"));
+    char run_dir[8192];
+    if (cc222_bool_field(fx, "existing_stamp")) {
+        snprintf(run_dir, sizeof run_dir, "%s\\%s-2", root, stamp);
+    } else {
+        snprintf(run_dir, sizeof run_dir, "%s\\%s", root, stamp);
+    }
+    const json_t *elapsed_v = json_obj_get(fx, "elapsed");
+    double elapsed = (elapsed_v && elapsed_v->type == JSON_NUMBER) ? elapsed_v->num_val : 0.0;
+    double rounded = elapsed >= 0 ? (double)(long long)(elapsed * 100.0 + 0.5) / 100.0
+                                  : -((double)(long long)(-elapsed * 100.0 + 0.5)) / 100.0;
+    /* avoid -0.0 render divergence in fixtures: keep simple */
+    const json_t *llm_meta = json_obj_get(fx, "llm_meta");
+    const json_t *tool_calls = (llm_meta && llm_meta->type == JSON_OBJECT)
+        ? json_obj_get(llm_meta, "tool_calls") : NULL;
+    const json_t *after_report = json_obj_get(fx, "after_report");
+    const json_t *before_report = json_obj_get(fx, "before_report");
+    const json_t *before_names = json_obj_get(fx, "before_names");
+    const json_t *diff_after = json_obj_get(fx, "diff_after");
+    /* transitions over sorted(diff.after_names & before_names) */
+    json_t *transitions = json_array();
+    if (diff_after && diff_after->type == JSON_ARRAY && before_names && before_names->type == JSON_ARRAY) {
+        /* collect intersection sorted */
+        const char *names[512];
+        size_t nn = 0;
+        for (size_t i = 0; i < diff_after->c.count && nn < 512; i++) {
+            const char *n = cc222_str_or_empty(diff_after->c.items[i]);
+            if (cc222_in_str_array(before_names, n)) {
+                int dup = 0;
+                for (size_t j = 0; j < nn; j++) if (strcmp(names[j], n) == 0) dup = 1;
+                if (!dup) names[nn++] = n;
+            }
+        }
+        for (size_t a = 0; a < nn; a++) {
+            for (size_t b = a + 1; b < nn; b++) {
+                if (strcmp(names[a], names[b]) > 0) {
+                    const char *tmp = names[a]; names[a] = names[b]; names[b] = tmp;
+                }
+            }
+        }
+        for (size_t i = 0; i < nn; i++) {
+            const json_t *brow = cc222_by_name(before_report, names[i]);
+            const json_t *arow = cc222_by_name(after_report, names[i]);
+            const json_t *bs = brow ? json_obj_get(brow, "state") : NULL;
+            const json_t *as = arow ? json_obj_get(arow, "state") : NULL;
+            if (bs && as && bs->type == JSON_STRING && as->type == JSON_STRING &&
+                bs->str_val && bs->str_val[0] && as->str_val && as->str_val[0] &&
+                strcmp(bs->str_val, as->str_val) != 0) {
+                json_t *t = json_object();
+                json_set(t, "name", json_string(names[i]));
+                json_set(t, "from", json_copy(bs));
+                json_set(t, "to", json_copy(as));
+                json_array_append(transitions, t);
+            }
+        }
+    }
+    /* tc_counts */
+    json_t *tc_counts = json_object();
+    long long tc_total = 0;
+    if (tool_calls && tool_calls->type == JSON_ARRAY) {
+        for (size_t i = 0; i < tool_calls->c.count; i++) {
+            const json_t *tc = tool_calls->c.items[i];
+            const char *nm = "unknown";
+            if (tc && tc->type == JSON_OBJECT) {
+                const json_t *nv = json_obj_get(tc, "name");
+                if (nv && nv->type == JSON_STRING && nv->str_val) nm = nv->str_val;
+                else if (!nv) nm = "unknown";
+                else if (nv && nv->type == JSON_STRING) nm = nv->str_val ? nv->str_val : "";
+            }
+            const json_t *cur = json_obj_get(tc_counts, nm);
+            long long cv = (cur && cur->type == JSON_NUMBER) ? (long long)cur->num_val : 0;
+            json_set(tc_counts, nm, json_number((double)(cv + 1)));
+        }
+    }
+    for (size_t i = 0; i < tc_counts->c.count; i++) {
+        tc_total += (long long)tc_counts->c.items[i]->num_val;
+    }
+    const json_t *cron_rewrites = json_obj_get(fx, "cron_rewrites");
+    long long jobs_updated = 0;
+    if (cron_rewrites && cron_rewrites->type == JSON_OBJECT) {
+        const json_t *ju = json_obj_get(cron_rewrites, "jobs_updated");
+        if (ju && ju->type == JSON_NUMBER) jobs_updated = (long long)ju->num_val;
+    }
+    const json_t *diff_removed = json_obj_get(fx, "diff_removed");
+    const json_t *diff_added = json_obj_get(fx, "diff_added");
+    const json_t *diff_consolidated = json_obj_get(fx, "diff_consolidated");
+    const json_t *diff_pruned = json_obj_get(fx, "diff_pruned");
+    long long n_before = (before_names && before_names->type == JSON_ARRAY) ? (long long)before_names->c.count : 0;
+    long long n_after = (diff_after && diff_after->type == JSON_ARRAY) ? (long long)diff_after->c.count : 0;
+    json_t *pruned_names = json_array();
+    if (diff_pruned && diff_pruned->type == JSON_ARRAY) {
+        for (size_t i = 0; i < diff_pruned->c.count; i++) {
+            const json_t *e = diff_pruned->c.items[i];
+            if (!e || e->type != JSON_OBJECT || !json_obj_get(e, "name")) {
+                json_free(transitions);
+                json_free(tc_counts);
+                json_free(pruned_names);
+                return strdup("ERROR:KeyError");
+            }
+            json_array_append(pruned_names, json_copy(json_obj_get(e, "name")));
+        }
+    }
+    json_t *counts = json_object();
+    json_set(counts, "before", json_number((double)n_before));
+    json_set(counts, "after", json_number((double)n_after));
+    json_set(counts, "delta", json_number((double)(n_after - n_before)));
+    json_set(counts, "archived_this_run", json_number((double)((diff_removed && diff_removed->type == JSON_ARRAY) ? (long long)diff_removed->c.count : 0)));
+    json_set(counts, "added_this_run", json_number((double)((diff_added && diff_added->type == JSON_ARRAY) ? (long long)diff_added->c.count : 0)));
+    json_set(counts, "consolidated_this_run", json_number((double)((diff_consolidated && diff_consolidated->type == JSON_ARRAY) ? (long long)diff_consolidated->c.count : 0)));
+    json_set(counts, "pruned_this_run", json_number((double)((diff_pruned && diff_pruned->type == JSON_ARRAY) ? (long long)diff_pruned->c.count : 0)));
+    json_set(counts, "state_transitions", json_number((double)transitions->c.count));
+    json_set(counts, "cron_jobs_rewritten", json_number((double)jobs_updated));
+    json_set(counts, "tool_calls_total", json_number((double)tc_total));
+    json_t *payload = json_object();
+    json_set(payload, "started_at", json_string(cc222_str_or_empty(json_obj_get(fx, "started_iso"))));
+    json_set(payload, "duration_seconds", json_number(rounded));
+    const json_t *ac = json_obj_get(fx, "auto_counts");
+    json_set(payload, "model", json_string(cc222_str_or_empty(llm_meta ? json_obj_get(llm_meta, "model") : NULL)));
+    json_set(payload, "provider", json_string(cc222_str_or_empty(llm_meta ? json_obj_get(llm_meta, "provider") : NULL)));
+    json_set(payload, "auto_transitions", ac ? json_copy(ac) : json_object());
+    json_set(payload, "counts", counts);
+    json_set(payload, "tool_call_counts", tc_counts);
+    json_set(payload, "archived", diff_removed ? json_copy(diff_removed) : json_array());
+    json_set(payload, "consolidated", diff_consolidated ? json_copy(diff_consolidated) : json_array());
+    json_set(payload, "pruned", diff_pruned ? json_copy(diff_pruned) : json_array());
+    json_set(payload, "pruned_names", pruned_names);
+    json_set(payload, "added", diff_added ? json_copy(diff_added) : json_array());
+    json_set(payload, "state_transitions", transitions);
+    json_set(payload, "cron_rewrites", cron_rewrites ? json_copy(cron_rewrites) : json_object());
+    json_set(payload, "llm_final", json_string(cc222_str_or_empty(llm_meta ? json_obj_get(llm_meta, "final") : NULL)));
+    json_set(payload, "llm_summary", json_string(cc222_str_or_empty(llm_meta ? json_obj_get(llm_meta, "summary") : NULL)));
+    const json_t *errv = llm_meta ? json_obj_get(llm_meta, "error") : NULL;
+    json_set(payload, "llm_error", errv ? json_copy(errv) : json_null());
+    json_set(payload, "tool_calls", tool_calls ? json_copy(tool_calls) : json_array());
+    char *pr = cc222_render_any(payload);
+    json_free(payload);
+    /* writes: run.json | REPORT.md=<rendered> [| cron_rewrites.json] */
+    char *cr = NULL;
+    if (cron_rewrites) cr = cc222_render_any(cron_rewrites);
+    size_t need = strlen(run_dir) + strlen(pr) + (cr ? strlen(cr) : 0) + 64;
+    char *out = (char *)malloc(need);
+    if (!out) { free(pr); free(cr); return strdup(""); }
+    if (cr && jobs_updated > 0) sprintf(out, "%s|run.json=%s|REPORT.md=<rendered>|cron_rewrites.json=%s", run_dir, pr, cr);
+    else sprintf(out, "%s|run.json=%s|REPORT.md=<rendered>", run_dir, pr);
+    free(pr);
+    free(cr);
+    return out;
+}
