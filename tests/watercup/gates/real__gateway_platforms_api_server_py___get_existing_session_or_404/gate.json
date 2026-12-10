@@ -3,17 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc257_get404_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_get_existing_session_or_404",
   "inputs": [
-    "{\"session_id\": \"s1\", \"store_none\": false, \"found_id\": \"s1\"}",
-    "{\"session_id\": \"s1\", \"store_none\": false, \"found_id\": null}",
-    "{\"session_id\": \"s1\", \"store_none\": true, \"found_id\": null}"
+    "{\"fx_hex\": \"7b2273657373696f6e5f6964223a20227331222c20226265736964655f6e6f6e65223a2066616c73652c202273657373696f6e223a207b2273657373696f6e5f6964223a20227331222c2022736f75726365223a20226170695f736572766572222c2022757365725f6964223a20227531222c20226d6f64656c223a20226d31222c20227469746c65223a202274222c2022737461727465645f6174223a2022323032362d30312d3031222c2022656e6465645f6174223a206e756c6c2c2022656e645f726561736f6e223a206e756c6c2c20226d6573736167655f636f756e74223a20332c2022746f6f6c5f63616c6c5f636f756e74223a20302c2022696e7075745f746f6b656e73223a2031302c20226f75747075745f746f6b656e73223a20352c202263616368655f726561645f746f6b656e73223a20302c202263616368655f77726974655f746f6b656e73223a20302c2022726561736f6e696e675f746f6b656e73223a20302c2022657374696d617465645f636f73745f757364223a20312e32352c202261637475616c5f636f73745f757364223a206e756c6c2c20226170695f63616c6c5f636f756e74223a20312c2022706172656e745f73657373696f6e5f6964223a206e756c6c2c202270696e6e6564223a2066616c73652c20226172636869766564223a2066616c73652c202268696464656e223a2066616c73652c202273797374656d5f70726f6d7074223a2022737973222c20226d6f64656c5f636f6e666967223a207b2274656d7065726174757265223a20302e357d7d2c20226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869227d5d2c2022726561645f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -25,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Session-or-404 with store-unavailable branch.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc257_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; store/aio seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

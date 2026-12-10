@@ -26061,3 +26061,125 @@ char *cc256_bind_session_json(const json_t *fx) {
     json_free(kw);
     return r;
 }
+
+/* ---- batch257: api_server session row/404/history ---- */
+
+static int cc257_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc257_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc257_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc257_render_any(const json_t *v) {
+    char *out = (char *)malloc(262144);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 262144, &pos, v);
+    return out;
+}
+
+static const char *const cc257_row_keys[22] = {
+    "source", "user_id", "model", "title", "started_at", "ended_at", "end_reason",
+    "message_count", "tool_call_count", "input_tokens", "output_tokens",
+    "cache_read_tokens", "cache_write_tokens", "reasoning_tokens",
+    "estimated_cost_usd", "actual_cost_usd", "api_call_count", "parent_session_id",
+    "pinned", "archived", "hidden", "system_prompt"
+};
+
+/* PoP: cc257_session_row_json @ _session_row fx={session:{...}} */
+char *cc257_session_row_json(const json_t *fx) {
+    const json_t *sess = json_obj_get(fx, "session");
+    json_t *row = json_object();
+    for (int i = 0; i < 22; i++) {
+        const json_t *v = sess ? json_obj_get(sess, cc257_row_keys[i]) : NULL;
+        json_set(row, (char *)cc257_row_keys[i], json_copy(v ? v : json_null()));
+    }
+    const json_t *sid = sess ? json_obj_get(sess, "session_id") : NULL;
+    json_set(row, "id", json_copy(sid ? sid : json_null()));
+    const json_t *mc = sess ? json_obj_get(sess, "model_config") : NULL;
+    json_t *mc_copy = json_object();
+    if (mc && mc->type == JSON_OBJECT) {
+        for (size_t i = 0; i < mc->c.count; i++) {
+            json_set(mc_copy, mc->c.keys[i], json_copy(mc->c.items[i]));
+        }
+    }
+    json_set(row, "model_config", mc_copy);
+    char *r = cc257_render_any(row);
+    json_free(row);
+    return r;
+}
+
+/* PoP: cc257_get404_json @ _get_existing_session_or_404
+ * fx = {session_id:str, beside_none:bool, session:{...}|null}
+ * (_ensure_store_async/_store_beside/_error_response seams)
+ * -> "<row dumps|None>|<resp|None>" */
+char *cc257_get404_json(const json_t *fx) {
+    const char *sid = cc257_str_or_empty(json_obj_get(fx, "session_id"));
+    if (cc257_bool_field(fx, "beside_none")) {
+        return strdup("None|ERR:503:Session database unavailable");
+    }
+    const json_t *sess = json_obj_get(fx, "session");
+    if (!sess || sess->type == JSON_NULL) {
+        char *out = (char *)malloc(strlen(sid) + 64);
+        if (!out) return strdup("None|");
+        sprintf(out, "None|ERR:404:Session not found: %s", sid);
+        return out;
+    }
+    json_t *wrap = json_object();
+    json_set(wrap, "session", json_copy(sess));
+    char *row = cc257_session_row_json(wrap);
+    json_free(wrap);
+    char *out = (char *)malloc(strlen(row) + 8);
+    if (!out) { free(row); return strdup(""); }
+    sprintf(out, "%s|None", row);
+    free(row);
+    return out;
+}
+
+/* PoP: cc257_history_json @ _conversation_history_for_session
+ * fx = {session_id:str, beside_none:bool, messages:[any...], read_raises:bool}
+ * (store seams) -> "<msgs dumps>|<logs dumps>" */
+char *cc257_history_json(const json_t *fx) {
+    json_t *logs = json_array();
+    json_t *msgs = json_array();
+    if (!cc257_bool_field(fx, "beside_none")) {
+        if (cc257_bool_field(fx, "read_raises")) {
+            json_t *lg = json_array();
+            json_array_append(lg, json_string("Failed to load session history for %s: %s"));
+            json_array_append(lg, json_string(cc257_str_or_empty(json_obj_get(fx, "session_id"))));
+            json_array_append(lg, json_string("boom"));
+            json_array_append(logs, lg);
+        } else {
+            const json_t *ms = json_obj_get(fx, "messages");
+            if (ms && ms->type == JSON_ARRAY) {
+                for (size_t i = 0; i < ms->c.count; i++) {
+                    json_array_append(msgs, json_copy(ms->c.items[i]));
+                }
+            }
+        }
+    }
+    char *mr = cc257_render_any(msgs);
+    char *lr = cc257_render_any(logs);
+    json_free(msgs);
+    json_free(logs);
+    char *out = (char *)malloc(strlen(mr) + strlen(lr) + 4);
+    if (!out) { free(mr); free(lr); return strdup(""); }
+    sprintf(out, "%s|%s", mr, lr);
+    free(mr);
+    free(lr);
+    return out;
+}

@@ -1,58 +1,44 @@
-"""twin for gateway/platforms/api_server.py:_get_existing_session_or_404."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch257:_get_existing_session_or_404.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_get_existing_session_or_404"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_get_existing_session_or_404'
+    C_FN = 'cc257_get404_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._session_db_unavailable = lambda: "UNAVAIL"
-        async def _ensure():
+        import types as _types, asyncio as _asyncio, copy as _copy
+        _Sub = type('Sub', (mod.APIServerAdapter,), {})
+        _obj = _Sub.__new__(_Sub)
+        async def _ensure_async():
             return object()
-        R._ensure_store_async = _ensure
-        if fx.get("store_none"):
-            R._store_beside = lambda db: None
-        else:
-            _row_keys = ("source", "user_id", "model", "title", "started_at", "ended_at", "end_reason", "message_count", "tool_call_count", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens", "estimated_cost_usd", "actual_cost_usd", "api_call_count", "parent_session_id", "pinned", "archived", "hidden", "system_prompt")
-            found = types.SimpleNamespace(session_id=fx.get("found_id"), model_config={}, **{k: None for k in _row_keys}) if fx.get("found_id") else None
-            class _Sessions:
-                async def get(self, sid):
-                    return found
-            R._store_beside = lambda db: types.SimpleNamespace(aio=types.SimpleNamespace(sessions=_Sessions()))
-        saved = mod._error_response
+        _obj._ensure_store_async = _ensure_async
+        _o1 = getattr(mod, '_error_response', None)
+        if _o1 is not None:
+            mod._error_response = lambda msg, status=400, **k: f"ERR:{status}:{msg}"
+        _sess_obj = None
+        if fx.get('session') is not None:
+            _sess_obj = _types.SimpleNamespace(**_copy.deepcopy(fx.get('session')))
+        class _Sessions:
+            async def get(self, sid):
+                return _sess_obj
+        _store = None if fx.get('beside_none') else _types.SimpleNamespace(aio=_types.SimpleNamespace(sessions=_Sessions()))
+        _obj._store_beside = lambda db: _store
         try:
-            mod._error_response = lambda msg, status, **kw: "404"
-            sess, err = _aio.run(R._get_existing_session_or_404(fx.get("session_id") or "s1"))
-            if sess is not None:
-                return "%s|none" % sess.get("id")
-            return "none|%s" % err
+            _row, _resp = _asyncio.run(_obj._get_existing_session_or_404(fx.get('session_id') or ''))
+            import json as _j
+            _row_s = _j.dumps(_row, sort_keys=True) if _row is not None else 'None'
+            return f"{_row_s}|{_resp if _resp is not None else 'None'}"
         finally:
-            mod._error_response = saved
+            if _o1 is not None:
+                mod._error_response = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
