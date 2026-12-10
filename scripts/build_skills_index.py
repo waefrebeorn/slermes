@@ -26,22 +26,24 @@ from datetime import datetime, timezone
 
 # Allow importing from repo root
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, REPO_ROOT)
+from _quarry import quarry as _quarry_dir
+sys.path.insert(0, str(_quarry_dir()))
 
 # Ensure HERMES_HOME is set (needed by tools/skills_hub.py imports)
 os.environ.setdefault("HERMES_HOME", os.path.join(os.path.expanduser("~"), ".hermes"))
 
-from tools.skills_hub import (
-    GitHubAuth,
-    GitHubSource,
-    SkillsShSource,
-    OptionalSkillSource,
+# v1.0.0 split tools/skills_hub.py into submodules (no re-exports);
+# import each source class from its owning submodule in the quarry.
+from tools.skills_hub_github import GitHubAuth, GitHubSource
+from tools.skills_hub_skillssh import SkillsShSource
+from tools.skills_hub_official import OptionalSkillSource
+from tools.skills_hub_sources import (
     WellKnownSkillSource,
-    ClawHubSource,
     LobeHubSource,
     BrowseShSource,
-    SkillMeta,
 )
+from tools.skills_hub_clawhub import ClawHubSource
+from tools.skills_hub_models import SkillMeta
 import httpx
 
 OUTPUT_PATH = os.path.join(REPO_ROOT, "website", "static", "api", "skills-index.json")

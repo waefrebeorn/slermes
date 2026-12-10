@@ -34,8 +34,10 @@ from pathlib import Path
 # Keep sibling imports working when invoked as
 # ``python scripts/install_psutil_android.py`` from the repo checkout.
 REPO_ROOT = Path(__file__).resolve().parents[1]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+from _quarry import quarry as _quarry_dir
+_q = str(_quarry_dir())
+if _q not in sys.path:
+    sys.path.insert(0, _q)
 
 from hermes_cli.psutil_android import (
     PSUTIL_URL,
