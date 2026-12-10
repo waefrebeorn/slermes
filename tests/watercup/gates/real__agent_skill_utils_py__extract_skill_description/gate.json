@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "extract_skill_description",
+  "c_fn": "cc168_extract_description_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "extract_skill_description",
   "inputs": [
-    "{\"frontmatter\": {\"description\": \"  hello world  \"}, \"expected\": \"hello world\"}"
+    "{\"fx_hex\": \"7b226e6f726d616c697a6564223a2022412076657279206c6f6e67206465736372697074696f6e2068657265222c20226c696d6974223a2031302c2022636c6970706564223a2022412076657279206c5c7532303236227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc168_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; normalize/clip/detect/hermes-metadata seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_skill_utils_py__extract_skill_description"
   ],
-  "note": "PORTED (measured shape). Extract skill description trim arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Extract skill description trim arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

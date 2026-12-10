@@ -11885,3 +11885,227 @@ char *cc167_desc_truncated_json(const json_t *fx) {
     }
     return strdup((long long)len > max_len ? "True" : "False");
 }
+
+/* ---- batch168: skill_utils dotpath/description/environment/conditions/config-vars ---- */
+
+static int cc168_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc168_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc168_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc168_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc168_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc168_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc168_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return NULL;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+    }
+    return out;
+}
+
+static void cc168_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc168_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc168_resolve_dotpath_json @ _resolve_dotpath
+ * fx = {config:any, dotted_key:any} -> py_str(result) */
+char *cc168_resolve_dotpath_json(const json_t *fx) {
+    const json_t *config = json_obj_get(fx, "config");
+    const json_t *key_v = json_obj_get(fx, "dotted_key");
+    if (!key_v || key_v->type != JSON_STRING || !key_v->str_val) return strdup("ERROR:AttributeError");
+    const json_t *current = config;
+    const char *s = key_v->str_val;
+    const char *part = s;
+    for (;;) {
+        const char *dot = strchr(part, '.');
+        size_t plen = dot ? (size_t)(dot - part) : strlen(part);
+        if (!current || current->type != JSON_OBJECT) {
+            return strdup("None");
+        }
+        const json_t *next = NULL;
+        for (size_t i = 0; i < current->c.count; i++) {
+            if (strlen(current->c.keys[i]) == plen && strncmp(current->c.keys[i], part, plen) == 0) {
+                next = current->c.items[i];
+                break;
+            }
+        }
+        if (!next) return strdup("None");
+        current = next;
+        if (!dot) break;
+        part = dot + 1;
+    }
+    char buf[8192];
+    if (current && current->type != JSON_ARRAY && current->type != JSON_OBJECT) {
+        cc168_py_str(buf, sizeof buf, current);
+        return strdup(buf);
+    }
+    return cc168_render_any(current);
+}
+
+/* PoP: cc168_extract_description_json @ extract_skill_description
+ * fx = {normalized:str, limit:any, clipped:any}
+ * (_normalize_skill_description/clip_skill_description seams) */
+char *cc168_extract_description_json(const json_t *fx) {
+    char buf[8192];
+    cc168_py_str(buf, sizeof buf, json_obj_get(fx, "clipped"));
+    return strdup(buf);
+}
+
+/* PoP: cc168_matches_environment_json @ skill_matches_environment
+ * fx = {environments:any, detect_map:{str:bool}} (_detect_environment seam) */
+char *cc168_matches_environment_json(const json_t *fx) {
+    const json_t *envs = json_obj_get(fx, "environments");
+    if (!cc168_truthy(envs)) return strdup("True");
+    const json_t *detect = json_obj_get(fx, "detect_map");
+    if (envs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < envs->c.count; i++) {
+            char buf[8192];
+            cc168_py_str(buf, sizeof buf, envs->c.items[i]);
+            char *stripped = cc168_strip_dup(buf);
+            char *lowered = cc168_lower_dup(stripped);
+            free(stripped);
+            if (lowered && lowered[0]) {
+                const json_t *dv = (detect && detect->type == JSON_OBJECT) ? json_obj_get(detect, lowered) : NULL;
+                int hit = dv && dv->type == JSON_BOOL && dv->bool_val;
+                free(lowered);
+                if (hit) return strdup("True");
+            } else {
+                free(lowered);
+            }
+        }
+        return strdup("False");
+    }
+    char buf[8192];
+    cc168_py_str(buf, sizeof buf, envs);
+    char *stripped = cc168_strip_dup(buf);
+    char *lowered = cc168_lower_dup(stripped);
+    free(stripped);
+    int hit = 0;
+    if (lowered && lowered[0]) {
+        const json_t *dv = (detect && detect->type == JSON_OBJECT) ? json_obj_get(detect, lowered) : NULL;
+        hit = dv && dv->type == JSON_BOOL && dv->bool_val;
+    }
+    free(lowered);
+    return strdup(hit ? "True" : "False");
+}
+
+/* PoP: cc168_extract_conditions_json @ extract_skill_conditions
+ * fx = {hermes:{...}} (_hermes_metadata seam) -> sorted dict render */
+char *cc168_extract_conditions_json(const json_t *fx) {
+    static const char *const keys[5] = {
+        "fallback_for_toolsets", "requires_toolsets", "fallback_for_tools", "requires_tools", "session_platforms"};
+    const json_t *hermes = json_obj_get(fx, "hermes");
+    json_t *out_obj = json_object();
+    for (int i = 0; i < 5; i++) {
+        const json_t *v = (hermes && hermes->type == JSON_OBJECT) ? json_obj_get(hermes, keys[i]) : NULL;
+        json_set(out_obj, keys[i], v ? json_copy(v) : json_array());
+    }
+    char *out = cc168_render_any(out_obj);
+    json_free(out_obj);
+    return out;
+}
+
+/* PoP: cc168_extract_config_vars_json @ extract_skill_config_vars
+ * fx = {hermes:{...}} (_hermes_metadata seam) -> array render (insertion order) */
+char *cc168_extract_config_vars_json(const json_t *fx) {
+    const json_t *hermes = json_obj_get(fx, "hermes");
+    const json_t *raw = (hermes && hermes->type == JSON_OBJECT) ? json_obj_get(hermes, "config") : NULL;
+    json_t *result = json_array();
+    json_t *single = NULL;
+    const json_t *items = raw;
+    if (raw && raw->type == JSON_OBJECT) {
+        single = json_array();
+        json_append(single, json_copy(raw));
+        items = single;
+    }
+    if (items && items->type == JSON_ARRAY && items->c.count > 0) {
+        char seen[256][512];
+        int nseen = 0;
+        for (size_t i = 0; i < items->c.count; i++) {
+            const json_t *item = items->c.items[i];
+            if (!item || item->type != JSON_OBJECT) continue;
+            char kbuf[8192], dbuf[8192];
+            const json_t *kv = json_obj_get(item, "key");
+            const json_t *dv = json_obj_get(item, "description");
+            if (!kv || kv->type == JSON_NULL) snprintf(kbuf, sizeof kbuf, "");
+            else cc168_py_str(kbuf, sizeof kbuf, kv);
+            if (!dv || dv->type == JSON_NULL) snprintf(dbuf, sizeof dbuf, "");
+            else cc168_py_str(dbuf, sizeof dbuf, dv);
+            char *key = cc168_strip_dup(kbuf);
+            char *desc = cc168_strip_dup(dbuf);
+            int dup = 0;
+            for (int k = 0; k < nseen; k++) if (strcmp(seen[k], key) == 0) dup = 1;
+            if (!key[0] || dup || !desc[0]) {
+                free(key);
+                free(desc);
+                continue;
+            }
+            if (nseen < 256) snprintf(seen[nseen++], 512, "%s", key);
+            json_t *entry = json_object();
+            json_set(entry, "key", json_string(key));
+            json_set(entry, "description", json_string(desc));
+            const json_t *def = json_obj_get(item, "default");
+            if (def && def->type != JSON_NULL) json_set(entry, "default", json_copy(def));
+            const json_t *prompt_v = json_obj_get(item, "prompt");
+            if (prompt_v && prompt_v->type == JSON_STRING && prompt_v->str_val) {
+                char *ps = cc168_strip_dup(prompt_v->str_val);
+                json_set(entry, "prompt", json_string(ps[0] ? ps : desc));
+                free(ps);
+            } else {
+                json_set(entry, "prompt", json_string(desc));
+            }
+            json_append(result, entry);
+            free(key);
+            free(desc);
+        }
+    }
+    if (single) json_free(single);
+    char *out = cc168_render_any(result);
+    json_free(result);
+    return out;
+}

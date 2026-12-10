@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "extract_skill_config_vars",
+  "c_fn": "cc168_extract_config_vars_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "extract_skill_config_vars",
   "inputs": [
-    "{\"frontmatter\": {}, \"expected\": \"count:0\"}"
+    "{\"fx_hex\": \"7b226865726d6573223a207b22636f6e666967223a205b7b226b6579223a20226170695f6b6579222c20226465736372697074696f6e223a2022596f7572206b6579222c202264656661756c74223a202278227d2c207b226b6579223a20226170695f6b6579222c20226465736372697074696f6e223a2022647570227d2c207b226465736372697074696f6e223a20226e6f206b6579227d2c207b226b6579223a2022726567696f6e222c20226465736372697074696f6e223a2022526567696f6e222c202270726f6d7074223a20225069636b20726567696f6e227d5d7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc168_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; normalize/clip/detect/hermes-metadata seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_skill_utils_py__extract_skill_config_vars"
   ],
-  "note": "PORTED (measured shape). Extract skill config vars empty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Extract skill config vars empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

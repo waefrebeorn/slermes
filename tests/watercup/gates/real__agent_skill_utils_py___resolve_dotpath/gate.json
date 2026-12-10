@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_dotpath",
+  "c_fn": "cc168_resolve_dotpath_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "_resolve_dotpath",
   "inputs": [
-    "{\"config\": {\"a\": {\"b\": 42}}, \"dotted_key\": \"a.b\", \"expected\": \"42\"}"
+    "{\"fx_hex\": \"7b22636f6e666967223a207b2261223a207b2262223a207b2263223a2034327d7d7d2c2022646f747465645f6b6579223a2022612e622e63227d\"}",
+    "{\"fx_hex\": \"7b22636f6e666967223a207b2261223a207b2262223a20317d7d2c2022646f747465645f6b6579223a2022612e78227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc168_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; normalize/clip/detect/hermes-metadata seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_skill_utils_py___resolve_dotpath"
   ],
-  "note": "PORTED (measured shape). Resolve dotpath nested-hit arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Resolve dotpath nested-hit arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
