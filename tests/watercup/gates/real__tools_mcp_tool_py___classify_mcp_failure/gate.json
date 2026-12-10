@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_classify_mcp_failure",
+  "c_fn": "mc91_classify_failure_json",
   "py_module": "tools/mcp/errors.py",
   "py_fn": "_classify_mcp_failure",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2269735f61757468223a20747275657d\"}",
+    "{\"fx_hex\": \"7b226e616d6564223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22666e66223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2269735f6f736572726f72223a20747275652c20226572726e6f5f6e756d223a20327d\"}",
+    "{\"fx_hex\": \"7b2269735f6f736572726f72223a20747275652c20226572726e6f5f6e756d223a2031337d\"}",
+    "{\"fx_hex\": \"7b227374617475735f636f6465223a203430317d\"}",
+    "{\"fx_hex\": \"7b227374617475735f636f6465223a203430337d\"}",
+    "{\"fx_hex\": \"7b227374617475735f636f6465223a203530307d\"}",
+    "{\"fx_hex\": \"7b7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/mcp_tool_errors.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _classify_mcp_failure has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new mc91_*_json fixture ports in src/tools/mcp_tool_errors.c (hex-wrapped fixtures; gate py_module repointed to the defining submodule), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP"
 }

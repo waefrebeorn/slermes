@@ -305,3 +305,222 @@ char *me90_is_session_expired_json(const json_t *fx) {
     }
     return strdup(found ? "True" : "False");
 }
+
+/* ---- batch91: mcp env/exc/classify helpers ---- */
+
+static int mc91_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *mc91_strip_dup(const char *s) {
+    while (*s && mc91_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && mc91_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void mc91_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: mc91_env_ref_name_json @ tools/mcp/models.py:_env_ref_name; fx = {ref:str} */
+char *mc91_env_ref_name_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "ref");
+    if (!rv || rv->type != JSON_STRING || !rv->str_val) return strdup("ERROR:AttributeError");
+    char *s1 = mc91_strip_dup(rv->str_val);
+    if (strncmp(s1, "env:", 4) == 0) {
+        char *s2 = mc91_strip_dup(s1 + 4);
+        free(s1);
+        return s2;
+    }
+    return s1;
+}
+
+/* PoP: mc91_exc_str_json @ tools/mcp/models.py:_exc_str
+ * fx = {msg:str, repr_str:str} (str(exc) / repr(exc) seams) */
+char *mc91_exc_str_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "msg");
+    const char *msg = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    char *stripped = mc91_strip_dup(msg);
+    if (stripped[0]) return stripped;
+    free(stripped);
+    const json_t *rv = json_obj_get(fx, "repr_str");
+    return strdup((rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "");
+}
+
+/* PoP: mc91_classify_failure_json @ tools/mcp/errors.py:_classify_mcp_failure
+ * fx = {is_auth:bool, named:bool, fnf:bool, is_oserror:bool, errno_num:number|null,
+ *       status_code:number|null} (root/unwrapped + isinstance seams as flags) */
+char *mc91_classify_failure_json(const json_t *fx) {
+    int perm = 0;
+    const json_t *av = json_obj_get(fx, "is_auth");
+    if (av && av->type == JSON_BOOL && av->bool_val) perm = 1;
+    const json_t *nv = json_obj_get(fx, "named");
+    if (nv && nv->type == JSON_BOOL && nv->bool_val) perm = 1;
+    const json_t *fv = json_obj_get(fx, "fnf");
+    if (fv && fv->type == JSON_BOOL && fv->bool_val) perm = 1;
+    const json_t *ov = json_obj_get(fx, "is_oserror");
+    const json_t *ev = json_obj_get(fx, "errno_num");
+    if (ov && ov->type == JSON_BOOL && ov->bool_val &&
+        ev && ev->type == JSON_NUMBER && ev->num_val == 2) perm = 1;
+    const json_t *sv = json_obj_get(fx, "status_code");
+    if (sv && sv->type == JSON_NUMBER && (sv->num_val == 401 || sv->num_val == 403)) perm = 1;
+    return strdup(perm ? "permanent" : "transient");
+}
+
+static int mc91_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+static void mc91_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+/* PoP: mc91_build_safe_env_json @ tools/mcp/transport.py:_build_safe_env
+ * fx = {environ:{}, source_names:[], withheld:[], secrets:{}, hermes_home:str,
+ *       user_env:{k:{value:str, unset:bool}}|null} -> sorted json object */
+char *mc91_build_safe_env_json(const json_t *fx) {
+    static const char *const safe_keys[] = {
+        "PATH", "HOME", "USER", "LANG", "LC_ALL", "TERM", "SHELL", "TMPDIR", NULL};
+    static const char *const safe_ci[] = {
+        "ALLUSERSPROFILE", "APPDATA", "COMMONPROGRAMFILES", "COMMONPROGRAMFILES(X86)",
+        "COMMONPROGRAMW6432", "COMPUTERNAME", "COMSPEC", "HOMEDRIVE", "HOMEPATH",
+        "LOCALAPPDATA", "NUMBER_OF_PROCESSORS", "OS", "PATHEXT", "PROCESSOR_ARCHITECTURE",
+        "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMW6432", "PUBLIC",
+        "SYSTEMDRIVE", "SYSTEMROOT", "TEMP", "TMP", "USERDOMAIN", "USERNAME",
+        "USERPROFILE", "WINDIR", NULL};
+    json_t *env = json_object();
+    const json_t *environ_obj = json_obj_get(fx, "environ");
+    if (environ_obj && environ_obj->type == JSON_OBJECT) {
+        for (size_t i = 0; i < environ_obj->c.count; i++) {
+            const char *key = environ_obj->c.keys[i];
+            const json_t *val = environ_obj->c.items[i];
+            int keep = 0;
+            for (int k = 0; safe_keys[k] && !keep; k++) if (strcmp(key, safe_keys[k]) == 0) keep = 1;
+            if (!keep) {
+                char up[256];
+                size_t kl = strlen(key);
+                if (kl >= sizeof up) kl = sizeof up - 1;
+                for (size_t j = 0; j < kl; j++) {
+                    char c = key[j];
+                    if (c >= 'a' && c <= 'z') c = (char)(c - 32);
+                    up[j] = c;
+                }
+                up[kl] = 0;
+                for (int k = 0; safe_ci[k] && !keep; k++) if (strcmp(up, safe_ci[k]) == 0) keep = 1;
+            }
+            if (!keep && strncmp(key, "XDG_", 4) == 0) keep = 1;
+            if (keep) json_set(env, key, json_copy(val));
+        }
+    }
+    const json_t *secret_names = json_obj_get(fx, "source_names");
+    const json_t *withheld = json_obj_get(fx, "withheld");
+    const json_t *secrets = json_obj_get(fx, "secrets");
+    if (secret_names && secret_names->type == JSON_ARRAY) {
+        for (size_t i = 0; i < secret_names->c.count; i++) {
+            const json_t *nv = secret_names->c.items[i];
+            if (!nv || nv->type != JSON_STRING || !nv->str_val) continue;
+            const char *key = nv->str_val;
+            int skip = 0;
+            if (withheld && withheld->type == JSON_ARRAY) {
+                for (size_t w = 0; w < withheld->c.count; w++) {
+                    const json_t *wv = withheld->c.items[w];
+                    if (wv && wv->type == JSON_STRING && wv->str_val && strcmp(wv->str_val, key) == 0) skip = 1;
+                }
+            }
+            if (skip) continue;
+            const json_t *sv = secrets ? json_obj_get(secrets, key) : NULL;
+            if (sv && sv->type != JSON_NULL) json_set(env, key, json_copy(sv));
+        }
+    }
+    static const char *const kanban_keys[] = {"HERMES_KANBAN_DB", "HERMES_KANBAN_BOARD", NULL};
+    for (int i = 0; kanban_keys[i]; i++) {
+        const json_t *v = environ_obj ? json_obj_get(environ_obj, kanban_keys[i]) : NULL;
+        if (v) json_set(env, kanban_keys[i], json_copy(v));
+    }
+    const json_t *hh = json_obj_get(fx, "hermes_home");
+    json_set(env, "HERMES_HOME", json_string((hh && hh->type == JSON_STRING && hh->str_val) ? hh->str_val : ""));
+    const json_t *user_env = json_obj_get(fx, "user_env");
+    if (user_env && user_env->type == JSON_OBJECT && user_env->c.count > 0) {
+        for (size_t i = 0; i < user_env->c.count; i++) {
+            const json_t *entry = user_env->c.items[i];
+            int unset = 0;
+            const json_t *val = entry;
+            if (entry && entry->type == JSON_OBJECT) {
+                const json_t *uv = json_obj_get(entry, "unset");
+                unset = uv && uv->type == JSON_BOOL && uv->bool_val;
+                val = json_obj_get(entry, "value");
+            }
+            if (!unset) json_set(env, user_env->c.keys[i], json_copy(val));
+        }
+    }
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("{}");
+    size_t pos = 0;
+    out[pos++] = '{';
+    const char **keys = (const char **)calloc(env->c.count ? env->c.count : 1, sizeof(char *));
+    size_t nk = 0;
+    if (keys) {
+        for (size_t i = 0; i < env->c.count; i++) {
+            int dup = 0;
+            for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], env->c.keys[i]) == 0) { dup = 1; break; }
+            if (!dup) keys[nk++] = env->c.keys[i];
+        }
+        qsort(keys, nk, sizeof(char *), mc91_keycmp);
+    }
+    for (size_t k = 0; k < nk; k++) {
+        if (k) { out[pos++] = ','; out[pos++] = ' '; }
+        mc91_escape(out, 16384, &pos, keys[k]);
+        if (pos + 2 < 16384) { out[pos++] = ':'; out[pos++] = ' '; }
+        const json_t *v = json_obj_get(env, keys[k]);
+        char nb[2048];
+        mc91_py_str(nb, sizeof nb, v);
+        if (v && v->type == JSON_STRING && v->str_val) {
+            mc91_escape(out, 16384, &pos, v->str_val);
+        } else {
+            mc91_escape(out, 16384, &pos, nb);
+        }
+    }
+    if (pos + 1 < 16384) out[pos++] = '}';
+    out[pos] = 0;
+    free(keys);
+    json_free(env);
+    return out;
+}

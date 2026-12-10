@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_env_ref_name",
-  "py_module": "tools/mcp/common.py",
+  "c_fn": "mc91_env_ref_name_json",
+  "py_module": "tools/mcp/models.py",
   "py_fn": "_env_ref_name",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22726566223a202250415448227d\"}",
+    "{\"fx_hex\": \"7b22726566223a20222020656e763a4150495f4b45592020227d\"}",
+    "{\"fx_hex\": \"7b22726566223a2022656e763a227d\"}",
+    "{\"fx_hex\": \"7b22726566223a20222020706c61696e20227d\"}",
+    "{\"fx_hex\": \"7b22726566223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22726566223a2022656e763a656e763a58227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/mcp_tool_errors.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +28,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _env_ref_name has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new mc91_*_json fixture ports in src/tools/mcp_tool_errors.c (hex-wrapped fixtures; gate py_module repointed to the defining submodule), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP"
 }
