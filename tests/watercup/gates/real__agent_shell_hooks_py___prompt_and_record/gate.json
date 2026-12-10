@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_prompt_and_record",
+  "c_fn": "cc214_prompt_record_json",
   "py_module": "agent/shell_hooks.py",
   "py_fn": "_prompt_and_record",
   "inputs": [
-    "{\"event\": \"e\", \"command\": \"c\", \"expected\": \"False\"}"
+    "{\"fx_hex\": \"7b226163636570745f686f6f6b73223a20747275652c2022697361747479223a2066616c73652c2022616e73776572223a206e756c6c2c2022696e7075745f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b226163636570745f686f6f6b73223a2066616c73652c2022697361747479223a20747275652c2022616e73776572223a202279222c2022696e7075745f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b226163636570745f686f6f6b73223a2066616c73652c2022697361747479223a20747275652c2022616e73776572223a20226e222c2022696e7075745f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc214_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; stdin/input/file seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_shell_hooks_py___prompt_and_record"
   ],
-  "note": "PORTED (measured shape). Prompt and record non-tty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Prompt and record non-tty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

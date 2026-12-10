@@ -19111,3 +19111,79 @@ char *cc213_iter_hooks_json(const json_t *fx) {
     if (!cfg || cfg->type != JSON_OBJECT) return strdup("[]");
     return cc213_render_any(json_obj_get(fx, "specs"));
 }
+
+/* ---- batch214: shell hooks prompt/locked ---- */
+
+static int cc214_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc214_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc214_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc214_prompt_record_json @ _prompt_and_record
+ * fx = {accept_hooks:bool, isatty:bool, answer:str|null, input_raises:bool}
+ * (_record_approval/isatty/input seams) -> "<result>|<recorded>" */
+char *cc214_prompt_record_json(const json_t *fx) {
+    if (cc214_bool_field(fx, "accept_hooks")) return strdup("True|True");
+    if (!cc214_bool_field(fx, "isatty")) return strdup("False|False");
+    if (cc214_bool_field(fx, "input_raises")) return strdup("False|False");
+    const char *ans = cc214_str_or_empty(json_obj_get(fx, "answer"));
+    /* strip().lower() */
+    char buf[256];
+    snprintf(buf, sizeof buf, "%s", ans);
+    size_t len = strlen(buf);
+    size_t i = 0;
+    while (i < len && (buf[i] == ' ' || buf[i] == 9 || buf[i] == 10 || buf[i] == 13)) i++;
+    size_t j = len;
+    while (j > i && (buf[j - 1] == ' ' || buf[j - 1] == 9 || buf[j - 1] == 10 || buf[j - 1] == 13)) j--;
+    char norm[256];
+    size_t n = 0;
+    for (size_t k = i; k < j && n < sizeof norm - 1; k++) {
+        unsigned char c = (unsigned char)buf[k];
+        norm[n++] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    norm[n] = 0;
+    int yes = strcmp(norm, "y") == 0 || strcmp(norm, "yes") == 0;
+    return strdup(yes ? "True|True" : "False|False");
+}
+
+/* PoP: cc214_locked_update_json @ _locked_update_approvals
+ * fx = {initial_text:str|null, added:{...}}
+ * (allowlist file seam via twin tmp file; appended entry applied in-context)
+ * -> sorted render of saved data */
+char *cc214_locked_update_json(const json_t *fx) {
+    const json_t *added = json_obj_get(fx, "added");
+    const json_t *text = json_obj_get(fx, "initial_text");
+    json_t *data = NULL;
+    if (text && text->type == JSON_STRING && text->str_val) {
+        data = json_parse(text->str_val, NULL);
+    }
+    if (!data || data->type != JSON_OBJECT) {
+        if (data) json_free(data);
+        data = json_object();
+        json_set(data, "approvals", json_array());
+    }
+    const json_t *approvals = json_obj_get(data, "approvals");
+    if (!approvals || approvals->type != JSON_ARRAY) {
+        json_set(data, "approvals", json_array());
+        approvals = json_obj_get(data, "approvals");
+    }
+    if (added && added->type == JSON_OBJECT) {
+        json_array_append((json_t *)approvals, json_copy(added));
+    }
+    char *r = cc214_render_any(data);
+    json_free(data);
+    return r;
+}

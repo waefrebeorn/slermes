@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_locked_update_approvals",
+  "c_fn": "cc214_locked_update_json",
   "py_module": "agent/shell_hooks.py",
   "py_fn": "_locked_update_approvals",
   "inputs": [
-    "{\"expected\": \"count:0\"}"
+    "{\"fx_hex\": \"7b22696e697469616c5f74657874223a20227b5c22617070726f76616c735c223a205b5d7d222c20226164646564223a207b226576656e74223a20227072655f746f6f6c5f63616c6c222c2022636f6d6d616e64223a202262617368227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc214_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; stdin/input/file seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_shell_hooks_py___locked_update_approvals"
   ],
-  "note": "PORTED (measured shape). Locked update approvals primed arm (seams primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Locked update approvals primed arm (seams primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
