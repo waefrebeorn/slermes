@@ -29161,3 +29161,128 @@ char *cc276_read_project_version_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch278: hermes_cli gateway unit-environment ---- */
+
+static const char *cc278_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc278_replace_all(const char *s, const char *from, const char *to) {
+    size_t flen = strlen(from);
+    if (flen == 0) return strdup(s);
+    size_t cap = strlen(s) + 16;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup(s);
+    size_t pos = 0;
+    const char *p = s;
+    while (1) {
+        const char *hit = strstr(p, from);
+        size_t chunk = hit ? (size_t)(hit - p) : strlen(p);
+        if (pos + chunk + strlen(to) + 1 > cap) {
+            cap = (pos + chunk + strlen(to) + 1) * 2;
+            out = (char *)realloc(out, cap);
+        }
+        memcpy(out + pos, p, chunk);
+        pos += chunk;
+        if (!hit) break;
+        memcpy(out + pos, to, strlen(to));
+        pos += strlen(to);
+        p = hit + flen;
+    }
+    out[pos] = 0;
+    return out;
+}
+
+static char *cc278_strip_dup(const char *s, size_t len) {
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 13)) b--;
+    char *out = (char *)malloc(b - a + 1);
+    if (!out) return strdup("");
+    memcpy(out, s + a, b - a);
+    out[b - a] = 0;
+    return out;
+}
+
+/* PoP: cc278_unit_env_value_json @ _unit_environment_value
+ * fx = {unit_text:str|null, name:str} (unit file seam) */
+char *cc278_unit_env_value_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "unit_text");
+    if (!tv || tv->type != JSON_STRING || !tv->str_val) return strdup("None");
+    const char *name = cc278_str_or_empty(json_obj_get(fx, "name"));
+    char name_eq[8192];
+    snprintf(name_eq, sizeof name_eq, "%s=", name);
+    const char *text = tv->str_val;
+    if ((unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB && (unsigned char)text[2] == 0xBF) text += 3;
+    const char *p = text;
+    while (p && *p) {
+        const char *eol = strchr(p, '\n');
+        size_t len = eol ? (size_t)(eol - p) : strlen(p);
+        if (len > 0 && p[len - 1] == '\r') len--;
+        char *body = cc278_strip_dup(p, len);
+        if (strncmp(body, "Environment=", 12) == 0) {
+            char *rest = cc278_strip_dup(body + 12, strlen(body + 12));
+            free(body);
+            size_t blen = strlen(rest);
+            char *unq = rest;
+            if (blen >= 2 && rest[0] == '"' && rest[blen - 1] == '"') {
+                char *inner = (char *)malloc(blen - 1);
+                memcpy(inner, rest + 1, blen - 2);
+                inner[blen - 2] = 0;
+                free(rest);
+                char *s1 = cc278_replace_all(inner, "\\\"", "\"");
+                free(inner);
+                char *s2 = cc278_replace_all(s1, "\\\\", "\\");
+                free(s1);
+                char *s3 = cc278_replace_all(s2, "%%", "%");
+                free(s2);
+                unq = s3;
+            }
+            if (strncmp(unq, name_eq, strlen(name_eq)) == 0) {
+                char *val = cc278_strip_dup(unq + strlen(name_eq), strlen(unq + strlen(name_eq)));
+                free(unq);
+                if (!val[0]) { free(val); return strdup("None"); }
+                return val;
+            }
+            free(unq);
+        } else {
+            free(body);
+        }
+        if (!eol) break;
+        p = eol + 1;
+    }
+    return strdup("None");
+}
+
+/* PoP: cc278_pinned_by_unit_json @ _hermes_home_pinned_by_unit fx={unit_text:str|null} */
+char *cc278_pinned_by_unit_json(const json_t *fx) {
+    json_t *wrap = json_object();
+    const json_t *tv = json_obj_get(fx, "unit_text");
+    json_set(wrap, "unit_text", json_copy(tv ? tv : json_null()));
+    json_set(wrap, "name", json_string("HERMES_HOME"));
+    char *r = cc278_unit_env_value_json(wrap);
+    json_free(wrap);
+    return r;
+}
+
+/* PoP: cc278_home_from_unit_file_json @ _hermes_home_from_systemd_unit_file
+ * fx = {unit_text:str|null, system:bool} (unit-path seam) */
+char *cc278_home_from_unit_file_json(const json_t *fx) {
+    return cc278_pinned_by_unit_json(fx);
+}
+
+/* PoP: cc278_get_unit_path_json @ get_systemd_unit_path
+ * fx = {system:bool, service_name:str, system_dir:str, user_dir:str}
+ * (get_service_name/dir seams) */
+char *cc278_get_unit_path_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "system");
+    int system = sv && sv->type == JSON_BOOL && sv->bool_val;
+    const char *name = cc278_str_or_empty(json_obj_get(fx, "service_name"));
+    const char *dir = cc278_str_or_empty(json_obj_get(fx, system ? "system_dir" : "user_dir"));
+    char *out = (char *)malloc(strlen(dir) + strlen(name) + 16);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\%s.service", dir, name);
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    return out;
+}
