@@ -33762,3 +33762,37 @@ char *cc326_preserve_path_json(const json_t *fx) {
     sprintf(out, "%s\\%s", home_buf, rel);
     return out;
 }
+
+/* ---- batch327: hermes_cli gateway_windows stable workdir ---- */
+
+static int cc327_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc327_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc327_win_trim(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    size_t n = strlen(out);
+    while (n > 0 && out[n - 1] == '\\') out[--n] = 0;
+}
+
+/* PoP: cc327_stable_workdir_json @ _stable_gateway_working_dir
+ * fx = {project_root:str, home_arg:str|null, cfg_home:str, home_is_dir:bool} */
+char *cc327_stable_workdir_json(const json_t *fx) {
+    const json_t *hv = json_obj_get(fx, "home_arg");
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val)
+        ? hv->str_val : cc327_str_or_empty(json_obj_get(fx, "cfg_home"));
+    if (home && home[0] && cc327_bool_field(fx, "home_is_dir")) {
+        char buf[8192];
+        cc327_win_trim(buf, sizeof buf, home);
+        return strdup(buf);
+    }
+    char buf[8192];
+    cc327_win_trim(buf, sizeof buf, cc327_str_or_empty(json_obj_get(fx, "project_root")));
+    return strdup(buf);
+}
