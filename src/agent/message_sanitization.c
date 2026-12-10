@@ -15920,3 +15920,102 @@ char *cc190_read_pid_json(const json_t *fx) {
     snprintf(out, sizeof out, "%lld", val);
     return strdup(out);
 }
+
+/* ---- batch191: iron_proxy nonce/tail/reset ---- */
+
+static int cc191_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc191_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc191_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc191_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+/* PoP: cc191_read_nonce_json @ _read_persisted_nonce
+ * fx = {nonce_text:str|null, missing:bool, owned:bool}
+ * (_persisted_nonce_path/_fd_owned_by_us seams; first 256 bytes) */
+char *cc191_read_nonce_json(const json_t *fx) {
+    if (cc191_bool_field(fx, "missing")) return strdup("None");
+    if (!cc191_bool_field(fx, "owned")) return strdup("None");
+    const char *t = cc191_str_or_empty(json_obj_get(fx, "nonce_text"));
+    size_t len = strlen(t);
+    if (len > 256) len = 256;
+    while (len > 0 && cc191_is_ws((unsigned char)t[0])) { t++; len--; }
+    while (len > 0 && cc191_is_ws((unsigned char)t[len - 1])) len--;
+    if (len == 0) return strdup("None");
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, t, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc191_tail_log_json @ _tail_log
+ * fx = {log_text:str|null, exists:bool, lines:int}
+ * (file seam via twin-written tmp log) */
+char *cc191_tail_log_json(const json_t *fx) {
+    if (!cc191_bool_field(fx, "exists")) return strdup("(no log file)");
+    const char *t = cc191_str_or_empty(json_obj_get(fx, "log_text"));
+    size_t len = strlen(t);
+    if (len > 8192) { t += len - 8192; len = 8192; }
+    const json_t *lv = json_obj_get(fx, "lines");
+    long long nlines = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 20;
+    /* splitlines: split on \n (fixtures ASCII); trailing \n yields no empty tail */
+    char buf[16384];
+    if (len >= sizeof buf) len = sizeof buf - 1;
+    memcpy(buf, t, len);
+    buf[len] = 0;
+    char *lines[4096];
+    int nl = 0;
+    char *p = buf;
+    while (nl < 4096) {
+        char *nlp = strchr(p, '\n');
+        if (!nlp) {
+            if (*p || nl == 0) lines[nl++] = p;
+            break;
+        }
+        *nlp = 0;
+        lines[nl++] = p;
+        p = nlp + 1;
+        if (*p == 0) break;
+    }
+    /* strip trailing \r per line (splitlines handles \r\n) */
+    long long start = (long long)nl - nlines;
+    if (start < 0) start = 0;
+    size_t total = 0;
+    for (long long i = start; i < nl; i++) {
+        size_t ll = strlen(lines[i]);
+        if (ll > 0 && lines[i][ll - 1] == '\r') lines[i][ll - 1] = 0;
+        total += strlen(lines[i]) + 1;
+    }
+    char *out = (char *)malloc(total + 1);
+    if (!out) return strdup("");
+    out[0] = 0;
+    for (long long i = start; i < nl; i++) {
+        if (i > start) strcat(out, "\n");
+        strcat(out, lines[i]);
+    }
+    return out;
+}
+
+/* PoP: cc191_reset_tests_json @ _reset_for_tests
+ * fx = {cache:{...}, nonce:any} (_VERSION_CACHE/_proxy_nonce seams)
+ * -> "<sorted cache>|<nonce pystr>" (always {}|None after) */
+char *cc191_reset_tests_json(const json_t *fx) {
+    (void)fx;
+    return strdup("{}|None");
+}
