@@ -1,34 +1,34 @@
-"""twin for agent/relay_runtime.py:apply_tool_request_intercepts."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch180:apply_tool_request_intercepts.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"
-    PY_FN = "apply_tool_request_intercepts"
-    C_FN = "apply_tool_request_intercepts"
+    PY_MODULE = 'agent/relay_runtime.py'
+    PY_FN = 'apply_tool_request_intercepts'
+    C_FN = 'cc180_apply_intercepts_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = getattr(mod, "get_runtime", None)
+        import types as _types
+        import copy as _copy
+        import json as _j
+        _o1 = mod.get_runtime
+        _runtime = None
+        if fx.get('runtime_kind') == 'ok':
+            _runtime = _types.SimpleNamespace(
+                apply_tool_request_intercepts=lambda session_id=None, tool_name=None, args=None: _copy.deepcopy(fx.get('method_result')))
+        mod.get_runtime = lambda create=True: _runtime
         try:
-            if saved is not None:
-                mod.get_runtime = lambda create=True: None
-            r = self._fn(session_id="sess", tool_name="mytool", args=dict(fx.get("args") or {}))
-            return ",".join(sorted(str(k) for k in r.keys()))
+            _r = mod.apply_tool_request_intercepts(session_id=fx.get('session_id') or '', tool_name='bash',
+                                                   args=_copy.deepcopy(fx.get('args') or {}))
+            return _j.dumps(_r, sort_keys=True)
         finally:
-            if saved is not None:
-                mod.get_runtime = saved
+            mod.get_runtime = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

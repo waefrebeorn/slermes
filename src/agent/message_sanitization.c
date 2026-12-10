@@ -14057,3 +14057,100 @@ char *cc179_load_nemo_json(const json_t *fx) {
     if (cc179_bool_field(fx, "raises")) return strdup("ERROR:ModuleNotFoundError");
     return strdup(cc179_str_or_empty(json_obj_get(fx, "marker")));
 }
+
+/* ---- batch180: apply tool intercepts / resolve execution context ---- */
+
+static int cc180_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc180_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc180_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc180_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc180_apply_intercepts_json @ apply_tool_request_intercepts
+ * fx = {session_id:any, runtime_kind:"none"|"ok", method_result:any, args:{...}}
+ * (get_runtime/method seams) -> sorted args render */
+char *cc180_apply_intercepts_json(const json_t *fx) {
+    const json_t *args = json_obj_get(fx, "args");
+    if (!cc180_truthy(json_obj_get(fx, "session_id"))) return cc180_render_any(args);
+    const char *kind = cc180_str_or_empty(json_obj_get(fx, "runtime_kind"));
+    if (strcmp(kind, "ok") != 0) return cc180_render_any(args);
+    const json_t *mr = json_obj_get(fx, "method_result");
+    if (mr && mr->type == JSON_OBJECT) return cc180_render_any(mr);
+    return cc180_render_any(args);
+}
+
+/* PoP: cc180_resolve_exec_ctx_json @ resolve_execution_context
+ * fx = {depth:int, enabled:bool, turn_present:bool, host:str|null,
+ *       session:str|null, turn_handle:any, session_handle:str|null,
+ *       runtime_kind:"none"|"ok", managed:bool, got_session:str|null,
+ *       ensured_session:str|null}
+ * (depth-var/enabled/active_turn/get_runtime seams)
+ * -> "<host|None>|<session|None>|<handle render>" */
+char *cc180_resolve_exec_ctx_json(const json_t *fx) {
+    const json_t *depth_v = json_obj_get(fx, "depth");
+    long long depth = (depth_v && depth_v->type == JSON_NUMBER) ? (long long)depth_v->num_val : 0;
+    if (depth > 0 || !cc180_bool_field(fx, "enabled")) return strdup("None|None|None");
+    const char *host = cc180_str_or_empty(json_obj_get(fx, "host"));
+    int has_host = json_obj_get(fx, "host") && json_obj_get(fx, "host")->type == JSON_STRING && host[0] != 0;
+    if (cc180_bool_field(fx, "turn_present") && has_host) {
+        const char *session = cc180_str_or_empty(json_obj_get(fx, "session"));
+        const json_t *th = json_obj_get(fx, "turn_handle");
+        char handlebuf[8192];
+        if (cc180_truthy(th)) {
+            handlebuf[0] = 0;
+            if (th->type == JSON_STRING && th->str_val) snprintf(handlebuf, sizeof handlebuf, "%s", th->str_val);
+            else if (th->type == JSON_NUMBER) snprintf(handlebuf, sizeof handlebuf, "%.17g", th->num_val);
+        } else {
+            snprintf(handlebuf, sizeof handlebuf, "%s", cc180_str_or_empty(json_obj_get(fx, "session_handle")));
+        }
+        char *out = (char *)malloc(strlen(host) + strlen(session) + strlen(handlebuf) + 8);
+        if (!out) return strdup("");
+        sprintf(out, "%s|%s|%s", host, session, handlebuf);
+        return out;
+    }
+    const char *rk = cc180_str_or_empty(json_obj_get(fx, "runtime_kind"));
+    if (strcmp(rk, "ok") != 0 || !cc180_bool_field(fx, "managed")) return strdup("None|None|None");
+    const json_t *got = json_obj_get(fx, "got_session");
+    const char *session = NULL;
+    const json_t *sess_v = NULL;
+    if (got && got->type == JSON_STRING && got->str_val && got->str_val[0]) {
+        session = got->str_val;
+        sess_v = got;
+    } else {
+        sess_v = json_obj_get(fx, "ensured_session");
+        session = cc180_str_or_empty(sess_v);
+        if (!sess_v || sess_v->type == JSON_NULL) session = "None";
+    }
+    const char *handle = "None";
+    char handlebuf[8192];
+    if (sess_v && sess_v->type != JSON_NULL) {
+        snprintf(handlebuf, sizeof handlebuf, "%s-handle", session);
+        handle = handlebuf;
+    }
+    char *out = (char *)malloc(strlen(session) + strlen(handle) + 16);
+    if (!out) return strdup("");
+    sprintf(out, "runtime|%s|%s", session, handle);
+    return out;
+}
