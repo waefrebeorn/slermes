@@ -18946,3 +18946,93 @@ char *cc211_resolve_accept_json(const json_t *fx) {
     }
     return strdup("False");
 }
+
+/* ---- batch212: shell hooks script path / load allowlist ---- */
+
+static int cc212_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc212_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc212_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc212_lower_dup(const char *s) {
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[n] = 0;
+    return out;
+}
+
+static int cc212_endswith_any(const char *s, const json_t *exts) {
+    if (!exts || exts->type != JSON_ARRAY) return 0;
+    char *low = cc212_lower_dup(s);
+    size_t sl = strlen(low);
+    int hit = 0;
+    for (size_t i = 0; i < exts->c.count; i++) {
+        const json_t *e = exts->c.items[i];
+        if (!e || e->type != JSON_STRING || !e->str_val) continue;
+        size_t el = strlen(e->str_val);
+        if (el <= sl && strcmp(low + sl - el, e->str_val) == 0) hit = 1;
+    }
+    free(low);
+    return hit;
+}
+
+/* PoP: cc212_command_script_path_json @ _command_script_path
+ * fx = {command:str, parts:[str]|null, split_raises:bool, extensions:[str]}
+ * (split_command_line/_SCRIPT_EXTENSIONS seams) */
+char *cc212_command_script_path_json(const json_t *fx) {
+    const char *command = cc212_str_or_empty(json_obj_get(fx, "command"));
+    if (cc212_bool_field(fx, "split_raises")) return strdup(command);
+    const json_t *parts = json_obj_get(fx, "parts");
+    const json_t *exts = json_obj_get(fx, "extensions");
+    if (!parts || parts->type != JSON_ARRAY || parts->c.count == 0) {
+        return strdup(command);
+    }
+    for (size_t i = 0; i < parts->c.count; i++) {
+        const char *p = cc212_str_or_empty(parts->c.items[i]);
+        if (cc212_endswith_any(p, exts)) return strdup(p);
+    }
+    for (size_t i = 0; i < parts->c.count; i++) {
+        const char *p = cc212_str_or_empty(parts->c.items[i]);
+        if (strchr(p, '/') || p[0] == '~') return strdup(p);
+    }
+    return strdup(cc212_str_or_empty(parts->c.items[0]));
+}
+
+/* PoP: cc212_load_allowlist_json @ load_allowlist
+ * fx = {exists:bool, file_text:str} (allowlist file seam via twin tmp file) */
+char *cc212_load_allowlist_json(const json_t *fx) {
+    json_t *skeleton = json_object();
+    json_set(skeleton, "approvals", json_array());
+    if (!cc212_bool_field(fx, "exists")) return cc212_render_any(skeleton);
+    json_t *raw = json_parse(cc212_str_or_empty(json_obj_get(fx, "file_text")), NULL);
+    if (!raw || raw->type != JSON_OBJECT) {
+        if (raw) json_free(raw);
+        return cc212_render_any(skeleton);
+    }
+    const json_t *approvals = json_obj_get(raw, "approvals");
+    if (!approvals || approvals->type != JSON_ARRAY) {
+        json_set(raw, "approvals", json_array());
+    }
+    char *r = cc212_render_any(raw);
+    json_free(raw);
+    json_free(skeleton);
+    return r;
+}
