@@ -10951,3 +10951,100 @@ char *cc160_timed_out_json(const json_t *fx) {
     const json_t *attr = json_obj_get(fx, "attr");
     return strdup(attr && attr->type == JSON_BOOL && attr->bool_val ? "True" : "False");
 }
+
+/* ---- batch161: stall fingerprint / attempt stalled ---- */
+
+static int cc161_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc161_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc161_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int cc161_to_double(const json_t *v, double *out) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *s = v->str_val;
+        while (*s == ' ' || *s == 9 || *s == 10 || *s == 13) s++;
+        char *endp = NULL;
+        double d = strtod(s, &endp);
+        if (endp == s) return 0;
+        while (endp && (*endp == ' ' || *endp == 9 || *endp == 10 || *endp == 13)) endp++;
+        if (endp && *endp) return 0;
+        *out = d;
+        return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc161_stall_fingerprint_json @ _stall_source_fingerprint
+ * fx = {summary_model:any, agent_model:any, messages:any, approx_tokens:any} */
+char *cc161_stall_fingerprint_json(const json_t *fx) {
+    char mbuf[8192];
+    const json_t *sm = json_obj_get(fx, "summary_model");
+    const json_t *am = json_obj_get(fx, "agent_model");
+    if (cc161_truthy(sm)) cc161_py_str(mbuf, sizeof mbuf, sm);
+    else if (cc161_truthy(am)) cc161_py_str(mbuf, sizeof mbuf, am);
+    else mbuf[0] = 0;
+    const json_t *messages = json_obj_get(fx, "messages");
+    long long n = (messages && messages->type == JSON_ARRAY) ? (long long)messages->c.count : 0;
+    const json_t *at = json_obj_get(fx, "approx_tokens");
+    const json_t *eff = cc161_truthy(at) ? at : NULL;
+    long long tokens = 0;
+    if (eff) {
+        long long tv = 0;
+        if (cc136_to_ll(eff, &tv)) tokens = tv;
+    }
+    char *out = (char *)malloc(strlen(mbuf) + 64);
+    if (!out) return strdup("");
+    sprintf(out, "msgs=%lld:tokens=%lld:model=%s", n, tokens, mbuf);
+    return out;
+}
+
+/* PoP: cc161_attempt_stalled_json @ compression_attempt_stalled
+ * fx = {fence_present:bool, fence_seconds:any, fence_raises:bool,
+ *       started_at:any, idle:any, idle_default:any, monotonic:number}
+ * (resolve-timeouts/fence/time seams) */
+char *cc161_attempt_stalled_json(const json_t *fx) {
+    const json_t *idle_v = json_obj_get(fx, "idle");
+    if (!idle_v || idle_v->type == JSON_NULL) idle_v = json_obj_get(fx, "idle_default");
+    double idle = 0;
+    if (!cc161_to_double(idle_v, &idle)) return strdup("False");
+    if (idle <= 0) return strdup("False");
+    if (cc161_bool_field(fx, "fence_present")) {
+        if (cc161_bool_field(fx, "fence_raises")) return strdup("False");
+        double secs = 0;
+        if (!cc161_to_double(json_obj_get(fx, "fence_seconds"), &secs)) return strdup("False");
+        return strdup(secs >= idle ? "True" : "False");
+    }
+    double started = 0;
+    if (!cc161_to_double(json_obj_get(fx, "started_at"), &started)) return strdup("False");
+    const json_t *mono_v = json_obj_get(fx, "monotonic");
+    double mono = (mono_v && mono_v->type == JSON_NUMBER) ? mono_v->num_val : 0.0;
+    return strdup((mono - started) >= idle ? "True" : "False");
+}

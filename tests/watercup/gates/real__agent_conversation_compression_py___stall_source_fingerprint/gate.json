@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_stall_source_fingerprint",
+  "c_fn": "cc161_stall_fingerprint_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_stall_source_fingerprint",
   "inputs": [
-    "{\"model\": \"m1\", \"messages\": [{\"role\": \"user\"}], \"approx_tokens\": 42, \"expected\": \"msgs=1:tokens=42:model=m1\"}"
+    "{\"fx_hex\": \"7b2273756d6d6172795f6d6f64656c223a20226770742d352d6d696e69222c20226167656e745f6d6f64656c223a20226770742d35222c20226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202261227d5d2c2022617070726f785f746f6b656e73223a2031323334357d\"}",
+    "{\"fx_hex\": \"7b2273756d6d6172795f6d6f64656c223a206e756c6c2c20226167656e745f6d6f64656c223a20226770742d35222c20226d65737361676573223a20226e6f74616c697374222c2022617070726f785f746f6b656e73223a2022393939227d\"}",
+    "{\"fx_hex\": \"7b2273756d6d6172795f6d6f64656c223a2022222c20226167656e745f6d6f64656c223a206e756c6c2c20226d65737361676573223a205b5d2c2022617070726f785f746f6b656e73223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Stall source fingerprint composition."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc161_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; model/fence/time seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Stall source fingerprint composition.",
+  "previous_classification": "STUB_GATE"
 }
