@@ -15542,3 +15542,174 @@ char *cc187_heal_stats_json(const json_t *fx) {
     json_free(result);
     return out;
 }
+
+/* ---- batch188: cache plan / drop thinking merge ---- */
+
+static int cc188_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc188_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc188_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc188_join2(const char *a, const char *b) {
+    char *out = (char *)malloc(strlen(a) + strlen(b) + 2);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", a, b);
+    return out;
+}
+
+/* PoP: cc188_plan_cache_json @ plan_cache_sections_for_destination
+ * fx = {messages:any, tools:any, should_cache:bool, native_layout:bool,
+ *       stripped_tools:any, plan_messages:any, plan_tools:any}
+ * (stub/policy/prompt_caching seams) */
+char *cc188_plan_cache_json(const json_t *fx) {
+    char *mr;
+    char *tr;
+    if (!cc188_bool_field(fx, "should_cache")) {
+        mr = cc188_render_any(json_obj_get(fx, "messages"));
+        tr = cc188_render_any(json_obj_get(fx, "stripped_tools"));
+    } else {
+        mr = cc188_render_any(json_obj_get(fx, "plan_messages"));
+        tr = cc188_render_any(json_obj_get(fx, "plan_tools"));
+    }
+    char *out = cc188_join2(mr, tr);
+    free(mr);
+    free(tr);
+    return out;
+}
+
+static int cc188_role_is(const json_t *m, const char *role) {
+    if (!m || m->type != JSON_OBJECT) return 0;
+    const json_t *r = json_obj_get(m, "role");
+    return r && r->type == JSON_STRING && r->str_val && strcmp(r->str_val, role) == 0;
+}
+
+/* _merge_user_content mirror: returns NULL for unmergeable; sets *out */
+static json_t *cc188_merge_user_content(const json_t *prev_c, const json_t *cur_c) {
+    int pstr = prev_c && prev_c->type == JSON_STRING;
+    int cstr = cur_c && cur_c->type == JSON_STRING;
+    int plist = prev_c && prev_c->type == JSON_ARRAY;
+    int clist = cur_c && cur_c->type == JSON_ARRAY;
+    if (pstr && cstr) {
+        const char *p = prev_c->str_val ? prev_c->str_val : "";
+        const char *c = cur_c->str_val ? cur_c->str_val : "";
+        char *out = (char *)malloc(strlen(p) + strlen(c) + 4);
+        if (!out) return NULL;
+        sprintf(out, "%s%s%s", p, (p[0] && c[0]) ? "\n\n" : "", c);
+        json_t *r = json_string(out);
+        free(out);
+        return r;
+    }
+    if (plist && clist) {
+        json_t *r = json_array();
+        for (size_t i = 0; i < prev_c->c.count; i++) json_array_append(r, json_copy(prev_c->c.items[i]));
+        for (size_t i = 0; i < cur_c->c.count; i++) json_array_append(r, json_copy(cur_c->c.items[i]));
+        return r;
+    }
+    if (plist && cstr) {
+        json_t *r = json_array();
+        for (size_t i = 0; i < prev_c->c.count; i++) json_array_append(r, json_copy(prev_c->c.items[i]));
+        const char *c = cur_c->str_val ? cur_c->str_val : "";
+        if (c[0]) {
+            json_t *blk = json_object();
+            json_set(blk, "type", json_string("text"));
+            json_set(blk, "text", json_string(c));
+            json_array_append(r, blk);
+        }
+        return r;
+    }
+    if (pstr && clist) {
+        json_t *r = json_array();
+        const char *p = prev_c->str_val ? prev_c->str_val : "";
+        if (p[0]) {
+            json_t *blk = json_object();
+            json_set(blk, "type", json_string("text"));
+            json_set(blk, "text", json_string(p));
+            json_array_append(r, blk);
+        }
+        for (size_t i = 0; i < cur_c->c.count; i++) json_array_append(r, json_copy(cur_c->c.items[i]));
+        return r;
+    }
+    return NULL;
+}
+
+/* PoP: cc188_drop_thinking_json @ drop_thinking_only_and_merge_users
+ * fx = {messages:[...], thinking_idx:[int], drop_codex:bool, marker:str|null}
+ * (_is_thinking_only_assistant seam by call order) -> sorted render */
+char *cc188_drop_thinking_json(const json_t *fx) {
+    const json_t *msgs = json_obj_get(fx, "messages");
+    if (!msgs || msgs->type != JSON_ARRAY || msgs->c.count == 0) {
+        return cc188_render_any(msgs);
+    }
+    const json_t *tidx = json_obj_get(fx, "thinking_idx");
+    const json_t *marker_v = json_obj_get(fx, "marker");
+    int has_marker = marker_v && marker_v->type == JSON_STRING;
+    const char *marker = cc188_str_or_empty(marker_v);
+    json_t *merged = json_array();
+    long long dropped = 0;
+    long long merges = 0;
+    for (size_t i = 0; i < msgs->c.count; i++) {
+        const json_t *m = msgs->c.items[i];
+        int is_thinking = 0;
+        if (tidx && tidx->type == JSON_ARRAY) {
+            for (size_t j = 0; j < tidx->c.count; j++) {
+                const json_t *p = tidx->c.items[j];
+                if (p && p->type == JSON_NUMBER && (size_t)p->num_val == i) is_thinking = 1;
+            }
+        }
+        int is_nudge = 0;
+        if (has_marker && cc188_role_is(m, "user") && m->type == JSON_OBJECT) {
+            const json_t *c = json_obj_get(m, "content");
+            if (c && c->type == JSON_STRING && c->str_val && strcmp(c->str_val, marker) == 0) is_nudge = 1;
+        }
+        if (is_nudge || is_thinking) {
+            dropped++;
+            continue;
+        }
+        json_t *prev = merged->c.count ? merged->c.items[merged->c.count - 1] : NULL;
+        json_t *merged_content = NULL;
+        if (prev && cc188_role_is(prev, "user") && cc188_role_is(m, "user")) {
+            const json_t *pc = json_obj_get(prev, "content");
+            const json_t *mc = (m->type == JSON_OBJECT) ? json_obj_get(m, "content") : NULL;
+            /* .get("content", "") defaults */
+            static const char empty_str[1] = "";
+            json_t tmp_p, tmp_c;
+            const json_t *pa = pc ? pc : &tmp_p;
+            const json_t *ca = mc ? mc : &tmp_c;
+            if (!pc) { tmp_p.type = JSON_STRING; tmp_p.str_val = (char *)empty_str; }
+            if (!mc) { tmp_c.type = JSON_STRING; tmp_c.str_val = (char *)empty_str; }
+            merged_content = cc188_merge_user_content(pa, ca);
+        }
+        if (!merged_content) {
+            json_array_append(merged, json_copy(m));
+        } else {
+            json_t *replacement = json_copy(prev);
+            json_set(replacement, "content", merged_content);
+            json_free(prev);
+            merged->c.items[merged->c.count - 1] = replacement;
+            merges++;
+        }
+    }
+    json_t *result;
+    if (dropped == 0 && merges == 0) {
+        result = json_copy(msgs);
+        json_free(merged);
+    } else {
+        result = merged;
+    }
+    char *out = cc188_render_any(result);
+    json_free(result);
+    return out;
+}
