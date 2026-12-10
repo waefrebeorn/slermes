@@ -23407,3 +23407,180 @@ char *cc236_get_pending_json(const json_t *fx) {
     free(rr);
     return out;
 }
+
+/* ---- batch237: gateway base build_source ---- */
+
+static char *cc237_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc237_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc237_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc237_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc237_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static json_t *cc237_opt(const json_t *v) {
+    if (!cc237_truthy(v)) return json_null();
+    char buf[8192];
+    cc237_py_str(buf, sizeof buf, v);
+    return json_string(buf);
+}
+
+static json_t *cc237_copy_or_null(const json_t *v) {
+    return v ? json_copy(v) : json_null();
+}
+
+/* PoP: cc237_build_source_json @ BasePlatformAdapter.build_source
+ * fx = {args:{...}, platform_value:str, owner_profile:str|null,
+ *       has_runner:bool, runner_kind:"value"|"reject"|"raises",
+ *       runner_profile:str|null, rejected_profile:str|null, bot_user:any}
+ * (configured_bot_user/runner seams)
+ * -> dumps of SessionSource fields (+_rejected_route_profile, transport marker) */
+char *cc237_build_source_json(const json_t *fx) {
+    const json_t *a = json_obj_get(fx, "args");
+    json_t *out = json_object();
+    /* defaults */
+    json_set(out, "chat_name", json_null());
+    json_set(out, "chat_type", json_string("dm"));
+    json_set(out, "user_id", json_null());
+    json_set(out, "user_name", json_null());
+    json_set(out, "thread_id", json_null());
+    json_set(out, "chat_topic", json_null());
+    json_set(out, "user_id_alt", json_null());
+    json_set(out, "chat_id_alt", json_null());
+    json_set(out, "is_bot", json_bool(0));
+    json_set(out, "scope_id", json_null());
+    json_set(out, "guild_id", json_null());
+    json_set(out, "parent_chat_id", json_null());
+    json_set(out, "message_id", json_null());
+    json_set(out, "role_authorized", json_bool(0));
+    json_set(out, "profile", json_null());
+    json_set(out, "profile_route_rejected", json_bool(0));
+    json_set(out, "auto_thread_created", json_bool(0));
+    json_set(out, "auto_thread_initial_name", json_null());
+    json_set(out, "prospective_thread_id", json_null());
+    json_set(out, "shared_session", json_bool(0));
+    json_set(out, "delivered_via_upstream_relay", json_bool(0));
+    json_set(out, "detached_route", json_null());
+    /* platform rendered as enum name */
+    {
+        const char *pv = cc237_str_or_empty(json_obj_get(fx, "platform_value"));
+        char up[256];
+        size_t i = 0;
+        for (; pv[i] && i < sizeof up - 1; i++) {
+            char c = pv[i];
+            up[i] = (c >= 'a' && c <= 'z') ? (char)(c - 32) : c;
+        }
+        up[i] = 0;
+        char buf[512];
+        snprintf(buf, sizeof buf, "Platform.%s", up);
+        json_set(out, "platform", json_string(buf));
+    }
+    const json_t *chat_id_v = a ? json_obj_get(a, "chat_id") : NULL;
+    if (chat_id_v && chat_id_v->type == JSON_NULL) return strdup("ERROR:TypeError");
+    {
+        char buf[8192];
+        cc237_py_str(buf, sizeof buf, chat_id_v);
+        json_set(out, "chat_id", json_string(buf));
+    }
+    if (a && a->type == JSON_OBJECT) {
+        if (json_obj_get(a, "chat_name")) json_set(out, "chat_name", json_copy(json_obj_get(a, "chat_name")));
+        if (json_obj_get(a, "chat_type")) json_set(out, "chat_type", json_copy(json_obj_get(a, "chat_type")));
+        /* user_id: None if None or "" else str() */
+        const json_t *uid = json_obj_get(a, "user_id");
+        if (uid && !(uid->type == JSON_NULL || (uid->type == JSON_STRING && uid->str_val && uid->str_val[0] == 0))) {
+            char buf[8192];
+            cc237_py_str(buf, sizeof buf, uid);
+            json_set(out, "user_id", json_string(buf));
+        }
+        if (json_obj_get(a, "user_name")) json_set(out, "user_name", json_copy(json_obj_get(a, "user_name")));
+        json_set(out, "thread_id", cc237_opt(json_obj_get(a, "thread_id")));
+        /* chat_topic: (x or "").strip() or None */
+        const json_t *ct = json_obj_get(a, "chat_topic");
+        if (cc237_truthy(ct)) {
+            if (ct->type != JSON_STRING) return strdup("ERROR:AttributeError");
+            char *st = cc237_strip_dup(ct->str_val ? ct->str_val : "");
+            json_set(out, "chat_topic", st[0] ? json_string(st) : json_null());
+            free(st);
+        }
+        if (json_obj_get(a, "user_id_alt")) json_set(out, "user_id_alt", json_copy(json_obj_get(a, "user_id_alt")));
+        if (json_obj_get(a, "chat_id_alt")) json_set(out, "chat_id_alt", json_copy(json_obj_get(a, "chat_id_alt")));
+        /* is_bot or configured_bot_user */
+        const json_t *ib = json_obj_get(a, "is_bot");
+        if (cc237_truthy(ib)) json_set(out, "is_bot", json_copy(ib));
+        else json_set(out, "is_bot", cc237_copy_or_null(json_obj_get(fx, "bot_user")));
+        json_set(out, "scope_id", cc237_opt(json_obj_get(a, "scope_id")));
+        json_set(out, "guild_id", cc237_opt(json_obj_get(a, "guild_id")));
+        json_set(out, "parent_chat_id", cc237_opt(json_obj_get(a, "parent_chat_id")));
+        json_set(out, "message_id", cc237_opt(json_obj_get(a, "message_id")));
+        if (json_obj_get(a, "role_authorized")) json_set(out, "role_authorized", json_copy(json_obj_get(a, "role_authorized")));
+        if (json_obj_get(a, "auto_thread_created")) json_set(out, "auto_thread_created", json_copy(json_obj_get(a, "auto_thread_created")));
+        if (json_obj_get(a, "auto_thread_initial_name")) json_set(out, "auto_thread_initial_name", json_copy(json_obj_get(a, "auto_thread_initial_name")));
+    }
+    const json_t *owner_v = json_obj_get(fx, "owner_profile");
+    const char *owner_profile = NULL;
+    if (owner_v && owner_v->type != JSON_NULL) owner_profile = cc237_str_or_empty(owner_v);
+    int rejected = 0;
+    const char *rejected_profile = NULL;
+    const json_t *has_runner_v = json_obj_get(fx, "has_runner");
+    int has_runner = has_runner_v && has_runner_v->type == JSON_BOOL && has_runner_v->bool_val;
+    if (has_runner) {
+        const char *rk = cc237_str_or_empty(json_obj_get(fx, "runner_kind"));
+        if (strcmp(rk, "reject") == 0) {
+            rejected = 1;
+            const json_t *rp2 = json_obj_get(fx, "rejected_profile");
+            rejected_profile = (rp2 && rp2->type != JSON_NULL) ? cc237_str_or_empty(rp2) : NULL;
+        } else if (strcmp(rk, "value") == 0) {
+            const json_t *rp3 = json_obj_get(fx, "runner_profile");
+            if (cc237_truthy(rp3)) owner_profile = cc237_str_or_empty(rp3);
+        }
+        /* raises: profile stays owner_profile */
+    }
+    json_set(out, "profile", owner_profile ? json_string(owner_profile) : json_null());
+    json_set(out, "profile_route_rejected", json_bool(rejected ? 1 : 0));
+    json_set(out, "_rejected_route_profile", rejected_profile ? json_string(rejected_profile) : json_null());
+    json_set(out, "_transport_set", json_bool(1));
+    char *r = cc237_render_any(out);
+    json_free(out);
+    return r;
+}

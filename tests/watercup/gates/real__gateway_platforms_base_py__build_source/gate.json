@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_build_source_core",
+  "c_fn": "cc237_build_source_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "build_source",
   "inputs": [
-    "{\"platform\": \"discord\", \"chat_id\": \"123\", \"chat_type\": \"dm\", \"user_id\": \"u1\", \"thread_id\": null, \"chat_topic\": \"  topic  \", \"scope_id\": null, \"guild_id\": null, \"parent_chat_id\": null, \"message_id\": \"m1\", \"is_bot\": false, \"configured_bot\": true, \"owner_profile\": \"work\", \"profile\": \"work\"}"
+    "{\"fx_hex\": \"7b2261726773223a207b22636861745f6964223a2022313233222c2022757365725f6964223a20227539227d2c2022706c6174666f726d5f76616c7565223a202274656c656772616d222c20226f776e65725f70726f66696c65223a206e756c6c2c20226861735f72756e6e6572223a2066616c73652c202272756e6e65725f6b696e64223a202276616c7565222c202272756e6e65725f70726f66696c65223a206e756c6c2c202272656a65637465645f70726f66696c65223a206e756c6c2c2022626f745f75736572223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/base_cores.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

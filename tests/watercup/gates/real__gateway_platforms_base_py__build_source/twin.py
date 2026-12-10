@@ -1,49 +1,63 @@
-"""twin for gateway/platforms/base.py:build_source."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch237:build_source.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "build_source"
-    C_FN = "gw_build_source_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = 'build_source'
+    C_FN = 'cc237_build_source_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
+        import copy as _copy, json as _j, types as _types, dataclasses as _dc
         import gateway.bot_loop_guard as _blg
-        saved_bot = _blg.configured_bot_user
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        from gateway.config import Platform as _Platform
-        R.platform = _Platform[(fx.get("platform") or "LOCAL").upper()]
-        R.gateway_runner = None
-        R._owner_profile = fx.get("owner_profile")
-        R.config = None
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
         try:
-            _blg.configured_bot_user = lambda cfg, uid: bool(fx.get("configured_bot"))
-            r = R.build_source(fx.get("chat_id") or "", fx.get("chat_name"), fx.get("chat_type") or "dm", fx.get("user_id"), fx.get("user_name"), fx.get("thread_id"), fx.get("chat_topic"), fx.get("user_id_alt"), fx.get("chat_id_alt"), bool(fx.get("is_bot")), fx.get("scope_id"), fx.get("guild_id"), fx.get("parent_chat_id"), fx.get("message_id"), bool(fx.get("role_authorized")), bool(fx.get("auto_thread_created")), fx.get("auto_thread_initial_name"))
-            return "|".join([str(r.platform.value), str(r.chat_id), str(r.chat_type), str(r.user_id or "none"), str(r.thread_id or "none"), str(r.chat_topic or "none"), str(r.scope_id or "none"), str(r.guild_id or "none"), str(r.parent_chat_id or "none"), str(r.message_id or "none"), "1" if r.is_bot else "0", str(r.profile or "none")])
+            _obj.platform = mod.Platform(fx.get('platform_value') or '')
+        except Exception:
+            _obj.platform = _types.SimpleNamespace(value=fx.get('platform_value') or '')
+        _obj._owner_profile = fx.get('owner_profile')
+        _obj.config = None
+        if fx.get('has_runner'):
+            _kind = fx.get('runner_kind') or 'value'
+            def _resolve(source, adapter_profile=None):
+                if _kind == 'reject':
+                    from gateway.profile_routing import ProfileRouteRejected
+                    _e = ProfileRouteRejected.__new__(ProfileRouteRejected)
+                    _e.profile = fx.get('rejected_profile')
+                    raise _e
+                if _kind == 'raises':
+                    raise RuntimeError('boom')
+                return fx.get('runner_profile')
+            _obj.gateway_runner = _types.SimpleNamespace(_profile_name_for_source=_resolve)
+        else:
+            _obj.gateway_runner = None
+        _o1 = getattr(_blg, 'configured_bot_user', None)
+        if _o1 is not None:
+            _blg.configured_bot_user = lambda cfg, uid: _copy.deepcopy(fx.get('bot_user'))
+        try:
+            _args = _copy.deepcopy(fx.get('args') or {})
+            _src = _obj.build_source(**_args)
+            _fields = {f.name: getattr(_src, f.name) for f in _dc.fields(_src)}
+            _fields['platform'] = f"Platform.{_src.platform.name}" if hasattr(_src.platform, 'name') else str(_src.platform)
+            _fields['_rejected_route_profile'] = getattr(_src, '_rejected_route_profile', None)
+            _fields['_transport_set'] = getattr(_src, '_transport_adapter_ref', None) is not None
+            _fields.pop('_transport_adapter_ref', None)
+            return _j.dumps(_fields, sort_keys=True, default=str)
         finally:
-            _blg.configured_bot_user = saved_bot
+            if _o1 is not None:
+                _blg.configured_bot_user = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
