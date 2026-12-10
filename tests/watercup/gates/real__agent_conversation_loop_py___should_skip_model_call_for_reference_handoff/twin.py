@@ -1,40 +1,33 @@
-"""twin for agent/conversation_loop.py:_should_skip_model_call_for_reference_handoff."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch143:_should_skip_model_call_for_reference_handoff.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
-    PY_FN = "_should_skip_model_call_for_reference_handoff"
-    C_FN = "_should_skip_model_call_for_reference_handoff"
+    PY_MODULE = 'agent/conversation_loop.py'
+    PY_FN = '_should_skip_model_call_for_reference_handoff'
+    C_FN = 'cc143_should_skip_handoff_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("agent.context_compressor_handoff_drive")
-        stub.reference_handoff_would_drive_next_model_call = lambda msgs: False
-        saved_hd = sys.modules.get("agent.context_compressor_handoff_drive")
-        had_fn = saved_hd is not None and hasattr(saved_hd, "reference_handoff_would_drive_next_model_call")
-        saved_fn = getattr(saved_hd, "reference_handoff_would_drive_next_model_call", None) if had_fn else None
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        import json as _j
+        import agent.context_compressor_handoff_drive as _hd
+        _oa = mod.append_message
+        mod.append_message = lambda msgs, m: msgs.append(m)
+        _od = _hd.reference_handoff_would_drive_next_model_call
+        _hd.reference_handoff_would_drive_next_model_call = lambda msgs: bool(fx.get('drives'))
+        _msgs = _copy.deepcopy(fx.get('messages') or [])
         try:
-            if saved_hd is None:
-                sys.modules["agent.context_compressor_handoff_drive"] = stub
-            elif had_fn:
-                saved_hd.reference_handoff_would_drive_next_model_call = stub.reference_handoff_would_drive_next_model_call
-            return str(self._fn(fx.get("messages") or [], fx.get("user_message") or "ask"))
+            _r = mod._should_skip_model_call_for_reference_handoff(_msgs, _copy.deepcopy(fx.get('user_message')))
+            return f"{_r}|{_j.dumps(_msgs, sort_keys=True)}"
         finally:
-            if saved_hd is None:
-                sys.modules.pop("agent.context_compressor_handoff_drive", None)
-            elif had_fn:
-                saved_hd.reference_handoff_would_drive_next_model_call = saved_fn
+            mod.append_message = _oa
+            _hd.reference_handoff_would_drive_next_model_call = _od
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

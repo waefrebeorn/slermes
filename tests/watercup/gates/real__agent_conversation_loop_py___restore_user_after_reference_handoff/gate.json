@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_restore_user_after_reference_handoff",
+  "c_fn": "cc143_restore_handoff_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_restore_user_after_reference_handoff",
   "inputs": [
-    "{\"messages\": [], \"user_message\": \"ask\", \"expected\": \"True|1\"}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202268616e646f6666227d5d2c2022757365725f6d657373616765223a20227265616c2061736b227d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20227265616c2061736b227d5d2c2022757365725f6d657373616765223a20227265616c2061736b227d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b5d2c2022757365725f6d657373616765223a2022202020227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc143_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; append/drive-probe seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "conversation_loop_restore_user_after_reference_handoff"
   ],
-  "note": "PORTED (measured shape). Restore user after reference handoff append arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Restore user after reference handoff append arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

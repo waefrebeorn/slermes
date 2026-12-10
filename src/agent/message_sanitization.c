@@ -7995,3 +7995,186 @@ char *cc142_maybe_inject_wrapup_json(const json_t *fx) {
     json_free(messages);
     return out;
 }
+
+/* ---- batch143: reference handoff restore/skip/peel ---- */
+
+static int cc143_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc143_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static void cc143_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int cc143_json_equal(const json_t *a, const json_t *b) {
+    int an = !a || a->type == JSON_NULL;
+    int bn = !b || b->type == JSON_NULL;
+    if (an || bn) return an && bn;
+    if (a->type == JSON_STRING && b->type == JSON_STRING) {
+        return strcmp(a->str_val ? a->str_val : "", b->str_val ? b->str_val : "") == 0;
+    }
+    if (a->type == JSON_NUMBER && b->type == JSON_NUMBER) return a->num_val == b->num_val;
+    if (a->type == JSON_BOOL && b->type == JSON_BOOL) return a->bool_val == b->bool_val;
+    if (a->type != b->type) return 0;
+    if (a->type == JSON_ARRAY) {
+        if (a->c.count != b->c.count) return 0;
+        for (size_t i = 0; i < a->c.count; i++) {
+            if (!cc143_json_equal(a->c.items[i], b->c.items[i])) return 0;
+        }
+        return 1;
+    }
+    if (a->type == JSON_OBJECT) {
+        if (a->c.count != b->c.count) return 0;
+        for (size_t i = 0; i < a->c.count; i++) {
+            const json_t *bv = json_obj_get(b, a->c.keys[i]);
+            if (!bv || !cc143_json_equal(a->c.items[i], bv)) return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+static char *cc143_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc143_restore(json_t *messages, const json_t *user_message) {
+    int restorable = 0;
+    if (user_message && user_message->type == JSON_STRING && user_message->str_val) {
+        const char *s = user_message->str_val;
+        while (*s && cc143_is_ws((unsigned char)*s)) s++;
+        restorable = *s != 0;
+    } else if (user_message && user_message->type == JSON_ARRAY) {
+        restorable = user_message->c.count > 0;
+    }
+    if (!restorable) return 0;
+    const json_t *last = (messages && messages->type == JSON_ARRAY && messages->c.count > 0)
+        ? messages->c.items[messages->c.count - 1] : NULL;
+    if (last && last->type == JSON_OBJECT) {
+        const json_t *role = json_obj_get(last, "role");
+        if (role && role->type == JSON_STRING && role->str_val && strcmp(role->str_val, "user") == 0 &&
+            cc143_json_equal(json_obj_get(last, "content"), user_message)) {
+            return 0;
+        }
+    }
+    json_t *entry = json_object();
+    json_set(entry, "role", json_string("user"));
+    json_set(entry, "content", json_copy(user_message));
+    json_append(messages, entry);
+    return 1;
+}
+
+/* PoP: cc143_restore_handoff_json @ _restore_user_after_reference_handoff
+ * fx = {messages:[...], user_message:any} (append_message seam)
+ * -> "<bool>|<sorted messages>" */
+char *cc143_restore_handoff_json(const json_t *fx) {
+    json_t *messages = json_copy(json_obj_get(fx, "messages"));
+    if (!messages || messages->type != JSON_ARRAY) {
+        if (messages) json_free(messages);
+        messages = json_array();
+    }
+    int r = cc143_restore(messages, json_obj_get(fx, "user_message"));
+    char *rendered = cc143_render_any(messages);
+    char *out = (char *)malloc(strlen(rendered) + 8);
+    if (!out) { free(rendered); json_free(messages); return strdup(""); }
+    sprintf(out, "%s|%s", r ? "True" : "False", rendered);
+    free(rendered);
+    json_free(messages);
+    return out;
+}
+
+/* PoP: cc143_should_skip_handoff_json @ _should_skip_model_call_for_reference_handoff
+ * fx = {messages:[...], user_message:any, drives:bool} (drive-probe seam)
+ * -> "<bool>|<sorted messages>" (restore short-circuits when not driving) */
+char *cc143_should_skip_handoff_json(const json_t *fx) {
+    json_t *messages = json_copy(json_obj_get(fx, "messages"));
+    if (!messages || messages->type != JSON_ARRAY) {
+        if (messages) json_free(messages);
+        messages = json_array();
+    }
+    const json_t *dv = json_obj_get(fx, "drives");
+    int drives = dv && dv->type == JSON_BOOL && dv->bool_val;
+    int result = 0;
+    if (drives) {
+        int restored = cc143_restore(messages, json_obj_get(fx, "user_message"));
+        result = !restored;
+    }
+    char *rendered = cc143_render_any(messages);
+    char *out = (char *)malloc(strlen(rendered) + 8);
+    if (!out) { free(rendered); json_free(messages); return strdup(""); }
+    sprintf(out, "%s|%s", result ? "True" : "False", rendered);
+    free(rendered);
+    json_free(messages);
+    return out;
+}
+
+/* PoP: cc143_peel_moa_guidance_json @ _peel_moa_guidance (via moa_loop.peel_reference_guidance)
+ * fx = {messages:[...], guidance:any} -> sorted messages */
+char *cc143_peel_moa_guidance_json(const json_t *fx) {
+    const json_t *guidance = json_obj_get(fx, "guidance");
+    json_t *messages = json_copy(json_obj_get(fx, "messages"));
+    if (!messages || messages->type != JSON_ARRAY) {
+        char *out = cc143_render_any(messages);
+        if (messages) json_free(messages);
+        return out;
+    }
+    int drop_last = 0;
+    if (cc143_truthy(guidance) && messages->c.count > 0) {
+        char gbuf[8192];
+        cc143_py_str(gbuf, sizeof gbuf, guidance);
+        const json_t *last = messages->c.items[messages->c.count - 1];
+        if (last && last->type == JSON_OBJECT) {
+            const json_t *role = json_obj_get(last, "role");
+            if (role && role->type == JSON_STRING && role->str_val && strcmp(role->str_val, "user") == 0) {
+                const json_t *content = json_obj_get(last, "content");
+                if (content && content->type == JSON_STRING && content->str_val &&
+                    strcmp(content->str_val, gbuf) == 0) {
+                    drop_last = 1;
+                } else if (content && content->type == JSON_ARRAY && content->c.count == 1) {
+                    const json_t *part = content->c.items[0];
+                    if (part && part->type == JSON_OBJECT) {
+                        const json_t *ptype = json_obj_get(part, "type");
+                        const char *ptype_s = (ptype && ptype->type == JSON_STRING && ptype->str_val) ? ptype->str_val : "text";
+                        const json_t *ptext = json_obj_get(part, "text");
+                        const char *ptext_s = (ptext && ptext->type == JSON_STRING && ptext->str_val) ? ptext->str_val : "";
+                        if (strcmp(ptype_s, "text") == 0 && strcmp(ptext_s, gbuf) == 0) drop_last = 1;
+                    }
+                }
+            }
+        }
+    }
+    if (drop_last) {
+        json_t *last = messages->c.items[messages->c.count - 1];
+        json_free(last);
+        messages->c.count--;
+    }
+    char *out = cc143_render_any(messages);
+    json_free(messages);
+    return out;
+}
