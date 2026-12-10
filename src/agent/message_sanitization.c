@@ -20266,3 +20266,392 @@ char *cc220_render_candidates_json(const json_t *fx) {
     out[pos] = 0;
     return out;
 }
+
+/* ---- batch221: curator render report / auto transitions ---- */
+
+static int cc221_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc221_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc221_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc221_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc221_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static long long cc221_get_int(const json_t *obj, const char *key, long long dflt) {
+    const json_t *v = (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL;
+    if (!v || v->type == JSON_NULL) return dflt;
+    if (v->type == JSON_NUMBER) return (long long)v->num_val;
+    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    return dflt;
+}
+
+static void cc221_join_lines(char *out, size_t cap, json_t *lines) {
+    out[0] = 0;
+    if (!lines || lines->type != JSON_ARRAY) return;
+    for (size_t i = 0; i < lines->c.count; i++) {
+        if (i > 0) strncat(out, "\n", cap - strlen(out) - 1);
+        strncat(out, cc221_str_or_empty(lines->c.items[i]), cap - strlen(out) - 1);
+    }
+}
+
+static void cc221_pushf(json_t *lines, char *buf, size_t cap) {
+    json_array_append(lines, json_string(buf));
+    (void)cap;
+}
+
+/* PoP: cc221_render_report_json @ _render_report_markdown
+ * fx = {p:{...}, sections:[[key,title,intro,show,hint]], render_map:{"key:idx":[lines]}}
+ * (_REPORT_SECTIONS seam) */
+char *cc221_render_report_json(const json_t *fx) {
+    const json_t *p = json_obj_get(fx, "p");
+    json_t *lines = json_array();
+    char buf[16384];
+    long long dur = cc221_get_int(p, "duration_seconds", 0);
+    if (p && p->type == JSON_OBJECT) {
+        const json_t *dv = json_obj_get(p, "duration_seconds");
+        if (!cc221_truthy(dv)) dur = 0;
+    }
+    long long mins = dur / 60;
+    long long secs = dur % 60;
+    char dur_label[64];
+    if (mins) snprintf(dur_label, sizeof dur_label, "%lldm %llds", mins, secs);
+    else snprintf(dur_label, sizeof dur_label, "%llds", secs);
+    const json_t *counts = (p && p->type == JSON_OBJECT) ? json_obj_get(p, "counts") : NULL;
+    const json_t *auto_t = (p && p->type == JSON_OBJECT) ? json_obj_get(p, "auto_transitions") : NULL;
+    const json_t *tc_counts = (p && p->type == JSON_OBJECT) ? json_obj_get(p, "tool_call_counts") : NULL;
+    const json_t *error_v = (p && p->type == JSON_OBJECT) ? json_obj_get(p, "llm_error") : NULL;
+    int has_error = cc221_truthy(error_v);
+    char eb[8192];
+    cc221_py_str(eb, sizeof eb, error_v);
+    snprintf(buf, sizeof buf, "# Curator run — %s\n", cc221_str_or_empty(json_obj_get(p, "started_at")));
+    cc221_pushf(lines, buf, sizeof buf);
+    {
+        const char *model = cc221_truthy(json_obj_get(p, "model")) ? cc221_str_or_empty(json_obj_get(p, "model")) : "(not resolved)";
+        const char *prov = cc221_truthy(json_obj_get(p, "provider")) ? cc221_str_or_empty(json_obj_get(p, "provider")) : "(not resolved)";
+        long long before = cc221_get_int(counts, "before", 0);
+        long long after = cc221_get_int(counts, "after", 0);
+        long long delta = cc221_get_int(counts, "delta", 0);
+        snprintf(buf, sizeof buf, "Model: `%s` via `%s`  ·  Duration: %s  ·  Agent-created skills: %lld → %lld (%+lld)\n",
+                 model, prov, dur_label, before, after, delta);
+        cc221_pushf(lines, buf, sizeof buf);
+    }
+    if (has_error) {
+        snprintf(buf, sizeof buf, "> ⚠ LLM pass error: `%s`\n", eb);
+        cc221_pushf(lines, buf, sizeof buf);
+    }
+    json_array_append(lines, json_string("## Auto-transitions (pure, no LLM)\n"));
+    snprintf(buf, sizeof buf, "- checked: %lld", cc221_get_int(auto_t, "checked", 0));
+    cc221_pushf(lines, buf, sizeof buf);
+    snprintf(buf, sizeof buf, "- marked stale: %lld", cc221_get_int(auto_t, "marked_stale", 0));
+    cc221_pushf(lines, buf, sizeof buf);
+    snprintf(buf, sizeof buf, "- archived (no LLM, pure time-based staleness): %lld", cc221_get_int(auto_t, "archived", 0));
+    cc221_pushf(lines, buf, sizeof buf);
+    snprintf(buf, sizeof buf, "- reactivated: %lld", cc221_get_int(auto_t, "reactivated", 0));
+    cc221_pushf(lines, buf, sizeof buf);
+    json_array_append(lines, json_string(""));
+    json_array_append(lines, json_string("## LLM consolidation pass\n"));
+    {
+        /* by-name pairs sorted by key */
+        char pairs[8192];
+        pairs[0] = 0;
+        if (tc_counts && tc_counts->type == JSON_OBJECT && tc_counts->c.count > 0) {
+            /* collect keys sorted */
+            const char *keys[256];
+            size_t nk = 0;
+            for (size_t i = 0; i < tc_counts->c.count && nk < 256; i++) keys[nk++] = tc_counts->c.keys[i];
+            for (size_t a = 0; a < nk; a++) {
+                for (size_t b = a + 1; b < nk; b++) {
+                    if (strcmp(keys[a], keys[b]) > 0) {
+                        const char *tmp = keys[a]; keys[a] = keys[b]; keys[b] = tmp;
+                    }
+                }
+            }
+            for (size_t i = 0; i < nk; i++) {
+                char vb[256];
+                cc221_py_str(vb, sizeof vb, json_obj_get(tc_counts, keys[i]));
+                if (i > 0) strncat(pairs, ", ", sizeof pairs - strlen(pairs) - 1);
+                char piece[512];
+                snprintf(piece, sizeof piece, "%s=%s", keys[i], vb);
+                strncat(pairs, piece, sizeof pairs - strlen(pairs) - 1);
+            }
+        }
+        snprintf(buf, sizeof buf, "- tool calls: **%lld** (by name: %s)",
+                 cc221_get_int(counts, "tool_calls_total", 0), pairs[0] ? pairs : "none");
+        cc221_pushf(lines, buf, sizeof buf);
+    }
+    snprintf(buf, sizeof buf, "- consolidated into umbrellas: **%lld**", cc221_get_int(counts, "consolidated_this_run", 0));
+    cc221_pushf(lines, buf, sizeof buf);
+    snprintf(buf, sizeof buf, "- pruned (archived for staleness): **%lld**", cc221_get_int(counts, "pruned_this_run", 0));
+    cc221_pushf(lines, buf, sizeof buf);
+    snprintf(buf, sizeof buf, "- new skills this run: **%lld**", cc221_get_int(counts, "added_this_run", 0));
+    cc221_pushf(lines, buf, sizeof buf);
+    snprintf(buf, sizeof buf, "- state transitions (active ↔ stale ↔ archived): **%lld**", cc221_get_int(counts, "state_transitions", 0));
+    cc221_pushf(lines, buf, sizeof buf);
+    json_array_append(lines, json_string(""));
+    const json_t *sections = json_obj_get(fx, "sections");
+    const json_t *rmap = json_obj_get(fx, "render_map");
+    if (sections && sections->type == JSON_ARRAY) {
+        for (size_t si = 0; si < sections->c.count; si++) {
+            const json_t *sec = sections->c.items[si];
+            if (!sec || sec->type != JSON_ARRAY || sec->c.count < 5) continue;
+            const char *key = cc221_str_or_empty(sec->c.items[0]);
+            const char *title = cc221_str_or_empty(sec->c.items[1]);
+            const char *intro = cc221_str_or_empty(sec->c.items[2]);
+            const json_t *show_v = sec->c.items[3];
+            long long show = (show_v && show_v->type == JSON_NUMBER) ? (long long)show_v->num_val : -1;
+            int has_show = show_v && show_v->type != JSON_NULL;
+            const char *hint = cc221_str_or_empty(sec->c.items[4]);
+            const json_t *items = (p && p->type == JSON_OBJECT) ? json_obj_get(p, key) : NULL;
+            if (strcmp(key, "cron_rewrites") == 0) {
+                items = (items && items->type == JSON_OBJECT) ? json_obj_get(items, "rewrites") : NULL;
+            }
+            long long nitems = (items && items->type == JSON_ARRAY) ? (long long)items->c.count : 0;
+            if (!items || nitems == 0) continue;
+            snprintf(buf, sizeof buf, "### %s (%lld)\n", title, nitems);
+            cc221_pushf(lines, buf, sizeof buf);
+            if (intro[0]) json_array_append(lines, json_string(intro));
+            long long upto = has_show ? (nitems < show ? nitems : show) : nitems;
+            for (long long ei = 0; ei < upto; ei++) {
+                char rkey[1024];
+                snprintf(rkey, sizeof rkey, "%s:%lld", key, ei);
+                const json_t *rl = (rmap && rmap->type == JSON_OBJECT) ? json_obj_get(rmap, rkey) : NULL;
+                if (rl && rl->type == JSON_ARRAY) {
+                    for (size_t li = 0; li < rl->c.count; li++) {
+                        json_array_append(lines, json_copy(rl->c.items[li]));
+                    }
+                }
+            }
+            if (has_show && nitems > show) {
+                snprintf(buf, sizeof buf, "- … and %lld more (%s)", nitems - show, hint);
+                cc221_pushf(lines, buf, sizeof buf);
+            }
+            json_array_append(lines, json_string(""));
+        }
+    }
+    const char *final_s = cc221_str_or_empty(json_obj_get(p, "llm_final"));
+    char *final_stripped = NULL;
+    {
+        size_t len = strlen(final_s);
+        size_t a = 0;
+        while (a < len && (final_s[a] == ' ' || final_s[a] == 9 || final_s[a] == 10 || final_s[a] == 13)) a++;
+        size_t b = len;
+        while (b > a && (final_s[b - 1] == ' ' || final_s[b - 1] == 9 || final_s[b - 1] == 10 || final_s[b - 1] == 13)) b--;
+        final_stripped = (char *)malloc(b - a + 1);
+        if (final_stripped) {
+            memcpy(final_stripped, final_s + a, b - a);
+            final_stripped[b - a] = 0;
+        }
+    }
+    if (final_stripped && final_stripped[0]) {
+        json_array_append(lines, json_string("## LLM final summary\n"));
+        json_array_append(lines, json_string(final_stripped));
+        json_array_append(lines, json_string(""));
+    } else if (!has_error) {
+        const json_t *summ = (p && p->type == JSON_OBJECT) ? json_obj_get(p, "llm_summary") : NULL;
+        if (summ && summ->type == JSON_STRING && summ->str_val && summ->str_val[0]) {
+            json_array_append(lines, json_string("## LLM summary\n"));
+            json_array_append(lines, json_string(summ->str_val));
+            json_array_append(lines, json_string(""));
+        }
+    }
+    free(final_stripped);
+    json_array_append(lines, json_string("## Recovery\n"));
+    json_array_append(lines, json_string("- Restore an archived skill: `hermes curator restore <name>`"));
+    json_array_append(lines, json_string("- All archives live under `~/.hermes/skills/.archive/` and are recoverable by `mv`"));
+    json_array_append(lines, json_string("- See `run.json` in this directory for the full machine-readable record."));
+    json_array_append(lines, json_string(""));
+    char *out = (char *)malloc(1024 * 1024);
+    if (!out) { json_free(lines); return strdup(""); }
+    cc221_join_lines(out, 1024 * 1024, lines);
+    json_free(lines);
+    return out;
+}
+
+/* PoP: cc221_auto_transitions_json @ apply_automatic_transitions
+ * fx = {now_ts:float, stale_days:int, archive_days:int, protected:[str],
+ *       rows:[{...}], locked_names:any, is_locked_map:{name:bool},
+ *       parse_map:{ts: float|null}, archive_ok_map:{name:bool},
+ *       state_active:str, state_stale:str, state_archived:str}
+ * (skill_usage/locked/parse_iso/getter seams)
+ * -> "<counts dumps>|<calls dumps>" */
+char *cc221_auto_transitions_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "now_ts");
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    const json_t *sd = json_obj_get(fx, "stale_days");
+    const json_t *ad = json_obj_get(fx, "archive_days");
+    double stale_cutoff = now - ((sd && sd->type == JSON_NUMBER) ? sd->num_val : 0) * 86400.0;
+    double archive_cutoff = now - ((ad && ad->type == JSON_NUMBER) ? ad->num_val : 0) * 86400.0;
+    const json_t *prot = json_obj_get(fx, "protected");
+    const char *SA = cc221_str_or_empty(json_obj_get(fx, "state_active"));
+    const char *SS = cc221_str_or_empty(json_obj_get(fx, "state_stale"));
+    const char *SARCH = cc221_str_or_empty(json_obj_get(fx, "state_archived"));
+    json_t *counts = json_object();
+    json_set(counts, "marked_stale", json_number(0));
+    json_set(counts, "archived", json_number(0));
+    json_set(counts, "reactivated", json_number(0));
+    json_set(counts, "checked", json_number(0));
+    json_set(counts, "seeded", json_number(0));
+    json_t *calls = json_array();
+    const json_t *rows = json_obj_get(fx, "rows");
+    const json_t *locked_names = json_obj_get(fx, "locked_names");
+    const json_t *is_locked_map = json_obj_get(fx, "is_locked_map");
+    const json_t *archive_ok = json_obj_get(fx, "archive_ok_map");
+    if (rows && rows->type == JSON_ARRAY) {
+        for (size_t ri = 0; ri < rows->c.count; ri++) {
+            const json_t *row = rows->c.items[ri];
+            long long checked = (long long)json_obj_get(counts, "checked")->num_val + 1;
+            json_set(counts, "checked", json_number((double)checked));
+            if (!row || row->type != JSON_OBJECT || !json_obj_get(row, "name")) {
+                json_free(counts);
+                json_free(calls);
+                return strdup("ERROR:KeyError");
+            }
+            const char *name = cc221_str_or_empty(json_obj_get(row, "name"));
+            int pinned = cc221_truthy(json_obj_get(row, "pinned"));
+            int is_locked = 0;
+            if (locked_names && locked_names->type != JSON_NULL && is_locked_map &&
+                is_locked_map->type == JSON_OBJECT) {
+                const json_t *lv = json_obj_get(is_locked_map, name);
+                is_locked = cc221_truthy(lv);
+            }
+            if (pinned || cc220_in_str_array(prot, name) || is_locked) continue;
+            const json_t *persisted_v = json_obj_get(row, "_persisted");
+            int persisted = persisted_v ? cc221_truthy(persisted_v) : 1;
+            if (!persisted) {
+                json_t *c = json_array();
+                json_array_append(c, json_string("seed_record_if_missing"));
+                json_array_append(c, json_string(name));
+                json_array_append(calls, c);
+                long long s = (long long)json_obj_get(counts, "seeded")->num_val + 1;
+                json_set(counts, "seeded", json_number((double)s));
+                continue;
+            }
+            long long use_count = cc221_get_int(row, "use_count", 0);
+            const json_t *la_v = json_obj_get(row, "last_activity_at");
+            const json_t *fs_v = json_obj_get(row, "first_seen_at");
+            /* parse_map keyed by the raw ts string */
+            double anchor = now;
+            int anchor_found = 0;
+            const json_t *parse_map = json_obj_get(fx, "parse_map");
+            const json_t *ca_v = json_obj_get(row, "created_at");
+            const json_t *srcs[2];
+            srcs[0] = la_v;
+            srcs[1] = ca_v;
+            /* bundled reanchor check uses last_activity parse only */
+            int la_parsed = 0;
+            double la_ts = 0;
+            if (la_v && la_v->type == JSON_STRING && la_v->str_val && parse_map &&
+                parse_map->type == JSON_OBJECT) {
+                const json_t *pv = json_obj_get(parse_map, la_v->str_val);
+                if (pv && pv->type == JSON_NUMBER) { la_parsed = 1; la_ts = pv->num_val; }
+            }
+            const char *prov = cc221_str_or_empty(json_obj_get(row, "provenance"));
+            if (strcmp(prov, "bundled") == 0 && use_count == 0 && !la_parsed && !cc221_truthy(fs_v)) {
+                json_t *c = json_array();
+                json_array_append(c, json_string("reanchor_clock"));
+                json_array_append(c, json_string(name));
+                json_array_append(calls, c);
+                long long s = (long long)json_obj_get(counts, "seeded")->num_val + 1;
+                json_set(counts, "seeded", json_number((double)s));
+                continue;
+            }
+            for (int si = 0; si < 2 && !anchor_found; si++) {
+                const json_t *sv = srcs[si];
+                if (sv && sv->type == JSON_STRING && sv->str_val && parse_map &&
+                    parse_map->type == JSON_OBJECT) {
+                    const json_t *pv = json_obj_get(parse_map, sv->str_val);
+                    if (pv && pv->type == JSON_NUMBER) {
+                        anchor = pv->num_val;
+                        anchor_found = 1;
+                    }
+                }
+            }
+            const json_t *state_v = json_obj_get(row, "state");
+            const char *current = (state_v && state_v->type == JSON_STRING && state_v->str_val)
+                ? state_v->str_val : SA;
+            if (use_count == 0 && anchor > stale_cutoff) {
+                if (strcmp(current, SS) == 0) {
+                    json_t *c = json_array();
+                    json_array_append(c, json_string("set_state"));
+                    json_array_append(c, json_string(name));
+                    json_array_append(c, json_string(SA));
+                    json_array_append(calls, c);
+                    long long s = (long long)json_obj_get(counts, "reactivated")->num_val + 1;
+                    json_set(counts, "reactivated", json_number((double)s));
+                }
+                continue;
+            }
+            if (anchor <= archive_cutoff && strcmp(current, SARCH) != 0) {
+                int ok = 0;
+                if (archive_ok && archive_ok->type == JSON_OBJECT) {
+                    ok = cc221_truthy(json_obj_get(archive_ok, name));
+                }
+                if (ok) {
+                    long long s = (long long)json_obj_get(counts, "archived")->num_val + 1;
+                    json_set(counts, "archived", json_number((double)s));
+                }
+            } else if (anchor <= stale_cutoff && strcmp(current, SA) == 0) {
+                json_t *c = json_array();
+                json_array_append(c, json_string("set_state"));
+                json_array_append(c, json_string(name));
+                json_array_append(c, json_string(SS));
+                json_array_append(calls, c);
+                long long s = (long long)json_obj_get(counts, "marked_stale")->num_val + 1;
+                json_set(counts, "marked_stale", json_number((double)s));
+            } else if (anchor > stale_cutoff && strcmp(current, SS) == 0) {
+                json_t *c = json_array();
+                json_array_append(c, json_string("set_state"));
+                json_array_append(c, json_string(name));
+                json_array_append(c, json_string(SA));
+                json_array_append(calls, c);
+                long long s = (long long)json_obj_get(counts, "reactivated")->num_val + 1;
+                json_set(counts, "reactivated", json_number((double)s));
+            }
+        }
+    }
+    char *cr = cc221_render_any(counts);
+    char *clr = cc221_render_any(calls);
+    json_free(counts);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + strlen(clr) + 4);
+    if (!out) { free(cr); free(clr); return strdup(""); }
+    sprintf(out, "%s|%s", cr, clr);
+    free(cr);
+    free(clr);
+    return out;
+}

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "apply_automatic_transitions",
+  "c_fn": "cc221_auto_transitions_json",
   "py_module": "agent/curator.py",
   "py_fn": "apply_automatic_transitions",
   "inputs": [
-    "{\"expected\": \"{'marked_stale': 0, 'archived': 0, 'reac\"}"
+    "{\"fx_hex\": \"7b226e6f775f7473223a20313736353030303030302c20227374616c655f64617973223a2031342c2022617263686976655f64617973223a2033302c202270726f746563746564223a205b5d2c2022726f7773223a205b7b226e616d65223a20226f6c642d736b696c6c222c20227374617465223a2022616374697665222c20227573655f636f756e74223a20352c20226c6173745f61637469766974795f6174223a2022323032362d30312d3031222c202270726f76656e616e6365223a20226167656e74227d5d2c20226c6f636b65645f6e616d6573223a206e756c6c2c202269735f6c6f636b65645f6d6170223a207b7d2c202270617273655f6d6170223a207b22323032362d30312d3031223a20313736373232353630307d2c2022617263686976655f6f6b5f6d6170223a207b226f6c642d736b696c6c223a20747275657d2c202273746174655f616374697665223a2022616374697665222c202273746174655f7374616c65223a20227374616c65222c202273746174655f6172636869766564223a20226172636869766564227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Apply automatic transitions arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc221_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; sections/skill-usage/lock seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Apply automatic transitions arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
