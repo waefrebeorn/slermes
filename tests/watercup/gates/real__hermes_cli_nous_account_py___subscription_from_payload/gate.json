@@ -3,14 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_subscription_from_payload",
+  "c_fn": "nf67_subscription_json",
   "py_module": "hermes_cli/nous_account.py",
   "py_fn": "_subscription_from_payload",
   "inputs": [
-    "{\"value\": {\"plan\": \"pro\", \"tier\": 2, \"monthly_credits\": 100}, \"expected\": \"NousPortalSubscriptionInfo(plan='pro', tier=2, monthly_charge=None, monthly_credits=100.0, current_period_end=None, credits_remaining=None, rollover_credits=None)\"}"
+    "{\"fx_hex\": \"7b2276616c7565223a207b22706c616e223a202270726f222c202274696572223a20322c20226d6f6e74686c795f636861726765223a2032302e302c20226d6f6e74686c795f63726564697473223a2035302e32352c202263757272656e745f706572696f645f656e64223a2022323032362d30312d3031222c2022637265646974735f72656d61696e696e67223a2031322e352c2022726f6c6c6f7665725f63726564697473223a206e756c6c7d7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a207b22706c616e223a2022222c202274696572223a202233222c20226d6f6e74686c795f636861726765223a2022392e35222c2022637265646974735f72656d61696e696e67223a2022616263222c2022726f6c6c6f7665725f63726564697473223a20747275657d7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a207b2274696572223a20332e392c20226d6f6e74686c795f636861726765223a20377d7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20226e6f746164696374227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a207b2274696572223a2022315f303030222c20226d6f6e74686c795f63726564697473223a2022316533227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/nous_account_ports.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +29,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new nf67_*_json fixture ports in src/hermes_cli/nous_account_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_nous_account_py___subscription_from_payload"
   ],
-  "note": "PORTED (measured shape). Subscription from payload arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Subscription from payload arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

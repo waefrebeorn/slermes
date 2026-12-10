@@ -628,3 +628,341 @@ char *nf66_select_pool_entry_json(const json_t *fx) {
     const char *id = nf64_str(best, "id");
     return strdup(id ? id : "None");
 }
+
+/* ---- batch67: entitlement predicates + subscription coercion + error info ---- */
+
+static int nf67_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int nf67_is_true(const json_t *v) {
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: nf67_entitled_json @ NousPortalAccountInfo.tool_gateway_entitled
+ * fx = {paid_service_access:bool|null, tool_access:{enabled:any}|null} */
+char *nf67_entitled_json(const json_t *fx) {
+    if (nf67_is_true(json_obj_get(fx, "paid_service_access"))) return strdup("True");
+    const json_t *ta = json_obj_get(fx, "tool_access");
+    if (ta && ta->type == JSON_OBJECT && nf67_truthy(json_obj_get(ta, "enabled"))) {
+        return strdup("True");
+    }
+    return strdup("False");
+}
+
+/* PoP: nf67_entitled_for_json @ NousPortalAccountInfo.tool_gateway_entitled_for
+ * fx = {paid_service_access, tool_access:{enabled, coverage:{cat:bool}}, category} */
+char *nf67_entitled_for_json(const json_t *fx) {
+    if (nf67_is_true(json_obj_get(fx, "paid_service_access"))) return strdup("True");
+    const json_t *ta = json_obj_get(fx, "tool_access");
+    const char *cat = nf64_str(fx, "category");
+    if (ta && ta->type == JSON_OBJECT && nf67_truthy(json_obj_get(ta, "enabled")) && cat) {
+        const json_t *cov = json_obj_get(ta, "coverage");
+        if (cov && cov->type == JSON_OBJECT && nf67_is_true(json_obj_get(cov, cat))) {
+            return strdup("True");
+        }
+    }
+    return strdup("False");
+}
+
+static void nf67_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c == 8) rep = "\\b";
+        else if (c == 12) rep = "\\f";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static void nf67_fmt_float(char *out, size_t cap, double d) {
+    if (d != d) { snprintf(out, cap, "nan"); return; }
+    if (d > 1.7976931348623157e308) { snprintf(out, cap, "inf"); return; }
+    if (d < -1.7976931348623157e308) { snprintf(out, cap, "-inf"); return; }
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e16 && d < 1.0e16) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* python int(v) for strings: strip, sign, digits with single underscores between */
+static int nf67_py_int_str(const char *s, long long *out) {
+    const char *p = s;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13 || *p == 11 || *p == 12) p++;
+    const char *e = p + strlen(p);
+    while (e > p && (e[-1] == ' ' || e[-1] == 9 || e[-1] == 10 || e[-1] == 13 || e[-1] == 11 || e[-1] == 12)) e--;
+    if (e <= p) return 0;
+    int neg = 0;
+    if (*p == '+' || *p == '-') { neg = (*p == '-'); p++; }
+    if (p >= e) return 0;
+    long long v = 0;
+    int digits = 0;
+    int prev_us = 1;
+    for (const char *q = p; q < e; q++) {
+        if (*q >= '0' && *q <= '9') {
+            if (digits > 17) return 0;
+            v = v * 10 + (*q - '0');
+            digits++;
+            prev_us = 0;
+        } else if (*q == '_') {
+            if (prev_us) return 0;
+            prev_us = 1;
+        } else {
+            return 0;
+        }
+    }
+    if (digits == 0 || prev_us) return 0;
+    *out = neg ? -v : v;
+    return 1;
+}
+
+/* _coerce_num(v, int): None/bool -> null */
+static int nf67_coerce_int(const json_t *v, long long *out) {
+    if (!v || v->type == JSON_NULL || v->type == JSON_BOOL) return 0;
+    if (v->type == JSON_NUMBER) { *out = (long long)v->num_val; return 1; }
+    if (v->type == JSON_STRING && v->str_val) return nf67_py_int_str(v->str_val, out);
+    return 0;
+}
+
+/* _coerce_num(v, float): None/bool -> null; float(str) via underscore-stripped strtod */
+static int nf67_coerce_float(const json_t *v, double *out) {
+    if (!v || v->type == JSON_NULL || v->type == JSON_BOOL) return 0;
+    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
+    if (v->type == JSON_STRING && v->str_val) {
+        char clean[256];
+        size_t ci = 0;
+        for (const char *p = v->str_val; *p && ci + 1 < sizeof clean; p++) {
+            if (*p != '_') clean[ci++] = *p;
+        }
+        clean[ci] = 0;
+        /* python float() strips surrounding whitespace */
+        char *p = clean;
+        while (*p == ' ' || *p == 9 || *p == 10 || *p == 13 || *p == 11 || *p == 12) p++;
+        if (p[0] == '0' && (p[1] == 'x' || p[1] == 'X')) return 0;
+        char *end = NULL;
+        double d = strtod(p, &end);
+        if (end == p) return 0;
+        while (*end == ' ' || *end == 9 || *end == 10 || *end == 13 || *end == 11 || *end == 12) end++;
+        if (*end != 0) return 0;
+        *out = d;
+        return 1;
+    }
+    return 0;
+}
+
+static void nf67_field_str(char *out, size_t cap, size_t *pos, const char *key, const json_t *v, int first) {
+    char kb[128];
+    size_t p = *pos;
+    if (!first && p + 2 < cap) { out[p++] = ','; out[p++] = ' '; }
+    snprintf(kb, sizeof kb, "\"%s\": ", key);
+    size_t l = strlen(kb);
+    if (p + l < cap) { memcpy(out + p, kb, l); p += l; }
+    if (v && v->type == JSON_STRING && v->str_val && v->str_val[0] != 0) {
+        nf67_escape(out, cap, &p, v->str_val);
+    } else {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    }
+    out[p] = 0;
+    *pos = p;
+}
+
+/* PoP: nf67_subscription_json @ hermes_cli/nous_account.py:_subscription_from_payload
+ * fx = {value:any} -> sorted json of the coerced subscription, or "null" */
+char *nf67_subscription_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "value");
+    if (!v || v->type != JSON_OBJECT) return strdup("null");
+    char *out = (char *)malloc(4096);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    int first = 1;
+    out[pos++] = '{';
+    /* sorted: credits_remaining, current_period_end, monthly_charge, monthly_credits, plan, rollover_credits, tier */
+    {
+        double d = 0;
+        int ok = nf67_coerce_float(json_obj_get(v, "credits_remaining"), &d);
+        char kb[160];
+        size_t p = pos;
+        snprintf(kb, sizeof kb, "\"credits_remaining\": ");
+        size_t l = strlen(kb);
+        if (p + l < 4096) { memcpy(out + p, kb, l); p += l; }
+        if (ok) { char nb[64]; nf67_fmt_float(nb, sizeof nb, d); size_t nl = strlen(nb); memcpy(out + p, nb, nl + 1); p += nl; }
+        else { memcpy(out + p, "null", 5); p += 4; }
+        pos = p;
+        first = 0;
+    }
+    nf67_field_str(out, 4096, &pos, "current_period_end", json_obj_get(v, "current_period_end"), first);
+    {
+        static const char *const fkeys[] = {"monthly_charge", "monthly_credits", NULL};
+        for (int i = 0; fkeys[i]; i++) {
+            double d = 0;
+            int ok = nf67_coerce_float(json_obj_get(v, fkeys[i]), &d);
+            char kb[160];
+            size_t p = pos;
+            if (p + 2 < 4096) { out[p++] = ','; out[p++] = ' '; }
+            snprintf(kb, sizeof kb, "\"%s\": ", fkeys[i]);
+            size_t l = strlen(kb);
+            if (p + l < 4096) { memcpy(out + p, kb, l); p += l; }
+            if (ok) { char nb[64]; nf67_fmt_float(nb, sizeof nb, d); size_t nl = strlen(nb); memcpy(out + p, nb, nl + 1); p += nl; }
+            else { memcpy(out + p, "null", 5); p += 4; }
+            out[p] = 0;
+            pos = p;
+        }
+    }
+    nf67_field_str(out, 4096, &pos, "plan", json_obj_get(v, "plan"), 0);
+    {
+        double d = 0;
+        int ok = nf67_coerce_float(json_obj_get(v, "rollover_credits"), &d);
+        char kb[160];
+        size_t p = pos;
+        if (p + 2 < 4096) { out[p++] = ','; out[p++] = ' '; }
+        snprintf(kb, sizeof kb, "\"rollover_credits\": ");
+        size_t l = strlen(kb);
+        if (p + l < 4096) { memcpy(out + p, kb, l); p += l; }
+        if (ok) { char nb[64]; nf67_fmt_float(nb, sizeof nb, d); size_t nl = strlen(nb); memcpy(out + p, nb, nl + 1); p += nl; }
+        else { memcpy(out + p, "null", 5); p += 4; }
+        out[p] = 0;
+        pos = p;
+    }
+    {
+        long long iv = 0;
+        int ok = nf67_coerce_int(json_obj_get(v, "tier"), &iv);
+        char tmp[192];
+        size_t p = pos;
+        if (p + 2 < 4096) { out[p++] = ','; out[p++] = ' '; }
+        if (ok) snprintf(tmp, sizeof tmp, "\"tier\": %lld", iv);
+        else snprintf(tmp, sizeof tmp, "\"tier\": null");
+        size_t l = strlen(tmp);
+        if (p + l < 4096) { memcpy(out + p, tmp, l); p += l; }
+        out[p] = 0;
+        pos = p;
+    }
+    if (pos + 1 < 4096) out[pos++] = '}';
+    out[pos] = 0;
+    return out;
+}
+
+/* python str(error) for the _error_info error fixture */
+static void nf67_str_error(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else nf67_fmt_float(out, cap, d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: nf67_error_info_json @ hermes_cli/nous_account.py:_error_info
+ * fx = {error:any, logged_in:bool, failure:str, portal_base_url:str|null,
+ *       account_tier:str|null, raw_account:any}
+ * Renders the snapshot fields as sorted json. */
+char *nf67_error_info_json(const json_t *fx) {
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    out[pos++] = '{';
+    int first = 1;
+    /* account_tier */
+    nf67_field_str(out, 8192, &pos, "account_tier", json_obj_get(fx, "account_tier"), first);
+    first = 0;
+    {
+        char errb[1024];
+        nf67_str_error(errb, sizeof errb, json_obj_get(fx, "error"));
+        /* error: <str> quoted manually */
+        size_t p = pos;
+        if (p + 2 < 8192) { out[p++] = ','; out[p++] = ' '; }
+        const char *kb = "\"error\": ";
+        size_t l = strlen(kb);
+        memcpy(out + p, kb, l); p += l;
+        nf67_escape(out, 8192, &p, errb);
+        pos = p;
+    }
+    {
+        /* failure: BillingLookupFailure member NAME (fixture) -> enum value */
+        const char *fname = nf64_str(fx, "failure");
+        const char *fval = fname;
+        if (fname && strcmp(fname, "AUTH_REJECTED") == 0) fval = "auth_rejected";
+        else if (fname && strcmp(fname, "RETRYABLE") == 0) fval = "retryable";
+        json_t *tmp = json_object();
+        if (fval) json_set(tmp, "failure", json_string(fval));
+        nf67_field_str(out, 8192, &pos, "failure", json_obj_get(tmp, "failure"), 0);
+        json_free(tmp);
+    }
+    {
+        size_t p = pos;
+        const char *kb = ", \"fresh\": false";
+        size_t l = strlen(kb);
+        if (p + l < 8192) { memcpy(out + p, kb, l); p += l; }
+        out[p] = 0;
+        pos = p;
+    }
+    {
+        const json_t *lv = json_obj_get(fx, "logged_in");
+        const char *kb1 = ", \"logged_in\": ";
+        const char *val = (lv && lv->type == JSON_BOOL && lv->bool_val) ? "true" : "false";
+        size_t p = pos;
+        size_t l = strlen(kb1);
+        if (p + l < 8192) { memcpy(out + p, kb1, l); p += l; }
+        l = strlen(val);
+        if (p + l < 8192) { memcpy(out + p, val, l); p += l; }
+        out[p] = 0;
+        pos = p;
+    }
+    nf67_field_str(out, 8192, &pos, "portal_base_url", json_obj_get(fx, "portal_base_url"), 0);
+    {
+        size_t p = pos;
+        const char *kb = ", \"source\": \"error\"";
+        size_t l = strlen(kb);
+        if (p + l < 8192) { memcpy(out + p, kb, l); p += l; }
+        out[p] = 0;
+        pos = p;
+    }
+    (void)first;
+    if (pos + 1 < 8192) out[pos++] = '}';
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: nf67_no_paid_json @ hermes_cli/nous_account.py:_no_paid_access_message
+ * fx = {account:{...}, capability, billing_url, in_chat} — shares the nf64 body. */
+char *nf67_no_paid_json(const json_t *fx) {
+    const json_t *acct = json_obj_get(fx, "account");
+    const char *capability = nf64_str(fx, "capability");
+    if (!capability) capability = "this feature";
+    const char *billing = nf64_str(fx, "billing_url");
+    if (!billing) billing = "";
+    int in_chat = nf64_bool(fx, "in_chat");
+    return nf64_no_paid_message(acct && acct->type == JSON_OBJECT ? acct : json_object(),
+                                capability, billing, in_chat);
+}

@@ -1,34 +1,27 @@
-"""twin for hermes_cli/nous_account.py:_no_paid_access_message."""
-import base64
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/nous_account.py:_no_paid_access_message.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/nous_account.py"
-    PY_FN = "_no_paid_access_message"
-    C_FN = "_no_paid_access_message"
+    PY_MODULE = 'hermes_cli/nous_account.py'
+    PY_FN = '_no_paid_access_message'
+    C_FN = 'nf67_no_paid_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("NousPortalAccountInfo")
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        object.__setattr__(obj, "account_tier", None)
-        object.__setattr__(obj, "paid_service_access_info", None)
-        return str(self._fn(obj, "x", "https://b.example"))
-
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        from types import SimpleNamespace as _NS
+        _a = fx.get('account') or {}
+        _ai = _a.get('access_info')
+        _acct = _NS(is_anonymous_tier=bool(_a.get('is_anonymous_tier')),
+                    paid_service_access_info=_NS(**_ai) if isinstance(_ai, dict) else None)
+        return mod._no_paid_access_message(_acct, fx.get('capability') or 'this feature',
+                                           fx.get('billing_url') or 'https://portal.example.com/billing',
+                                           in_chat=bool(fx.get('in_chat')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
