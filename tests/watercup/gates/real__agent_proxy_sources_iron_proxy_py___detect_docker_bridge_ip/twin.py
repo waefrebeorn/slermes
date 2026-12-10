@@ -1,36 +1,31 @@
-"""twin for agent/proxy_sources/iron_proxy.py:_detect_docker_bridge_ip."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch194:_detect_docker_bridge_ip.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/proxy_sources/iron_proxy.py"
-    PY_FN = "_detect_docker_bridge_ip"
-    C_FN = "_detect_docker_bridge_ip"
+    PY_MODULE = 'agent/proxy_sources/iron_proxy.py'
+    PY_FN = '_detect_docker_bridge_ip'
+    C_FN = 'cc194_bridge_ip_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_run = getattr(mod, "_run", None)
-        def _boom(*a, **kw):
-            raise OSError("no ip")
+        import types as _types
+        _o1 = mod._run
+        def _run(argv, timeout=None, text=False, **kw):
+            if fx.get('run_raises'):
+                raise OSError('no ip')
+            return _types.SimpleNamespace(returncode=int(fx.get('returncode') or 0), stdout=fx.get('stdout') or '', stderr='')
+        mod._run = _run
         try:
-            if saved_run is not None:
-                mod._run = _boom
-            r = self._fn()
-            return "None" if r is None else str(r)
+            _r = mod._detect_docker_bridge_ip()
+            return 'None' if _r is None else str(_r)
         finally:
-            if saved_run is not None:
-                mod._run = saved_run
+            mod._run = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

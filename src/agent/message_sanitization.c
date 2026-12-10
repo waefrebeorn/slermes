@@ -16247,3 +16247,128 @@ char *cc193_build_subprocess_env_json(const json_t *fx) {
     json_free(env);
     return r;
 }
+
+/* ---- batch194: iron_proxy bridge ip / version ---- */
+
+static int cc194_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc194_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc194_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+/* strict IPv4 parse mirror (ipaddress.IPv4Address) */
+static int cc194_parse_ipv4(const char *s, unsigned char oct[4]) {
+    const char *p = s;
+    for (int part = 0; part < 4; part++) {
+        if (!*p) return 0;
+        int val = 0;
+        int ndig = 0;
+        while (*p >= '0' && *p <= '9') {
+            if (ndig == 0 && val == 0 && p[0] == '0' && p[1] >= '0' && p[1] <= '9') return 0;
+            val = val * 10 + (*p - '0');
+            if (val > 255) return 0;
+            ndig++;
+            p++;
+            if (ndig > 3) return 0;
+        }
+        if (ndig == 0) return 0;
+        oct[part] = (unsigned char)val;
+        if (part < 3) {
+            if (*p != '.') return 0;
+            p++;
+        }
+    }
+    return *p == 0;
+}
+
+/* PoP: cc194_bridge_ip_json @ _detect_docker_bridge_ip
+ * fx = {stdout:str, returncode:int, run_raises:bool} (_run seam) */
+char *cc194_bridge_ip_json(const json_t *fx) {
+    if (cc194_bool_field(fx, "run_raises")) return strdup("None");
+    const json_t *rcv = json_obj_get(fx, "returncode");
+    long long rc = (rcv && rcv->type == JSON_NUMBER) ? (long long)rcv->num_val : 0;
+    if (rc != 0) return strdup("None");
+    char *text = strdup(cc194_str_or_empty(json_obj_get(fx, "stdout")));
+    if (!text) return strdup("None");
+    char candidate[256];
+    candidate[0] = 0;
+    int have = 0;
+    char *p = text;
+    while (*p && !have) {
+        char *nl = strchr(p, '\n');
+        size_t llen = nl ? (size_t)(nl - p) : strlen(p);
+        char line[4096];
+        if (llen >= sizeof line) llen = sizeof line - 1;
+        memcpy(line, p, llen);
+        line[llen] = 0;
+        char *toks[64];
+        int nt = 0;
+        char *save = NULL;
+        char *tok = strtok_r(line, " \t\r\v\f", &save);
+        while (tok && nt < 64) {
+            toks[nt++] = tok;
+            tok = strtok_r(NULL, " \t\r\v\f", &save);
+        }
+        for (int i = 0; i + 1 < nt; i++) {
+            if (strcmp(toks[i], "inet") == 0) {
+                char *slash = strchr(toks[i + 1], '/');
+                size_t cl = slash ? (size_t)(slash - toks[i + 1]) : strlen(toks[i + 1]);
+                if (cl >= sizeof candidate) cl = sizeof candidate - 1;
+                memcpy(candidate, toks[i + 1], cl);
+                candidate[cl] = 0;
+                have = 1;
+                break;
+            }
+        }
+        p = nl ? nl + 1 : p + strlen(p);
+    }
+    free(text);
+    if (!have) return strdup("None");
+    unsigned char oct[4];
+    if (!cc194_parse_ipv4(candidate, oct)) return strdup("None");
+    int is_loopback = oct[0] == 127;
+    int is_unspecified = oct[0] == 0 && oct[1] == 0 && oct[2] == 0 && oct[3] == 0;
+    int is_multicast = oct[0] >= 224 && oct[0] <= 239;
+    int is_reserved = oct[0] >= 240;
+    int is_link_local = oct[0] == 169 && oct[1] == 254;
+    int is_private = (oct[0] == 10) ||
+                     (oct[0] == 172 && oct[1] >= 16 && oct[1] <= 31) ||
+                     (oct[0] == 192 && oct[1] == 168) ||
+                     (oct[0] == 100 && oct[1] >= 64 && oct[1] <= 127);
+    int is_global = !is_private && !is_loopback && !is_unspecified && !is_multicast &&
+                    !is_reserved && !is_link_local && oct[0] != 0;
+    if (is_unspecified || is_loopback || is_multicast || is_reserved || is_link_local || is_global) {
+        return strdup("None");
+    }
+    return strdup(candidate);
+}
+
+/* PoP: cc194_proxy_version_json @ iron_proxy_version
+ * fx = {binary:str, cache:{str:str}, stdout:str, stderr:str, run_raises:bool}
+ * (_VERSION_CACHE/_run seams) */
+char *cc194_proxy_version_json(const json_t *fx) {
+    const char *key = cc194_str_or_empty(json_obj_get(fx, "binary"));
+    const json_t *cache = json_obj_get(fx, "cache");
+    if (cache && cache->type == JSON_OBJECT) {
+        const json_t *hit = json_obj_get(cache, key);
+        if (hit) return strdup(cc194_str_or_empty(hit));
+    }
+    if (cc194_bool_field(fx, "run_raises")) return strdup("");
+    const char *out_s = cc194_str_or_empty(json_obj_get(fx, "stdout"));
+    if (!out_s[0]) out_s = cc194_str_or_empty(json_obj_get(fx, "stderr"));
+    while (*out_s && cc194_is_ws((unsigned char)*out_s)) out_s++;
+    size_t len = strlen(out_s);
+    while (len > 0 && cc194_is_ws((unsigned char)out_s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, out_s, len);
+    out[len] = 0;
+    return out;
+}

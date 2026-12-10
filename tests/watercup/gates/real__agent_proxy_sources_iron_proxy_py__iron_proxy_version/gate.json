@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "iron_proxy_version",
+  "c_fn": "cc194_proxy_version_json",
   "py_module": "agent/proxy_sources/iron_proxy.py",
   "py_fn": "iron_proxy_version",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b2262696e617279223a2022433a2f746f6f6c732f69726f6e2d70726f78792e657865222c20226361636865223a207b7d2c20227374646f7574223a202269726f6e2d70726f787920302e33392e305c6e222c2022737464657272223a2022222c202272756e5f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b2262696e617279223a2022433a2f746f6f6c732f69726f6e2d70726f78792e657865222c20226361636865223a207b22433a5c746f6f6c735c5c69726f6e2d70726f78792e657865223a20226361636865642d766572227d2c20227374646f7574223a20226e657765725c6e222c2022737464657272223a2022222c202272756e5f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Iron proxy version run-failure arm (seam primed, probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc194_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; _run/version-cache seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
