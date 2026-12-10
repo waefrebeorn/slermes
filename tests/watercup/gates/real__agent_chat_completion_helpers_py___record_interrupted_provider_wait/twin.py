@@ -1,27 +1,23 @@
-"""twin for agent/chat_completion_helpers.py:_record_interrupted_provider_wait."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch137:_record_interrupted_provider_wait.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/chat_completion_helpers.py"
-    PY_FN = "_record_interrupted_provider_wait"
-    C_FN = "_record_interrupted_provider_wait"
+    PY_MODULE = 'agent/chat_completion_helpers.py'
+    PY_FN = '_record_interrupted_provider_wait'
+    C_FN = 'cc137_record_interrupted_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        agent = types.SimpleNamespace(_consecutive_stale_streams=0)
-        r = self._fn(agent, float(fx.get("elapsed") or 5), response_started=bool(fx.get("response_started", False)))
-        return "%s|%s" % (r, agent._consecutive_stale_streams)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        _agent = _types.SimpleNamespace(_consecutive_stale_streams=fx.get('agent_streak'))
+        _r = mod._record_interrupted_provider_wait(_agent, fx.get('elapsed') or 0.0, response_started=bool(fx.get('response_started')))
+        return f"{_r}|{_agent._consecutive_stale_streams}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

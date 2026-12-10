@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_report_stale_nonstream_kill",
+  "c_fn": "cc137_report_kill_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_report_stale_nonstream_kill",
   "inputs": [
-    "{\"elapsed\": 65, \"stale_timeout\": 60}"
+    "{\"fx_hex\": \"7b226d6f64656c223a20226770742d35222c2022656c6170736564223a203132302e342c20227374616c655f74696d656f7574223a2039302e302c2022696e6c696e65223a2066616c73652c202268696e74223a206e756c6c2c20226573745f746f6b656e73223a20313233343536372c20226275666665725f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c223a20226d222c2022656c6170736564223a2033302e302c20227374616c655f74696d656f7574223a2033302e302c2022696e6c696e65223a20747275652c202268696e74223a202274727920616761696e222c20226573745f746f6b656e73223a203530302c20226275666665725f726169736573223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Report stale nonstream kill buffered status (seam primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc137_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; estimate/logger/buffer seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

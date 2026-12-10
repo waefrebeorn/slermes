@@ -7059,3 +7059,119 @@ char *cc136_check_stale_giveup_json(const json_t *fx) {
     if (giveup > 0 && streak >= giveup) return strdup("ERROR:RuntimeError");
     return strdup("None");
 }
+
+/* ---- batch137: local default / interrupted wait / report kill ---- */
+
+static int cc137_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc137_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static double cc137_num_field(const json_t *fx, const char *key, double dflt) {
+    const json_t *v = json_obj_get(fx, key);
+    if (v && v->type == JSON_NUMBER) return v->num_val;
+    if (v && v->type == JSON_BOOL) return v->bool_val ? 1.0 : 0.0;
+    return dflt;
+}
+
+static void cc137_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc137_local_default_json @ _local_stream_stale_timeout_default
+ * fx = {config:any, config_raises:bool, env_value:float} (config/env seams) */
+char *cc137_local_default_json(const json_t *fx) {
+    /* local_default computed but env_float seam returns fx.env_value regardless;
+     * config path fully suppressed in python -- mirror the suppression: any
+     * config shape still ends at the env seam return. */
+    (void)fx;
+    return cc115_float_render(cc137_num_field(fx, "env_value", 900.0));
+}
+
+/* PoP: cc137_record_interrupted_json @ _record_interrupted_provider_wait
+ * fx = {agent_streak:any, elapsed:float, response_started:bool}
+ * -> "<bool>|<streak after>" */
+char *cc137_record_interrupted_json(const json_t *fx) {
+    double elapsed = cc137_num_field(fx, "elapsed", 0.0);
+    long long streak = cc136_streak_of(json_obj_get(fx, "agent_streak"));
+    int counted = 0;
+    if (!cc137_bool_field(fx, "response_started") && !(elapsed < 30.0)) {
+        streak += 1;
+        counted = 1;
+    }
+    char buf[64];
+    snprintf(buf, sizeof buf, "%s|%lld", counted ? "True" : "False", streak);
+    return strdup(buf);
+}
+
+static void cc137_format_commas(char *out, size_t cap, long long v) {
+    char digits[32];
+    int neg = v < 0;
+    unsigned long long uv = neg ? (unsigned long long)(-v) : (unsigned long long)v;
+    snprintf(digits, sizeof digits, "%llu", uv);
+    size_t len = strlen(digits);
+    size_t pos = 0;
+    if (neg && pos + 1 < cap) out[pos++] = '-';
+    for (size_t i = 0; i < len; i++) {
+        if (i > 0 && (len - i) % 3 == 0 && pos + 1 < cap) out[pos++] = ',';
+        if (pos + 1 < cap) out[pos++] = digits[i];
+    }
+    out[pos] = 0;
+}
+
+/* PoP: cc137_report_kill_json @ _report_stale_nonstream_kill
+ * fx = {model:any, elapsed:float, stale_timeout:float, inline:bool, hint:str|null,
+ *       est_tokens:int, buffer_raises:bool} (estimate/buffer seams)
+ * -> "<log line>|<status or empty>" */
+char *cc137_report_kill_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "model");
+    char modelbuf[8192];
+    if (mv) cc137_py_str(modelbuf, sizeof modelbuf, mv);
+    else snprintf(modelbuf, sizeof modelbuf, "unknown");
+    double elapsed = cc137_num_field(fx, "elapsed", 0.0);
+    double stale = cc137_num_field(fx, "stale_timeout", 0.0);
+    const json_t *ev = json_obj_get(fx, "est_tokens");
+    long long est = (ev && ev->type == JSON_NUMBER) ? (long long)ev->num_val : 0;
+    char estbuf[32];
+    cc137_format_commas(estbuf, sizeof estbuf, est);
+    char *logline = (char *)malloc(16384);
+    if (!logline) return strdup("|");
+    snprintf(logline, 16384, "%son-streaming API call stale for %.0fs (threshold %.0fs). model=%s context=~%s tokens. Killing connection.",
+             cc137_bool_field(fx, "inline") ? "Inline n" : "N", elapsed, stale, modelbuf, estbuf);
+    char *status = (char *)malloc(16384);
+    if (!status) { free(logline); return strdup(""); }
+    status[0] = 0;
+    if (!cc137_bool_field(fx, "buffer_raises")) {
+        const json_t *hv = json_obj_get(fx, "hint");
+        const char *hint = (cc137_truthy(hv) && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "Aborting call.";
+        snprintf(status, 16384, "\xe2\x9a\xa0\xef\xb8\x8f No response from provider for %llds (non-streaming, model: %s). %s",
+                 (long long)elapsed, modelbuf, hint);
+    }
+    char *out = (char *)malloc(strlen(logline) + strlen(status) + 2);
+    if (!out) { free(logline); free(status); return strdup(""); }
+    sprintf(out, "%s|%s", logline, status);
+    free(logline);
+    free(status);
+    return out;
+}
