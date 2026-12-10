@@ -7708,3 +7708,105 @@ char *cc140_stored_prompt_matches_json(const json_t *fx) {
     if (!cc140_bool_field(fx, "device_matches")) return strdup("False");
     return strdup("True");
 }
+
+/* ---- batch141: continuation prompt / rearm / review budget / pressure floor ---- */
+
+static int cc141_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc141_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static long long cc141_int_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    if (v && v->type == JSON_NUMBER) return (long long)v->num_val;
+    if (v && v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    return 0;
+}
+
+/* PoP: cc141_get_continuation_prompt_json @ _get_continuation_prompt
+ * fx = {is_partial_stub:bool, dropped_tools:[str]|null} */
+char *cc141_get_continuation_prompt_json(const json_t *fx) {
+    static const char *NETWORK_STUB = "[System: The previous response was cut off by a network error mid-stream \xe2\x80\x94 a transport interruption, NOT a change in your capabilities. Your tools are still fully available; call them as normal and ignore any earlier claim that you lack tool access. Continue the task from where you left off. Do not restart or repeat prior text.]";
+    static const char *OUTPUT_LIMIT = "[System: Your previous response was truncated by the output length limit. Continue exactly where you left off. Do not restart or repeat prior text. Finish the answer directly.]";
+    int partial = cc141_bool_field(fx, "is_partial_stub");
+    const json_t *dropped = json_obj_get(fx, "dropped_tools");
+    if (partial && cc141_truthy(dropped) && dropped->type == JSON_ARRAY) {
+        char *out = (char *)malloc(65536);
+        if (!out) return strdup("");
+        size_t pos = 0;
+        const char *prefix = "[System: Your previous tool call ";
+        size_t pl = strlen(prefix);
+        memcpy(out + pos, prefix, pl);
+        pos += pl;
+        out[pos++] = '(';
+        size_t take = dropped->c.count < 3 ? dropped->c.count : 3;
+        for (size_t i = 0; i < take; i++) {
+            if (i) { memcpy(out + pos, ", ", 2); pos += 2; }
+            const json_t *p = dropped->c.items[i];
+            const char *s = (p && p->type == JSON_STRING && p->str_val) ? p->str_val : "";
+            size_t sl = strlen(s);
+            memcpy(out + pos, s, sl);
+            pos += sl;
+        }
+        const char *tail = ") was too large and the stream timed out before it could be delivered. Do NOT retry the same tool call with the same large content. Instead, break the content into multiple smaller tool calls (e.g. use multiple patch calls or write smaller files). Each tool call's arguments must be under ~8K tokens to avoid stream timeouts. The cut was a transport interruption, not a capability change \xe2\x80\x94 your tools remain fully available.]";
+        size_t tl = strlen(tail);
+        memcpy(out + pos, tail, tl);
+        pos += tl;
+        out[pos] = 0;
+        return out;
+    }
+    return strdup(partial ? NETWORK_STUB : OUTPUT_LIMIT);
+}
+
+/* PoP: cc141_should_rearm_json @ _should_rearm_compression_budget
+ * fx = {attempts:int, completed_pending:bool, prompt_tokens:int, threshold_tokens:int} */
+char *cc141_should_rearm_json(const json_t *fx) {
+    long long attempts = cc141_int_field(fx, "attempts");
+    long long prompt = cc141_int_field(fx, "prompt_tokens");
+    long long threshold = cc141_int_field(fx, "threshold_tokens");
+    int r = attempts != 0 && cc141_bool_field(fx, "completed_pending") && prompt > 0 && prompt < threshold;
+    return strdup(r ? "True" : "False");
+}
+
+static int cc141_is_plain_int(const json_t *v) {
+    return v && v->type == JSON_NUMBER && (double)(long long)v->num_val == v->num_val;
+}
+
+/* PoP: cc141_review_input_exhausted_json @ _review_input_budget_exhausted
+ * fx = {budget:any, used:any} (agent attrs) */
+char *cc141_review_input_exhausted_json(const json_t *fx) {
+    const json_t *budget = json_obj_get(fx, "budget");
+    if (!cc141_is_plain_int(budget)) return strdup("False");
+    long long b = (long long)budget->num_val;
+    if (b <= 0) return strdup("False");
+    const json_t *used = json_obj_get(fx, "used");
+    if (!cc141_is_plain_int(used)) return strdup("False");
+    long long u = (long long)used->num_val;
+    return strdup(u >= b ? "True" : "False");
+}
+
+/* PoP: cc141_pressure_floor_json @ _pressure_with_real_floor
+ * fx = {last_real:any, awaiting:bool, rough:int} (compressor attrs) */
+char *cc141_pressure_floor_json(const json_t *fx) {
+    const json_t *lr = json_obj_get(fx, "last_real");
+    const json_t *eff = cc141_truthy(lr) ? lr : NULL;
+    long long last_real = 0;
+    if (eff && !cc136_to_ll(eff, &last_real)) return strdup("ERROR:ValueError");
+    long long rough = cc141_int_field(fx, "rough");
+    int r;
+    if (last_real > rough && !cc141_bool_field(fx, "awaiting")) r = (int)last_real;
+    else r = (int)rough;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%d", r);
+    return strdup(buf);
+}

@@ -1,26 +1,21 @@
-"""twin for agent/conversation_loop.py:_review_input_budget_exhausted."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch141:_review_input_budget_exhausted.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
-    PY_FN = "_review_input_budget_exhausted"
-    C_FN = "_review_input_budget_exhausted"
+    PY_MODULE = 'agent/conversation_loop.py'
+    PY_FN = '_review_input_budget_exhausted'
+    C_FN = 'cc141_review_input_exhausted_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        agent = types.SimpleNamespace()
-        return str(self._fn(agent))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import types as _types
+        _agent = _types.SimpleNamespace(_review_input_token_budget=fx.get('budget'), session_input_tokens=fx.get('used'))
+        return str(self._mod._review_input_budget_exhausted(_agent))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

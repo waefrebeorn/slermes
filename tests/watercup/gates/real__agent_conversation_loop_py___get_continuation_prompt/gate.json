@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_continuation_prompt",
+  "c_fn": "cc141_get_continuation_prompt_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_get_continuation_prompt",
   "inputs": [
-    "{\"is_partial_stub\": false, \"dropped_tools\": null, \"expected\": \"[System: Your previo\"}"
+    "{\"fx_hex\": \"7b2269735f7061727469616c5f73747562223a20747275652c202264726f707065645f746f6f6c73223a205b2262617368222c2022726561645f66696c65222c202277726974655f66696c65222c20226578747261225d7d\"}",
+    "{\"fx_hex\": \"7b2269735f7061727469616c5f73747562223a20747275652c202264726f707065645f746f6f6c73223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2269735f7061727469616c5f73747562223a2066616c73652c202264726f707065645f746f6f6c73223a205b2262617368225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Get continuation prompt output-limit arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc141_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Get continuation prompt output-limit arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

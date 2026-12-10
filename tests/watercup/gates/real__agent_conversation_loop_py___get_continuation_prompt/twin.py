@@ -1,26 +1,19 @@
-"""twin for agent/conversation_loop.py:_get_continuation_prompt."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch141:_get_continuation_prompt.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
-    PY_FN = "_get_continuation_prompt"
-    C_FN = "_get_continuation_prompt"
+    PY_MODULE = 'agent/conversation_loop.py'
+    PY_FN = '_get_continuation_prompt'
+    C_FN = 'cc141_get_continuation_prompt_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(bool(fx.get("is_partial_stub", False)), fx.get("dropped_tools"))
-        return str(r)[:20]
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        return self._mod._get_continuation_prompt(bool(fx.get('is_partial_stub')), fx.get('dropped_tools'))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
