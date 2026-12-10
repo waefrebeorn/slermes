@@ -785,7 +785,7 @@ static time_t iso_to_ts(const char *iso) {
 /* ── Schedule parsing ─────────────────────────────────────────────── */
 
 /* PoP: cronjobs_parse_duration @ cron/jobs.py:parse_duration */
-int cronjobs_parse_duration(const char *s) {
+int cronjobs_parse_duration__alt(const char *s) {
     if (!s) return -1;
     char *stripped = str_strip_dup(s);
     if (!stripped) return -1;
@@ -877,7 +877,7 @@ json_t *cronjobs_parse_schedule_core(const char *schedule_in, long long now_epoc
     free(rest_s);
     if (is_every) {
         char *dur = str_strip_dup(schedule + 6);
-        int minutes = cronjobs_parse_duration(dur);
+        int minutes = cronjobs_parse_duration__alt(dur);
         free(dur);
         if (minutes < 0) {
             if (err_kind) *err_kind = "duration";
@@ -1008,7 +1008,7 @@ json_t *cronjobs_parse_schedule_core(const char *schedule_in, long long now_epoc
     /* "in <duration>" one-shot */
     if (strncmp(lower, "in ", 3) == 0) {
         char *dur = str_strip_dup(schedule + 3);
-        int minutes = cronjobs_parse_duration(dur);
+        int minutes = cronjobs_parse_duration__alt(dur);
         if (minutes < 0) {
             if (err_kind) *err_kind = "in-duration";
             free(dur);
@@ -1029,7 +1029,7 @@ json_t *cronjobs_parse_schedule_core(const char *schedule_in, long long now_epoc
 
     /* bare duration -> recurring interval (suppressed ValueError) */
     {
-        int minutes = cronjobs_parse_duration(schedule);
+        int minutes = cronjobs_parse_duration__alt(schedule);
         if (minutes >= 0) {
             out = json_object();
             json_set(out, "kind", json_string("interval"));
@@ -1049,7 +1049,7 @@ done:
     return out;
 }
 
-json_t *cronjobs_parse_schedule(const char *schedule_in, char **err) {
+json_t *cronjobs_parse_schedule__alt(const char *schedule_in, char **err) {
     time_t now = time(NULL);
     struct tm lt;
     localtime_r(&now, &lt);
@@ -1188,7 +1188,7 @@ void cronjobs_ensure_aware_core(long long wall_or_epoch, int aware, long long fr
 }
 
 /* PoP: cronjobs_compute_grace_seconds @ cron/jobs.py:_compute_grace_seconds */
-int cronjobs_compute_grace_seconds(const json_t *schedule) {
+int cronjobs_compute_grace_seconds__alt(const json_t *schedule) {
     const int MIN_GRACE = 120, MAX_GRACE = 7200;
     const char *kind = json_object_get_string(schedule, "kind", "");
     if (strcmp(kind, "interval") == 0) {
@@ -1222,7 +1222,7 @@ int cronjobs_compute_grace_seconds(const json_t *schedule) {
 }
 
 /* PoP: cronjobs_compute_next_run @ cron/jobs.py:compute_next_run */
-char *cronjobs_compute_next_run(const json_t *schedule, const char *last_run_at) {
+char *cronjobs_compute_next_run__alt(const json_t *schedule, const char *last_run_at) {
     if (!json_is_object(schedule)) return NULL;
     time_t now = time(NULL);
     const char *kind = json_object_get_string(schedule, "kind", "");
@@ -3664,7 +3664,7 @@ void cronjobs_mark_job_run(const char *job_id, bool success,
     }
 
     if (!removed) {
-        char *nn = cronjobs_compute_next_run(schedule, now);
+        char *nn = cronjobs_compute_next_run__alt(schedule, now);
         if (!nn) {
             if (strcmp(kind, "cron") == 0 || strcmp(kind, "interval") == 0) {
                 json_set(job, "state", json_string("error"));
@@ -3761,7 +3761,7 @@ bool cronjobs_advance_next_run(const char *job_id) {
         const char *kind = json_object_get_string(json_object_get(job, "schedule"), "kind", "");
         if (strcmp(kind, "cron") == 0 || strcmp(kind, "interval") == 0) {
             char *now = now_iso();
-            char *nn = cronjobs_compute_next_run(json_object_get(job, "schedule"), now);
+            char *nn = cronjobs_compute_next_run__alt(json_object_get(job, "schedule"), now);
             const char *cur = json_object_get_string(job, "next_run_at", NULL);
             if (nn && (!cur || strcmp(nn, cur) != 0)) {
                 json_set(job, "next_run_at", json_string(nn));
@@ -3827,7 +3827,7 @@ bool cronjobs_claim_job_for_fire(const char *job_id, int claim_ttl_seconds) {
                 json_set(job, "fire_claim", claim);
                 const char *kind = json_object_get_string(json_object_get(job, "schedule"), "kind", "");
                 if (strcmp(kind, "cron") == 0 || strcmp(kind, "interval") == 0) {
-                    char *nxt = cronjobs_compute_next_run(json_object_get(job, "schedule"), now_s);
+                    char *nxt = cronjobs_compute_next_run__alt(json_object_get(job, "schedule"), now_s);
                     if (nxt) json_set(job, "next_run_at", json_string(nxt));
                     free(nxt);
                 }
@@ -3962,7 +3962,7 @@ json_t *cronjobs_get_due_jobs(void) {
                                   json_object_get_string(job, "last_run_at", NULL));
             if (!recovered && (strcmp(kind, "cron") == 0 || strcmp(kind, "interval") == 0)) {
                 char *now_s = now_iso();
-                recovered = cronjobs_compute_next_run(schedule, now_s);
+                recovered = cronjobs_compute_next_run__alt(schedule, now_s);
                 free(now_s);
             }
             if (!recovered) { json_free(job); continue; }
@@ -3984,7 +3984,7 @@ json_t *cronjobs_get_due_jobs(void) {
             timezone_offset_mismatch(next_run, now_off) &&
             stored_wall_clock_is_future(next_run, now)) {
             char *now_s = now_iso();
-            char *new_next = cronjobs_compute_next_run(schedule, now_s);
+            char *new_next = cronjobs_compute_next_run__alt(schedule, now_s);
             free(now_s);
             if (new_next) {
                 const char *jid = json_object_get_string(job, "id", "");
@@ -3999,11 +3999,11 @@ json_t *cronjobs_get_due_jobs(void) {
 
         if (next_ts <= now) {
             /* stale recurring → fast-forward but still fire once */
-            int grace = cronjobs_compute_grace_seconds(schedule);
+            int grace = cronjobs_compute_grace_seconds__alt(schedule);
             if ((strcmp(kind, "cron") == 0 || strcmp(kind, "interval") == 0) &&
                 (double)(now - next_ts) > grace) {
                 char *now_s = now_iso();
-                char *new_next = cronjobs_compute_next_run(schedule, now_s);
+                char *new_next = cronjobs_compute_next_run__alt(schedule, now_s);
                 free(now_s);
                 if (new_next) {
                     const char *jid = json_object_get_string(job, "id", "");
@@ -5160,7 +5160,7 @@ json_t *cronjobs_rearm_oneshot(const char *job_id, const char *run_at, char **er
     set_err(err, NULL);
     if (!run_at) { set_err(err, strdup("missing run_at")); return NULL; }
 
-    json_t *parsed = cronjobs_parse_schedule(run_at, err);
+    json_t *parsed = cronjobs_parse_schedule__alt(run_at, err);
     if (!parsed) return NULL;   /* err already set by parser */
     const json_t *pk = json_object_get(parsed, "kind");
     const char *kind = json_string_value(pk);
@@ -5170,7 +5170,7 @@ json_t *cronjobs_rearm_oneshot(const char *job_id, const char *run_at, char **er
                             "use plain resume or cron run."));
         return NULL;
     }
-    char *next_run_at = cronjobs_compute_next_run(parsed, NULL);
+    char *next_run_at = cronjobs_compute_next_run__alt(parsed, NULL);
     if (!next_run_at) {
         const char *requested = json_string_value(json_object_get(parsed, "run_at"));
         char msg[512];
@@ -5642,9 +5642,9 @@ bool cronjobs_job_is_stale_error_recurring(json_t *job,
 
     double cadence_seconds;
     if (!cronjobs_schedule_cadence_seconds(schedule, &cadence_seconds))
-        cadence_seconds = (double)cronjobs_compute_grace_seconds(schedule);
+        cadence_seconds = (double)cronjobs_compute_grace_seconds__alt(schedule);
     return age_seconds > (cadence_seconds +
-                          (double)cronjobs_compute_grace_seconds(schedule));
+                          (double)cronjobs_compute_grace_seconds__alt(schedule));
 }
 
 /* ================================================================
@@ -7757,7 +7757,7 @@ bool cronjobs_mark_job_run_locked(const char *job_id, bool success,
     }
 
     /* Compute next run. */
-    char *next_run_at = cronjobs_compute_next_run(
+    char *next_run_at = cronjobs_compute_next_run__alt(
         json_object_get(job, "schedule"), now);
     if (!next_run_at) {
         /* Recurring jobs must NEVER be silently disabled (#16265): a missing
@@ -7927,7 +7927,7 @@ json_t *cronjobs_claim_job_for_fire_locked(const char *job_id,
             const char *kind = json_object_get_string(
                 json_object_get(job, "schedule"), "kind", "");
             if (strcmp(kind, "cron") == 0 || strcmp(kind, "interval") == 0) {
-                char *nxt = cronjobs_compute_next_run(
+                char *nxt = cronjobs_compute_next_run__alt(
                     json_object_get(job, "schedule"), now_s);
                 if (nxt) json_set(job, "next_run_at", json_string(nxt));
                 free(nxt);
