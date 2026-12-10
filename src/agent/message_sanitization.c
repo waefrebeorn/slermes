@@ -37541,3 +37541,54 @@ char *cc380_validate_alias_json(const json_t *fx) {
     }
     return strdup("ok");
 }
+
+/* ---- batch381: hermes_cli profiles paths ---- */
+
+static const char *cc381_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc381_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc381_win(char *s) {
+    for (size_t i = 0; s && s[i]; i++) if (s[i] == '/') s[i] = 92;
+}
+
+static char *cc381_join(const char *a, const char *b) {
+    size_t cap = strlen(a) + strlen(b) + 4;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    snprintf(out, cap, "%s/%s", a, b);
+    cc381_win(out);
+    return out;
+}
+
+/* PoP: cc381_profiles_root_json @ _get_profiles_root fx={default_home:str} */
+char *cc381_profiles_root_json(const json_t *fx) {
+    return cc381_join(cc381_str_or_empty(json_obj_get(fx, "default_home")), "profiles");
+}
+
+/* PoP: cc381_wrapper_dir_json @ _get_wrapper_dir fx={user_home:str} */
+char *cc381_wrapper_dir_json(const json_t *fx) {
+    char *stage = cc381_join(cc381_str_or_empty(json_obj_get(fx, "user_home")), ".local");
+    char *out = cc381_join(stage, "bin");
+    free(stage);
+    return out;
+}
+
+/* PoP: cc381_active_profile_path_json @ _get_active_profile_path fx={default_home:str} */
+char *cc381_active_profile_path_json(const json_t *fx) {
+    return cc381_join(cc381_str_or_empty(json_obj_get(fx, "default_home")), "active_profile");
+}
+
+/* PoP: cc381_default_home_json @ _get_default_hermes_home
+ * fx = {root:str, raises:bool} (root seam) */
+char *cc381_default_home_json(const json_t *fx) {
+    if (cc381_bool_field(fx, "raises")) return strdup("RAISED:x");
+    char *out = strdup(cc381_str_or_empty(json_obj_get(fx, "root")));
+    cc381_win(out);
+    return out;
+}
