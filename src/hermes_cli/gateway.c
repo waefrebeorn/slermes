@@ -1191,3 +1191,308 @@ char *hermes_cli_gateway_u_systemd_main_pid_from_props(const char *arg) {
     if (o) json_free(o);
     return r;
 }
+
+/* ---- batch75: gateway platform/profile/systemd helpers ---- */
+
+#include <time.h>
+
+static const char *gw75_platform_str(const json_t *fx) {
+    const json_t *v = fx ? json_obj_get(fx, "platform") : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: gw75_is_windows_json @ hermes_cli/gateway.py:is_windows */
+char *gw75_is_windows_json(const json_t *fx) {
+    return strdup(strcmp(gw75_platform_str(fx), "win32") == 0 ? "True" : "False");
+}
+
+/* PoP: gw75_is_macos_json @ hermes_cli/gateway.py:is_macos */
+char *gw75_is_macos_json(const json_t *fx) {
+    return strdup(strcmp(gw75_platform_str(fx), "darwin") == 0 ? "True" : "False");
+}
+
+/* PoP: gw75_is_linux_json @ hermes_cli/gateway.py:is_linux */
+char *gw75_is_linux_json(const json_t *fx) {
+    return strdup(strncmp(gw75_platform_str(fx), "linux", 5) == 0 ? "True" : "False");
+}
+
+/* lexical Path.resolve(): unify separators, collapse . and .. components */
+static void gw75_resolve_lexical(char *out, size_t cap, const char *in) {
+    char buf[2048];
+    size_t n = strlen(in);
+    if (n >= sizeof buf) n = sizeof buf - 1;
+    for (size_t i = 0; i < n; i++) buf[i] = in[i] == 92 ? '/' : in[i];
+    buf[n] = 0;
+    /* split into components */
+    char *parts[128];
+    size_t np = 0;
+    const char *p = buf;
+    int absolute = (p[0] == '/');
+    /* drive-relative "C:foo" keeps drive as first component marker */
+    char drive[4] = "";
+    if (p[0] && p[1] == ':' && ((p[0] >= 'A' && p[0] <= 'Z') || (p[0] >= 'a' && p[0] <= 'z'))) {
+        drive[0] = p[0];
+        drive[1] = ':';
+        drive[2] = 0;
+        p += 2;
+        if (*p == '/') absolute = 1;
+    }
+    while (*p) {
+        while (*p == '/') p++;
+        if (!*p) break;
+        const char *st = p;
+        while (*p && *p != '/') p++;
+        size_t len = (size_t)(p - st);
+        char *comp = (char *)malloc(len + 1);
+        if (!comp || np >= 128) { free(comp); break; }
+        memcpy(comp, st, len);
+        comp[len] = 0;
+        if (strcmp(comp, ".") == 0) {
+            free(comp);
+        } else if (strcmp(comp, "..") == 0) {
+            free(comp);
+            if (np > 0) free(parts[--np]);
+        } else {
+            parts[np++] = comp;
+        }
+    }
+    size_t pos = 0;
+    if (drive[0]) {
+        memcpy(out + pos, drive, 2);
+        pos += 2;
+    }
+    if (absolute) {
+        if (pos < cap) out[pos++] = '/';
+    }
+    for (size_t i = 0; i < np; i++) {
+        if (i > 0 && pos < cap) out[pos++] = '/';
+        size_t l = strlen(parts[i]);
+        if (pos + l < cap) { memcpy(out + pos, parts[i], l); pos += l; }
+        free(parts[i]);
+    }
+    out[pos] = 0;
+}
+
+static int gw75_profile_id_ok(const char *s) {
+    /* PROFILE_ID_RE = ^[a-z0-9][a-z0-9_-]{0,63}$ */
+    size_t len = strlen(s);
+    if (len == 0 || len > 64) return 0;
+    if (!((s[0] >= 'a' && s[0] <= 'z') || (s[0] >= '0' && s[0] <= '9'))) return 0;
+    for (size_t i = 1; i < len; i++) {
+        char c = s[i];
+        int ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+        if (!ok) return 0;
+    }
+    return 1;
+}
+
+static const char *gw75_profile_name(const char *home, const char *deflt, char *namebuf, size_t cap) {
+    /* home.relative_to((default / "profiles").resolve()) with len(parts)==1 check */
+    char prefix[2200];
+    snprintf(prefix, sizeof prefix, "%s/profiles", deflt);
+    char pp[2200];
+    gw75_resolve_lexical(pp, sizeof pp, prefix);
+    size_t pl = strlen(pp);
+    if (strncmp(home, pp, pl) != 0 || home[pl] != '/') return NULL;
+    const char *rest = home + pl + 1;
+    if (strchr(rest, '/') != NULL) return NULL;
+    if (!gw75_profile_id_ok(rest)) return NULL;
+    snprintf(namebuf, cap, "%s", rest);
+    return namebuf;
+}
+
+/* PoP: gw75_profile_arg_json @ hermes_cli/gateway.py:_profile_arg
+ * fx = {hermes_home:str|null, home_seam:str, default_root:str|null, default_seam:str} */
+char *gw75_profile_arg_json(const json_t *fx) {
+    const json_t *hv = json_obj_get(fx, "hermes_home");
+    const char *home_raw = (hv && hv->type == JSON_STRING && hv->str_val && hv->str_val[0] != 0)
+        ? hv->str_val : NULL;
+    if (!home_raw) {
+        const json_t *sv = json_obj_get(fx, "home_seam");
+        home_raw = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    }
+    const json_t *dv = json_obj_get(fx, "default_root");
+    const char *def_raw = (dv && dv->type == JSON_STRING && dv->str_val && dv->str_val[0] != 0)
+        ? dv->str_val : NULL;
+    if (!def_raw) {
+        const json_t *sv = json_obj_get(fx, "default_seam");
+        def_raw = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    }
+    char home[2048], deflt[2048];
+    gw75_resolve_lexical(home, sizeof home, home_raw);
+    gw75_resolve_lexical(deflt, sizeof deflt, def_raw);
+    if (strcmp(home, deflt) == 0) return strdup("");
+    char namebuf[256];
+    const char *name = gw75_profile_name(home, deflt, namebuf, sizeof namebuf);
+    if (!name) return strdup("");
+    char *out = (char *)malloc(strlen(name) + 16);
+    if (!out) return strdup("");
+    snprintf(out, strlen(name) + 16, "--profile %s", name);
+    return out;
+}
+
+extern unsigned char *hash_sha256(const unsigned char *data, size_t len);
+
+/* PoP: gw75_profile_suffix_json @ hermes_cli/gateway.py:_profile_suffix
+ * fx = {home:str, owns_bare:bool, default_seam:str}
+ * hash input is str(resolved home) with Windows separators (twin platform). */
+char *gw75_profile_suffix_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "owns_bare");
+    if (ov && ov->type == JSON_BOOL && ov->bool_val) return strdup("");
+    const json_t *hv = json_obj_get(fx, "home");
+    const char *home_raw = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    const json_t *dv = json_obj_get(fx, "default_seam");
+    const char *def_raw = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+    char home[2048], deflt[2048];
+    gw75_resolve_lexical(home, sizeof home, home_raw);
+    gw75_resolve_lexical(deflt, sizeof deflt, def_raw);
+    char namebuf[256];
+    const char *name = gw75_profile_name(home, deflt, namebuf, sizeof namebuf);
+    if (name) return strdup(name);
+    /* str(home) on this platform uses backslashes */
+    char win[2048];
+    size_t l = strlen(home);
+    if (l >= sizeof win) l = sizeof win - 1;
+    for (size_t i = 0; i < l; i++) win[i] = home[i] == '/' ? 92 : home[i];
+    win[l] = 0;
+    unsigned char *digest = hash_sha256((const unsigned char *)win, l);
+    if (!digest) return strdup("");
+    static const char HEX[] = "0123456789abcdef";
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    for (int i = 0; i < 4; i++) {
+        out[i * 2] = HEX[digest[i] >> 4];
+        out[i * 2 + 1] = HEX[digest[i] & 15];
+    }
+    out[8] = 0;
+    free(digest);
+    return out;
+}
+
+static double gw75_systemd_unit_us(const char *raw, int *ok) {
+    *ok = 0;
+    if (!raw || raw[0] == 0) return 0.0;
+    /* raw.isdigit() fast path */
+    int all_digit = 1;
+    for (const char *p = raw; *p; p++) {
+        if (!(*p >= '0' && *p <= '9')) { all_digit = 0; break; }
+    }
+    if (all_digit) {
+        /* int(raw) may overflow python bigint arbitrarily; fixtures stay small */
+        double d = strtod(raw, NULL);
+        *ok = 1;
+        return d;
+    }
+    static const struct { const char *name; double mult; } units[] = {
+        {"us", 1.0}, {"ms", 1000.0}, {"s", 1000000.0}, {"sec", 1000000.0},
+        {"min", 60000000.0}, {"h", 3600000000.0}, {"hr", 3600000000.0},
+        {"d", 86400000000.0}, {"w", 604800000000.0},
+        {"month", 2629800000000.0}, {"y", 31557600000000.0}, {NULL, 0}};
+    double total = 0;
+    char digits[128];
+    char token[64];
+    size_t dn = 0, tn = 0;
+    digits[0] = 0;
+    token[0] = 0;
+    /* flush lambda inline via macro-like block */
+    for (size_t idx = 0; ; idx++) {
+        char ch = raw[idx];
+        int at_end = (ch == 0);
+        if (at_end) ch = ' ';
+        if ((ch >= '0' && ch <= '9') || ch == '.') {
+            if (tn > 0) {
+                double mult = 1000000.0;
+                int found = 0;
+                if (token[0]) {
+                    char low[64];
+                    size_t lp = 0;
+                    for (size_t k = 0; token[k] && lp + 1 < sizeof low; k++) {
+                        char c = token[k];
+                        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+                        low[lp++] = c;
+                    }
+                    low[lp] = 0;
+                    for (int u = 0; units[u].name; u++) {
+                        if (strcmp(low, units[u].name) == 0) { mult = units[u].mult; found = 1; break; }
+                    }
+                    if (!found) return 0.0;
+                }
+                if (dn == 0) return 0.0;
+                char *end = NULL;
+                double dv = strtod(digits, &end);
+                if (end == digits || *end != 0) return 0.0;
+                double add = dv * mult;
+                if (!(add >= -1.7976931348623157e308 && add <= 1.7976931348623157e308)) return 0.0;
+                total += (double)(long long)add;
+                dn = 0; tn = 0; digits[0] = 0; token[0] = 0;
+            }
+            if (dn + 1 < sizeof digits) { digits[dn++] = ch; digits[dn] = 0; }
+        } else if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
+            if (tn + 1 < sizeof token) { token[tn++] = ch; token[tn] = 0; }
+        } else {
+            if (dn > 0) {
+                double mult = 1000000.0;
+                int found = 0;
+                if (token[0]) {
+                    char low[64];
+                    size_t lp = 0;
+                    for (size_t k = 0; token[k] && lp + 1 < sizeof low; k++) {
+                        char c = token[k];
+                        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+                        low[lp++] = c;
+                    }
+                    low[lp] = 0;
+                    for (int u = 0; units[u].name; u++) {
+                        if (strcmp(low, units[u].name) == 0) { mult = units[u].mult; found = 1; break; }
+                    }
+                    if (!found) return 0.0;
+                }
+                char *end = NULL;
+                double dv = strtod(digits, &end);
+                if (end == digits || *end != 0) return 0.0;
+                double add = dv * mult;
+                if (!(add >= -1.7976931348623157e308 && add <= 1.7976931348623157e308)) return 0.0;
+                total += (double)(long long)add;
+                dn = 0; tn = 0; digits[0] = 0; token[0] = 0;
+            }
+        }
+        if (at_end) break;
+    }
+    if (!(total > 0)) return 0.0;
+    *ok = 1;
+    return total;
+}
+
+/* PoP: gw75_systemd_wait_json @ hermes_cli/gateway.py:_systemd_restart_wait_timeout
+ * fx = {props:{RestartUSec, TimeoutStartUSec}} */
+char *gw75_systemd_wait_json(const json_t *fx) {
+    const json_t *props = json_obj_get(fx, "props");
+    static const char *const names[] = {"RestartUSec", "TimeoutStartUSec", NULL};
+    double budget = 0.0;
+    for (int i = 0; names[i]; i++) {
+        const json_t *rv = props ? json_obj_get(props, names[i]) : NULL;
+        const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+        int ok = 0;
+        double us = gw75_systemd_unit_us(raw, &ok);
+        if (ok) budget += us / 1000000.0;
+    }
+    double total = 60.0 + budget;
+    char buf[64];
+    long long iv = (long long)total;
+    if ((double)iv == total && total > -1.0e16 && total < 1.0e16) {
+        snprintf(buf, sizeof buf, "%lld.0", iv);
+    } else {
+        /* python repr(): shortest string that round-trips */
+        int done = 0;
+        for (int prec = 15; prec <= 17 && !done; prec++) {
+            char tmp[64];
+            snprintf(tmp, sizeof tmp, "%.*g", prec, total);
+            if (strtod(tmp, NULL) == total) {
+                snprintf(buf, sizeof buf, "%s", tmp);
+                done = 1;
+            }
+        }
+        if (!done) snprintf(buf, sizeof buf, "%.17g", total);
+    }
+    return strdup(buf);
+}

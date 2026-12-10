@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_systemd_restart_wait_timeout",
+  "c_fn": "gw75_systemd_wait_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_systemd_restart_wait_timeout",
   "inputs": [
-    "{\"props\": {\"RestartUSec\": \"5s\", \"TimeoutStartUSec\": \"2500000\"}, \"system\": false}"
+    "{\"fx_hex\": \"7b2270726f7073223a207b225265737461727455536563223a20223573222c202254696d656f7574537461727455536563223a2022393073227d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7073223a207b225265737461727455536563223a202232353030303030222c202254696d656f7574537461727455536563223a2022316d696e20333073227d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7073223a207b225265737461727455536563223a2022626f677573222c202254696d656f7574537461727455536563223a2022322e3573227d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7073223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7073223a207b225265737461727455536563223a20223130306d73222c202254696d656f7574537461727455536563223a20223168227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/gateway.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Systemd restart wait timeout budget (props seam).",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-10): new gw75_*_json fixture ports in src/hermes_cli/gateway.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
