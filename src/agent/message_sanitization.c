@@ -28129,3 +28129,217 @@ char *cc269_discard_churn_json(const json_t *fx) {
     free(mr);
     return out;
 }
+
+/* ---- batch270: update_cmd_git managed-eol ---- */
+
+static const char *cc270_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc270_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc270_in_set(char **set, size_t n, const char *s) {
+    for (size_t i = 0; i < n; i++) if (strcmp(set[i], s) == 0) return 1;
+    return 0;
+}
+
+static int cc270_cmp_str(const void *a, const void *b) {
+    return strcmp(*(char *const *)a, *(char *const *)b);
+}
+
+/* compute eol_only set from probe stdouts; returns count (or -1 when probe failed) */
+static int cc270_eol_only(const char *p1_out, int p1_rc, const char *p2_out, int p2_rc,
+                          char ***out_set, size_t *out_n) {
+    *out_set = NULL;
+    *out_n = 0;
+    if (p1_rc != 0 || p2_rc != 0) return -1;
+    /* all_dirty: NUL-split nonempty */
+    char **all = NULL;
+    size_t nall = 0, cap = 0;
+    const char *p = p1_out;
+    while (p && *p) {
+        const char *nul = strchr(p, 0);
+        /* strchr with 0 finds terminator; walk manually */
+        size_t len = 0;
+        while (p[len] && p[len] != '\0') len++;
+        (void)nul;
+        if (len > 0) {
+            if (nall == cap) { cap = cap ? cap * 2 : 16; all = (char **)realloc(all, cap * sizeof(char *)); }
+            char *s = (char *)malloc(len + 1);
+            memcpy(s, p, len);
+            s[len] = 0;
+            all[nall++] = s;
+        }
+        p += len + 1;
+        if (!*p && len == 0) break;
+        if (p[-1] == '\0' && !*p) break;
+    }
+    /* real_dirty paths: splitlines, split \t max 2 -> parts[2] */
+    char **real = NULL;
+    size_t nreal = 0, rcap = 0;
+    const char *q = p2_out;
+    while (q && *q) {
+        const char *eol = strchr(q, '\n');
+        size_t len = eol ? (size_t)(eol - q) : strlen(q);
+        if (len > 0 && q[len - 1] == '\r') len--;
+        /* skip blank-after-strip lines */
+        size_t a = 0, b = len;
+        while (a < b && (q[a] == ' ' || q[a] == 9 || q[a] == 13)) a++;
+        while (b > a && (q[b - 1] == ' ' || q[b - 1] == 9 || q[b - 1] == 13)) b--;
+        if (b > a) {
+            /* count tabs in [a,b) */
+            int tabs = 0;
+            size_t t1 = 0, t2 = 0;
+            for (size_t i = a; i < b; i++) {
+                if (q[i] == '\t') {
+                    if (tabs == 0) t1 = i;
+                    else if (tabs == 1) t2 = i;
+                    tabs++;
+                }
+            }
+            if (tabs >= 2 && t2 + 1 < b) {
+                char *path = (char *)malloc(b - (t2 + 1) + 1);
+                memcpy(path, q + t2 + 1, b - (t2 + 1));
+                path[b - (t2 + 1)] = 0;
+                if (path[0]) {
+                    if (nreal == rcap) { rcap = rcap ? rcap * 2 : 16; real = (char **)realloc(real, rcap * sizeof(char *)); }
+                    real[nreal++] = path;
+                } else free(path);
+            }
+        }
+        if (!eol) break;
+        q = eol + 1;
+    }
+    size_t n = 0;
+    char **res = (char **)malloc(sizeof(char *) * (nall ? nall : 1));
+    for (size_t i = 0; i < nall; i++) {
+        if (!cc270_in_set(real, nreal, all[i])) res[n++] = all[i];
+        else free(all[i]);
+    }
+    free(all);
+    for (size_t i = 0; i < nreal; i++) free(real[i]);
+    free(real);
+    *out_set = res;
+    *out_n = n;
+    return 0;
+}
+
+/* PoP: cc270_normalize_eol_json @ _normalize_managed_eol
+ * fx = {git_cmd:[str], autocrlf:str, p1_rc:int, p1_out:str, p2_rc:int, p2_out:str,
+ *       p1b_out:str, p2b_out:str, move_paths:[str]}
+ * (git_run/run_git seams) -> "<calls>|<prints>|<move paths or []>" */
+char *cc270_normalize_eol_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *prints = json_array();
+    json_t *moves = json_array();
+    const char *ac = cc270_str_or_empty(json_obj_get(fx, "autocrlf"));
+    char ac_low[256];
+    snprintf(ac_low, sizeof ac_low, "%s", ac);
+    for (size_t i = 0; ac_low[i]; i++) if (ac_low[i] >= 'A' && ac_low[i] <= 'Z') ac_low[i] = (char)(ac_low[i] + 32);
+    /* strip */
+    char *ac_stripped = ac_low;
+    while (*ac_stripped == ' ' || *ac_stripped == 9 || *ac_stripped == 13) ac_stripped++;
+    char *ac_end = ac_stripped + strlen(ac_stripped);
+    while (ac_end > ac_stripped && (ac_end[-1] == ' ' || ac_end[-1] == 9 || ac_end[-1] == 13)) *--ac_end = 0;
+    if (strcmp(ac_stripped, "true") == 0) {
+        const json_t *gc = json_obj_get(fx, "git_cmd");
+        /* helper to append probe call entry [probe..., args...] */
+        #define CC270_PROBE_CALL(arr, cnt) do { \
+            json_t *ce = json_array(); \
+            if (gc && gc->type == JSON_ARRAY) { \
+                for (size_t gi = 0; gi < gc->c.count; gi++) json_array_append(ce, json_copy(gc->c.items[gi])); \
+            } \
+            json_array_append(ce, json_string("-c")); \
+            json_array_append(ce, json_string("core.autocrlf=false")); \
+            for (size_t ai = 0; ai < (cnt); ai++) json_array_append(ce, json_string((arr)[ai])); \
+            json_array_append(calls, ce); \
+        } while (0)
+        const char *a1[] = {"diff", "-z", "--name-only"};
+        const char *a2[] = {"-c", "core.quotepath=false", "diff", "--numstat", "--ignore-cr-at-eol"};
+        const json_t *p1rc_v = json_obj_get(fx, "p1_rc");
+        const json_t *p2rc_v = json_obj_get(fx, "p2_rc");
+        int p1_rc = (p1rc_v && p1rc_v->type == JSON_NUMBER) ? (int)p1rc_v->num_val : 0;
+        int p2_rc = (p2rc_v && p2rc_v->type == JSON_NUMBER) ? (int)p2rc_v->num_val : 0;
+        CC270_PROBE_CALL(a1, sizeof(a1) / sizeof(a1[0]));
+        CC270_PROBE_CALL(a2, sizeof(a2) / sizeof(a2[0]));
+        char **eol = NULL;
+        size_t ne = 0;
+        int failed = cc270_eol_only(cc270_str_or_empty(json_obj_get(fx, "p1_out")), p1_rc,
+                                     cc270_str_or_empty(json_obj_get(fx, "p2_out")), p2_rc, &eol, &ne) != 0;
+        if (!failed) {
+            if (ne > 0) {
+                qsort(eol, ne, sizeof(char *), cc270_cmp_str);
+                const json_t *mv = json_obj_get(fx, "move_paths");
+                if (mv && mv->type == JSON_ARRAY) {
+                    for (size_t i = 0; i < mv->c.count; i++) json_array_append(moves, json_copy(mv->c.items[i]));
+                }
+                json_t *cco = json_array();
+                if (gc && gc->type == JSON_ARRAY) {
+                    for (size_t gi = 0; gi < gc->c.count; gi++) json_array_append(cco, json_copy(gc->c.items[gi]));
+                }
+                json_array_append(cco, json_string("-c"));
+                json_array_append(cco, json_string("core.autocrlf=false"));
+                json_array_append(cco, json_string("checkout"));
+                json_array_append(cco, json_string("--pathspec-from-file=-"));
+                json_array_append(cco, json_string("--pathspec-file-nul"));
+                json_array_append(cco, json_string("--"));
+                json_array_append(calls, cco);
+                /* second _eol_only() */
+                CC270_PROBE_CALL(a1, sizeof(a1) / sizeof(a1[0]));
+                CC270_PROBE_CALL(a2, sizeof(a2) / sizeof(a2[0]));
+                char **eol2 = NULL;
+                size_t ne2 = 0;
+                int failed2 = cc270_eol_only(cc270_str_or_empty(json_obj_get(fx, "p1b_out")), p1_rc,
+                                             cc270_str_or_empty(json_obj_get(fx, "p2b_out")), p2_rc, &eol2, &ne2) != 0;
+                int still_dirty = !failed2 && ne2 > 0;
+                for (size_t i = 0; i < ne2; i++) free(eol2[i]);
+                free(eol2);
+                if (!still_dirty) {
+                    char buf[128];
+                    snprintf(buf, sizeof buf, "\xe2\x86\x92 Normalized line-ending churn (%zu file(s))", ne);
+                    json_array_append(prints, json_string(buf));
+                    json_t *cpin = json_array();
+                    if (gc && gc->type == JSON_ARRAY) {
+                        for (size_t gi = 0; gi < gc->c.count; gi++) json_array_append(cpin, json_copy(gc->c.items[gi]));
+                    }
+                    json_array_append(cpin, json_string("config"));
+                    json_array_append(cpin, json_string("core.autocrlf"));
+                    json_array_append(cpin, json_string("false"));
+                    json_array_append(calls, cpin);
+                }
+            } else {
+                json_t *cpin = json_array();
+                if (gc && gc->type == JSON_ARRAY) {
+                    for (size_t gi = 0; gi < gc->c.count; gi++) json_array_append(cpin, json_copy(gc->c.items[gi]));
+                }
+                json_array_append(cpin, json_string("config"));
+                json_array_append(cpin, json_string("core.autocrlf"));
+                json_array_append(cpin, json_string("false"));
+                json_array_append(calls, cpin);
+            }
+        }
+        for (size_t i = 0; i < ne; i++) free(eol[i]);
+        free(eol);
+        #undef CC270_PROBE_CALL
+    }
+    char *cr = cc270_render_any(calls);
+    char *pr = cc270_render_any(prints);
+    char *mr = cc270_render_any(moves);
+    json_free(calls);
+    json_free(prints);
+    json_free(moves);
+    char *out = (char *)malloc(strlen(cr) + strlen(pr) + strlen(mr) + 6);
+    if (!out) { free(cr); free(pr); free(mr); return strdup(""); }
+    sprintf(out, "%s|%s|%s", cr, pr, mr);
+    free(cr);
+    free(pr);
+    free(mr);
+    return out;
+}
