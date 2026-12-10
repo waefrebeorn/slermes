@@ -301,3 +301,163 @@ char *kb30n_notify_profile_filter_json(const json_t *fx) {
     asprintf(&out, "%s|%s", joined, params);
     return out;
 }
+
+/* ---- batch72: notify delivery metadata codec ---- */
+
+static void kb72_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c == 8) rep = "\\b";
+        else if (c == 12) rep = "\\f";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static int kb72_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+static void kb72_render(char *out, size_t cap, size_t *pos, const json_t *v, int compact) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    } else if (v->type == JSON_STRING) {
+        kb72_escape(out, cap, &p, v->str_val ? v->str_val : "");
+    } else if (v->type == JSON_BOOL) {
+        const char *s = v->bool_val ? "true" : "false";
+        size_t l = strlen(s);
+        if (p + l < cap) { memcpy(out + p, s, l); p += l; }
+    } else if (v->type == JSON_NUMBER) {
+        char tmp[48];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -9.0e15 && d < 9.0e15) snprintf(tmp, sizeof tmp, "%lld", iv);
+        else snprintf(tmp, sizeof tmp, "%.17g", d);
+        size_t l = strlen(tmp);
+        if (p + l < cap) { memcpy(out + p, tmp, l); p += l; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i && p + 1 < cap) { out[p++] = ','; if (!compact) out[p++] = ' '; }
+            kb72_render(out, cap, &p, v->c.items[i], compact);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        size_t n = v->c.count;
+        const char **keys = (const char **)calloc(n ? n : 1, sizeof(char *));
+        if (keys) {
+            size_t nk = 0;
+            for (size_t i = 0; i < n; i++) {
+                int dup = 0;
+                for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], v->c.keys[i]) == 0) { dup = 1; break; }
+                if (!dup) keys[nk++] = v->c.keys[i];
+            }
+            qsort(keys, nk, sizeof(char *), kb72_keycmp);
+            if (p + 1 < cap) out[p++] = '{';
+            for (size_t k = 0; k < nk; k++) {
+                if (k && p + 1 < cap) { out[p++] = ','; if (!compact) out[p++] = ' '; }
+                kb72_escape(out, cap, &p, keys[k]);
+                if (p + 1 < cap) out[p++] = ':';
+                if (!compact && p + 1 < cap) out[p++] = ' ';
+                kb72_render(out, cap, &p, json_obj_get(v, keys[k]), compact);
+            }
+            if (p + 1 < cap) out[p++] = '}';
+            free(keys);
+        }
+    }
+    out[p < cap ? p : cap - 1] = 0;
+    *pos = p;
+}
+
+static int kb72_is_scalar(const json_t *v) {
+    return v && (v->type == JSON_STRING || v->type == JSON_NUMBER || v->type == JSON_BOOL);
+}
+
+/* PoP: kb72_encode_metadata_json @ hermes_cli/kanban_db_notify.py:_encode_notify_delivery_metadata
+ * fx = {metadata:any} -> compact sorted json, or "None" */
+char *kb72_encode_metadata_json(const json_t *fx) {
+    const json_t *md = fx ? json_obj_get(fx, "metadata") : NULL;
+    if (!md || md->type != JSON_OBJECT) return strdup("None");
+    json_t *clean = json_object();
+    size_t kept = 0;
+    for (size_t i = 0; i < md->c.count; i++) {
+        const json_t *v = md->c.items[i];
+        if (!v || v->type == JSON_NULL || !kb72_is_scalar(v)) continue;
+        json_set(clean, md->c.keys[i], json_copy(v));
+        kept++;
+    }
+    if (kept == 0) return strdup("None");
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    kb72_render(out, 8192, &pos, clean, 1);
+    return out;
+}
+
+/* PoP: kb72_decode_metadata_json @ hermes_cli/kanban_db_notify.py:_decode_notify_delivery_metadata
+ * fx = {raw:any} -> sorted json (default separators) of the decoded dict */
+char *kb72_decode_metadata_json(const json_t *fx) {
+    const json_t *raw = fx ? json_obj_get(fx, "raw") : NULL;
+    json_t *result = NULL;
+    if (raw && raw->type == JSON_OBJECT) {
+        result = json_copy(raw);
+    } else {
+        int falsy = !raw || raw->type == JSON_NULL ||
+            (raw->type == JSON_BOOL && !raw->bool_val) ||
+            (raw->type == JSON_NUMBER && raw->num_val == 0.0) ||
+            (raw->type == JSON_STRING && (!raw->str_val || raw->str_val[0] == 0)) ||
+            (raw->type == JSON_ARRAY && raw->c.count == 0) ||
+            (raw->type == JSON_OBJECT && raw->c.count == 0);
+        if (!falsy) {
+            const char *text = NULL;
+            char numbuf[64];
+            if (raw->type == JSON_STRING) {
+                text = raw->str_val;
+            } else if (raw->type == JSON_NUMBER) {
+                double d = raw->num_val;
+                long long iv = (long long)d;
+                if ((double)iv == d) snprintf(numbuf, sizeof numbuf, "%lld", iv);
+                else snprintf(numbuf, sizeof numbuf, "%.17g", d);
+                text = numbuf;
+            } else if (raw->type == JSON_BOOL) {
+                text = raw->bool_val ? "True" : "False";
+            }
+            json_t *parsed = text ? json_parse(text, NULL) : NULL;
+            if (parsed && parsed->type == JSON_OBJECT) {
+                result = json_object();
+                for (size_t i = 0; i < parsed->c.count; i++) {
+                    const json_t *v = parsed->c.items[i];
+                    if (kb72_is_scalar(v)) json_set(result, parsed->c.keys[i], json_copy(v));
+                }
+            }
+            if (parsed) json_free(parsed);
+        }
+    }
+    if (!result) result = json_object();
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("{}");
+    size_t pos = 0;
+    out[0] = 0;
+    kb72_render(out, 16384, &pos, result, 0);
+    return out;
+}

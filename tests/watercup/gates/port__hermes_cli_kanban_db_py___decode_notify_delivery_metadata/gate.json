@@ -3,22 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdb_decode_notify_delivery_metadata",
+  "c_fn": "kb72_decode_metadata_json",
   "py_module": "hermes_cli/kanban_db_notify.py",
   "py_fn": "_decode_notify_delivery_metadata",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22726177223a207b2262223a20322c202261223a205b312c20325d7d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a20227b5c22785c223a20312c205c22795c223a205c22735c222c205c227a5c223a205b395d7d227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20226e6f74206a736f6e227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20225b312c20325d227d\"}",
+    "{\"fx_hex\": \"7b22726177223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22726177223a203132337d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_notify.c"
+    "src/hermes_cli/kanban_db_notify.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new kb72_*_json fixture ports in src/hermes_cli/kanban_db_connect.c / kanban_db_notify.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE"
 }

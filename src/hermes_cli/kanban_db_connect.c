@@ -251,3 +251,26 @@ char *kbc30_validate_sqlite_header_json(const json_t *fx) {
              path, signature, hex32);
     return out;
 }
+
+/* ---- batch72: sqlite busy-error classification ---- */
+
+/* PoP: kb72_is_busy_error_json @ hermes_cli/kanban_db_connect.py:_is_busy_error
+ * fx = {is_operational:bool, message:str} */
+char *kb72_is_busy_error_json(const json_t *fx) {
+    const json_t *ov = fx ? json_obj_get(fx, "is_operational") : NULL;
+    if (!ov || ov->type != JSON_BOOL || !ov->bool_val) return strdup("False");
+    const json_t *mv = json_obj_get(fx, "message");
+    const char *msg = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    char low[1024];
+    size_t p = 0;
+    for (size_t i = 0; msg[i] && p + 1 < sizeof low; i++) {
+        char c = msg[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        low[p++] = c;
+    }
+    low[p] = 0;
+    if (strstr(low, "database is locked") || strstr(low, "database is busy")) {
+        return strdup("True");
+    }
+    return strdup("False");
+}
