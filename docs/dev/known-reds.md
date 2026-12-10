@@ -137,4 +137,11 @@ Systemic classes named by the bake (each is one fix, many areas):
 `browser_launcher_flow` also fails to link (`browser_launcher_flow.c: No such file or
 directory` from its traced include) — a tree defect independent of the pull.
 
+Outcome (same day): record pass `RECORDED=1908 RECORDED_RED=563 HARNESS_FAILED=24
+NO_BINARY=30 UNMEASURABLE=23` (red rows write no `.expected`), then the native sweep:
+`MATCH=2471 DIVERGE=0 NEEDS_PYTHON=1` (`cron_notepad`, volatile clock/path output — the
+standing deferral). The duplicate-symbol row above is cleared by `e95d650ff` (config.c
+alloc twin renamed; its gate MATCHes). The remaining reds are the oracle-repoint and
+port-drift classes, worked area by area; none is recorded green.
+
 
