@@ -29911,3 +29911,98 @@ char *cc284_launchd_plist_path_json(const json_t *fx) {
     }
     return out;
 }
+
+/* ---- batch285: hermes_cli cli_commands_mixin focus/timestamps ---- */
+
+static int cc285_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc285_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc285_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc285_emit_focus_json @ CLICommandsMixin._emit_focus_recovery_line
+ * fx = {count:int, view_enabled:bool, line:str, print_raises:bool} */
+char *cc285_emit_focus_json(const json_t *fx) {
+    char *calls_s;
+    if (!cc285_bool_field(fx, "view_enabled") ||
+        !cc285_str_or_empty(json_obj_get(fx, "line"))[0] ||
+        cc285_bool_field(fx, "print_raises")) {
+        calls_s = strdup("[]");
+    } else {
+        json_t *calls = json_array();
+        json_t *c = json_array();
+        char dim[8192];
+        snprintf(dim, sizeof dim, "DIM(%s)", cc285_str_or_empty(json_obj_get(fx, "line")));
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(dim));
+        json_array_append(calls, c);
+        calls_s = cc285_render_any(calls);
+        json_free(calls);
+    }
+    char *out = (char *)malloc(strlen(calls_s) + 16);
+    if (!out) { free(calls_s); return strdup(""); }
+    sprintf(out, "0,None|%s", calls_s);
+    free(calls_s);
+    return out;
+}
+
+/* PoP: cc285_timestamps_json @ CLICommandsMixin._handle_timestamps_command
+ * fx = {cmd:str, current:bool} (_command_arg/_t/_toggle_setting seams)
+ * -> "<show_timestamps>|<calls dumps>" */
+char *cc285_timestamps_json(const json_t *fx) {
+    const char *cmd = cc285_str_or_empty(json_obj_get(fx, "cmd"));
+    /* _command_arg(lower=True): arg after first word, lowercased */
+    char arg_buf[4096];
+    arg_buf[0] = 0;
+    {
+        const char *p = cmd;
+        while (*p == ' ' || *p == 9) p++;
+        while (*p && *p != ' ' && *p != 9) p++;
+        while (*p == ' ' || *p == 9) p++;
+        size_t n = 0;
+        while (p[n] && p[n] != ' ' && p[n] != 9 && n < sizeof arg_buf - 1) {
+            char ch = p[n];
+            if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+            arg_buf[n] = ch;
+            n++;
+        }
+        arg_buf[n] = 0;
+    }
+    int current = cc285_bool_field(fx, "current");
+    int show = current;
+    if      (strcmp(arg_buf, "status") == 0 || strcmp(arg_buf, "?") == 0) show = current;
+    else if (strcmp(arg_buf, "on") == 0 || strcmp(arg_buf, "enable") == 0 ||
+             strcmp(arg_buf, "true") == 0 || strcmp(arg_buf, "1") == 0) show = 1;
+    else if (strcmp(arg_buf, "off") == 0 || strcmp(arg_buf, "disable") == 0 ||
+             strcmp(arg_buf, "false") == 0 || strcmp(arg_buf, "0") == 0) show = 0;
+    else if (arg_buf[0] == 0) show = !current;
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string(arg_buf));
+    json_array_append(c, json_bool(current));
+    json_array_append(c, json_string("timestamps.usage"));
+    json_array_append(c, json_string(""));
+    json_array_append(c, json_string("display.timestamps"));
+    json_array_append(c, json_string("timestamps.label"));
+    json_array_append(c, json_string("timestamps"));
+    json_array_append(calls, c);
+    char *cr = cc285_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 16);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", show ? "True" : "False", cr);
+    free(cr);
+    return out;
+}
