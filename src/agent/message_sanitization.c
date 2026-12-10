@@ -33902,3 +33902,138 @@ char *cc328_access_quota_json(const json_t *fx) {
     }
     return strdup("False");
 }
+
+/* ---- batch329: agent compressor id-variants/handoff ---- */
+
+static const char *cc329_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc329_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc329_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc329_strip_into(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < cap - 1; i++) out[n++] = s[i];
+    out[n] = 0;
+}
+
+static void cc329_lstrip_into(char *out, size_t cap, const char *s) {
+    size_t a = 0;
+    while (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13) a++;
+    snprintf(out, cap, "%s", s + a);
+}
+
+/* PoP: cc329_id_variants_json @ ContextCompressor._tool_call_id_variants
+ * fx = {values:[any]} (_tc_field seam pre-extracted) -> sorted dumps */
+char *cc329_id_variants_json(const json_t *fx) {
+    json_t *set_o = json_object();
+    const json_t *values = json_obj_get(fx, "values");
+    if (values && values->type == JSON_ARRAY) {
+        for (size_t i = 0; i < values->c.count; i++) {
+            const json_t *raw = values->c.items[i];
+            if (!raw || raw->type != JSON_STRING || !raw->str_val) continue;
+            char stripped[8192];
+            cc329_strip_into(stripped, sizeof stripped, raw->str_val);
+            if (!stripped[0]) continue;
+            json_set(set_o, stripped, json_bool(1));
+            char buf[8192];
+            snprintf(buf, sizeof buf, "%s", stripped);
+            char *saveptr = NULL;
+            char *part = strtok_r(buf, "|", &saveptr);
+            while (part) {
+                char ps[8192];
+                cc329_strip_into(ps, sizeof ps, part);
+                if (ps[0]) json_set(set_o, ps, json_bool(1));
+                part = strtok_r(NULL, "|", &saveptr);
+            }
+        }
+    }
+    json_t *arr = json_array();
+    for (size_t i = 0; i < set_o->c.count; i++)
+        json_array_append(arr, json_string(set_o->c.keys[i]));
+    for (size_t i = 0; i + 1 < arr->c.count; i++) {
+        for (size_t j = i + 1; j < arr->c.count; j++) {
+            const char *a = cc329_str_or_empty(arr->c.items[i]);
+            const char *b = cc329_str_or_empty(arr->c.items[j]);
+            if (strcmp(a, b) > 0) {
+                json_t *tmp = arr->c.items[i];
+                arr->c.items[i] = arr->c.items[j];
+                arr->c.items[j] = tmp;
+            }
+        }
+    }
+    char *r = cc329_render_any(arr);
+    json_free(set_o);
+    json_free(arr);
+    return r;
+}
+
+/* PoP: cc329_strip_handoff_json @ ContextCompressor._strip_context_summary_handoff_message
+ * fx = {message:any, is_summary:bool, delimiter:str, header:str, end_marker:str,
+ *       meta_key:str} (turns seams; string-content branch) -> dumps|None */
+char *cc329_strip_handoff_json(const json_t *fx) {
+    const json_t *message = json_obj_get(fx, "message");
+    if (!message || message->type != JSON_OBJECT) {
+        return cc329_render_any(message ? message : json_null());
+    }
+    if (!cc329_bool_field(fx, "is_summary")) {
+        return cc329_render_any(message);
+    }
+    const json_t *content_v = json_obj_get(message, "content");
+    const char *content = (content_v && content_v->type == JSON_STRING && content_v->str_val)
+        ? content_v->str_val : NULL;
+    if (!content) return strdup("None");
+    const char *delimiter = cc329_str_or_empty(json_obj_get(fx, "delimiter"));
+    const char *header = cc329_str_or_empty(json_obj_get(fx, "header"));
+    const char *end_marker = cc329_str_or_empty(json_obj_get(fx, "end_marker"));
+    char prior[32768];
+    prior[0] = 0;
+    const char *delim_hit = delimiter[0] ? strstr(content, delimiter) : NULL;
+    if (delim_hit) {
+        size_t plen = (size_t)(delim_hit - content);
+        char before[32768];
+        snprintf(before, sizeof before, "%.*s", (int)plen, content);
+        cc329_strip_into(prior, sizeof prior, before);
+        if (header[0] && strncmp(prior, header, strlen(header)) == 0) {
+            char lstripped[32768];
+            cc329_lstrip_into(lstripped, sizeof lstripped, prior + strlen(header));
+            snprintf(prior, sizeof prior, "%s", lstripped);
+        }
+    } else {
+        const char *end_hit = end_marker[0] ? strstr(content, end_marker) : NULL;
+        if (end_hit) {
+            cc329_lstrip_into(prior, sizeof prior, end_hit + strlen(end_marker));
+        }
+    }
+    if (!prior[0]) return strdup("None");
+    json_t *out_o = json_object();
+    for (size_t i = 0; i < message->c.count; i++) {
+        if (strcmp(message->c.keys[i], "content") == 0) continue;
+        if (strcmp(message->c.keys[i], cc329_str_or_empty(json_obj_get(fx, "meta_key"))) == 0) continue;
+        const json_t *v = message->c.items[i];
+        json_set(out_o, message->c.keys[i],
+                 v->type == JSON_STRING ? json_string(v->str_val) :
+                 v->type == JSON_NUMBER ? json_number(v->num_val) :
+                 v->type == JSON_BOOL ? json_bool(v->bool_val) : json_null());
+    }
+    json_set(out_o, "content", json_string(prior));
+    char *r = cc329_render_any(out_o);
+    json_free(out_o);
+    return r;
+}

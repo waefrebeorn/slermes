@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc329_strip_handoff_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_strip_context_summary_handoff_message",
   "inputs": [
-    "{\"message\": {\"role\": \"user\", \"content\": \"x\"}, \"stripped\": \"stripped-text\"}"
+    "{\"fx_hex\": \"7b2276616c756573223a205b2263616c6c5f317c726573705f31222c202263616c6c5f31225d2c20226d657373616765223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226a756e6b404044454c494d40407461696c227d2c202269735f73756d6d617279223a20747275652c202264656c696d69746572223a2022404044454c494d4040222c2022686561646572223a20224844523a222c2022656e645f6d61726b6572223a20224040454e444040222c20226d6574615f6b6579223a2022636f6d707265737365645f73756d6d617279227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "contextcompressor_strip_handoff"
   ],
   "note": "PORTED (measured shape). Delegate to session_rules handoff stripper.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc329_strip_handoff_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; turns-constants seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
