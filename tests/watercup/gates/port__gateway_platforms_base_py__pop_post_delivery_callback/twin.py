@@ -1,61 +1,56 @@
-"""twin for gateway/platforms/base.py:pop_post_delivery_callback (thin: shared runtime, cross-OS)."""
+'''twin for batch235:pop_post_delivery_callback.'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "pop_post_delivery_callback"
-    C_FN = "gw_base__pop_post_delivery_callback"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = 'pop_post_delivery_callback'
+    C_FN = 'cc235_pop_cb_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
+        import json as _j
+        class _CB:
+            def __init__(self, marker):
+                self._marker = marker
+            def __call__(self, *a, **k):
+                return None
+        def _marker_of(cb):
+            return getattr(cb, '_marker', cb if isinstance(cb, str) else str(cb))
+        def _slots_render(slots):
+            _out = {}
+            for _k, _e in (slots or {}).items():
+                if isinstance(_e, tuple) and len(_e) == 2:
+                    _out[_k] = [_e[0], _marker_of(_e[1])]
+                else:
+                    _out[_k] = _marker_of(_e)
+            return _out
+        def _build_slots(spec):
+            _slots = {}
+            for _k, _e in (spec or {}).items():
+                _cc = _e.get('cb_callable', True)
+                if 'tuple' in _e:
+                    _cb = _CB(_e['tuple'][1]) if _cc else _e['tuple'][1]
+                    _slots[_k] = (_e['tuple'][0], _cb)
+                else:
+                    _slots[_k] = _CB(_e.get('bare', '')) if _cc else _e.get('bare', '')
+            return _slots
+        _obj._post_delivery_callbacks = _build_slots(fx.get('slots'))
+        _r = _obj.pop_post_delivery_callback(fx.get('session_key') or '', generation=fx.get('generation'))
+        _res = _marker_of(_r) if _r is not None else 'None'
+        return f"{_res}|{_j.dumps(_slots_render(_obj._post_delivery_callbacks), sort_keys=True)}"
 
     def norm(self, c, result):
-        c.valstr("void")
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

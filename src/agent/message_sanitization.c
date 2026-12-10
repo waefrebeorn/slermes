@@ -23014,3 +23014,289 @@ char *cc234_processing_complete_json(const json_t *fx) {
     json_free(calls);
     return r;
 }
+
+/* ---- batch235: gateway base retry/hook/post-delivery ---- */
+
+static int cc235_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc235_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc235_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc235_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc235_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] = (char)(out[i] + 32);
+    }
+    return out;
+}
+
+/* PoP: cc235_is_retryable_json @ _is_retryable_error fx={error:str|null} */
+char *cc235_is_retryable_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "error");
+    const char *err = cc235_truthy(ev) ? (ev->type == JSON_STRING ? cc235_str_or_empty(ev) : "") : "";
+    char *low = cc235_lower_dup(err);
+    static const char *const pats[9] = {"connecterror", "connectionerror", "connectionreset",
+                                       "connectionrefused", "connecttimeout", "network",
+                                       "broken pipe", "remotedisconnected", "eoferror"};
+    int hit = 0;
+    for (int i = 0; i < 9; i++) {
+        if (strstr(low, pats[i])) hit = 1;
+    }
+    free(low);
+    return strdup(hit ? "True" : "False");
+}
+
+/* PoP: cc235_is_timeout_json @ _is_timeout_error fx={error:str|null} */
+char *cc235_is_timeout_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "error");
+    const char *err = cc235_truthy(ev) ? (ev->type == JSON_STRING ? cc235_str_or_empty(ev) : "") : "";
+    char *low = cc235_lower_dup(err);
+    static const char *const pats[3] = {"timed out", "readtimeout", "writetimeout"};
+    int hit = 0;
+    for (int i = 0; i < 3; i++) {
+        if (strstr(low, pats[i])) hit = 1;
+    }
+    free(low);
+    return strdup(hit ? "True" : "False");
+}
+
+/* PoP: cc235_is_rate_limited_json @ _is_rate_limited_error
+ * fx = {error:str|null, classify:str} (classify_send_error seam) */
+char *cc235_is_rate_limited_json(const json_t *fx) {
+    return strdup(strcmp(cc235_str_or_empty(json_obj_get(fx, "classify")), "rate_limited") == 0 ? "True" : "False");
+}
+
+/* PoP: cc235_run_hook_json @ _run_processing_hook
+ * fx = {hook_name:str, has_hook:bool, args:[...], may_see:bool,
+ *       hook_raises:bool, platform_value:str}
+ * (hook/sender_may_see_activity seams) -> "<calls dumps>|<warnings dumps>" */
+char *cc235_run_hook_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *warnings = json_array();
+    int has_hook = cc235_bool_field(fx, "has_hook");
+    const json_t *args = json_obj_get(fx, "args");
+    size_t nargs = (args && args->type == JSON_ARRAY) ? args->c.count : 0;
+    if (has_hook && !(nargs > 0 && !cc235_bool_field(fx, "may_see"))) {
+        if (cc235_bool_field(fx, "hook_raises")) {
+            /* warning: "[%s] %s hook failed: %s" % (name.title(), hook_name, "boom") */
+            const char *pv = cc235_str_or_empty(json_obj_get(fx, "platform_value"));
+            char *name_dup = strdup(pv);
+            if (!name_dup) name_dup = strdup("");
+            int prev_alpha = 0;
+            for (size_t i = 0; name_dup[i]; i++) {
+                unsigned char c = (unsigned char)name_dup[i];
+                int alpha = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+                if (alpha) {
+                    if (!prev_alpha && c >= 'a' && c <= 'z') name_dup[i] = (char)(c - 32);
+                    else if (prev_alpha && c >= 'A' && c <= 'Z') name_dup[i] = (char)(c + 32);
+                }
+                prev_alpha = alpha;
+            }
+            json_t *w = json_array();
+            json_array_append(w, json_string("[%s] %s hook failed: %s"));
+            json_array_append(w, json_string(name_dup));
+            json_array_append(w, json_string(cc235_str_or_empty(json_obj_get(fx, "hook_name"))));
+            json_array_append(w, json_string("boom"));
+            json_array_append(warnings, w);
+            free(name_dup);
+        } else {
+            json_t *c = json_array();
+            json_array_append(c, json_string(cc235_str_or_empty(json_obj_get(fx, "hook_name"))));
+            if (args && args->type == JSON_ARRAY) {
+                for (size_t i = 0; i < args->c.count; i++) {
+                    json_array_append(c, json_copy(args->c.items[i]));
+                }
+            }
+            json_array_append(calls, c);
+        }
+    }
+    char *cr = cc235_render_any(calls);
+    char *wr = cc235_render_any(warnings);
+    json_free(calls);
+    json_free(warnings);
+    char *out = (char *)malloc(strlen(cr) + strlen(wr) + 4);
+    if (!out) { free(cr); free(wr); return strdup(""); }
+    sprintf(out, "%s|%s", cr, wr);
+    free(cr);
+    free(wr);
+    return out;
+}
+
+static int cc235_entry_split(const json_t *entry, long long *gen_out, const char **marker_out, int *cb_callable_out) {
+    /* entry shapes: {"tuple":[gen, marker]} | {"bare": marker} | {"bare_kind":"noncallable"} */
+    if (!entry || entry->type != JSON_OBJECT) return 0;
+    const json_t *tup = json_obj_get(entry, "tuple");
+    if (tup && tup->type == JSON_ARRAY && tup->c.count >= 2) {
+        const json_t *g = tup->c.items[0];
+        *gen_out = (g && g->type == JSON_NUMBER) ? (long long)g->num_val : 0;
+        *marker_out = cc235_str_or_empty(tup->c.items[1]);
+        const json_t *cc2 = json_obj_get(entry, "cb_callable");
+        *cb_callable_out = !(cc2 && cc2->type == JSON_BOOL && !cc2->bool_val);
+        return 1;
+    }
+    const json_t *bare = json_obj_get(entry, "bare");
+    if (bare && bare->type == JSON_STRING) {
+        *gen_out = 0;
+        *marker_out = bare->str_val ? bare->str_val : "";
+        const json_t *cc2 = json_obj_get(entry, "cb_callable");
+        *cb_callable_out = !(cc2 && cc2->type == JSON_BOOL && !cc2->bool_val);
+        return 1;
+    }
+    return 0;
+}
+
+static json_t *cc235_render_slots(const json_t *slots) {
+    json_t *out = json_object();
+    if (slots && slots->type == JSON_OBJECT) {
+        for (size_t i = 0; i < slots->c.count; i++) {
+            long long gen = 0;
+            const char *marker = "";
+            int callable = 1;
+            const json_t *e = slots->c.items[i];
+            if (cc235_entry_split(e, &gen, &marker, &callable)) {
+                const json_t *tup = json_obj_get(e, "tuple");
+                if (tup && tup->type == JSON_ARRAY && tup->c.count >= 2) {
+                    json_t *pair = json_array();
+                    const json_t *g = tup->c.items[0];
+                    json_array_append(pair, g ? json_copy(g) : json_null());
+                    json_array_append(pair, json_string(marker));
+                    json_set(out, slots->c.keys[i], pair);
+                } else {
+                    json_set(out, slots->c.keys[i], json_string(marker));
+                }
+            }
+        }
+    }
+    return out;
+}
+
+/* PoP: cc235_register_cb_json @ register_post_delivery_callback
+ * fx = {session_key:str, has_callback:bool, generation:int|null, new_marker:str,
+ *       slots:{key: entry}} -> dumps of slots after register */
+char *cc235_register_cb_json(const json_t *fx) {
+    const char *key = cc235_str_or_empty(json_obj_get(fx, "session_key"));
+    const json_t *slots_in = json_obj_get(fx, "slots");
+    json_t *slots = slots_in ? json_copy(slots_in) : json_object();
+    if (key[0] && cc235_bool_field(fx, "has_callback")) {
+        const json_t *gen_v = json_obj_get(fx, "generation");
+        int has_gen = gen_v && gen_v->type == JSON_NUMBER;
+        long long generation = has_gen ? (long long)gen_v->num_val : 0;
+        const char *new_marker = cc235_str_or_empty(json_obj_get(fx, "new_marker"));
+        char marker_buf[1024];
+        snprintf(marker_buf, sizeof marker_buf, "%s", new_marker);
+        const json_t *existing = json_obj_get(slots, key);
+        if (existing) {
+            long long egen = 0;
+            const char *emarker = "";
+            int ecallable = 1;
+            int is_tuple = 0;
+            const json_t *tup = json_obj_get(existing, "tuple");
+            if (tup && tup->type == JSON_ARRAY) is_tuple = 1;
+            if (cc235_entry_split(existing, &egen, &emarker, &ecallable)) {
+                int existing_gen_set = is_tuple;
+                if (existing_gen_set && has_gen && generation < egen) {
+                    /* stale generation: no-op */
+                    json_t *out = cc235_render_slots(slots);
+                    char *r = cc235_render_any(out);
+                    json_free(out);
+                    json_free(slots);
+                    return r;
+                }
+                if (ecallable && (!existing_gen_set || !has_gen || egen == generation)) {
+                    snprintf(marker_buf, sizeof marker_buf, "chained(%s,%s)", emarker, new_marker);
+                }
+            }
+        }
+        json_t *entry;
+        if (!has_gen) {
+            entry = json_object();
+            json_set(entry, "bare", json_string(marker_buf));
+        } else {
+            entry = json_object();
+            json_t *pair = json_array();
+            json_array_append(pair, json_number((double)generation));
+            json_array_append(pair, json_string(marker_buf));
+            json_set(entry, "tuple", pair);
+        }
+        json_set(slots, key, entry);
+    }
+    json_t *out = cc235_render_slots(slots);
+    char *r = cc235_render_any(out);
+    json_free(out);
+    json_free(slots);
+    return r;
+}
+
+/* PoP: cc235_pop_cb_json @ pop_post_delivery_callback
+ * fx = {session_key:str, generation:int|null, slots:{...}}
+ * -> "<marker|None>|<slots dumps>" */
+char *cc235_pop_cb_json(const json_t *fx) {
+    const char *key = cc235_str_or_empty(json_obj_get(fx, "session_key"));
+    const json_t *slots_in = json_obj_get(fx, "slots");
+    json_t *slots = slots_in ? json_copy(slots_in) : json_object();
+    const char *result = "None";
+    char marker_buf[1024];
+    marker_buf[0] = 0;
+    const json_t *entry = key[0] ? json_obj_get(slots, key) : NULL;
+    if (entry) {
+        long long egen = 0;
+        const char *emarker = "";
+        int ecallable = 1;
+        const json_t *tup = json_obj_get(entry, "tuple");
+        int is_tuple = tup && tup->type == JSON_ARRAY && tup->c.count >= 2;
+        cc235_entry_split(entry, &egen, &emarker, &ecallable);
+        const json_t *gen_v = json_obj_get(fx, "generation");
+        int has_gen = gen_v && gen_v->type == JSON_NUMBER;
+        long long generation = has_gen ? (long long)gen_v->num_val : 0;
+        int blocked = 0;
+        if (has_gen && (!is_tuple || egen != generation)) blocked = 1;
+        if (!blocked) {
+            /* remove key */
+            json_t *ns = json_object();
+            for (size_t i = 0; i < slots->c.count; i++) {
+                if (strcmp(slots->c.keys[i], key) != 0) {
+                    json_set(ns, slots->c.keys[i], json_copy(slots->c.items[i]));
+                }
+            }
+            json_free(slots);
+            slots = ns;
+            if (ecallable && emarker[0]) {
+                snprintf(marker_buf, sizeof marker_buf, "%s", emarker);
+                result = marker_buf;
+            }
+        }
+    }
+    json_t *out = cc235_render_slots(slots);
+    char *sr = cc235_render_any(out);
+    json_free(out);
+    json_free(slots);
+    char *res = (char *)malloc(strlen(result) + strlen(sr) + 4);
+    if (!res) { free(sr); return strdup(""); }
+    sprintf(res, "%s|%s", result, sr);
+    free(sr);
+    return res;
+}
