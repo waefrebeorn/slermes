@@ -3,14 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_bot_id_for",
+  "c_fn": "wt81_bot_id_for_json",
   "py_module": "gateway/relay/ws_transport.py",
   "py_fn": "_bot_id_for",
   "inputs": [
-    "{\"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b226964656e746974696573223a205b5b22736c61636b222c20224231225d2c205b22646973636f7264222c20224232225d5d2c2022706c6174666f726d223a2022646973636f7264227d\"}",
+    "{\"fx_hex\": \"7b226964656e746974696573223a205b5b22736c61636b222c20224231225d5d2c2022706c6174666f726d223a202274656c656772616d227d\"}",
+    "{\"fx_hex\": \"7b226964656e746974696573223a205b5d2c2022706c6174666f726d223a2022736c61636b227d\"}",
+    "{\"fx_hex\": \"7b226964656e746974696573223a205b5b22736c61636b222c20224231225d5d2c2022706c6174666f726d223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226964656e746974696573223a205b5b22736c61636b222c20224231225d5d2c2022706c6174666f726d223a2022227d\"}",
+    "{\"fx_hex\": \"7b226964656e746974696573223a205b5b22736c61636b222c20224231225d2c205b22736c61636b222c20224239225d5d2c2022706c6174666f726d223a2022736c61636b227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/relay/relay_ws_transport_ports.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Bot id for no-identities arm (owner located, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new wt81_*_json fixture ports in src/gateway/relay/relay_ws_transport_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Bot id for no-identities arm (owner located, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

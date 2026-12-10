@@ -1,36 +1,25 @@
-"""twin for gateway/relay/ws_transport.py:_bot_id_for."""
-import asyncio
-import contextlib
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for gateway/relay/ws_transport.py:WebSocketRelayTransport._bot_id_for.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/ws_transport.py"
-    PY_FN = "_bot_id_for"
-    C_FN = "_bot_id_for"
+    PY_MODULE = 'gateway/relay/ws_transport.py'
+    PY_FN = 'WebSocketRelayTransport._bot_id_for'
+    C_FN = 'wt81_bot_id_for_json'
+    NORM_NONE = True
 
     def call(self, inp, inputs, idx=0):
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_bot_id_for" in vars(_v):
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj._identities = []
-        return "None" if obj._bot_id_for("telegram") is None else "value"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _cls = mod.WebSocketRelayTransport
+        _T = type('T81', (_cls,), {m: (lambda *a, **k: None) for m in getattr(_cls, '__abstractmethods__', ())})
+        obj = object.__new__(_T)
+        obj._identities = [(p, b) for p, b in fx.get('identities') or []]
+        return obj._bot_id_for(fx.get('platform'))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

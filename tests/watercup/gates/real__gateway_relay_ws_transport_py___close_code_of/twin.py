@@ -1,36 +1,25 @@
-"""twin for gateway/relay/ws_transport.py:_close_code_of."""
-import asyncio
-import contextlib
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for gateway/relay/ws_transport.py:WebSocketRelayTransport._close_code_of.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/ws_transport.py"
-    PY_FN = "_close_code_of"
-    C_FN = "_close_code_of"
+    PY_MODULE = 'gateway/relay/ws_transport.py'
+    PY_FN = 'WebSocketRelayTransport._close_code_of'
+    C_FN = 'wt81_close_code_of_json'
+    NORM_NONE = True
 
     def call(self, inp, inputs, idx=0):
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_close_code_of" in vars(_v):
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        r = owner_cls._close_code_of(RuntimeError("boom"))
-        return "None" if r is None else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        from types import SimpleNamespace as _NS
+        def _frame(c):
+            return None if c is None else _NS(code=c)
+        _exc = _NS(rcvd=_frame(fx.get('rcvd_code')), sent=_frame(fx.get('sent_code')), code=fx.get('code'))
+        return mod.WebSocketRelayTransport._close_code_of(_exc)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

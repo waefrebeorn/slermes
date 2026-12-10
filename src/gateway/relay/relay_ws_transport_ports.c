@@ -524,3 +524,47 @@ char *wt80_normalize_slack_json(const json_t *fx) {
     free(normalized);
     return out;
 }
+
+/* ---- batch81: relay identity/close-code helpers ---- */
+
+/* PoP: wt81_bot_id_for_json @ WebSocketRelayTransport._bot_id_for
+ * fx = {identities:[[platform,bot],...], platform:str|null} */
+char *wt81_bot_id_for_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "platform");
+    if (!pv || pv->type != JSON_STRING || !pv->str_val || pv->str_val[0] == 0) {
+        return strdup("None");
+    }
+    const json_t *ids = json_obj_get(fx, "identities");
+    if (ids && ids->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ids->c.count; i++) {
+            const json_t *pair = ids->c.items[i];
+            if (!pair || pair->type != JSON_ARRAY || pair->c.count < 2) continue;
+            const json_t *plat = pair->c.items[0];
+            const json_t *bot = pair->c.items[1];
+            if (plat && plat->type == JSON_STRING && plat->str_val &&
+                strcmp(plat->str_val, pv->str_val) == 0) {
+                if (bot && bot->type == JSON_STRING && bot->str_val) return strdup(bot->str_val);
+                return strdup("None");
+            }
+        }
+    }
+    return strdup("None");
+}
+
+/* PoP: wt81_close_code_of_json @ WebSocketRelayTransport._close_code_of
+ * fx = {rcvd_code:any, sent_code:any, code:any} (frame.code attributes;
+ * json numbers only count, python isinstance(int) — bool edge excluded by fixture schema)
+ * Renders the int or "None". */
+char *wt81_close_code_of_json(const json_t *fx) {
+    static const char *const keys[] = {"rcvd_code", "sent_code", "code"};
+    for (int i = 0; i < 3; i++) {
+        const json_t *v = json_obj_get(fx, keys[i]);
+        if (v && v->type == JSON_NUMBER) {
+            char buf[64];
+            long long iv = (long long)v->num_val;
+            snprintf(buf, sizeof buf, "%lld", iv);
+            return strdup(buf);
+        }
+    }
+    return strdup("None");
+}
