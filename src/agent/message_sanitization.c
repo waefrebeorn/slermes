@@ -34237,3 +34237,80 @@ char *cc331_find_inflight_json(const json_t *fx) {
     }
     return cc331_render_any(messages->c.items[last_user_idx]);
 }
+
+/* ---- batch332: agent compressor strip-images ---- */
+
+static const char *cc332_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc332_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc332_strip_images_json @ ContextCompressor._strip_images_from_tool_msg
+ * fx = {msg:{...}, replaced:bool, replaced_content:any}
+ * (_replace_image_parts/_rewritten seams; multimodal-dict branch via fx) */
+char *cc332_strip_images_json(const json_t *fx) {
+    const json_t *msg = json_obj_get(fx, "msg");
+    if (!msg || msg->type != JSON_OBJECT) return strdup("None");
+    const json_t *content = json_obj_get(msg, "content");
+    int is_mm = 0;
+    char summary_buf[8192];
+    summary_buf[0] = 0;
+    if (content && content->type == JSON_OBJECT) {
+        const json_t *mm = json_obj_get(content, "_multimodal");
+        if (mm && mm->type == JSON_BOOL && mm->bool_val) is_mm = 1;
+        else if (mm && mm->type == JSON_STRING && mm->str_val && mm->str_val[0]) is_mm = 1;
+        else if (mm && mm->type == JSON_NUMBER && mm->num_val != 0) is_mm = 1;
+        if (is_mm) {
+            const json_t *ts = json_obj_get(content, "text_summary");
+            if (ts && ts->type == JSON_STRING && ts->str_val && ts->str_val[0]) {
+                snprintf(summary_buf, sizeof summary_buf, "%s", ts->str_val);
+            } else {
+                snprintf(summary_buf, sizeof summary_buf, "[screenshot removed to save context]");
+            }
+        }
+    }
+    char new_content[16384];
+    if (is_mm) {
+        char trunc[256];
+        snprintf(trunc, sizeof trunc, "%.200s", summary_buf);
+        snprintf(new_content, sizeof new_content, "[screenshot removed] %s", trunc);
+    } else {
+        const json_t *rv = json_obj_get(fx, "replaced");
+        const json_t *rc = json_obj_get(fx, "replaced_content");
+        int has_replaced = rv && rv->type == JSON_BOOL && rv->bool_val;
+        if (!has_replaced) return strdup("None");
+        char *rs = cc332_render_any(rc ? rc : json_null());
+        snprintf(new_content, sizeof new_content, "%s", rs);
+        free(rs);
+    }
+    json_t *out_o = json_object();
+    for (size_t i = 0; i < msg->c.count; i++) {
+        if (strcmp(msg->c.keys[i], "api_content") == 0) continue;
+        if (strcmp(msg->c.keys[i], "content") == 0) continue;
+        const json_t *v = msg->c.items[i];
+        json_set(out_o, msg->c.keys[i],
+                 v->type == JSON_STRING ? json_string(v->str_val) :
+                 v->type == JSON_NUMBER ? json_number(v->num_val) :
+                 v->type == JSON_BOOL ? json_bool(v->bool_val) : json_null());
+    }
+    if (is_mm) {
+        json_set(out_o, "content", json_string(new_content));
+    } else {
+        const json_t *rc = json_obj_get(fx, "replaced_content");
+        json_set(out_o, "content",
+                 rc && rc->type == JSON_STRING ? json_string(rc->str_val) :
+                 rc && rc->type == JSON_NUMBER ? json_number(rc->num_val) :
+                 json_null());
+    }
+    char *r = cc332_render_any(out_o);
+    json_free(out_o);
+    return r;
+}
