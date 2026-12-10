@@ -1,15 +1,36 @@
-"""twin for hermes_cli/update_cmd.py:_should_skip_upstream_prompt (thin: shared runtime, cross-OS)."""
+'''twin for batch268:_should_skip_upstream_prompt.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
-    PY_FN = "_should_skip_upstream_prompt"
-    C_FN = "uc_should_skip_upstream_prompt"
+    PY_MODULE = 'hermes_cli/update_cmd_git.py'
+    PY_FN = '_should_skip_upstream_prompt'
+    C_FN = 'cc268_should_skip_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import pathlib as _pl, shutil as _shutil
+        import hermes_constants as _hc
+        _root = _pl.Path('C:/Users/eman5/AppData/Local/hermes/cache/scratch/skipup268')
+        if _root.exists():
+            _shutil.rmtree(_root)
+        _root.mkdir(parents=True, exist_ok=True)
+        _marker = _root / '.skip_upstream_prompt'
+        if fx.get('exists'):
+            _marker.touch()
+        _o1 = getattr(_hc, 'get_hermes_home', None)
+        if _o1 is not None:
+            _hc.get_hermes_home = lambda: _root
+        try:
+            return str(mod._should_skip_upstream_prompt())
+        finally:
+            if _o1 is not None:
+                _hc.get_hermes_home = _o1
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

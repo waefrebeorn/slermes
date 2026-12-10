@@ -27900,3 +27900,57 @@ char *cc267_stamp_unfurl_json(const json_t *fx) {
     json_free(meta);
     return r;
 }
+
+/* ---- batch268: update_cmd stash-classify/skip-upstream ---- */
+
+static int cc268_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc268_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc268_stash_classify_json @ _stash_apply_failed_only_on_existing_untracked
+ * fx = {stderr:str|null} */
+char *cc268_stash_classify_json(const json_t *fx) {
+    const char *text = cc268_str_or_empty(json_obj_get(fx, "stderr"));
+    int saw = 0;
+    const char *p = text;
+    while (p && *p) {
+        const char *eol = strchr(p, '\n');
+        size_t len = eol ? (size_t)(eol - p) : strlen(p);
+        if (len > 0 && p[len - 1] == '\r') len--;
+        /* strip */
+        size_t a = 0, b = len;
+        while (a < b && (p[a] == ' ' || p[a] == 9 || p[a] == 13)) a++;
+        while (b > a && (p[b - 1] == ' ' || p[b - 1] == 9 || p[b - 1] == 13)) b--;
+        if (b > a) {
+            char *line = (char *)malloc(b - a + 1);
+            if (!line) return strdup("False");
+            memcpy(line, p + a, b - a);
+            line[b - a] = 0;
+            int is_untracked = strstr(line, "already exists, no checkout") != NULL ||
+                               strstr(line, "could not restore untracked files from stash") != NULL;
+            int is_warn = strncmp(line, "warning:", 8) == 0 || strncmp(line, "hint:", 5) == 0;
+            free(line);
+            if (is_untracked) saw = 1;
+            else if (!is_warn) return strdup("False");
+        }
+        if (!eol) break;
+        p = eol + 1;
+    }
+    return strdup(saw ? "True" : "False");
+}
+
+/* PoP: cc268_should_skip_json @ _should_skip_upstream_prompt fx={exists:bool} */
+char *cc268_should_skip_json(const json_t *fx) {
+    return strdup(cc268_bool_field(fx, "exists") ? "True" : "False");
+}
+
+/* PoP: cc268_mark_skip_json @ _mark_skip_upstream_prompt fx={home_ok:bool}
+ * -> "<exists after>" (touch seam: home_ok False -> suppress -> False) */
+char *cc268_mark_skip_json(const json_t *fx) {
+    return strdup(cc268_bool_field(fx, "home_ok") ? "True" : "False");
+}
