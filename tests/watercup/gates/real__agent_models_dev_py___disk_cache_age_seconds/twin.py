@@ -1,36 +1,43 @@
-"""twin for agent/models_dev.py:_disk_cache_age_seconds."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch204:_disk_cache_age_seconds.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_disk_cache_age_seconds"
-    C_FN = "_disk_cache_age_seconds"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_disk_cache_age_seconds'
+    C_FN = 'cc204_disk_age_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp()) / "missing.json"
-        saved_cp = getattr(mod, "_get_cache_path", None)
+        import pathlib as _pl, tempfile, types as _types, os as _os, time as _time
+        _root = _pl.Path(tempfile.mkdtemp())
+        _cache = _root / 'models_dev_cache.json'
+        _o1 = mod._get_cache_path
+        _o2 = _time.time
+        if fx.get('stat_raises'):
+            class _BadPath:
+                def exists(self):
+                    return True
+                def stat(self):
+                    raise OSError('nope')
+            mod._get_cache_path = lambda: _BadPath()
+        else:
+            _cache.write_text('{}', encoding='utf-8')
+            _mt = float(fx.get('mtime') or 0)
+            _os.utime(_cache, (_mt, _mt))
+            mod._get_cache_path = lambda: _cache
+        _time.time = lambda: float(fx.get('now') or 0)
         try:
-            if saved_cp is not None:
-                mod._get_cache_path = lambda: td
-            r = self._fn()
-            return "None" if r is None else str(r)[:20]
+            _r = mod._disk_cache_age_seconds()
+            return 'None' if _r is None else repr(_r)
         finally:
-            if saved_cp is not None:
-                mod._get_cache_path = saved_cp
+            mod._get_cache_path = _o1
+            _time.time = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

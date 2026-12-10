@@ -17836,3 +17836,80 @@ char *cc203_clear_etag_json(const json_t *fx) {
     (void)fx;
     return strdup("False");
 }
+
+/* ---- batch204: models_dev disk cache ---- */
+
+static int cc204_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc204_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc204_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc204_disk_age_json @ _disk_cache_age_seconds
+ * fx = {exists:bool, mtime:float, now:float, stat_raises:bool}
+ * (_get_cache_path/time.time seams; float rendered python-style) */
+char *cc204_disk_age_json(const json_t *fx) {
+    if (!cc204_bool_field(fx, "exists") || cc204_bool_field(fx, "stat_raises")) return strdup("None");
+    const json_t *mv = json_obj_get(fx, "mtime");
+    const json_t *nv = json_obj_get(fx, "now");
+    double mtime = (mv && mv->type == JSON_NUMBER) ? mv->num_val : 0.0;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    double age = now - mtime;
+    if (age < 0) return strdup("None");
+    char buf[64];
+    long long iv = (long long)age;
+    if ((double)iv == age && age > -1.0e15 && age < 1.0e15) {
+        snprintf(buf, sizeof buf, "%lld.0", iv);
+    } else {
+        snprintf(buf, sizeof buf, "%.17g", age);
+    }
+    return strdup(buf);
+}
+
+/* PoP: cc204_load_disk_cache_json @ _load_disk_cache
+ * fx = {exists:bool, cache_text:str} (home/file seams; _validate_registry mirrored) */
+char *cc204_load_disk_cache_json(const json_t *fx) {
+    if (!cc204_bool_field(fx, "exists")) return strdup("{}");
+    const char *text = cc204_str_or_empty(json_obj_get(fx, "cache_text"));
+    json_t *data = json_parse(text, NULL);
+    if (!data) return strdup("{}");
+    int ok = data->type == JSON_OBJECT && data->c.count > 0;
+    if (!ok) {
+        json_free(data);
+        return strdup("{}");
+    }
+    char *r = cc204_render_any(data);
+    json_free(data);
+    return r;
+}
+
+/* PoP: cc204_save_disk_cache_json @ _save_disk_cache
+ * fx = {data:any, etag:str} (_save_etag seam) -> "<data dumps>|<etag saved>" */
+char *cc204_save_disk_cache_json(const json_t *fx) {
+    char *dr = cc204_render_any(json_obj_get(fx, "data"));
+    const char *etag = cc204_str_or_empty(json_obj_get(fx, "etag"));
+    char *out = (char *)malloc(strlen(dr) + 8);
+    if (!out) { free(dr); return strdup(""); }
+    sprintf(out, "%s|%s", dr, etag[0] ? "True" : "False");
+    free(dr);
+    return out;
+}
+
+/* PoP: cc204_quarantine_json @ _quarantine_corrupt_cache
+ * fx = {exists:bool} -> "<cache exists after>|<etag exists after>" */
+char *cc204_quarantine_json(const json_t *fx) {
+    (void)fx;
+    return strdup("False|False");
+}

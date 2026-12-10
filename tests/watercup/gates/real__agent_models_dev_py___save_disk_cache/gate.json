@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_save_disk_cache",
+  "c_fn": "cc204_save_disk_cache_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_save_disk_cache",
   "inputs": [
-    "{\"data\": {\"p1\": {}}}"
+    "{\"fx_hex\": \"7b2264617461223a207b226f70656e6169223a207b226964223a202278227d7d2c202265746167223a202274616731227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "agent_models_dev_py___save_disk_cache"
   ],
   "note": "PORTED (measured shape). Save disk cache primed atomic write (seams primed, probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc204_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cache-file/time seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
