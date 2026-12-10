@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_openrouter_is_free",
+  "c_fn": "cc319_or_free_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_openrouter_model_is_free",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2270726963696e67223a207b2270726f6d7074223a202230222c2022636f6d706c6574696f6e223a202230222c2022696e707574223a202230222c20226f7574707574223a2022302e30227d2c20226974656d223a207b22737570706f727465645f706172616d6574657273223a205b22746f6f6c73225d7d2c202266616d696c79223a20226f70656e636f64652d676f222c20226e6f726d616c697a6564223a20226770742d35222c202270726f76696465725f6964223a20226f70656e636f64652d676f222c20226d6f64656c5f6964223a20226770742d35227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\models.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc319_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

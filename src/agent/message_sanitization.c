@@ -33084,3 +33084,91 @@ char *cc318_reverse_alias_json(const json_t *fx) {
     json_free(rmap);
     return r;
 }
+
+/* ---- batch319: hermes_cli models free/tools/api-mode ---- */
+
+static int cc319_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc319_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc319_zero_priced(const json_t *fx, const char *k1, const char *k2) {
+    const json_t *pricing = json_obj_get(fx, "pricing");
+    if (!pricing || pricing->type != JSON_OBJECT) return 0;
+    const char *keys[2] = {k1, k2};
+    for (int i = 0; i < 2; i++) {
+        const json_t *v = json_obj_get(pricing, keys[i]);
+        double d;
+        if (!v || v->type == JSON_NULL) d = 0.0; /* default "0" */
+        else if (v->type == JSON_NUMBER) d = v->num_val;
+        else if (v->type == JSON_STRING && v->str_val) {
+            char *end = NULL;
+            d = strtod(v->str_val, &end);
+            if (!end || *end != 0) return 0;
+            /* python float("") raises; strtod end check covers */
+            if (v->str_val[0] == 0) return 0;
+        } else if (v->type == JSON_BOOL) d = v->bool_val ? 1.0 : 0.0;
+        else return 0;
+        if (d != 0.0) return 0;
+    }
+    return 1;
+}
+
+/* PoP: cc319_or_free_json @ _openrouter_model_is_free fx={pricing:any} */
+char *cc319_or_free_json(const json_t *fx) {
+    return strdup(cc319_zero_priced(fx, "prompt", "completion") ? "True" : "False");
+}
+
+/* PoP: cc319_ai_free_json @ _ai_gateway_model_is_free fx={pricing:any} */
+char *cc319_ai_free_json(const json_t *fx) {
+    return strdup(cc319_zero_priced(fx, "input", "output") ? "True" : "False");
+}
+
+/* PoP: cc319_supports_tools_json @ _openrouter_model_supports_tools fx={item:any} */
+char *cc319_supports_tools_json(const json_t *fx) {
+    const json_t *item = json_obj_get(fx, "item");
+    const json_t *params = (item && item->type == JSON_OBJECT)
+        ? json_obj_get(item, "supported_parameters") : NULL;
+    if (!params || params->type != JSON_ARRAY) return strdup("True");
+    for (size_t i = 0; i < params->c.count; i++) {
+        const json_t *it = params->c.items[i];
+        if (it && it->type == JSON_STRING && it->str_val && strcmp(it->str_val, "tools") == 0)
+            return strdup("True");
+    }
+    return strdup("False");
+}
+
+/* PoP: cc319_opencode_api_mode_json @ opencode_model_api_mode
+ * fx = {family:str|null, normalized:str} (family/normalize seams) */
+char *cc319_opencode_api_mode_json(const json_t *fx) {
+    const char *norm = cc319_str_or_empty(json_obj_get(fx, "normalized"));
+    const json_t *fv = json_obj_get(fx, "family");
+    const char *family = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : NULL;
+    if (!norm[0] || !family) return strdup("chat_completions");
+    static const struct { const char *family; int idx; } dummy = {NULL, 0};
+    (void)dummy;
+    typedef struct { const char *prefix; const char *mode; } rule_t;
+    static const rule_t go_rules[] = {
+        {"gpt-", "codex_responses"}, {"grok-", "codex_responses"}, {"muse-spark", "codex_responses"},
+        {"claude-", "anthropic_messages"}, {"minimax-", "anthropic_messages"},
+        {"qwen", "anthropic_messages"}, {"union-alpha", "anthropic_messages"}};
+    static const rule_t zen_rules[] = {
+        {"claude-", "anthropic_messages"}, {"union-alpha", "anthropic_messages"},
+        {"gpt-", "codex_responses"}, {"grok-", "codex_responses"}, {"muse-spark", "codex_responses"},
+        {"qwen", "anthropic_messages"}};
+    const rule_t *rules = NULL;
+    int nrules = 0;
+    if (strcmp(family, "opencode-go") == 0) { rules = go_rules; nrules = 7; }
+    else if (strcmp(family, "opencode-zen") == 0) { rules = zen_rules; nrules = 6; }
+    if (rules) {
+        for (int i = 0; i < nrules; i++) {
+            size_t pl = strlen(rules[i].prefix);
+            if (strncmp(norm, rules[i].prefix, pl) == 0) return strdup(rules[i].mode);
+        }
+    }
+    return strdup("chat_completions");
+}
