@@ -2653,3 +2653,149 @@ char *auth61_get_nous_auth_status_local_json(const json_t *fx) {
     auth53_render_sorted(out, 16384, &pos, status);
     return out;
 }
+
+/* ---- batch62: Nous session validity + pool snapshot status ---- */
+
+/* PoP: auth62_session_validity_json @ hermes_cli/auth_nous.py:get_nous_session_validity
+ * fx = {state:dict|null, load_raises:bool, jwt_reason:str|null} */
+char *auth62_session_validity_json(const json_t *fx) {
+    const json_t *rz = json_obj_get(fx, "load_raises");
+    const json_t *state = json_obj_get(fx, "state");
+    if (!state || state->type == JSON_NULL || (rz && rz->type == JSON_BOOL && rz->bool_val)) {
+        return strdup("unknown");
+    }
+    if (state->type == JSON_OBJECT) {
+        const json_t *le = json_obj_get(state, "last_auth_error");
+        if (le && le->type == JSON_OBJECT &&
+            auth60_truthy(json_obj_get(le, "relogin_required")) &&
+            !auth60_truthy(json_obj_get(state, "access_token")) &&
+            !auth60_truthy(json_obj_get(state, "refresh_token"))) {
+            return strdup("terminal");
+        }
+    }
+    const json_t *jr = json_obj_get(fx, "jwt_reason");
+    if (!jr || jr->type == JSON_NULL) return strdup("valid");
+    return strdup("unknown");
+}
+
+static json_t *auth62_empty_status(void) {
+    json_t *s = json_object();
+    json_set(s, "logged_in", json_bool(0));
+    json_set(s, "portal_base_url", json_new_null());
+    json_set(s, "inference_base_url", json_new_null());
+    json_set(s, "access_expires_at", json_new_null());
+    json_set(s, "agent_key_expires_at", json_new_null());
+    json_set(s, "has_refresh_token", json_bool(0));
+    json_set(s, "inference_credential_present", json_bool(0));
+    json_set(s, "credential_source", json_new_null());
+    return s;
+}
+
+static double auth62_epoch_or0(const json_t *v) {
+    double d = 0;
+    if (auth52_parse_epoch(v, &d)) return d;
+    return 0.0;
+}
+
+static void auth62_set_or_null(json_t *obj, const char *key, const json_t *v) {
+    json_set(obj, key, v ? json_copy(v) : json_new_null());
+}
+
+/* PoP: auth62_snapshot_pool_status_json @ hermes_cli/auth_nous.py:_snapshot_nous_pool_status
+ * fx = {pool_present:bool, has_credentials:bool, load_raises:bool, entries:[{...}]} */
+char *auth62_snapshot_pool_status_json(const json_t *fx) {
+    json_t *status = NULL;
+    const json_t *rz = json_obj_get(fx, "load_raises");
+    int raises = (rz && rz->type == JSON_BOOL && rz->bool_val);
+    const json_t *pp = json_obj_get(fx, "pool_present");
+    const json_t *hc = json_obj_get(fx, "has_credentials");
+    int have_pool = pp && pp->type == JSON_BOOL && pp->bool_val;
+    int has_creds = hc && hc->type == JSON_BOOL && hc->bool_val;
+    const json_t *entries = (!raises && have_pool && has_creds) ? json_obj_get(fx, "entries") : NULL;
+    const json_t *best = NULL;
+    double best_a = 0, best_e = 0;
+    long long best_negp = 0;
+    int have_best = 0;
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const json_t *e = entries->c.items[i];
+            if (!e || e->type != JSON_OBJECT) continue;
+            const json_t *am = json_obj_get(e, "auth_method");
+            if (am && am->type == JSON_STRING && am->str_val && strcmp(am->str_val, "anonymous") == 0) {
+                continue;
+            }
+            double a = auth62_epoch_or0(json_obj_get(e, "agent_key_expires_at"));
+            double ex = auth62_epoch_or0(json_obj_get(e, "expires_at"));
+            const json_t *pr = json_obj_get(e, "priority");
+            long long piv = 0;
+            if (pr && pr->type == JSON_NUMBER) piv = (long long)pr->num_val;
+            else if (pr && pr->type == JSON_BOOL) piv = pr->bool_val ? 1 : 0;
+            long long negp = -piv;
+            if (!have_best || a > best_a || (a == best_a && (ex > best_e || (ex == best_e && negp > best_negp)))) {
+                best = e;
+                best_a = a;
+                best_e = ex;
+                best_negp = negp;
+                have_best = 1;
+            }
+        }
+    }
+    if (!raises && have_best) {
+        const json_t *rk = json_obj_get(best, "runtime_api_key");
+        if (auth60_truthy(rk)) {
+            const json_t *at = json_obj_get(best, "access_token");
+            const json_t *rt = json_obj_get(best, "refresh_token");
+            const json_t *atv = json_obj_get(best, "auth_type");
+            char atbuf[128];
+            auth59_code_str(atbuf, sizeof atbuf, atv);
+            /* auth_type: str(x or "").strip().lower() */
+            {
+                char tmp[128];
+                auth59_strip_lower(tmp, sizeof tmp, atbuf);
+                snprintf(atbuf, sizeof atbuf, "%s", tmp);
+            }
+            int is_portal_oauth = auth60_truthy(at) &&
+                (strncmp(atbuf, "oauth", 5) == 0 || auth60_truthy(rt));
+            const char *labelv = json_obj_get(best, "label") ? NULL : NULL;
+            (void)labelv;
+            const json_t *lab = json_obj_get(best, "label");
+            char labelbuf[256];
+            if (!lab) snprintf(labelbuf, sizeof labelbuf, "unknown");
+            else if (lab->type == JSON_STRING && lab->str_val) snprintf(labelbuf, sizeof labelbuf, "%s", lab->str_val);
+            else if (lab->type == JSON_NULL) snprintf(labelbuf, sizeof labelbuf, "None");
+            else labelbuf[0] = 0;
+            status = json_object();
+            json_set(status, "logged_in", json_bool(is_portal_oauth != 0));
+            if (is_portal_oauth) {
+                const json_t *pb = json_obj_get(best, "portal_base_url");
+                if (auth60_truthy(pb)) json_set(status, "portal_base_url", json_copy(pb));
+                else json_set(status, "portal_base_url", json_string("https://portal.nousresearch.com"));
+            } else {
+                json_set(status, "portal_base_url", json_new_null());
+            }
+            const json_t *inf = json_obj_get(best, "inference_base_url");
+            if (!auth60_truthy(inf)) inf = json_obj_get(best, "runtime_base_url");
+            if (!auth60_truthy(inf)) inf = json_obj_get(best, "base_url");
+            auth62_set_or_null(status, "inference_base_url", inf);
+            if (is_portal_oauth) auth62_set_or_null(status, "access_token", at);
+            else json_set(status, "access_token", json_new_null());
+            auth62_set_or_null(status, "access_expires_at", json_obj_get(best, "expires_at"));
+            auth62_set_or_null(status, "agent_key_expires_at", json_obj_get(best, "agent_key_expires_at"));
+            json_set(status, "has_refresh_token", json_bool(auth60_truthy(rt) != 0));
+            json_set(status, "inference_credential_present", json_bool(1));
+            {
+                char srcbuf[300];
+                snprintf(srcbuf, sizeof srcbuf, "pool:%s", labelbuf);
+                json_set(status, "credential_source", json_string(srcbuf));
+                json_set(status, "source", json_string(srcbuf));
+            }
+        }
+    }
+    if (!status) status = auth62_empty_status();
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    auth53_render_sorted(out, 8192, &pos, status);
+    return out;
+}
