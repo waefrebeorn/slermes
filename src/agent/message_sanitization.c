@@ -24833,3 +24833,145 @@ char *cc245_read_packed_ref_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch246: hermes_cli main git fingerprint ---- */
+
+static int cc246_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc246_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc246_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc246_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc246_packed_lookup(const char *text, const char *ref) {
+    if (!text) return NULL;
+    if ((unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB && (unsigned char)text[2] == 0xBF) text += 3;
+    const char *p = text;
+    while (*p) {
+        const char *eol = strchr(p, '\n');
+        size_t len = eol ? (size_t)(eol - p) : strlen(p);
+        if (len > 0 && p[len - 1] == '\r') len--;
+        if (len > 0 && p[0] != '#' && p[0] != '^') {
+            const char *sp = NULL;
+            for (size_t i = 0; i < len; i++) if (p[i] == ' ') { sp = p + i; break; }
+            if (sp) {
+                size_t rest_off = (size_t)(sp - p) + 1;
+                char *rest = cc246_strip_dup(p + rest_off);
+                /* strip helper needs len-aware: emulate via temp copy */
+                free(rest);
+                char *tmp = (char *)malloc(len - rest_off + 1);
+                if (tmp) {
+                    memcpy(tmp, p + rest_off, len - rest_off);
+                    tmp[len - rest_off] = 0;
+                    rest = cc246_strip_dup(tmp);
+                    free(tmp);
+                    if (strcmp(rest, ref) == 0) {
+                        char *sha_tmp = (char *)malloc((size_t)(sp - p) + 1);
+                        if (sha_tmp) {
+                            memcpy(sha_tmp, p, (size_t)(sp - p));
+                            sha_tmp[sp - p] = 0;
+                            char *sha = cc246_strip_dup(sha_tmp);
+                            free(sha_tmp);
+                            free(rest);
+                            return sha;
+                        }
+                    }
+                    free(rest);
+                }
+            }
+        }
+        if (!eol) break;
+        p = eol + 1;
+    }
+    return NULL;
+}
+
+/* PoP: cc246_git_fingerprint_json @ _read_git_revision_fingerprint
+ * fx = {git_file_text:str|null, gitdir_name:str, head_text:str|null,
+ *       commondir_rel:str|null, loose_gitdir:{ref:text}, loose_common:{ref:text},
+ *       packed_text:str|null, head_missing:bool}
+ * (filesystem seam via fixture fields; twin builds the real tree) */
+char *cc246_git_fingerprint_json(const json_t *fx) {
+    if (cc246_bool_field(fx, "head_missing")) return strdup("None");
+    const json_t *head_v = json_obj_get(fx, "head_text");
+    if (!head_v || head_v->type != JSON_STRING) return strdup("None");
+    char *head = cc246_strip_dup(head_v->str_val ? head_v->str_val : "");
+    char buf[8192];
+    if (strncmp(head, "ref:", 4) == 0) {
+        char *ref = cc246_strip_dup(head + 4);
+        const json_t *lg = json_obj_get(fx, "loose_gitdir");
+        const json_t *lc = json_obj_get(fx, "loose_common");
+        const json_t *hit = NULL;
+        if (lg && lg->type == JSON_OBJECT) hit = json_obj_get(lg, ref);
+        if (!hit && lc && lc->type == JSON_OBJECT) hit = json_obj_get(lc, ref);
+        if (hit) {
+            char *txt = cc246_strip_dup(cc246_str_or_empty(hit));
+            snprintf(buf, sizeof buf, "git:%s:%s", ref, txt);
+            free(txt);
+            free(ref);
+            free(head);
+            return strdup(buf);
+        }
+        const json_t *pt = json_obj_get(fx, "packed_text");
+        char *sha = cc246_packed_lookup(pt && pt->type == JSON_STRING ? pt->str_val : NULL, ref);
+        if (sha) {
+            snprintf(buf, sizeof buf, "git:%s:%s", ref, sha);
+            free(sha);
+            free(ref);
+            free(head);
+            return strdup(buf);
+        }
+        snprintf(buf, sizeof buf, "git:%s:unresolved", ref);
+        free(ref);
+        free(head);
+        return strdup(buf);
+    }
+    snprintf(buf, sizeof buf, "git:HEAD:%s", head);
+    free(head);
+    return strdup(buf);
+}
+
+/* PoP: cc246_termux_fp_json @ _termux_bundled_skills_fingerprint
+ * fx = {git_fp:str|null, commit:str, derived:str, skills_missing:bool,
+ *       mtime_ns:int, size:int} (git/version/stat seams) */
+char *cc246_termux_fp_json(const json_t *fx) {
+    const json_t *gf = json_obj_get(fx, "git_fp");
+    if (cc246_truthy(gf)) return strdup(cc246_str_or_empty(gf));
+    const char *commit = cc246_str_or_empty(json_obj_get(fx, "commit"));
+    const char *identity = commit[0] ? commit : cc246_str_or_empty(json_obj_get(fx, "derived"));
+    char *out = (char *)malloc(strlen(identity) + 64);
+    if (!out) return strdup("");
+    if (cc246_bool_field(fx, "skills_missing")) {
+        sprintf(out, "skills:%s:missing", identity);
+    } else {
+        const json_t *mt = json_obj_get(fx, "mtime_ns");
+        const json_t *sz = json_obj_get(fx, "size");
+        long long m = (mt && mt->type == JSON_NUMBER) ? (long long)mt->num_val : 0;
+        long long s = (sz && sz->type == JSON_NUMBER) ? (long long)sz->num_val : 0;
+        sprintf(out, "skills:%s:%lld:%lld", identity, m, s);
+    }
+    return out;
+}
