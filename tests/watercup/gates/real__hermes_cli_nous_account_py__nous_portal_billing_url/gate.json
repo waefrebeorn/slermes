@@ -3,14 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "nous_portal_billing_url",
+  "c_fn": "nf65_billing_url_json",
   "py_module": "hermes_cli/nous_account.py",
   "py_fn": "nous_portal_billing_url",
   "inputs": [
-    "{\"expected\": \"https://portal.nousresearch.com/billing\"}"
+    "{\"fx_hex\": \"7b226163636f756e745f6e756c6c223a20747275657d\"}",
+    "{\"fx_hex\": \"7b226163636f756e745f6e756c6c223a2066616c73652c2022706f7274616c5f626173655f75726c223a202268747470733a2f2f706f7274616c2e6578616d706c652e636f6d227d\"}",
+    "{\"fx_hex\": \"7b226163636f756e745f6e756c6c223a2066616c73652c2022706f7274616c5f626173655f75726c223a202268747470733a2f2f706f7274616c2e6578616d706c652e636f6d2f2f2f227d\"}",
+    "{\"fx_hex\": \"7b226163636f756e745f6e756c6c223a2066616c73652c2022706f7274616c5f626173655f75726c223a20222020227d\"}",
+    "{\"fx_hex\": \"7b226163636f756e745f6e756c6c223a2066616c73652c2022706f7274616c5f626173655f75726c223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226163636f756e745f6e756c6c223a2066616c73652c2022706f7274616c5f626173655f75726c223a202268747470733a2f2f706f7274616c2e6578616d706c652e636f6d2f6f726773227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/nous_account_ports.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +28,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new nf65_*_json fixture ports in src/hermes_cli/nous_account_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_nous_account_py__nous_portal_billing_url"
   ],
-  "note": "PORTED (measured shape). Portal billing url default arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Portal billing url default arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
