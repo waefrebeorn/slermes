@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_merge_anchor_into_user_message",
+  "c_fn": "cc103_merge_anchor_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_merge_anchor_into_user_message",
   "inputs": [
-    "{\"target\": {\"role\": \"user\", \"content\": \"scaffold\"}, \"anchor\": {\"role\": \"user\", \"content\": \"human\"}, \"expected\": \"human\\n\\nscaffold\"}"
+    "{\"fx_hex\": \"7b22746172676574223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a202273636166666f6c642074657874222c20225f746f646f5f736e617073686f745f73796e746865746963223a20747275652c20226170695f636f6e74656e74223a202273696465227d2c2022616e63686f72223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a202268756d616e2061736b227d7d\"}",
+    "{\"fx_hex\": \"7b22746172676574223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a202273636166666f6c64227d2c2022616e63686f72223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a205b7b2274797065223a202274657874222c202274657874223a202270617274227d5d7d7d\"}",
+    "{\"fx_hex\": \"7b22746172676574223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a2022227d2c2022616e63686f72223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a2022227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/conversation_compression.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Anchor merged ahead of scaffolding content."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc103_*_json fixture ports in src/agent/conversation_compression.c (hex-wrapped fixtures; drop-stale/record-absorbed/inflight seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Anchor merged ahead of scaffolding content.",
+  "previous_classification": "STUB_GATE"
 }

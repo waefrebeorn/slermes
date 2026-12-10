@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_replace_message_content",
+  "c_fn": "cc103_replace_content_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_replace_message_content",
   "inputs": [
-    "{\"message\": {\"role\": \"user\", \"content\": \"old\", \"api_content\": \"sidecar\"}, \"content\": \"new\", \"expected\": \"content,role\"}"
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226f6c64222c20226170695f636f6e74656e74223a202273696465222c2022636f6465785f6d6573736167655f6974656d73223a205b315d2c20225f6f74686572223a20317d2c2022636f6e74656e74223a20226e65772074657874227d\"}",
+    "{\"fx_hex\": \"7b226d657373616765223a207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202278227d2c2022636f6e74656e74223a205b7b2274797065223a202274657874222c202274657874223a20227061727473227d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/conversation_compression.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Content rewrite drops stale api sidecar."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc103_*_json fixture ports in src/agent/conversation_compression.c (hex-wrapped fixtures; drop-stale/record-absorbed/inflight seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Content rewrite drops stale api sidecar.",
+  "previous_classification": "STUB_GATE"
 }
