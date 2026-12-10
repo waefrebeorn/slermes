@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_build_snapshot_entry",
+  "c_fn": "cc184_snapshot_entry_json",
   "py_module": "agent/prompt_builder.py",
   "py_fn": "_build_snapshot_entry",
   "inputs": [
-    "{\"expected\": \"cat\"}"
+    "{\"fx_hex\": \"7b2272656c5f70617468223a20226465766f70732f6465706c6f792f534b494c4c2e6d64222c202266726f6e746d6174746572223a207b226e616d65223a20226465706c6f79222c2022706c6174666f726d73223a205b226c696e7578222c2022206d61636f7320225d7d2c20226465736372697074696f6e223a20224465706c6f79207468696e6773222c2022636f6e646974696f6e73223a207b2272657175697265735f746f6f6c73223a205b2262617368225d7d2c202272657175697265735f61707073223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2272656c5f70617468223a20226d6973632f534b494c4c2e6d64222c202266726f6e746d6174746572223a207b7d2c20226465736372697074696f6e223a20224d69736320736b696c6c222c2022636f6e646974696f6e73223a207b7d2c202272657175697265735f61707073223a205b22646f636b6572225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Build snapshot entry category arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc184_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; contextvar/conditions seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Build snapshot entry category arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

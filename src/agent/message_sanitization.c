@@ -14895,3 +14895,149 @@ char *cc183_get_max_chars_json(const json_t *fx) {
     snprintf(buf, sizeof buf, "%lld", r);
     return strdup(buf);
 }
+
+/* ---- batch184: dynamic max / snapshot entry / drain warnings ---- */
+
+static int cc184_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc184_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc184_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc184_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc184_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc184_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc184_dynamic_max_json @ _dynamic_context_file_max_chars
+ * fx = {ctx:any} (constants 4 / 0.06 / 500000 / 20000 mirrored) */
+char *cc184_dynamic_max_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "ctx");
+    long long ctx;
+    if (v && v->type == JSON_NUMBER) ctx = (long long)v->num_val;
+    else if (v && v->type == JSON_BOOL) ctx = v->bool_val ? 1 : 0;
+    else return strdup("20000");
+    if (ctx <= 0) return strdup("20000");
+    double budget_d = (double)ctx * 4.0 * 0.06;
+    long long budget = (long long)budget_d;
+    long long r = budget < 500000 ? budget : 500000;
+    if (r < 20000) r = 20000;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", r);
+    return strdup(buf);
+}
+
+/* PoP: cc184_snapshot_entry_json @ _build_snapshot_entry
+ * fx = {rel_path:str, frontmatter:{...}, description:str,
+ *       conditions:any, requires_apps:any}
+ * (extract_skill_conditions/_requires_apps_list seams; Path.relative_to mirrored) */
+char *cc184_snapshot_entry_json(const json_t *fx) {
+    const char *rel = cc184_str_or_empty(json_obj_get(fx, "rel_path"));
+    char copy[8192];
+    snprintf(copy, sizeof copy, "%s", rel);
+    char *parts[64];
+    int nparts = 0;
+    char *save = NULL;
+    char *tok = strtok_r(copy, "/", &save);
+    while (tok && nparts < 64) {
+        parts[nparts++] = tok;
+        tok = strtok_r(NULL, "/", &save);
+    }
+    if (nparts == 0) return strdup("{}");
+    const char *skill_name = nparts >= 2 ? parts[nparts - 2] : parts[0];
+    char category[4096];
+    category[0] = 0;
+    if (nparts < 2) snprintf(category, sizeof category, "general");
+    else if (nparts > 2) {
+        for (int i = 0; i < nparts - 2; i++) {
+            if (i > 0) strncat(category, "/", sizeof category - strlen(category) - 1);
+            strncat(category, parts[i], sizeof category - strlen(category) - 1);
+        }
+    } else {
+        snprintf(category, sizeof category, "%s", parts[0]);
+    }
+    const json_t *fm = json_obj_get(fx, "frontmatter");
+    const char *fm_name = skill_name;
+    char fm_name_buf[4096];
+    fm_name_buf[0] = 0;
+    if (fm && fm->type == JSON_OBJECT) {
+        const json_t *nv = json_obj_get(fm, "name");
+        if (nv && nv->type == JSON_STRING && nv->str_val) {
+            snprintf(fm_name_buf, sizeof fm_name_buf, "%s", nv->str_val);
+            fm_name = fm_name_buf;
+        } else if (nv) {
+            fm_name = skill_name;
+        }
+    }
+    json_t *entry = json_object();
+    json_set(entry, "skill_name", json_string(skill_name));
+    json_set(entry, "category", json_string(category));
+    json_set(entry, "frontmatter_name", json_string(fm_name));
+    json_set(entry, "rel", json_string(rel));
+    json_set(entry, "description", json_string(cc184_str_or_empty(json_obj_get(fx, "description"))));
+    json_t *plats = json_array();
+    const json_t *pv = (fm && fm->type == JSON_OBJECT) ? json_obj_get(fm, "platforms") : NULL;
+    int pv_truthy = pv && pv->type != JSON_NULL &&
+        !(pv->type == JSON_ARRAY && pv->c.count == 0) &&
+        !(pv->type == JSON_STRING && pv->str_val && !pv->str_val[0]);
+    if (pv_truthy) {
+        if (pv->type == JSON_STRING) {
+            char *st = cc184_strip_dup(pv->str_val ? pv->str_val : "");
+            if (st[0]) json_array_append(plats, json_string(st));
+            free(st);
+        } else if (pv->type == JSON_ARRAY) {
+            for (size_t i = 0; i < pv->c.count; i++) {
+                const json_t *p = pv->c.items[i];
+                char tb[2048];
+                tb[0] = 0;
+                if (p && p->type == JSON_STRING && p->str_val) snprintf(tb, sizeof tb, "%s", p->str_val);
+                else if (p && p->type == JSON_NUMBER) snprintf(tb, sizeof tb, "%.17g", p->num_val);
+                else if (p && p->type == JSON_BOOL) snprintf(tb, sizeof tb, "%s", p->bool_val ? "True" : "False");
+                char *st = cc184_strip_dup(tb);
+                if (st[0]) json_array_append(plats, json_string(st));
+                free(st);
+            }
+        }
+    }
+    json_set(entry, "platforms", plats);
+    const json_t *cond = json_obj_get(fx, "conditions");
+    json_set(entry, "conditions", cond ? json_copy(cond) : json_object());
+    const json_t *ra = json_obj_get(fx, "requires_apps");
+    json_set(entry, "requires_apps", ra ? json_copy(ra) : json_array());
+    char *out = cc184_render_any(entry);
+    json_free(entry);
+    return out;
+}
+
+/* PoP: cc184_drain_warnings_json @ drain_truncation_warnings
+ * fx = {warnings:[str]|null} -> "<drained dumps>|<remaining dumps|None>" */
+char *cc184_drain_warnings_json(const json_t *fx) {
+    const json_t *w = json_obj_get(fx, "warnings");
+    char *dr = cc184_render_any(w);
+    if (!w || w->type == JSON_NULL) {
+        free(dr);
+        return strdup("[]|null");
+    }
+    char *out = (char *)malloc(strlen(dr) + 8);
+    if (!out) { free(dr); return strdup(""); }
+    sprintf(out, "%s|[]", dr);
+    free(dr);
+    return out;
+}

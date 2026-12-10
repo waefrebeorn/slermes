@@ -1,25 +1,20 @@
-"""twin for agent/prompt_builder.py:_dynamic_context_file_max_chars."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch184:_dynamic_context_file_max_chars.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/prompt_builder.py"
-    PY_FN = "_dynamic_context_file_max_chars"
-    C_FN = "_dynamic_context_file_max_chars"
+    PY_MODULE = 'agent/prompt_builder.py'
+    PY_FN = '_dynamic_context_file_max_chars'
+    C_FN = 'cc184_dynamic_max_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("context_length")))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        return str(mod._dynamic_context_file_max_chars(fx.get('ctx')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
