@@ -24434,3 +24434,121 @@ char *cc242_as_audio_json(const json_t *fx) {
     free(ext);
     return strdup(tg ? "True" : "False");
 }
+
+/* ---- batch243: gateway base tts-path/utf16/session-key-profile ---- */
+
+static int cc243_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc243_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc243_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static unsigned long cc243_next_cp(const unsigned char *s, size_t *adv) {
+    unsigned char c = s[0];
+    if (c < 0x80) { *adv = 1; return c; }
+    if ((c & 0xE0) == 0xC0 && s[1]) { *adv = 2; return ((unsigned long)(c & 0x1F) << 6) | (s[1] & 0x3F); }
+    if ((c & 0xF0) == 0xE0 && s[1] && s[2]) { *adv = 3; return ((unsigned long)(c & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F); }
+    if ((c & 0xF8) == 0xF0 && s[1] && s[2] && s[3]) { *adv = 4; return ((unsigned long)(c & 0x07) << 18) | ((s[1] & 0x3F) << 12) | ((s[2] & 0x3F) << 6) | (s[3] & 0x3F); }
+    *adv = 1;
+    return c;
+}
+
+/* PoP: cc243_build_tts_path_json @ build_auto_tts_output_path
+ * fx = {platform_value:str, wants_opus:bool, tmpdir:str, uuid12:str}
+ * (wants_opus_voice/gettempdir/uuid seams) */
+char *cc243_build_tts_path_json(const json_t *fx) {
+    const char *ext = cc243_bool_field(fx, "wants_opus") ? "ogg" : "mp3";
+    const char *tmp = cc243_str_or_empty(json_obj_get(fx, "tmpdir"));
+    const char *uuid12 = cc243_str_or_empty(json_obj_get(fx, "uuid12"));
+    char *out = (char *)malloc(strlen(tmp) + strlen(uuid12) + 48);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\hermes_voice\\tts_reply_%.12s.%s", tmp, uuid12, ext);
+    return out;
+}
+
+/* PoP: cc243_utf16_len_json @ utf16_len fx={s:str} */
+char *cc243_utf16_len_json(const json_t *fx) {
+    const char *s = cc243_str_or_empty(json_obj_get(fx, "s"));
+    size_t units = 0;
+    size_t i = 0;
+    while (s[i]) {
+        size_t adv = 1;
+        unsigned long cp = cc243_next_cp((const unsigned char *)s + i, &adv);
+        units += cp > 0xFFFF ? 2 : 1;
+        i += adv;
+    }
+    char buf[64];
+    snprintf(buf, sizeof buf, "%zu", units);
+    return strdup(buf);
+}
+
+/* PoP: cc243_prefix_utf16_json @ _prefix_within_utf16_limit fx={s:str, limit:int} */
+char *cc243_prefix_utf16_json(const json_t *fx) {
+    const char *s = cc243_str_or_empty(json_obj_get(fx, "s"));
+    const json_t *lv = json_obj_get(fx, "limit");
+    long long limit = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 0;
+    size_t units = 0;
+    size_t i = 0;
+    while (s[i]) {
+        size_t adv = 1;
+        unsigned long cp = cc243_next_cp((const unsigned char *)s + i, &adv);
+        size_t w = cp > 0xFFFF ? 2 : 1;
+        if ((long long)(units + w) > limit) break;
+        units += w;
+        i += adv;
+    }
+    char *out = (char *)malloc(i + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, i);
+    out[i] = 0;
+    return out;
+}
+
+/* PoP: cc243_session_key_profile_json @ _session_key_profile
+ * fx = {identity_profile:str|null, source_profile:any, owner_profile:any,
+ *       has_store:bool, resolver_kind:"missing"|"value"|"raises", resolver_result:any} */
+char *cc243_session_key_profile_json(const json_t *fx) {
+    const json_t *idv = json_obj_get(fx, "identity_profile");
+    if (idv && idv->type != JSON_NULL) {
+        if (idv->type == JSON_STRING) return strdup(idv->str_val ? idv->str_val : "");
+        return strdup("None");
+    }
+    const json_t *cands[2];
+    cands[0] = json_obj_get(fx, "source_profile");
+    cands[1] = json_obj_get(fx, "owner_profile");
+    for (int i = 0; i < 2; i++) {
+        const json_t *c = cands[i];
+        if (c && c->type == JSON_STRING && c->str_val) {
+            const char *s = c->str_val;
+            size_t len = strlen(s);
+            while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+            while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+            if (len > 0) return strdup(c->str_val);
+        }
+    }
+    if (!cc243_bool_field(fx, "has_store")) return strdup("None");
+    const char *rk = cc243_str_or_empty(json_obj_get(fx, "resolver_kind"));
+    if (strcmp(rk, "missing") == 0 || strcmp(rk, "raises") == 0) return strdup("None");
+    const json_t *rr = json_obj_get(fx, "resolver_result");
+    if (rr && rr->type == JSON_STRING && rr->str_val) {
+        const char *s = rr->str_val;
+        size_t len = strlen(s);
+        while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+        while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+        if (len > 0) return strdup(rr->str_val);
+    }
+    return strdup("None");
+}
