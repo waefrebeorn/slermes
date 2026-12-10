@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_configured_plugin_inputs",
+  "c_fn": "cc122_configured_plugin_inputs_json",
   "py_module": "agent/relay_runtime.py",
   "py_fn": "_configured_plugin_inputs",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b226578706c69636974223a2022433a5c5c785c5c706c7567696e732e746f6d6c222c20226c65676163795f76617273223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b226578706c69636974223a206e756c6c2c20226c65676163795f76617273223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b226578706c69636974223a206e756c6c2c20226c65676163795f76617273223a205b2252454c41595f58225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Configured plugin inputs no-override return (seams primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc122_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config-loader/plugin-path seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

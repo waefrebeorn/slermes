@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_segments_config",
+  "c_fn": "cc122_load_segments_config_json",
   "py_module": "agent/relay_runtime.py",
   "py_fn": "_segments_config",
   "inputs": [
-    "{\"config\": {\"on_compaction\": \"rotate\"}, \"expected\": \"on_compaction\"}"
+    "{\"fx_hex\": \"7b22636f6e666967223a207b2267617465776179223a207b2274656c656d65747279223a207b2273657373696f6e5f7365676d656e7473223a207b226f6e5f636f6d70616374696f6e223a20747275652c20226d61785f7475726e73223a2031327d7d7d7d7d\"}",
+    "{\"fx_hex\": \"7b22636f6e666967223a207b2267617465776179223a207b2274656c656d65747279223a207b2273657373696f6e5f7365676d656e7473223a207b226f6e5f636f6d70616374696f6e223a20312c20226d61785f7475726e73223a20223330227d7d7d7d7d\"}",
+    "{\"fx_hex\": \"7b22636f6e666967223a207b2267617465776179223a207b2274656c656d65747279223a207b2273657373696f6e5f7365676d656e7473223a207b226d61785f7475726e73223a202d357d7d7d7d7d\"}",
+    "{\"fx_hex\": \"7b22636f6e666967223a207b7d2c20226c6f61645f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22636f6e666967223a206e756c6c2c20226c6f61645f726169736573223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Segments-config lazy-get delegation (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc122_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config-loader/plugin-path seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Segments-config lazy-get delegation (seam primed).",
+  "previous_classification": "STUB_GATE"
 }

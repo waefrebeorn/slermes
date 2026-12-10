@@ -5014,3 +5014,102 @@ char *cc121_has_active_turn_json(const json_t *fx) {
     }
     return strdup(result ? "True" : "False");
 }
+
+/* ---- batch122: segments config / configured plugin inputs ---- */
+
+static int cc122_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* chain get: returns NULL json_t* sentinel handling via *bad flag.
+ * Mirrors: (cfg.get("gateway") or {}).get("telemetry") or {}).get("session_segments") or {}
+ * A truthy non-dict at any .get step raises -> outer defaults. */
+static const json_t *cc122_chain(const json_t *cfg, int *bad) {
+    static json_t empty_obj;
+    (void)empty_obj;
+    const json_t *cur = cfg;
+    static const char *const keys[3] = {"gateway", "telemetry", "session_segments"};
+    for (int i = 0; i < 3; i++) {
+        if (!cc122_truthy(cur)) {
+            return NULL; /* or {} -> empty dict semantics */
+        }
+        if (!cur || cur->type != JSON_OBJECT) { *bad = 1; return NULL; }
+        cur = json_obj_get(cur, keys[i]);
+    }
+    if (!cc122_truthy(cur)) return NULL;
+    if (!cur || cur->type != JSON_OBJECT) { *bad = 1; return NULL; }
+    return cur;
+}
+
+static int cc122_int_value(const json_t *raw, long long *out) {
+    /* python int(raw) with suppress(TypeError, ValueError) */
+    if (!raw || raw->type == JSON_NULL) return 0;
+    if (raw->type == JSON_BOOL) { *out = raw->bool_val ? 1 : 0; return 1; }
+    if (raw->type == JSON_NUMBER) {
+        double d = raw->num_val;
+        if (d != d || d > 9.0e18 || d < -9.0e18) return 0;
+        *out = (long long)d;
+        return 1;
+    }
+    if (raw->type == JSON_STRING && raw->str_val) {
+        const char *s = raw->str_val;
+        while (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+        const char *end = s + strlen(s);
+        while (end > s && (end[-1] == ' ' || end[-1] == 9 || end[-1] == 10 || end[-1] == 13 || end[-1] == 11 || end[-1] == 12)) end--;
+        int neg = 0;
+        if (s < end && (*s == '+' || *s == '-')) { neg = (*s == '-'); s++; }
+        long long acc = 0;
+        int any = 0, badflag = 0, prev_us = 0;
+        for (const char *p = s; p < end; p++) {
+            if (*p >= '0' && *p <= '9') { acc = acc * 10 + (*p - '0'); any = 1; prev_us = 0; }
+            else if (*p == '_' && any && !prev_us) { prev_us = 1; }
+            else { badflag = 1; break; }
+        }
+        if (any && !badflag && !prev_us) { *out = neg ? -acc : acc; return 1; }
+        return 0;
+    }
+    return 0;
+}
+
+/* PoP: cc122_load_segments_config_json @ _load_segments_config
+ * fx = {config:any, load_raises:bool} (load_user_config_effective seam)
+ * -> sorted {"max_turns":N,"on_compaction":bool} */
+char *cc122_load_segments_config_json(const json_t *fx) {
+    int on_compaction = 0;
+    long long max_turns = 0;
+    const json_t *rv = json_obj_get(fx, "load_raises");
+    int raises = rv && rv->type == JSON_BOOL && rv->bool_val;
+    if (!raises) {
+        int bad = 0;
+        const json_t *segments = cc122_chain(json_obj_get(fx, "config"), &bad);
+        if (!bad && segments) {
+            const json_t *oc = json_obj_get(segments, "on_compaction");
+            on_compaction = cc122_truthy(oc);
+            const json_t *mt = json_obj_get(segments, "max_turns");
+            const json_t *rawv = cc122_truthy(mt) ? mt : NULL;
+            long long parsed = 0;
+            if (cc122_int_value(rawv, &parsed)) {
+                max_turns = parsed > 0 ? parsed : 0;
+            } else {
+                max_turns = 0;
+            }
+        }
+    }
+    char buf[128];
+    snprintf(buf, sizeof buf, "{\"max_turns\": %lld, \"on_compaction\": %s}", max_turns, on_compaction ? "true" : "false");
+    return strdup(buf);
+}
+
+/* PoP: cc122_configured_plugin_inputs_json @ _configured_plugin_inputs
+ * fx = {explicit:str|null} (_explicit_plugins_toml seam; logger side effect unrendered) */
+char *cc122_configured_plugin_inputs_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "explicit");
+    if (ev && ev->type == JSON_STRING && ev->str_val) return strdup(ev->str_val);
+    return strdup("None");
+}

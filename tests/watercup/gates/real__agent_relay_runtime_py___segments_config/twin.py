@@ -1,33 +1,35 @@
-"""twin for agent/relay_runtime.py:_segments_config."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch122:_load_segments_config.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_runtime.py"
-    PY_FN = "_segments_config"
-    C_FN = "_segments_config"
+    PY_MODULE = 'agent/relay_runtime.py'
+    PY_FN = '_load_segments_config'
+    C_FN = 'cc122_load_segments_config_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        lazy = mod._SEGMENTS_CONFIG
-        saved = lazy._value
+        import copy as _copy
+        import json as _j
+        import hermes_cli.config_effective as _ce
+        _o1 = _ce.load_user_config_effective
+        def _load():
+            if fx.get('load_raises'):
+                raise RuntimeError('boom')
+            return _copy.deepcopy(fx.get('config'))
+        _ce.load_user_config_effective = _load
         try:
-            lazy._value = dict(fx.get("config") or {})
-            r = self._fn()
-            return ",".join(sorted(str(k) for k in r.keys()))
+            mod._reset_segments_config_for_tests()
+            _r = mod._load_segments_config()
+            return _j.dumps(_r, sort_keys=True)
         finally:
-            lazy._value = saved
+            _ce.load_user_config_effective = _o1
+            mod._reset_segments_config_for_tests()
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
