@@ -11195,3 +11195,160 @@ char *cc163_timeout_executor_json(const json_t *fx) {
     sprintf(out, "created|%lld|compress-ctx-timeout", maxw);
     return out;
 }
+
+/* ---- batch164: compression model feasibility / recover rotated session ---- */
+
+static int cc164_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc164_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc164_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc164_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc164_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static long long cc164_int_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    if (v && v->type == JSON_NUMBER) return (long long)v->num_val;
+    if (v && v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    return 0;
+}
+
+/* PoP: cc164_feasibility_json @ check_compression_model_feasibility
+ * fx = {enabled:bool, cfg_provider:any, resolve_raises:bool, client_present:bool,
+ *       aux_model:any, fb_client:bool, fb_model:any, fb_label:str, base_url:any,
+ *       aux_context:int, cfg_ctx:any, inherits:bool, main_ctx:int, threshold:int,
+ *       min_ctx:int, notice_present:bool}
+ * (aux-client/metadata seams) */
+char *cc164_feasibility_json(const json_t *fx) {
+    if (!cc164_bool_field(fx, "enabled")) return strdup("disabled|");
+    /* cfg provider resolution (failure -> "") */
+    char provbuf[8192];
+    const char *cfg_provider = "";
+    if (!cc164_bool_field(fx, "resolve_raises")) {
+        const json_t *pv = json_obj_get(fx, "cfg_provider");
+        if (cc164_truthy(pv)) cc164_py_str(provbuf, sizeof provbuf, pv);
+        else provbuf[0] = 0;
+        cfg_provider = provbuf;
+    }
+    int has_client = cc164_bool_field(fx, "client_present") && cc164_truthy(json_obj_get(fx, "aux_model"));
+    char modelbuf[8192];
+    if (!has_client && cc164_bool_field(fx, "fb_client") && cc164_truthy(json_obj_get(fx, "fb_model"))) {
+        has_client = 1;
+        const char *fb_label = cc164_str_or_empty(json_obj_get(fx, "fb_label"));
+        size_t ll = strlen(fb_label);
+        if (strchr(fb_label, '(') && ll > 0 && fb_label[ll - 1] == ')') {
+            const char *open = strrchr(fb_label, '(');
+            snprintf(provbuf, sizeof provbuf, "%.*s", (int)(ll - 1 - (open - fb_label) - 1), open + 1);
+            cfg_provider = provbuf;
+        }
+    }
+    if (!has_client) {
+        if (cfg_provider[0] && strcmp(cfg_provider, "auto") != 0) {
+            char *out = (char *)malloc(strlen(cfg_provider) + 256);
+            if (!out) return strdup("");
+            sprintf(out, "notice|\xe2\x9a\xa0 Configured auxiliary compression provider '%s' is unavailable, so older messages in long chats will be cut without a summary. Sign in to that provider again, or change auxiliary.compression in your config.", cfg_provider);
+            return out;
+        }
+        return strdup("notice|\xe2\x9a\xa0 No auxiliary LLM provider configured: Hermes has no helper model for summarising long chats, so older messages will be cut without a summary. Run `hermes setup` to add one.");
+    }
+    const json_t *aux_model_v = json_obj_get(fx, "aux_model");
+    if (!cc164_truthy(aux_model_v) && cc164_bool_field(fx, "fb_client")) aux_model_v = json_obj_get(fx, "fb_model");
+    cc164_py_str(modelbuf, sizeof modelbuf, aux_model_v);
+    long long aux_context;
+    const json_t *cfg_ctx = json_obj_get(fx, "cfg_ctx");
+    int cfg_none = !cfg_ctx || cfg_ctx->type == JSON_NULL;
+    if (cfg_none && cc164_bool_field(fx, "inherits")) {
+        aux_context = cc164_int_field(fx, "main_ctx");
+    } else {
+        aux_context = cc164_int_field(fx, "aux_context");
+    }
+    long long min_ctx = cc164_int_field(fx, "min_ctx");
+    if (aux_context && aux_context < min_ctx) return strdup("ERROR:ValueError");
+    long long threshold = cc164_int_field(fx, "threshold");
+    if (aux_context < threshold) {
+        char bbuf[8192];
+        cc164_py_str(bbuf, sizeof bbuf, json_obj_get(fx, "base_url"));
+        char *out = (char *)malloc(strlen(modelbuf) + strlen(cfg_provider) + strlen(bbuf) + 32);
+        if (!out) return strdup("");
+        sprintf(out, "lowered|%s|%s|%s", modelbuf, cfg_provider, bbuf);
+        return out;
+    }
+    if (cc164_bool_field(fx, "notice_present")) return strdup("cleared|None|None");
+    return strdup("ok|");
+}
+
+/* PoP: cc164_recover_rotated_json @ recover_rotated_compression_session
+ * fx = {has_db:bool, has_session:bool, rotated:bool, store_present:bool,
+ *       recovered_seq:[any], holders:[any]}
+ * (rotated/adopt/reopen/interface seams; holder via store or db getter)
+ * -> "<sorted recovered|null>|<attempts>|<reopened>|<sleeps>" */
+char *cc164_recover_rotated_json(const json_t *fx) {
+    if (!cc164_bool_field(fx, "has_db") || !cc164_bool_field(fx, "has_session")) {
+        return strdup("null|0|False|0");
+    }
+    if (!cc164_bool_field(fx, "rotated")) {
+        return strdup("null|0|False|0");
+    }
+    const json_t *seq = json_obj_get(fx, "recovered_seq");
+    const json_t *holders = json_obj_get(fx, "holders");
+    int attempts = 0, sleeps = 0, reopened = 0;
+    const json_t *result = NULL;
+    for (int attempt = 0; attempt < 21; attempt++) {
+        attempts++;
+        const json_t *rec = NULL;
+        if (seq && seq->type == JSON_ARRAY && (size_t)attempt < seq->c.count) rec = seq->c.items[attempt];
+        if (rec && rec->type != JSON_NULL) {
+            result = rec;
+            break;
+        }
+        const json_t *holder = NULL;
+        if (holders && holders->type == JSON_ARRAY && (size_t)attempt < holders->c.count) holder = holders->c.items[attempt];
+        if (!cc164_truthy(holder)) {
+            reopened = 1;
+            break;
+        }
+        if (attempt == 20) break;
+        sleeps++;
+    }
+    char *r_out = result ? cc164_render_any(result) : strdup("null");
+    char *out = (char *)malloc(strlen(r_out) + 32);
+    if (!out) { free(r_out); return strdup(""); }
+    sprintf(out, "%s|%d|%s|%d", r_out, attempts, reopened ? "True" : "False", sleeps);
+    free(r_out);
+    return out;
+}
