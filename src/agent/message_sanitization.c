@@ -9469,3 +9469,166 @@ char *cc149_ensure_static_json(const json_t *fx) {
     free(sm);
     return out;
 }
+
+/* ---- batch150: _ra / restore-or-build system prompt ---- */
+
+static int cc150_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc150_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc150_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc150_ra_json @ _ra; fx = {marker:any} (run_agent module seam) */
+char *cc150_ra_json(const json_t *fx) {
+    char buf[8192];
+    cc150_py_str(buf, sizeof buf, json_obj_get(fx, "marker"));
+    return strdup(buf);
+}
+
+typedef struct {
+    char calls[64][48];
+    int ncalls;
+} cc150_call_log;
+
+static void cc150_log(cc150_call_log *log, const char *name) {
+    if (log->ncalls < 64) {
+        snprintf(log->calls[log->ncalls], 48, "%s", name);
+        log->ncalls++;
+    }
+}
+
+/* PoP: cc150_restore_or_build_json @ _restore_or_build_system_prompt
+ * fx = {history_present:bool, db_present:bool, store_present:bool, row:any,
+ *       record_present:bool, row_prompt:any, db_raises:bool, matches:bool,
+ *       bot_stale:bool, epoch:str, refresh_epoch:any, announced:bool,
+ *       built:str, persist_disabled:bool, hook_raises:bool, seed_raises:bool}
+ * (all seams) -> "<cached>|<title_hint>|<calls joined by ,>" */
+char *cc150_restore_or_build_json(const json_t *fx) {
+    cc150_call_log log;
+    log.ncalls = 0;
+    const json_t *stored_prompt = NULL;
+    int have_stored = 0;
+    const json_t *row = NULL;
+    if (cc150_bool_field(fx, "history_present") && cc150_truthy(json_obj_get(fx, "db_present"))) {
+        if (!cc150_bool_field(fx, "db_raises")) {
+            if (cc150_bool_field(fx, "store_present")) {
+                if (cc150_bool_field(fx, "record_present")) {
+                    const json_t *rp = json_obj_get(fx, "row_prompt");
+                    if (cc150_truthy(rp)) {
+                        stored_prompt = rp;
+                        have_stored = 1;
+                    }
+                    row = NULL;
+                } else row = NULL;
+            } else {
+                row = json_obj_get(fx, "row");
+            }
+            if (row && row->type == JSON_OBJECT) {
+                const json_t *raw = json_obj_get(row, "system_prompt");
+                if (cc150_truthy(raw)) {
+                    stored_prompt = raw;
+                    have_stored = 1;
+                }
+            }
+        }
+    }
+    char cached_buf[8192];
+    snprintf(cached_buf, sizeof cached_buf, "OLD");
+    const char *title_hint = "None";
+    int done = 0;
+    if (have_stored && cc150_bool_field(fx, "matches")) {
+        if (cc150_bool_field(fx, "bot_stale")) {
+            title_hint = "Bot Chat";
+            cc150_log(&log, "clear_skills");
+            cc150_log(&log, "bot_tools");
+            cc150_log(&log, "record_cache_break");
+            cc150_log(&log, "stage");
+            cc150_log(&log, "persist");
+            char tok[48];
+            const char *epoch = "";
+            const json_t *ev = json_obj_get(fx, "epoch");
+            if (ev && ev->type == JSON_STRING && ev->str_val) epoch = ev->str_val;
+            snprintf(tok, sizeof tok, "stamp:%s", epoch);
+            cc150_log(&log, tok);
+            const json_t *built = json_obj_get(fx, "built");
+            snprintf(cached_buf, sizeof cached_buf, "%s",
+                     (built && built->type == JSON_STRING && built->str_val) ? built->str_val : "BUILT");
+            done = 1;
+        } else if (cc150_truthy(json_obj_get(fx, "refresh_epoch"))) {
+            cc150_log(&log, "pinned");
+            cc150_log(&log, "rebuild_refresh");
+            char sbuf[8192];
+            cc150_py_str(sbuf, sizeof sbuf, stored_prompt);
+            snprintf(cached_buf, sizeof cached_buf, "%s", sbuf);
+            done = 1;
+        } else {
+            char sbuf[8192];
+            cc150_py_str(sbuf, sizeof sbuf, stored_prompt);
+            snprintf(cached_buf, sizeof cached_buf, "%s", sbuf);
+            cc150_log(&log, "stage");
+            cc150_log(&log, "pinned");
+            if (cc150_bool_field(fx, "announced")) cc150_log(&log, "note_inert");
+            cc150_log(&log, "restore_sections");
+            cc150_log(&log, "reconstruct");
+            done = 1;
+        }
+    }
+    if (!done) {
+        cc150_log(&log, "pinned");
+        char tok[48];
+        const char *epoch = "";
+        const json_t *ev = json_obj_get(fx, "epoch");
+        if (ev && ev->type == JSON_STRING && ev->str_val) epoch = ev->str_val;
+        const json_t *built = json_obj_get(fx, "built");
+        snprintf(cached_buf, sizeof cached_buf, "%s",
+                 (built && built->type == JSON_STRING && built->str_val) ? built->str_val : "BUILT");
+        if (cc150_bool_field(fx, "history_present")) cc150_log(&log, "record_rebuild");
+        cc150_log(&log, "stage");
+        cc150_log(&log, "note_inert");
+        if (!cc150_bool_field(fx, "persist_disabled")) cc150_log(&log, "hook");
+        cc150_log(&log, "seed");
+        cc150_log(&log, "persist");
+        snprintf(tok, sizeof tok, "stamp:%s", epoch);
+        cc150_log(&log, tok);
+    }
+    char *calls_joined = (char *)malloc(4096);
+    if (!calls_joined) return strdup("");
+    size_t pos = 0;
+    calls_joined[0] = 0;
+    for (int i = 0; i < log.ncalls; i++) {
+        if (i) calls_joined[pos++] = ',';
+        size_t l = strlen(log.calls[i]);
+        memcpy(calls_joined + pos, log.calls[i], l);
+        pos += l;
+    }
+    calls_joined[pos] = 0;
+    char *out = (char *)malloc(strlen(cached_buf) + strlen(title_hint) + strlen(calls_joined) + 4);
+    if (!out) { free(calls_joined); return strdup(""); }
+    sprintf(out, "%s|%s|%s", cached_buf, title_hint, calls_joined);
+    free(calls_joined);
+    return out;
+}
