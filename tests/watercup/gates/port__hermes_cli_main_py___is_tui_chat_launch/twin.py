@@ -1,47 +1,39 @@
-"""twin for hermes_cli/main.py:_is_tui_chat_launch."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch244:_is_tui_chat_launch.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_is_tui_chat_launch"
-    C_FN = "_is_tui_chat_launch"
+    PY_MODULE = 'hermes_cli/main.py'
+    PY_FN = '_is_tui_chat_launch'
+    C_FN = 'cc244_is_tui_launch_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import os as _os
-        saved_bypass = mod._bypass_chat_launch
-        saved_resolve = getattr(mod, "_resolve_use_tui", None)
-        saved_env = _os.environ.get("HERMES_TUI")
+        import types as _types, os as _os
+        _args = _types.SimpleNamespace(**(fx.get('args') or {}))
+        _o1 = getattr(mod, '_resolve_use_tui', None)
+        if _o1 is not None:
+            mod._resolve_use_tui = lambda a: bool(fx.get('resolve_tui'))
+        _had = 'HERMES_TUI' in _os.environ
+        _old = _os.environ.get('HERMES_TUI')
+        if fx.get('env_tui') is None:
+            _os.environ.pop('HERMES_TUI', None)
+        else:
+            _os.environ['HERMES_TUI'] = fx.get('env_tui')
         try:
-            mod._bypass_chat_launch = lambda args: bool(fx.get("bypass"))
-            if saved_resolve is not None:
-                mod._resolve_use_tui = lambda args: bool(fx.get("resolve_use_tui"))
-            if fx.get("env_tui"):
-                _os.environ["HERMES_TUI"] = "1"
-            else:
-                _os.environ.pop("HERMES_TUI", None)
-            args = types.SimpleNamespace(tui=bool(fx.get("tui_flag")), command=fx.get("command"))
-            return "1" if self._fn(args) else "0"
+            return str(mod._is_tui_chat_launch(_args))
         finally:
-            mod._bypass_chat_launch = saved_bypass
-            if saved_resolve is not None:
-                mod._resolve_use_tui = saved_resolve
-            if saved_env is None:
-                _os.environ.pop("HERMES_TUI", None)
+            if _o1 is not None:
+                mod._resolve_use_tui = _o1
+            if _had:
+                _os.environ['HERMES_TUI'] = _old
             else:
-                _os.environ["HERMES_TUI"] = saved_env
+                _os.environ.pop('HERMES_TUI', None)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

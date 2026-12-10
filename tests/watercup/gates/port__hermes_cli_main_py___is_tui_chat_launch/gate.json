@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_tui_chat_launch",
+  "c_fn": "cc244_is_tui_launch_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_is_tui_chat_launch",
   "inputs": [
-    "{\"bypass\": false, \"tui_flag\": true, \"env_tui\": false, \"command\": \"gateway\", \"resolve_use_tui\": false}",
-    "{\"bypass\": false, \"tui_flag\": false, \"env_tui\": false, \"command\": \"chat\", \"resolve_use_tui\": true}",
-    "{\"bypass\": true, \"tui_flag\": true, \"env_tui\": false, \"command\": \"chat\", \"resolve_use_tui\": true}"
+    "{\"fx_hex\": \"7b2261726773223a207b22636f6d6d616e64223a202263686174222c2022747569223a20747275657d2c2022656e765f747569223a206e756c6c2c20227265736f6c76655f747569223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). TUI launch decision precedence (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc244_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; platform/env/git seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

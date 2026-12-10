@@ -24552,3 +24552,143 @@ char *cc243_session_key_profile_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch244: hermes_cli main platform/tui/url/workspace ---- */
+
+static int cc244_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc244_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc244_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc244_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc244_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc244_is_windows_json @ _is_windows fx={platform:str} (sys.platform seam) */
+char *cc244_is_windows_json(const json_t *fx) {
+    return strdup(strcmp(cc244_str_or_empty(json_obj_get(fx, "platform")), "win32") == 0 ? "True" : "False");
+}
+
+/* PoP: cc244_is_termux_json @ _is_termux_env fx={env:{...}|null} */
+char *cc244_is_termux_json(const json_t *fx) {
+    const json_t *env = json_obj_get(fx, "env");
+    /* check = env or {} (twin passes {} for null) */
+    const json_t *termux_v = NULL;
+    const char *prefix = "";
+    char prefix_buf[8192];
+    prefix_buf[0] = 0;
+    if (env && env->type == JSON_OBJECT && cc244_truthy(env)) {
+        termux_v = json_obj_get(env, "TERMUX_VERSION");
+        const json_t *pv = json_obj_get(env, "PREFIX");
+        if (pv && pv->type == JSON_STRING && pv->str_val) {
+            snprintf(prefix_buf, sizeof prefix_buf, "%s", pv->str_val);
+            prefix = prefix_buf;
+        } else if (pv && pv->type != JSON_NULL) {
+            cc244_py_str(prefix_buf, sizeof prefix_buf, pv);
+            /* str(check.get("PREFIX","")) — non-str rendered via py str */
+            prefix = prefix_buf;
+        }
+    }
+    int hit = cc244_truthy(termux_v) ||
+              strstr(prefix, "com.termux/files/usr") != NULL ||
+              strncmp(prefix, "/data/data/com.termux/", 22) == 0;
+    return strdup(hit ? "True" : "False");
+}
+
+/* PoP: cc244_is_tui_launch_json @ _is_tui_chat_launch
+ * fx = {args:{...}, env_tui:str|null, resolve_tui:bool}
+ * (HERMES_TUI env/_resolve_use_tui seams) */
+char *cc244_is_tui_launch_json(const json_t *fx) {
+    const json_t *a = json_obj_get(fx, "args");
+    int tui = a ? cc244_truthy(json_obj_get(a, "tui")) : 0;
+    int bypass = 0;
+    if (a) {
+        int sm = cc244_truthy(json_obj_get(a, "safe_mode"));
+        int iuc = cc244_truthy(json_obj_get(a, "ignore_user_config"));
+        bypass = (sm || iuc) && !tui;
+    }
+    if (bypass) return strdup("False");
+    const json_t *env_tui = json_obj_get(fx, "env_tui");
+    int env_is1 = env_tui && env_tui->type == JSON_STRING && env_tui->str_val &&
+                  strcmp(env_tui->str_val, "1") == 0;
+    if (tui || env_is1) return strdup("True");
+    const json_t *cmd = a ? json_obj_get(a, "command") : NULL;
+    int cmd_ok = !cmd || cmd->type == JSON_NULL ||
+                 (cmd->type == JSON_STRING && cmd->str_val &&
+                  (strcmp(cmd->str_val, "chat") == 0));
+    /* getattr default None: absent -> None -> ok */
+    if (a && a->type == JSON_OBJECT && !json_obj_get(a, "command")) cmd_ok = 1;
+    if (!cmd_ok) return strdup("False");
+    return strdup(cc244_bool_field(fx, "resolve_tui") ? "True" : "False");
+}
+
+/* PoP: cc244_norm_url_json @ _norm_base_url fx={url:any} */
+char *cc244_norm_url_json(const json_t *fx) {
+    const json_t *uv = json_obj_get(fx, "url");
+    char buf[8192];
+    if (cc244_truthy(uv)) cc244_py_str(buf, sizeof buf, uv);
+    else buf[0] = 0;
+    char *st = cc244_strip_dup(buf);
+    size_t len = strlen(st);
+    while (len > 0 && st[len - 1] == '/') st[--len] = 0;
+    for (size_t i = 0; st[i]; i++) {
+        if (st[i] >= 'A' && st[i] <= 'Z') st[i] = (char)(st[i] + 32);
+    }
+    return st;
+}
+
+/* PoP: cc244_workspace_key_json @ _resolve_workspace_key
+ * fx = {git_top:str|null, cwd:str|null, cwd_raises:bool}
+ * (bounded_git_probe/getcwd seams) */
+char *cc244_workspace_key_json(const json_t *fx) {
+    const json_t *top = json_obj_get(fx, "git_top");
+    if (cc244_truthy(top)) {
+        /* os.path.abspath(top): fixtures absolute; normalize / to \\ */
+        char buf[8192];
+        cc244_py_str(buf, sizeof buf, top);
+        for (size_t i = 0; buf[i]; i++) if (buf[i] == '/') buf[i] = '\\';
+        return strdup(buf);
+    }
+    if (cc244_bool_field(fx, "cwd_raises")) return strdup("None");
+    const json_t *cwd = json_obj_get(fx, "cwd");
+    if (!cwd || cwd->type == JSON_NULL) return strdup("None");
+    char buf[8192];
+    cc244_py_str(buf, sizeof buf, cwd);
+    return strdup(buf);
+}

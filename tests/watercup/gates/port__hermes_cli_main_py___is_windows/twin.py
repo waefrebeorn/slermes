@@ -1,15 +1,26 @@
-"""twin for hermes_cli/main.py:_is_windows (thin: shared runtime, cross-OS)."""
+'''twin for batch244:_is_windows.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/main.py"
-    PY_FN = "_is_windows"
-    C_FN = "is_windows"
+    PY_MODULE = 'hermes_cli/main.py'
+    PY_FN = '_is_windows'
+    C_FN = 'cc244_is_windows_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import sys as _sys
+        _o1 = _sys.platform
+        _sys.platform = fx.get('platform') or ''
+        try:
+            return str(mod._is_windows())
+        finally:
+            _sys.platform = _o1
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
