@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_auth_u_minimax_post_form",
+  "c_fn": "auth54_minimax_post_form_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_minimax_post_form",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b227374617475735f636f6465223a203230302c202275726c223a202268747470733a2f2f6170692e6d696e696d61782e746573742f6f617574682f746f6b656e222c202264617461223a207b226772616e745f74797065223a2022617574686f72697a6174696f6e5f636f6465222c2022636f6465223a2022616263227d2c202268656164657273223a207b22436f6e74656e742d54797065223a20226170706c69636174696f6e2f782d7777772d666f726d2d75726c656e636f646564227d7d\"}",
+    "{\"fx_hex\": \"7b227374617475735f636f6465223a203430312c202275726c223a202268747470733a2f2f6170692e6d696e696d61782e746573742f6f617574682f636f6465222c202264617461223a207b22636c69656e745f6964223a2022636964227d2c202268656164657273223a207b22782d726571756573742d6964223a2022722d31227d7d\"}",
+    "{\"fx_hex\": \"7b227374617475735f636f6465223a203530302c202275726c223a202268747470733a2f2f782e746573742f70222c202264617461223a207b7d2c202268656164657273223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +25,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth54_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (suppress/unsuppress: MATCH REFUSED1 = ERROR:RuntimeError raise-spec case agreed).",
   "supersedes": [
     "port__hermes_cli_auth_py___minimax_post_form"
   ]

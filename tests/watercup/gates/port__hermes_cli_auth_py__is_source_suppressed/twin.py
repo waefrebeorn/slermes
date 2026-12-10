@@ -1,34 +1,30 @@
-"""twin for hermes_cli/auth.py:is_source_suppressed."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch54:is_source_suppressed.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "is_source_suppressed"
-    C_FN = "is_source_suppressed"
+    PY_MODULE = 'hermes_cli/auth.py'
+    PY_FN = 'is_source_suppressed'
+    C_FN = 'auth54_is_source_suppressed_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_load = getattr(mod, "_load_auth_store", None)
-        store = {"suppressed_sources": {(fx.get("provider_id") or "openai"): [fx.get("source") or "env:X"]}}
+        def _load():
+            if fx.get('load_raises'):
+                raise RuntimeError('loadfail')
+            import copy as _copy
+            return _copy.deepcopy(fx.get('store') or {})
+        _ol = mod._load_auth_store
+        mod._load_auth_store = _load
         try:
-            if saved_load is not None:
-                mod._load_auth_store = lambda: store
-            return str(self._fn(fx.get("provider_id") or "openai", fx.get("source") or "env:X"))
+            return mod.is_source_suppressed(fx.get('provider_id') or '', fx.get('source') or '')
         finally:
-            if saved_load is not None:
-                mod._load_auth_store = saved_load
+            mod._load_auth_store = _ol
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

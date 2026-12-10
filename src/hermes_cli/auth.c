@@ -2029,3 +2029,228 @@ char *auth53_resolve_verify_json(const json_t *fx) {
     }
     return strdup("True");
 }
+
+/* ---- batch54: suppressed credential sources + provider base url + minimax form ---- */
+
+static void auth54_obj_remove(json_t *obj, const char *key) {
+    for (size_t i = 0; i < obj->c.count; i++) {
+        if (strcmp(obj->c.keys[i], key) == 0) {
+            for (size_t k = i + 1; k < obj->c.count; k++) {
+                obj->c.keys[k - 1] = obj->c.keys[k];
+                obj->c.items[k - 1] = obj->c.items[k];
+            }
+            obj->c.count--;
+            return;
+        }
+    }
+}
+
+static const char *auth54_fx_str(const json_t *fx, const char *key) {
+    const json_t *v = fx ? json_obj_get(fx, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int auth54_fx_bool(const json_t *fx, const char *key) {
+    const json_t *v = fx ? json_obj_get(fx, key) : NULL;
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* resolve suppressed[pid] to a list node, migrating dict form in place;
+ * returns NULL when the entry is neither list nor dict */
+static json_t *auth54_source_list(json_t *ss, const char *pid) {
+    json_t *raw = json_obj_get(ss, pid);
+    if (!raw) return NULL;
+    if (raw->type == JSON_ARRAY) return raw;
+    if (raw->type == JSON_OBJECT) {
+        json_t *arr = json_array();
+        for (size_t i = 0; i < raw->c.count; i++) {
+            json_append(arr, json_string(raw->c.keys[i]));
+        }
+        json_set(ss, pid, arr);
+        return arr;
+    }
+    return NULL;
+}
+
+static int auth54_list_contains(const json_t *arr, const char *source) {
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *e = arr->c.items[i];
+        if (e && e->type == JSON_STRING && e->str_val && strcmp(e->str_val, source) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: auth54_suppress_credential_source_json @ hermes_cli/auth.py:suppress_credential_source
+ * Fixture seams: loaded store dict, save capture (rendered back), load failure.
+ * Renders the saved store as sorted json, or the ERROR raise-spec. */
+char *auth54_suppress_credential_source_json(const json_t *fx) {
+    if (auth54_fx_bool(fx, "load_raises")) return strdup("ERROR:RuntimeError");
+    const char *pid = auth54_fx_str(fx, "provider_id");
+    const char *source = auth54_fx_str(fx, "source");
+    const json_t *storev = json_obj_get(fx, "store");
+    json_t *store = (storev && storev->type == JSON_OBJECT) ? json_copy(storev) : json_object();
+    json_t *ss = json_obj_get(store, "suppressed_sources");
+    if (!ss || ss->type != JSON_OBJECT) {
+        ss = json_object();
+        json_set(store, "suppressed_sources", ss);
+    }
+    json_t *list = auth54_source_list(ss, pid);
+    if (!list) {
+        list = json_array();
+        json_set(ss, pid, list);
+    }
+    if (!auth54_list_contains(list, source)) {
+        json_append(list, json_string(source));
+    }
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    auth53_render_sorted(out, 8192, &pos, store);
+    return out;
+}
+
+/* PoP: auth54_unsuppress_credential_source_json @ hermes_cli/auth.py:unsuppress_credential_source
+ * Renders "<bool>|<saved store sorted json or null>". */
+char *auth54_unsuppress_credential_source_json(const json_t *fx) {
+    if (auth54_fx_bool(fx, "load_raises")) return strdup("ERROR:RuntimeError");
+    const char *pid = auth54_fx_str(fx, "provider_id");
+    const char *source = auth54_fx_str(fx, "source");
+    const json_t *storev = json_obj_get(fx, "store");
+    json_t *store = (storev && storev->type == JSON_OBJECT) ? json_copy(storev) : json_object();
+    json_t *ss = json_obj_get(store, "suppressed_sources");
+    if (!ss || ss->type != JSON_OBJECT) return strdup("False|null");
+    json_t *list = auth54_source_list(ss, pid);
+    if (!list || !auth54_list_contains(list, source)) return strdup("False|null");
+    for (size_t i = 0; i < list->c.count; i++) {
+        const json_t *e = list->c.items[i];
+        if (e && e->type == JSON_STRING && e->str_val && strcmp(e->str_val, source) == 0) {
+            for (size_t k = i + 1; k < list->c.count; k++) list->c.items[k - 1] = list->c.items[k];
+            list->c.count--;
+            break;
+        }
+    }
+    if (list->c.count == 0) auth54_obj_remove(ss, pid);
+    if (ss->c.count == 0) auth54_obj_remove(store, "suppressed_sources");
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("True|null");
+    size_t pos = 0;
+    int w = snprintf(out, 8192, "True|");
+    pos = (size_t)w;
+    auth53_render_sorted(out, 8192, &pos, store);
+    return out;
+}
+
+/* PoP: auth54_is_source_suppressed_json @ hermes_cli/auth.py:is_source_suppressed */
+char *auth54_is_source_suppressed_json(const json_t *fx) {
+    if (auth54_fx_bool(fx, "load_raises")) return strdup("False");
+    const char *pid = auth54_fx_str(fx, "provider_id");
+    const char *source = auth54_fx_str(fx, "source");
+    const json_t *store = json_obj_get(fx, "store");
+    if (!store || store->type != JSON_OBJECT) return strdup("False");
+    const json_t *ss = json_obj_get(store, "suppressed_sources");
+    if (!ss) return strdup("False");
+    if (ss->type != JSON_OBJECT) return strdup("False");
+    const json_t *entry = json_obj_get(ss, pid);
+    if (!entry) return strdup("False");
+    if (entry->type == JSON_ARRAY) {
+        return strdup(auth54_list_contains(entry, source) ? "True" : "False");
+    }
+    if (entry->type == JSON_OBJECT) {
+        return strdup(json_obj_get(entry, source) ? "True" : "False");
+    }
+    if (entry->type == JSON_STRING && entry->str_val) {
+        return strdup(strstr(entry->str_val, source) ? "True" : "False");
+    }
+    return strdup("False");
+}
+
+/* python str(v or "") for the scalar shapes a base_url fixture carries */
+static void auth54_str_or_empty(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) return;
+    if (v->type == JSON_STRING) {
+        snprintf(out, cap, "%s", v->str_val ? v->str_val : "");
+        return;
+    }
+    if (v->type == JSON_BOOL) {
+        if (!v->bool_val) return;
+        snprintf(out, cap, "True");
+        return;
+    }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d == 0.0) return;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -9.0e15 && d < 9.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+}
+
+static void auth54_strip(char *s) {
+    size_t len = strlen(s);
+    size_t a = 0;
+    while (a < len && auth51_is_ws((unsigned char)s[a])) a++;
+    while (len > a && auth51_is_ws((unsigned char)s[len - 1])) len--;
+    if (a > 0) memmove(s, s + a, len - a);
+    s[len - a] = 0;
+}
+
+/* PoP: auth54_provider_base_url_json @ hermes_cli/auth_commands.py:_provider_base_url
+ * Fixture seams: configured entry, custom-provider config, registry map. */
+char *auth54_provider_base_url_json(const json_t *fx) {
+    const char *provider = auth54_fx_str(fx, "provider");
+    const json_t *configured = json_obj_get(fx, "configured");
+    char buf[1024];
+    if (strcmp(provider, "openrouter") == 0) {
+        const json_t *bv = (configured && configured->type == JSON_OBJECT) ? json_obj_get(configured, "base_url") : NULL;
+        auth54_str_or_empty(buf, sizeof buf, bv);
+        auth54_strip(buf);
+        if (buf[0] == 0) return strdup("https://openrouter.ai/api/v1");
+        return strdup(buf);
+    }
+    if (strncmp(provider, "custom:", 7) == 0) {
+        const json_t *cc = json_obj_get(fx, "custom_config");
+        const json_t *bv = (cc && cc->type == JSON_OBJECT) ? json_obj_get(cc, "base_url") : NULL;
+        auth54_str_or_empty(buf, sizeof buf, bv);
+        auth54_strip(buf);
+        return strdup(buf);
+    }
+    if (configured && configured->type == JSON_OBJECT) {
+        auth54_str_or_empty(buf, sizeof buf, json_obj_get(configured, "base_url"));
+        auth54_strip(buf);
+        return strdup(buf);
+    }
+    const json_t *reg = json_obj_get(fx, "registry");
+    if (reg && reg->type == JSON_OBJECT) {
+        const json_t *e = json_obj_get(reg, provider);
+        if (e && e->type == JSON_STRING && e->str_val) return strdup(e->str_val);
+    }
+    return strdup("");
+}
+
+/* PoP: auth54_minimax_post_form_json @ hermes_cli/auth_minimax.py:_minimax_post_form
+ * Fixture seams: fake client captured request + response status.
+ * Renders "<status>|read=<n>|POST:<url>|data=<sorted>|headers=<sorted>". */
+char *auth54_minimax_post_form_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "status_code");
+    long status = (sv && sv->type == JSON_NUMBER) ? (long)sv->num_val : 0;
+    const char *url = auth54_fx_str(fx, "url");
+    char *data_buf = (char *)malloc(4096);
+    char *hdr_buf = (char *)malloc(4096);
+    if (!data_buf || !hdr_buf) return strdup("");
+    size_t dp = 0, hp = 0;
+    data_buf[0] = 0;
+    hdr_buf[0] = 0;
+    const json_t *data = json_obj_get(fx, "data");
+    const json_t *hdrs = json_obj_get(fx, "headers");
+    if (data) auth53_render_sorted(data_buf, 4096, &dp, data);
+    if (hdrs) auth53_render_sorted(hdr_buf, 4096, &hp, hdrs);
+    size_t need = strlen(url) + strlen(data_buf) + strlen(hdr_buf) + 64;
+    char *out = (char *)malloc(need);
+    if (!out) return strdup("");
+    snprintf(out, need, "%ld|read=%ld|POST:%s|data=%s|headers=%s",
+             status, status == 200 ? 1L : 0L, url, data_buf, hdr_buf);
+    return out;
+}

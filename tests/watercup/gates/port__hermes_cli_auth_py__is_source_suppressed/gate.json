@@ -3,14 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_source_suppressed",
+  "c_fn": "auth54_is_source_suppressed_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "is_source_suppressed",
   "inputs": [
-    "{\"source\": \"env:OPENAI_API_KEY\", \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b2273746f7265223a207b22737570707265737365645f736f7572636573223a207b226e6f7573223a205b22656e763a41225d7d7d2c202270726f76696465725f6964223a20226e6f7573222c2022736f75726365223a2022656e763a41227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b22737570707265737365645f736f7572636573223a207b226e6f7573223a205b22656e763a41225d7d7d2c202270726f76696465725f6964223a20226e6f7573222c2022736f75726365223a2022656e763a42227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b22737570707265737365645f736f7572636573223a207b226e6f7573223a207b22656e763a4b223a20747275657d7d7d2c202270726f76696465725f6964223a20226e6f7573222c2022736f75726365223a2022656e763a4b227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b22737570707265737365645f736f7572636573223a207b226e6f7573223a2022656e763a464f4f227d7d2c202270726f76696465725f6964223a20226e6f7573222c2022736f75726365223a2022656e76227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b22737570707265737365645f736f7572636573223a207b226e6f7573223a2022656e763a464f4f227d7d2c202270726f76696465725f6964223a20226e6f7573222c2022736f75726365223a2022227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b7d2c202270726f76696465725f6964223a20226e6f7573222c2022736f75726365223a2022656e763a41227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b22737570707265737365645f736f7572636573223a206e756c6c7d2c202270726f76696465725f6964223a20226e6f7573222c2022736f75726365223a2022656e763a41227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b22737570707265737365645f736f7572636573223a207b226e6f7573223a2034327d7d2c202270726f76696465725f6964223a20226e6f7573222c2022736f75726365223a2022656e763a41227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b7d2c202270726f76696465725f6964223a20226e6f7573222c2022736f75726365223a2022656e763a41222c20226c6f61645f726169736573223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Is source suppressed classifier (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth54_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (suppress/unsuppress: MATCH REFUSED1 = ERROR:RuntimeError raise-spec case agreed).",
+  "note": "PORTED (measured shape). Is source suppressed classifier (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
