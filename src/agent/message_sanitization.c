@@ -6179,3 +6179,175 @@ char *cc130_bound_codex_json(const json_t *fx) {
     double result = hard > 0 ? (stale < hard ? stale : hard) : stale;
     return cc115_float_render(result);
 }
+
+/* ---- batch131: provider error body / fallback key / provider sort ---- */
+
+static int cc131_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc131_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc131_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc131_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc131_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc131_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc131_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const json_t *cc131_first_truthy3(const json_t *obj, const char *k1, const char *k2, const char *k3) {
+    const json_t *v = json_obj_get(obj, k1);
+    if (cc131_truthy(v)) return v;
+    v = json_obj_get(obj, k2);
+    if (cc131_truthy(v)) return v;
+    v = json_obj_get(obj, k3);
+    if (cc131_truthy(v)) return v;
+    return NULL;
+}
+
+/* PoP: cc131_provider_error_body_json @ _provider_error_body
+ * fx = {payload:any, status_code:int|null} -> sorted json */
+char *cc131_provider_error_body_json(const json_t *fx) {
+    const json_t *payload = json_obj_get(fx, "payload");
+    const json_t *sc_v = json_obj_get(fx, "status_code");
+    long long status_code = 0;
+    int has_sc = 0;
+    if (sc_v && sc_v->type == JSON_NUMBER) { status_code = (long long)sc_v->num_val; has_sc = status_code != 0; }
+    json_t *empty = NULL;
+    if (!payload || payload->type != JSON_OBJECT) {
+        empty = json_object();
+        payload = empty;
+    } else {
+        const json_t *err = json_obj_get(payload, "error");
+        if (err && err->type == JSON_OBJECT) {
+            char *out = cc131_render_any(payload);
+            json_free(empty);
+            return out;
+        }
+    }
+    const json_t *code_v = cc131_first_truthy3(payload, "code", "error_code", "type");
+    char codebuf[8192];
+    if (code_v) {
+        cc131_py_str(codebuf, sizeof codebuf, code_v);
+    } else if (has_sc) {
+        snprintf(codebuf, sizeof codebuf, "HTTP_%lld", status_code);
+    } else {
+        snprintf(codebuf, sizeof codebuf, "provider_stream_error");
+    }
+    const json_t *message_v = cc131_first_truthy3(payload, "message", "error_description", "error");
+    char msgbuf[8192];
+    if (message_v) cc131_py_str(msgbuf, sizeof msgbuf, message_v);
+    else snprintf(msgbuf, sizeof msgbuf, "Provider stream returned an error event.");
+    json_t *normalized = json_object();
+    json_set(normalized, "message", json_string(msgbuf));
+    if (codebuf[0]) json_set(normalized, "code", json_string(codebuf));
+    static const char *const extra[3] = {"request_id", "param", "type"};
+    for (int i = 0; i < 3; i++) {
+        const json_t *v = json_obj_get(payload, extra[i]);
+        if (cc131_truthy(v)) json_set(normalized, extra[i], json_copy(v));
+    }
+    json_t *result = json_object();
+    json_set(result, "error", normalized);
+    char *out = cc131_render_any(result);
+    json_free(result);
+    json_free(empty);
+    return out;
+}
+
+static char *cc131_field_str(const json_t *obj, const char *key) {
+    const json_t *v = (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL;
+    if (!cc131_truthy(v)) return strdup("");
+    char buf[8192];
+    cc131_py_str(buf, sizeof buf, v);
+    return strdup(buf);
+}
+
+/* PoP: cc131_fallback_entry_key_json @ _fallback_entry_key; fx = {fb:any}
+ * -> sorted json array [provider_lower, model_stripped, base_url_stripped] */
+char *cc131_fallback_entry_key_json(const json_t *fx) {
+    const json_t *fb = json_obj_get(fx, "fb");
+    if (!fb || fb->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    char *p = cc131_field_str(fb, "provider");
+    char *stripped_p = cc131_strip_dup(p);
+    free(p);
+    for (size_t i = 0; stripped_p[i]; i++) {
+        if (stripped_p[i] >= 'A' && stripped_p[i] <= 'Z') stripped_p[i] += 32;
+    }
+    char *m_raw = cc131_field_str(fb, "model");
+    char *m = cc131_strip_dup(m_raw);
+    free(m_raw);
+    char *b_raw = cc131_field_str(fb, "base_url");
+    char *b = cc131_strip_dup(b_raw);
+    free(b_raw);
+    size_t bl = strlen(b);
+    while (bl > 0 && b[bl - 1] == '/') b[--bl] = 0;
+    json_t *arr = json_array();
+    json_append(arr, json_string(stripped_p));
+    json_append(arr, json_string(m));
+    json_append(arr, json_string(b));
+    char *out = cc131_render_any(arr);
+    json_free(arr);
+    free(stripped_p);
+    free(m);
+    free(b);
+    return out;
+}
+
+/* PoP: cc131_validated_provider_sort_json @ _validated_openrouter_provider_sort
+ * fx = {raw:any, allowed:[str]} (allowed-values seam) */
+char *cc131_validated_provider_sort_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "raw");
+    if (!rv || rv->type != JSON_STRING || !rv->str_val) return strdup("None");
+    char *stripped = cc131_strip_dup(rv->str_val);
+    for (size_t i = 0; stripped[i]; i++) {
+        if (stripped[i] >= 'A' && stripped[i] <= 'Z') stripped[i] += 32;
+    }
+    if (!stripped[0]) { free(stripped); return strdup("None"); }
+    const json_t *allowed = json_obj_get(fx, "allowed");
+    int hit = 0;
+    if (allowed && allowed->type == JSON_ARRAY) {
+        for (size_t i = 0; i < allowed->c.count; i++) {
+            const json_t *p = allowed->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, stripped) == 0) hit = 1;
+        }
+    }
+    if (!hit) { free(stripped); return strdup("None"); }
+    return stripped;
+}

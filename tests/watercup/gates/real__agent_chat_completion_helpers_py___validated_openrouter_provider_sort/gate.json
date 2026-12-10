@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_validated_openrouter_provider_sort",
+  "c_fn": "cc131_validated_provider_sort_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_validated_openrouter_provider_sort",
   "inputs": [
-    "{\"raw_sort\": \" Throughput \", \"expected\": \"throughput\"}"
+    "{\"fx_hex\": \"7b22726177223a2022205468726f75676870757420222c2022616c6c6f776564223a205b227468726f756768707574222c20226c6174656e6379225d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022626f677573222c2022616c6c6f776564223a205b227468726f756768707574225d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022222c2022616c6c6f776564223a205b227468726f756768707574225d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a2034322c2022616c6c6f776564223a205b227468726f756768707574225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Validated openrouter provider sort normalize arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc131_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; allowed-sort-values seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Validated openrouter provider sort normalize arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

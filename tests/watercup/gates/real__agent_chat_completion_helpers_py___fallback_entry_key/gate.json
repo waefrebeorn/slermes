@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_fallback_entry_key",
+  "c_fn": "cc131_fallback_entry_key_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_fallback_entry_key",
   "inputs": [
-    "{\"fb\": {\"provider\": \" Nous \", \"model\": \" M1 \", \"base_url\": \"https://x/\"}, \"expected\": \"nous|M1|https://x\"}"
+    "{\"fx_hex\": \"7b226662223a207b2270726f7669646572223a2022204f70656e414920222c20226d6f64656c223a2022206770742d3520222c2022626173655f75726c223a202268747470733a2f2f6170692e6f70656e61692e636f6d2f76312f227d7d\"}",
+    "{\"fx_hex\": \"7b226662223a207b2270726f7669646572223a20226e6f7573227d7d\"}",
+    "{\"fx_hex\": \"7b226662223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Fallback entry key normalization."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc131_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; allowed-sort-values seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Fallback entry key normalization.",
+  "previous_classification": "STUB_GATE"
 }

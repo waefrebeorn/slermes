@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_provider_error_body",
+  "c_fn": "cc131_provider_error_body_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_provider_error_body",
   "inputs": [
-    "{\"payload\": {\"message\": \"oops\"}, \"status_code\": 429, \"expected\": \"oops\"}"
+    "{\"fx_hex\": \"7b227061796c6f6164223a207b226572726f72223a207b226d657373616765223a2022616c7265616479206e6f726d616c697a6564227d7d2c20227374617475735f636f6465223a203530307d\"}",
+    "{\"fx_hex\": \"7b227061796c6f6164223a207b226d657373616765223a2022626f6f6d222c2022636f6465223a2022726174655f6c696d6974227d2c20227374617475735f636f6465223a203432397d\"}",
+    "{\"fx_hex\": \"7b227061796c6f6164223a207b226572726f725f6465736372697074696f6e223a202264657363227d2c20227374617475735f636f6465223a203530327d\"}",
+    "{\"fx_hex\": \"7b227061796c6f6164223a207b7d2c20227374617475735f636f6465223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b227061796c6f6164223a20226a756e6b222c20227374617475735f636f6465223a203530307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Provider error body normalization (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc131_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; allowed-sort-values seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Provider error body normalization (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
