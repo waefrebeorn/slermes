@@ -3,14 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_memory_tool_result_succeeded",
+  "c_fn": "cc126_memory_result_succeeded_json",
   "py_module": "agent/memory_manager.py",
   "py_fn": "_memory_tool_result_succeeded",
   "inputs": [
-    "{\"result\": \"{\\\"success\\\": true}\", \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b22726573756c74223a207b2273756363657373223a20747275657d7d\"}",
+    "{\"fx_hex\": \"7b22726573756c74223a207b2273756363657373223a20747275652c2022737461676564223a20747275657d7d\"}",
+    "{\"fx_hex\": \"7b22726573756c74223a20227b5c22737563636573735c223a20747275657d227d\"}",
+    "{\"fx_hex\": \"7b22726573756c74223a20226e6f74206a736f6e227d\"}",
+    "{\"fx_hex\": \"7b22726573756c74223a207b2273756363657373223a20317d7d\"}",
+    "{\"fx_hex\": \"7b22726573756c74223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Memory tool result succeeded success-json arm (owner located, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc126_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; signature seams via fixture fields + twin patches), traced harness wired to the port. wc_fast/wc_run MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Memory tool result succeeded success-json arm (owner located, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

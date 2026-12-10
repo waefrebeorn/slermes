@@ -5293,3 +5293,68 @@ char *cc125_resolve_awaitable_json(const json_t *fx) {
     free(r);
     return out;
 }
+
+/* ---- batch126: memory_manager result + signature probes ---- */
+
+static int cc126_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc126_memory_result_succeeded_json @ _memory_tool_result_succeeded
+ * fx = {result:any} */
+char *cc126_memory_result_succeeded_json(const json_t *fx) {
+    const json_t *result = json_obj_get(fx, "result");
+    json_t *parsed = NULL;
+    const json_t *eff = result;
+    if (result && result->type == JSON_STRING && result->str_val) {
+        char *err = NULL;
+        parsed = json_parse(result->str_val, &err);
+        free(err);
+        if (!parsed) return strdup("False");
+        eff = parsed;
+    }
+    int ok = 0;
+    if (eff && eff->type == JSON_OBJECT) {
+        const json_t *success = json_obj_get(eff, "success");
+        const json_t *staged = json_obj_get(eff, "staged");
+        int success_true = success && success->type == JSON_BOOL && success->bool_val;
+        int staged_true = staged && staged->type == JSON_BOOL && staged->bool_val;
+        ok = success_true && !staged_true;
+    }
+    if (parsed) json_free(parsed);
+    return strdup(ok ? "True" : "False");
+}
+
+/* PoP: cc126_metadata_mode_json @ _provider_memory_write_metadata_mode
+ * fx = {params:{name:kind}|null, has_var_kwargs:bool} (signature seams) */
+char *cc126_metadata_mode_json(const json_t *fx) {
+    const json_t *params = json_obj_get(fx, "params");
+    if (!params || params->type == JSON_NULL) return strdup("keyword");
+    if (cc126_bool_field(fx, "has_var_kwargs")) return strdup("keyword");
+    if (params->type == JSON_OBJECT && json_obj_get(params, "metadata")) return strdup("keyword");
+    long accepted = 0;
+    if (params->type == JSON_OBJECT) {
+        for (size_t i = 0; i < params->c.count; i++) {
+            const json_t *kind = params->c.items[i];
+            if (kind && kind->type == JSON_STRING && kind->str_val &&
+                strcmp(kind->str_val, "VAR_POSITIONAL") == 0) continue;
+            accepted++;
+        }
+    }
+    return strdup(accepted >= 4 ? "positional" : "legacy");
+}
+
+/* PoP: cc126_accepts_require_checkpoint_json @ _accepts_require_checkpoint
+ * fx = {params:{name:kind}|null, has_var_kwargs:bool} (signature seams) */
+char *cc126_accepts_require_checkpoint_json(const json_t *fx) {
+    const json_t *params = json_obj_get(fx, "params");
+    if (!params || params->type == JSON_NULL) return strdup("False");
+    if (cc126_bool_field(fx, "has_var_kwargs")) return strdup("True");
+    const json_t *kind = (params->type == JSON_OBJECT) ? json_obj_get(params, "require_checkpoint") : NULL;
+    if (kind && kind->type == JSON_STRING && kind->str_val &&
+        (strcmp(kind->str_val, "KEYWORD_ONLY") == 0 || strcmp(kind->str_val, "POSITIONAL_OR_KEYWORD") == 0)) {
+        return strdup("True");
+    }
+    return strdup("False");
+}
