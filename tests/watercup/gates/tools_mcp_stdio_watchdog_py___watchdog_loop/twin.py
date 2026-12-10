@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/mcp_stdio_watchdog.py"
+    PY_MODULE = "plugins/platforms/a2a/adapter.py"
     PY_FN = "_watchdog_loop"
     C_FN = "tools_mcp_stdio_watchdog_u_watchdog_loop"
 

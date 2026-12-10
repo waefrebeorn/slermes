@@ -14,7 +14,8 @@
   ],
   "extra_src": [],
   "notes": "Restart-survival: tool_idem_put flushes to <HERMES_HOME>/idempotency_cache.json; a fresh cache attaching the same file recovers prior (non-expired) entries. Proves safe-retry survives process restart, not just in-process. Harness creates its own mkdtemp dir (no argv).",
-  "previous_classification": null,
+  "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "py_module missing from the gate record (or absent from the payload); cannot be validated against python."
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_relabel_note": "py_module missing from the gate record (or absent from the payload); cannot be validated against python."
 }

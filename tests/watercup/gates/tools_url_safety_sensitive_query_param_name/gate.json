@@ -19,8 +19,8 @@
     "NULL"
   ],
   "notes": "First sensitive query-param NAME in a URL. Harness carries a faithful traced copy of src/tools/url_safety.c::sensitive_query_param_name and additionally calls the REAL linked port (extra_src) as an internal consistency check (exits 3 on divergence). Twin drives LIVE urlsplit/parse_qsl/unquote + _SENSITIVE_QUERY_PARAM_NAMES over the same rung order. SCOPE: C port splits pairs only on '&' and does not strip whitespace or handle '+' as space, so the input walk avoids ';'-separated, '+'-encoded and padded inputs where parse_qsl semantics would diverge. DOCUMENTED DIVERGENCE (1 input dropped): for percent-encoded sensitive keys (e.g. ?api%5Fkey=v), LIVE parse_qsl decodes the key and sensitive_query_param_name returns the DECODED name ('api_key'), while the C port urldecodes only for the membership test and returns the RAW text ('api%5Fkey'). Percent-encoded-key inputs excluded; worth a follow-up port fix.",
-  "previous_classification": "DUPLICATE",
+  "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies sensitive_query_param_name is absent in tools/url_safety.py.",
-  "previous_relabel_note": "phantom py_fn: tools/url_safety.py does not expose sensitive_query_param_name (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies sensitive_query_param_name is absent in tools/url_safety.py."
 }

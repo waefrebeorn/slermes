@@ -26,7 +26,8 @@
     "-1|[ ]*|  lead"
   ],
   "notes": "Python re.split semantics: maxsplit limit (S1), no-match remainder (S2), zero-width consume-one-char incl. end-of-string trailing empty field (S3), and captured-group splicing incl. named groups (?P<...>). Harness links the REAL lib/libregex/hermes_regex.c; V event pins the joined field list from the shipped regex_split.",
-  "previous_classification": null,
+  "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "py_module missing from the gate record (or absent from the payload); cannot be validated against python."
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_relabel_note": "py_module missing from the gate record (or absent from the payload); cannot be validated against python."
 }

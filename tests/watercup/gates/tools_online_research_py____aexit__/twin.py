@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/online_research.py"
+    PY_MODULE = "hermes_cli/gateway_client.py"
     PY_FN = "__aexit__"
     C_FN = "tools_online_research_u__aexit__"
 
