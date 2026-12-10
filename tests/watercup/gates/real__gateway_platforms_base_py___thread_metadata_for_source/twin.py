@@ -1,33 +1,31 @@
-"""twin for gateway/platforms/base.py:_thread_metadata_for_source."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch241:_thread_metadata_for_source.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "_thread_metadata_for_source"
-    C_FN = "gw_thread_meta_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = '_thread_metadata_for_source'
+    C_FN = 'cc241_thread_metadata_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        src = types.SimpleNamespace(platform=fx.get("platform"), thread_id=fx.get("thread_id"), chat_type=fx.get("chat_type"), scope_id=fx.get("scope_id"), message_id=fx.get("message_id"), profile=fx.get("profile"))
-        r = self._fn(src, fx.get("reply_to_id"))
-        if r is None:
-            return "none"
-        parts = []
-        for k in ("thread_id", "slack_team_id", "telegram_dm_topic_reply_fallback", "direct_messages_topic_id", "telegram_reply_to_message_id", "hermes_profile"):
-            if k in r:
-                parts.append("%s=%s" % (k, r[k]))
-        return ",".join(parts)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j, types as _types
+        _s = _copy.deepcopy(fx.get('source') or {})
+        _pv = _s.get('platform_value')
+        try:
+            _plat = mod.Platform(_pv) if _pv else None
+        except Exception:
+            _plat = _pv
+        _src = _types.SimpleNamespace(thread_id=_s.get('thread_id'), platform=_plat,
+                                      scope_id=_s.get('scope_id'), chat_type=_s.get('chat_type'),
+                                      message_id=_s.get('message_id'), profile=_s.get('profile'))
+        _r = mod._thread_metadata_for_source(_src, fx.get('reply_to'))
+        return _j.dumps(_r, sort_keys=True) if _r is not None else 'None'
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

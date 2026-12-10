@@ -3,17 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_thread_meta_core",
+  "c_fn": "cc241_thread_metadata_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_thread_metadata_for_source",
   "inputs": [
-    "{\"platform\": \"telegram\", \"thread_id\": \"42\", \"chat_type\": \"dm\", \"scope_id\": null, \"message_id\": \"m1\", \"reply_to_id\": null, \"profile\": \" work \"}",
-    "{\"platform\": \"slack\", \"thread_id\": \"t1\", \"chat_type\": \"channel\", \"scope_id\": \"T123\", \"message_id\": \"m2\", \"reply_to_id\": null, \"profile\": \"\"}",
-    "{\"platform\": \"discord\", \"thread_id\": null, \"chat_type\": \"dm\", \"scope_id\": null, \"message_id\": null, \"reply_to_id\": null, \"profile\": \"work\"}"
+    "{\"fx_hex\": \"7b22736f75726365223a207b227468726561645f6964223a20227437222c2022706c6174666f726d5f76616c7565223a202274656c656772616d222c202273636f70655f6964223a206e756c6c2c2022636861745f74797065223a2022646d222c20226d6573736167655f6964223a20226d39222c202270726f66696c65223a202220776f726b20227d2c20227265706c795f746f223a206e756c6c7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/base_cores.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

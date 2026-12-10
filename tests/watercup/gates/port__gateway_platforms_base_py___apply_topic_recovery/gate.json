@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_topic_recovery_core",
+  "c_fn": "cc241_topic_recovery_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_apply_topic_recovery",
   "inputs": [
-    "{\"has_fn\": true, \"raises\": false, \"recovered\": \"99\", \"orig_thread\": \"5\"}",
-    "{\"has_fn\": true, \"raises\": false, \"recovered\": null, \"orig_thread\": \"5\"}",
-    "{\"has_fn\": true, \"raises\": true, \"recovered\": \"99\", \"orig_thread\": \"5\"}",
-    "{\"has_fn\": false, \"raises\": false, \"recovered\": \"99\", \"orig_thread\": \"5\"}"
+    "{\"fx_hex\": \"7b226861735f686f6f6b223a20747275652c2022686f6f6b5f726573756c74223a2022743939222c2022686f6f6b5f726169736573223a2066616c73652c20226861735f736f75726365223a20747275652c20227468726561645f6964223a20227431222c20227265706c6163655f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/base_cores.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

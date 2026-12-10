@@ -23960,3 +23960,248 @@ char *cc240_none_json(const json_t *fx) {
     (void)fx;
     return strdup("None");
 }
+
+/* ---- batch241: gateway base owner/topic/lazy/thread-metadata ---- */
+
+static int cc241_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc241_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc241_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc241_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc241_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc241_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc241_owner_transport_json @ _owner_transport_profile fx={owner:any} */
+char *cc241_owner_transport_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "owner");
+    if (!ov || ov->type != JSON_STRING || !ov->str_val) return strdup("None");
+    char *st = cc241_strip_dup(ov->str_val);
+    int ok = st[0] != 0;
+    free(st);
+    if (!ok) return strdup("None");
+    return strdup(ov->str_val);
+}
+
+/* PoP: cc241_topic_recovery_json @ _apply_topic_recovery
+ * fx = {has_hook:bool, hook_result:any, hook_raises:bool, has_source:bool,
+ *       thread_id:any, replace_raises:bool}
+ * (hook/replace_source/logger seams) -> "<calls>|<final thread>|<logs>" */
+char *cc241_topic_recovery_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *logs = json_array();
+    const json_t *thread_v = json_obj_get(fx, "thread_id");
+    char thread_buf[8192];
+    cc241_py_str(thread_buf, sizeof thread_buf, thread_v);
+    int has_hook = cc241_bool_field(fx, "has_hook");
+    int has_source = cc241_bool_field(fx, "has_source");
+    if (has_hook && has_source) {
+        if (cc241_bool_field(fx, "hook_raises")) {
+            json_t *lg = json_array();
+            json_array_append(lg, json_string("topic recovery hook failed"));
+            json_t *kw = json_array();
+            json_array_append(kw, json_string("exc_info"));
+            json_array_append(lg, kw);
+            json_array_append(logs, lg);
+        } else {
+            const json_t *hr = json_obj_get(fx, "hook_result");
+            char rec_str[8192];
+            cc241_py_str(rec_str, sizeof rec_str, hr);
+            const char *cur_str = cc241_truthy(thread_v) ? (thread_v->type == JSON_STRING ? thread_v->str_val : rec_str) : "";
+            char cur_buf[8192];
+            if (thread_v && thread_v->type == JSON_STRING) snprintf(cur_buf, sizeof cur_buf, "%s", thread_v->str_val ? thread_v->str_val : "");
+            else if (!thread_v || !cc241_truthy(thread_v)) cur_buf[0] = 0;
+            else cc241_py_str(cur_buf, sizeof cur_buf, thread_v);
+            (void)cur_str;
+            int same = (!hr || hr->type == JSON_NULL) || strcmp(rec_str, cur_buf) == 0;
+            if (!same) {
+                if (cc241_bool_field(fx, "replace_raises")) {
+                    json_t *lg = json_array();
+                    json_array_append(lg, json_string("topic recovery rewrite failed"));
+                    json_t *kw = json_array();
+                    json_array_append(kw, json_string("exc_info"));
+                    json_array_append(lg, kw);
+                    json_array_append(logs, lg);
+                } else {
+                    json_t *c = json_array();
+                    json_array_append(c, json_string(rec_str));
+                    json_array_append(calls, c);
+                    snprintf(thread_buf, sizeof thread_buf, "%s", rec_str);
+                }
+            }
+        }
+    }
+    char *cr = cc241_render_any(calls);
+    char *lr = cc241_render_any(logs);
+    json_free(calls);
+    json_free(logs);
+    char *out = (char *)malloc(strlen(cr) + strlen(lr) + strlen(thread_buf) + 6);
+    if (!out) { free(cr); free(lr); return strdup(""); }
+    sprintf(out, "%s|%s|%s", cr, thread_buf, lr);
+    free(cr);
+    free(lr);
+    return out;
+}
+
+/* PoP: cc241_lazy_attr_json @ _lazy_attr
+ * fx = {has_attr:bool, attr_none:bool, attr_marker:str, factory_marker:str}
+ * -> "<ret>|<obj attr after>" */
+char *cc241_lazy_attr_json(const json_t *fx) {
+    const char *factory_marker = cc241_str_or_empty(json_obj_get(fx, "factory_marker"));
+    const char *ret;
+    const char *after;
+    char ret_buf[1024];
+    if (cc241_bool_field(fx, "has_attr") && !cc241_bool_field(fx, "attr_none")) {
+        snprintf(ret_buf, sizeof ret_buf, "%s", cc241_str_or_empty(json_obj_get(fx, "attr_marker")));
+        ret = ret_buf;
+        after = ret;
+    } else {
+        ret = factory_marker;
+        after = factory_marker;
+    }
+    char *out = (char *)malloc(strlen(ret) + strlen(after) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", ret, after);
+    return out;
+}
+
+/* PoP: cc241_or_default_json @ _or_default
+ * fx = {result:any, raises:str|null, default:any, exc_all:bool} */
+char *cc241_or_default_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "raises");
+    const char *raises = (rv && rv->type == JSON_STRING) ? rv->str_val : NULL;
+    if (raises && raises[0]) {
+        int caught = cc241_bool_field(fx, "exc_all") ||
+                     strcmp(raises, "TypeError") == 0 || strcmp(raises, "ValueError") == 0;
+        if (!caught) {
+            char buf[128];
+            snprintf(buf, sizeof buf, "ERROR:%s", raises);
+            return strdup(buf);
+        }
+        const json_t *d = json_obj_get(fx, "default");
+        if (!d || d->type == JSON_NULL) return strdup("None");
+        return cc241_render_any(d);
+    }
+    const json_t *res = json_obj_get(fx, "result");
+    if (!res || res->type == JSON_NULL) return strdup("None");
+    return cc241_render_any(res);
+}
+
+/* PoP: cc241_thread_metadata_json @ _thread_metadata_for_source
+ * fx = {source:{thread_id,platform_value,scope_id,chat_type,message_id,profile},
+ *       reply_to:str|null} -> dumps or "None" */
+char *cc241_thread_metadata_json(const json_t *fx) {
+    const json_t *src = json_obj_get(fx, "source");
+    const json_t *thread_v = src ? json_obj_get(src, "thread_id") : NULL;
+    const char *plat_raw = src ? cc241_str_or_empty(json_obj_get(src, "platform_value")) : "";
+    char *plat_low = strdup(plat_raw ? plat_raw : "");
+    if (!plat_low) plat_low = strdup("");
+    for (size_t i = 0; plat_low[i]; i++) {
+        if (plat_low[i] >= 'A' && plat_low[i] <= 'Z') plat_low[i] = (char)(plat_low[i] + 32);
+    }
+    json_t *meta = json_object();
+    if (thread_v && thread_v->type != JSON_NULL) {
+        json_set(meta, "thread_id", json_copy(thread_v));
+    }
+    /* slack scope */
+    if (strcmp(plat_low, "slack") == 0) {
+        const json_t *scope = src ? json_obj_get(src, "scope_id") : NULL;
+        if (cc241_truthy(scope)) {
+            char buf[8192];
+            cc241_py_str(buf, sizeof buf, scope);
+            json_set(meta, "slack_team_id", json_string(buf));
+        }
+    }
+    if (meta->c.count == 0) {
+        json_free(meta);
+        free(plat_low);
+        return strdup("None");
+    }
+    const char *chat_type = src ? cc241_str_or_empty(json_obj_get(src, "chat_type")) : "";
+    if (strcmp(plat_low, "telegram") == 0 && strcmp(chat_type, "dm") == 0) {
+        json_set(meta, "telegram_dm_topic_reply_fallback", json_bool(1));
+        char tbuf[8192];
+        cc241_py_str(tbuf, sizeof tbuf, thread_v);
+        if (strcmp(tbuf, "") != 0 && strcmp(tbuf, "1") != 0) {
+            json_set(meta, "direct_messages_topic_id", json_string(tbuf));
+        }
+        const json_t *anchor = json_obj_get(fx, "reply_to");
+        if (!cc241_truthy(anchor)) anchor = src ? json_obj_get(src, "message_id") : NULL;
+        if (anchor && anchor->type != JSON_NULL) {
+            char abuf[8192];
+            cc241_py_str(abuf, sizeof abuf, anchor);
+            json_set(meta, "telegram_reply_to_message_id", json_string(abuf));
+        }
+    }
+    free(plat_low);
+    const json_t *prof_v = src ? json_obj_get(src, "profile") : NULL;
+    char pbuf[8192];
+    if (cc241_truthy(prof_v)) cc241_py_str(pbuf, sizeof pbuf, prof_v);
+    else pbuf[0] = 0;
+    char *pst = cc241_strip_dup(pbuf);
+    if (pst[0]) json_set(meta, "hermes_profile", json_string(pst));
+    free(pst);
+    char *r = cc241_render_any(meta);
+    json_free(meta);
+    return r;
+}
+
+/* PoP: cc241_mark_notify_json @ _mark_notify_metadata fx={metadata:any} */
+char *cc241_mark_notify_json(const json_t *fx) {
+    const json_t *md = json_obj_get(fx, "metadata");
+    json_t *out = json_object();
+    if (md && md->type == JSON_OBJECT && cc241_truthy(md)) {
+        for (size_t i = 0; i < md->c.count; i++) {
+            json_set(out, md->c.keys[i], json_copy(md->c.items[i]));
+        }
+    }
+    json_set(out, "notify", json_bool(1));
+    char *r = cc241_render_any(out);
+    json_free(out);
+    return r;
+}

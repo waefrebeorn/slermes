@@ -1,48 +1,62 @@
-"""twin for gateway/platforms/base.py:_apply_topic_recovery."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch241:_apply_topic_recovery.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "_apply_topic_recovery"
-    C_FN = "gw_topic_recovery_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = '_apply_topic_recovery'
+    C_FN = 'cc241_topic_recovery_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import dataclasses as _dc
-        @_dc.dataclass
-        class _Src:
-            thread_id: object = None
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
+        import copy as _copy, json as _j, types as _types
+        import gateway.session_identity as _si
+        _calls = []
         def _recover(source):
-            if fx.get("raises"):
-                raise RuntimeError("boom")
-            return fx.get("recovered")
-        R._topic_recovery_fn = _recover if fx.get("has_fn") else None
-        event = types.SimpleNamespace(source=_Src(thread_id=fx.get("orig_thread")))
-        R._apply_topic_recovery(event)
-        return "none" if event.source.thread_id is None else str(event.source.thread_id)
+            if fx.get('hook_raises'):
+                raise RuntimeError('boom')
+            return _copy.deepcopy(fx.get('hook_result'))
+        if fx.get('has_hook'):
+            _obj._topic_recovery_fn = _recover
+        _o1 = getattr(_si, 'replace_source', None)
+        def _replace(source, thread_id=None):
+            _calls.append([thread_id])
+            if fx.get('replace_raises'):
+                raise RuntimeError('boom2')
+            return _types.SimpleNamespace(thread_id=thread_id)
+        if _o1 is not None:
+            _si.replace_source = _replace
+        _logs = []
+        class _L:
+            def debug(self, fmt, *a, **k):
+                _logs.append([fmt, sorted(k.keys())])
+            def __getattr__(self, name):
+                return lambda *a, **k: None
+        _o2 = getattr(mod, 'logger', None)
+        mod.logger = _L()
+        _src = _types.SimpleNamespace(thread_id=_copy.deepcopy(fx.get('thread_id'))) if fx.get('has_source') else None
+        _ev = _types.SimpleNamespace(source=_src)
+        try:
+            _obj._apply_topic_recovery(_ev)
+            _final = _ev.source.thread_id if _ev.source is not None else None
+            return f"{_j.dumps(_calls, sort_keys=True)}|{str(_final)}|{_j.dumps(_logs, sort_keys=True)}"
+        finally:
+            if _o1 is not None:
+                _si.replace_source = _o1
+            if _o2 is not None:
+                mod.logger = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

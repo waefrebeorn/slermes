@@ -1,29 +1,54 @@
-/* gate: _apply_topic_recovery */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
-#include "json.h"
-extern void gw_topic_recovery_core(int has_fn, int raises, const char *recovered, const char *orig_thread, char *out, size_t out_size);
+#include "hermes_json.h"
+
+
+extern char *cc241_topic_recovery_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc241_topic_recovery_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc241_topic_recovery_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_apply_topic_recovery");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char tr[512];
-        gw_topic_recovery_core((json_obj_get(fx, "has_fn") && json_obj_get(fx, "has_fn")->type == JSON_BOOL && json_obj_get(fx, "has_fn")->bool_val ? 1 : 0), (json_obj_get(fx, "raises") && json_obj_get(fx, "raises")->type == JSON_BOOL && json_obj_get(fx, "raises")->bool_val ? 1 : 0), (json_obj_get(fx, "recovered") && json_obj_get(fx, "recovered")->type == JSON_STRING ? json_obj_get(fx, "recovered")->str_val : NULL), (json_obj_get(fx, "orig_thread") && json_obj_get(fx, "orig_thread")->type == JSON_STRING ? json_obj_get(fx, "orig_thread")->str_val : NULL), tr, sizeof(tr));
-        char pack[512];
-        snprintf(pack, sizeof(pack), "%s", tr);
-        WCUP_VALSTR(pack);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_apply_topic_recovery");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }
