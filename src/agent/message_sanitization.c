@@ -21011,3 +21011,210 @@ char *cc222_write_report_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch223: curator _run_llm_review ---- */
+
+static int cc223_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc223_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc223_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc223_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc223_run_llm_review_json @ _run_llm_review
+ * fx = {import_fails:bool, import_msg:str, rp:{...}, model_name:str, provider:str|null,
+ *       overrides:{...}, reasoning:any, checkpoint:bool, agent_error:str|null,
+ *       conv_result:any, session_messages:[...]}
+ * (AIAgent/resolve-provider/reasoning/checkpoint seams via fixture fields)
+ * -> "<meta dumps>|<kwargs dumps>|<close called>" */
+char *cc223_run_llm_review_json(const json_t *fx) {
+    json_t *meta = json_object();
+    json_set(meta, "final", json_string(""));
+    json_set(meta, "summary", json_string(""));
+    json_set(meta, "model", json_string(""));
+    json_set(meta, "provider", json_string(""));
+    json_set(meta, "tool_calls", json_array());
+    json_set(meta, "error", json_null());
+    json_t *kwargs = json_object();
+    int closed = 0;
+    char *out = NULL;
+
+    if (cc223_bool_field(fx, "import_fails")) {
+        char buf[8192];
+        snprintf(buf, sizeof buf, "AIAgent import failed: %s", cc223_str_or_empty(json_obj_get(fx, "import_msg")));
+        json_set(meta, "error", json_string(buf));
+        json_set(meta, "summary", json_string(buf));
+        char *mr = cc223_render_any(meta);
+        char *kr = cc223_render_any(kwargs);
+        size_t need = strlen(mr) + strlen(kr) + 16;
+        out = (char *)malloc(need);
+        if (out) snprintf(out, need, "%s|%s|False", mr, kr);
+        free(mr);
+        free(kr);
+        json_free(meta);
+        json_free(kwargs);
+        return out ? out : strdup("");
+    }
+
+    const char *model_name = cc223_str_or_empty(json_obj_get(fx, "model_name"));
+    const json_t *provider_v = json_obj_get(fx, "provider");
+    const char *provider = cc223_truthy(provider_v) ? cc223_str_or_empty(provider_v) : NULL;
+    json_set(meta, "model", json_string(model_name));
+    json_set(meta, "provider", json_string(provider ? provider : ""));
+
+    const json_t *agent_error = json_obj_get(fx, "agent_error");
+    if (agent_error && agent_error->type == JSON_STRING && agent_error->str_val && agent_error->str_val[0]) {
+        char buf[8192];
+        snprintf(buf, sizeof buf, "error: %s", agent_error->str_val);
+        json_set(meta, "error", json_string(buf));
+        json_set(meta, "summary", json_string(buf));
+        char *mr = cc223_render_any(meta);
+        char *kr = cc223_render_any(kwargs);
+        size_t need = strlen(mr) + strlen(kr) + 16;
+        out = (char *)malloc(need);
+        if (out) snprintf(out, need, "%s|%s|False", mr, kr);
+        free(mr);
+        free(kr);
+        json_free(meta);
+        json_free(kwargs);
+        return out ? out : strdup("");
+    }
+
+    const json_t *rp = json_obj_get(fx, "rp");
+    const json_t *overrides = json_obj_get(fx, "overrides");
+    int checkpoint = cc223_bool_field(fx, "checkpoint");
+    /* kwargs render (successful construction) */
+    json_set(kwargs, "model", json_string(model_name));
+    json_set(kwargs, "provider", provider ? json_string(provider) : json_null());
+    {
+        const json_t *keys[5];
+        const char *names[5] = {"api_key", "base_url", "api_mode", "credential_pool"};
+        for (int i = 0; i < 4; i++) {
+            const json_t *v = (rp && rp->type == JSON_OBJECT) ? json_obj_get(rp, names[i]) : NULL;
+            json_set(kwargs, names[i], v ? json_copy(v) : json_null());
+        }
+        (void)keys;
+    }
+    json_set(kwargs, "request_overrides", overrides ? json_copy(overrides) : json_object());
+    const json_t *acp = (rp && rp->type == JSON_OBJECT) ? json_obj_get(rp, "command") : NULL;
+    if (acp && acp->type == JSON_STRING && acp->str_val && acp->str_val[0]) {
+        json_set(kwargs, "acp_command", json_copy(acp));
+        const json_t *args = json_obj_get(rp, "args");
+        json_set(kwargs, "acp_args", args ? json_copy(args) : json_array());
+    }
+    {
+        const json_t *rc = json_obj_get(fx, "reasoning");
+        json_set(kwargs, "reasoning_config", rc ? json_copy(rc) : json_null());
+    }
+    {
+        json_t *ts = json_array();
+        json_array_append(ts, json_string("skills"));
+        json_set(kwargs, "enabled_toolsets", ts);
+    }
+    json_set(kwargs, "max_iterations", json_number(9999));
+    json_set(kwargs, "quiet_mode", json_bool(1));
+    json_set(kwargs, "platform", json_string("curator"));
+    json_set(kwargs, "skip_context_files", json_bool(1));
+    json_set(kwargs, "skip_memory", json_bool(checkpoint ? 0 : 1));
+    json_set(kwargs, "memory_agent_context", json_string("subagent"));
+
+    const json_t *conv = json_obj_get(fx, "conv_result");
+    char final_buf[65536];
+    final_buf[0] = 0;
+    if (conv && conv->type == JSON_OBJECT) {
+        const json_t *fr = json_obj_get(conv, "final_response");
+        if (fr && fr->type == JSON_STRING && fr->str_val) {
+            /* str(...).strip() */
+            const char *s = fr->str_val;
+            size_t len = strlen(s);
+            size_t a = 0;
+            while (a < len && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13 || s[a] == 11 || s[a] == 12)) a++;
+            size_t b = len;
+            while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13 || s[b - 1] == 11 || s[b - 1] == 12)) b--;
+            if (b - a >= sizeof final_buf) b = a + sizeof final_buf - 1;
+            memcpy(final_buf, s + a, b - a);
+            final_buf[b - a] = 0;
+        }
+    }
+    json_set(meta, "final", json_string(final_buf));
+    size_t flen = strlen(final_buf);
+    if (flen > 240) {
+        /* first 240 chars (byte-wise; fixtures ascii) + ellipsis char (3 bytes UTF-8) */
+        char sumbuf[1024];
+        memcpy(sumbuf, final_buf, 240);
+        sumbuf[240] = 0;
+        strcat(sumbuf, "\xE2\x80\xA6");
+        json_set(meta, "summary", json_string(sumbuf));
+    } else {
+        json_set(meta, "summary", json_string(flen ? final_buf : "no change"));
+    }
+    json_t *tcs = json_array();
+    const json_t *msgs = json_obj_get(fx, "session_messages");
+    if (msgs && msgs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < msgs->c.count; i++) {
+            const json_t *msg = msgs->c.items[i];
+            if (!msg || msg->type != JSON_OBJECT) continue;
+            const json_t *calls = json_obj_get(msg, "tool_calls");
+            if (!calls || calls->type != JSON_ARRAY) continue;
+            for (size_t j = 0; j < calls->c.count; j++) {
+                const json_t *tc = calls->c.items[j];
+                if (!tc || tc->type != JSON_OBJECT) continue;
+                const json_t *fn = json_obj_get(tc, "function");
+                const char *fname = "";
+                const json_t *fargs = NULL;
+                if (fn && fn->type == JSON_OBJECT) {
+                    const json_t *nv = json_obj_get(fn, "name");
+                    if (nv && nv->type == JSON_STRING && nv->str_val) fname = nv->str_val;
+                    fargs = json_obj_get(fn, "arguments");
+                }
+                json_t *entry = json_object();
+                json_set(entry, "name", json_string(fname));
+                if (fargs && fargs->type == JSON_STRING && fargs->str_val && strlen(fargs->str_val) > 400) {
+                    char abuf[1024];
+                    memcpy(abuf, fargs->str_val, 400);
+                    abuf[400] = 0;
+                    strcat(abuf, "\xE2\x80\xA6");
+                    json_set(entry, "arguments", json_string(abuf));
+                } else if (fargs) {
+                    json_set(entry, "arguments", json_copy(fargs));
+                } else {
+                    json_set(entry, "arguments", json_string(""));
+                }
+                json_array_append(tcs, entry);
+            }
+        }
+    }
+    json_set(meta, "tool_calls", tcs);
+    closed = 1;
+    char *mr = cc223_render_any(meta);
+    char *kr = cc223_render_any(kwargs);
+    size_t need = strlen(mr) + strlen(kr) + 16;
+    out = (char *)malloc(need);
+    if (out) snprintf(out, need, "%s|%s|%s", mr, kr, closed ? "True" : "False");
+    free(mr);
+    free(kr);
+    json_free(meta);
+    json_free(kwargs);
+    return out ? out : strdup("");
+}

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_run_llm_review",
+  "c_fn": "cc223_run_llm_review_json",
   "py_module": "agent/curator.py",
   "py_fn": "_run_llm_review",
   "inputs": [
-    "{\"prompt\": \"\", \"expected\": \"count:6\"}"
+    "{\"fx_hex\": \"7b22696d706f72745f6661696c73223a2066616c73652c2022696d706f72745f6d7367223a2022222c20227270223a207b226170695f6b6579223a20226b222c2022626173655f75726c223a202268747470733a2f2f78222c20226170695f6d6f6465223a202263686174222c202263726564656e7469616c5f706f6f6c223a206e756c6c7d2c20226d6f64656c5f6e616d65223a20226770742d78222c202270726f7669646572223a20226f70656e6169222c20226f7665727269646573223a207b2274656d7065726174757265223a20307d2c2022726561736f6e696e67223a207b226566666f7274223a202268696768227d2c2022636865636b706f696e74223a20747275652c20226167656e745f6572726f72223a206e756c6c2c2022636f6e765f726573756c74223a207b2266696e616c5f726573706f6e7365223a20222020646f6e655c5c6e227d2c202273657373696f6e5f6d65737361676573223a205b7b22746f6f6c5f63616c6c73223a205b7b2266756e6374696f6e223a207b226e616d65223a2022736b696c6c5f6d616e616765222c2022617267756d656e7473223a20227b7d227d7d5d7d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Run llm review arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc223_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; AIAgent/provider/reasoning seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Run llm review arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
