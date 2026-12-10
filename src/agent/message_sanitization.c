@@ -33381,3 +33381,96 @@ char *cc321_resolve_portal_url_json(const json_t *fx) {
     while (n > 0 && out[n - 1] == '/') out[--n] = 0;
     return out;
 }
+
+/* ---- batch322: hermes_cli models clamp/extract ---- */
+
+static const char *cc322_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc322_lower_strip_into(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < cap - 1; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n++] = ch;
+    }
+    out[n] = 0;
+}
+
+static int cc322_ladder_idx(const char *lvl) {
+    static const char *ladder[] = {"none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"};
+    for (int i = 0; i < 8; i++) if (strcmp(lvl, ladder[i]) == 0) return i;
+    return -1;
+}
+
+/* PoP: cc322_clamp_effort_json @ clamp_reasoning_effort_to_supported
+ * fx = {effort:str|null, supported:[str]|null} -> effort verbatim or clamped */
+char *cc322_clamp_effort_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "effort");
+    const char *effort_raw = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : NULL;
+    const char *effort_out = effort_raw ? effort_raw : "";
+    int effort_is_none = (!ev || ev->type == JSON_NULL);
+    char requested[8192];
+    requested[0] = 0;
+    if (effort_raw) cc322_lower_strip_into(requested, sizeof requested, effort_raw);
+    const json_t *supported = json_obj_get(fx, "supported");
+    if (!requested[0] || !supported || supported->type != JSON_ARRAY || supported->c.count == 0) {
+        return strdup(effort_is_none ? "None" : effort_out);
+    }
+    /* supported_norm: stripped/lowered levels in ladder */
+    char norm[64][128];
+    int nnorm = 0;
+    for (size_t i = 0; i < supported->c.count && nnorm < 64; i++) {
+        const json_t *it = supported->c.items[i];
+        if (!it || it->type != JSON_STRING || !it->str_val) continue;
+        char low[8192];
+        cc322_lower_strip_into(low, sizeof low, it->str_val);
+        if (cc322_ladder_idx(low) >= 0) {
+            snprintf(norm[nnorm], sizeof norm[nnorm], "%s", low);
+            nnorm++;
+        }
+    }
+    if (nnorm == 0) return strdup(effort_out);
+    for (int i = 0; i < nnorm; i++)
+        if (strcmp(norm[i], requested) == 0) return strdup(effort_out);
+    int req_idx = cc322_ladder_idx(requested);
+    if (req_idx < 0) return strdup(effort_out);
+    /* candidates excluding none */
+    int best_below = -1;
+    const char *best_below_lvl = NULL;
+    int weakest_idx = 99;
+    const char *weakest_lvl = NULL;
+    int have_cand = 0;
+    for (int i = 0; i < nnorm; i++) {
+        if (strcmp(norm[i], "none") == 0) continue;
+        have_cand = 1;
+        int idx = cc322_ladder_idx(norm[i]);
+        if (idx < weakest_idx) { weakest_idx = idx; weakest_lvl = norm[i]; }
+        if (idx < req_idx && idx > best_below) { best_below = idx; best_below_lvl = norm[i]; }
+    }
+    if (!have_cand) return strdup(effort_out);
+    return strdup(best_below_lvl ? best_below_lvl : weakest_lvl);
+}
+
+/* PoP: cc322_extract_model_name_json @ _extract_model_name fx={entry:any} */
+char *cc322_extract_model_name_json(const json_t *fx) {
+    const json_t *entry = json_obj_get(fx, "entry");
+    if (!entry || entry->type != JSON_OBJECT) return strdup("None");
+    const json_t *mv = json_obj_get(entry, "modelName");
+    if (!mv || mv->type != JSON_STRING || !mv->str_val) return strdup("None");
+    char stripped[8192];
+    const char *s = mv->str_val;
+    size_t a = 0, b = strlen(s);
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < sizeof stripped - 1; i++) stripped[n++] = s[i];
+    stripped[n] = 0;
+    if (!stripped[0]) return strdup("None");
+    return strdup(stripped);
+}
