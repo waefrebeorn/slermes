@@ -15,6 +15,7 @@
  */
 #include "provider_metadata.h"   /* model_metadata_lookup(), model_estimate_cost(),
                                     hermes_token_context_size(), model_metadata_list_json() */
+#include <math.h>
 #include "hermes_core_types.h"
 #include "provider_profile.h"
 #include "noc_w6_init_cd8903.h"    /* init_host_claims: _host_claims */
@@ -2401,4 +2402,701 @@ char *agent_model_metadata_u_normalize_base_url(const char *arg) {
         if (k+(size_t)len!=b || !_mm_ws(cp)) break; b=k; }
     while (b > a && s[b-1] == '/') b--;
     char *r = malloc(b-a+1); memcpy(r,s+a,b-a); r[b-a]=0; return r;
+}
+
+/* ---- batch94: wire shadow + token estimates ---- */
+
+static int mm94_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int mm94_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *mm94_strip_dup(const char *s) {
+    while (*s && mm94_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && mm94_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static int mm94_in_list(const json_t *list, const char *key) {
+    if (!list || list->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < list->c.count; i++) {
+        const json_t *e = list->c.items[i];
+        if (e && e->type == JSON_STRING && e->str_val && strcmp(e->str_val, key) == 0) return 1;
+    }
+    return 0;
+}
+
+static int mm94_is_persistence_only(const char *key) {
+    static const char *const fields[] = {
+        "timestamp", "display_kind", "display_metadata", "_row_id", "_submit_row_session_id",
+        "_merged_turn_prefix", "message_uid", "_absorbed_message_uids", "_tool_call_uids",
+        "_tool_call_uid", "_merged_durable_rows", "_unnamed_durable_rows", "_retired_durable_rows",
+        "_db_row_snapshot", "_canonical_row", "_restored_from_store", NULL};
+    for (int i = 0; fields[i]; i++) if (strcmp(key, fields[i]) == 0) return 1;
+    return 0;
+}
+
+static int mm94_is_image_part_type(const char *t) {
+    return t && (strcmp(t, "image") == 0 || strcmp(t, "image_url") == 0 || strcmp(t, "input_image") == 0);
+}
+
+typedef struct {
+    const char **keys;
+    const json_t **vals;
+    size_t n;
+    size_t cap;
+} mm94_shadow_t;
+
+static void mm94_shadow_push_owned(mm94_shadow_t *sh, const char *key, json_t *val) {
+    if (sh->n >= sh->cap) {
+        size_t ncap = sh->cap ? sh->cap * 2 : 16;
+        sh->keys = (const char **)realloc(sh->keys, ncap * sizeof(char *));
+        sh->vals = (const json_t **)realloc(sh->vals, ncap * sizeof(json_t *));
+        sh->cap = ncap;
+    }
+    sh->keys[sh->n] = key;
+    sh->vals[sh->n] = val;
+    sh->n++;
+}
+
+static json_t *mm94_strip_opaque(const json_t *v) {
+    if (!v || v->type != JSON_ARRAY) return json_copy(v);
+    json_t *out = json_array();
+    for (size_t i = 0; i < v->c.count; i++) {
+        const json_t *item = v->c.items[i];
+        if (!item || item->type != JSON_OBJECT) {
+            json_append(out, json_copy(item));
+            continue;
+        }
+        json_t *copy = json_object();
+        for (size_t k = 0; k < item->c.count; k++) {
+            if (strcmp(item->c.keys[k], "encrypted_content") == 0) {
+                json_set(copy, item->c.keys[k], json_string(""));
+            } else {
+                json_set(copy, item->c.keys[k], json_copy(item->c.items[k]));
+            }
+        }
+        json_append(out, copy);
+    }
+    return out;
+}
+
+static json_t *mm94_shadow_parts(const json_t *v) {
+    json_t *out = json_array();
+    for (size_t i = 0; i < v->c.count; i++) {
+        const json_t *part = v->c.items[i];
+        const json_t *ptype = (part && part->type == JSON_OBJECT) ? json_obj_get(part, "type") : NULL;
+        if (ptype && ptype->type == JSON_STRING && ptype->str_val && mm94_is_image_part_type(ptype->str_val)) {
+            json_t *np = json_object();
+            json_set(np, "type", json_copy(ptype));
+            json_set(np, "image", json_string("[stripped]"));
+            json_append(out, np);
+        } else {
+            json_append(out, json_copy(part));
+        }
+    }
+    return out;
+}
+
+/* build ordered shadow; caller frees owned vals (tracked) and arrays */
+static void mm94_build_shadow(const json_t *msg, const json_t *unpriced, mm94_shadow_t *sh,
+                              json_t ***owned, size_t *nowned, size_t *capowned) {
+    memset(sh, 0, sizeof *sh);
+    *owned = NULL;
+    *nowned = 0;
+    *capowned = 0;
+    if (!msg || msg->type != JSON_OBJECT) return;
+    const json_t *sidecar = json_obj_get(msg, "api_content");
+    const json_t *role = json_obj_get(msg, "role");
+    int sidecar_wins = sidecar && sidecar->type == JSON_STRING && sidecar->str_val && sidecar->str_val[0] &&
+        role && role->type == JSON_STRING && role->str_val &&
+        (strcmp(role->str_val, "user") == 0 || strcmp(role->str_val, "assistant") == 0);
+    const json_t *rc = json_obj_get(msg, "reasoning_content");
+    int drop_reasoning_dup = 0;
+    if (rc && rc->type == JSON_STRING && rc->str_val) {
+        char *st = mm94_strip_dup(rc->str_val);
+        drop_reasoning_dup = st[0] != 0;
+        free(st);
+    }
+    for (size_t i = 0; i < msg->c.count; i++) {
+        const char *k = msg->c.keys[i];
+        const json_t *v = msg->c.items[i];
+        if (mm94_in_list(unpriced, k) || mm94_is_persistence_only(k) ||
+            (strcmp(k, "reasoning") == 0 && drop_reasoning_dup)) {
+            continue;
+        }
+        json_t *owned_val = NULL;
+        const char *out_key = k;
+        const json_t *out_val = v;
+        if (strcmp(k, "api_content") == 0) {
+            if (!sidecar_wins) continue;
+            out_key = "content";
+        } else if (strcmp(k, "content") == 0 && sidecar_wins) {
+            continue;
+        } else if (strcmp(k, "content") == 0 && v->type == JSON_ARRAY) {
+            owned_val = mm94_shadow_parts(v);
+            out_val = owned_val;
+        } else if (strcmp(k, "content") == 0 && v->type == JSON_OBJECT &&
+                   mm94_truthy(json_obj_get(v, "_multimodal"))) {
+            const json_t *ts = json_obj_get(v, "text_summary");
+            out_val = ts ? ts : NULL;
+            if (!out_val) {
+                owned_val = json_string("");
+                out_val = owned_val;
+            }
+        } else if (strcmp(k, "output") == 0 && v->type == JSON_ARRAY) {
+            owned_val = mm94_shadow_parts(v);
+            out_val = owned_val;
+        } else if (strcmp(k, "codex_reasoning_items") == 0) {
+            owned_val = mm94_strip_opaque(v);
+            out_val = owned_val;
+        } else if (strcmp(k, "encrypted_content") == 0) {
+            owned_val = json_string("");
+            out_val = owned_val;
+        }
+        if (owned_val) {
+            if (*nowned >= *capowned) {
+                size_t ncap = *capowned ? *capowned * 2 : 8;
+                *owned = (json_t **)realloc(*owned, ncap * sizeof(json_t *));
+                *capowned = ncap;
+            }
+            (*owned)[(*nowned)++] = owned_val;
+        }
+        mm94_shadow_push_owned(sh, out_key, (json_t *)out_val);
+    }
+}
+
+static void mm94_shadow_free(mm94_shadow_t *sh, json_t **owned, size_t nowned) {
+    for (size_t i = 0; i < nowned; i++) json_free(owned[i]);
+    free(owned);
+    free(sh->keys);
+    free(sh->vals);
+}
+
+/* python repr() rendering */
+static void mm94_repr_str(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    int has_single = 0, has_double = 0;
+    for (size_t i = 0; s && s[i]; i++) {
+        if (s[i] == '\'') has_single = 1;
+        if (s[i] == '"') has_double = 1;
+    }
+    char quote = (has_single && !has_double) ? '"' : '\'';
+    if (p + 1 < cap) out[p++] = quote;
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[16];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == (unsigned char)quote) { tmp[0] = 92; tmp[1] = (char)c; tmp[2] = 0; rep = tmp; }
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c < 0x20 || c == 0x7f) { snprintf(tmp, sizeof tmp, "\\x%02x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = quote;
+    out[p] = 0;
+    *pos = p;
+}
+
+static void mm94_float_repr(char *out, size_t cap, double d) {
+    if (isnan(d)) { snprintf(out, cap, "nan"); return; }
+    if (isinf(d)) { snprintf(out, cap, "%s", d > 0 ? "inf" : "-inf"); return; }
+    int done = 0;
+    for (int prec = 15; prec <= 17 && !done; prec++) {
+        snprintf(out, cap, "%.*g", prec, d);
+        if (strtod(out, NULL) == d) done = 1;
+    }
+    if (!done) snprintf(out, cap, "%.17g", d);
+    if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E')) {
+        size_t len = strlen(out);
+        if (len + 2 < cap) { out[len] = '.'; out[len + 1] = '0'; out[len + 2] = 0; }
+    }
+}
+
+static void mm94_repr(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "None", 4); p += 4; }
+    } else if (v->type == JSON_BOOL) {
+        const char *t = v->bool_val ? "True" : "False";
+        size_t tl = strlen(t);
+        if (p + tl < cap) { memcpy(out + p, t, tl); p += tl; }
+    } else if (v->type == JSON_STRING) {
+        mm94_repr_str(out, cap, &p, v->str_val ? v->str_val : "");
+    } else if (v->type == JSON_NUMBER) {
+        char nb[64];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(nb, sizeof nb, "%lld", iv);
+        else mm94_float_repr(nb, sizeof nb, d);
+        size_t nl = strlen(nb);
+        if (p + nl < cap) { memcpy(out + p, nb, nl); p += nl; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) { if (p + 2 < cap) { out[p++] = ','; out[p++] = ' '; } }
+            mm94_repr(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        if (p + 1 < cap) out[p++] = '{';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) { if (p + 2 < cap) { out[p++] = ','; out[p++] = ' '; } }
+            mm94_repr_str(out, cap, &p, v->c.keys[i]);
+            if (p + 2 < cap) { out[p++] = ':'; out[p++] = ' '; }
+            mm94_repr(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = '}';
+    }
+    out[p] = 0;
+    *pos = p;
+}
+
+static char *mm94_shadow_repr(const json_t *msg, const json_t *unpriced) {
+    mm94_shadow_t sh;
+    json_t **owned = NULL;
+    size_t nowned = 0, capowned = 0;
+    mm94_build_shadow(msg, unpriced, &sh, &owned, &nowned, &capowned);
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("{}");
+    size_t pos = 0;
+    out[pos++] = '{';
+    for (size_t i = 0; i < sh.n; i++) {
+        if (i) { out[pos++] = ','; out[pos++] = ' '; }
+        mm94_repr_str(out, 65536, &pos, sh.keys[i]);
+        out[pos++] = ':';
+        out[pos++] = ' ';
+        mm94_repr(out, 65536, &pos, sh.vals[i]);
+    }
+    out[pos++] = '}';
+    out[pos] = 0;
+    mm94_shadow_free(&sh, owned, nowned);
+    return out;
+}
+
+static int mm94_is_cjk_dense(unsigned long cp) {
+    return (cp >= 0x1100 && cp <= 0x11FF) || (cp >= 0x2E80 && cp <= 0x9FFF) ||
+           (cp >= 0xA960 && cp <= 0xA97F) || (cp >= 0xAC00 && cp <= 0xD7AF) ||
+           (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0xFF00 && cp <= 0xFFEF);
+}
+
+/* estimate_tokens_rough on a UTF-8 byte string */
+static long long mm94_estimate_tokens_rough(const char *text) {
+    if (!text || text[0] == 0) return 0;
+    size_t len = strlen(text);
+    int ascii = 1;
+    for (size_t i = 0; i < len; i++) if ((unsigned char)text[i] >= 0x80) ascii = 0;
+    if (ascii) return (long long)((len + 3) / 4);
+    long long dense = 0;
+    size_t rest_bytes = 0;
+    size_t i = 0;
+    while (i < len) {
+        unsigned char c = (unsigned char)text[i];
+        unsigned long cp = c;
+        size_t clen = 1;
+        if (c >= 0xC2 && c <= 0xDF && i + 1 < len) { cp = ((c & 0x1F) << 6) | ((unsigned char)text[i + 1] & 0x3F); clen = 2; }
+        else if (c >= 0xE0 && c <= 0xEF && i + 2 < len) { cp = ((c & 0x0F) << 12) | (((unsigned char)text[i + 1] & 0x3F) << 6) | ((unsigned char)text[i + 2] & 0x3F); clen = 3; }
+        else if (c >= 0xF0 && c <= 0xF4 && i + 3 < len) { cp = ((c & 0x07) << 18) | (((unsigned char)text[i + 1] & 0x3F) << 12) | (((unsigned char)text[i + 2] & 0x3F) << 6) | ((unsigned char)text[i + 3] & 0x3F); clen = 4; }
+        if (mm94_is_cjk_dense(cp)) dense++;
+        else rest_bytes += clen;
+        i += clen;
+    }
+    return dense + (long long)((rest_bytes + 3) / 4);
+}
+
+static long long mm94_count_parts(const json_t *parts, const char *t1, const char *t2, const char *t3) {
+    if (!parts || parts->type != JSON_ARRAY) return 0;
+    long long n = 0;
+    for (size_t i = 0; i < parts->c.count; i++) {
+        const json_t *part = parts->c.items[i];
+        if (!part || part->type != JSON_OBJECT) continue;
+        const json_t *t = json_obj_get(part, "type");
+        if (!t || t->type != JSON_STRING || !t->str_val) continue;
+        if ((t1 && strcmp(t->str_val, t1) == 0) || (t2 && strcmp(t->str_val, t2) == 0) ||
+            (t3 && strcmp(t->str_val, t3) == 0)) n++;
+    }
+    return n;
+}
+
+static long long mm94_count_image_tokens(const json_t *msg) {
+    if (!msg || msg->type != JSON_OBJECT) return 0;
+    long long count = mm94_count_parts(json_obj_get(msg, "content"), "image", "image_url", "input_image");
+    count += mm94_count_parts(json_obj_get(msg, "_anthropic_content_blocks"), "image", NULL, NULL);
+    const json_t *content = json_obj_get(msg, "content");
+    if (content && content->type == JSON_OBJECT && mm94_truthy(json_obj_get(content, "_multimodal"))) {
+        count += mm94_count_parts(json_obj_get(content, "content"), "image", "image_url", NULL);
+    }
+    count += mm94_count_parts(json_obj_get(msg, "output"), "image", "image_url", "input_image");
+    return count;
+}
+
+static long long mm94_legacy_tokens_of(const json_t *items, size_t start, size_t count) {
+    long long total = 0;
+    for (size_t i = start; i < start + count; i++) {
+        const json_t *item = items->c.items[i];
+        if (!item || item->type != JSON_OBJECT) continue;
+        const json_t *enc = json_obj_get(item, "encrypted_content");
+        if (!enc || enc->type != JSON_STRING || !enc->str_val || enc->str_val[0] == 0) continue;
+        const json_t *ik = json_obj_get(item, "_issuer_kind");
+        double per = (ik && ik->type == JSON_STRING && ik->str_val && strcmp(ik->str_val, "xai_responses") == 0) ? 1.6 : 13.5;
+        total += (long long)(strlen(enc->str_val) / per);
+    }
+    return total;
+}
+
+static long long mm94_stamped_tokens(const json_t *msg) {
+    if (!msg || msg->type != JSON_OBJECT) return 0;
+    const json_t *v = json_obj_get(msg, "_replayed_reasoning_tokens");
+    if (!v || v->type == JSON_NULL) {
+        const json_t *md = json_obj_get(msg, "display_metadata");
+        v = (md && md->type == JSON_OBJECT) ? json_obj_get(md, "reasoning_tokens") : NULL;
+    }
+    if (v && v->type == JSON_NUMBER && (double)(long long)v->num_val == v->num_val && v->num_val > 0) {
+        return (long long)v->num_val;
+    }
+    return 0;
+}
+
+static long long mm94_replay_tokens(const json_t *msg) {
+    if (!msg || msg->type != JSON_OBJECT) return 0;
+    const json_t *type = json_obj_get(msg, "type");
+    if (type && type->type == JSON_STRING && type->str_val && strcmp(type->str_val, "reasoning") == 0) {
+        /* _legacy_tokens([msg]) */
+        json_t *wrap = json_array();
+        json_append(wrap, json_copy(msg));
+        long long r = mm94_legacy_tokens_of(wrap, 0, 1);
+        json_free(wrap);
+        return r;
+    }
+    const json_t *role = json_obj_get(msg, "role");
+    const json_t *items = (role && role->type == JSON_STRING && role->str_val &&
+                           strcmp(role->str_val, "assistant") == 0)
+        ? json_obj_get(msg, "codex_reasoning_items") : NULL;
+    if (!items || items->type != JSON_ARRAY) return 0;
+    /* reasoning = dict items with type != compaction */
+    json_t *reasoning = json_array();
+    for (size_t i = 0; i < items->c.count; i++) {
+        const json_t *item = items->c.items[i];
+        if (!item || item->type != JSON_OBJECT) continue;
+        const json_t *it = json_obj_get(item, "type");
+        if (it && it->type == JSON_STRING && it->str_val && strcmp(it->str_val, "compaction") == 0) continue;
+        json_append(reasoning, json_copy(item));
+    }
+    long long legacy = mm94_legacy_tokens_of(reasoning, 0, reasoning->c.count);
+    json_free(reasoning);
+    if (!legacy) return 0;
+    long long stamped = mm94_stamped_tokens(msg);
+    return stamped ? stamped : legacy;
+}
+
+static long long mm94_estimate_one(const json_t *msg, const json_t *unpriced, long long image_cost) {
+    char *repr = mm94_shadow_repr(msg, unpriced);
+    long long text_tokens = mm94_estimate_tokens_rough(repr);
+    free(repr);
+    long long images = mm94_count_image_tokens(msg);
+    long long replay = mm94_replay_tokens(msg);
+    return text_tokens + images * image_cost + replay;
+}
+
+/* PoP: mm94_wire_shadow_json @ _wire_message_shadow
+ * fx = {msg:{...}, unpriced:[..]} -> sorted json of the shadow */
+static int mm94_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+static void mm94_render_sorted(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    } else if (v->type == JSON_BOOL) {
+        const char *t = v->bool_val ? "true" : "false";
+        size_t tl = strlen(t);
+        if (p + tl < cap) { memcpy(out + p, t, tl); p += tl; }
+    } else if (v->type == JSON_STRING) {
+        /* reuse repr escaper but with double quotes always (json) */
+        char *tmp = (char *)malloc(65536);
+        if (!tmp) return;
+        size_t tp = 0;
+        tmp[tp++] = '"';
+        for (size_t i = 0; v->str_val && v->str_val[i]; i++) {
+            unsigned char c = (unsigned char)v->str_val[i];
+            char one[2];
+            one[0] = (char)c; one[1] = 0;
+            const char *rep = one;
+            char esc[8];
+            if (c == '"') rep = "\\\"";
+            else if (c == 92) rep = "\\\\";
+            else if (c == 10) rep = "\\n";
+            else if (c == 13) rep = "\\r";
+            else if (c == 9) rep = "\\t";
+            else if (c < 0x20) { snprintf(esc, sizeof esc, "\\u%04x", c); rep = esc; }
+            size_t rl = strlen(rep);
+            if (tp + rl < 65536) { memcpy(tmp + tp, rep, rl); tp += rl; }
+        }
+        tmp[tp++] = '"';
+        tmp[tp] = 0;
+        size_t tl = strlen(tmp);
+        if (p + tl < cap) { memcpy(out + p, tmp, tl); p += tl; }
+        free(tmp);
+    } else if (v->type == JSON_NUMBER) {
+        char nb[64];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(nb, sizeof nb, "%lld", iv);
+        else mm94_float_repr(nb, sizeof nb, d);
+        size_t nl = strlen(nb);
+        if (p + nl < cap) { memcpy(out + p, nb, nl); p += nl; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) { if (p + 2 < cap) { out[p++] = ','; out[p++] = ' '; } }
+            mm94_render_sorted(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        if (p + 1 < cap) out[p++] = '{';
+        const char **keys = (const char **)calloc(v->c.count ? v->c.count : 1, sizeof(char *));
+        size_t nk = 0;
+        if (keys) {
+            for (size_t i = 0; i < v->c.count; i++) {
+                int dup = 0;
+                for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], v->c.keys[i]) == 0) { dup = 1; break; }
+                if (!dup) keys[nk++] = v->c.keys[i];
+            }
+            qsort(keys, nk, sizeof(char *), mm94_keycmp);
+        }
+        for (size_t k = 0; k < nk; k++) {
+            if (k) { if (p + 2 < cap) { out[p++] = ','; out[p++] = ' '; } }
+            /* key via string branch */
+            json_t *kj = json_string(keys[k]);
+            mm94_render_sorted(out, cap, &p, kj);
+            json_free(kj);
+            if (p + 2 < cap) { out[p++] = ':'; out[p++] = ' '; }
+            mm94_render_sorted(out, cap, &p, json_obj_get(v, keys[k]));
+        }
+        free(keys);
+        if (p + 1 < cap) out[p++] = '}';
+    }
+    out[p] = 0;
+    *pos = p;
+}
+
+char *mm94_wire_shadow_json(const json_t *fx) {
+    const json_t *msg = json_obj_get(fx, "msg");
+    const json_t *unpriced = json_obj_get(fx, "unpriced");
+    mm94_shadow_t sh;
+    json_t **owned = NULL;
+    size_t nowned = 0, capowned = 0;
+    mm94_build_shadow(msg, unpriced, &sh, &owned, &nowned, &capowned);
+    json_t *doc = json_object();
+    for (size_t i = 0; i < sh.n; i++) json_set(doc, sh.keys[i], json_copy(sh.vals[i]));
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("{}");
+    size_t pos = 0;
+    out[0] = 0;
+    mm94_render_sorted(out, 65536, &pos, doc);
+    json_free(doc);
+    mm94_shadow_free(&sh, owned, nowned);
+    return out;
+}
+
+static int mm94_is_assistant(const json_t *m) {
+    if (!m || m->type != JSON_OBJECT) return 0;
+    const json_t *r = json_obj_get(m, "role");
+    return r && r->type == JSON_STRING && r->str_val && strcmp(r->str_val, "assistant") == 0;
+}
+
+static json_t *mm94_strip_stale_copy(const json_t *msg) {
+    json_t *copy = json_object();
+    for (size_t i = 0; i < msg->c.count; i++) {
+        if (strcmp(msg->c.keys[i], "reasoning") == 0 || strcmp(msg->c.keys[i], "reasoning_content") == 0) continue;
+        json_set(copy, msg->c.keys[i], json_copy(msg->c.items[i]));
+    }
+    return copy;
+}
+
+/* PoP: mm94_estimate_messages_json @ estimate_messages_tokens_rough
+ * fx = {messages:[...], charge_stale:bool, image_cost:int, unpriced:[..]} */
+char *mm94_estimate_messages_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    const json_t *cv = json_obj_get(fx, "charge_stale");
+    int charge = !(cv && cv->type == JSON_BOOL && !cv->bool_val);
+    const json_t *ic = json_obj_get(fx, "image_cost");
+    long long image_cost = (ic && ic->type == JSON_NUMBER) ? (long long)ic->num_val : 0;
+    const json_t *unpriced = json_obj_get(fx, "unpriced");
+    long long total = 0;
+    if (messages && messages->type == JSON_ARRAY) {
+        long newest = -1;
+        if (!charge) {
+            for (long i = (long)messages->c.count - 1; i >= 0; i--) {
+                if (mm94_is_assistant(messages->c.items[i])) { newest = i; break; }
+            }
+        }
+        for (size_t i = 0; i < messages->c.count; i++) {
+            const json_t *msg = messages->c.items[i];
+            json_t *effective = NULL;
+            const json_t *use_msg = msg;
+            if (!charge && (long)i != newest && mm94_is_assistant(msg) &&
+                (mm94_truthy(json_obj_get(msg, "reasoning")) || mm94_truthy(json_obj_get(msg, "reasoning_content")))) {
+                effective = mm94_strip_stale_copy(msg);
+                use_msg = effective;
+            }
+            total += mm94_estimate_one(use_msg, unpriced, image_cost);
+            json_free(effective);
+        }
+    }
+    char buf[64];
+    snprintf(buf, sizeof buf, "%lld", total);
+    return strdup(buf);
+}
+
+/* compact json (separators "," ":") char count for tools estimate */
+static void mm94_compact_len(const json_t *v, long long *len) {
+    if (!v || v->type == JSON_NULL) { *len += 4; return; }
+    if (v->type == JSON_BOOL) { *len += v->bool_val ? 4 : 5; return; }
+    if (v->type == JSON_STRING) {
+        /* python len() = codepoints of the dumped (ensure_ascii=False) string */
+        const char *s = v->str_val ? v->str_val : "";
+        *len += 2;
+        size_t i = 0;
+        while (s[i]) {
+            unsigned char c = (unsigned char)s[i];
+            if (c == '"') { *len += 2; i++; }
+            else if (c == 92) { *len += 2; i++; }
+            else if (c == 10) { *len += 2; i++; }
+            else if (c == 13) { *len += 2; i++; }
+            else if (c == 9) { *len += 2; i++; }
+            else if (c < 0x20) { *len += 6; i++; }
+            else if (c >= 0xC2 && c <= 0xDF && s[i + 1]) { *len += 1; i += 2; }
+            else if (c >= 0xE0 && c <= 0xEF && s[i + 1] && s[i + 2]) { *len += 1; i += 3; }
+            else if (c >= 0xF0 && c <= 0xF4 && s[i + 1] && s[i + 2] && s[i + 3]) { *len += 1; i += 4; }
+            else { *len += 1; i++; }
+        }
+        return;
+    }
+    if (v->type == JSON_NUMBER) {
+        char nb[64];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(nb, sizeof nb, "%lld", iv);
+        else mm94_float_repr(nb, sizeof nb, d);
+        *len += (long long)strlen(nb);
+        return;
+    }
+    if (v->type == JSON_ARRAY) {
+        *len += 2;
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) *len += 1;
+            mm94_compact_len(v->c.items[i], len);
+        }
+        return;
+    }
+    if (v->type == JSON_OBJECT) {
+        *len += 2;
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) *len += 1;
+            json_t *kj = json_string(v->c.keys[i]);
+            mm94_compact_len(kj, len);
+            json_free(kj);
+            *len += 1;
+            mm94_compact_len(v->c.items[i], len);
+        }
+        return;
+    }
+}
+
+static long long mm94_estimate_tools(const json_t *tools) {
+    if (!tools || tools->type != JSON_ARRAY || tools->c.count == 0) return 0;
+    long long total_chars = 0;
+    for (size_t i = 0; i < tools->c.count; i++) {
+        const json_t *tool = tools->c.items[i];
+        if (!tool || tool->type != JSON_OBJECT) continue;
+        const json_t *fn = json_obj_get(tool, "function");
+        const json_t *src = (fn && fn->type == JSON_OBJECT) ? fn : tool;
+        const json_t *params = json_obj_get(src, "parameters");
+        if (!mm94_truthy(params)) params = NULL;
+        const json_t *nm = json_obj_get(src, "name");
+        if (nm && nm->type == JSON_STRING && nm->str_val) {
+            /* codepoint count */
+            const char *s = nm->str_val;
+            long long cnt = 0;
+            for (size_t k = 0; s[k];) {
+                unsigned char c = (unsigned char)s[k];
+                if (c >= 0xC2 && c <= 0xDF && s[k + 1]) k += 2;
+                else if (c >= 0xE0 && c <= 0xEF && s[k + 1] && s[k + 2]) k += 3;
+                else if (c >= 0xF0 && c <= 0xF4 && s[k + 1] && s[k + 2] && s[k + 3]) k += 4;
+                else k += 1;
+                cnt++;
+            }
+            total_chars += cnt;
+        }
+        const json_t *ds = json_obj_get(src, "description");
+        if (ds && ds->type == JSON_STRING && ds->str_val) {
+            const char *s = ds->str_val;
+            long long cnt = 0;
+            for (size_t k = 0; s[k];) {
+                unsigned char c = (unsigned char)s[k];
+                if (c >= 0xC2 && c <= 0xDF && s[k + 1]) k += 2;
+                else if (c >= 0xE0 && c <= 0xEF && s[k + 1] && s[k + 2]) k += 3;
+                else if (c >= 0xF0 && c <= 0xF4 && s[k + 1] && s[k + 2] && s[k + 3]) k += 4;
+                else k += 1;
+                cnt++;
+            }
+            total_chars += cnt;
+        }
+        if (params && params->type == JSON_OBJECT) {
+            mm94_compact_len(params, &total_chars);
+        } else if (params) {
+            mm94_compact_len(params, &total_chars);
+        } else {
+            total_chars += 2; /* "{}" */
+        }
+    }
+    return (total_chars + 3) / 4;
+}
+
+/* PoP: mm94_estimate_request_json @ estimate_request_tokens_rough
+ * fx = {messages, system_prompt, tools, charge_stale, image_cost, unpriced} */
+char *mm94_estimate_request_json(const json_t *fx) {
+    long long total = 0;
+    const json_t *sp = json_obj_get(fx, "system_prompt");
+    if (mm94_truthy(sp)) {
+        const char *s = (sp->type == JSON_STRING && sp->str_val) ? sp->str_val : "";
+        total += mm94_estimate_tokens_rough(s);
+    }
+    const json_t *messages = json_obj_get(fx, "messages");
+    if (mm94_truthy(messages)) {
+        char *sub = mm94_estimate_messages_json(fx);
+        total += strtoll(sub, NULL, 10);
+        free(sub);
+    }
+    const json_t *tools = json_obj_get(fx, "tools");
+    if (mm94_truthy(tools)) {
+        total += mm94_estimate_tools(tools);
+    }
+    char buf[64];
+    snprintf(buf, sizeof buf, "%lld", total);
+    return strdup(buf);
 }

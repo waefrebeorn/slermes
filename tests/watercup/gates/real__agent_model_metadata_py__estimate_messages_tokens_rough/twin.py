@@ -1,31 +1,31 @@
-"""twin for agent/model_metadata.py:estimate_messages_tokens_rough."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch94:estimate_messages_tokens_rough.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/model_metadata.py"
-    PY_FN = "estimate_messages_tokens_rough"
-    C_FN = "estimate_messages_tokens_rough"
+    PY_MODULE = 'agent/model_metadata.py'
+    PY_FN = 'estimate_messages_tokens_rough'
+    C_FN = 'mm94_estimate_messages_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _o = mod.unpriced_replay_fields
+        mod.unpriced_replay_fields = lambda: set(fx.get('unpriced') or [])
+        import copy as _copy
+        import agent.image_token_cost as _itc
+        _o2 = _itc.current_image_token_cost
+        _itc.current_image_token_cost = lambda: int(fx.get('image_cost') or 0)
         try:
-            r = self._fn(fx.get("messages") or [{"role": "user", "content": "hi"}])
-            return str(r)[:40]
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+            return str(mod.estimate_messages_tokens_rough(
+                _copy.deepcopy(fx.get('messages') or []), charge_stale_thinking=bool(fx.get('charge_stale', True))))
+        finally:
+            mod.unpriced_replay_fields = _o
+            _itc.current_image_token_cost = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

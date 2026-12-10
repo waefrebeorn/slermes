@@ -1,31 +1,28 @@
-"""twin for agent/model_metadata.py:_wire_message_shadow."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch94:_wire_message_shadow.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/model_metadata.py"
-    PY_FN = "_wire_message_shadow"
-    C_FN = "_wire_message_shadow"
+    PY_MODULE = 'agent/model_metadata.py'
+    PY_FN = '_wire_message_shadow'
+    C_FN = 'mm94_wire_shadow_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _o = mod.unpriced_replay_fields
+        mod.unpriced_replay_fields = lambda: set(fx.get('unpriced') or [])
+        import copy as _copy
+        import json as _j
         try:
-            r = self._fn(fx.get("msg") or {"role": "user", "content": "hi"})
-            return json.dumps(r, sort_keys=True)[:60] if isinstance(r, dict) else str(r)[:40]
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+            _r = mod._wire_message_shadow(_copy.deepcopy(fx.get('msg') or {}))
+            return _j.dumps(_r, sort_keys=True)
+        finally:
+            mod.unpriced_replay_fields = _o
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
