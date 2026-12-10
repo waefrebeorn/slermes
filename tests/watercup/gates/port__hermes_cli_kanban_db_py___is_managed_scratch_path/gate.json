@@ -3,22 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdb_is_managed_scratch_path",
+  "c_fn": "kd84_is_managed_scratch_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_is_managed_scratch_path",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_mbs7ey60.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_lh3ycf7_.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_pc9nrfej.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_cz7qh4da.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_955bj075.txt"
+    "{\"fx_hex\": \"7b2270617468223a2022433a2f6b682f6b616e62616e2f776f726b7370616365732f7431222c20227265736f6c76655f6d6170223a207b22433a2f6b68223a2022433a2f6b68227d2c20226c65785f6d6170223a207b7d2c20226f76657272696465223a206e756c6c2c2022686f6d65223a2022433a2f6b68222c2022626f61726473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270617468223a2022433a2f6b682f6b616e62616e2f776f726b737061636573222c20227265736f6c76655f6d6170223a207b22433a2f6b68223a2022433a2f6b68227d2c20226c65785f6d6170223a207b7d2c20226f76657272696465223a206e756c6c2c2022686f6d65223a2022433a2f6b68222c2022626f61726473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270617468223a2022433a2f6b682f6b616e62616e2f626f617264732f62312f776f726b7370616365732f7432222c20227265736f6c76655f6d6170223a207b22433a2f6b68223a2022433a2f6b68227d2c20226c65785f6d6170223a207b7d2c20226f76657272696465223a206e756c6c2c2022686f6d65223a2022433a2f6b68222c2022626f61726473223a205b7b226e616d65223a20226231222c202269735f646972223a20747275657d5d7d\"}",
+    "{\"fx_hex\": \"7b2270617468223a2022433a2f6b682f6b616e62616e2f626f617264732f62312f776f726b7370616365732f7432222c20227265736f6c76655f6d6170223a207b22433a2f6b68223a2022433a2f6b68227d2c20226c65785f6d6170223a207b7d2c20226f76657272696465223a206e756c6c2c2022686f6d65223a2022433a2f6b68222c2022626f61726473223a205b7b226e616d65223a20226231222c202269735f646972223a2066616c73657d5d7d\"}",
+    "{\"fx_hex\": \"7b2270617468223a2022433a2f6f7574736964652f7431222c20227265736f6c76655f6d6170223a207b22433a2f6b68223a2022433a2f6b68227d2c20226c65785f6d6170223a207b7d2c20226f76657272696465223a206e756c6c2c2022686f6d65223a2022433a2f6b68222c2022626f61726473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270617468223a2022443a2f73746f72652f77732f7431222c20227265736f6c76655f6d6170223a207b22443a2f73746f7265223a2022443a2f73746f7265227d2c20226c65785f6d6170223a207b7d2c20226f76657272696465223a2022443a2f73746f72652f7773222c2022686f6d65223a206e756c6c2c2022686f6d655f726169736573223a20747275652c2022626f61726473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270617468223a2022433a2f656c736577686572652f7431222c20227265736f6c76655f6d6170223a207b22433a2f6b68223a2022433a2f6b68222c2022433a2f656c736577686572652f7431223a2022433a2f6b682f6b616e62616e2f776f726b7370616365732f7431227d2c20226c65785f6d6170223a207b7d2c20226f76657272696465223a206e756c6c2c2022686f6d65223a2022433a2f6b68222c2022626f61726473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270617468223a2022433a2f6b682f6b616e62616e2f776f726b7370616365732f7431222c20227265736f6c76655f6d6170223a207b22433a2f6b68223a2022433a2f6b68227d2c20226c65785f6d6170223a207b7d2c20226f76657272696465223a206e756c6c2c2022686f6d65223a2022433a2f6b68222c2022626f61726473223a205b5d2c20227265736f6c76655f726169736573223a20747275657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_util.c"
+    "src/hermes_cli/kanban_db_workspace.c"
   ],
   "cflags": [
     "-I",
@@ -30,11 +30,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_kanban_db_py___is_managed_scratch_path"
   ],
-  "previous_classification": "NON_DISCRIMINATING",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NON_DISCRIMINATING on this harness, so it carries that tier. Partners are DUPLICATE of it. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_kanban_db_py___is_managed_scratch_path; this gate is the keeper; re-measured 2026-12-10 wc_fast NON-DISCRIMINATING (live twin loads, fixtures do not discriminate) -> STUB_GATE",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new kd84_is_managed_scratch_json fixture port in src/hermes_cli/kanban_db_workspace.c (hex-wrapped fixtures; resolve/lexical/home/env as explicit seams), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }
