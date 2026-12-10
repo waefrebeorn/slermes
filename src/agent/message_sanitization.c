@@ -34907,3 +34907,77 @@ char *cc340_warn_no_op_json(const json_t *fx) {
     json_free(calls);
     return out ? out : strdup("");
 }
+
+/* ---- batch341: agent compressor threshold math ---- */
+
+static const char *cc341_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc341_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc341_compute_threshold_json @ _compute_threshold_tokens
+ * fx = {context_length:int, threshold_percent:float, max_tokens:int|null,
+ *       minimum:int, trigger_ratio:float} (constants seams) */
+char *cc341_compute_threshold_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "context_length");
+    const json_t *pv = json_obj_get(fx, "threshold_percent");
+    const json_t *mv = json_obj_get(fx, "max_tokens");
+    const json_t *nv = json_obj_get(fx, "minimum");
+    const json_t *tv = json_obj_get(fx, "trigger_ratio");
+    long long context_length = (cv && cv->type == JSON_NUMBER) ? (long long)cv->num_val : 0;
+    double threshold_percent = (pv && pv->type == JSON_NUMBER) ? pv->num_val : 0;
+    long long max_tokens = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
+    long long minimum = (nv && nv->type == JSON_NUMBER) ? (long long)nv->num_val : 0;
+    double trigger_ratio = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 0.85;
+    long long effective_window = context_length - max_tokens;
+    if (effective_window <= 0) effective_window = context_length;
+    long long pct_value = (long long)((double)effective_window * threshold_percent);
+    long long floored = pct_value > minimum ? pct_value : minimum;
+    long long trigger_cap = (long long)((double)effective_window * trigger_ratio);
+    if (effective_window > 0 && floored > pct_value && floored > trigger_cap) {
+        floored = pct_value > trigger_cap ? pct_value : trigger_cap;
+    }
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    if (effective_window > 0 && floored >= effective_window) {
+        long long r = trigger_cap < effective_window - 1 ? trigger_cap : effective_window - 1;
+        if (r < 1) r = 1;
+        snprintf(out, 32, "%lld", r);
+        return out;
+    }
+    snprintf(out, 32, "%lld", floored);
+    return out;
+}
+
+/* PoP: cc341_effective_percent_json @ _effective_threshold_percent
+ * fx = {context_length:int, threshold_percent:float, window_limit:int,
+ *       small_pct:float} (constants seams) */
+char *cc341_effective_percent_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "context_length");
+    const json_t *pv = json_obj_get(fx, "threshold_percent");
+    const json_t *wv = json_obj_get(fx, "window_limit");
+    const json_t *sv = json_obj_get(fx, "small_pct");
+    long long ctx = (cv && cv->type == JSON_NUMBER) ? (long long)cv->num_val : 0;
+    double pct = (pv && pv->type == JSON_NUMBER) ? pv->num_val : 0;
+    long long limit = (wv && wv->type == JSON_NUMBER) ? (long long)wv->num_val : 0;
+    double small = (sv && sv->type == JSON_NUMBER) ? sv->num_val : 0;
+    double r = pct;
+    if (ctx && ctx < limit) r = pct > small ? pct : small;
+    char *out = (char *)malloc(64);
+    if (!out) return strdup("");
+    cc341_float_str(out, 64, r);
+    return out;
+}
