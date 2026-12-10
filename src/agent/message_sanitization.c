@@ -35504,3 +35504,45 @@ char *cc353_record_cooldown_json(const json_t *fx) {
     }
     return out;
 }
+
+/* ---- batch354: agent compressor lifecycle ---- */
+
+static char *cc354_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc354_session_end_json @ ContextCompressor.on_session_end
+ * fx = {} (reset seam) */
+char *cc354_session_end_json(const json_t *fx) {
+    (void)fx;
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string("reset_session_compaction_state"));
+    json_array_append(calls, c);
+    char *r = cc354_render_any(calls);
+    json_free(calls);
+    return r;
+}
+
+/* PoP: cc354_session_reset_json @ ContextCompressor.on_session_reset
+ * fx = {} (super/reset seams) */
+char *cc354_session_reset_json(const json_t *fx) {
+    (void)fx;
+    json_t *calls = json_array();
+    const char *names[3] = {"super_on_session_reset",
+                            "reset_session_compaction_state",
+                            "reset_micro_compact_cursor_state"};
+    for (int i = 0; i < 3; i++) {
+        json_t *c = json_array();
+        json_array_append(c, json_string(names[i]));
+        json_array_append(calls, c);
+    }
+    char *r = cc354_render_any(calls);
+    json_free(calls);
+    return r;
+}

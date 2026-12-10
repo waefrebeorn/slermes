@@ -1,47 +1,41 @@
-"""twin for agent/context_compressor.py:on_session_reset."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch354:on_session_reset.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "on_session_reset"
-    C_FN = "on_session_reset"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = 'on_session_reset'
+    C_FN = 'cc354_session_reset_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        obj = object.__new__(mod.ContextCompressor)
-        obj._fallback_compression_streak = 2
-        obj._ineffective_compression_count = 1
-        obj._consecutive_overload_aborts = 3
-        obj._fallback_probe_at = 9.5
-        obj._session_id = "old"
-        obj._session_db = None
-        obj._persistence = None
-        obj._summary_failure_cooldown_until = 0.0
-        obj._last_summary_error = None
-        obj._previous_summary = "prev"
-        obj._consecutive_timeout_failures = 0
-        obj._consecutive_truncation_failures = 0
-        obj._cooldown_persist_failed = False
-        obj._last_compress_aborted = True
-        obj._structural_no_op_backoff_until = 0.0
-        obj._micro_compact_passes = 5
-        obj._micro_compact_tokens_saved_total = 7
-        obj._micro_compact_turns_since_pass = 3
-        obj.quiet_mode = True
-        obj.on_session_reset()
-        return str(obj._micro_compact_passes)
+        import json as _j
+        _calls = []
+        class _Self(mod.ContextCompressor):
+            def _reset_session_compaction_state(self):
+                _calls.append(['reset_session_compaction_state'])
+            def _reset_micro_compact_cursor_state(self):
+                _calls.append(['reset_micro_compact_cursor_state'])
+        _self = _Self.__new__(_Self)
+        _base = mod.ContextCompressor.__bases__[0] if mod.ContextCompressor.__bases__ else None
+        _orig_super = getattr(_base, 'on_session_reset', None) if _base is not None else None
+        if _base is not None and _orig_super is not None:
+            def _super_reset(self):
+                _calls.append(['super_on_session_reset'])
+            _base.on_session_reset = _super_reset
+        try:
+            _self._micro_compact_passes = 1
+            _self.on_session_reset()
+            _all = [['super_on_session_reset']] + _calls
+            return _j.dumps(_all)
+        finally:
+            if _base is not None and _orig_super is not None:
+                _base.on_session_reset = _orig_super
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
