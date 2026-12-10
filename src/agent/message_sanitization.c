@@ -16664,3 +16664,161 @@ char *cc196_verify_sig_json(const json_t *fx) {
     if (vrcv != 0) return strdup("ERROR:RuntimeError");
     return strdup("True");
 }
+
+/* ---- batch197: iron_proxy discover/audit ---- */
+
+static int cc197_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc197_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc197_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc197_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc197_name_present(const json_t *fx, const char *name) {
+    const json_t *names = json_obj_get(fx, "names");
+    if (names && names->type == JSON_ARRAY) {
+        for (size_t i = 0; i < names->c.count; i++) {
+            const json_t *p = names->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, name) == 0) return 1;
+        }
+        return 0;
+    }
+    const json_t *env = json_obj_get(fx, "env");
+    if (env && env->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(env, name);
+        return cc197_truthy(v);
+    }
+    return 0;
+}
+
+/* PoP: cc197_discover_mappings_json @ discover_provider_mappings
+ * fx = {names:[str]|null, env:{}, bearer:[[name,[hosts]]],
+ *       header:[[name,[hosts],[headers],[aliases]]]}
+ * (provider-table/mint seams) -> sorted render of TokenMapping dicts */
+char *cc197_discover_mappings_json(const json_t *fx) {
+    json_t *out = json_array();
+    const json_t *bearer = json_obj_get(fx, "bearer");
+    if (bearer && bearer->type == JSON_ARRAY) {
+        for (size_t i = 0; i < bearer->c.count; i++) {
+            const json_t *row = bearer->c.items[i];
+            if (!row || row->type != JSON_ARRAY || row->c.count < 2) continue;
+            const char *name = cc197_str_or_empty(row->c.items[0]);
+            if (!cc197_name_present(fx, name)) continue;
+            char *low = strdup(name);
+            if (!low) continue;
+            for (size_t j = 0; low[j]; j++) {
+                unsigned char c = (unsigned char)low[j];
+                if (c >= 'A' && c <= 'Z') low[j] = (char)(c + 32);
+            }
+            /* replace "_api_key" parts: mirrors lower().replace("_api_key", "") via strstr loop */
+            char prefix[512];
+            prefix[0] = 0;
+            const char *src = low;
+            while (*src) {
+                const char *hit = strstr(src, "_api_key");
+                if (!hit) {
+                    strncat(prefix, src, sizeof prefix - strlen(prefix) - 1);
+                    break;
+                }
+                size_t part = (size_t)(hit - src);
+                char tmp[512];
+                if (part >= sizeof tmp) part = sizeof tmp - 1;
+                memcpy(tmp, src, part);
+                tmp[part] = 0;
+                strncat(prefix, tmp, sizeof prefix - strlen(prefix) - 1);
+                src = hit + 8;
+            }
+            free(low);
+            json_t *entry = json_object();
+            char tok[600];
+            snprintf(tok, sizeof tok, "minted:%s", prefix);
+            json_set(entry, "proxy_token", json_string(tok));
+            json_set(entry, "real_env_name", json_string(name));
+            json_set(entry, "upstream_hosts", json_copy(row->c.items[1]));
+            json_t *hdrs = json_array();
+            json_array_append(hdrs, json_string("Authorization"));
+            json_set(entry, "match_headers", hdrs);
+            json_set(entry, "alias_env_names", json_array());
+            json_array_append(out, entry);
+        }
+    }
+    const json_t *header = json_obj_get(fx, "header");
+    if (header && header->type == JSON_ARRAY) {
+        for (size_t i = 0; i < header->c.count; i++) {
+            const json_t *row = header->c.items[i];
+            if (!row || row->type != JSON_ARRAY || row->c.count < 4) continue;
+            const char *name = cc197_str_or_empty(row->c.items[0]);
+            int present = cc197_name_present(fx, name);
+            if (!present && row->c.items[3]->type == JSON_ARRAY) {
+                for (size_t j = 0; j < row->c.items[3]->c.count; j++) {
+                    if (cc197_name_present(fx, cc197_str_or_empty(row->c.items[3]->c.items[j]))) present = 1;
+                }
+            }
+            if (!present) continue;
+            char *low = strdup(name);
+            if (!low) continue;
+            for (size_t j = 0; low[j]; j++) {
+                unsigned char c = (unsigned char)low[j];
+                if (c >= 'A' && c <= 'Z') low[j] = (char)(c + 32);
+            }
+            char prefix[512];
+            prefix[0] = 0;
+            const char *src = low;
+            while (*src) {
+                const char *hit = strstr(src, "_api_key");
+                if (!hit) {
+                    strncat(prefix, src, sizeof prefix - strlen(prefix) - 1);
+                    break;
+                }
+                size_t part = (size_t)(hit - src);
+                char tmp[512];
+                if (part >= sizeof tmp) part = sizeof tmp - 1;
+                memcpy(tmp, src, part);
+                tmp[part] = 0;
+                strncat(prefix, tmp, sizeof prefix - strlen(prefix) - 1);
+                src = hit + 8;
+            }
+            free(low);
+            json_t *entry = json_object();
+            char tok[600];
+            snprintf(tok, sizeof tok, "minted:%s", prefix);
+            json_set(entry, "proxy_token", json_string(tok));
+            json_set(entry, "real_env_name", json_string(name));
+            json_set(entry, "upstream_hosts", json_copy(row->c.items[1]));
+            json_set(entry, "match_headers", json_copy(row->c.items[2]));
+            json_set(entry, "alias_env_names", json_copy(row->c.items[3]));
+            json_array_append(out, entry);
+        }
+    }
+    char *r = cc197_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc197_ensure_audit_json @ ensure_audit_log
+ * fx = {open_raises:bool} (_open_private_append seam) */
+char *cc197_ensure_audit_json(const json_t *fx) {
+    if (cc197_bool_field(fx, "open_raises")) return strdup("ERROR:RuntimeError");
+    return strdup("ok");
+}

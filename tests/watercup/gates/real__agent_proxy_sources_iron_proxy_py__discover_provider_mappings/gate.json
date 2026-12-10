@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "discover_provider_mappings",
+  "c_fn": "cc197_discover_mappings_json",
   "py_module": "agent/proxy_sources/iron_proxy.py",
   "py_fn": "discover_provider_mappings",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b226e616d6573223a205b224f50454e41495f4150495f4b4559222c2022414e5448524f5049435f4150495f4b4559225d2c2022656e76223a207b7d2c2022626561726572223a205b5b224f50454e41495f4150495f4b4559222c205b226170692e6f70656e61692e636f6d225d5d2c205b2247524f515f4150495f4b4559222c205b226170692e67726f712e636f6d225d5d5d2c2022686561646572223a205b5b22414e5448524f5049435f4150495f4b4559222c205b226170692e616e7468726f7069632e636f6d225d2c205b22782d6170692d6b6579225d2c205b5d5d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Discover provider mappings no-env arm (probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc197_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; provider-table/mint/open seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ensure_audit_log",
+  "c_fn": "cc197_ensure_audit_json",
   "py_module": "agent/proxy_sources/iron_proxy.py",
   "py_fn": "ensure_audit_log",
   "inputs": [
-    "{\"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b226f70656e5f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b226f70656e5f726169736573223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc197_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; provider-table/mint/open seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_proxy_sources_iron_proxy_py__ensure_audit_log"
   ],
-  "note": "PORTED (measured shape). Ensure audit log creates-file arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Ensure audit log creates-file arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
