@@ -1,27 +1,22 @@
-"""twin for agent/chat_completion_helpers.py:_consume_ephemeral_reasoning_off."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch138:_consume_ephemeral_reasoning_off.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/chat_completion_helpers.py"
-    PY_FN = "_consume_ephemeral_reasoning_off"
-    C_FN = "_consume_ephemeral_reasoning_off"
+    PY_MODULE = 'agent/chat_completion_helpers.py'
+    PY_FN = '_consume_ephemeral_reasoning_off'
+    C_FN = 'cc138_consume_ephemeral_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        agent = types.SimpleNamespace(_ephemeral_reasoning_off=True)
-        r = self._fn(agent)
-        return "%s|%s" % (r, agent._ephemeral_reasoning_off)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import types as _types
+        _agent = _types.SimpleNamespace(_ephemeral_reasoning_off=bool(fx.get('flag')))
+        _r = self._mod._consume_ephemeral_reasoning_off(_agent)
+        return f"{_r}|{_agent._ephemeral_reasoning_off}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

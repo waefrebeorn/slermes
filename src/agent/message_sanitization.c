@@ -7175,3 +7175,139 @@ char *cc137_report_kill_json(const json_t *fx) {
     free(status);
     return out;
 }
+
+/* ---- batch138: ephemeral off / touch activity / reasoning wire ---- */
+
+static int cc138_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc138_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc138_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static char *cc138_render_or_none(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    return cc138_render_any(v);
+}
+
+/* PoP: cc138_consume_ephemeral_json @ _consume_ephemeral_reasoning_off
+ * fx = {flag:bool} -> "<consumed>|<flag after>" */
+char *cc138_consume_ephemeral_json(const json_t *fx) {
+    int consumed = cc138_bool_field(fx, "flag");
+    return strdup(consumed ? "True|False" : "False|False");
+}
+
+/* PoP: cc138_touch_activity_json @ _touch_stale_kill_activity
+ * fx = {elapsed:float, touch_raises:bool} -> captured touch message or "" */
+char *cc138_touch_activity_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "elapsed");
+    double elapsed = (ev && ev->type == JSON_NUMBER) ? ev->num_val : 0.0;
+    if (cc138_bool_field(fx, "touch_raises")) return strdup("");
+    char buf[128];
+    snprintf(buf, sizeof buf, "stale non-streaming call killed after %llds", (long long)elapsed);
+    return strdup(buf);
+}
+
+/* PoP: cc138_reasoning_wire_json @ _reasoning_config_for_wire
+ * fx = {reasoning_config:any, ephemeral_off:bool, effort_rejected:bool,
+ *       disable_rejected:bool, floor_required:bool, unset_default:any,
+ *       clamped:any, floor_effort:str} (seams)
+ * -> "<sorted return>|<sorted _wire_reasoning_config>" */
+char *cc138_reasoning_wire_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "reasoning_config");
+    int ephemeral_off = cc138_bool_field(fx, "ephemeral_off");
+    json_t *wire = NULL;
+    json_t *result = NULL;
+    int result_is_wire = 0;
+    if (cc138_bool_field(fx, "effort_rejected")) {
+        wire = json_null();
+        result = json_null();
+    } else {
+        const json_t *effective = cfg;
+        if (!effective || effective->type == JSON_NULL) {
+            effective = json_obj_get(fx, "unset_default");
+        }
+        effective = json_obj_get(fx, "clamped");
+        if (cc138_bool_field(fx, "disable_rejected")) {
+            int is_disable = 0;
+            if (effective && effective->type == JSON_OBJECT) {
+                const json_t *en = json_obj_get(effective, "enabled");
+                const json_t *eff = json_obj_get(effective, "effort");
+                if (en && en->type == JSON_BOOL && !en->bool_val) is_disable = 1;
+                if (eff && eff->type == JSON_STRING && eff->str_val && strcmp(eff->str_val, "none") == 0) is_disable = 1;
+            }
+            if (is_disable) {
+                if (cc138_bool_field(fx, "floor_required")) {
+                    json_t *floored = json_object();
+                    for (size_t i = 0; i < effective->c.count; i++) {
+                        json_set(floored, effective->c.keys[i], json_copy(effective->c.items[i]));
+                    }
+                    json_set(floored, "enabled", json_bool(1));
+                    const json_t *fe = json_obj_get(fx, "floor_effort");
+                    json_set(floored, "effort", json_copy(fe ? fe : json_string("")));
+                    wire = floored;
+                    result = floored;
+                    result_is_wire = 1;
+                } else {
+                    wire = json_null();
+                    result = json_null();
+                }
+            } else {
+                wire = json_copy(effective);
+                result = effective;
+            }
+        } else {
+            json_t *out_cfg = NULL;
+            if (ephemeral_off) {
+                out_cfg = json_object();
+                if (effective && effective->type == JSON_OBJECT) {
+                    for (size_t i = 0; i < effective->c.count; i++) {
+                        json_set(out_cfg, effective->c.keys[i], json_copy(effective->c.items[i]));
+                    }
+                }
+                json_set(out_cfg, "enabled", json_bool(0));
+                json_set(out_cfg, "effort", json_string("none"));
+                result = out_cfg;
+                wire = out_cfg;
+                result_is_wire = 1;
+            } else {
+                result = effective;
+                wire = json_copy(effective);
+            }
+            if (out_cfg && !result_is_wire) { /* unreachable */ }
+            if (out_cfg) {
+                /* owned by both result and wire pointers; freed once below via wire */
+            }
+        }
+    }
+    char *ret_rendered = cc138_render_or_none(result);
+    char *wire_rendered = cc138_render_or_none(wire);
+    char *out = (char *)malloc(strlen(ret_rendered) + strlen(wire_rendered) + 2);
+    if (!out) { free(ret_rendered); free(wire_rendered); return strdup("None|None"); }
+    sprintf(out, "%s|%s", ret_rendered, wire_rendered);
+    free(ret_rendered);
+    free(wire_rendered);
+    if (wire && wire != result) json_free(wire);
+    else if (wire && result_is_wire) json_free(wire);
+    if (result && !result_is_wire && result != wire) {
+        /* result borrows fx-owned nodes; do not free */
+    }
+    return out;
+}
