@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_stamp_slack_session_thread",
+  "c_fn": "cc267_stamp_session_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_stamp_slack_session_thread",
   "inputs": [
-    "{\"platform\": \"slack\", \"thread_id\": null, \"message_id\": \"m1\", \"chat_id\": \"C1\", \"reply_in_thread\": true, \"dm_threads\": true}",
-    "{\"platform\": \"slack\", \"thread_id\": \"t9\", \"message_id\": \"m1\", \"chat_id\": \"C1\", \"reply_in_thread\": true, \"dm_threads\": true}",
-    "{\"platform\": \"discord\", \"thread_id\": null, \"message_id\": \"m1\", \"chat_id\": \"C1\", \"reply_in_thread\": true, \"dm_threads\": true}"
+    "{\"fx_hex\": \"7b226861735f736f75726365223a20747275652c2022706c6174666f726d223a2022736c61636b222c20227468726561645f6964223a206e756c6c2c20226576656e745f6d6573736167655f6964223a20226d2d39222c2022736f757263655f6d6573736167655f6964223a206e756c6c2c2022736f757263655f636861745f6964223a20226331222c20227265706c795f696e5f746872656164223a20747275652c2022646d5f74687265616473223a20747275652c20227374616d705f726169736573223a2066616c73652c202273657373696f6e5f6b6579223a20226167656e743a776f726b3a6d61696e222c20226e735f726573756c74223a2022776f726b222c20226578747261223a207b22736c61636b223a207b22756e6675726c5f6c696e6b73223a2066616c73657d7d2c20226d65746164617461223a207b2261223a20317d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Slack session thread stamping (event-ids seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc267_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; source/flag seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

@@ -27725,3 +27725,178 @@ char *cc266_unfurl_hints_json(const json_t *fx) {
     json_free(hints);
     return r;
 }
+
+/* ---- batch267: relay slack stamps/event-ids/profile-key ---- */
+
+static int cc267_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc267_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc267_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc267_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc267_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        long long iv = (long long)v->num_val;
+        if ((double)iv == v->num_val) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", v->num_val);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc267_event_ids_json @ _event_ids
+ * fx = {event_message_id:any, source_message_id:any, source_chat_id:any} */
+char *cc267_event_ids_json(const json_t *fx) {
+    const json_t *mid = json_obj_get(fx, "event_message_id");
+    if (!cc267_truthy(mid)) mid = json_obj_get(fx, "source_message_id");
+    char mbuf[8192], cbuf[8192];
+    cc267_py_str(mbuf, sizeof mbuf, mid);
+    cc267_py_str(cbuf, sizeof cbuf, json_obj_get(fx, "source_chat_id"));
+    char *out = (char *)malloc(strlen(mbuf) + strlen(cbuf) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", mbuf, cbuf);
+    return out;
+}
+
+/* PoP: cc267_profile_from_key_json @ _profile_from_session_key
+ * fx = {session_key:str|null, ns_result:str|null} (namespace seam) */
+char *cc267_profile_from_key_json(const json_t *fx) {
+    char buf[8192];
+    snprintf(buf, sizeof buf, "%s", cc267_str_or_empty(json_obj_get(fx, "session_key")));
+    /* split on ':' */
+    char *first = buf;
+    char *second = NULL;
+    for (size_t i = 0; buf[i]; i++) {
+        if (buf[i] == ':') { buf[i] = 0; second = buf + i + 1; break; }
+    }
+    if (!second || strcmp(first, "agent") != 0 || !second[0]) return strdup("None");
+    /* parts[1] up to next ':' */
+    for (size_t i = 0; second[i]; i++) if (second[i] == ':') { second[i] = 0; break; }
+    const char *prof = cc267_str_or_empty(json_obj_get(fx, "ns_result"));
+    const json_t *nv = json_obj_get(fx, "ns_result");
+    if (!nv || nv->type == JSON_NULL) return strdup("None");
+    if (strcmp(prof, "default") == 0) return strdup("None");
+    return strdup(prof);
+}
+
+/* PoP: cc267_stamp_session_json @ _stamp_slack_session_thread
+ * fx = {has_source:bool, platform:str|null, thread_id:any, event_message_id:any,
+ *       source_message_id:any, reply_in_thread:bool, dm_threads:bool,
+ *       stamp_raises:bool} (effective/dm seams)
+ * -> "<final thread_id|None>|<logs dumps>" */
+char *cc267_stamp_session_json(const json_t *fx) {
+    json_t *logs = json_array();
+    char final_buf[8192];
+    cc267_py_str(final_buf, sizeof final_buf, json_obj_get(fx, "thread_id"));
+    int stamped = 0;
+    if (cc267_bool_field(fx, "has_source")) {
+        const char *plat = cc267_str_or_empty(json_obj_get(fx, "platform"));
+        if (strcmp(plat, "slack") == 0 && !cc267_truthy(json_obj_get(fx, "thread_id"))) {
+            const json_t *mid = json_obj_get(fx, "event_message_id");
+            if (!cc267_truthy(mid)) mid = json_obj_get(fx, "source_message_id");
+            if (cc267_truthy(mid) && cc267_bool_field(fx, "reply_in_thread") &&
+                cc267_bool_field(fx, "dm_threads")) {
+                if (cc267_bool_field(fx, "stamp_raises")) {
+                    json_t *lg = json_array();
+                    json_array_append(lg, json_string("slack session-thread stamp failed"));
+                    json_array_append(logs, lg);
+                } else {
+                    cc267_py_str(final_buf, sizeof final_buf, mid);
+                    stamped = 1;
+                }
+            }
+        }
+    }
+    (void)stamped;
+    char *lr = cc267_render_any(logs);
+    json_free(logs);
+    char *out = (char *)malloc(strlen(final_buf) + strlen(lr) + 4);
+    if (!out) { free(lr); return strdup(""); }
+    sprintf(out, "%s|%s", final_buf, lr);
+    free(lr);
+    return out;
+}
+
+/* PoP: cc267_stamp_unfurl_json @ _stamp_slack_unfurl
+ * fx = {platform:str|null, extra:any, metadata:{}} -> metadata dumps after */
+char *cc267_stamp_unfurl_json(const json_t *fx) {
+    /* reuse cc266 hints mirror via fx rewrite: build hints inline */
+    json_t *meta = json_object();
+    const json_t *md_in = json_obj_get(fx, "metadata");
+    if (md_in && md_in->type == JSON_OBJECT) {
+        for (size_t i = 0; i < md_in->c.count; i++) {
+            json_set(meta, md_in->c.keys[i], json_copy(md_in->c.items[i]));
+        }
+    }
+    const char *plat = cc267_str_or_empty(json_obj_get(fx, "platform"));
+    char low[4096];
+    snprintf(low, sizeof low, "%s", plat);
+    for (size_t i = 0; low[i]; i++) if (low[i] >= 'A' && low[i] <= 'Z') low[i] = (char)(low[i] + 32);
+    if (strcmp(low, "slack") == 0) {
+        const json_t *extra = json_obj_get(fx, "extra");
+        const json_t *slack_extra = extra;
+        if (extra && extra->type == JSON_OBJECT) {
+            const json_t *sub = json_obj_get(extra, "slack");
+            if (sub && sub->type == JSON_OBJECT) slack_extra = sub;
+        }
+        static const char *const knobs[2] = {"unfurl_links", "unfurl_media"};
+        static const char *const truthy[4] = {"1", "true", "yes", "on"};
+        static const char *const falsy[4] = {"0", "false", "no", "off"};
+        for (int i = 0; i < 2; i++) {
+            const json_t *val = (slack_extra && slack_extra->type == JSON_OBJECT) ? json_obj_get(slack_extra, knobs[i]) : NULL;
+            if (!val || val->type == JSON_NULL) continue;
+            if (val->type == JSON_BOOL) {
+                json_set(meta, knobs[i], json_bool(val->bool_val));
+            } else if (val->type == JSON_STRING && val->str_val) {
+                char buf[4096];
+                snprintf(buf, sizeof buf, "%s", val->str_val);
+                /* strip+lower */
+                size_t len = strlen(buf);
+                size_t st0 = 0;
+                while (st0 < len && (buf[st0] == ' ' || buf[st0] == 9)) st0++;
+                while (len > st0 && (buf[len - 1] == ' ' || buf[len - 1] == 9)) len--;
+                char lowv[4096];
+                size_t o = 0;
+                for (size_t k = st0; k < len && o < sizeof lowv - 1; k++) {
+                    char c = buf[k];
+                    if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+                    lowv[o++] = c;
+                }
+                lowv[o] = 0;
+                int is_t = 0, is_f = 0;
+                for (int k2 = 0; k2 < 4; k2++) if (strcmp(lowv, truthy[k2]) == 0) is_t = 1;
+                for (int k2 = 0; k2 < 4; k2++) if (strcmp(lowv, falsy[k2]) == 0) is_f = 1;
+                if (is_t || is_f) json_set(meta, knobs[i], json_bool(is_t));
+            }
+        }
+    }
+    char *r = cc267_render_any(meta);
+    json_free(meta);
+    return r;
+}
