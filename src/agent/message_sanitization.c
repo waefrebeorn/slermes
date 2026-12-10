@@ -30132,3 +30132,235 @@ char *cc286_approvals_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch287: hermes_cli cli_commands_mixin indicator/fast ---- */
+
+static int cc287_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc287_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc287_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc287_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc287_tok_arg(const char *cmd, int lower, char *out, size_t cap) {
+    out[0] = 0;
+    const char *p = cmd;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+    while (*p && *p != ' ' && *p != 9 && *p != 10 && *p != 13) p++;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+    size_t n = 0;
+    while (p[n] && p[n] != ' ' && p[n] != 9 && p[n] != 10 && p[n] != 13 && n < cap - 1) {
+        char ch = p[n];
+        if (lower && ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n] = ch;
+        n++;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc287_indicator_cmd_json @ CLICommandsMixin._handle_indicator_command
+ * fx = {cmd:str, cfg_display:any} (_command_arg/_t/_cp/persist seams)
+ * -> "<config dumps>|<calls dumps>" */
+char *cc287_indicator_cmd_json(const json_t *fx) {
+    const json_t *disp = json_obj_get(fx, "cfg_display");
+    json_t *config = json_object();
+    json_t *disp_out = json_object();
+    const char *current = "kaomoji";
+    if (disp && disp->type == JSON_OBJECT) {
+        const json_t *ind = json_obj_get(disp, "tui_status_indicator");
+        if (cc287_truthy(ind)) {
+            current = cc287_str_or_empty(ind);
+            json_set(disp_out, "tui_status_indicator", json_string(current));
+        }
+    }
+    char arg_buf[4096];
+    cc287_tok_arg(cc287_str_or_empty(json_obj_get(fx, "cmd")), 1, arg_buf, sizeof arg_buf);
+    json_t *calls = json_array();
+    char usage_buf[8192];
+    snprintf(usage_buf, sizeof usage_buf, "DIM(indicator.usage|styles=ascii|emoji|kaomoji|unicode)");
+    if (!arg_buf[0] || strcmp(arg_buf, "status") == 0) {
+        json_t *c = json_array();
+        char msg[8192];
+        snprintf(msg, sizeof msg, "ACC(indicator.status|style=%s)", current);
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(msg));
+        json_array_append(c, json_string(usage_buf));
+        json_array_append(calls, c);
+    } else {
+        static const char *styles[] = {"ascii", "emoji", "kaomoji", "unicode"};
+        int known = 0;
+        for (int i = 0; i < 4; i++) if (strcmp(arg_buf, styles[i]) == 0) known = 1;
+        if (!known) {
+            json_t *c = json_array();
+            char msg[8192];
+            snprintf(msg, sizeof msg, "DIM(indicator.unknown_style|arg=%s)", arg_buf);
+            json_array_append(c, json_string("cp"));
+            json_array_append(c, json_string(msg));
+            json_array_append(c, json_string(usage_buf));
+            json_array_append(calls, c);
+        } else {
+            json_set(disp_out, "tui_status_indicator", json_string(arg_buf));
+            json_t *c = json_array();
+            json_array_append(c, json_string("persist_display_choice"));
+            json_array_append(c, json_string("display.tui_status_indicator"));
+            json_array_append(c, json_string(arg_buf));
+            json_array_append(c, json_string("indicator.label"));
+            json_array_append(c, json_string("indicator.note"));
+            json_array_append(calls, c);
+        }
+    }
+    json_set(config, "display", disp_out);
+    char *cfg_s = cc287_render_any(config);
+    char *cr = cc287_render_any(calls);
+    json_free(config);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cfg_s) + strlen(cr) + 4);
+    if (!out) { free(cfg_s); free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", cfg_s, cr);
+    free(cfg_s);
+    free(cr);
+    return out;
+}
+
+typedef struct { const char *arg; const char *tier; const char *saved; } cc287_tier_t;
+static const cc287_tier_t cc287_tiers[] = {
+    {"fast", "priority", "fast"}, {"on", "priority", "fast"},
+    {"normal", NULL, "normal"}, {"off", NULL, "normal"},
+    {"auto", "auto", "auto"}, {"cold", "cold", "cold"},
+    {"ultrafast", "ultrafast", "ultrafast"}, {"ultra", "ultrafast", "ultrafast"},
+};
+
+/* PoP: cc287_fast_cmd_json @ CLICommandsMixin._handle_fast_command
+ * fx = {cmd:str, available:bool, anthropic:bool|null, ultrafast_offered:bool,
+ *       saved:bool, model:str|null} seams -> "<tier rendered>|<calls>" */
+char *cc287_fast_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const char *tier_out = NULL;
+    char tier_buf[64];
+    tier_buf[0] = 0;
+    if (!cc287_bool_field(fx, "available")) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string("  fast.not_supported"));
+        json_array_append(calls, c);
+    } else {
+        const json_t *av = json_obj_get(fx, "anthropic");
+        const char *feature = "fast.feature_generic";
+        if (av && av->type == JSON_BOOL) feature = av->bool_val ? "fast.feature_anthropic" : "fast.feature_openai";
+        char raw_buf[4096];
+        cc287_tok_arg(cc287_str_or_empty(json_obj_get(fx, "cmd")), 0, raw_buf, sizeof raw_buf);
+        char usage_buf[256];
+        snprintf(usage_buf, sizeof usage_buf, "DIM(fast.usage)");
+        /* lower compare for status */
+        char raw_lower[4096];
+        snprintf(raw_lower, sizeof raw_lower, "%s", raw_buf);
+        for (size_t i = 0; raw_lower[i]; i++)
+            if (raw_lower[i] >= 'A' && raw_lower[i] <= 'Z') raw_lower[i] = (char)(raw_lower[i] - 'A' + 'a');
+        if (!raw_buf[0] || strcmp(raw_lower, "status") == 0) {
+            json_t *c = json_array();
+            char msg[8192];
+            snprintf(msg, sizeof msg, "ACC(fast.status|feature=%s,status=<word>)", feature);
+            json_array_append(c, json_string("cp"));
+            json_array_append(c, json_string(msg));
+            json_array_append(c, json_string(usage_buf));
+            json_array_append(calls, c);
+        } else {
+            /* split scope flags: tokens, drop --global */
+            char arg_buf[4096];
+            arg_buf[0] = 0;
+            int explicit_global = 0;
+            {
+                char rest[4096];
+                snprintf(rest, sizeof rest, "%s", raw_buf);
+                char *saveptr = NULL;
+                char *tok = strtok_r(rest, " \t", &saveptr);
+                int first = 1;
+                while (tok) {
+                    if (strcmp(tok, "--global") == 0) explicit_global = 1;
+                    else if (first) { snprintf(arg_buf, sizeof arg_buf, "%s", tok); first = 0; }
+                    tok = strtok_r(NULL, " \t", &saveptr);
+                }
+            }
+            const cc287_tier_t *tier = NULL;
+            for (size_t i = 0; i < sizeof cc287_tiers / sizeof cc287_tiers[0]; i++)
+                if (strcmp(arg_buf, cc287_tiers[i].arg) == 0) tier = &cc287_tiers[i];
+            if (!tier) {
+                json_t *c = json_array();
+                char msg[8192];
+                snprintf(msg, sizeof msg, "DIM(shared.unknown_argument|arg=%s)", arg_buf);
+                json_array_append(c, json_string("cp"));
+                json_array_append(c, json_string(msg));
+                json_array_append(c, json_string(usage_buf));
+                json_array_append(calls, c);
+            } else if (tier->tier && strcmp(tier->tier, "ultrafast") == 0 &&
+                       !cc287_bool_field(fx, "ultrafast_offered")) {
+                json_t *c = json_array();
+                const char *model = cc287_str_or_empty(json_obj_get(fx, "model"));
+                char msg[8192];
+                snprintf(msg, sizeof msg, "DIM(fast.ultrafast_not_supported|model=%s)", model[0] ? model : "?");
+                json_array_append(c, json_string("cp"));
+                json_array_append(c, json_string(msg));
+                json_array_append(c, json_string(usage_buf));
+                json_array_append(calls, c);
+            } else {
+                if (tier->tier && strcmp(tier->tier, "ultrafast") == 0) feature = "fast.feature_ultrafast";
+                snprintf(tier_buf, sizeof tier_buf, "%s", tier->tier ? tier->tier : "None");
+                tier_out = tier_buf;
+                {
+                    json_t *c = json_array();
+                    json_array_append(c, json_string("retire_agent"));
+                    json_array_append(calls, c);
+                }
+                int saved = 0;
+                if (explicit_global) {
+                    saved = cc287_bool_field(fx, "saved");
+                    json_t *c = json_array();
+                    json_array_append(c, json_string("save"));
+                    json_array_append(c, json_string("agent.service_tier"));
+                    json_array_append(c, json_string(tier->saved));
+                    json_array_append(calls, c);
+                }
+                const char *outcome = saved ? "shared.scope_saved"
+                    : explicit_global ? "shared.scope_save_failed" : "shared.scope_session";
+                char saved_up[64];
+                snprintf(saved_up, sizeof saved_up, "%s", tier->saved);
+                for (size_t i = 0; saved_up[i]; i++)
+                    if (saved_up[i] >= 'a' && saved_up[i] <= 'z') saved_up[i] = (char)(saved_up[i] - 'a' + 'A');
+                json_t *c = json_array();
+                char msg[8192];
+                snprintf(msg, sizeof msg, "ACC(fast.set_to|feature=%s,value=%s,scope=%s)", feature, saved_up, outcome);
+                json_array_append(c, json_string("cp"));
+                json_array_append(c, json_string(msg));
+                json_array_append(calls, c);
+            }
+        }
+    }
+    char *cr = cc287_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 32);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", tier_out ? tier_out : "None", cr);
+    free(cr);
+    return out;
+}
