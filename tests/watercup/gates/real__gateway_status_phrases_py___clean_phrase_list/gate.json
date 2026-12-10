@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_clean_phrase_list",
+  "c_fn": "sp78_clean_phrase_list_json",
   "py_module": "gateway/status_phrases.py",
   "py_fn": "_clean_phrase_list",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2276616c7565223a205b2268656c6c6f222c202220776f726c6420222c202268656c6c6f222c2022222c206e756c6c2c203132332c20747275652c20227878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878222c20226f6b225d7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20226e6f74616c697374227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a205b302c2066616c73652c20226b656570225d7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a205b2261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261222c202261225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/status_phrases.c"
   ],
   "cflags": [
     "-I",
@@ -26,11 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_phrases_py___clean_phrase_list"
   ],
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in gateway/status_phrases.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "PORTED (measured 2026-12-10): new sp78_*_json fixture ports in src/gateway/status_phrases.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. DUPLICATE siblings wired to the same ports also MATCH."
 }

@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gateway_status_phrases_classify_status_context",
+  "c_fn": "sp78_classify_context_json",
   "py_module": "gateway/status_phrases.py",
   "py_fn": "classify_status_context",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226b696e64223a2022686561727462656174227d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202257414954494e47227d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a2022746f6f6c5f63616c6c227d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202220205374617475732020227d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a203132337d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/status_phrases.c"
   ],
   "cflags": [
     "-I",

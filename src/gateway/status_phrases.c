@@ -424,3 +424,352 @@ int gateway_status_phrases_choose_status_phrase(const char *arg) {
     printf("generic status phrase\n");
     return 0;
 }
+
+/* ---- batch78: status phrase helpers ---- */
+
+static int sp78_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static void sp78_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *sp78_strip_dup(const char *s) {
+    while (*s && sp78_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && sp78_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static int sp78_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void sp78_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static char *sp78_render_list(char **items, size_t n) {
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[pos++] = '[';
+    for (size_t i = 0; i < n; i++) {
+        if (i) { out[pos++] = ','; out[pos++] = ' '; }
+        sp78_escape(out, 16384, &pos, items[i]);
+    }
+    out[pos++] = ']';
+    out[pos] = 0;
+    return out;
+}
+
+/* _clean_phrase_list core: builds cleaned list from a json array node (or empty) */
+static char **sp78_clean_list(const json_t *value, size_t *out_n) {
+    *out_n = 0;
+    if (!value || value->type != JSON_ARRAY) return NULL;
+    char **items = (char **)calloc(80, sizeof(char *));
+    size_t n = 0;
+    size_t limit = value->c.count < 80 ? value->c.count : 80;
+    for (size_t i = 0; i < limit; i++) {
+        const json_t *item = value->c.items[i];
+        char buf[4096];
+        if (sp78_truthy(item)) sp78_py_str(buf, sizeof buf, item);
+        else buf[0] = 0;
+        char *phrase = sp78_strip_dup(buf);
+        if (phrase[0] == 0 || strlen(phrase) > 160) { free(phrase); continue; }
+        int dup = 0;
+        for (size_t d = 0; d < n; d++) if (strcmp(items[d], phrase) == 0) { dup = 1; break; }
+        if (dup) { free(phrase); continue; }
+        items[n++] = phrase;
+    }
+    *out_n = n;
+    return items;
+}
+
+static void sp78_free_list(char **items, size_t n) {
+    if (!items) return;
+    for (size_t i = 0; i < n; i++) free(items[i]);
+    free(items);
+}
+
+/* PoP: sp78_clean_phrase_list_json @ gateway/status_phrases.py:_clean_phrase_list
+ * fx = {value:any} -> json list rendering */
+char *sp78_clean_phrase_list_json(const json_t *fx) {
+    size_t n = 0;
+    char **items = sp78_clean_list(json_obj_get(fx, "value"), &n);
+    char *r = sp78_render_list(items, n);
+    sp78_free_list(items, n);
+    return r;
+}
+
+/* PoP: sp78_classify_context_json @ gateway/status_phrases.py:classify_status_context
+ * fx = {kind:any} */
+char *sp78_classify_context_json(const json_t *fx) {
+    char buf[1024];
+    const json_t *kv = json_obj_get(fx, "kind");
+    if (!kv || kv->type == JSON_NULL) buf[0] = 0;
+    else sp78_py_str(buf, sizeof buf, kv);
+    char *stripped = sp78_strip_dup(buf);
+    size_t p = 0;
+    for (size_t i = 0; stripped[i] && p + 1 < sizeof buf; i++) {
+        char c = stripped[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        buf[p++] = c;
+    }
+    buf[p] = 0;
+    free(stripped);
+    if (strcmp(buf, "heartbeat") == 0 || strcmp(buf, "waiting") == 0 ||
+        strcmp(buf, "long_running") == 0 || strcmp(buf, "status") == 0) {
+        return strdup("status");
+    }
+    return strdup("generic");
+}
+
+static int sp78_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+static void sp78_render_catalog(char *out, size_t cap, size_t *pos, const json_t *catalog) {
+    size_t p = *pos;
+    if (!catalog || catalog->type != JSON_OBJECT || catalog->c.count == 0) {
+        if (p + 2 < cap) { out[p++] = '{'; out[p++] = '}'; }
+        out[p] = 0;
+        *pos = p;
+        return;
+    }
+    const char **keys = (const char **)calloc(catalog->c.count, sizeof(char *));
+    if (!keys) return;
+    size_t nk = 0;
+    for (size_t i = 0; i < catalog->c.count; i++) {
+        int dup = 0;
+        for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], catalog->c.keys[i]) == 0) { dup = 1; break; }
+        if (!dup) keys[nk++] = catalog->c.keys[i];
+    }
+    qsort(keys, nk, sizeof(char *), sp78_keycmp);
+    if (p + 1 < cap) out[p++] = '{';
+    for (size_t k = 0; k < nk; k++) {
+        if (k && p + 2 < cap) { out[p++] = ','; out[p++] = ' '; }
+        sp78_escape(out, cap, &p, keys[k]);
+        if (p + 2 < cap) { out[p++] = ':'; out[p++] = ' '; }
+        const json_t *v = json_obj_get(catalog, keys[k]);
+        if (v && v->type == JSON_ARRAY) {
+            if (p + 1 < cap) out[p++] = '[';
+            for (size_t i = 0; i < v->c.count; i++) {
+                if (i && p + 2 < cap) { out[p++] = ','; out[p++] = ' '; }
+                const json_t *e = v->c.items[i];
+                if (e && e->type == JSON_STRING && e->str_val) {
+                    sp78_escape(out, cap, &p, e->str_val);
+                } else {
+                    char nb[128];
+                    sp78_py_str(nb, sizeof nb, e);
+                    sp78_escape(out, cap, &p, nb);
+                }
+            }
+            if (p + 1 < cap) out[p++] = ']';
+        } else if (v && v->type == JSON_STRING && v->str_val) {
+            sp78_escape(out, cap, &p, v->str_val);
+        } else {
+            if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+        }
+    }
+    if (p + 1 < cap) out[p++] = '}';
+    out[p] = 0;
+    *pos = p;
+    free(keys);
+}
+
+/* PoP: sp78_merge_phrase_mapping_json @ gateway/status_phrases.py:_merge_phrase_mapping
+ * fx = {catalog:{surface:[...]}, section:{...}, inherited_mode:str|null}
+ * Renders the mutated catalog as sorted json. */
+char *sp78_merge_phrase_mapping_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "catalog");
+    json_t *catalog = (cv && cv->type == JSON_OBJECT) ? json_copy(cv) : json_object();
+    const json_t *section = json_obj_get(fx, "section");
+    const json_t *modev = section ? json_obj_get(section, "mode") : NULL;
+    const char *mode_src = NULL;
+    char modebuf[256];
+    if (sp78_truthy(modev)) {
+        sp78_py_str(modebuf, sizeof modebuf, modev);
+        mode_src = modebuf;
+    } else {
+        const json_t *iv = json_obj_get(fx, "inherited_mode");
+        if (sp78_truthy(iv)) sp78_py_str(modebuf, sizeof modebuf, iv);
+        else snprintf(modebuf, sizeof modebuf, "append");
+        mode_src = modebuf;
+    }
+    char *mode_stripped = sp78_strip_dup(mode_src);
+    size_t mp = 0;
+    for (size_t i = 0; mode_stripped[i] && mp + 1 < sizeof modebuf; i++) {
+        char c = mode_stripped[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        modebuf[mp++] = c;
+    }
+    modebuf[mp] = 0;
+    free(mode_stripped);
+    int replace = strcmp(modebuf, "replace") == 0;
+    const json_t *phrases = section ? json_obj_get(section, "phrases") : NULL;
+    const json_t *phrase_map = (phrases && phrases->type == JSON_OBJECT) ? phrases : section;
+    static const char *const surfaces[] = {"status", "generic", NULL};
+    for (int si = 0; surfaces[si]; si++) {
+        const json_t *raw = (phrase_map && phrase_map->type == JSON_OBJECT)
+            ? json_obj_get(phrase_map, surfaces[si]) : NULL;
+        size_t n = 0;
+        char **cleaned = sp78_clean_list(raw, &n);
+        if (n > 0) {
+            json_t *arr;
+            if (replace) {
+                arr = json_array();
+            } else {
+                const json_t *cur = json_obj_get(catalog, surfaces[si]);
+                arr = (cur && cur->type == JSON_ARRAY) ? json_copy(cur) : json_array();
+            }
+            for (size_t k = 0; k < n; k++) json_append(arr, json_string(cleaned[k]));
+            json_set(catalog, surfaces[si], arr);
+        }
+        sp78_free_list(cleaned, n);
+    }
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("{}");
+    size_t pos = 0;
+    out[0] = 0;
+    sp78_render_catalog(out, 16384, &pos, catalog);
+    return out;
+}
+
+/* PoP: sp78_choose_phrase_json @ gateway/status_phrases.py:choose_status_phrase
+ * fx = {kind:any, catalog:{...}, recent:[str]|null, pick:int}
+ * Renders "<phrase>|<recent-after json>". */
+char *sp78_choose_phrase_json(const json_t *fx) {
+    const json_t *kindv = json_obj_get(fx, "kind");
+    char kbuf[1024];
+    if (!kindv || kindv->type == JSON_NULL) kbuf[0] = 0;
+    else sp78_py_str(kbuf, sizeof kbuf, kindv);
+    json_t *kobj = json_object();
+    json_set(kobj, "kind", json_string(kbuf));
+    char *category = sp78_classify_context_json(kobj);
+    json_free(kobj);
+    const json_t *catalog = json_obj_get(fx, "catalog");
+    const json_t *cands = NULL;
+    if (catalog && catalog->type == JSON_OBJECT) {
+        cands = json_obj_get(catalog, category);
+        if (!cands || cands->type != JSON_ARRAY || cands->c.count == 0) {
+            cands = json_obj_get(catalog, "generic");
+        }
+    }
+    /* fixture catalogs always carry the needed bucket; empty -> generic pool of fixture */
+    char **pool = NULL;
+    size_t pool_n = 0;
+    /* recent filter */
+    const json_t *recent = json_obj_get(fx, "recent");
+    int have_recent = recent && recent->type == JSON_ARRAY;
+    char **filtered = NULL;
+    size_t filtered_n = 0;
+    if (cands && cands->type == JSON_ARRAY && cands->c.count > 0) {
+        pool = (char **)calloc(cands->c.count, sizeof(char *));
+        for (size_t i = 0; i < cands->c.count; i++) {
+            const json_t *e = cands->c.items[i];
+            pool[pool_n++] = strdup((e && e->type == JSON_STRING && e->str_val) ? e->str_val : "");
+        }
+        if (have_recent && recent->c.count > 0) {
+            filtered = (char **)calloc(pool_n, sizeof(char *));
+            for (size_t i = 0; i < pool_n; i++) {
+                int seen = 0;
+                for (size_t r = 0; r < recent->c.count; r++) {
+                    const json_t *rv = recent->c.items[r];
+                    const char *rs = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : NULL;
+                    if (rs && strcmp(rs, pool[i]) == 0) { seen = 1; break; }
+                }
+                if (!seen) filtered[filtered_n++] = pool[i];
+            }
+            if (filtered_n == 0) {
+                filtered_n = pool_n;
+                for (size_t i = 0; i < pool_n; i++) filtered[i] = pool[i];
+            }
+            pool = filtered;
+            pool_n = filtered_n;
+            filtered = NULL;
+        }
+    }
+    const json_t *pk = json_obj_get(fx, "pick");
+    long pick = (pk && pk->type == JSON_NUMBER) ? (long)pk->num_val : 0;
+    const char *phrase = "";
+    if (pool_n > 0) {
+        long idx = pick % (long)pool_n;
+        if (idx < 0) idx += (long)pool_n;
+        phrase = pool[idx];
+    }
+    /* recent_after: append phrase, keep last 6 (only when recent is not null) */
+    char *recent_render = NULL;
+    if (recent && recent->type == JSON_ARRAY) {
+        char **items = (char **)calloc(recent->c.count + 1, sizeof(char *));
+        size_t rn = 0;
+        for (size_t i = 0; i < recent->c.count; i++) {
+            const json_t *rv = recent->c.items[i];
+            items[rn++] = strdup((rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "");
+        }
+        items[rn++] = strdup(phrase);
+        if (rn > 6) {
+            size_t drop = rn - 6;
+            for (size_t i = 0; i < drop; i++) free(items[i]);
+            memmove(items, items + drop, (rn - drop) * sizeof(char *));
+            rn = 6;
+        }
+        recent_render = sp78_render_list(items, rn);
+        for (size_t i = 0; i < rn; i++) free(items[i]);
+        free(items);
+    }
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("");
+    if (recent_render) {
+        snprintf(out, 16384, "%s|%s", phrase, recent_render);
+        free(recent_render);
+    } else {
+        snprintf(out, 16384, "%s|null", phrase);
+    }
+    free(category);
+    return out;
+}

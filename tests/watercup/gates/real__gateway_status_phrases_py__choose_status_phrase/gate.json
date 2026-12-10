@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "choose_status_phrase",
+  "c_fn": "sp78_choose_phrase_json",
   "py_module": "gateway/status_phrases.py",
   "py_fn": "choose_status_phrase",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226b696e64223a2022686561727462656174222c2022636174616c6f67223a207b22737461747573223a205b227331222c20227332225d2c202267656e65726963223a205b226731225d7d2c2022726563656e74223a205b5d2c20227069636b223a20317d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a2022746f6f6c222c2022636174616c6f67223a207b2267656e65726963223a205b226731222c20226732222c20226733225d7d2c2022726563656e74223a205b226731225d2c20227069636b223a20307d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a2022746f6f6c222c2022636174616c6f67223a207b2267656e65726963223a205b226f6e6c79225d7d2c2022726563656e74223a205b226f6e6c79225d2c20227069636b223a20307d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a2022737461747573222c2022636174616c6f67223a207b22737461747573223a205b2261222c202262225d7d2c2022726563656e74223a205b227231222c20227232222c20227233222c20227234222c20227235222c20227236225d2c20227069636b223a20307d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a20226f74686572222c2022636174616c6f67223a207b2267656e65726963223a205b227a225d7d2c2022726563656e74223a206e756c6c2c20227069636b223a20307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/status_phrases.c"
   ],
   "cflags": [
     "-I",
@@ -26,11 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "supersedes": [
     "gateway_status_phrases_py__choose_status_phrase"
   ],
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in gateway/status_phrases.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "PORTED (measured 2026-12-10): new sp78_*_json fixture ports in src/gateway/status_phrases.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches. DUPLICATE siblings wired to the same ports also MATCH."
 }
