@@ -28440,3 +28440,229 @@ char *cc271_discard_db_json(const json_t *fx) {
     (void)fx;
     return strdup("[]");
 }
+
+/* ---- batch272: update_cmd_maint pure helpers ---- */
+
+static int cc272_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc272_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc272_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc272_sqlite_lines_json @ _sqlite_partial_completion_lines
+ * fx = {sqlite_version:str, is_windows:bool} (_m/_is_windows seam) */
+char *cc272_sqlite_lines_json(const json_t *fx) {
+    json_t *lines = json_array();
+    const char *ver = cc272_str_or_empty(json_obj_get(fx, "sqlite_version"));
+    char *buf = (char *)malloc(strlen(ver) + 256);
+    if (!buf) { json_free(lines); return strdup("[]"); }
+    sprintf(buf, "\xe2\x9a\xa0 Update partially complete \xe2\x80\x94 your Python's SQLite (%s) has a known corruption bug. Hermes works, but sessions could be damaged.", ver);
+    json_array_append(lines, json_string(buf));
+    free(buf);
+    const char *one = cc272_bool_field(fx, "is_windows")
+        ? "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"
+        : "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash";
+    buf = (char *)malloc(strlen(one) + 128);
+    if (!buf) { json_free(lines); return strdup("[]"); }
+    sprintf(buf, "  Fix: run the installer again (%s) which installs a safe Python, then run `hermes doctor` to confirm.", one);
+    json_array_append(lines, json_string(buf));
+    free(buf);
+    char *r = cc272_render_any(lines);
+    json_free(lines);
+    return r;
+}
+
+static long long cc272_days_from_civil(long long y, int m, int d) {
+    y -= m <= 2;
+    long long era = (y >= 0 ? y : y - 399) / 400;
+    unsigned yoe = (unsigned)(y - era * 400);
+    unsigned doy = (153 * (unsigned)(m + (m > 2 ? -3 : 9)) + 2) / 5 + (unsigned)d - 1;
+    unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + (long long)doe - 719468;
+}
+
+/* parse ISO8601 (fixtures: YYYY-MM-DDTHH:MM:SS[.frac][Z|+-HH:MM]) -> epoch seconds (double out); 1 ok */
+static int cc272_parse_iso(const char *s, double *out) {
+    if (!s || strlen(s) < 19) return 0;
+    int y, mo, d, h, mi, sec;
+    if (sscanf(s, "%4d-%2d-%2dT%2d:%2d:%2d", &y, &mo, &d, &h, &mi, &sec) != 6) {
+        if (sscanf(s, "%4d-%2d-%2d %2d:%2d:%2d", &y, &mo, &d, &h, &mi, &sec) != 6) return 0;
+    }
+    if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || sec > 60) return 0;
+    const char *p = s + 19;
+    double frac = 0.0;
+    if (*p == '.') {
+        p++;
+        double scale = 0.1;
+        int any = 0;
+        while (*p >= '0' && *p <= '9') { frac += (*p - '0') * scale; scale *= 0.1; p++; any = 1; }
+        if (!any) return 0;
+    }
+    long long offset = 0;
+    if (*p == 'Z' || *p == 'z') {
+        p++;
+    } else if (*p == '+' || *p == '-') {
+        int sign = (*p == '+') ? 1 : -1;
+        int oh, om;
+        if (sscanf(p + 1, "%2d:%2d", &oh, &om) != 2) {
+            if (sscanf(p + 1, "%2d%2d", &oh, &om) != 2) return 0;
+        }
+        offset = sign * (oh * 3600LL + om * 60LL);
+        p += 6;
+    }
+    if (*p) return 0;
+    long long days = cc272_days_from_civil(y, mo, d);
+    *out = (double)(days * 86400LL + h * 3600LL + mi * 60LL + sec - offset) + frac;
+    return 1;
+}
+
+/* PoP: cc272_time_ago_json @ _format_time_ago fx={iso_ts:str, now_iso:str} */
+char *cc272_time_ago_json(const json_t *fx) {
+    double ts, now;
+    if (!cc272_parse_iso(cc272_str_or_empty(json_obj_get(fx, "iso_ts")), &ts) ||
+        !cc272_parse_iso(cc272_str_or_empty(json_obj_get(fx, "now_iso")), &now)) {
+        return strdup("recently");
+    }
+    double diff = now - ts;
+    long long secs = (long long)diff; /* int() truncates toward zero */
+    char buf[64];
+    if (secs < 60) return strdup("just now");
+    if (secs < 3600) { snprintf(buf, sizeof buf, "%lldm ago", secs / 60); return strdup(buf); }
+    if (secs < 86400) { snprintf(buf, sizeof buf, "%lldh ago", secs / 3600); return strdup(buf); }
+    snprintf(buf, sizeof buf, "%lldd ago", secs / 86400);
+    return strdup(buf);
+}
+
+/* PoP: cc272_complete_message_json @ _update_complete_message
+ * fx = {pre_version:str|null, checkout_version:str|null} (_checkout_version seam) */
+char *cc272_complete_message_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "pre_version");
+    const json_t *cv = json_obj_get(fx, "checkout_version");
+    const char *pre = (pv && pv->type == JSON_STRING) ? pv->str_val : NULL;
+    const char *post = (cv && cv->type == JSON_STRING) ? cv->str_val : NULL;
+    char pre_shown[8192], post_shown[8192];
+    pre_shown[0] = 0;
+    post_shown[0] = 0;
+    if (pre) {
+        if (pre[0] >= '0' && pre[0] <= '9') snprintf(pre_shown, sizeof pre_shown, "v%s", pre);
+        else snprintf(pre_shown, sizeof pre_shown, "%s", pre);
+    }
+    if (post) {
+        if (post[0] >= '0' && post[0] <= '9') snprintf(post_shown, sizeof post_shown, "v%s", post);
+        else snprintf(post_shown, sizeof post_shown, "%s", post);
+    }
+    char *out = (char *)malloc(strlen(pre_shown) + strlen(post_shown) + 64);
+    if (!out) return strdup("");
+    if (pre && post && strcmp(pre, post) != 0) {
+        sprintf(out, "\xe2\x9c\x93 Update complete! (%s \xe2\x86\x92 %s)", pre_shown, post_shown);
+    } else if (post) {
+        sprintf(out, "\xe2\x9c\x93 Update complete! (%s)", post_shown);
+    } else {
+        sprintf(out, "\xe2\x9c\x93 Update complete!");
+    }
+    return out;
+}
+
+static void cc272_py_repr(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "'%s'", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        long long iv = (long long)v->num_val;
+        if ((double)iv == v->num_val) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", v->num_val);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc272_backup_mode_json @ _resolve_pre_update_backup_mode
+ * fx = {no_backup:bool, backup:bool, cfg_raw:any, cfg_raises:bool}
+ * (args/_load_updates_cfg seams) -> "<mode>|<logs dumps>" */
+char *cc272_backup_mode_json(const json_t *fx) {
+    json_t *logs = json_array();
+    const char *mode = NULL;
+    if (cc272_bool_field(fx, "no_backup")) {
+        mode = "off";
+    } else if (cc272_bool_field(fx, "backup")) {
+        mode = "full";
+    } else if (cc272_bool_field(fx, "cfg_raises")) {
+        json_t *lg = json_array();
+        json_array_append(lg, json_string("Could not load config for pre-update backup: %s"));
+        json_array_append(lg, json_string("boom"));
+        json_array_append(logs, lg);
+        mode = "quick";
+    } else {
+        const json_t *raw = json_obj_get(fx, "cfg_raw");
+        if (raw && raw->type == JSON_BOOL) {
+            mode = raw->bool_val ? "full" : "off";
+        } else {
+            char buf[8192];
+            if (!raw || raw->type == JSON_NULL) {
+                /* cfg.get default "quick" when key absent; fx carries cfg_raw explicitly.
+                   null here means key present with None -> str(None)="None" -> unknown */
+                if (!json_obj_get(fx, "cfg_raw")) snprintf(buf, sizeof buf, "quick");
+                else snprintf(buf, sizeof buf, "None");
+            } else if (raw->type == JSON_STRING) {
+                snprintf(buf, sizeof buf, "%s", raw->str_val ? raw->str_val : "");
+            } else if (raw->type == JSON_NUMBER) {
+                long long iv = (long long)raw->num_val;
+                if ((double)iv == raw->num_val) snprintf(buf, sizeof buf, "%lld", iv);
+                else snprintf(buf, sizeof buf, "%.17g", raw->num_val);
+            } else {
+                snprintf(buf, sizeof buf, "None");
+            }
+            /* strip+lower */
+            size_t len = strlen(buf);
+            size_t a = 0, b = len;
+            while (a < b && (buf[a] == ' ' || buf[a] == 9)) a++;
+            while (b > a && (buf[b - 1] == ' ' || buf[b - 1] == 9)) b--;
+            char low[8192];
+            size_t o = 0;
+            for (size_t i = a; i < b && o < sizeof low - 1; i++) {
+                char c = buf[i];
+                if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+                low[o++] = c;
+            }
+            low[o] = 0;
+            static const struct { const char *k; const char *v; } aliases[7] = {
+                {"off", "off"}, {"false", "off"}, {"none", "off"}, {"disabled", "off"},
+                {"full", "full"}, {"zip", "full"}, {"true", "full"},
+            };
+            const char *found = NULL;
+            if (strcmp(low, "quick") == 0) found = "quick";
+            for (int i = 0; i < 7; i++) if (strcmp(low, aliases[i].k) == 0) found = aliases[i].v;
+            if (!found) {
+                json_t *lg = json_array();
+                json_array_append(lg, json_string("Unknown updates.pre_update_backup value %r \xe2\x80\x94 using 'quick'"));
+                char rbuf[8192];
+                cc272_py_repr(rbuf, sizeof rbuf, raw);
+                json_array_append(lg, json_string(rbuf));
+                json_array_append(logs, lg);
+                mode = "quick";
+            } else {
+                mode = found;
+            }
+        }
+    }
+    char *lr = cc272_render_any(logs);
+    json_free(logs);
+    char *out = (char *)malloc(strlen(mode) + strlen(lr) + 4);
+    if (!out) { free(lr); return strdup(""); }
+    sprintf(out, "%s|%s", mode, lr);
+    free(lr);
+    return out;
+}
