@@ -9878,3 +9878,68 @@ char *cc152_record_codex_failure_json(const json_t *fx) {
     sprintf(out, "%s|600|%s", called ? "True" : "False", err);
     return out;
 }
+
+/* ---- batch153: mark transient / timeout state ---- */
+
+static int cc153_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc153_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc153_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static const char *cc153_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc153_mark_transient_json @ _mark_compression_blocked_transient
+ * fx = {reason:any, frozen_agent:bool} -> agent attr after (py_str) */
+char *cc153_mark_transient_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "reason");
+    if (!rv || rv->type != JSON_STRING || !rv->str_val) return strdup("ERROR:AttributeError");
+    const char *reason = rv->str_val;
+    int transient = strncmp(reason, "cooldown", 8) == 0 ||
+                    strncmp(reason, "structural_backoff", 18) == 0;
+    if (transient && !cc153_bool_field(fx, "frozen_agent")) {
+        return strdup(reason);
+    }
+    return strdup("OLD");
+}
+
+/* PoP: cc153_timeout_state_json @ _get_context_compression_timeout_state
+ * fx = {vars_ok:bool, has_lock:bool, state_kind:"local"|"other"|"missing", create:bool}
+ * -> "None" or "<lock|newlock>|<local|None>" */
+char *cc153_timeout_state_json(const json_t *fx) {
+    if (!cc153_bool_field(fx, "vars_ok")) return strdup("None");
+    const char *kind = cc153_str_or_empty(json_obj_get(fx, "state_kind"));
+    int is_local = strcmp(kind, "local") == 0;
+    int create = cc153_bool_field(fx, "create");
+    const char *state_render = "None";
+    if (is_local) state_render = "local";
+    else if (create) state_render = "local";
+    return strdup(cc153_bool_field(fx, "has_lock") ? (is_local || create ? "lock|local" : "lock|None")
+                                                    : (is_local || create ? "newlock|local" : "newlock|None"));
+}

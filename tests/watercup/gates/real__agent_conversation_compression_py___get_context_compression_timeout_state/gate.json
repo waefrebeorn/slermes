@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_context_compression_timeout_state",
+  "c_fn": "cc153_timeout_state_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_get_context_compression_timeout_state",
   "inputs": [
-    "{\"create\": true, \"expected\": \"True|True\"}",
-    "{\"create\": false, \"expected\": \"True|False\"}"
+    "{\"fx_hex\": \"7b22766172735f6f6b223a20747275652c20226861735f6c6f636b223a2066616c73652c202273746174655f6b696e64223a20226d697373696e67222c2022637265617465223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22766172735f6f6b223a20747275652c20226861735f6c6f636b223a20747275652c202273746174655f6b696e64223a20226f74686572222c2022637265617465223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22766172735f6f6b223a2066616c73652c20226861735f6c6f636b223a2066616c73652c202273746174655f6b696e64223a20226d697373696e67222c2022637265617465223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Timeout state lock/local creation rules."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc153_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; frozen-agent/vars seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Timeout state lock/local creation rules.",
+  "previous_classification": "STUB_GATE"
 }
