@@ -56,6 +56,7 @@
  */
 
 #include "auxiliary_client.h"
+#include <math.h>
 #include "slermes_py_helpers.h"
 #include "port_agent_secret_scope.h"
 #include "hermes_logger.h"
@@ -6395,4 +6396,232 @@ bool aux49_compression_config_claims_fast_lane_json(const json_t *fx) {
     mlow[pos] = '\0';
     if (strcmp(mlow, "") == 0 || strcmp(mlow, "auto") == 0) return false;
     return non_reasoning;
+}
+
+/* ---- batch87: auxiliary pure helpers ---- */
+
+static int ax87_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int ax87_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void ax87_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *ax87_float_render(double d) {
+    char buf[64];
+    if (isnan(d)) return strdup("nan");
+    if (isinf(d)) return strdup(d > 0 ? "inf" : "-inf");
+    int done = 0;
+    for (int prec = 15; prec <= 17 && !done; prec++) {
+        snprintf(buf, sizeof buf, "%.*g", prec, d);
+        if (strtod(buf, NULL) == d) done = 1;
+    }
+    if (!done) snprintf(buf, sizeof buf, "%.17g", d);
+    if (!strchr(buf, '.') && !strchr(buf, 'e') && !strchr(buf, 'E')) {
+        size_t len = strlen(buf);
+        if (len + 2 < sizeof buf) { buf[len] = '.'; buf[len + 1] = '0'; buf[len + 2] = 0; }
+    }
+    return strdup(buf);
+}
+
+/* PoP: ax87_coerce_timeout_json @ agent/auxiliary_client.py:_coerce_positive_timeout
+ * fx = {raw:any} -> repr(float) or "None" */
+char *ax87_coerce_timeout_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "raw");
+    if (!v) return strdup("None");
+    if (v->type == JSON_NUMBER && v->num_val > 0) return ax87_float_render(v->num_val);
+    return strdup("None");
+}
+
+/* urlparse().hostname mirror; returns 0 ok (out may be ""), -1 on ValueError (bad brackets) */
+static int ax87_hostname(const char *url, char *out, size_t cap) {
+    out[0] = 0;
+    const char *auth = NULL;
+    const char *sep = strstr(url, "://");
+    if (sep) auth = sep + 3;
+    else if (url[0] == '/' && url[1] == '/') auth = url + 2;
+    if (!auth) return 0;
+    const char *end = auth;
+    while (*end && *end != '/' && *end != '?' && *end != '#') end++;
+    /* strip userinfo */
+    const char *hostport = auth;
+    for (const char *p = auth; p < end; p++) {
+        if (*p == '@') hostport = p + 1;
+    }
+    const char *host_end = end;
+    if (hostport < end && hostport[0] == '[') {
+        const char *close = NULL;
+        for (const char *p = hostport; p < end; p++) if (*p == ']') close = p;
+        if (!close) return -1;
+        size_t len = (size_t)(close - (hostport + 1));
+        if (len >= cap) len = cap - 1;
+        memcpy(out, hostport + 1, len);
+        out[len] = 0;
+        host_end = NULL;
+    } else {
+        for (const char *p = hostport; p < end; p++) {
+            if (*p == ':') { host_end = p; break; }
+        }
+        size_t len = (size_t)(host_end - hostport);
+        if (len >= cap) len = cap - 1;
+        memcpy(out, hostport, len);
+        out[len] = 0;
+    }
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] = (char)(out[i] + 32);
+    }
+    return 0;
+}
+
+/* PoP: ax87_dual_surface_json @ agent/auxiliary_openai_url.py:_is_dual_surface_anthropic_host
+ * fx = {url:str} */
+char *ax87_dual_surface_json(const json_t *fx) {
+    const json_t *uv = json_obj_get(fx, "url");
+    const char *url = (uv && uv->type == JSON_STRING && uv->str_val) ? uv->str_val : "";
+    char host[512];
+    if (ax87_hostname(url, host, sizeof host) != 0) return strdup("False");
+    static const char *const suffixes[] = {"minimax.io", "minimax.chat", "minimaxi.com", NULL};
+    for (int i = 0; suffixes[i]; i++) {
+        size_t sl = strlen(suffixes[i]);
+        size_t hl = strlen(host);
+        if (strcmp(host, suffixes[i]) == 0) return strdup("True");
+        if (hl > sl && host[hl - sl - 1] == '.' && strcmp(host + hl - sl, suffixes[i]) == 0) {
+            return strdup("True");
+        }
+    }
+    if (strncmp(host, "api.minimax.", 12) == 0) return strdup("True");
+    return strdup("False");
+}
+
+/* urlparse().netloc.lower() mirror */
+static void ax87_netloc(const char *url, char *out, size_t cap) {
+    out[0] = 0;
+    const char *auth = NULL;
+    const char *sep = strstr(url, "://");
+    if (sep) auth = sep + 3;
+    else if (url[0] == '/' && url[1] == '/') auth = url + 2;
+    if (!auth) return;
+    const char *end = auth;
+    while (*end && *end != '/' && *end != '?' && *end != '#') end++;
+    size_t len = (size_t)(end - auth);
+    if (len >= cap) len = cap - 1;
+    memcpy(out, auth, len);
+    out[len] = 0;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] = (char)(out[i] + 32);
+    }
+}
+
+/* PoP: ax87_managed_netloc_json @ agent/auxiliary_managed_local.py:_managed_local_netloc
+ * fx = {cache_ts:num, cache_val:str, now:num, file_text:str|null, file_raises:bool} */
+char *ax87_managed_netloc_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "cache_ts");
+    const json_t *nv = json_obj_get(fx, "now");
+    double ts = (tv && tv->type == JSON_NUMBER) ? tv->num_val : 0.0;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    const json_t *cv = json_obj_get(fx, "cache_val");
+    const char *cache_val = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    if (now - ts < 15.0) return strdup(cache_val);
+    const json_t *rv = json_obj_get(fx, "file_raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("");
+    const json_t *fv = json_obj_get(fx, "file_text");
+    const char *text = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : "";
+    char *err = NULL;
+    json_t *doc = json_parse(text, &err);
+    free(err);
+    if (!doc) return strdup("");
+    const json_t *base_v = NULL;
+    if (doc->type == JSON_OBJECT && ax87_truthy(doc)) base_v = json_obj_get(doc, "base_url");
+    char base[1024];
+    if (base_v) ax87_py_str(base, sizeof base, base_v);
+    else snprintf(base, sizeof base, "");
+    char netloc[1024];
+    ax87_netloc(base, netloc, sizeof netloc);
+    json_free(doc);
+    return strdup(netloc);
+}
+
+/* PoP: ax87_event_field_json @ agent/codex_runtime.py:_event_field
+ * fx = {kind:"dict"|"attr", has_attr:bool, value:any, name:str, default:any}
+ * (dict fixtures carry value under name when has_attr) */
+char *ax87_event_field_json(const json_t *fx) {
+    const json_t *kv = json_obj_get(fx, "kind");
+    const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "attr";
+    const json_t *hv = json_obj_get(fx, "has_attr");
+    int has_attr = hv && hv->type == JSON_BOOL && hv->bool_val;
+    const json_t *value = json_obj_get(fx, "value");
+    const json_t *def = json_obj_get(fx, "default");
+    /* python None sentinel: json NULL node or absent */
+    int value_is_none = !value || value->type == JSON_NULL;
+    const json_t *result = NULL;
+    int result_is_none = 1;
+    if (has_attr && !value_is_none) {
+        result = value;
+        result_is_none = 0;
+    }
+    if (result_is_none && strcmp(kind, "dict") == 0 && has_attr) {
+        if (!value_is_none) {
+            result = value;
+            result_is_none = 0;
+        }
+    }
+    if (result_is_none && !(!has_attr)) {
+        /* dict present-null falls through to default below */
+    }
+    if (result_is_none) {
+        result = def;
+        result_is_none = !def || def->type == JSON_NULL;
+    }
+    if (result_is_none) return strdup("None");
+    if (result->type == JSON_STRING) return strdup(result->str_val ? result->str_val : "");
+    if (result->type == JSON_BOOL) return strdup(result->bool_val ? "True" : "False");
+    if (result->type == JSON_NUMBER) {
+        double d = result->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) {
+            char buf[64];
+            snprintf(buf, sizeof buf, "%lld", iv);
+            return strdup(buf);
+        }
+        return ax87_float_render(d);
+    }
+    return strdup("None");
+}
+
+/* PoP: ax87_is_auth_error_json @ tools/mcp/errors.py:_is_auth_error
+ * fx = {kind:"auth"|"http"|"other", status:number|null} */
+char *ax87_is_auth_error_json(const json_t *fx) {
+    const json_t *kv = json_obj_get(fx, "kind");
+    const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "other";
+    if (strcmp(kind, "other") != 0 && strcmp(kind, "auth") != 0 && strcmp(kind, "http") != 0) {
+        return strdup("False");
+    }
+    if (strcmp(kind, "other") == 0) return strdup("False");
+    if (strcmp(kind, "http") == 0) {
+        const json_t *sv = json_obj_get(fx, "status");
+        return strdup((sv && sv->type == JSON_NUMBER && sv->num_val == 401) ? "True" : "False");
+    }
+    return strdup("True");
 }

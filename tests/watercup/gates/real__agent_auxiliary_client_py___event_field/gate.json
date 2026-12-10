@@ -3,18 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_event_field",
+  "c_fn": "ax87_event_field_json",
   "py_module": "agent/codex_runtime.py",
   "py_fn": "_event_field",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226b696e64223a202261747472222c20226861735f61747472223a20747275652c202276616c7565223a202268656c6c6f222c20226e616d65223a202274657874222c202264656661756c74223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202261747472222c20226861735f61747472223a2066616c73652c202276616c7565223a206e756c6c2c20226e616d65223a202274657874222c202264656661756c74223a202266616c6c6261636b227d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202261747472222c20226861735f61747472223a20747275652c202276616c7565223a206e756c6c2c20226e616d65223a202274657874222c202264656661756c74223a202266616c6c6261636b227d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202264696374222c20226861735f61747472223a20747275652c202276616c7565223a2034322c20226e616d65223a2022636f756e74222c202264656661756c74223a20307d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202264696374222c20226861735f61747472223a2066616c73652c202276616c7565223a206e756c6c2c20226e616d65223a2022636f756e74222c202264656661756c74223a20377d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202264696374222c20226861735f61747472223a20747275652c202276616c7565223a206e756c6c2c20226e616d65223a2022636f756e74222c202264656661756c74223a20377d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202261747472222c20226861735f61747472223a20747275652c202276616c7565223a20747275652c20226e616d65223a2022666c6167222c202264656661756c74223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b226b696e64223a202261747472222c20226861735f61747472223a20747275652c202276616c7565223a20322e352c20226e616d65223a202273636f7265222c202264656661756c74223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/auxiliary_client.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _event_field has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ax87_*_json fixture ports in src/agent/auxiliary_client.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH 4/5; coerce gate MATCH via wc_run.py (all 7 cups identical) - its wc_fast twin-server chunk hits the documented home-resolution import trap (runtime shim extended).",
+  "previous_classification": "REAL_GAP",
   "supersedes": [
     "real__agent_codex_runtime_py___event_field"
   ]

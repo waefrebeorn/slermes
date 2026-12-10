@@ -53,9 +53,16 @@ try:
     Path.home()
 except Exception:
     _sandbox_home = os.environ.get("SLERMES_HOME") or os.environ.get("HERMES_HOME")
-    if _sandbox_home:
-        os.environ.setdefault("USERPROFILE", _sandbox_home)
-        os.environ.setdefault("HOME", _sandbox_home)
+    if not _sandbox_home:
+        # No caller-chosen sandbox either: give the import a disposable home
+        # rather than letting hermes_bootstrap sys.exit(1) the chunk (the
+        # chunk-state flip recorded above; measured on
+        # port__agent_auxiliary_client_py___coerce_positive_timeout, whose
+        # module graph resolves Path.home() at import).
+        import tempfile as _tempfile
+        _sandbox_home = _tempfile.mkdtemp(prefix="slermes-wc-home-")
+    os.environ.setdefault("USERPROFILE", _sandbox_home)
+    os.environ.setdefault("HOME", _sandbox_home)
 
 # Same import-time trap, next layer: hermes_bootstrap's activate_dependencies
 # reads the COMMITTED environment selection from <HERMES_HOME>/installs/<key>.
@@ -68,7 +75,7 @@ except Exception:
 # selects no recorded environment (pm.environments.named_install_state_dir).
 # The twin interpreter IS the quarry venv the runner named, so name the
 # sandbox as its install state when the caller did not.
-_sandbox_home = os.environ.get("SLERMES_HOME") or os.environ.get("HERMES_HOME")
+_sandbox_home = os.environ.get("SLERMES_HOME") or os.environ.get("HERMES_HOME") or os.environ.get("USERPROFILE") or os.environ.get("HOME")
 if _sandbox_home and not os.environ.get("HERMES_INSTALL_STATE_DIR"):
     os.environ["HERMES_INSTALL_STATE_DIR"] = str(Path(_sandbox_home).resolve())
 

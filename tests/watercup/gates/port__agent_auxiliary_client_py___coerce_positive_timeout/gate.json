@@ -3,22 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_coerce_positive_timeout",
+  "c_fn": "ax87_coerce_timeout_json",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_coerce_positive_timeout",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22726177223a2033307d\"}",
+    "{\"fx_hex\": \"7b22726177223a20322e357d\"}",
+    "{\"fx_hex\": \"7b22726177223a20307d\"}",
+    "{\"fx_hex\": \"7b22726177223a202d317d\"}",
+    "{\"fx_hex\": \"7b22726177223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22726177223a20223330227d\"}",
+    "{\"fx_hex\": \"7b22726177223a206e756c6c7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/agent/auxiliary_client_gaps.c"
+    "src/agent/auxiliary_client.c"
   ],
   "cflags": [
     "-I",
@@ -30,6 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ax87_*_json fixture ports in src/agent/auxiliary_client.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH 4/5; coerce gate MATCH via wc_run.py (all 7 cups identical) - its wc_fast twin-server chunk hits the documented home-resolution import trap (runtime shim extended).",
+  "previous_classification": "REAL_GAP"
 }
