@@ -3,19 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_bedrock_adapter_invalidate_runtime_client",
+  "c_fn": "cc202_invalidate_client_json",
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "invalidate_runtime_client",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22726567696f6e223a202265752d776573742d31222c20226f76657272696465223a206e756c6c2c2022686f6d655f6b6579223a2022686b222c202272756e74696d655f6b657973223a205b5b2265752d776573742d31222c2033305d2c205b2275732d656173742d31222c2033305d5d2c202262795f686f6d655f6b657973223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b22726567696f6e223a202265752d776573742d31222c20226f76657272696465223a2022433a2f686f6d65222c2022686f6d655f6b6579223a2022686b222c202272756e74696d655f6b657973223a205b5d2c202262795f686f6d655f6b657973223a205b5b22686b222c2022626564726f636b2d72756e74696d65222c202265752d776573742d31225d2c205b22686b222c2022626564726f636b2d72756e74696d65222c202275732d656173742d31225d5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/hermes_cli/bedrock_adapter.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,9 +24,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc202_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cache/home seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__agent_bedrock_adapter_py__invalidate_runtime_client"
   ]

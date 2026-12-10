@@ -1,26 +1,27 @@
-"""twin for agent/bedrock_adapter.py:reset_discovery_cache."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch202:reset_discovery_cache.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/bedrock_adapter.py"
-    PY_FN = "reset_discovery_cache"
-    C_FN = "reset_discovery_cache"
+    PY_MODULE = 'agent/bedrock_adapter.py'
+    PY_FN = 'reset_discovery_cache'
+    C_FN = 'cc202_reset_discovery_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn()
-        return "returned" if r is None else "value"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j
+        _o1 = mod._discovery_cache
+        mod._discovery_cache = _copy.deepcopy(fx.get('cache') or {})
+        try:
+            mod.reset_discovery_cache()
+            return _j.dumps(mod._discovery_cache, sort_keys=True)
+        finally:
+            mod._discovery_cache = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

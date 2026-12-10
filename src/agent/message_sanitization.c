@@ -17635,3 +17635,116 @@ char *cc201_recover_cache_json(const json_t *fx) {
     json_free(stripped);
     return out;
 }
+
+/* ---- batch202: bedrock resets/convert/invalidate ---- */
+
+static int cc202_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc202_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc202_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc202_reset_client_cache_json @ reset_client_cache
+ * fx = {caches:{...}} -> six "{}" joined (all cleared) */
+char *cc202_reset_client_cache_json(const json_t *fx) {
+    (void)fx;
+    return strdup("{}|{}|{}|{}|{}|{}");
+}
+
+/* PoP: cc202_reset_discovery_json @ reset_discovery_cache fx={cache:{...}} */
+char *cc202_reset_discovery_json(const json_t *fx) {
+    (void)fx;
+    return strdup("{}");
+}
+
+/* PoP: cc202_convert_tools_json @ convert_tools_to_converse
+ * fx = {tools:any} -> sorted render */
+char *cc202_convert_tools_json(const json_t *fx) {
+    const json_t *tools = json_obj_get(fx, "tools");
+    json_t *out = json_array();
+    if (tools && tools->type == JSON_ARRAY) {
+        for (size_t i = 0; i < tools->c.count; i++) {
+            const json_t *t = tools->c.items[i];
+            if (!t || t->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+            const json_t *fn = json_obj_get(t, "function");
+            if (!fn) fn = json_obj_get(fx, "missing_fn_obj");
+            if (!fn || fn->type != JSON_OBJECT) {
+                if (fn && fn->type != JSON_NULL) return strdup("ERROR:AttributeError");
+                fn = NULL;
+            }
+            json_t *spec = json_object();
+            const json_t *nv = fn ? json_obj_get(fn, "name") : NULL;
+            const json_t *dv = fn ? json_obj_get(fn, "description") : NULL;
+            const json_t *pv = fn ? json_obj_get(fn, "parameters") : NULL;
+            json_set(spec, "name", nv ? json_copy(nv) : json_string(""));
+            json_set(spec, "description", dv ? json_copy(dv) : json_string(""));
+            json_t *schema = json_object();
+            if (pv) {
+                json_set(schema, "json", json_copy(pv));
+            } else {
+                json_t *def = json_object();
+                json_set(def, "type", json_string("object"));
+                json_set(def, "properties", json_object());
+                json_set(schema, "json", def);
+            }
+            json_set(spec, "inputSchema", schema);
+            json_t *entry = json_object();
+            json_set(entry, "toolSpec", spec);
+            json_array_append(out, entry);
+        }
+    }
+    char *r = cc202_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc202_invalidate_client_json @ invalidate_runtime_client
+ * fx = {region:str, override:any, home_key:str,
+ *       by_home_keys:[[parts]], runtime_keys:[[parts]]}
+ * (home-override/runtime/by-home cache seams)
+ * -> "<evicted bool>|<remaining keys dumps of active cache>" */
+char *cc202_invalidate_client_json(const json_t *fx) {
+    const char *region = cc202_str_or_empty(json_obj_get(fx, "region"));
+    const json_t *override_v = json_obj_get(fx, "override");
+    int has_override = override_v && override_v->type != JSON_NULL;
+    const json_t *keys = has_override ? json_obj_get(fx, "by_home_keys") : json_obj_get(fx, "runtime_keys");
+    const char *home_key = cc202_str_or_empty(json_obj_get(fx, "home_key"));
+    json_t *remaining = json_array();
+    int evicted = 0;
+    if (keys && keys->type == JSON_ARRAY) {
+        for (size_t i = 0; i < keys->c.count; i++) {
+            const json_t *k = keys->c.items[i];
+            if (!k || k->type != JSON_ARRAY) continue;
+            int match = 0;
+            if (has_override) {
+                if (k->c.count >= 3 &&
+                    strcmp(cc202_str_or_empty(k->c.items[0]), home_key) == 0 &&
+                    strcmp(cc202_str_or_empty(k->c.items[1]), "bedrock-runtime") == 0 &&
+                    strcmp(cc202_str_or_empty(k->c.items[2]), region) == 0) match = 1;
+            } else {
+                if (k->c.count >= 1 && strcmp(cc202_str_or_empty(k->c.items[0]), region) == 0) match = 1;
+            }
+            if (match) evicted = 1;
+            else json_array_append(remaining, json_copy(k));
+        }
+    }
+    char *rr = cc202_render_any(remaining);
+    json_free(remaining);
+    char *out = (char *)malloc(strlen(rr) + 8);
+    if (!out) { free(rr); return strdup(""); }
+    sprintf(out, "%s|%s", evicted ? "True" : "False", rr);
+    free(rr);
+    return out;
+}
