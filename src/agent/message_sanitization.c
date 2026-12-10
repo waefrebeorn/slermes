@@ -29671,3 +29671,132 @@ char *cc281_wait_dbus_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch283: hermes_cli gateway scope/cmd/watchdog/name ---- */
+
+static int cc283_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc283_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc283_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc283_select_scope_json @ _select_systemd_scope
+ * fx = {system:bool, sys_exists:bool, user_exists:bool} (unit-path seam) */
+char *cc283_select_scope_json(const json_t *fx) {
+    if (cc283_bool_field(fx, "system")) return strdup("True");
+    int r = cc283_bool_field(fx, "sys_exists") && !cc283_bool_field(fx, "user_exists");
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc283_systemctl_cmd_json @ _systemctl_cmd fx={system:bool} (ensure seam)
+ * -> "<cmd dumps>|<ensure calls dumps>" */
+char *cc283_systemctl_cmd_json(const json_t *fx) {
+    json_t *cmd = json_array();
+    json_t *calls = json_array();
+    int system = cc283_bool_field(fx, "system");
+    if (!system) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("ensure"));
+        json_array_append(calls, c);
+    }
+    json_array_append(cmd, json_string("systemctl"));
+    if (!system) json_array_append(cmd, json_string("--user"));
+    char *cr = cc283_render_any(cmd);
+    char *lr = cc283_render_any(calls);
+    json_free(cmd);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + strlen(lr) + 4);
+    if (!out) { free(cr); free(lr); return strdup(""); }
+    sprintf(out, "%s|%s", cr, lr);
+    free(cr);
+    free(lr);
+    return out;
+}
+
+static int cc283_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+/* PoP: cc283_watchdog_seconds_json @ _systemd_watchdog_seconds
+ * fx = {has_home:bool, cfg_value:any, cfg_raises:bool}
+ * (home-override/load_gateway_config seams) -> "<secs>|<override calls>" */
+char *cc283_watchdog_seconds_json(const json_t *fx) {
+    json_t *calls = json_array();
+    long long result = 0;
+    if (cc283_bool_field(fx, "has_home")) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("set_override"));
+        json_array_append(calls, c);
+    }
+    if (!cc283_bool_field(fx, "cfg_raises")) {
+        const json_t *v = json_obj_get(fx, "cfg_value");
+        long long parsed = 0;
+        int have = 0;
+        if (v && v->type == JSON_NUMBER) {
+            /* isinstance int check: JSON numbers from fixtures are ints when integral;
+               floats (non-integral) are not int instances in python */
+            double d = v->num_val;
+            if ((double)(long long)d == d) { parsed = (long long)d; have = 1; }
+        } else if (v && v->type == JSON_STRING && v->str_val) {
+            const char *s = v->str_val;
+            size_t len = strlen(s);
+            size_t a = 0, b = len;
+            while (a < b && cc283_is_ws((unsigned char)s[a])) a++;
+            while (b > a && cc283_is_ws((unsigned char)s[b - 1])) b--;
+            int ascii_digit = b > a;
+            for (size_t i = a; i < b; i++) {
+                if (s[i] < '0' || s[i] > '9') { ascii_digit = 0; break; }
+            }
+            if (ascii_digit) {
+                long long val = 0;
+                int overflow = 0;
+                for (size_t i = a; i < b; i++) {
+                    val = val * 10 + (s[i] - '0');
+                    if (val > 214748364700LL) { overflow = 1; break; }
+                }
+                if (!overflow) { parsed = val; have = 1; }
+            }
+        }
+        if (have) {
+            if (parsed && !(parsed > 0 && parsed <= 2147483647LL)) result = 0;
+            else result = parsed;
+        }
+    }
+    if (cc283_bool_field(fx, "has_home")) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("reset_override"));
+        json_array_append(calls, c);
+    }
+    char *cr = cc283_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 32);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%lld|%s", result, cr);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc283_service_name_json @ get_service_name fx={suffix:str} (_profile_suffix seam) */
+char *cc283_service_name_json(const json_t *fx) {
+    const char *suffix = cc283_str_or_empty(json_obj_get(fx, "suffix"));
+    char *out;
+    if (suffix[0]) {
+        out = (char *)malloc(strlen(suffix) + 24);
+        if (!out) return strdup("");
+        sprintf(out, "hermes-gateway-%s", suffix);
+        return out;
+    }
+    return strdup("hermes-gateway");
+}
