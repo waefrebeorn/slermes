@@ -3210,3 +3210,239 @@ char *cc111_parse_provider_info_json(const json_t *fx) {
     json_free(info);
     return out;
 }
+
+/* ---- batch112: models_dev shape/merge/validate ---- */
+
+static int cc112_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* _override_int value core (warn side effect ignored) */
+static int cc112_override_int_val(const json_t *override, const char *key, long long *out) {
+    const json_t *raw = (override && override->type == JSON_OBJECT) ? json_obj_get(override, key) : NULL;
+    if (!raw || raw->type == JSON_NULL) return 0;
+    long long value = 0;
+    int ok = 0;
+    if (raw->type == JSON_BOOL) {
+        value = raw->bool_val ? 1 : 0;
+        ok = 1;
+    } else if (raw->type == JSON_NUMBER) {
+        double d = raw->num_val;
+        if (d == d && d > -9.0e18 && d < 9.0e18) { value = (long long)d; ok = 1; }
+    } else if (raw->type == JSON_STRING && raw->str_val) {
+        const char *s = raw->str_val;
+        while (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+        const char *end = s + strlen(s);
+        while (end > s && (end[-1] == ' ' || end[-1] == 9 || end[-1] == 10 || end[-1] == 13 || end[-1] == 11 || end[-1] == 12)) end--;
+        int neg = 0;
+        if (s < end && (*s == '+' || *s == '-')) { neg = (*s == '-'); s++; }
+        long long acc = 0;
+        int any = 0, bad = 0, prev_us = 0;
+        for (const char *p = s; p < end; p++) {
+            if (*p >= '0' && *p <= '9') { acc = acc * 10 + (*p - '0'); any = 1; prev_us = 0; }
+            else if (*p == '_' && any && !prev_us) { prev_us = 1; }
+            else { bad = 1; break; }
+        }
+        if (any && !bad && !prev_us) { value = neg ? -acc : acc; ok = 1; }
+    }
+    if (ok && value > 0) { *out = value; return 1; }
+    return 0;
+}
+
+static void cc112_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* builds shaped patch; returns vision presence via *has_vision/*vision */
+static json_t *cc112_shape_patch(const json_t *override, int *has_vision, int *vision) {
+    json_t *patch = json_object();
+    *has_vision = 0;
+    *vision = 0;
+    if (!override || override->type != JSON_OBJECT) return patch;
+    long long ctx = 0;
+    if (cc112_override_int_val(override, "context_window", &ctx)) {
+        json_t *limit = json_object();
+        json_set(limit, "context", json_number((double)ctx));
+        json_set(patch, "limit", limit);
+    }
+    const json_t *v = json_obj_get(override, "supports_tools");
+    if (v) json_set(patch, "tool_call", json_bool(cc112_truthy(v)));
+    v = json_obj_get(override, "supports_reasoning");
+    if (v) json_set(patch, "reasoning", json_bool(cc112_truthy(v)));
+    v = json_obj_get(override, "supports_vision");
+    if (v) {
+        *has_vision = 1;
+        *vision = cc112_truthy(v);
+        json_set(patch, "attachment", json_bool(*vision));
+    }
+    v = json_obj_get(override, "model_family");
+    if (v) {
+        char buf[8192];
+        if (cc112_truthy(v)) cc112_py_str(buf, sizeof buf, v);
+        else buf[0] = 0;
+        json_set(patch, "family", json_string(buf));
+    }
+    return patch;
+}
+
+/* PoP: cc112_validate_registry_json @ _validate_registry; fx = {data:any} */
+char *cc112_validate_registry_json(const json_t *fx) {
+    const json_t *data = json_obj_get(fx, "data");
+    int ok = data && data->type == JSON_OBJECT && data->c.count > 0;
+    return strdup(ok ? "True" : "False");
+}
+
+/* PoP: cc112_override_shape_json @ _override_to_catalog_shape
+ * fx = {override:{...}} -> "<sorted patch>|<vision: None|True|False>" */
+char *cc112_override_shape_json(const json_t *fx) {
+    int has_vision = 0, vision = 0;
+    json_t *patch = cc112_shape_patch(json_obj_get(fx, "override"), &has_vision, &vision);
+    char *rendered = (char *)malloc(65536);
+    if (!rendered) return strdup("{}|None");
+    size_t pos = 0;
+    rendered[0] = 0;
+    ms96_render_sorted(rendered, 65536, &pos, patch);
+    json_free(patch);
+    char *out = (char *)malloc(strlen(rendered) + 16);
+    if (!out) { free(rendered); return strdup(""); }
+    sprintf(out, "%s|%s", rendered, has_vision ? (vision ? "True" : "False") : "None");
+    free(rendered);
+    return out;
+}
+
+/* PoP: cc112_merge_catalog_json @ _merge_catalog_entry_with_override
+ * fx = {raw:{...}, override:{...}} -> sorted merged json */
+char *cc112_merge_catalog_json(const json_t *fx) {
+    const json_t *raw = json_obj_get(fx, "raw");
+    if (!raw || raw->type != JSON_OBJECT) return strdup("ERROR:TypeError");
+    int has_vision = 0, vision = 0;
+    json_t *shaped = cc112_shape_patch(json_obj_get(fx, "override"), &has_vision, &vision);
+    json_t *merged = json_object();
+    for (size_t i = 0; i < raw->c.count; i++) {
+        json_set(merged, raw->c.keys[i], json_copy(raw->c.items[i]));
+    }
+    json_t *limit_patch = json_copy(json_obj_get(shaped, "limit"));
+    if (limit_patch && cc112_truthy(limit_patch)) {
+        json_t *new_limit = json_object();
+        const json_t *raw_limit = json_obj_get(raw, "limit");
+        if (raw_limit && raw_limit->type == JSON_OBJECT) {
+            for (size_t i = 0; i < raw_limit->c.count; i++) {
+                json_set(new_limit, raw_limit->c.keys[i], json_copy(raw_limit->c.items[i]));
+            }
+        }
+        for (size_t i = 0; i < limit_patch->c.count; i++) {
+            json_set(new_limit, limit_patch->c.keys[i], json_copy(limit_patch->c.items[i]));
+        }
+        json_set(merged, "limit", new_limit);
+    }
+    if (limit_patch) json_free(limit_patch);
+    if (has_vision) {
+        json_t *base_mods = json_object();
+        const json_t *raw_mods = json_obj_get(raw, "modalities");
+        const json_t *raw_input = NULL;
+        if (raw_mods && raw_mods->type == JSON_OBJECT) {
+            for (size_t i = 0; i < raw_mods->c.count; i++) {
+                json_set(base_mods, raw_mods->c.keys[i], json_copy(raw_mods->c.items[i]));
+            }
+            raw_input = json_obj_get(raw_mods, "input");
+        }
+        json_t *input_mods = json_array();
+        if (raw_input && raw_input->type == JSON_ARRAY) {
+            for (size_t i = 0; i < raw_input->c.count; i++) {
+                json_append(input_mods, json_copy(raw_input->c.items[i]));
+            }
+        }
+        long img_idx = -1;
+        for (size_t i = 0; i < input_mods->c.count; i++) {
+            const json_t *p = input_mods->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, "image") == 0) { img_idx = (long)i; break; }
+        }
+        if (vision && img_idx < 0) {
+            json_append(input_mods, json_string("image"));
+        } else if (!vision && img_idx >= 0) {
+            /* list.remove: drop first occurrence */
+            for (size_t i = (size_t)img_idx + 1; i < input_mods->c.count; i++) {
+                input_mods->c.items[i - 1] = input_mods->c.items[i];
+            }
+            input_mods->c.count--;
+        }
+        json_set(base_mods, "input", input_mods);
+        json_set(merged, "modalities", base_mods);
+    }
+    if (shaped->type == JSON_OBJECT) {
+        for (size_t i = 0; i < shaped->c.count; i++) {
+            if (strcmp(shaped->c.keys[i], "limit") == 0) continue;
+            json_set(merged, shaped->c.keys[i], json_copy(shaped->c.items[i]));
+        }
+    }
+    json_free(shaped);
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("{}");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, merged);
+    json_free(merged);
+    return out;
+}
+
+/* PoP: cc112_format_capabilities_json @ ModelInfo.format_capabilities
+ * fx = {reasoning:bool, tool_call:bool, attachment:bool, structured_output:bool,
+ *       open_weights:bool, input_modalities:[str]} */
+char *cc112_format_capabilities_json(const json_t *fx) {
+    const json_t *mods = json_obj_get(fx, "input_modalities");
+    int has_mod = 0;
+    int has_image = 0, has_pdf = 0, has_audio = 0;
+    if (mods && mods->type == JSON_ARRAY) {
+        has_mod = 1;
+        for (size_t i = 0; i < mods->c.count; i++) {
+            const json_t *p = mods->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val) {
+                if (strcmp(p->str_val, "image") == 0) has_image = 1;
+                if (strcmp(p->str_val, "pdf") == 0) has_pdf = 1;
+                if (strcmp(p->str_val, "audio") == 0) has_audio = 1;
+            }
+        }
+    }
+    struct { const char *key; const char *label; int on; } flags[7];
+    const json_t *att = json_obj_get(fx, "attachment");
+    flags[0].key = "reasoning"; flags[0].label = "reasoning"; flags[0].on = cc112_truthy(json_obj_get(fx, "reasoning"));
+    flags[1].key = "tool_call"; flags[1].label = "tools"; flags[1].on = cc112_truthy(json_obj_get(fx, "tool_call"));
+    flags[2].key = "vision"; flags[2].label = "vision"; flags[2].on = cc112_truthy(att) || (has_mod && has_image);
+    flags[3].key = "pdf"; flags[3].label = "PDF"; flags[3].on = has_mod && has_pdf;
+    flags[4].key = "audio"; flags[4].label = "audio"; flags[4].on = has_mod && has_audio;
+    flags[5].key = "structured_output"; flags[5].label = "structured output"; flags[5].on = cc112_truthy(json_obj_get(fx, "structured_output"));
+    flags[6].key = "open_weights"; flags[6].label = "open weights"; flags[6].on = cc112_truthy(json_obj_get(fx, "open_weights"));
+    char *out = (char *)malloc(4096);
+    if (!out) return strdup("basic");
+    size_t pos = 0;
+    out[0] = 0;
+    int first = 1;
+    for (int i = 0; i < 7; i++) {
+        if (!flags[i].on) continue;
+        if (!first) { memcpy(out + pos, ", ", 2); pos += 2; }
+        first = 0;
+        size_t ll = strlen(flags[i].label);
+        memcpy(out + pos, flags[i].label, ll);
+        pos += ll;
+    }
+    out[pos] = 0;
+    if (first) { free(out); return strdup("basic"); }
+    return out;
+}

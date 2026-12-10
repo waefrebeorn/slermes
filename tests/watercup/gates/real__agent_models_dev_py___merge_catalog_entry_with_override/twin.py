@@ -1,28 +1,22 @@
-"""twin for agent/models_dev.py:_merge_catalog_entry_with_override."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch112:_merge_catalog_entry_with_override.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_merge_catalog_entry_with_override"
-    C_FN = "_merge_catalog_entry_with_override"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_merge_catalog_entry_with_override'
+    C_FN = 'cc112_merge_catalog_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        raw = fx.get("raw") or {"limit": {"context": 100, "output": 9}}
-        r = self._fn(raw, fx.get("override") or {"context_window": 200})
-        lim = r.get("limit") if isinstance(r, dict) else {}
-        return "%s|%s" % (lim.get("context"), lim.get("output"))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        import json as _j
+        return _j.dumps(mod._merge_catalog_entry_with_override(_copy.deepcopy(fx.get('raw') or {}), _copy.deepcopy(fx.get('override') or {})), sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

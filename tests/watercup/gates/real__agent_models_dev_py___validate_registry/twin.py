@@ -1,25 +1,20 @@
-"""twin for agent/models_dev.py:_validate_registry."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch112:_validate_registry.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_validate_registry"
-    C_FN = "_validate_registry"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_validate_registry'
+    C_FN = 'cc112_validate_registry_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("data") or {"a": 1}))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        return str(self._mod._validate_registry(_copy.deepcopy(fx.get('data'))))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

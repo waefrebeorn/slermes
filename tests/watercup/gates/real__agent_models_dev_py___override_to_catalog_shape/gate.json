@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_override_to_catalog_shape",
+  "c_fn": "cc112_override_shape_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_override_to_catalog_shape",
   "inputs": [
-    "{\"override\": {\"context_window\": 200, \"supports_tools\": true}, \"expected\": \"200|True|None\"}"
+    "{\"fx_hex\": \"7b226f76657272696465223a207b22636f6e746578745f77696e646f77223a203130303030302c2022737570706f7274735f746f6f6c73223a20747275652c2022737570706f7274735f766973696f6e223a2066616c73652c20226d6f64656c5f66616d696c79223a2022677074227d7d\"}",
+    "{\"fx_hex\": \"7b226f76657272696465223a207b22737570706f7274735f726561736f6e696e67223a20312c20226d6f64656c5f66616d696c79223a2022227d7d\"}",
+    "{\"fx_hex\": \"7b226f76657272696465223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Override to catalog shape limit arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc112_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast/wc_run MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Override to catalog shape limit arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
