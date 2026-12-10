@@ -1,33 +1,29 @@
-"""twin for agent/proxy_sources/iron_proxy.py:_management_token_path."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch190:_management_token_path.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/proxy_sources/iron_proxy.py"
-    PY_FN = "_management_token_path"
-    C_FN = "_management_token_path"
+    PY_MODULE = 'agent/proxy_sources/iron_proxy.py'
+    PY_FN = '_management_token_path'
+    C_FN = 'cc190_mgmt_token_path_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_ro = getattr(mod, "_proxy_state_dir_ro", None)
+        import pathlib as _pl
+        import hermes_constants as _hc
+        _o1 = _hc.get_hermes_home
+        _hc.get_hermes_home = lambda: _pl.Path(fx.get('home') or '')
+        _o2 = mod._proxy_state_dir_ro
         try:
-            if saved_ro is not None:
-                mod._proxy_state_dir_ro = lambda: Path(tempfile.mkdtemp())
-            return str(Path(self._fn()).name)
+            return str(mod._management_token_path())
         finally:
-            if saved_ro is not None:
-                mod._proxy_state_dir_ro = saved_ro
+            _hc.get_hermes_home = _o1
+            mod._proxy_state_dir_ro = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

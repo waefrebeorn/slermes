@@ -15825,3 +15825,98 @@ char *cc189_proxy_state_dir_json(const json_t *fx) {
     sprintf(out, "%s%sproxy", buf, sep);
     return out;
 }
+
+/* ---- batch190: iron_proxy paths / read pid ---- */
+
+static int cc190_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc190_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc190_join_win(const char *a, const char *b) {
+    char abuf[8192];
+    size_t pos = 0;
+    for (size_t i = 0; a[i] && pos < sizeof abuf - 2; i++) abuf[pos++] = a[i] == '/' ? '\\' : a[i];
+    abuf[pos] = 0;
+    const char *sep = (pos > 0 && abuf[pos - 1] == '\\') ? "" : "\\";
+    char *out = (char *)malloc(strlen(abuf) + strlen(sep) + strlen(b) + 1);
+    if (!out) return strdup("");
+    sprintf(out, "%s%s%s", abuf, sep, b);
+    return out;
+}
+
+static char *cc190_state_path(const json_t *fx, const char *name) {
+    char *p1 = cc190_join_win(cc190_str_or_empty(json_obj_get(fx, "home")), "proxy");
+    char *out = cc190_join_win(p1, name);
+    free(p1);
+    return out;
+}
+
+/* PoP: cc190_state_dir_ro_json @ _proxy_state_dir_ro fx={home:str} */
+char *cc190_state_dir_ro_json(const json_t *fx) {
+    return cc190_join_win(cc190_str_or_empty(json_obj_get(fx, "home")), "proxy");
+}
+
+/* PoP: cc190_pidfile_json @ _pidfile fx={home:str} */
+char *cc190_pidfile_json(const json_t *fx) {
+    return cc190_state_path(fx, "iron-proxy.pid");
+}
+
+/* PoP: cc190_mgmt_token_path_json @ _management_token_path fx={home:str} */
+char *cc190_mgmt_token_path_json(const json_t *fx) {
+    return cc190_state_path(fx, "management.token");
+}
+
+/* PoP: cc190_nonce_path_json @ _persisted_nonce_path fx={home:str} */
+char *cc190_nonce_path_json(const json_t *fx) {
+    return cc190_state_path(fx, "iron-proxy.nonce");
+}
+
+/* PoP: cc190_read_pid_json @ _read_pid
+ * fx = {home:str, pid_text:str|null, missing:bool}
+ * (_proxy_state_dir_ro seam; file content via twin-written pidfile) */
+char *cc190_read_pid_json(const json_t *fx) {
+    if (cc190_bool_field(fx, "missing")) return strdup("None");
+    const char *t = cc190_str_or_empty(json_obj_get(fx, "pid_text"));
+    /* utf-8-sig: strip leading BOM */
+    if ((unsigned char)t[0] == 0xEF && (unsigned char)t[1] == 0xBB && (unsigned char)t[2] == 0xBF) t += 3;
+    while (*t == ' ' || *t == 9 || *t == 10 || *t == 13 || *t == 11 || *t == 12) t++;
+    size_t len = strlen(t);
+    while (len > 0 && (t[len - 1] == ' ' || t[len - 1] == 9 || t[len - 1] == 10 ||
+                       t[len - 1] == 13 || t[len - 1] == 11 || t[len - 1] == 12)) len--;
+    char buf[256];
+    if (len >= sizeof buf) return strdup("None");
+    memcpy(buf, t, len);
+    buf[len] = 0;
+    /* Python int(): optional sign, digits, single underscores between digits */
+    size_t i = 0;
+    int neg = 0;
+    if (buf[i] == '+' || buf[i] == '-') { neg = buf[i] == '-'; i++; }
+    if (!buf[i]) return strdup("None");
+    long long val = 0;
+    int digits = 0;
+    int prev_digit = 0;
+    for (; buf[i]; i++) {
+        if (buf[i] >= '0' && buf[i] <= '9') {
+            val = val * 10 + (buf[i] - '0');
+            digits++;
+            prev_digit = 1;
+        } else if (buf[i] == '_') {
+            if (!prev_digit) return strdup("None");
+            if (!buf[i + 1] || buf[i + 1] < '0' || buf[i + 1] > '9') return strdup("None");
+            prev_digit = 0;
+        } else {
+            return strdup("None");
+        }
+    }
+    if (!digits) return strdup("None");
+    if (neg) val = -val;
+    if (val <= 0) return strdup("None");
+    char out[32];
+    snprintf(out, sizeof out, "%lld", val);
+    return strdup(out);
+}
