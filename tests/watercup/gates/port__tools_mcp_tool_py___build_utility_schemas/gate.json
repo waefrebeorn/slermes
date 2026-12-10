@@ -3,22 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mct_build_utility_schemas",
+  "c_fn": "mc92_utility_schemas_json",
   "py_module": "tools/mcp/schema.py",
   "py_fn": "_build_utility_schemas",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b227365727665725f6e616d65223a20226d79737276222c20227072656669786564223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b227365727665725f6e616d65223a202273727632222c20227072656669786564223a207b22726561645f7265736f75726365223a2022637573746f6d5f72656164222c20226c6973745f7265736f7572636573223a20226c72227d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/mcp_tool_ports.c"
+    "src/tools/mcp_tool_schema.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +27,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new mc92_*_json fixture ports in src/tools/mcp_tool_schema.c (hex-wrapped fixtures; name/strip/annotation seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE"
 }

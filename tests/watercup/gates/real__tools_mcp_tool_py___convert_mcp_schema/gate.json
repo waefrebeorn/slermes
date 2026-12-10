@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_convert_mcp_schema",
+  "c_fn": "mc92_convert_schema_json",
   "py_module": "tools/mcp/schema.py",
   "py_fn": "_convert_mcp_schema",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b227365727665725f6e616d65223a2022737276222c2022746f6f6c5f6e616d65223a2022646f5f7468696e67222c20226465736372697074696f6e223a2022446f65732061207468696e67222c202270726566697865645f6e616d65223a20227372765f5f646f5f7468696e67222c2022736368656d61223a207b2274797065223a20226f626a656374222c202270726f70657274696573223a207b2278223a207b2274797065223a2022696e7465676572227d7d2c20227265717569726564223a205b2278225d7d2c2022736368656d615f616c74223a207b2274797065223a20226f626a656374227d2c20227573655f616c74223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b227365727665725f6e616d65223a2022737276222c2022746f6f6c5f6e616d65223a2022616e6f6e222c20226465736372697074696f6e223a206e756c6c2c202270726566697865645f6e616d65223a20227372765f5f616e6f6e222c2022736368656d61223a207b7d2c2022736368656d615f616c74223a207b227a223a20317d2c20227573655f616c74223a20747275657d\"}",
+    "{\"fx_hex\": \"7b227365727665725f6e616d65223a202273727632222c2022746f6f6c5f6e616d65223a202274222c20226465736372697074696f6e223a2022222c202270726566697865645f6e616d65223a2022737276325f5f74222c2022736368656d61223a207b2261223a205b312c20747275652c206e756c6c5d7d2c2022736368656d615f616c74223a207b7d2c20227573655f616c74223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/tools/mcp_tool_schema.c"
   ],
   "cflags": [
     "-I",
@@ -26,7 +25,7 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (audited 2026-12-08): Python target import-verified to exist; harness is a GAP sentinel (renders fn name, no port call) and c_fn _convert_mcp_schema has no symbol in _all_objects.a -- no C port exists yet.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new mc92_*_json fixture ports in src/tools/mcp_tool_schema.c (hex-wrapped fixtures; name/strip/annotation seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP"
 }

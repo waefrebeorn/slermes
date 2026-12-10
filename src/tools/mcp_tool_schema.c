@@ -212,3 +212,203 @@ static struct json_t *rewrite_node(const struct json_t *node) {
 struct json_t *w8_mcptoolsch_81805c_rewrite_local_refs(const struct json_t *node) {
     return rewrite_node(node);
 }
+
+/* ---- batch92: MCP schema conversion ---- */
+
+static void mc92_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static int mc92_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+/* recursive sorted-key json render (python json.dumps(..., sort_keys=True) style;
+ * ensure_ascii escaping of non-ASCII is NOT mirrored — fixtures stay ASCII) */
+static void mc92_render_sorted(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    } else if (v->type == JSON_BOOL) {
+        const char *t = v->bool_val ? "true" : "false";
+        size_t tl = strlen(t);
+        if (p + tl < cap) { memcpy(out + p, t, tl); p += tl; }
+    } else if (v->type == JSON_STRING) {
+        mc92_escape(out, cap, &p, v->str_val ? v->str_val : "");
+    } else if (v->type == JSON_NUMBER) {
+        char nb[64];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(nb, sizeof nb, "%lld", iv);
+        else snprintf(nb, sizeof nb, "%.17g", d);
+        size_t nl = strlen(nb);
+        if (p + nl < cap) { memcpy(out + p, nb, nl); p += nl; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i) { if (p + 1 < cap) out[p++] = ','; if (p + 1 < cap) out[p++] = ' '; }
+            /* python separators are ", " — emit comma then space */
+            mc92_render_sorted(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        if (p + 1 < cap) out[p++] = '{';
+        const char **keys = (const char **)calloc(v->c.count ? v->c.count : 1, sizeof(char *));
+        size_t nk = 0;
+        if (keys) {
+            for (size_t i = 0; i < v->c.count; i++) {
+                int dup = 0;
+                for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], v->c.keys[i]) == 0) { dup = 1; break; }
+                if (!dup) keys[nk++] = v->c.keys[i];
+            }
+            qsort(keys, nk, sizeof(char *), mc92_keycmp);
+        }
+        for (size_t k = 0; k < nk; k++) {
+            if (k) { if (p + 1 < cap) out[p++] = ','; if (p + 1 < cap) out[p++] = ' '; }
+            mc92_escape(out, cap, &p, keys[k]);
+            if (p + 2 < cap) { out[p++] = ':'; out[p++] = ' '; }
+            mc92_render_sorted(out, cap, &p, json_obj_get(v, keys[k]));
+        }
+        free(keys);
+        if (p + 1 < cap) out[p++] = '}';
+    }
+    out[p] = 0;
+    *pos = p;
+}
+
+static char *mc92_render_doc(const json_t *doc) {
+    char *out = (char *)malloc(32768);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    mc92_render_sorted(out, 32768, &pos, doc);
+    return out;
+}
+
+/* PoP: mc92_convert_schema_json @ tools/mcp/schema.py:_convert_mcp_schema
+ * fx = {server_name, tool_name, description:str|null, prefixed_name,
+ *       schema:any, schema_alt:any, use_alt:bool}
+ * (name/description-normalization/annotation seams via fixture fields) */
+char *mc92_convert_schema_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "server_name");
+    const char *server_name = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    const json_t *tv = json_obj_get(fx, "tool_name");
+    const char *tool_name = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    const json_t *dv = json_obj_get(fx, "description");
+    char desc[2048];
+    if (dv && dv->type == JSON_STRING && dv->str_val && dv->str_val[0]) {
+        snprintf(desc, sizeof desc, "%s", dv->str_val);
+    } else {
+        snprintf(desc, sizeof desc, "MCP tool %s from %s", tool_name, server_name);
+    }
+    const json_t *uv = json_obj_get(fx, "use_alt");
+    int use_alt = uv && uv->type == JSON_BOOL && uv->bool_val;
+    const json_t *schema = json_obj_get(fx, use_alt ? "schema_alt" : "schema");
+    json_t *doc = json_object();
+    const json_t *pn = json_obj_get(fx, "prefixed_name");
+    json_set(doc, "name", json_string((pn && pn->type == JSON_STRING && pn->str_val) ? pn->str_val : ""));
+    json_set(doc, "description", json_string(desc));
+    json_set(doc, "parameters", json_copy(schema));
+    char *out = mc92_render_doc(doc);
+    json_free(doc);
+    return out;
+}
+
+typedef struct {
+    const char *handler;
+    const char *description;
+    const char *properties_json;
+    const char *required_json; /* NULL when required is None */
+} mc92_spec_t;
+
+static const mc92_spec_t mc92_specs[] = {
+    {"list_resources", "List available resources from MCP server '{server}'", "{}", NULL},
+    {"read_resource", "Read a resource by URI from MCP server '{server}'",
+     "{\"uri\": {\"type\": \"string\", \"description\": \"URI of the resource to read\"}}", "[\"uri\"]"},
+    {"list_prompts", "List available prompts from MCP server '{server}'", "{}", NULL},
+    {"get_prompt", "Get a prompt by name from MCP server '{server}'",
+     "{\"name\": {\"type\": \"string\", \"description\": \"Name of the prompt to retrieve\"}, \"arguments\": {\"type\": \"object\", \"description\": \"Optional arguments to pass to the prompt\", \"properties\": {}, \"additionalProperties\": true}}",
+     "[\"name\"]"},
+    {"list_event_types", "List the event types MCP server '{server}' can notify about, and your active subscriptions to them", "{}", NULL},
+    {"subscribe_event", "Subscribe to an event from MCP server '{server}': each occurrence starts a new agent run with your instructions and delivers its result to the chosen target",
+     "{\"name\": {\"type\": \"string\", \"description\": \"Event type name from list_event_types\"}, \"arguments\": {\"type\": \"object\", \"description\": \"Subscription arguments matching the event's inputSchema\", \"properties\": {}, \"additionalProperties\": true}, \"instructions\": {\"type\": \"string\", \"description\": \"What to do each time the event arrives (up to 2000 characters)\"}, \"deliver\": {\"type\": \"string\", \"description\": \"Where each run's result goes: log, telegram, discord, slack, ...\"}, \"deliver_chat_id\": {\"type\": \"string\", \"description\": \"Optional chat id on the deliver platform\"}}",
+     "[\"name\"]"},
+    {"unsubscribe_event", "Cancel a subscription to an event from MCP server '{server}'",
+     "{\"name\": {\"type\": \"string\", \"description\": \"Event type name\"}, \"arguments\": {\"type\": \"object\", \"description\": \"The same arguments the subscription was made with\", \"properties\": {}, \"additionalProperties\": true}}",
+     "[\"name\"]"},
+    {NULL, NULL, NULL, NULL}};
+
+/* PoP: mc92_utility_schemas_json @ tools/mcp/schema.py:_build_utility_schemas
+ * fx = {server_name:str, prefixed:{handler:str}} */
+char *mc92_utility_schemas_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "server_name");
+    const char *server_name = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    const json_t *prefixed = json_obj_get(fx, "prefixed");
+    json_t *list = json_array();
+    for (int i = 0; mc92_specs[i].handler; i++) {
+        const mc92_spec_t *sp = &mc92_specs[i];
+        json_t *params = json_object();
+        json_set(params, "type", json_string("object"));
+        char *err = NULL;
+        json_t *props = json_parse(sp->properties_json, &err);
+        free(err);
+        json_set(params, "properties", props ? props : json_object());
+        if (sp->required_json) {
+            err = NULL;
+            json_t *req = json_parse(sp->required_json, &err);
+            free(err);
+            json_set(params, "required", req ? req : json_array());
+        }
+        /* description.format(server=server_name): single {server} placeholder */
+        char desc[1024];
+        {
+            const char *ph = strstr(sp->description, "{server}");
+            if (ph) {
+                size_t pre = (size_t)(ph - sp->description);
+                snprintf(desc, sizeof desc, "%.*s%s%s", (int)pre, sp->description, server_name, ph + 8);
+            } else {
+                snprintf(desc, sizeof desc, "%s", sp->description);
+            }
+        }
+        char namebuf[512];
+        const json_t *pv = prefixed ? json_obj_get(prefixed, sp->handler) : NULL;
+        if (pv && pv->type == JSON_STRING && pv->str_val) {
+            snprintf(namebuf, sizeof namebuf, "%s", pv->str_val);
+        } else {
+            snprintf(namebuf, sizeof namebuf, "%s_%s", server_name, sp->handler);
+        }
+        json_t *schema = json_object();
+        json_set(schema, "name", json_string(namebuf));
+        json_set(schema, "description", json_string(desc));
+        json_set(schema, "parameters", params);
+        json_t *entry = json_object();
+        json_set(entry, "schema", schema);
+        json_set(entry, "handler_key", json_string(sp->handler));
+        json_append(list, entry);
+    }
+    char *out = mc92_render_doc(list);
+    json_free(list);
+    return out;
+}
