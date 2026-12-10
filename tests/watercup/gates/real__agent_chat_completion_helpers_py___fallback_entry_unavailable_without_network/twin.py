@@ -1,36 +1,33 @@
-"""twin for agent/chat_completion_helpers.py:_fallback_entry_unavailable_without_network."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch132:_fallback_entry_unavailable_without_network.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/chat_completion_helpers.py"
-    PY_FN = "_fallback_entry_unavailable_without_network"
-    C_FN = "_fallback_entry_unavailable_without_network"
+    PY_MODULE = 'agent/chat_completion_helpers.py'
+    PY_FN = '_fallback_entry_unavailable_without_network'
+    C_FN = 'cc132_fallback_unavailable_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.auth")
-        stub.get_provider_auth_state = lambda pid: {}
-        saved_auth = sys.modules.get("hermes_cli.auth")
-        agent = types.SimpleNamespace()
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        import hermes_cli.auth as _auth
+        _o1 = _auth.get_provider_auth_state
+        def _fake(provider):
+            if fx.get('auth_raises'):
+                raise RuntimeError('boom')
+            _s = _copy.deepcopy(fx.get('auth_state'))
+            return _s
+        _auth.get_provider_auth_state = _fake
         try:
-            sys.modules["hermes_cli.auth"] = stub
-            return str(self._fn(agent, fx.get("fb") or {"provider": "nous"}))
+            _r = mod._fallback_entry_unavailable_without_network(None, _copy.deepcopy(fx.get('fb') or {}))
+            return _r if isinstance(_r, str) else str(_r)
         finally:
-            if saved_auth is None:
-                sys.modules.pop("hermes_cli.auth", None)
-            else:
-                sys.modules["hermes_cli.auth"] = saved_auth
+            _auth.get_provider_auth_state = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

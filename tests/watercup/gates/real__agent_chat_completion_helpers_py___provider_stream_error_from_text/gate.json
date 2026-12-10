@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_provider_stream_error_from_text",
+  "c_fn": "cc132_stream_error_from_text_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_provider_stream_error_from_text",
   "inputs": [
-    "{\"text\": \"\", \"finish_reason\": null}"
+    "{\"fx_hex\": \"7b2274657874223a20226576656e743a206572726f725c6e646174613a207b5c226d6573736167655c223a205c22626f6f6d5c222c205c22636f64655c223a203432397d5c6e5c6e222c202266696e6973685f726561736f6e223a20226572726f72227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a20227b5c226d6573736167655c223a205c22706c61696e206661696c5c222c205c227374617475735f636f64655c223a203530337d222c202266696e6973685f726561736f6e223a202273746f70227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a20227b5c226d6573736167655c223a205c22706c61696e206661696c5c222c205c227374617475735f636f64655c223a203530337d222c202266696e6973685f726561736f6e223a20226572726f72227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a20226a75737420736f6d652073747265616d65642074657874222c202266696e6973685f726561736f6e223a20226572726f725f66696e697368227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a2022222c202266696e6973685f726561736f6e223a20226572726f72227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Provider stream error from text empty arm.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc132_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; auth-state seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

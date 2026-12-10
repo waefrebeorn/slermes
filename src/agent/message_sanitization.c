@@ -6351,3 +6351,225 @@ char *cc131_validated_provider_sort_json(const json_t *fx) {
     if (!hit) { free(stripped); return strdup("None"); }
     return stripped;
 }
+
+/* ---- batch132: provider stream error from text / fallback unavailable ---- */
+
+static int cc132_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc132_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc132_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc132_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc132_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc132_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return NULL;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+    }
+    return out;
+}
+
+static void cc132_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int cc132_has_error_shape(const json_t *payload) {
+    if (!payload || payload->type != JSON_OBJECT) return 0;
+    const json_t *err = json_obj_get(payload, "error");
+    if (err && (err->type == JSON_OBJECT || err->type == JSON_STRING)) return 1;
+    if (!cc132_truthy(json_obj_get(payload, "message"))) return 0;
+    if (cc132_truthy(json_obj_get(payload, "code"))) return 1;
+    if (cc132_truthy(json_obj_get(payload, "error_code"))) return 1;
+    long long dummy = 0;
+    return cc130_status_from_payload(payload, &dummy);
+}
+
+static json_t *cc132_parse_rendered(const char *rendered) {
+    char *err = NULL;
+    json_t *v = json_parse(rendered, &err);
+    free(err);
+    return v;
+}
+
+static char *cc132_render_error(const json_t *payload, int has_sc, long long sc, const char *raw_text) {
+    json_t *fx2 = json_object();
+    json_set(fx2, "payload", json_copy(payload));
+    json_set(fx2, "status_code", has_sc ? json_number((double)sc) : json_null());
+    char *body = cc131_provider_error_body_json(fx2);
+    json_free(fx2);
+    char scbuf[32];
+    if (has_sc) snprintf(scbuf, sizeof scbuf, "%lld", sc);
+    else snprintf(scbuf, sizeof scbuf, "None");
+    char *out = (char *)malloc(strlen(body) + strlen(raw_text) + 48);
+    if (!out) { free(body); return strdup("None"); }
+    sprintf(out, "%s|%s|%s", scbuf, body, raw_text);
+    free(body);
+    return out;
+}
+
+/* PoP: cc132_stream_error_from_text_json @ _provider_stream_error_from_text
+ * fx = {text:any, finish_reason:any} (response/headers seam unrendered)
+ * -> "<status>|<sorted body>|<raw text>" or "None" */
+char *cc132_stream_error_from_text_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    if (!cc132_truthy(tv)) return strdup("None");
+    if (tv->type != JSON_STRING || !tv->str_val) return strdup("ERROR:AttributeError");
+    const char *text = tv->str_val;
+    const json_t *fr = json_obj_get(fx, "finish_reason");
+    char frbuf[8192];
+    if (cc132_truthy(fr)) cc132_py_str(frbuf, sizeof frbuf, fr);
+    else frbuf[0] = 0;
+    /* str(None or "") -> "" handled: falsy finish -> "" */
+    char *fr_lower = cc132_lower_dup(frbuf);
+    int finish_ok = fr_lower && (strcmp(fr_lower, "error") == 0 || strcmp(fr_lower, "error_finish") == 0);
+    free(fr_lower);
+    if (!finish_ok) return strdup("None");
+
+    /* events via cc130 renderer round-trip */
+    char *events_rendered = cc130_parse_sse_events(text);
+    json_t *events = cc132_parse_rendered(events_rendered);
+    free(events_rendered);
+    if (events && events->type == JSON_ARRAY) {
+        for (size_t i = 0; i < events->c.count; i++) {
+            const json_t *event = events->c.items[i];
+            if (!event || event->type != JSON_OBJECT) continue;
+            const json_t *ev_v = json_obj_get(event, "event");
+            char evbuf[8192];
+            if (cc132_truthy(ev_v)) cc132_py_str(evbuf, sizeof evbuf, ev_v);
+            else evbuf[0] = 0;
+            char *ev_stripped = cc132_strip_dup(evbuf);
+            char *ev_lower = cc132_lower_dup(ev_stripped);
+            free(ev_stripped);
+            int is_error_event = ev_lower && strcmp(ev_lower, "error") == 0;
+            free(ev_lower);
+            const json_t *data_v = json_obj_get(event, "data");
+            json_t *fxj = json_object();
+            json_set(fxj, "text", json_copy(data_v));
+            char *payload_rendered = cc129_json_object_from_text_json(fxj);
+            json_free(fxj);
+            json_t *payload = cc132_parse_rendered(payload_rendered);
+            int payload_is_none = !payload || payload->type == JSON_NULL;
+            free(payload_rendered);
+            if (payload_is_none) {
+                if (payload) json_free(payload);
+                payload = json_object();
+            }
+            long long sc = 0;
+            int has_sc = 0;
+            const json_t *ev_sc = json_obj_get(event, "status_code");
+            if (ev_sc && ev_sc->type == JSON_NUMBER && ev_sc->num_val != 0.0) {
+                /* python: event.get("status_code") or _status_code_from_payload(payload) */
+                sc = (long long)ev_sc->num_val;
+                has_sc = 1;
+            } else {
+                has_sc = cc130_status_from_payload(payload, &sc);
+            }
+            int qualifies = (has_sc && sc >= 400) || is_error_event || cc132_has_error_shape(payload);
+            if (qualifies) {
+                char *out = cc132_render_error(payload, has_sc, sc, text);
+                json_free(payload);
+                json_free(events);
+                return out;
+            }
+            json_free(payload);
+        }
+    }
+    if (events) json_free(events);
+
+    json_t *fxj = json_object();
+    json_set(fxj, "text", json_string(text));
+    char *payload_rendered = cc129_json_object_from_text_json(fxj);
+    json_free(fxj);
+    json_t *payload = cc132_parse_rendered(payload_rendered);
+    int payload_is_none = !payload || payload->type == JSON_NULL;
+    free(payload_rendered);
+    if (!payload_is_none) {
+        long long sc = 0;
+        int has_sc = cc130_status_from_payload(payload, &sc);
+        char *out = cc132_render_error(payload, has_sc, sc, text);
+        json_free(payload);
+        return out;
+    }
+    if (payload) json_free(payload);
+    char *stripped = cc132_strip_dup(text);
+    int nonempty = stripped[0] != 0;
+    free(stripped);
+    if (nonempty) {
+        json_t *empty = json_object();
+        char *out = cc132_render_error(empty, 0, 0, text);
+        json_free(empty);
+        return out;
+    }
+    return strdup("None");
+}
+
+/* PoP: cc132_fallback_unavailable_json @ _fallback_entry_unavailable_without_network
+ * fx = {fb:{...}, auth_state:any, auth_raises:bool, auth_exc_name:str} (auth seam) */
+char *cc132_fallback_unavailable_json(const json_t *fx) {
+    const json_t *fb = json_obj_get(fx, "fb");
+    if (!fb || fb->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    const json_t *pv = json_obj_get(fb, "provider");
+    char pbuf[8192];
+    if (cc132_truthy(pv)) cc132_py_str(pbuf, sizeof pbuf, pv);
+    else pbuf[0] = 0;
+    char *p_stripped = cc132_strip_dup(pbuf);
+    char *p_lower = cc132_lower_dup(p_stripped);
+    free(p_stripped);
+    int is_nous = p_lower && strcmp(p_lower, "nous") == 0;
+    free(p_lower);
+    if (!is_nous) return strdup("None");
+    const json_t *rv = json_obj_get(fx, "auth_raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) {
+        const json_t *nv = json_obj_get(fx, "auth_exc_name");
+        const char *nm = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "Exception";
+        char *out = (char *)malloc(strlen(nm) + 32);
+        if (!out) return strdup("None");
+        sprintf(out, "nous_auth_unreadable:%s", nm);
+        return out;
+    }
+    const json_t *state = json_obj_get(fx, "auth_state");
+    int has_token = 0;
+    if (state && state->type == JSON_OBJECT) {
+        const char *keys[2] = {"access_token", "refresh_token"};
+        for (int i = 0; i < 2; i++) {
+            const json_t *t = json_obj_get(state, keys[i]);
+            if (t && t->type == JSON_STRING && t->str_val) {
+                char *stripped = cc132_strip_dup(t->str_val);
+                if (stripped[0]) has_token = 1;
+                free(stripped);
+            }
+        }
+    }
+    return strdup(has_token ? "None" : "nous_token_missing");
+}
