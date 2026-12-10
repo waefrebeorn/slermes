@@ -1496,3 +1496,313 @@ char *ms99_close_interrupted_json(const json_t *fx) {
     json_free(messages);
     return out;
 }
+
+/* ---- batch100: _repair_tool_call_arguments ---- */
+
+static int mr100_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int mr100_is_re_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 12 || c == 11;
+}
+
+static char *mr100_strip_dup(const char *s) {
+    while (*s && mr100_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && mr100_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* strict loads_ok: reject raw control chars inside strings (python strict), then parse */
+static int mr100_loads_ok(const char *s) {
+    int in_string = 0;
+    for (size_t i = 0; s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (in_string && c == 92 && s[i + 1]) { i++; continue; }
+        if (c == '"') in_string = !in_string;
+        else if (in_string && c < 0x20) return 0;
+    }
+    char *err = NULL;
+    json_t *doc = json_parse(s, &err);
+    free(err);
+    if (!doc) return 0;
+    json_free(doc);
+    return 1;
+}
+
+static void mr100_escape_ascii(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    size_t i = 0;
+    while (s && s[i]) {
+        unsigned char c = (unsigned char)s[i];
+        if (c < 0x80) {
+            char tmp[16];
+            const char *rep = NULL;
+            char one[2];
+            one[0] = (char)c; one[1] = 0;
+            if (c == '"') rep = "\\\"";
+            else if (c == 92) rep = "\\\\";
+            else if (c == 10) rep = "\\n";
+            else if (c == 13) rep = "\\r";
+            else if (c == 9) rep = "\\t";
+            else if (c == 8) rep = "\\b";
+            else if (c == 12) rep = "\\f";
+            else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+            else rep = one;
+            size_t rl = strlen(rep);
+            if (p + rl < cap) { memcpy(out + p, rep, rl); p += rl; }
+            i++;
+        } else {
+            unsigned long cp = c;
+            size_t clen = 1;
+            if (c >= 0xC2 && c <= 0xDF && s[i + 1]) { cp = ((c & 0x1F) << 6) | ((unsigned char)s[i + 1] & 0x3F); clen = 2; }
+            else if (c >= 0xE0 && c <= 0xEF && s[i + 1] && s[i + 2]) { cp = ((c & 0x0F) << 12) | (((unsigned char)s[i + 1] & 0x3F) << 6) | ((unsigned char)s[i + 2] & 0x3F); clen = 3; }
+            else if (c >= 0xF0 && c <= 0xF4 && s[i + 1] && s[i + 2] && s[i + 3]) { cp = ((c & 0x07) << 18) | (((unsigned char)s[i + 1] & 0x3F) << 12) | (((unsigned char)s[i + 2] & 0x3F) << 6) | ((unsigned char)s[i + 3] & 0x3F); clen = 4; }
+            char tmp[32];
+            if (cp > 0xFFFF) {
+                unsigned long hi = 0xD800 + ((cp - 0x10000) >> 10);
+                unsigned long lo = 0xDC00 + ((cp - 0x10000) & 0x3FF);
+                snprintf(tmp, sizeof tmp, "\\u%04x\\u%04x", (unsigned)hi, (unsigned)lo);
+            } else {
+                snprintf(tmp, sizeof tmp, "\\u%04x", (unsigned)cp);
+            }
+            size_t tl = strlen(tmp);
+            if (p + tl < cap) { memcpy(out + p, tmp, tl); p += tl; }
+            i += clen;
+        }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static void mr100_float_repr(char *out, size_t cap, double d) {
+    int done = 0;
+    for (int prec = 15; prec <= 17 && !done; prec++) {
+        snprintf(out, cap, "%.*g", prec, d);
+        if (strtod(out, NULL) == d) done = 1;
+    }
+    if (!done) snprintf(out, cap, "%.17g", d);
+    if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E')) {
+        size_t len = strlen(out);
+        if (len + 2 < cap) { out[len] = '.'; out[len + 1] = '0'; out[len + 2] = 0; }
+    }
+}
+
+/* compact dumps separators=(",",":") ensure_ascii=True estimare (insertion order) */
+static void mr100_compact_ascii(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    } else if (v->type == JSON_BOOL) {
+        const char *t = v->bool_val ? "true" : "false";
+        size_t tl = strlen(t);
+        if (p + tl < cap) { memcpy(out + p, t, tl); p += tl; }
+    } else if (v->type == JSON_STRING) {
+        mr100_escape_ascii(out, cap, &p, v->str_val ? v->str_val : "");
+    } else if (v->type == JSON_NUMBER) {
+        char nb[64];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(nb, sizeof nb, "%lld", iv);
+        else mr100_float_repr(nb, sizeof nb, d);
+        size_t nl = strlen(nb);
+        if (p + nl < cap) { memcpy(out + p, nb, nl); p += nl; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i && p + 1 < cap) out[p++] = ',';
+            mr100_compact_ascii(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        if (p + 1 < cap) out[p++] = '{';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i && p + 1 < cap) out[p++] = ',';
+            mr100_escape_ascii(out, cap, &p, v->c.keys[i]);
+            if (p + 1 < cap) out[p++] = ':';
+            mr100_compact_ascii(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = '}';
+    }
+    out[p] = 0;
+    *pos = p;
+}
+
+static char *mr100_rebalance(const char *raw) {
+    size_t n = strlen(raw);
+    char *out = (char *)malloc(n * 2 + 16);
+    if (!out) return NULL;
+    char *stack = (char *)malloc(n + 1);
+    if (!stack) { free(out); return NULL; }
+    size_t sp = 0;
+    size_t oi = 0;
+    int in_string = 0;
+    size_t i = 0;
+    while (i < n) {
+        char ch = raw[i];
+        if (in_string) {
+            if (ch == 92 && i + 1 < n) {
+                out[oi++] = raw[i];
+                out[oi++] = raw[i + 1];
+                i += 2;
+                continue;
+            }
+            if (ch == '"') in_string = 0;
+        } else if (ch == '"') {
+            in_string = 1;
+        } else if (ch == '{' || ch == '[') {
+            stack[sp++] = ch;
+        } else if ((ch == '}' || ch == ']')) {
+            int present = 0;
+            for (size_t k = 0; k < sp; k++) {
+                char want = stack[k] == '{' ? '}' : ']';
+                if (want == ch) present = 1;
+            }
+            if (present) {
+                while (sp > 0) {
+                    char want = stack[sp - 1] == '{' ? '}' : ']';
+                    if (want == ch) break;
+                    out[oi++] = want;
+                    sp--;
+                }
+                if (sp > 0) sp--;
+            }
+        }
+        out[oi++] = ch;
+        i++;
+    }
+    if (in_string) {
+        free(out);
+        free(stack);
+        return NULL;
+    }
+    while (sp > 0) {
+        sp--;
+        out[oi++] = stack[sp] == '{' ? '}' : ']';
+    }
+    out[oi] = 0;
+    free(stack);
+    return out;
+}
+
+static char *mr100_trailing_comma_sub(const char *s) {
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return strdup("");
+    size_t oi = 0;
+    size_t i = 0;
+    while (i < n) {
+        if (s[i] == ',') {
+            size_t j = i + 1;
+            while (j < n && mr100_is_re_ws((unsigned char)s[j])) j++;
+            if (j < n && (s[j] == '}' || s[j] == ']')) {
+                i = j;
+                continue;
+            }
+        }
+        out[oi++] = s[i++];
+    }
+    out[oi] = 0;
+    return out;
+}
+
+static char *mr100_escape_invalid(const char *raw) {
+    size_t n = strlen(raw);
+    char *out = (char *)malloc(n * 6 + 1);
+    if (!out) return strdup("");
+    size_t oi = 0;
+    int in_string = 0;
+    size_t i = 0;
+    while (i < n) {
+        unsigned char ch = (unsigned char)raw[i];
+        if (in_string && ch == 92 && i + 1 < n) {
+            out[oi++] = raw[i];
+            out[oi++] = raw[i + 1];
+            i += 2;
+            continue;
+        }
+        if (ch == '"') in_string = !in_string;
+        if (in_string && ch < 0x20) {
+            char tmp[8];
+            snprintf(tmp, sizeof tmp, "\\u%04x", ch);
+            size_t tl = strlen(tmp);
+            memcpy(out + oi, tmp, tl);
+            oi += tl;
+        } else {
+            out[oi++] = raw[i];
+        }
+        i++;
+    }
+    out[oi] = 0;
+    return out;
+}
+
+static long mr100_count_char(const char *s, char c) {
+    long n = 0;
+    for (size_t i = 0; s[i]; i++) if (s[i] == c) n++;
+    return n;
+}
+
+/* PoP: mr100_repair_args_json @ agent/message_sanitization.py:_repair_tool_call_arguments
+ * fx = {raw_args:str, tool_name:str} (libjson parse as loads; strictness shim above) */
+char *mr100_repair_args_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "raw_args");
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    char *raw_stripped = mr100_strip_dup(raw);
+    if (!raw_stripped[0] || strcmp(raw_stripped, "None") == 0) {
+        free(raw_stripped);
+        return strdup("{}");
+    }
+    /* Pass 0 */
+    {
+        char *err = NULL;
+        json_t *doc = json_parse(raw_stripped, &err);
+        free(err);
+        if (doc) {
+            char *buf = (char *)malloc(262144);
+            if (!buf) { json_free(doc); free(raw_stripped); return strdup("{}"); }
+            size_t pos = 0;
+            buf[0] = 0;
+            mr100_compact_ascii(buf, 262144, &pos, doc);
+            json_free(doc);
+            free(raw_stripped);
+            return buf;
+        }
+    }
+    char *fixed = mr100_trailing_comma_sub(raw_stripped);
+    char *rebalanced = mr100_rebalance(fixed);
+    if (rebalanced) {
+        free(fixed);
+        fixed = rebalanced;
+    }
+    for (int iter = 0; iter < 50; iter++) {
+        if (mr100_loads_ok(fixed)) break;
+        size_t fl = strlen(fixed);
+        int excess = 0;
+        if (fl > 0 && fixed[fl - 1] == '}' && mr100_count_char(fixed, '}') > mr100_count_char(fixed, '{')) excess = 1;
+        if (fl > 0 && fixed[fl - 1] == ']' && mr100_count_char(fixed, ']') > mr100_count_char(fixed, '[')) excess = 1;
+        if (!excess) break;
+        fixed[fl - 1] = 0;
+    }
+    if (mr100_loads_ok(fixed)) {
+        free(raw_stripped);
+        return fixed;
+    }
+    char *escaped = mr100_escape_invalid(fixed);
+    if (strcmp(escaped, fixed) != 0 && mr100_loads_ok(escaped)) {
+        free(fixed);
+        free(raw_stripped);
+        return escaped;
+    }
+    free(escaped);
+    free(fixed);
+    free(raw_stripped);
+    return strdup("{}");
+}

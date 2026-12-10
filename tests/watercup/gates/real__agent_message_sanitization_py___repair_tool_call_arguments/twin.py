@@ -1,27 +1,20 @@
-"""twin for agent/message_sanitization.py:_repair_tool_call_arguments."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch100:_repair_tool_call_arguments.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/message_sanitization.py"
-    PY_FN = "_repair_tool_call_arguments"
-    C_FN = "_repair_tool_call_arguments"
+    PY_MODULE = 'agent/message_sanitization.py'
+    PY_FN = '_repair_tool_call_arguments'
+    C_FN = 'mr100_repair_args_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("raw") or "", fx.get("tool_name") or "t"))
-
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        from agent.message_sanitization import _repair_tool_call_arguments as _f
+        return _f(fx.get('raw_args') or '', fx.get('tool_name') or '?')
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

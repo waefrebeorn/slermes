@@ -3,14 +3,27 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_repair_tool_call_arguments",
+  "c_fn": "mr100_repair_args_json",
   "py_module": "agent/message_sanitization.py",
   "py_fn": "_repair_tool_call_arguments",
   "inputs": [
-    "{\"raw\": \"{\\\"a\\\": 1,}\", \"tool_name\": \"t\", \"expected\": \"{\\\"a\\\": 1}\"}"
+    "{\"fx_hex\": \"7b227261775f61726773223a20227b5c22615c223a20312c205c22625c223a205c22785c227d222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20227b5c22615c223a205c22785c7530303031795c227d222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20224e6f6e65222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a2022222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20227b5c22615c223a20312c7d222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20227b5c226974656d735c223a205b7b5c226e5c223a20317d2c207b5c226e5c223a2032222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20227b5c22615c223a205b7b5c22625c223a20317d7d222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20227b5c22615c223a20317d7d222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20227b5c22615c223a207d222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20227b5c22615c223a205c22785c7530303031795c222c7d222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20227b5c22636f64655c223a205c227d5c227d222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a20225b312c20322c222c2022746f6f6c5f6e616d65223a2022666e227d\"}",
+    "{\"fx_hex\": \"7b227261775f61726773223a202220207b5c227370616365645c223a20747275657d2020222c2022746f6f6c5f6e616d65223a2022666e227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +35,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Repair tool call arguments trailing comma arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new mr100_repair_args_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Repair tool call arguments trailing comma arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
