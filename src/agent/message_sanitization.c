@@ -36480,3 +36480,97 @@ char *cc368_boards_root_json(const json_t *fx) {
     cc368_win(out);
     return out;
 }
+
+/* ---- batch369: gateway base pure ---- */
+
+static const char *cc369_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc369_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc369_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc369_strip_media_json @ strip_media_directives_for_display
+ * fx = {text:str, stripped:str} (strip/has seams) */
+char *cc369_strip_media_json(const json_t *fx) {
+    const char *text = cc369_str_or_empty(json_obj_get(fx, "text"));
+    int has = strstr(text, "MEDIA:") != NULL ||
+              strstr(text, "[[audio_as_voice]]") != NULL ||
+              strstr(text, "[[as_document]]") != NULL;
+    if (!has) return strdup(text);
+    const char *src = cc369_str_or_empty(json_obj_get(fx, "stripped"));
+    /* collapse 3+ newlines to 2, then rstrip whitespace */
+    size_t cap = strlen(src) + 1;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    size_t n = 0;
+    int run = 0;
+    for (size_t i = 0; src[i]; i++) {
+        if (src[i] == 10) {
+            run++;
+            if (run <= 2) out[n++] = src[i];
+        } else {
+            run = 0;
+            out[n++] = src[i];
+        }
+    }
+    out[n] = 0;
+    while (n > 0 && (out[n - 1] == ' ' || out[n - 1] == 9 || out[n - 1] == 10 ||
+                    out[n - 1] == 13 || out[n - 1] == 11 || out[n - 1] == 12)) {
+        out[--n] = 0;
+    }
+    return out;
+}
+
+/* PoP: cc369_overflow_limit_json @ streaming_overflow_limit -> None */
+char *cc369_overflow_limit_json(const json_t *fx) {
+    (void)fx;
+    return strdup("None");
+}
+
+/* PoP: cc369_recency_seconds_json @ _media_delivery_recency_seconds
+ * fx = {trust:bool, custom:str, default:float, custom_value:float,
+ *       custom_bad:bool} (policy seams) */
+char *cc369_recency_seconds_json(const json_t *fx) {
+    if (!cc369_bool_field(fx, "trust")) return strdup("0.0");
+    const char *custom_raw = cc369_str_or_empty(json_obj_get(fx, "custom"));
+    char custom[2048];
+    size_t len = strlen(custom_raw);
+    size_t a = 0;
+    while (a < len && (custom_raw[a] == ' ' || custom_raw[a] == 9 || custom_raw[a] == 10 || custom_raw[a] == 13)) a++;
+    size_t b = len;
+    while (b > a && (custom_raw[b - 1] == ' ' || custom_raw[b - 1] == 9 || custom_raw[b - 1] == 10 || custom_raw[b - 1] == 13 ||
+                    custom_raw[b - 1] == 11 || custom_raw[b - 1] == 12)) b--;
+    size_t cn = b - a;
+    if (cn >= sizeof custom) cn = sizeof custom - 1;
+    memcpy(custom, custom_raw + a, cn);
+    custom[cn] = 0;
+    const json_t *dv = json_obj_get(fx, "default");
+    double dflt = (dv && dv->type == JSON_NUMBER) ? dv->num_val : 0;
+    double r = dflt;
+    if (custom[0] && !cc369_bool_field(fx, "custom_bad")) {
+        const json_t *cv = json_obj_get(fx, "custom_value");
+        double v = (cv && cv->type == JSON_NUMBER) ? cv->num_val : 0;
+        r = v > 0 ? v : 0.0;
+    }
+    char *out = (char *)malloc(64);
+    if (!out) return strdup("");
+    cc369_float_str(out, 64, r);
+    return out;
+}
