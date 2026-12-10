@@ -35048,3 +35048,47 @@ char *cc344_is_user_origin_json(const json_t *fx) {
     const json_t *v = json_obj_get(fx, "view");
     return strdup((v && v->type != JSON_NULL) ? "True" : "False");
 }
+
+/* ---- batch345: agent compressor tail-budget ---- */
+
+static const char *cc345_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc345_tail_budget_json @ ContextCompressor.tail_token_budget (property)
+ * fx = {cached:int|null, tail_mode:str, context_length:int, threshold_tokens:int,
+ *       summary_ratio:float, lean_budget:int, fraction:float} (lean/fraction seams) */
+char *cc345_tail_budget_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "cached");
+    if (cv && cv->type == JSON_NUMBER) {
+        char *out = (char *)malloc(32);
+        if (!out) return strdup("");
+        snprintf(out, 32, "%lld", (long long)cv->num_val);
+        return out;
+    }
+    const json_t *xv = json_obj_get(fx, "context_length");
+    const json_t *tv = json_obj_get(fx, "threshold_tokens");
+    const json_t *rv = json_obj_get(fx, "summary_ratio");
+    const json_t *lv = json_obj_get(fx, "lean_budget");
+    const json_t *fv = json_obj_get(fx, "fraction");
+    long long ctx = (xv && xv->type == JSON_NUMBER) ? (long long)xv->num_val : 0;
+    long long threshold = (tv && tv->type == JSON_NUMBER) ? (long long)tv->num_val : 0;
+    double ratio = (rv && rv->type == JSON_NUMBER) ? rv->num_val : 0;
+    long long budget;
+    if (strcmp(cc345_str_or_empty(json_obj_get(fx, "tail_mode")), "lean") == 0 ||
+        json_obj_get(fx, "tail_mode") == NULL) {
+        budget = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 0;
+    } else {
+        budget = (long long)((double)threshold * ratio);
+    }
+    if (ctx > 0) {
+        double fr = (fv && fv->type == JSON_NUMBER) ? fv->num_val : 0;
+        long long cap = (long long)((double)ctx * fr);
+        if (cap < budget) budget = cap;
+    }
+    if (budget < 1) budget = 1;
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    snprintf(out, 32, "%lld", budget);
+    return out;
+}

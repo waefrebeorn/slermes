@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "tail_token_budget",
+  "c_fn": "cc345_tail_budget_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "tail_token_budget",
   "inputs": [
-    "{\"value\": 314}"
+    "{\"fx_hex\": \"7b22636163686564223a206e756c6c2c20227461696c5f6d6f6465223a20226c65616e222c2022636f6e746578745f6c656e677468223a203132383030302c20227468726573686f6c645f746f6b656e73223a203130303030302c202273756d6d6172795f726174696f223a20302e322c20226c65616e5f627564676574223a2032303030302c20226672616374696f6e223a20302e32357d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Tail token budget cached property.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc345_tail_budget_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; lean/fraction seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
