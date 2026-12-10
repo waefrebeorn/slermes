@@ -1,35 +1,27 @@
-"""twin for agent/bedrock_adapter.py:note_cache_point_rejection."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch199:note_cache_point_rejection.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/bedrock_adapter.py"
-    PY_FN = "note_cache_point_rejection"
-    C_FN = "note_cache_point_rejection"
+    PY_MODULE = 'agent/bedrock_adapter.py'
+    PY_FN = 'note_cache_point_rejection'
+    C_FN = 'cc199_note_rejection_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        rejections = getattr(mod, "_CACHE_POINT_REJECTIONS", None)
-        saved = dict(rejections) if isinstance(rejections, dict) else None
+        import json as _j
+        _o1 = mod._CACHE_POINT_REJECTIONS
+        mod._CACHE_POINT_REJECTIONS = {k: set(v) for k, v in (fx.get('rejections') or {}).items()}
         try:
-            r = self._fn(fx.get("model_id") or "M1", fx.get("placement") or "tools")
-            recorded = sorted(rejections.get("m1", ())) if isinstance(rejections, dict) else []
-            return ",".join(recorded)
+            mod.note_cache_point_rejection(fx.get('model_id'), fx.get('placement'))
+            return _j.dumps({k: sorted(v) for k, v in mod._CACHE_POINT_REJECTIONS.items()}, sort_keys=True)
         finally:
-            if isinstance(rejections, dict) and saved is not None:
-                rejections.clear()
-                rejections.update(saved)
+            mod._CACHE_POINT_REJECTIONS = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

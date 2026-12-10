@@ -16987,3 +16987,157 @@ char *cc198_region_from_url_json(const json_t *fx) {
     free(lowhost);
     return result;
 }
+
+/* ---- batch199: bedrock cache point family ---- */
+
+static int cc199_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc199_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc199_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc199_lower_dup(const char *s) {
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[n] = 0;
+    return out;
+}
+
+static int cc199_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc199_cache_allowed_json @ cache_point_allowed
+ * fx = {model_id:any, placement:str, rejections:{model:[placements]}}
+ * (_CACHE_POINT_REJECTIONS seam) */
+char *cc199_cache_allowed_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "model_id");
+    if (!mv || mv->type != JSON_STRING || !mv->str_val) return strdup("ERROR:AttributeError");
+    char *low = cc199_lower_dup(mv->str_val);
+    const json_t *rej = json_obj_get(fx, "rejections");
+    const json_t *entry = (rej && rej->type == JSON_OBJECT) ? json_obj_get(rej, low) : NULL;
+    const char *placement = cc199_str_or_empty(json_obj_get(fx, "placement"));
+    int blocked = cc199_in_str_array(entry, placement);
+    free(low);
+    return strdup(blocked ? "False" : "True");
+}
+
+/* PoP: cc199_note_rejection_json @ note_cache_point_rejection
+ * fx = {model_id:str, placement:str, rejections:{model:[placements]}}
+ * -> sorted render of state after (sets rendered as sorted lists) */
+char *cc199_note_rejection_json(const json_t *fx) {
+    const json_t *rej = json_obj_get(fx, "rejections");
+    json_t *state = json_object();
+    if (rej && rej->type == JSON_OBJECT) {
+        for (size_t i = 0; i < rej->c.count; i++) {
+            json_set(state, rej->c.keys[i], json_copy(rej->c.items[i]));
+        }
+    }
+    const char *placement = cc199_str_or_empty(json_obj_get(fx, "placement"));
+    int valid = strcmp(placement, "tools") == 0 || strcmp(placement, "system") == 0 ||
+                strcmp(placement, "messages") == 0;
+    if (valid) {
+        char *low = cc199_lower_dup(cc199_str_or_empty(json_obj_get(fx, "model_id")));
+        json_t *entry = json_obj_get(state, low);
+        if (!entry || entry->type != JSON_ARRAY) {
+            entry = json_array();
+            json_set(state, low, entry);
+            entry = json_obj_get(state, low);
+        }
+        if (!cc199_in_str_array(entry, placement)) {
+            json_array_append(entry, json_string(placement));
+        }
+        free(low);
+    }
+    /* twin renders sets as sorted lists; sort each array by string compare */
+    if (state->type == JSON_OBJECT) {
+        for (size_t i = 0; i < state->c.count; i++) {
+            json_t *arr = state->c.items[i];
+            if (arr && arr->type == JSON_ARRAY) {
+                for (size_t a = 0; a < arr->c.count; a++) {
+                    for (size_t b = a + 1; b < arr->c.count; b++) {
+                        const char *sa = cc199_str_or_empty(arr->c.items[a]);
+                        const char *sb = cc199_str_or_empty(arr->c.items[b]);
+                        if (strcmp(sa, sb) > 0) {
+                            json_t *tmp = arr->c.items[a];
+                            arr->c.items[a] = arr->c.items[b];
+                            arr->c.items[b] = tmp;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    char *r = cc199_render_any(state);
+    json_free(state);
+    return r;
+}
+
+/* PoP: cc199_reset_rejections_json @ reset_cache_point_rejections
+ * fx = {rejections:{...}} -> "{}" */
+char *cc199_reset_rejections_json(const json_t *fx) {
+    (void)fx;
+    return strdup("{}");
+}
+
+/* PoP: cc199_rejection_placement_json @ cache_point_rejection_placement
+ * fx = {exc_str:str} (_CACHE_POINT_PATH_PATTERN mirrored: "#/" + path chars) */
+char *cc199_rejection_placement_json(const json_t *fx) {
+    const char *msg = cc199_str_or_empty(json_obj_get(fx, "exc_str"));
+    char *low = cc199_lower_dup(msg);
+    if (!strstr(low, "cachepoint") ||
+        (!strstr(low, "not permitted") && !strstr(low, "extraneous"))) {
+        free(low);
+        return strdup("None");
+    }
+    free(low);
+    /* pattern search on original msg: "#/" then [A-Za-z0-9_./\[\]-]* */
+    char pathbuf[4096];
+    pathbuf[0] = 0;
+    const char *hit = strstr(msg, "#/");
+    if (hit) {
+        const char *p = hit + 2;
+        size_t n = 0;
+        while (p[n] && n < sizeof pathbuf - 1) {
+            unsigned char c = (unsigned char)p[n];
+            int ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                     c == '_' || c == '.' || c == '/' || c == '[' || c == ']' || c == '-';
+            if (!ok) break;
+            pathbuf[n++] = (char)c;
+        }
+        pathbuf[n] = 0;
+    }
+    char *plow = cc199_lower_dup(pathbuf);
+    const char *result = "tools";
+    if (strstr(plow, "toolconfig") || strstr(plow, "tools")) {
+        result = "tools";
+    } else if (strstr(plow, "system")) {
+        result = "system";
+    } else if (strstr(plow, "messages")) {
+        result = "messages";
+    }
+    free(plow);
+    return strdup(result);
+}
