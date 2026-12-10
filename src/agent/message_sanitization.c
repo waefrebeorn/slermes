@@ -20126,3 +20126,143 @@ char *cc219_reconcile_json(const json_t *fx) {
     json_free(out);
     return r;
 }
+
+/* ---- batch220: curator cron refs / render candidates ---- */
+
+static int cc220_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc220_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc220_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc220_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc220_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+static void cc220_sort_str_array(json_t *arr) {
+    if (!arr || arr->type != JSON_ARRAY) return;
+    for (size_t a = 0; a < arr->c.count; a++) {
+        for (size_t b = a + 1; b < arr->c.count; b++) {
+            if (strcmp(cc220_str_or_empty(arr->c.items[a]), cc220_str_or_empty(arr->c.items[b])) > 0) {
+                json_t *tmp = arr->c.items[a];
+                arr->c.items[a] = arr->c.items[b];
+                arr->c.items[b] = tmp;
+            }
+        }
+    }
+}
+
+/* PoP: cc220_cron_refs_json @ _cron_referenced_skills
+ * fx = {refs:[str]|null, raises:bool} (cron.jobs seam) -> sorted dumps */
+char *cc220_cron_refs_json(const json_t *fx) {
+    if (cc220_bool_field(fx, "raises")) return strdup("[]");
+    const json_t *refs = json_obj_get(fx, "refs");
+    json_t *out = json_array();
+    if (refs && refs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < refs->c.count; i++) {
+            const json_t *p = refs->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val && !cc220_in_str_array(out, p->str_val)) {
+                json_array_append(out, json_copy(p));
+            }
+        }
+    }
+    cc220_sort_str_array(out);
+    char *r = cc220_render_any(out);
+    json_free(out);
+    return r;
+}
+
+static void cc220_py_val(char *out, size_t cap, const json_t *v, const char *dflt) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "%s", dflt); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "%s", dflt);
+}
+
+/* PoP: cc220_render_candidates_json @ _render_candidate_list
+ * fx = {disabled:[str], rows:[{...}], bundled:[str], cron_refs:[str]}
+ * (disabled/curated_report/is_bundled/cron seams) */
+char *cc220_render_candidates_json(const json_t *fx) {
+    const json_t *disabled = json_obj_get(fx, "disabled");
+    const json_t *rows = json_obj_get(fx, "rows");
+    const json_t *bundled = json_obj_get(fx, "bundled");
+    const json_t *cron_refs = json_obj_get(fx, "cron_refs");
+    /* collect kept row indices */
+    size_t kept_idx[1024];
+    size_t nkeep = 0;
+    if (rows && rows->type == JSON_ARRAY) {
+        for (size_t i = 0; i < rows->c.count && nkeep < 1024; i++) {
+            const json_t *r = rows->c.items[i];
+            if (!r || r->type != JSON_OBJECT) return strdup("ERROR:TypeError");
+            const json_t *nm = json_obj_get(r, "name");
+            if (!nm) return strdup("ERROR:KeyError");
+            const char *name = cc220_str_or_empty(nm);
+            if (cc220_in_str_array(bundled, name)) continue;
+            if (cc220_in_str_array(disabled, name)) continue;
+            kept_idx[nkeep++] = i;
+        }
+    }
+    if (nkeep == 0) return strdup("No agent-created skills to review.");
+    char *out = (char *)malloc(1024 * 1024);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    pos += (size_t)snprintf(out + pos, 1024 * 1024 - pos, "Agent-created skills (%zu):\n", nkeep);
+    for (size_t k = 0; k < nkeep; k++) {
+        const json_t *r = rows->c.items[kept_idx[k]];
+        const char *name = cc220_str_or_empty(json_obj_get(r, "name"));
+        char prov[4096], act[64], use[64], view[64], patches[64], lastact[4096];
+        cc220_py_val(prov, sizeof prov, json_obj_get(r, "provenance"), "agent");
+        if (!json_obj_get(r, "provenance")) snprintf(prov, sizeof prov, "agent");
+        const char *state = cc220_str_or_empty(json_obj_get(r, "state"));
+        int pinned = cc220_truthy(json_obj_get(r, "pinned"));
+        int cron = cc220_in_str_array(cron_refs, name);
+        cc220_py_val(act, sizeof act, json_obj_get(r, "activity_count"), "0");
+        cc220_py_val(use, sizeof use, json_obj_get(r, "use_count"), "0");
+        cc220_py_val(view, sizeof view, json_obj_get(r, "view_count"), "0");
+        cc220_py_val(patches, sizeof patches, json_obj_get(r, "patch_count"), "0");
+        const json_t *la = json_obj_get(r, "last_activity_at");
+        if (cc220_truthy(la)) cc220_py_val(lastact, sizeof lastact, la, "never");
+        else snprintf(lastact, sizeof lastact, "never");
+        pos += (size_t)snprintf(out + pos, 1024 * 1024 - pos,
+            "\n- %s  provenance=%s  state=%s  pinned=%s  cron=%s  activity=%s  use=%s  view=%s  patches=%s  last_activity=%s",
+            name, prov, state, pinned ? "yes" : "no", cron ? "yes" : "no",
+            act, use, view, patches, lastact);
+    }
+    out[pos] = 0;
+    return out;
+}

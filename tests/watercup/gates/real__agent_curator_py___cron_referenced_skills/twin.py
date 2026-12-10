@@ -1,31 +1,31 @@
-"""twin for agent/curator.py:_cron_referenced_skills."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch220:_cron_referenced_skills.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/curator.py"
-    PY_FN = "_cron_referenced_skills"
-    C_FN = "_cron_referenced_skills"
+    PY_MODULE = 'agent/curator.py'
+    PY_FN = '_cron_referenced_skills'
+    C_FN = 'cc220_cron_refs_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import cron.jobs as _cj, json as _j
+        _o1 = getattr(_cj, 'referenced_skill_names', None)
+        def _refs():
+            if fx.get('raises'):
+                raise RuntimeError('boom')
+            return set(fx.get('refs') or [])
+        _cj.referenced_skill_names = _refs
         try:
-            r = self._fn()
-            return "count:%d" % len(r) if isinstance(r, (set, frozenset)) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+            return _j.dumps(sorted(mod._cron_referenced_skills()), sort_keys=True)
+        finally:
+            if _o1 is not None:
+                _cj.referenced_skill_names = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

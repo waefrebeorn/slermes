@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_render_candidate_list",
+  "c_fn": "cc220_render_candidates_json",
   "py_module": "agent/curator.py",
   "py_fn": "_render_candidate_list",
   "inputs": [
-    "{\"candidates\": [], \"expected\": \"exc:TypeError\"}"
+    "{\"fx_hex\": \"7b2264697361626c6564223a205b5d2c202262756e646c6564223a205b2262756e646c65642d6f6e65225d2c2022726f7773223a205b7b226e616d65223a2022616c706861222c202270726f76656e616e6365223a20226167656e74222c20227374617465223a2022616374697665222c202270696e6e6564223a20747275652c202261637469766974795f636f756e74223a20332c20227573655f636f756e74223a20352c2022766965775f636f756e74223a20322c202270617463685f636f756e74223a20312c20226c6173745f61637469766974795f6174223a2022323032362d31322d3031227d2c207b226e616d65223a202262756e646c65642d6f6e65222c20227374617465223a2022616374697665227d5d2c202263726f6e5f72656673223a205b22616c706861225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Render candidate list arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc220_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cron/disabled/report seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Render candidate list arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
