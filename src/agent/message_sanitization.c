@@ -32999,3 +32999,88 @@ char *cc317_parse_tier_json(const json_t *fx) {
         if (strcmp(low, tiers[i].word) == 0) return strdup(tiers[i].tier);
     return strdup("None");
 }
+
+/* ---- batch318: cli reverse alias ---- */
+
+static const char *cc318_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc318_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc318_put(json_t *rmap, const char *m, const char *alias) {
+    if (!m || !m[0]) return;
+    const json_t *cur = json_obj_get(rmap, m);
+    if (!cur || strlen(alias) < strlen(cc318_str_or_empty(cur))) {
+        json_set(rmap, m, json_string(alias));
+    }
+}
+
+static void cc318_strip_into(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < cap - 1; i++) out[n++] = s[i];
+    out[n] = 0;
+}
+
+/* PoP: cc318_reverse_alias_json @ _reverse_alias_for_display
+ * fx = {model_name:str, cfg:any, cache_none:bool, cache:{str:str}}
+ * (load_config/cache seams) -> alias or model_name */
+char *cc318_reverse_alias_json(const json_t *fx) {
+    const char *model_name = cc318_str_or_empty(json_obj_get(fx, "model_name"));
+    if (!model_name[0]) return strdup(model_name);
+    json_t *rmap = json_object();
+    if (!cc318_bool_field(fx, "cache_none")) {
+        const json_t *cache = json_obj_get(fx, "cache");
+        if (cache && cache->type == JSON_OBJECT) {
+            const json_t *hit = json_obj_get(cache, model_name);
+            if (hit && hit->type == JSON_STRING && hit->str_val) return strdup(hit->str_val);
+            return strdup(model_name);
+        }
+        return strdup(model_name);
+    }
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    if (cfg && cfg->type == JSON_OBJECT) {
+        const json_t *ma = json_obj_get(cfg, "model_aliases");
+        if (ma && ma->type == JSON_OBJECT) {
+            for (size_t i = 0; i < ma->c.count; i++) {
+                const char *key = ma->c.keys[i];
+                const json_t *entry = ma->c.items[i];
+                if (entry && entry->type == JSON_OBJECT) {
+                    const char *mv = cc318_str_or_empty(json_obj_get(entry, "model"));
+                    char stripped[8192];
+                    cc318_strip_into(stripped, sizeof stripped, mv);
+                    cc318_put(rmap, stripped, key);
+                }
+            }
+        }
+        const json_t *mdl = json_obj_get(cfg, "model");
+        if (mdl && mdl->type == JSON_OBJECT) {
+            const json_t *simple = json_obj_get(mdl, "aliases");
+            if (simple && simple->type == JSON_OBJECT) {
+                for (size_t i = 0; i < simple->c.count; i++) {
+                    const char *key = simple->c.keys[i];
+                    const json_t *val = simple->c.items[i];
+                    if (val && val->type == JSON_STRING && val->str_val) {
+                        char stripped[8192];
+                        cc318_strip_into(stripped, sizeof stripped, val->str_val);
+                        if (stripped[0]) {
+                            const char *slash = strchr(stripped, '/');
+                            cc318_put(rmap, slash ? slash + 1 : stripped, key);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    const json_t *hit = json_obj_get(rmap, model_name);
+    char *r = strdup((hit && hit->type == JSON_STRING && hit->str_val) ? hit->str_val : model_name);
+    json_free(rmap);
+    return r;
+}

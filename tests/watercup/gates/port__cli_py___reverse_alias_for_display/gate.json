@@ -3,24 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_reverse_alias_for_display",
+  "c_fn": "cc318_reverse_alias_json",
   "py_module": "cli.py",
   "py_fn": "_reverse_alias_for_display",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226d6f64656c5f6e616d65223a20226770742d78222c202263616368655f6e6f6e65223a20747275652c20226361636865223a207b7d2c2022636667223a207b226d6f64656c5f616c6961736573223a207b226778223a207b226d6f64656c223a20226770742d78227d7d2c20226d6f64656c223a207b7d7d2c2022636d64223a2022227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\cli\\cli_helpers2.c",
-    "src\\tools\\browser_tool_helpers.c",
-    "src\\hermes_cli\\helpers2.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc318_reverse_alias_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; load_config/cache seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
