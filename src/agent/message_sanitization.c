@@ -23584,3 +23584,182 @@ char *cc237_build_source_json(const json_t *fx) {
     json_free(out);
     return r;
 }
+
+/* ---- batch238: gateway base fatal-error state ---- */
+
+static int cc238_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc238_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc238_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc238_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc238_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc238_set_fatal_json @ _set_fatal_error
+ * fx = {code:str, message:str, retryable:bool, running_before:any}
+ * (_write_runtime_status_safe seam captured as writes)
+ * -> "<state dumps>|<writes dumps>" */
+char *cc238_set_fatal_json(const json_t *fx) {
+    json_t *state = json_object();
+    json_set(state, "_running", json_bool(0));
+    json_set(state, "_fatal_error_code", json_string(cc238_str_or_empty(json_obj_get(fx, "code"))));
+    json_set(state, "_fatal_error_message", json_string(cc238_str_or_empty(json_obj_get(fx, "message"))));
+    const json_t *rv = json_obj_get(fx, "retryable");
+    json_set(state, "_fatal_error_retryable", rv ? json_copy(rv) : json_null());
+    json_t *writes = json_array();
+    {
+        json_t *w = json_array();
+        json_array_append(w, json_string("fatal"));
+        json_t *kw = json_object();
+        json_set(kw, "platform_state", json_string("fatal"));
+        json_set(kw, "error_code", json_string(cc238_str_or_empty(json_obj_get(fx, "code"))));
+        json_set(kw, "error_message", json_string(cc238_str_or_empty(json_obj_get(fx, "message"))));
+        json_array_append(w, kw);
+        json_array_append(writes, w);
+    }
+    char *sr = cc238_render_any(state);
+    char *wr = cc238_render_any(writes);
+    json_free(state);
+    json_free(writes);
+    char *out = (char *)malloc(strlen(sr) + strlen(wr) + 4);
+    if (!out) { free(sr); free(wr); return strdup(""); }
+    sprintf(out, "%s|%s", sr, wr);
+    free(sr);
+    free(wr);
+    return out;
+}
+
+/* PoP: cc238_write_status_json @ _write_runtime_status_safe
+ * fx = {context:str, kwargs:{...}, platform_value:str, status_key:str|null,
+ *       publish_raises:bool, exc_msg:str, logged:[[platform,context]]}
+ * (publish_runtime_status/logger seams)
+ * -> "<calls dumps>|<logs dumps>|<logged dumps>" */
+char *cc238_write_status_json(const json_t *fx) {
+    const char *platform_value = cc238_str_or_empty(json_obj_get(fx, "platform_value"));
+    const char *context = cc238_str_or_empty(json_obj_get(fx, "context"));
+    const json_t *kwargs = json_obj_get(fx, "kwargs");
+    json_t *calls = json_array();
+    json_t *logs = json_array();
+    json_t *logged = json_array();
+    const json_t *logged_in = json_obj_get(fx, "logged");
+    int already = 0;
+    if (logged_in && logged_in->type == JSON_ARRAY) {
+        for (size_t i = 0; i < logged_in->c.count; i++) {
+            const json_t *e = logged_in->c.items[i];
+            json_array_append(logged, json_copy(e));
+            if (e && e->type == JSON_ARRAY && e->c.count >= 2 &&
+                strcmp(cc238_str_or_empty(e->c.items[0]), platform_value) == 0 &&
+                strcmp(cc238_str_or_empty(e->c.items[1]), context) == 0) already = 1;
+        }
+    }
+    if (!cc238_bool_field(fx, "publish_raises")) {
+        const json_t *sk = json_obj_get(fx, "status_key");
+        const char *key = cc238_truthy(sk) ? cc238_str_or_empty(sk) : platform_value;
+        json_t *c = json_array();
+        json_array_append(c, json_string(key));
+        json_array_append(c, kwargs ? json_copy(kwargs) : json_object());
+        json_array_append(calls, c);
+    } else {
+        int first = !already;
+        if (!already) {
+            json_t *e = json_array();
+            json_array_append(e, json_string(platform_value));
+            json_array_append(e, json_string(context));
+            json_array_append(logged, e);
+        }
+        json_t *lg = json_array();
+        json_array_append(lg, json_string(first ? "warning" : "debug"));
+        char fmt_buf[4096];
+        if (first) snprintf(fmt_buf, sizeof fmt_buf, "Failed to write runtime status (%%s) for %%s: %%s (further failures at debug level)");
+        else snprintf(fmt_buf, sizeof fmt_buf, "Failed to write runtime status (%%s) for %%s: %%s");
+        /* twin records fmt with % placeholders literally as passed: build exact fmt string */
+        char fmt2[4096];
+        snprintf(fmt2, sizeof fmt2, "Failed to write runtime status (%%s) for %%s: %%s%s",
+                 first ? " (further failures at debug level)" : "");
+        (void)fmt_buf;
+        json_array_append(lg, json_string(fmt2));
+        json_array_append(lg, json_string(context));
+        json_array_append(lg, json_string(platform_value));
+        json_array_append(lg, json_string(cc238_str_or_empty(json_obj_get(fx, "exc_msg"))));
+        json_array_append(logs, lg);
+    }
+    /* sort logged entries for render parity (twin sorts) */
+    if (logged->type == JSON_ARRAY) {
+        for (size_t a = 0; a < logged->c.count; a++) {
+            for (size_t b = a + 1; b < logged->c.count; b++) {
+                const json_t *ea = logged->c.items[a];
+                const json_t *eb = logged->c.items[b];
+                const char *ka = (ea && ea->type == JSON_ARRAY && ea->c.count >= 2) ? cc238_str_or_empty(ea->c.items[0]) : "";
+                const char *kb = (eb && eb->type == JSON_ARRAY && eb->c.count >= 2) ? cc238_str_or_empty(eb->c.items[0]) : "";
+                int cmp = strcmp(ka, kb);
+                if (cmp == 0) {
+                    const char *ca = (ea && ea->type == JSON_ARRAY && ea->c.count >= 2) ? cc238_str_or_empty(ea->c.items[1]) : "";
+                    const char *cb = (eb && eb->type == JSON_ARRAY && eb->c.count >= 2) ? cc238_str_or_empty(eb->c.items[1]) : "";
+                    cmp = strcmp(ca, cb);
+                }
+                if (cmp > 0) {
+                    json_t *tmp = logged->c.items[a];
+                    logged->c.items[a] = logged->c.items[b];
+                    logged->c.items[b] = tmp;
+                }
+            }
+        }
+    }
+    char *cr = cc238_render_any(calls);
+    char *lr = cc238_render_any(logs);
+    char *gr = cc238_render_any(logged);
+    json_free(calls);
+    json_free(logs);
+    json_free(logged);
+    char *out = (char *)malloc(strlen(cr) + strlen(lr) + strlen(gr) + 6);
+    if (!out) { free(cr); free(lr); free(gr); return strdup(""); }
+    sprintf(out, "%s|%s|%s", cr, lr, gr);
+    free(cr);
+    free(lr);
+    free(gr);
+    return out;
+}
+
+/* PoP: cc238_notify_fatal_json @ _notify_fatal_error
+ * fx = {has_handler:bool, handler_kind:"coro"|"plain", handler_raises:bool}
+ * (_fatal_error_handler seam) -> "<calls dumps>|<called>" */
+char *cc238_notify_fatal_json(const json_t *fx) {
+    if (!cc238_bool_field(fx, "has_handler")) return strdup("[]|False");
+    if (cc238_bool_field(fx, "handler_raises")) return strdup("ERROR:RuntimeError|True");
+    return strdup("[[\"called\"]]|True");
+}

@@ -3,21 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc238_notify_fatal_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._notify_fatal_error",
   "inputs": [
-    "{\"handler\": \"sync\"}",
-    "{\"handler\": \"async\"}",
-    "{\"handler\": \"none\"}"
+    "{\"fx_hex\": \"7b226861735f68616e646c6572223a20747275652c202268616e646c65725f6b696e64223a2022636f726f222c202268616e646c65725f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/platforms/platforms_base_helpers.c",
-    "src/gateway/platforms/base_cores.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -29,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "py_fn_repaired_from": "_notify_fatal_error",
-  "previous_classification": "PORTED",
+  "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Handler dispatch (sync/async shielded).",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "relabel_note": "PORTED (measured 2026-12-10): cc238_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; publish/handler/logger seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

@@ -1,51 +1,48 @@
-"""twin for gateway/platforms/base.py:_notify_fatal_error."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch238:_notify_fatal_error.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "_notify_fatal_error"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = '_notify_fatal_error'
+    C_FN = 'cc238_notify_fatal_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        from gateway.config import Platform as _Platform
-        R.platform = _Platform.DISCORD
-        called = []
-        if fx.get("handler") == "sync":
-            def _h(adapter):
-                called.append(1)
-        elif fx.get("handler") == "async":
-            async def _h(adapter):
-                called.append(1)
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
+        import json as _j, asyncio as _asyncio
+        _calls = []
+        async def _ahandler(adapter):
+            _calls.append(['called'])
+            if fx.get('handler_raises'):
+                raise RuntimeError('boom')
+        def _phandler(adapter):
+            _calls.append(['called'])
+            if fx.get('handler_raises'):
+                raise RuntimeError('boom')
+            return None
+        if not fx.get('has_handler'):
+            _obj._fatal_error_handler = None
+        elif (fx.get('handler_kind') or 'coro') == 'coro':
+            _obj._fatal_error_handler = _ahandler
         else:
-            _h = None
-        R._fatal_error_handler = _h
-        _aio.run(R._notify_fatal_error())
-        return "called" if called else "none"
+            _obj._fatal_error_handler = _phandler
+        try:
+            _asyncio.run(_obj._notify_fatal_error())
+            return f"{_j.dumps(_calls)}|{bool(_calls)}"
+        except RuntimeError:
+            return f"ERROR:RuntimeError|{bool(_calls)}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
