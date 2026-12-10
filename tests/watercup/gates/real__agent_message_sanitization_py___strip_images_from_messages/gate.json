@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_strip_images_from_messages",
+  "c_fn": "ms98_strip_images_json",
   "py_module": "agent/message_sanitization.py",
   "py_fn": "_strip_images_from_messages",
   "inputs": [
-    "{\"expected\": \"True:1:text\"}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a205b7b2274797065223a202274657874222c202274657874223a20226c6f6f6b227d2c207b2274797065223a2022696d6167655f75726c222c2022696d6167655f75726c223a207b2275726c223a2022646174613a78227d7d5d2c20226170695f636f6e74656e74223a202273696465636172222c20225f64625f706572736973746564223a20747275657d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022746f6f6c222c2022746f6f6c5f63616c6c5f6964223a20227431222c2022636f6e74656e74223a205b7b2274797065223a2022696d616765222c2022736f75726365223a202279227d5d7d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a205b7b2274797065223a2022696e7075745f696d616765222c202264617461223a20227a227d5d7d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226b656570206d65227d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20226e6f20696d61676573227d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a205b7b2274797065223a2022696d616765222c2022736f75726365223a202271227d5d2c2022746f6f6c5f63616c6c73223a205b7b226964223a20226331227d5d7d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Strip images from messages arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ms98_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; route/stale/drop seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Strip images from messages arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

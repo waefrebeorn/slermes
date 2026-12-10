@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "serialized_messages_bytes",
+  "c_fn": "ms98_serialized_bytes_json",
   "py_module": "agent/message_sanitization.py",
   "py_fn": "serialized_messages_bytes",
   "inputs": [
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"hi\"}], \"expected\": \"32\"}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a2022685c75303065396c6c6f227d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202278222c20226e223a20322e352c20226f6b223a20747275652c20226e696c223a206e756c6c2c2022617272223a205b312c202274776f225d7d5d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a20226e6f74616c697374227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Serialized messages bytes arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ms98_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; route/stale/drop seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Serialized messages bytes arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

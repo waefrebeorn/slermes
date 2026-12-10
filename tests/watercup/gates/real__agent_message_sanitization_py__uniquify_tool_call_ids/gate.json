@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "uniquify_tool_call_ids",
+  "c_fn": "ms98_uniquify_ids_json",
   "py_module": "agent/message_sanitization.py",
   "py_fn": "uniquify_tool_call_ids",
   "inputs": [
-    "{\"tool_calls\": [{\"id\": \"c1\"}, {\"id\": \"c1\"}], \"expected\": \"c1,c1_d2\"}"
+    "{\"fx_hex\": \"7b22746f6f6c5f63616c6c73223a205b7b226964223a202263616c6c5f30222c202266756e6374696f6e223a207b226e616d65223a202266227d7d2c207b226964223a202263616c6c5f30222c202266756e6374696f6e223a207b226e616d65223a202267227d7d5d2c202274616b656e223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c5f63616c6c73223a205b7b226964223a202263616c6c5f31222c202263616c6c5f6964223a202263616c6c5f31227d2c207b2263616c6c5f6964223a202263616c6c5f397c66635f39227d5d2c202274616b656e223a205b2263616c6c5f31222c202263616c6c5f39225d7d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c5f63616c6c73223a205b7b226964223a2022227d2c207b226964223a202278227d5d2c202274616b656e223a205b2278222c2022785f6432225d7d\"}",
+    "{\"fx_hex\": \"7b22746f6f6c5f63616c6c73223a205b5d2c202274616b656e223a205b2261225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Uniquify tool call ids duplicate arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ms98_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; route/stale/drop seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Uniquify tool call ids duplicate arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

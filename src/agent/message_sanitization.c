@@ -1076,3 +1076,356 @@ char *ms97_reapply_echo_json(const json_t *fx) {
     json_free(messages);
     return out;
 }
+
+/* ---- batch98: stale-thinking wire / serialized bytes / uniquify / strip images ---- */
+
+static int ms98_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static const char *ms98_str_field(const json_t *fx, const char *key) {
+    const json_t *v = fx ? json_obj_get(fx, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
+}
+
+static int ms98_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = fx ? json_obj_get(fx, key) : NULL;
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int ms98_in_list(const json_t *list, const char *s) {
+    if (!list || list->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < list->c.count; i++) {
+        const json_t *e = list->c.items[i];
+        if (e && e->type == JSON_STRING && e->str_val && strcmp(e->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: ms98_stale_thinking_json @ stale_thinking_reaches_wire
+ * fx = {api_mode:any, anthropic_preserves:bool, needs_echo:bool,
+ *       route_pad:bool, route_carriers:[..]|null} */
+char *ms98_stale_thinking_json(const json_t *fx) {
+    const json_t *am = json_obj_get(fx, "api_mode");
+    const char *api_mode = "";
+    int api_truthy = 0;
+    if (am && am->type == JSON_STRING && am->str_val) {
+        api_mode = am->str_val;
+        api_truthy = am->str_val[0] != 0;
+    } else if (ms98_truthy(am)) {
+        api_truthy = 1;
+    }
+    if (strcmp(api_mode, "anthropic_messages") == 0 && ms98_bool_field(fx, "anthropic_preserves")) {
+        return strdup("True");
+    }
+    if (!api_truthy) {
+        return strdup(ms98_bool_field(fx, "needs_echo") ? "True" : "False");
+    }
+    const json_t *carriers = json_obj_get(fx, "route_carriers");
+    if (!carriers || carriers->type == JSON_NULL) {
+        int result = strcmp(api_mode, "codex_responses") != 0 && ms98_bool_field(fx, "route_pad");
+        return strdup(result ? "True" : "False");
+    }
+    int hit = ms98_in_list(carriers, "reasoning_content") || ms98_in_list(carriers, "reasoning");
+    return strdup(hit ? "True" : "False");
+}
+
+static void ms98_compact_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[16];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c == 8) rep = "\\b";
+        else if (c == 12) rep = "\\f";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static void ms98_compact_render(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    } else if (v->type == JSON_BOOL) {
+        const char *t = v->bool_val ? "true" : "false";
+        size_t tl = strlen(t);
+        if (p + tl < cap) { memcpy(out + p, t, tl); p += tl; }
+    } else if (v->type == JSON_STRING) {
+        ms98_compact_escape(out, cap, &p, v->str_val ? v->str_val : "");
+    } else if (v->type == JSON_NUMBER) {
+        char nb[64];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) {
+            /* libjson stores only doubles; fixture integral numbers are python
+             * ints (rendered without .0) — integral floats are avoided there. */
+            snprintf(nb, sizeof nb, "%lld", iv);
+        } else {
+            int done = 0;
+            for (int prec = 15; prec <= 17 && !done; prec++) {
+                snprintf(nb, sizeof nb, "%.*g", prec, d);
+                if (strtod(nb, NULL) == d) done = 1;
+            }
+            if (!done) snprintf(nb, sizeof nb, "%.17g", d);
+            if (!strchr(nb, '.') && !strchr(nb, 'e') && !strchr(nb, 'E')) {
+                size_t len = strlen(nb);
+                if (len + 2 < sizeof nb) { nb[len] = '.'; nb[len + 1] = '0'; nb[len + 2] = 0; }
+            }
+        }
+        size_t nl = strlen(nb);
+        if (p + nl < cap) { memcpy(out + p, nb, nl); p += nl; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i && p + 1 < cap) out[p++] = ',';
+            ms98_compact_render(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        if (p + 1 < cap) out[p++] = '{';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i && p + 1 < cap) out[p++] = ',';
+            ms98_compact_escape(out, cap, &p, v->c.keys[i]);
+            if (p + 1 < cap) out[p++] = ':';
+            ms98_compact_render(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = '}';
+    }
+    out[p] = 0;
+    *pos = p;
+}
+
+/* PoP: ms98_serialized_bytes_json @ serialized_messages_bytes; fx = {messages:any}
+ * (JSON-native fixtures only; the str() fallback path is unreachable there) */
+char *ms98_serialized_bytes_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    if (!messages || messages->type != JSON_ARRAY || messages->c.count == 0) return strdup("0");
+    char *buf = (char *)malloc(262144);
+    if (!buf) return strdup("0");
+    size_t pos = 0;
+    buf[0] = 0;
+    ms98_compact_render(buf, 262144, &pos, messages);
+    char out[32];
+    snprintf(out, sizeof out, "%zu", pos);
+    free(buf);
+    return strdup(out);
+}
+
+typedef struct {
+    char **items;
+    size_t n;
+    size_t cap;
+} ms98_set_t;
+
+static int ms98_set_has(ms98_set_t *s, const char *v) {
+    for (size_t i = 0; i < s->n; i++) if (strcmp(s->items[i], v) == 0) return 1;
+    return 0;
+}
+
+static void ms98_set_add(ms98_set_t *s, const char *v) {
+    if (s->n >= s->cap) {
+        size_t ncap = s->cap ? s->cap * 2 : 16;
+        s->items = (char **)realloc(s->items, ncap * sizeof(char *));
+        s->cap = ncap;
+    }
+    s->items[s->n++] = strdup(v);
+}
+
+static char *ms98_strip_dup(const char *s) {
+    while (*s && (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 ||
+                       s[len - 1] == 13 || s[len - 1] == 11 || s[len - 1] == 12)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: ms98_uniquify_ids_json @ uniquify_tool_call_ids
+ * fx = {tool_calls:[{...}], taken:[str]} -> sorted json of mutated tool_calls */
+char *ms98_uniquify_ids_json(const json_t *fx) {
+    json_t *tcs = json_copy(json_obj_get(fx, "tool_calls"));
+    ms98_set_t seen;
+    memset(&seen, 0, sizeof seen);
+    const json_t *taken = json_obj_get(fx, "taken");
+    if (taken && taken->type == JSON_ARRAY) {
+        for (size_t i = 0; i < taken->c.count; i++) {
+            const json_t *t = taken->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val) ms98_set_add(&seen, t->str_val);
+            else if (t && t->type == JSON_NUMBER) {
+                char nb[64];
+                snprintf(nb, sizeof nb, "%lld", (long long)t->num_val);
+                ms98_set_add(&seen, nb);
+            }
+        }
+    }
+    if (tcs && tcs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < tcs->c.count; i++) {
+            json_t *tc = tcs->c.items[i];
+            if (!tc || tc->type != JSON_OBJECT) continue;
+            const json_t *raw_v = json_obj_get(tc, "call_id");
+            if (!ms98_truthy(raw_v)) raw_v = json_obj_get(tc, "id");
+            if (!ms98_truthy(raw_v)) raw_v = NULL;
+            char *raw = NULL;
+            if (raw_v && raw_v->type == JSON_STRING && raw_v->str_val) {
+                raw = ms98_strip_dup(raw_v->str_val);
+            } else {
+                raw = strdup("");
+            }
+            char *bar = strchr(raw, '|');
+            char cidbuf[1024];
+            const char *cid_src = raw;
+            if (bar) {
+                size_t fl = (size_t)(bar - raw);
+                if (fl >= sizeof cidbuf) fl = sizeof cidbuf - 1;
+                memcpy(cidbuf, raw, fl);
+                cidbuf[fl] = 0;
+                cid_src = cidbuf;
+            }
+            if (!cid_src[0]) { free(raw); continue; }
+            char *cid = strdup(cid_src);
+            free(raw);
+            if (!ms98_set_has(&seen, cid)) {
+                ms98_set_add(&seen, cid);
+                free(cid);
+                continue;
+            }
+            char new_id[1200];
+            new_id[0] = 0;
+            for (size_t n = 2; n < seen.n + 3; n++) {
+                snprintf(new_id, sizeof new_id, "%s_d%zu", cid, n);
+                if (!ms98_set_has(&seen, new_id)) break;
+            }
+            ms98_set_add(&seen, new_id);
+            const json_t *old = json_obj_get(tc, "id");
+            char idbuf[2400];
+            if (old && old->type == JSON_STRING && old->str_val && strchr(old->str_val, '|')) {
+                const char *rest = strchr(old->str_val, '|') + 1;
+                snprintf(idbuf, sizeof idbuf, "%s|%s", new_id, rest);
+            } else {
+                snprintf(idbuf, sizeof idbuf, "%s", new_id);
+            }
+            json_set(tc, "id", json_string(idbuf));
+            if (ms98_truthy(json_obj_get(tc, "call_id"))) {
+                json_set(tc, "call_id", json_string(new_id));
+            }
+            free(cid);
+        }
+    }
+    char *rendered = (char *)malloc(65536);
+    char *out;
+    if (!rendered) {
+        out = strdup("null");
+    } else {
+        size_t pos = 0;
+        rendered[0] = 0;
+        ms96_render_sorted(rendered, 65536, &pos, tcs);
+        out = rendered;
+    }
+    json_free(tcs);
+    for (size_t i = 0; i < seen.n; i++) free(seen.items[i]);
+    free(seen.items);
+    return out ? out : strdup("null");
+}
+
+/* PoP: ms98_strip_images_json @ _strip_images_from_messages
+ * fx = {messages:[...]} (drop_stale_api_content seam: pops api_content +
+ * codex_message_items, its full effect on fixtures without ordered sidecars)
+ * -> "<found>|<sorted json>" */
+char *ms98_strip_images_json(const json_t *fx) {
+    json_t *messages = json_copy(json_obj_get(fx, "messages"));
+    int found = 0;
+    size_t *to_delete = NULL;
+    size_t ndel = 0, capdel = 0;
+    if (messages && messages->type == JSON_ARRAY) {
+        for (size_t i = 0; i < messages->c.count; i++) {
+            json_t *msg = messages->c.items[i];
+            if (!msg || msg->type != JSON_OBJECT) continue;
+            const json_t *content = json_obj_get(msg, "content");
+            if (!content || content->type != JSON_ARRAY) continue;
+            json_t *new_parts = json_array();
+            for (size_t k = 0; k < content->c.count; k++) {
+                const json_t *part = content->c.items[k];
+                int is_image = 0;
+                if (part && part->type == JSON_OBJECT) {
+                    const json_t *t = json_obj_get(part, "type");
+                    if (t && t->type == JSON_STRING && t->str_val &&
+                        (strcmp(t->str_val, "image") == 0 || strcmp(t->str_val, "image_url") == 0 ||
+                         strcmp(t->str_val, "input_image") == 0)) is_image = 1;
+                }
+                if (!is_image) json_append(new_parts, json_copy(part));
+            }
+            if (new_parts->c.count < content->c.count) {
+                found = 1;
+                const json_t *role = json_obj_get(msg, "role");
+                if (new_parts->c.count > 0) {
+                    json_set(msg, "content", new_parts);
+                    ms96_remove_key(msg, "_db_persisted");
+                } else if ((role && role->type == JSON_STRING && role->str_val &&
+                            strcmp(role->str_val, "tool") == 0) ||
+                           ms98_truthy(json_obj_get(msg, "tool_calls"))) {
+                    json_set(msg, "content", json_string("[image content removed \xe2\x80\x94 server does not support images]"));
+                    ms96_remove_key(msg, "_db_persisted");
+                    json_free(new_parts);
+                } else {
+                    if (ndel >= capdel) {
+                        capdel = capdel ? capdel * 2 : 8;
+                        to_delete = (size_t *)realloc(to_delete, capdel * sizeof(size_t));
+                    }
+                    to_delete[ndel++] = i;
+                    json_free(new_parts);
+                }
+                ms96_remove_key(msg, "api_content");
+                ms96_remove_key(msg, "codex_message_items");
+            } else {
+                json_free(new_parts);
+            }
+        }
+        for (size_t d = ndel; d > 0; d--) {
+            size_t idx = to_delete[d - 1];
+            json_free(messages->c.items[idx]);
+            for (size_t k = idx + 1; k < messages->c.count; k++) {
+                messages->c.items[k - 1] = messages->c.items[k];
+            }
+            messages->c.count--;
+        }
+    }
+    free(to_delete);
+    char *rendered = (char *)malloc(65536);
+    char *out;
+    if (!rendered) {
+        json_free(messages);
+        return strdup("False|null");
+    }
+    size_t pos = 0;
+    rendered[0] = 0;
+    ms96_render_sorted(rendered, 65536, &pos, messages);
+    out = (char *)malloc(strlen(rendered) + 8);
+    if (!out) { free(rendered); return strdup(""); }
+    sprintf(out, "%s|%s", found ? "True" : "False", rendered);
+    free(rendered);
+    json_free(messages);
+    return out;
+}
