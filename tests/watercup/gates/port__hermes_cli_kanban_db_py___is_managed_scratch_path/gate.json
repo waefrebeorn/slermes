@@ -30,12 +30,11 @@
     "-I",
     "src"
   ],
-  "classification": "NON_DISCRIMINATING",
+  "classification": "STUB_GATE",
   "supersedes": [
     "hermes_cli_kanban_db_py___is_managed_scratch_path"
   ],
   "previous_classification": "NON_DISCRIMINATING",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NON_DISCRIMINATING on this harness, so it carries that tier. Partners are DUPLICATE of it.",
-  "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
-  "superseded_by": "hermes_cli_kanban_db_py___is_managed_scratch_path"
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NON_DISCRIMINATING on this harness, so it carries that tier. Partners are DUPLICATE of it. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_kanban_db_py___is_managed_scratch_path; this gate is the keeper; re-measured 2026-12-10 wc_fast NON-DISCRIMINATING (live twin loads, fixtures do not discriminate) -> STUB_GATE",
+  "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }

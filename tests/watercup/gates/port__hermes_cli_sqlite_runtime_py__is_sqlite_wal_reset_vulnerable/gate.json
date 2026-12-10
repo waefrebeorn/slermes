@@ -41,7 +41,6 @@
     "hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable"
   ],
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new sr37_is_wal_reset_vulnerable_json. wc_fast MATCH, 11 fixtures.",
-  "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
-  "superseded_by": "hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable"
+  "relabel_note": "PORTED (measured 2026-12-09): new sr37_is_wal_reset_vulnerable_json. wc_fast MATCH, 11 fixtures. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable; this gate is the keeper",
+  "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }

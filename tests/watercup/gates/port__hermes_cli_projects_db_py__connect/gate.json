@@ -33,7 +33,6 @@
     "hermes_cli_projects_db_py__connect"
   ],
   "previous_classification": "UNMEASURED",
-  "relabel_note": "PORTED (measured 2026-12-08): twin rendered the live Connection (GATE DEFECT); both sides now project rc|sorted-tables|projects-columns. Port fix: pdb_connect only opened the DB -- now applies SCHEMA_SQL verbatim plus the optional-column migrations (board_slug/primary_path/icon/color). Deleted a stale trial inputs_alt.json that silently overrode gate.json fixtures in wc_fast. Fixtures: fresh + legacy (migration arm). wc_fast MATCH.",
-  "previous_relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body.",
-  "superseded_by": "hermes_cli_projects_db_py__connect"
+  "relabel_note": "PORTED (measured 2026-12-08): twin rendered the live Connection (GATE DEFECT); both sides now project rc|sorted-tables|projects-columns. Port fix: pdb_connect only opened the DB -- now applies SCHEMA_SQL verbatim plus the optional-column migrations (board_slug/primary_path/icon/color). Deleted a stale trial inputs_alt.json that silently overrode gate.json fixtures in wc_fast. Fixtures: fresh + legacy (migration arm). wc_fast MATCH. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_projects_db_py__connect; this gate is the keeper",
+  "previous_relabel_note": "re-measured: cup MISMATCH against live python on fixtures that do discriminate. Triage the GATE first (harness cup type, fixtures, twin norm) before touching the C body."
 }

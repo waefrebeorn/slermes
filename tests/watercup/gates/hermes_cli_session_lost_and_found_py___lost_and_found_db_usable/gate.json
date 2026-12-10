@@ -26,9 +26,8 @@
   ],
   "previous_classification": "UNMEASURED",
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): twin PY_MODULE pointed at nonexistent hermes_cli/session_lost_and_found.py (fn lives in persistence/sqlite/admin/_lost_and_found.py, already pinned in gate.json). Constructing twin + harness materialize absent/empty/table temp files; 3 fixtures discriminate False/False/True through the real sqlite check.",
+  "relabel_note": "PORTED (measured 2026-12-08): twin PY_MODULE pointed at nonexistent hermes_cli/session_lost_and_found.py (fn lives in persistence/sqlite/admin/_lost_and_found.py, already pinned in gate.json). Constructing twin + harness materialize absent/empty/table temp files; 3 fixtures discriminate False/False/True through the real sqlite check. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with port__persistence_sqlite_admin__lost_and_found_py___lost_and_found_db_usable; this gate is the keeper",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "port__persistence_sqlite_admin__lost_and_found_py___lost_and_found_db_usable",
   "supersedes": [
     "port__persistence_sqlite_admin__lost_and_found_py___lost_and_found_db_usable"
   ]

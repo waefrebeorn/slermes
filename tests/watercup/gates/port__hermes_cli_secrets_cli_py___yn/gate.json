@@ -32,7 +32,6 @@
     "hermes_cli_secrets_cli_py___yn"
   ],
   "previous_classification": "DEAD_PATH",
-  "relabel_note": "was PORT BLIND: the port treated every non-empty, non-\"0\" argument as true, so False and True produced the same cup. It now parses boolean spellings case-insensitively (true/yes/on/1 vs false/no/off/0) and trims whitespace, matching the reference's bool branch. 2/2 cups MATCH LIVE Python.",
-  "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
-  "superseded_by": "hermes_cli_secrets_cli_py___yn"
+  "relabel_note": "was PORT BLIND: the port treated every non-empty, non-\"0\" argument as true, so False and True produced the same cup. It now parses boolean spellings case-insensitively (true/yes/on/1 vs false/no/off/0) and trims whitespace, matching the reference's bool branch. 2/2 cups MATCH LIVE Python. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_secrets_cli_py___yn; this gate is the keeper",
+  "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
 }

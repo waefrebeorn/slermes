@@ -45,9 +45,9 @@
   "previous_classification": "STUB_GATE",
   "classification": "PORTED",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "superseded_by": "real__agent_auxiliary_client_py___validate_llm_response",
   "note": "PORTED (measured core). Accounting/relay side effects not packed (documented).",
   "supersedes": [
     "real__agent_auxiliary_client_py___validate_llm_response"
-  ]
+  ],
+  "relabel_note": "2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with real__agent_auxiliary_client_py___validate_llm_response; this gate is the keeper"
 }

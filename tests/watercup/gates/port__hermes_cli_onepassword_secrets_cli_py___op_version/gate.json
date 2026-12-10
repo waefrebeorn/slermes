@@ -35,7 +35,6 @@
     "hermes_cli_onepassword_secrets_cli_py___op_version"
   ],
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-09): new op35_version_json. wc_fast MATCH, 5 fixtures.",
-  "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
-  "superseded_by": "hermes_cli_onepassword_secrets_cli_py___op_version"
+  "relabel_note": "PORTED (measured 2026-12-09): new op35_version_json. wc_fast MATCH, 5 fixtures. | 2026-12-10 tier-3 dup-graph fix: cleared stale superseded_by back-pointer forming 2-cycle with hermes_cli_onepassword_secrets_cli_py___op_version; this gate is the keeper",
+  "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED."
 }

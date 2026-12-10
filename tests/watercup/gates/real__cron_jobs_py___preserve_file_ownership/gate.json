@@ -35,12 +35,11 @@
     "-I",
     "src"
   ],
-  "classification": "NON_DISCRIMINATING",
+  "classification": "STUB_GATE",
   "supersedes": [
     "cron_jobs_py___preserve_file_ownership"
   ],
   "note": "Platform-invariant on Windows: _preserve_file_ownership returns immediately when os.name != posix, so every fixture packs the same cup (verified C==PY). POSIX chown path is core-implemented but untestable on this host; counted as duplicate/self-superseded rather than a measured port.",
-  "superseded_by": "real__cron_jobs_py___preserve_file_ownership",
   "previous_classification": "NON_DISCRIMINATING",
-  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NON_DISCRIMINATING on this harness, so it carries that tier. Partners are DUPLICATE of it."
+  "relabel_note": "duplicate-tier keeper: binding had no valid keeper (orphan) or two competing keepers; measured NON_DISCRIMINATING on this harness, so it carries that tier. Partners are DUPLICATE of it. | 2026-12-10 tier-3 dup-graph fix: wc_fast NON-DISCRIMINATING (live twin loads); superseded_by pointed at itself -> STUB_GATE (live target, port unproven, fixtures weak)"
 }
