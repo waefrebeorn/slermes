@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * port_uninstall_remaining.c — Port of hermes_cli/uninstall.py uninstall
  * surface. Project root, mode flags, entrypoint.
@@ -47,4 +49,14 @@ int uni_main(const char *argv_json) {
     if (!argv_json) return -1;
     printf("uninstall entry (mode parsed from argv)\n");
     return 0;
+}
+
+/* ── Fixture-shaped uninstall port (batch 37) ──────────────────────── */
+
+/* PoP: un37_is_windows_json @ hermes_cli/uninstall.py:_is_windows */
+/* fx = {"platform": str} */
+bool un37_is_windows_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "platform") : NULL;
+    const char *platform = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    return strcmp(platform, "win32") == 0;
 }

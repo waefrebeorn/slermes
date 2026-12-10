@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "timeouts_coerce_timeout",
+  "c_fn": "to37_coerce_timeout_json",
   "py_module": "hermes_cli/timeouts.py",
   "py_fn": "_coerce_timeout",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw\": 30}",
+    "{\"raw\": \"12.5\"}",
+    "{\"raw\": \" 45 \"}",
+    "{\"raw\": 0}",
+    "{\"raw\": -3}",
+    "{\"raw\": \"abc\"}",
+    "{\"raw\": null}",
+    "{\"raw\": true}",
+    "{\"raw\": \"1e3\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new to37_coerce_timeout_json. wc_fast MATCH, 9 fixtures."
 }

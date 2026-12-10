@@ -890,3 +890,62 @@ bool setup_wizard_is_hidden_env(const char *name)
     return false;
 }
 
+/* ── Fixture-shaped setup ports (batch 37) ─────────────────────────── */
+
+/* PoP: su37_sanitize_pasted_input_json @ hermes_cli/setup.py:_sanitize_pasted_input */
+/* fx = {"value": str|null} — removes ESC [ \s* 200~ and ESC [ \s* 201~ */
+char *su37_sanitize_pasted_input_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!vv || vv->type != JSON_STRING || !vv->str_val || !vv->str_val[0]) {
+        if (vv && vv->type == JSON_STRING && vv->str_val) return strdup(vv->str_val);
+        if (vv && vv->type == JSON_NULL) return strdup("null");
+        return strdup("null");
+    }
+    const char *s = vv->str_val;
+    char *out = malloc(strlen(s) + 1);
+    size_t pos = 0;
+    for (size_t i = 0; s[i]; i++) {
+        if ((unsigned char)s[i] == 27 && s[i + 1] == '[') {
+            size_t j = i + 2;
+            while (s[j] == ' ' || s[j] == '\t' || s[j] == '\n' ||
+                   s[j] == '\r' || s[j] == '\f' || s[j] == '\v') j++;
+            if ((strncmp(s + j, "200~", 4) == 0 || strncmp(s + j, "201~", 4) == 0)) {
+                i = j + 3;
+                continue;
+            }
+        }
+        out[pos++] = s[i];
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+/* PoP: su37_is_interactive_stdin_json @ hermes_cli/setup.py:is_interactive_stdin */
+/* fx = {"isatty": bool|null, "raises": bool} */
+bool su37_is_interactive_stdin_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return false;
+    const json_t *iv = fx ? json_obj_get(fx, "isatty") : NULL;
+    return iv && iv->type == JSON_BOOL && iv->bool_val;
+}
+
+/* PoP: su37_is_noninteractive_json @ hermes_cli/setup.py:is_noninteractive */
+/* fx = {"env": str|null} */
+bool su37_is_noninteractive_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env") : NULL;
+    const char *raw = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+    const char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    char low[64];
+    size_t pos = 0;
+    for (size_t i = 0; i < len && pos + 1 < sizeof(low); i++) {
+        unsigned char c = (unsigned char)q[i];
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    return strcmp(low, "1") == 0 || strcmp(low, "true") == 0 ||
+           strcmp(low, "yes") == 0 || strcmp(low, "on") == 0;
+}

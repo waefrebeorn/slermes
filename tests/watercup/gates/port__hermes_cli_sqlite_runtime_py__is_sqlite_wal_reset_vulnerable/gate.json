@@ -3,15 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_sqlite_runtime_is_sqlite_wal_reset_vulnerable",
+  "c_fn": "sr37_is_wal_reset_vulnerable_json",
   "py_module": "hermes_cli/sqlite_runtime.py",
   "py_fn": "is_sqlite_wal_reset_vulnerable",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"parts\": [3, 51, 3]}",
+    "{\"parts\": [3, 51, 2]}",
+    "{\"parts\": [3, 50, 7]}",
+    "{\"parts\": [3, 50, 6]}",
+    "{\"parts\": [3, 44, 6]}",
+    "{\"parts\": [3, 44, 5]}",
+    "{\"parts\": [3, 7, 0]}",
+    "{\"parts\": [3, 6, 9]}",
+    "{\"parts\": [3, 45, 0]}",
+    "{\"parts\": [\"3\", \"52\", \"0\"]}",
+    "{\"parts\": [3]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,12 +36,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable"
   ],
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured FIXTURE UNFIT during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new sr37_is_wal_reset_vulnerable_json. wc_fast MATCH, 11 fixtures.",
   "previous_relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one.",
   "superseded_by": "hermes_cli_sqlite_runtime_py__is_sqlite_wal_reset_vulnerable"
 }

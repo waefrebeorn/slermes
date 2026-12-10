@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * port_hermes_cli_timefmt.c — C11 port of hermes_cli/timefmt.py
  *
@@ -39,4 +41,35 @@ char *tf_relative_time(double ts) {
     char *out = malloc(11);
     if (out) strftime(out, 11, "%Y-%m-%d", &tm_info);
     return out;
+}
+
+/* ── Fixture-shaped timefmt port (batch 37) ────────────────────────── */
+
+/* PoP: tf37_relative_time_json @ hermes_cli/timefmt.py:relative_time */
+/* fx = {"ts": any, "coerced": float|null, "now": float} */
+char *tf37_relative_time_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ts") : NULL;
+    bool falsy = !tv || tv->type == JSON_NULL ||
+                 (tv->type == JSON_NUMBER && tv->num_val == 0) ||
+                 (tv->type == JSON_STRING && tv->str_val && !tv->str_val[0]) ||
+                 (tv->type == JSON_BOOL && !tv->bool_val);
+    const json_t *cv = fx ? json_obj_get(fx, "coerced") : NULL;
+    if (falsy || !cv || cv->type != JSON_NUMBER) return strdup("?");
+    double ts = cv->num_val;
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    double delta = now - ts;
+    if (delta < 60) return strdup("just now");
+    if (delta < 3600) { char *o = NULL; asprintf(&o, "%lldm ago", (long long)(delta / 60)); return o; }
+    if (delta < 86400) { char *o = NULL; asprintf(&o, "%lldh ago", (long long)(delta / 3600)); return o; }
+    if (delta < 172800) return strdup("yesterday");
+    if (delta < 604800) { char *o = NULL; asprintf(&o, "%lldd ago", (long long)(delta / 86400)); return o; }
+    {
+        time_t tt = (time_t)ts;
+        struct tm *lt = localtime(&tt);
+        char *out = malloc(32);
+        if (lt) strftime(out, 32, "%Y-%m-%d", lt);
+        else snprintf(out, 32, "1970-01-01");
+        return out;
+    }
 }

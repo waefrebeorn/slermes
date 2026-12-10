@@ -133,3 +133,36 @@ char *sqr_version_tuple_json(const json_t *fx, char *errbuf, size_t errsz) {
     asprintf(&out, "%ld.%ld.%ld", vals[0], vals[1], vals[2]);
     return out;
 }
+
+/* ── Fixture-shaped sqlite-runtime port (batch 37) ─────────────────── */
+
+static int sr37_cmp3(long long a0, long long a1, long long a2,
+                     long long b0, long long b1, long long b2) {
+    long long av[3] = {a0, a1, a2}, bv[3] = {b0, b1, b2};
+    for (int i = 0; i < 3; i++) {
+        if (av[i] != bv[i]) return av[i] < bv[i] ? -1 : 1;
+    }
+    return 0;
+}
+
+/* PoP: sr37_is_wal_reset_vulnerable_json @ hermes_cli/sqlite_runtime.py:is_sqlite_wal_reset_vulnerable */
+/* fx = {"parts": [any]} — _version_tuple: int(part) each, pad zeros, first 3 */
+bool sr37_is_wal_reset_vulnerable_json(const json_t *fx) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "parts") : NULL;
+    long long v[3] = {0, 0, 0};
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count && i < 3; i++) {
+            const json_t *t = arr->c.items[i];
+            if (t && t->type == JSON_NUMBER) v[i] = (long long)t->num_val;
+            else if (t && t->type == JSON_STRING && t->str_val) v[i] = strtoll(t->str_val, NULL, 10);
+            else if (t && t->type == JSON_BOOL) v[i] = t->bool_val ? 1 : 0;
+        }
+    }
+    if (sr37_cmp3(v[0], v[1], v[2], 3, 7, 0) < 0) return false;
+    if (sr37_cmp3(v[0], v[1], v[2], 3, 51, 3) >= 0) return false;
+    if (sr37_cmp3(v[0], v[1], v[2], 3, 50, 7) >= 0 &&
+        sr37_cmp3(v[0], v[1], v[2], 3, 51, 0) < 0) return false;
+    if (sr37_cmp3(v[0], v[1], v[2], 3, 44, 6) >= 0 &&
+        sr37_cmp3(v[0], v[1], v[2], 3, 45, 0) < 0) return false;
+    return true;
+}

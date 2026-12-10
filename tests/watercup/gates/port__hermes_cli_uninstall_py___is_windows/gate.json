@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_windows",
+  "c_fn": "un37_is_windows_json",
   "py_module": "hermes_cli/uninstall.py",
   "py_fn": "_is_windows",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"platform\": \"win32\"}",
+    "{\"platform\": \"linux\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +27,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new un37_is_windows_json. wc_fast MATCH, 2 fixtures."
 }

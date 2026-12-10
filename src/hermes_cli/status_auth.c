@@ -134,3 +134,91 @@ struct json_t *w8_statusauth_924779_format_iso_timestamp(const struct json_t *va
     snprintf(out, sizeof(out), "%04lld-%02u-%02u %02u:%02u:%02u UTC", y, mo, d, hh, mi, ss);
     return json_string(out);
 }
+
+/* ── Fixture-shaped status-auth port (batch 37) ────────────────────── */
+
+static long long sa37_days_from_civil(long long y, unsigned int m, unsigned int d) {
+    y -= m <= 2;
+    const long long era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned int yoe = (unsigned int)(y - era * 400);
+    const unsigned int doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    const unsigned int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + (long long)doe - 719468;
+}
+
+/* PoP: sa37_format_iso_timestamp_json @ hermes_cli/status_auth.py:_format_iso_timestamp */
+/* fx = {"value": any} → "%Y-%m-%d %H:%M:%S %Z" local, "(unknown)", or original value */
+char *sa37_format_iso_timestamp_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const char *raw = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : NULL;
+    if (!raw) return strdup("(unknown)");
+    /* text = value.strip() */
+    char text[512];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(text)) len = sizeof(text) - 1;
+        memcpy(text, q, len);
+        text[len] = '\0';
+    }
+    if (!text[0]) return strdup("(unknown)");
+    /* datetime.fromisoformat(text with trailing Z → +00:00) subset parse */
+    char buf[512];
+    snprintf(buf, sizeof(buf), "%s", text);
+    size_t bl = strlen(buf);
+    if (bl > 0 && buf[bl-1] == 'Z') {
+        snprintf(buf + bl - 1, sizeof(buf) - (bl - 1), "+00:00");
+    }
+    long long y = 0, mo = 0, d = 0, hh = 0, mi = 0;
+    double ss = 0;
+    const char *p = buf;
+    char *ep = NULL;
+    y = strtoll(p, &ep, 10);
+    if (ep == p || *ep != '-') return strdup(raw);
+    p = ep + 1;
+    mo = strtoll(p, &ep, 10);
+    if (ep == p || *ep != '-') return strdup(raw);
+    p = ep + 1;
+    d = strtoll(p, &ep, 10);
+    if (ep == p || !(*ep == 'T' || *ep == ' ')) return strdup(raw);
+    p = ep + 1;
+    hh = strtoll(p, &ep, 10);
+    if (ep == p || *ep != ':') return strdup(raw);
+    p = ep + 1;
+    mi = strtoll(p, &ep, 10);
+    if (ep == p || *ep != ':') return strdup(raw);
+    p = ep + 1;
+    ss = strtod(p, &ep);
+    if (ep == p) return strdup(raw);
+    p = ep;
+    long long offset_sec = 0;
+    bool has_tz = false;
+    if (*p == '+' || *p == '-') {
+        int sign = (*p == '-') ? -1 : 1;
+        p++;
+        long long oh = strtoll(p, &ep, 10);
+        if (ep == p) return strdup(raw);
+        long long om = 0;
+        if (*ep == ':') {
+            p = ep + 1;
+            om = strtoll(p, &ep, 10);
+            if (ep == p) return strdup(raw);
+        }
+        p = ep;
+        offset_sec = sign * (oh * 3600 + om * 60);
+        has_tz = true;
+    }
+    if (*p != '\0') return strdup(raw);
+    (void)has_tz; /* naive → treated as UTC like replace(tzinfo=UTC) */
+    long long days = sa37_days_from_civil(y, (unsigned int)mo, (unsigned int)d);
+    double epoch = (double)(days * 86400 + hh * 3600 + mi * 60) + ss - (double)offset_sec;
+    time_t tt = (time_t)epoch;
+    struct tm *lt = localtime(&tt);
+    char *out = malloc(64);
+    if (lt) strftime(out, 64, "%Y-%m-%d %H:%M:%S %Z", lt);
+    else snprintf(out, 64, "%s", raw);
+    return out;
+}

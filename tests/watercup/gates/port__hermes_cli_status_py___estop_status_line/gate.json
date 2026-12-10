@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "estop_paused_reply",
+  "c_fn": "st37_estop_status_line_json",
   "py_module": "hermes_cli/status.py",
   "py_fn": "_estop_status_line",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"state\": null}",
+    "{\"state\": {\"reason\": \"maintenance\"}}",
+    "{\"state\": {\"reason\": \"\"}}",
+    "{\"state\": {\"reason\": null}}",
+    "{\"state\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,9 +31,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured NON-DISCRIMINATING during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new st37_estop_status_line_json. wc_fast MATCH, 5 fixtures."
 }

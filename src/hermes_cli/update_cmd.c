@@ -5177,3 +5177,82 @@ bool uc_is_zip_staging_line_json(const json_t *fx) {
     }
     return false;
 }
+
+/* ── Fixture-shaped update-cmd ports (batch 37) ────────────────────── */
+
+/* PoP: uc37_branch_head_suffix_json @ hermes_cli/update_cmd.py:_branch_head_suffix */
+/* fx = {"label": str|null} */
+char *uc37_branch_head_suffix_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "label") : NULL;
+    const char *label = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : NULL;
+    if (!label || !label[0]) return strdup("");
+    char *out = NULL;
+    asprintf(&out, " [%s]", label);
+    return out;
+}
+
+static long long uc37_days_from_civil(long long y, unsigned int m, unsigned int d) {
+    y -= m <= 2;
+    const long long era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned int yoe = (unsigned int)(y - era * 400);
+    const unsigned int doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    const unsigned int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + (long long)doe - 719468;
+}
+
+/* PoP: uc37_format_time_ago_json @ hermes_cli/update_cmd.py:_format_time_ago */
+/* fx = {"iso_ts": str, "now": epoch float} */
+char *uc37_format_time_ago_json(const json_t *fx) {
+    const json_t *iv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "iso_ts") : NULL;
+    const char *s = (iv && iv->type == JSON_STRING && iv->str_val) ? iv->str_val : "";
+    long long y = 0, mo = 0, d = 0, hh = 0, mi = 0;
+    double ss = 0;
+    const char *p = s;
+    char *ep = NULL;
+    y = strtoll(p, &ep, 10);
+    if (ep == p || *ep != '-') return strdup("recently");
+    p = ep + 1;
+    mo = strtoll(p, &ep, 10);
+    if (ep == p || *ep != '-') return strdup("recently");
+    p = ep + 1;
+    d = strtoll(p, &ep, 10);
+    if (ep == p || !(*ep == 'T' || *ep == ' ')) return strdup("recently");
+    p = ep + 1;
+    hh = strtoll(p, &ep, 10);
+    if (ep == p || *ep != ':') return strdup("recently");
+    p = ep + 1;
+    mi = strtoll(p, &ep, 10);
+    if (ep == p || *ep != ':') return strdup("recently");
+    p = ep + 1;
+    ss = strtod(p, &ep);
+    if (ep == p) return strdup("recently");
+    p = ep;
+    long long offset_sec = 0;
+    if (*p == 'Z' || *p == 'z') { p++; }
+    else if (*p == '+' || *p == '-') {
+        int sign = (*p == '-') ? -1 : 1;
+        p++;
+        long long oh = strtoll(p, &ep, 10);
+        if (ep == p) return strdup("recently");
+        long long om = 0;
+        if (*ep == ':') {
+            p = ep + 1;
+            om = strtoll(p, &ep, 10);
+            if (ep == p) return strdup("recently");
+        }
+        p = ep;
+        offset_sec = sign * (oh * 3600 + om * 60);
+    }
+    if (*p != '\0') return strdup("recently");
+    long long days = uc37_days_from_civil(y, (unsigned int)mo, (unsigned int)d);
+    double epoch = (double)(days * 86400 + hh * 3600 + mi * 60) + ss - (double)offset_sec;
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    long long secs = (long long)(now - epoch);
+    /* int(total_seconds()) truncates toward zero */
+    if (now - epoch < 0 && (now - epoch) != (double)secs) secs = (long long)(now - epoch);
+    if (secs < 60) return strdup("just now");
+    if (secs < 3600) { char *o = NULL; asprintf(&o, "%lldm ago", secs / 60); return o; }
+    if (secs < 86400) { char *o = NULL; asprintf(&o, "%lldh ago", secs / 3600); return o; }
+    { char *o = NULL; asprintf(&o, "%lldd ago", secs / 86400); return o; }
+}

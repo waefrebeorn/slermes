@@ -67,3 +67,13 @@ char *std_default_editor_json(const json_t *fx) {
     }
     return strdup("");
 }
+
+/* ── Fixture-shaped stdio port (batch 37) ──────────────────────────── */
+
+/* PoP: sio37_is_windows_json @ hermes_cli/stdio.py:is_windows */
+/* fx = {"platform": str} */
+bool sio37_is_windows_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "platform") : NULL;
+    const char *platform = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    return strcmp(platform, "win32") == 0;
+}

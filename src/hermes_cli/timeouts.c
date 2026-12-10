@@ -115,3 +115,60 @@ double timeouts_get_provider_stale_timeout(const char *config_json,
 }
 
 int hermes_cli_timeouts_configured_timeout(void) { return 0; }
+
+/* ── Fixture-shaped timeouts port (batch 37) ───────────────────────── */
+
+/* PoP: to37_coerce_timeout_json @ hermes_cli/timeouts.py:_coerce_timeout */
+/* fx = {"raw": any} → repr(float) or "null" */
+char *to37_coerce_timeout_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    double v;
+    bool ok = true;
+    if (rv && rv->type == JSON_NUMBER) v = rv->num_val;
+    else if (rv && rv->type == JSON_BOOL) v = rv->bool_val ? 1.0 : 0.0;
+    else if (rv && rv->type == JSON_STRING && rv->str_val) {
+        const char *q = rv->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        char *ep = NULL;
+        v = strtod(q, &ep);
+        if (ep == q) ok = false;
+        else {
+            while (*ep == ' ' || *ep == '\t' || *ep == '\n' || *ep == '\r') ep++;
+            if (*ep != '\0') ok = false;
+        }
+    } else {
+        ok = false;
+        v = 0;
+    }
+    if (!ok || !(v > 0)) return strdup("null");
+    char out[64];
+    if (v == (double)(long long)v && v < 1e15) {
+        snprintf(out, sizeof(out), "%lld.0", (long long)v);
+    } else {
+        snprintf(out, sizeof(out), "%.17g", v);
+        {
+            char cand[64];
+            for (int prec = 1; prec <= 17; prec++) {
+                snprintf(cand, sizeof(cand), "%.*g", prec, v);
+                if (strtod(cand, NULL) == v) break;
+            }
+            snprintf(out, sizeof(out), "%s", cand);
+        }
+        if (strchr(out, 'e') || strchr(out, 'E')) {
+            char fixedbuf[128];
+            snprintf(fixedbuf, sizeof(fixedbuf), "%.10f", v);
+            {
+                size_t fl = strlen(fixedbuf);
+                while (fl > 0 && fixedbuf[fl-1] == '0') fixedbuf[--fl] = '\0';
+                if (fl > 0 && fixedbuf[fl-1] == '.') fixedbuf[fl-1] = '\0';
+            }
+            snprintf(out, sizeof(out), "%s", fixedbuf);
+        }
+        if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E') &&
+            !strstr(out, "inf") && !strstr(out, "nan")) {
+            size_t l = strlen(out);
+            if (l + 2 < sizeof(out)) { out[l] = '.'; out[l+1] = '0'; out[l+2] = '\0'; }
+        }
+    }
+    return strdup(out);
+}

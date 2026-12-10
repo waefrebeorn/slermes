@@ -311,3 +311,27 @@ char *tmb_parse_owner_json(const json_t *fx) {
     }
     return strdup("null");
 }
+
+/* ── Fixture-shaped telegram-bot port (batch 37) ───────────────────── */
+
+/* PoP: tmb37_is_valid_token_json @ hermes_cli/telegram_managed_bot.py:is_valid_telegram_bot_token */
+/* fx = {"token": any} — ^\d+:[A-Za-z0-9_-]{30,}$ */
+bool tmb37_is_valid_token_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "token") : NULL;
+    if (!tv || tv->type != JSON_STRING || !tv->str_val) return false;
+    const char *s = tv->str_val;
+    size_t i = 0;
+    if (!s[0]) return false;
+    while (s[i] >= '0' && s[i] <= '9') i++;
+    if (i == 0 || s[i] != ':') return false;
+    i++;
+    size_t start = i;
+    while (s[i]) {
+        unsigned char c = (unsigned char)s[i];
+        bool ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                  (c >= '0' && c <= '9') || c == '_' || c == '-';
+        if (!ok) return false;
+        i++;
+    }
+    return (i - start) >= 30;
+}

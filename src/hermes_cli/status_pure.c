@@ -102,3 +102,31 @@ char *cli_status_fmt_stash_age(double stashed_at, double now_mono)
     }
     return strdup(buf);
 }
+
+/* ── Fixture-shaped status port (batch 37) ─────────────────────────── */
+
+/* PoP: st37_estop_status_line_json @ hermes_cli/status.py:_estop_status_line */
+/* fx = {"state": {"reason": any}|null, "import_fails": bool} → line or "null" */
+char *st37_estop_status_line_json(const json_t *fx) {
+    const json_t *iv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "import_fails") : NULL;
+    if (iv && iv->type == JSON_BOOL && iv->bool_val) return strdup("null");
+    const json_t *state = fx ? json_obj_get(fx, "state") : NULL;
+    if (!state || state->type == JSON_NULL) return strdup("null");
+    const json_t *rv = state->type == JSON_OBJECT ? json_obj_get(state, "reason") : NULL;
+    bool has_reason = rv && ((rv->type == JSON_STRING && rv->str_val && rv->str_val[0]) ||
+                             rv->type == JSON_NUMBER || rv->type == JSON_BOOL);
+    char reason_buf[1024];
+    reason_buf[0] = '\0';
+    if (has_reason) {
+        if (rv->type == JSON_STRING) snprintf(reason_buf, sizeof(reason_buf), "%s", rv->str_val);
+        else if (rv->type == JSON_NUMBER) snprintf(reason_buf, sizeof(reason_buf), "%lld", (long long)rv->num_val);
+        else snprintf(reason_buf, sizeof(reason_buf), "%s", rv->bool_val ? "True" : "False");
+    }
+    char *out = NULL;
+    if (has_reason) {
+        asprintf(&out, "\xe2\x8f\xb8\xef\xb8\x8f  PAUSED (global emergency stop \xe2\x80\x94 reason: %s; `hermes resume` to lift)", reason_buf);
+    } else {
+        asprintf(&out, "\xe2\x8f\xb8\xef\xb8\x8f  PAUSED (global emergency stop; `hermes resume` to lift)");
+    }
+    return out;
+}

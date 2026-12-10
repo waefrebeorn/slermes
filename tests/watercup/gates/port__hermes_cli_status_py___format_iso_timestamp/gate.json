@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "sta_format_iso_timestamp",
+  "c_fn": "sa37_format_iso_timestamp_json",
   "py_module": "hermes_cli/status_auth.py",
   "py_fn": "_format_iso_timestamp",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"2023-11-14T22:13:20Z\"}",
+    "{\"value\": \"2023-11-14T22:13:20+02:00\"}",
+    "{\"value\": \"2023-11-14T22:13:20\"}",
+    "{\"value\": \"  2023-11-14T22:13:20Z  \"}",
+    "{\"value\": \"\"}",
+    "{\"value\": null}",
+    "{\"value\": \"not-a-date\"}",
+    "{\"value\": 1700000000}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,7 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new sa37_format_iso_timestamp_json (live fn in status_auth). wc_fast MATCH, 8 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

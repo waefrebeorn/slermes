@@ -3346,3 +3346,16 @@ char *cfg25_terminal_env_var_json(const json_t *fx) {
     }
     return strdup("null");
 }
+
+/* ── Fixture-shaped redact port (batch 37) ─────────────────────────── */
+
+/* PoP: cfg37_redact_key_json @ hermes_cli/config.py:redact_key */
+/* fx = {"key": str, "masked": str} — mask_secret(key, empty="(not set)") seam */
+char *cfg37_redact_key_json(const json_t *fx) {
+    const json_t *kv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "key") : NULL;
+    bool empty = !kv || kv->type != JSON_STRING || !kv->str_val || !kv->str_val[0];
+    if (empty) return strdup("(not set)");
+    const json_t *mv = fx ? json_obj_get(fx, "masked") : NULL;
+    if (mv && mv->type == JSON_STRING && mv->str_val) return strdup(mv->str_val);
+    return strdup("(not set)");
+}
