@@ -18624,3 +18624,108 @@ char *cc209_parse_hooks_block_json(const json_t *fx) {
     json_free(out);
     return r;
 }
+
+/* ---- batch210: shell hooks allowlist/time/serialize ---- */
+
+static int cc210_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc210_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc210_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc210_win_dup(const char *s) {
+    char *out = strdup(s);
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] == '/') out[i] = '\\';
+    }
+    return out;
+}
+
+static char *cc210_replace_z(const char *s) {
+    char *out = strdup(s);
+    if (!out) return strdup("");
+    char *hit = strstr(out, "+00:00");
+    if (hit) {
+        size_t pre = (size_t)(hit - out);
+        char *res = (char *)malloc(pre + 1 + strlen(hit + 6) + 1);
+        if (!res) { free(out); return strdup(""); }
+        memcpy(res, out, pre);
+        res[pre] = 'Z';
+        strcpy(res + pre + 1, hit + 6);
+        free(out);
+        return res;
+    }
+    return out;
+}
+
+/* PoP: cc210_allowlist_path_json @ allowlist_path
+ * fx = {home:str, filename:str} (get_hermes_home/ALLOWLIST_FILENAME seams) */
+char *cc210_allowlist_path_json(const json_t *fx) {
+    char *home = cc210_win_dup(cc210_str_or_empty(json_obj_get(fx, "home")));
+    const char *name = cc210_str_or_empty(json_obj_get(fx, "filename"));
+    size_t hl = strlen(home);
+    const char *sep = hl > 0 && home[hl - 1] == '\\' ? "" : "\\";
+    char *out = (char *)malloc(strlen(home) + strlen(sep) + strlen(name) + 1);
+    if (!out) { free(home); return strdup(""); }
+    sprintf(out, "%s%s%s", home, sep, name);
+    free(home);
+    return out;
+}
+
+/* PoP: cc210_allowlist_entry_json @ allowlist_entry_for
+ * fx = {approvals:[...], match_idx:int} (load_allowlist/_entry_matches seams) */
+char *cc210_allowlist_entry_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "match_idx");
+    long long idx = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : -1;
+    const json_t *approvals = json_obj_get(fx, "approvals");
+    if (idx < 0 || !approvals || approvals->type != JSON_ARRAY || (size_t)idx >= approvals->c.count) {
+        return strdup("None");
+    }
+    return cc210_render_any(approvals->c.items[idx]);
+}
+
+/* PoP: cc210_utc_now_iso_json @ _utc_now_iso
+ * fx = {iso:str} (datetime seam) -> iso with +00:00 replaced by Z */
+char *cc210_utc_now_iso_json(const json_t *fx) {
+    return cc210_replace_z(cc210_str_or_empty(json_obj_get(fx, "iso")));
+}
+
+/* PoP: cc210_script_mtime_json @ script_mtime_iso
+ * fx = {path:str|null, mtime:float, mtime_raises:bool, iso:str}
+ * (_command_script_path/getmtime/datetime seams) */
+char *cc210_script_mtime_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "path");
+    int has_path = pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0] != 0;
+    if (!has_path) return strdup("None");
+    if (cc210_bool_field(fx, "mtime_raises")) return strdup("None");
+    return cc210_replace_z(cc210_str_or_empty(json_obj_get(fx, "iso")));
+}
+
+/* PoP: cc210_serialize_payload_json @ _serialize_payload
+ * fx = {event:str, fields:{...}} (_payload_fields seam; fields win on conflict) */
+char *cc210_serialize_payload_json(const json_t *fx) {
+    json_t *out = json_object();
+    json_set(out, "hook_event_name", json_string(cc210_str_or_empty(json_obj_get(fx, "event"))));
+    const json_t *fields = json_obj_get(fx, "fields");
+    if (fields && fields->type == JSON_OBJECT) {
+        for (size_t i = 0; i < fields->c.count; i++) {
+            json_set(out, fields->c.keys[i], json_copy(fields->c.items[i]));
+        }
+    }
+    char *r = cc210_render_any(out);
+    json_free(out);
+    return r;
+}

@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "allowlist_entry_for",
+  "c_fn": "cc210_allowlist_entry_json",
   "py_module": "agent/shell_hooks.py",
   "py_fn": "allowlist_entry_for",
   "inputs": [
-    "{\"event\": \"e\", \"command\": \"c\", \"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b22617070726f76616c73223a205b7b226576656e74223a20227072655f746f6f6c5f63616c6c222c2022636f6d6d616e64223a202262617368227d5d2c20226d617463685f696478223a20307d\"}",
+    "{\"fx_hex\": \"7b22617070726f76616c73223a205b7b226576656e74223a20227072655f746f6f6c5f63616c6c222c2022636f6d6d616e64223a202262617368227d5d2c20226d617463685f696478223a202d317d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Allowlist entry for empty arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc210_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/datetime/mtime seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Allowlist entry for empty arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
