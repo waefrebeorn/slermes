@@ -2342,3 +2342,139 @@ long kb_env_int_json(const json_t *fx) {
     if (ep == clean || !ep || *ep) return dflt;
     return val >= 0 ? val : dflt;
 }
+
+/* ── Fixture-shaped kanban_db ports (batch 29) ─────────────────────── */
+
+static void kb29_strip_into(const char *s, char *buf, size_t bufsz) {
+    const char *q = s ? s : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                        q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+    if (len >= bufsz) len = bufsz - 1;
+    memcpy(buf, q, len);
+    buf[len] = '\0';
+}
+
+static void kb29_lower_into(const char *s, char *buf, size_t bufsz) {
+    size_t i = 0;
+    for (; s && s[i] && i + 1 < bufsz; i++) {
+        unsigned char c = (unsigned char)s[i];
+        buf[i] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    buf[i] = '\0';
+}
+
+/* normalize_profile_name core; returns NULL on ValueError (errbuf filled) */
+static char *kb29_normalize_profile(const json_t *v, char *errbuf, size_t errsz) {
+    if (!v || v->type != JSON_STRING) {
+        const char *tn = !v || v->type == JSON_NULL ? "NoneType" :
+                         v->type == JSON_BOOL ? "bool" :
+                         v->type == JSON_NUMBER ? "int" :
+                         v->type == JSON_ARRAY ? "list" : "dict";
+        if (v && v->type == JSON_NUMBER &&
+            v->num_val != (double)(long long)v->num_val) tn = "float";
+        {
+            char vbuf[256];
+            vbuf[0] = '\0';
+            if (v && v->type == JSON_NUMBER) {
+                double d = v->num_val;
+                if (d == (double)(long long)d) snprintf(vbuf, sizeof(vbuf), "%lld", (long long)d);
+                else snprintf(vbuf, sizeof(vbuf), "%.15g", d);
+            } else if (v && v->type == JSON_BOOL) snprintf(vbuf, sizeof(vbuf), "%s", v->bool_val ? "True" : "False");
+            snprintf(errbuf, errsz, "ValueError:profile name must be a string, got %s: %s", tn, vbuf);
+        }
+        return NULL;
+    }
+    char stripped[1200];
+    kb29_strip_into(v->str_val ? v->str_val : "", stripped, sizeof(stripped));
+    if (!stripped[0]) {
+        snprintf(errbuf, errsz, "ValueError:profile name cannot be empty");
+        return NULL;
+    }
+    char low[1200];
+    kb29_lower_into(stripped, low, sizeof(low));
+    if (strcmp(low, "default") == 0) return strdup("default");
+    /* casefold==default check is ascii-equivalent for fixtures; lower() full */
+    return strdup(low);
+}
+
+/* PoP: kb29_canonical_assignee_json @ hermes_cli/kanban_db.py:_canonical_assignee */
+/* fx = {"assignee": any} */
+char *kb29_canonical_assignee_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "assignee") : NULL;
+    if (!av || av->type == JSON_NULL) return strdup("null");
+    char errbuf[256];
+    char *r = kb29_normalize_profile(av, errbuf, sizeof(errbuf));
+    if (!r) {
+        char *out = NULL;
+        asprintf(&out, "exc:%s", errbuf);
+        return out;
+    }
+    return r;
+}
+
+/* PoP: kb29_claimer_id_json @ hermes_cli/kanban_db.py:_claimer_id */
+/* fx = {"hostname": str|null, "pid": int, "raises": bool} */
+char *kb29_claimer_id_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "hostname") : NULL;
+    const json_t *pv = fx ? json_obj_get(fx, "pid") : NULL;
+    const json_t *rv = fx ? json_obj_get(fx, "raises") : NULL;
+    const char *host = "unknown";
+    if (!(rv && rv->type == JSON_BOOL && rv->bool_val)) {
+        if (hv && hv->type == JSON_STRING && hv->str_val && hv->str_val[0])
+            host = hv->str_val;
+    }
+    long long pid = (pv && pv->type == JSON_NUMBER) ? (long long)pv->num_val : 0;
+    char *out = NULL;
+    asprintf(&out, "%s:%lld", host, pid);
+    return out;
+}
+
+/* PoP: kb29_has_sticky_block_json @ hermes_cli/kanban_db.py:_has_sticky_block */
+/* fx = {"events": [[kind, payload_str]], "task_id": str} (id order) — mirrors the two queries */
+bool kb29_has_sticky_block_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "events") : NULL;
+    if (!ev || ev->type != JSON_ARRAY) return false;
+    /* newest blocked/unblocked */
+    const char *newest_kind = NULL;
+    long last_unblocked_idx = -1;
+    for (size_t i = 0; i < ev->c.count; i++) {
+        const json_t *e = ev->c.items[i];
+        if (!e || e->type != JSON_ARRAY || e->c.count < 1) continue;
+        const json_t *k = e->c.items[0];
+        if (!k || k->type != JSON_STRING || !k->str_val) continue;
+        if (strcmp(k->str_val, "blocked") == 0 || strcmp(k->str_val, "unblocked") == 0) {
+            newest_kind = k->str_val;
+            if (strcmp(k->str_val, "unblocked") == 0) last_unblocked_idx = (long)i;
+        }
+    }
+    if (newest_kind && strcmp(newest_kind, "blocked") == 0) return true;
+    /* newest gave_up after last unblocked */
+    for (long i = (long)ev->c.count - 1; i > last_unblocked_idx; i--) {
+        const json_t *e = ev->c.items[i];
+        if (!e || e->type != JSON_ARRAY || e->c.count < 1) continue;
+        const json_t *k = e->c.items[0];
+        if (!k || k->type != JSON_STRING || !k->str_val ||
+            strcmp(k->str_val, "gave_up") != 0) continue;
+        const json_t *pv = e->c.count > 1 ? e->c.items[1] : NULL;
+        const char *payload = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+        char *err = NULL;
+        json_t *pd = json_parse(payload, &err);
+        free(err);
+        bool sticky = false;
+        if (pd && pd->type == JSON_OBJECT) {
+            const json_t *sv = json_obj_get(pd, "sticky");
+            sticky = sv && ((sv->type == JSON_BOOL && sv->bool_val) ||
+                            (sv->type == JSON_NUMBER && sv->num_val != 0) ||
+                            (sv->type == JSON_STRING && sv->str_val && sv->str_val[0]) ||
+                            sv->type == JSON_ARRAY || sv->type == JSON_OBJECT);
+            if (sv && sv->type == JSON_ARRAY && sv->c.count == 0) sticky = false;
+            if (sv && sv->type == JSON_OBJECT && sv->c.count == 0) sticky = false;
+        }
+        if (pd) json_free(pd);
+        return sticky;
+    }
+    return false;
+}

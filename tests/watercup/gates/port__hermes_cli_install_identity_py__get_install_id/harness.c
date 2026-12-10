@@ -1,32 +1,49 @@
-/* gate: port__hermes_cli_install_identity_py__get_install_id — traced copy of get_install_id (charptr_noargs) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern char * get_install_id(void);
+extern char *ii29_get_install_id_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("ii29_get_install_id_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    {
+        const json_t *hv = json_obj_get(fx, "fx_hex");
+        if (hv && hv->type == JSON_STRING && hv->str_val) {
+            const char *hx = hv->str_val;
+            size_t hl = strlen(hx) / 2;
+            char *decoded = malloc(hl + 1);
+            for (size_t hi = 0; hi < hl; hi++) {
+                char hi_c[3] = {hx[hi*2], hx[hi*2+1], 0};
+                long v = strtol(hi_c, NULL, 16);
+                decoded[hi] = (char)(v & 0xff);
+            }
+            decoded[hl] = 0;
+            char *e2 = NULL;
+            json_t *fx2 = json_parse(decoded, &e2);
+            free(e2);
+            if (fx2) { json_free(fx); fx = fx2; }
+            free(decoded);
+        }
+    }
+    char *r = ii29_get_install_id_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("ii29_get_install_id_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s get_install_id <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("get_install_id");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = get_install_id();
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%p", (void*)&result);
-    WCUP_VALSTR(buf);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("get_install_id");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

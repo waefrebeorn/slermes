@@ -1614,3 +1614,31 @@ int profile_set_profile_display_name(const char *profile_name,
     free(dir);
     return 0;
 }
+
+/* ── Fixture-shaped install-identity port (batch 29) ───────────────── */
+
+/* PoP: ii29_get_install_id_json @ hermes_cli/install_identity.py:get_install_id */
+/* fx = {"root": str, "cache_value": str|null, "cache_root": str|null, "created": str|null}
+ * → value or "null" (cache-hit rule: cached truthy and cache root in (None, root)) */
+char *ii29_get_install_id_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "root") : NULL;
+    char rootbuf[1200];
+    snprintf(rootbuf, sizeof(rootbuf), "%s", (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "");
+    for (size_t ri = 0; rootbuf[ri]; ri++)
+        if (rootbuf[ri] == '/') rootbuf[ri] = '\\';
+    const char *root = rootbuf;
+    const json_t *cv = fx ? json_obj_get(fx, "cache_value") : NULL;
+    const json_t *crv = fx ? json_obj_get(fx, "cache_root") : NULL;
+    const char *cached = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : NULL;
+    bool cache_ok = false;
+    if (cached && *cached) {
+        if (!crv || crv->type == JSON_NULL) cache_ok = true;
+        else if (crv->type == JSON_STRING && crv->str_val &&
+                 strcmp(crv->str_val, root) == 0) cache_ok = true;
+    }
+    if (cache_ok) return strdup(cached);
+    const json_t *dv = fx ? json_obj_get(fx, "created") : NULL;
+    if (dv && dv->type == JSON_STRING && dv->str_val && dv->str_val[0])
+        return strdup(dv->str_val);
+    return strdup("null");
+}

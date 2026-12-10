@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdb_hermes_path_argv",
+  "c_fn": "kbd29_hermes_path_argv_json",
   "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "_hermes_path_argv",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"path\": \"C:/tools/hermes.cmd\", \"is_windows\": true, \"home\": \"/home/u\", \"cwd\": \"/work\", \"executable\": \"C:/py/python.exe\"}",
+    "{\"path\": \"C:/tools/hermes.cmd\", \"is_windows\": false, \"home\": \"/home/u\", \"cwd\": \"/work\", \"executable\": \"C:/py/python.exe\"}",
+    "{\"path\": \"C:/usr/local/bin/hermes\", \"is_windows\": true, \"home\": \"/home/u\", \"cwd\": \"/work\", \"executable\": \"C:/py/python.exe\"}",
+    "{\"path\": \"~/bin/hermes.bat\", \"is_windows\": true, \"home\": \"/home/u\", \"cwd\": \"/work\", \"executable\": \"/py/python3\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kbd29_hermes_path_argv_json (is_windows/executable seams). wc_fast MATCH, 4 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

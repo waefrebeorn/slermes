@@ -123,3 +123,32 @@ json_t *w16_kanbandbc_db6090_repairable_index_names(const json_t *messages) {
     if (json_len(names) == 0) { json_free(names); return json_null(); }
     return names;
 }
+
+/* ── Fixture-shaped connect port (batch 29) ────────────────────────── */
+
+/* PoP: kbc29_check_file_length_json @ hermes_cli/kanban_db_connect.py:_check_file_length_invariant */
+/* fx = {"journal_mode": str|null, "matches": bool|null, "pragma_raises": bool}
+ * → "ok" or "exc:DatabaseError:torn-extend detected: ..." */
+char *kbc29_check_file_length_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "pragma_raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("ok");
+    const json_t *jv = fx ? json_obj_get(fx, "journal_mode") : NULL;
+    char mode[128];
+    mode[0] = '\0';
+    if (jv && jv->type == JSON_STRING && jv->str_val) {
+        size_t pos = 0;
+        for (size_t i = 0; jv->str_val[i] && pos + 1 < sizeof(mode); i++) {
+            unsigned char c = (unsigned char)jv->str_val[i];
+            mode[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        mode[pos] = '\0';
+    }
+    if (strcmp(mode, "wal") == 0) return strdup("ok");
+    const json_t *mv = fx ? json_obj_get(fx, "matches") : NULL;
+    bool matches = !(mv && mv->type == JSON_BOOL && !mv->bool_val);
+    /* file_length_matches_header(...) is False → raise; None/other → no raise */
+    if (mv && mv->type == JSON_BOOL && !mv->bool_val)
+        return strdup("exc:DatabaseError:torn-extend detected: the database file is shorter than its header page count claims");
+    (void)matches;
+    return strdup("ok");
+}

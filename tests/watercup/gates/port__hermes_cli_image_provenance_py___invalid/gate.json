@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_invalid",
+  "c_fn": "ip29_invalid_json",
   "py_module": "hermes_cli/image_provenance.py",
   "py_fn": "_invalid",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_yugvsd6m.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_a23w8_2r.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_gby_rxc_.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_hako0jpx.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_zgcwemlc.txt"
+    "{\"path\": \"C:/img/marker.json\", \"reason\": \"missing marker\"}",
+    "{\"path\": \"rel/path.json\", \"reason\": \"\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/image_provenance_gaps3.c"
+    "src/hermes_cli/image_provenance.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +23,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new ip29_invalid_json; stale extra_src fixed. wc_fast MATCH, 2 fixtures."
 }

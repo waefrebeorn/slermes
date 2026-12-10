@@ -345,3 +345,78 @@ char *jr_fade_json(const json_t *fx) {
     asprintf(&out, "#%02lX%02lX%02lX", cr, cg, cb);
     return out;
 }
+
+/* ── Fixture-shaped journey port (batch 29) ────────────────────────── */
+
+static bool jo29_hex_to_rgb(const char *s, int rgb[3]) {
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%s", s ? s : "");
+    /* strip ws */
+    const char *q = buf;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    char tmp[64];
+    if (len >= sizeof(tmp)) len = sizeof(tmp) - 1;
+    memcpy(tmp, q, len);
+    tmp[len] = '\0';
+    char *hex = tmp;
+    if (hex[0] == '#') hex++;
+    size_t hl = strlen(hex);
+    char full[16];
+    if (hl == 3) {
+        full[0] = hex[0]; full[1] = hex[0];
+        full[2] = hex[1]; full[3] = hex[1];
+        full[4] = hex[2]; full[5] = hex[2];
+        full[6] = '\0';
+        hex = full;
+        hl = 6;
+    }
+    if (hl < 6) { rgb[0] = 255; rgb[1] = 215; rgb[2] = 0; return false; }
+    char seg[3] = {0, 0, 0};
+    for (int i = 0; i < 3; i++) {
+        seg[0] = hex[i * 2];
+        seg[1] = hex[i * 2 + 1];
+        char *ep = NULL;
+        long v = strtol(seg, &ep, 16);
+        if (!ep || *ep != '\0') { rgb[0] = 255; rgb[1] = 215; rgb[2] = 0; return false; }
+        rgb[i] = (int)v;
+    }
+    return true;
+}
+
+static double jo29_clamp01(double t) {
+    if (t < 0.0) return 0.0;
+    if (t > 1.0) return 1.0;
+    return t;
+}
+
+/* PoP: jo29_resolve_json @ hermes_cli/journey.py:_resolve */
+/* fx = {"style_base": str|null, "bg": str, "alpha": float} */
+char *jo29_resolve_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "style_base") : NULL;
+    const char *base = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : NULL;
+    if (!base || !*base) return strdup("null");
+    const json_t *av = fx ? json_obj_get(fx, "alpha") : NULL;
+    double alpha = (av && av->type == JSON_NUMBER) ? av->num_val : 0.0;
+    if (alpha >= 0.999) return strdup(base);
+    const json_t *gv = fx ? json_obj_get(fx, "bg") : NULL;
+    const char *bg = (gv && gv->type == JSON_STRING && gv->str_val) ? gv->str_val : "";
+    int bgrgb[3], basergb[3];
+    jo29_hex_to_rgb(bg, bgrgb);
+    jo29_hex_to_rgb(base, basergb);
+    double t = jo29_clamp01(alpha);
+    int mixed[3];
+    for (int i = 0; i < 3; i++) {
+        double lerp = (double)bgrgb[i] + ((double)basergb[i] - (double)bgrgb[i]) * t;
+        /* python round(): banker's */
+        mixed[i] = (int)nearbyint(lerp);
+    }
+    char out[16];
+    snprintf(out, sizeof(out), "#%02X%02X%02X",
+             mixed[0] < 0 ? 0 : mixed[0] > 255 ? 255 : mixed[0],
+             mixed[1] < 0 ? 0 : mixed[1] > 255 ? 255 : mixed[1],
+             mixed[2] < 0 ? 0 : mixed[2] > 255 ? 255 : mixed[2]);
+    return strdup(out);
+}

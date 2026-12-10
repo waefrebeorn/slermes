@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_error_fingerprint",
+  "c_fn": "kbd29_error_fingerprint_json",
   "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "_error_fingerprint",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"error_text\": \"Worker pid 4242 crashed\"}",
+    "{\"error_text\": \"failed at 1700000000 with pid 99\"}",
+    "{\"error_text\": \"  padded error  \"}",
+    "{\"error_text\": \"short 123456789 ts\"}",
+    "{\"error_text\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+    "{\"error_text\": \"PID 123 uppercase\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,8 +35,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict PORT BLIND (mismatches 4). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kbd29_error_fingerprint_json. wc_fast MATCH, 6 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }
