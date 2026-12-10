@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_direct_stale_timeout",
+  "c_fn": "cc134_resolve_direct_stale_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_resolve_direct_stale_timeout",
   "inputs": [
-    "{\"expected\": \"inf\"}"
+    "{\"fx_hex\": \"7b227265736f6c7665725f70726573656e74223a20747275652c20227265736f6c7665725f76616c7565223a2034352e302c20227265736f6c7665725f726169736573223a2066616c73652c20226170695f6d6f6465223a2022636861745f636f6d706c6574696f6e73222c2022626173655f75726c223a202268747470733a2f2f78222c202269735f6c6f63616c223a2066616c73652c20226573745f746f6b656e73223a20302c2022686172645f74696d656f7574223a20313530302e307d\"}",
+    "{\"fx_hex\": \"7b227265736f6c7665725f70726573656e74223a20747275652c20227265736f6c7665725f76616c7565223a2031302e302c20227265736f6c7665725f726169736573223a2066616c73652c20226170695f6d6f6465223a2022636f6465785f726573706f6e736573222c2022626173655f75726c223a202268747470733a2f2f6170692e6f70656e61692e636f6d222c202269735f6c6f63616c223a2066616c73652c20226573745f746f6b656e73223a203230303030302c2022686172645f74696d656f7574223a20313530302e307d\"}",
+    "{\"fx_hex\": \"7b227265736f6c7665725f70726573656e74223a2066616c73652c20227265736f6c7665725f76616c7565223a206e756c6c2c20227265736f6c7665725f726169736573223a2066616c73652c20226170695f6d6f6465223a2022636f6465785f726573706f6e736573222c2022626173655f75726c223a206e756c6c2c202269735f6c6f63616c223a2066616c73652c20226573745f746f6b656e73223a20302c2022686172645f74696d656f7574223a20313530302e307d\"}",
+    "{\"fx_hex\": \"7b227265736f6c7665725f70726573656e74223a20747275652c20227265736f6c7665725f76616c7565223a2022736f6f6e222c20227265736f6c7665725f726169736573223a2066616c73652c20226170695f6d6f6465223a2022636861745f636f6d706c6574696f6e73222c2022626173655f75726c223a206e756c6c2c202269735f6c6f63616c223a2066616c73652c20226573745f746f6b656e73223a20302c2022686172645f74696d656f7574223a20313530302e307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Resolve direct stale timeout stub-agent inf arm."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc134_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; resolver/local/estimate/env seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Resolve direct stale timeout stub-agent inf arm.",
+  "previous_classification": "STUB_GATE"
 }

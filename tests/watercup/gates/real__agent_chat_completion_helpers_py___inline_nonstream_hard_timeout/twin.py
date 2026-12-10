@@ -1,26 +1,32 @@
-"""twin for agent/chat_completion_helpers.py:_inline_nonstream_hard_timeout."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch134:_inline_nonstream_hard_timeout.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/chat_completion_helpers.py"
-    PY_FN = "_inline_nonstream_hard_timeout"
-    C_FN = "_inline_nonstream_hard_timeout"
+    PY_MODULE = 'agent/chat_completion_helpers.py'
+    PY_FN = '_inline_nonstream_hard_timeout'
+    C_FN = 'cc134_inline_hard_timeout_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(float(fx.get("stale_timeout") or 0))
-        return "None" if r is None else type(r).__name__
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import sys as _sys
+        _had = 'httpx' in _sys.modules
+        _prev = _sys.modules.get('httpx')
+        if not fx.get('httpx_available'):
+            _sys.modules['httpx'] = None
+        try:
+            _r = mod._inline_nonstream_hard_timeout(fx.get('stale') or 0.0)
+            return repr(_r)
+        finally:
+            if _had:
+                _sys.modules['httpx'] = _prev
+            else:
+                _sys.modules.pop('httpx', None)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -6716,3 +6716,122 @@ char *cc133_is_empty_frame_json(const json_t *fx) {
     }
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch134: run budget cap / inline hard timeout / direct stale ---- */
+
+static int cc134_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc134_to_double(const json_t *v, double *out) {
+    if (!v) return 0;
+    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
+    if (v->type == JSON_STRING && v->str_val) {
+        char *endp = NULL;
+        double d = strtod(v->str_val, &endp);
+        if (endp == v->str_val) return 0;
+        while (*endp == ' ' || *endp == 9 || *endp == 10 || *endp == 13) endp++;
+        if (*endp) return 0;
+        *out = d;
+        return 1;
+    }
+    return 0;
+}
+
+static char *cc134_render_float(double d) {
+    return cc115_float_render(d);
+}
+
+/* PoP: cc134_cap_run_budget_json @ cap_to_run_budget
+ * fx = {timeout:float, run_budget:any, started:any, now:float} (agent/time seams) */
+char *cc134_cap_run_budget_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "timeout");
+    double timeout = (sv && sv->type == JSON_NUMBER) ? sv->num_val : 0.0;
+    const json_t *rb = json_obj_get(fx, "run_budget");
+    const json_t *started = json_obj_get(fx, "started");
+    if (!cc134_truthy(rb) || !cc134_truthy(started)) {
+        return cc134_render_float(timeout);
+    }
+    double rb_d = 0, started_d = 0;
+    const json_t *nv = json_obj_get(fx, "now");
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    if (!cc134_to_double(rb, &rb_d) || !cc134_to_double(started, &started_d)) {
+        return strdup("ERROR:ValueError");
+    }
+    double remaining = rb_d - (now - started_d);
+    double cap = remaining * 0.5;
+    if (cap < 60.0) cap = 60.0;
+    double result = timeout < cap ? timeout : cap;
+    return cc134_render_float(result);
+}
+
+/* PoP: cc134_inline_hard_timeout_json @ _inline_nonstream_hard_timeout
+ * fx = {stale:float, httpx_available:bool} */
+char *cc134_inline_hard_timeout_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "stale");
+    double stale = (sv && sv->type == JSON_NUMBER) ? sv->num_val : 0.0;
+    if (!(stale == stale) || stale > 1.0e308 || stale < -1.0e308 || stale <= 0) {
+        return strdup("None");
+    }
+    double conn_cap = stale < 60.0 ? stale : 60.0;
+    const json_t *hv = json_obj_get(fx, "httpx_available");
+    int available = hv && hv->type == JSON_BOOL && hv->bool_val;
+    if (!available) return cc134_render_float(stale);
+    char *conn_s = cc134_render_float(conn_cap);
+    char *read_s = cc134_render_float(stale);
+    char *out = (char *)malloc(strlen(conn_s) * 3 + strlen(read_s) + 48);
+    if (!out) { free(conn_s); free(read_s); return strdup("None"); }
+    sprintf(out, "Timeout(connect=%s, read=%s, write=%s, pool=%s)", conn_s, read_s, conn_s, conn_s);
+    free(conn_s);
+    free(read_s);
+    return out;
+}
+
+/* PoP: cc134_resolve_direct_stale_json @ _resolve_direct_stale_timeout
+ * fx = {resolver_present:bool, resolver_value:any, resolver_raises:bool,
+ *       api_mode:str|null, base_url:str|null, is_local:bool, est_tokens:int,
+ *       hard_timeout:float} (agent/resolver/env seams) */
+char *cc134_resolve_direct_stale_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "resolver_raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) {
+        if (cc134_truthy(json_obj_get(fx, "resolver_present"))) {
+            return strdup("ERROR:RuntimeError");
+        }
+    }
+    const json_t *value = json_obj_get(fx, "resolver_value");
+    int present = 0;
+    {
+        const json_t *pv = json_obj_get(fx, "resolver_present");
+        present = pv && pv->type == JSON_BOOL && pv->bool_val;
+    }
+    if (!present) value = NULL;
+    int numeric = value && value->type == JSON_NUMBER;
+    if (!numeric) {
+        return strdup("inf");
+    }
+    double stale = value->num_val;
+    const json_t *mode_v = json_obj_get(fx, "api_mode");
+    const char *mode = (mode_v && mode_v->type == JSON_STRING && mode_v->str_val) ? mode_v->str_val : NULL;
+    const json_t *base_v = json_obj_get(fx, "base_url");
+    int base_truthy = cc134_truthy(base_v);
+    const json_t *lv = json_obj_get(fx, "is_local");
+    int is_local = lv && lv->type == JSON_BOOL && lv->bool_val;
+    if (mode && strcmp(mode, "codex_responses") == 0 && !(base_truthy && is_local)) {
+        const json_t *ev = json_obj_get(fx, "est_tokens");
+        long long est = (ev && ev->type == JSON_NUMBER) ? (long long)ev->num_val : 0;
+        const json_t *hv = json_obj_get(fx, "hard_timeout");
+        double hard = (hv && hv->type == JSON_NUMBER) ? hv->num_val : 1500.0;
+        double floor_v = cc130_codex_floor(est);
+        if (floor_v) stale = stale > floor_v ? stale : floor_v;
+        double result = hard > 0 ? (stale < hard ? stale : hard) : stale;
+        return cc134_render_float(result);
+    }
+    return cc134_render_float(stale);
+}
