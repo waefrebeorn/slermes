@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_startup_dir",
+  "c_fn": "cc375_startup_dir_json",
   "py_module": "hermes_cli/gateway_windows.py",
   "py_fn": "_startup_dir",
   "inputs": [
-    "{\"expected\": \"TD/Microsoft/Windows/Start Menu/Programs/Startup\"}"
+    "{\"fx_hex\": \"7b2261707064617461223a2022433a2f55736572732f782f417070446174612f526f616d696e67222c20227573657270726f66696c65223a206e756c6c2c2022686f6d65223a206e756c6c2c20227461736b5f6e616d65223a20224865726d657347617465776179222c2022737461727475705f646972223a2022433a2f55736572732f782f417070446174612f526f616d696e672f4d6963726f736f66742f57696e646f77732f5374617274204d656e752f50726f6772616d732f53746172747570222c2022656e7472696573223a205b22433a2f61222c2022433a2f62225d2c20226578697374696e67223a2022433a2f6f6c64227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc375_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; env/startup/task seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_gateway_windows_py___startup_dir"
   ],
-  "note": "PORTED (measured shape). Startup dir APPDATA resolution (env primed)."
+  "note": "PORTED (measured shape). Startup dir APPDATA resolution (env primed).",
+  "previous_classification": "STUB_GATE"
 }

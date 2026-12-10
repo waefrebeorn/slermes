@@ -37023,3 +37023,110 @@ char *cc374_install_choice_json(const json_t *fx) {
     for (int i = 0; i < 5; i++) if (strcmp(buf, off_set[i]) == 0) return strdup("False");
     return strdup("None");
 }
+
+/* ---- batch375: hermes_cli gateway_windows startup ---- */
+
+static const char *cc375_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc375_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc375_strip(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0;
+    while (a < len && (s[a] == ' ' || s[a] == 9)) a++;
+    size_t b = len;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9)) b--;
+    size_t n = b - a;
+    if (n >= cap) n = cap - 1;
+    memcpy(out, s + a, n);
+    out[n] = 0;
+}
+
+static void cc375_win(char *s) {
+    for (size_t i = 0; s && s[i]; i++) if (s[i] == '/') s[i] = 92;
+}
+
+/* PoP: cc375_startup_dir_json @ _startup_dir
+ * fx = {appdata:str|null, userprofile:str|null, home:str|null} (env seam) */
+char *cc375_startup_dir_json(const json_t *fx) {
+    char app[2048];
+    cc375_strip(app, sizeof app, cc375_str_or_empty(json_obj_get(fx, "appdata")));
+    char *out = (char *)malloc(4096);
+    if (!out) return strdup("");
+    if (app[0]) {
+        snprintf(out, 4096, "%s/Microsoft/Windows/Start Menu/Programs/Startup", app);
+        cc375_win(out);
+        return out;
+    }
+    char up[2048];
+    cc375_strip(up, sizeof up, cc375_str_or_empty(json_obj_get(fx, "userprofile")));
+    if (!up[0]) cc375_strip(up, sizeof up, cc375_str_or_empty(json_obj_get(fx, "home")));
+    if (!up[0]) {
+        snprintf(out, 4096, "RAISED:neither APPDATA nor USERPROFILE is set \xe2\x80\x94 cannot resolve Startup folder");
+        return out;
+    }
+    snprintf(out, 4096, "%s/AppData/Roaming/Microsoft/Windows/Start Menu/Programs/Startup", up);
+    cc375_win(out);
+    return out;
+}
+
+/* PoP: cc375_legacy_entry_json @ _legacy_startup_entry_path
+ * fx = {task_name:str, startup_dir:str} (assert/startup/task seams) */
+char *cc375_legacy_entry_json(const json_t *fx) {
+    const char *task = cc375_str_or_empty(json_obj_get(fx, "task_name"));
+    char *san = strdup(task);
+    if (!san) return strdup("");
+    for (size_t i = 0; san[i]; i++) {
+        unsigned char c = (unsigned char)san[i];
+        if (c < 0x20 || c == '<' || c == '>' || c == ':' || c == '"' ||
+            c == '/' || c == 92 || c == '|' || c == '?' || c == '*') san[i] = '_';
+    }
+    const char *dir = cc375_str_or_empty(json_obj_get(fx, "startup_dir"));
+    size_t cap = strlen(dir) + strlen(san) + 8;
+    char *out = (char *)malloc(cap);
+    if (!out) { free(san); return strdup(""); }
+    snprintf(out, cap, "%s/%s.cmd", dir, san);
+    free(san);
+    cc375_win(out);
+    return out;
+}
+
+/* PoP: cc375_prepend_pythonpath_json @ _prepend_pythonpath
+ * fx = {entries:[str], existing:str|null} (env seam) -> overlay dumps */
+char *cc375_prepend_pythonpath_json(const json_t *fx) {
+    json_t *overlay = json_object();
+    const json_t *entries = json_obj_get(fx, "entries");
+    char joined[8192];
+    joined[0] = 0;
+    int n = 0;
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const char *e = cc375_str_or_empty(entries->c.items[i]);
+            if (!e[0]) continue;
+            if (n) strncat(joined, ";", sizeof joined - strlen(joined) - 1);
+            strncat(joined, e, sizeof joined - strlen(joined) - 1);
+            n++;
+        }
+    }
+    if (n > 0) {
+        const json_t *ev = json_obj_get(fx, "existing");
+        const char *existing = cc375_str_or_empty(ev);
+        if (existing[0]) {
+            strncat(joined, ";", sizeof joined - strlen(joined) - 1);
+            strncat(joined, existing, sizeof joined - strlen(joined) - 1);
+        }
+        json_set(overlay, "PYTHONPATH", json_string(joined));
+    }
+    char *r = cc375_render_any(overlay);
+    json_free(overlay);
+    return r;
+}
