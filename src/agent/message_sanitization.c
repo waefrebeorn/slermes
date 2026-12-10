@@ -25283,3 +25283,52 @@ char *cc248_legacy_paths_json(const json_t *fx) {
     sprintf(out, "false:%s;true:%s", ubuf, sbuf);
     return out;
 }
+
+/* ---- batch249: hermes_cli gateway snapshot/path/runtime ---- */
+
+static int cc249_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc249_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc249_running_json @ GatewayRuntimeSnapshot.running
+ * fx = {service_running:any, pids:[...]} */
+char *cc249_running_json(const json_t *fx) {
+    int r = cc249_truthy(json_obj_get(fx, "service_running")) ||
+            cc249_truthy(json_obj_get(fx, "pids"));
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc249_mismatch_json @ GatewayRuntimeSnapshot.has_process_service_mismatch
+ * fx = {service_installed:any, service_running:any, pids:[...]} */
+char *cc249_mismatch_json(const json_t *fx) {
+    int running = cc249_truthy(json_obj_get(fx, "service_running")) ||
+                  cc249_truthy(json_obj_get(fx, "pids"));
+    int r = cc249_truthy(json_obj_get(fx, "service_installed")) && running &&
+            !cc249_truthy(json_obj_get(fx, "service_running"));
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc249_path_exists_json @ _path_exists_safe fx={exists:bool} */
+char *cc249_path_exists_json(const json_t *fx) {
+    return strdup(cc249_bool_field(fx, "exists") ? "True" : "False");
+}
+
+/* PoP: cc249_runtime_ours_json @ _runtime_dir_is_ours fx={exists:bool, uid:int}
+ * (windows stat st_uid == 0 seam) */
+char *cc249_runtime_ours_json(const json_t *fx) {
+    const json_t *uv = json_obj_get(fx, "uid");
+    long long uid = (uv && uv->type == JSON_NUMBER) ? (long long)uv->num_val : 0;
+    int r = cc249_bool_field(fx, "exists") && uid == 0;
+    return strdup(r ? "True" : "False");
+}
