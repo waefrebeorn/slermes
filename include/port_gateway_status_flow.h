@@ -1,6 +1,6 @@
 /*
  * port_gateway_status_flow.h — gateway/status.py liveness/status FLOW cores
- * and leaves (LIVE authority: C:/Users/eman5/hermes-agent/gateway/status.py).
+ * and leaves (LIVE authority: gateway/status.py (quarry)).
  *
  * Ports the DECISION sequences of the gateway liveness/status probe flows:
  * the record->pid->start-time reuse-guard verdict (_live_pid_from_record),

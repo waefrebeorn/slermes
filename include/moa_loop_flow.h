@@ -1,6 +1,6 @@
 /*
  * moa_loop_flow.h — fan-out / aggregation FLOW cores + leaves of
- * agent/moa_loop.py (quarry: C:/Users/eman5/hermes-agent).
+ * agent/moa_loop.py (quarry: hermes-agent).
  *
  * Ports the DECISION sequences of the Mixture-of-Agents turn path: the
  * advisor fan-out cache cadence (_fanout_cache_key), the cache-MISS fan-out

@@ -1,6 +1,6 @@
 /*
  * port_gateway_migrate_flow.h — hermes_cli/gateway_migrate.py migration FLOW
- * cores and leaves (LIVE authority: C:/Users/eman5/hermes-agent/hermes_cli/gateway_migrate.py).
+ * cores and leaves (LIVE authority: hermes_cli/gateway_migrate.py (quarry)).
  *
  * Ports the DECISION sequences of the multiplex convergence command: the
  * service-record leaves (_service_label, _remove_verb, _service_from_dict,
