@@ -3027,3 +3027,302 @@ char *auth68_jwt_expires_at_json(const json_t *fx) {
     if (fb && fb->type == JSON_STRING && fb->str_val) return strdup(fb->str_val);
     return strdup("None");
 }
+
+/* ---- batch69: shared Nous store merge/clear ---- */
+
+static void auth69_strip_copy(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0;
+    while (a < len && auth51_is_ws((unsigned char)s[a])) a++;
+    while (len > a && auth51_is_ws((unsigned char)s[len - 1])) len--;
+    if (len - a >= cap) len = a + cap - 1;
+    memcpy(out, s + a, len - a);
+    out[len - a] = 0;
+}
+
+/* _parse_absolute_timestamp -> epoch seconds; *have set when a stamp results.
+ * NOTE: ISO strings defer to the auth51 parser (UTC-crude); fixtures use
+ * Z-suffixed stamps where python's fromisoformat agrees with UTC. */
+static double auth69_abs_ts(const json_t *v, int *have) {
+    *have = 0;
+    if (!v || v->type == JSON_NULL) return 0.0;
+    if (v->type == JSON_BOOL) {
+        double d = v->bool_val ? 1.0 : 0.0;
+        if (d <= 0) return 0.0;
+        *have = 1;
+        return d > 1000000000000.0 ? d / 1000.0 : d;
+    }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d <= 0) return 0.0;
+        *have = 1;
+        return d > 1000000000000.0 ? d / 1000.0 : d;
+    }
+    if (v->type == JSON_STRING && v->str_val) {
+        char buf[512];
+        auth69_strip_copy(buf, sizeof buf, v->str_val);
+        if (buf[0] == 0) return 0.0;
+        /* python float(raw): underscores allowed between digits; strip them */
+        char clean[512];
+        size_t ci = 0;
+        for (size_t i = 0; buf[i] && ci + 1 < sizeof clean; i++) {
+            if (buf[i] != '_') clean[ci++] = buf[i];
+        }
+        clean[ci] = 0;
+        char *end = NULL;
+        double d = strtod(clean, &end);
+        if (end != clean) {
+            while (*end == ' ' || *end == 9 || *end == 10 || *end == 13) end++;
+            if (*end == 0) {
+                *have = 1;
+                return d > 1000000000000.0 ? d / 1000.0 : d;
+            }
+        }
+        double ep = 0;
+        if (auth52_parse_epoch(v, &ep)) { *have = 1; return ep; }
+        return 0.0;
+    }
+    return 0.0;
+}
+
+typedef struct { int have; double v; } auth69_stamp_t;
+
+static auth69_stamp_t auth69_first_stamp(const json_t *const *vals, int n) {
+    auth69_stamp_t out;
+    out.have = 0;
+    out.v = 0;
+    for (int i = 0; i < n; i++) {
+        int have = 0;
+        double d = auth69_abs_ts(vals[i], &have);
+        if (have && d != 0.0) { out.have = 1; out.v = d; return out; }
+    }
+    return out;
+}
+
+static json_t *auth69_claims_of(const json_t *tokenv) {
+    if (!tokenv || tokenv->type != JSON_STRING || !tokenv->str_val) return NULL;
+    const char *token = tokenv->str_val;
+    const char *d1 = strchr(token, '.');
+    const char *d2 = d1 ? strchr(d1 + 1, '.') : NULL;
+    const char *d3 = d2 ? strchr(d2 + 1, '.') : NULL;
+    if (!d1 || !d2 || d3) return NULL;
+    char *dec = auth52_b64url_decode_str(d1 + 1, (size_t)(d2 - d1 - 1));
+    if (!dec) return NULL;
+    json_t *claims = json_parse(dec, NULL);
+    free(dec);
+    if (!claims || claims->type != JSON_OBJECT) {
+        if (claims) json_free(claims);
+        return NULL;
+    }
+    return claims;
+}
+
+typedef struct { auth69_stamp_t ia, la, ea; } auth69_stamps_t;
+
+static auth69_stamps_t auth69_oauth_stamps(const json_t *entry) {
+    auth69_stamps_t st;
+    st.ia.have = 0; st.ia.v = 0;
+    st.la.have = 0; st.la.v = 0;
+    st.ea.have = 0; st.ea.v = 0;
+    if (!entry || entry->type != JSON_OBJECT) return st;
+    json_t *claims = auth69_claims_of(json_obj_get(entry, "access_token"));
+    {
+        const json_t *vals[1] = {claims ? json_obj_get(claims, "iat") : NULL};
+        st.ia = auth69_first_stamp(vals, 1);
+    }
+    {
+        const json_t *vals[2] = {json_obj_get(entry, "last_refresh"), json_obj_get(entry, "obtained_at")};
+        st.la = auth69_first_stamp(vals, 2);
+    }
+    {
+        const json_t *vals[3] = {claims ? json_obj_get(claims, "exp") : NULL,
+                                 json_obj_get(entry, "expires_at_ms"),
+                                 json_obj_get(entry, "expires_at")};
+        st.ea = auth69_first_stamp(vals, 3);
+    }
+    if (claims) json_free(claims);
+    return st;
+}
+
+/* returns order kind: 1, -1, 0, or 2 for None */
+static int auth69_sign(auth69_stamp_t x, auth69_stamp_t y, int *is_none) {
+    if (!x.have || !y.have) { *is_none = 1; return 0; }
+    *is_none = 0;
+    if (x.v > y.v) return 1;
+    if (x.v < y.v) return -1;
+    return 0;
+}
+
+static int auth69_pair_order(const json_t *a, const json_t *b, int *is_none) {
+    auth69_stamps_t sa = auth69_oauth_stamps(a);
+    auth69_stamps_t sb = auth69_oauth_stamps(b);
+    int n1 = 0, n2 = 0;
+    if (sa.ia.have && sb.ia.have) {
+        int s1 = auth69_sign(sa.ia, sb.ia, &n1);
+        if (s1 != 0) { *is_none = 0; return s1; }
+        int s2 = auth69_sign(sa.la, sb.la, &n2);
+        *is_none = 0;
+        return s2;
+    }
+    auth69_stamp_t xa = sa.ia.have ? sa.ia : sa.la;
+    auth69_stamp_t xb = sb.ia.have ? sb.ia : sb.la;
+    int issued = auth69_sign(xa, xb, &n1);
+    if (!n1) { *is_none = 0; return issued; }
+    int es = auth69_sign(sa.ea, sb.ea, &n1);
+    if (!n1 && es != 0) { *is_none = 0; return es; }
+    int a_any = sa.ia.have || sa.la.have || sa.ea.have;
+    int b_any = sb.ia.have || sb.la.have || sb.ea.have;
+    if (!a_any && !b_any) { *is_none = 1; return 0; }
+    *is_none = 0;
+    if (a_any == b_any) return 0;
+    return a_any ? 1 : -1;
+}
+
+typedef struct { int is_guest; json_t *val; } auth69_identity_t;
+
+static auth69_identity_t auth69_identity(const json_t *state) {
+    auth69_identity_t id;
+    id.is_guest = 0;
+    id.val = NULL;
+    if (!state || state->type != JSON_OBJECT) return id;
+    const json_t *am = json_obj_get(state, "auth_method");
+    if (am && am->type == JSON_STRING && am->str_val && strcmp(am->str_val, "anonymous") == 0) {
+        id.is_guest = 1;
+        const json_t *at = json_obj_get(state, "anon_token");
+        id.val = at ? json_copy(at) : NULL;
+        return id;
+    }
+    json_t *claims = auth69_claims_of(json_obj_get(state, "access_token"));
+    if (claims) {
+        const json_t *sub = json_obj_get(claims, "sub");
+        id.val = sub ? json_copy(sub) : NULL;
+        json_free(claims);
+    }
+    return id;
+}
+
+static int auth69_identity_equal(auth69_identity_t *a, auth69_identity_t *b) {
+    if (a->is_guest != b->is_guest) return 0;
+    return auth60_json_equal(a->val, b->val);
+}
+
+static int auth69_same_known(const json_t *a, const json_t *b) {
+    auth69_identity_t ia = auth69_identity(a);
+    auth69_identity_t ib = auth69_identity(b);
+    int known = ia.val && !(ia.val->type == JSON_NULL) &&
+                !(ia.val->type == JSON_STRING && ia.val->str_val && ia.val->str_val[0] == 0);
+    int eq = known && auth69_identity_equal(&ia, &ib);
+    if (ia.val) json_free(ia.val);
+    if (ib.val) json_free(ib.val);
+    return eq;
+}
+
+static int auth69_same_grant(const json_t *a, const json_t *b) {
+    json_t *ca = auth69_claims_of(a && a->type == JSON_OBJECT ? json_obj_get(a, "access_token") : NULL);
+    json_t *cb = auth69_claims_of(b && b->type == JSON_OBJECT ? json_obj_get(b, "access_token") : NULL);
+    const json_t *sa = ca ? json_obj_get(ca, "sid") : NULL;
+    const json_t *sb = cb ? json_obj_get(cb, "sid") : NULL;
+    int ok = sa && sb && !(sa->type == JSON_NULL) && !(sb->type == JSON_NULL) &&
+             !(sa->type == JSON_STRING && sa->str_val && sa->str_val[0] == 0) &&
+             auth60_json_equal(sa, sb);
+    if (ca) json_free(ca);
+    if (cb) json_free(cb);
+    return ok;
+}
+
+static const char *const auth69_shared_keys[] = {
+    "access_token", "refresh_token", "token_type", "scope", "client_id", "portal_base_url",
+    "inference_base_url", "obtained_at", "expires_at", "grant_obtained_at", "refresh_expires_at",
+    "auth_method", "account_tier", "anon_token", "user_id", "org_id", NULL};
+
+/* PoP: auth69_merge_shared_json @ hermes_cli/auth_nous.py:_merge_shared_nous_oauth_state
+ * fx = {shared:dict|null, state:{...}}
+ * Renders "<bool>|<state sorted>|written=<sorted state|null>". */
+char *auth69_merge_shared_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "state");
+    json_t *state = (sv && sv->type == JSON_OBJECT) ? json_copy(sv) : json_object();
+    const json_t *sharedv = json_obj_get(fx, "shared");
+    const json_t *shared = (sharedv && sharedv->type == JSON_OBJECT) ? sharedv : NULL;
+    static const json_t empty_obj_static = {0};
+    (void)empty_obj_static;
+    json_t *shared_hold = NULL;
+    if (!shared) {
+        shared_hold = json_object();
+        shared = shared_hold;
+    }
+    const json_t *renewed = json_obj_get(shared, "renewal");
+    if (renewed && renewed->type == JSON_OBJECT) {
+        auth69_identity_t ir = auth69_identity(renewed);
+        auth69_identity_t is = auth69_identity(state);
+        if (auth69_identity_equal(&ir, &is)) shared = renewed;
+        if (ir.val) json_free(ir.val);
+        if (is.val) json_free(is.val);
+    }
+    const json_t *shared_refresh = json_obj_get(shared, "refresh_token");
+    json_t *written = NULL;
+    int result = 0;
+    if (auth63_nonempty_str(shared_refresh)) {
+        char sbuf[1024], tbuf[1024];
+        auth69_strip_copy(sbuf, sizeof sbuf, shared_refresh->str_val);
+        const json_t *srt = json_obj_get(state, "refresh_token");
+        const char *srts = (srt && srt->type == JSON_STRING && srt->str_val) ? srt->str_val : "";
+        auth69_strip_copy(tbuf, sizeof tbuf, srts);
+        int refresh_changed = strcmp(sbuf, tbuf) != 0;
+        int order_none = 0;
+        int order = auth69_pair_order(shared, state, &order_none);
+        int known_same = auth69_same_known(shared, state);
+        int same = known_same || !auth63_nonempty_str(json_obj_get(state, "access_token"));
+        if (!(same && (order == 1 || (order_none && refresh_changed)))) {
+            if (order == -1 && !order_none && refresh_changed && known_same) {
+                written = json_copy(state);
+            }
+            result = 0;
+        } else {
+            int same_grant = auth69_same_grant(shared, state);
+            for (int i = 0; auth69_shared_keys[i]; i++) {
+                const char *k = auth69_shared_keys[i];
+                const json_t *v = json_obj_get(shared, k);
+                int is_none_val = !v || v->type == JSON_NULL ||
+                                  (v->type == JSON_STRING && v->str_val && v->str_val[0] == 0);
+                if (!is_none_val) {
+                    json_set(state, k, json_copy(v));
+                } else if (!same_grant &&
+                           (strcmp(k, "grant_obtained_at") == 0 || strcmp(k, "refresh_expires_at") == 0)) {
+                    auth54_obj_remove(state, k);
+                }
+            }
+            result = 1;
+        }
+    }
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    int w = snprintf(out, 16384, "%s|", result ? "True" : "False");
+    pos = (size_t)(w > 0 ? w : 0);
+    auth53_render_sorted(out, 16384, &pos, state);
+    w = snprintf(out + pos, 16384 - pos, "|written=");
+    pos += (size_t)(w > 0 ? w : 0);
+    if (written) auth53_render_sorted(out, 16384, &pos, written);
+    else {
+        memcpy(out + pos, "null", 5);
+    }
+    return out;
+}
+
+/* PoP: auth69_clear_shared_json @ hermes_cli/auth_nous.py:_clear_shared_nous_state
+ * fx = {reason:str, unlink_raises:bool, lock_raises:bool}
+ * Renders "cleared:<reason>" when the trace fired, else "none". */
+char *auth69_clear_shared_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "reason");
+    const char *reason = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    const json_t *uv = json_obj_get(fx, "unlink_raises");
+    const json_t *lv = json_obj_get(fx, "lock_raises");
+    int raises = (uv && uv->type == JSON_BOOL && uv->bool_val) ||
+                 (lv && lv->type == JSON_BOOL && lv->bool_val);
+    if (raises) return strdup("none");
+    size_t need = strlen(reason) + 16;
+    char *out = (char *)malloc(need);
+    if (!out) return strdup("none");
+    snprintf(out, need, "cleared:%s", reason);
+    return out;
+}
