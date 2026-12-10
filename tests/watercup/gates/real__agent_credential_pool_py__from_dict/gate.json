@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "from_dict",
+  "c_fn": "cc230_from_dict_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "from_dict",
   "inputs": [
-    "{\"provider\": \"testprov\", \"payload\": {\"id\": \"e1\", \"access_token\": \"tok\", \"label\": \"L\", \"auth_type\": \"api_key\", \"source\": \"manual\", \"priority\": 2, \"custom_key\": \"cv\"}, \"expected\": \"e1|cv\"}"
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226f70656e6169222c20227061796c6f6164223a207b22736f75726365223a2022656e763a4f50454e41495f4150495f4b4559222c20226163636573735f746f6b656e223a2022736b2d78222c2022637573746f6d5f6d657461223a20377d2c20227061727365645f7473223a206e756c6c2c20227575696436223a2022616263313233227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). PooledCredential from_dict round-trip fields."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc230_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; parsed-ts/uuid seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). PooledCredential from_dict round-trip fields.",
+  "previous_classification": "STUB_GATE"
 }

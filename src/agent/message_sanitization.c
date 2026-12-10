@@ -22225,3 +22225,105 @@ char *cc229_is_sole_json(const json_t *fx) {
     }
     return strdup(alive <= 1 ? "True" : "False");
 }
+
+/* ---- batch230: PooledCredential.from_dict ---- */
+
+static char *cc230_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc230_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc230_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static const char *const cc230_fields[] = {
+    "id", "label", "auth_type", "priority", "source", "access_token",
+    "refresh_token", "last_status", "last_status_at", "last_error_code",
+    "last_error_reason", "last_error_message", "last_error_reset_at",
+    "status_cleared_at", "base_url", "expires_at", "expires_at_ms",
+    "last_refresh", "inference_base_url", "agent_key", "agent_key_expires_at",
+    "request_count", "model_cooldowns", "model_cooldown_kinds", "extra"
+};
+static const int cc230_nfields = 25;
+
+static int cc230_is_field(const char *name) {
+    for (int i = 0; i < cc230_nfields; i++) {
+        if (strcmp(cc230_fields[i], name) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc230_from_dict_json @ PooledCredential.from_dict
+ * fx = {provider:str, payload:{...}, parsed_ts:float|null, uuid6:str}
+ * (_parse_absolute_timestamp/uuid4 seams)
+ * -> dumps of all dataclass fields incl provider */
+char *cc230_from_dict_json(const json_t *fx) {
+    const char *provider = cc230_str_or_empty(json_obj_get(fx, "provider"));
+    const json_t *payload = json_obj_get(fx, "payload");
+    json_t *out = json_object();
+    /* defaults */
+    for (int i = 0; i < cc230_nfields; i++) {
+        json_set(out, cc230_fields[i], json_null());
+    }
+    json_set(out, "request_count", json_number(0));
+    json_set(out, "provider", json_string(provider));
+    if (payload && payload->type == JSON_OBJECT) {
+        for (int i = 0; i < cc230_nfields; i++) {
+            const json_t *v = json_obj_get(payload, cc230_fields[i]);
+            if (v) json_set(out, cc230_fields[i], json_copy(v));
+        }
+        /* last_status_at ISO str -> parsed seam */
+        const json_t *lsa = json_obj_get(out, "last_status_at");
+        if (lsa && lsa->type == JSON_STRING) {
+            const json_t *pt = json_obj_get(fx, "parsed_ts");
+            json_set(out, "last_status_at", pt ? json_copy(pt) : json_null());
+        }
+        /* extra sweep */
+        json_t *extra = json_object();
+        for (size_t i = 0; i < payload->c.count; i++) {
+            const char *k = payload->c.keys[i];
+            const json_t *v = payload->c.items[i];
+            if (cc230_is_field(k) || strcmp(k, "provider") == 0) continue;
+            if (!v || v->type == JSON_NULL) continue;
+            json_set(extra, k, json_copy(v));
+        }
+        json_set(out, "extra", extra);
+    } else {
+        json_set(out, "extra", json_object());
+    }
+    /* setdefaults: only when payload lacks the key (data.setdefault semantics) */
+    {
+        const json_t *pv_id = (payload && payload->type == JSON_OBJECT) ? json_obj_get(payload, "id") : NULL;
+        if (!pv_id) {
+            char u6[64];
+            snprintf(u6, sizeof u6, "%.6s", cc230_str_or_empty(json_obj_get(fx, "uuid6")));
+            json_set(out, "id", json_string(u6));
+        }
+    }
+    if (!(payload && payload->type == JSON_OBJECT && json_obj_get(payload, "label"))) {
+        const json_t *src = (payload && payload->type == JSON_OBJECT) ? json_obj_get(payload, "source") : NULL;
+        json_set(out, "label", src ? json_copy(src) : json_string(provider));
+    }
+    if (!(payload && payload->type == JSON_OBJECT && json_obj_get(payload, "auth_type"))) json_set(out, "auth_type", json_string("api_key"));
+    if (!(payload && payload->type == JSON_OBJECT && json_obj_get(payload, "priority"))) json_set(out, "priority", json_number(0));
+    if (!(payload && payload->type == JSON_OBJECT && json_obj_get(payload, "source"))) json_set(out, "source", json_string("manual"));
+    if (!(payload && payload->type == JSON_OBJECT && json_obj_get(payload, "access_token"))) json_set(out, "access_token", json_string(""));
+    char *r = cc230_render_any(out);
+    json_free(out);
+    return r;
+}
