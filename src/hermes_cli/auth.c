@@ -1780,3 +1780,252 @@ char *auth52_nous_invoke_jwt_is_usable_json(const json_t *fx) {
     if (!auth52_parse_epoch(json_obj_get(fx, "expires_at"), &expe)) return strdup("False");
     return strdup(expe <= now + (double)skew ? "False" : "True");
 }
+
+/* ---- batch53: stale portal migration + TLS verify resolution ---- */
+
+static void auth53_json_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c == 8) rep = "\\b";
+        else if (c == 12) rep = "\\f";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static int auth53_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+/* canonical python json.dumps(value, sort_keys=True) rendering for the
+ * scalar/object shapes the migrate fixture carries */
+static void auth53_render_sorted(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    } else if (v->type == JSON_STRING) {
+        auth53_json_escape(out, cap, &p, v->str_val ? v->str_val : "");
+    } else if (v->type == JSON_BOOL) {
+        const char *s = v->bool_val ? "true" : "false";
+        size_t l = strlen(s);
+        if (p + l < cap) { memcpy(out + p, s, l); p += l; }
+    } else if (v->type == JSON_NUMBER) {
+        char tmp[40];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -9.0e15 && d < 9.0e15) snprintf(tmp, sizeof tmp, "%lld", iv);
+        else snprintf(tmp, sizeof tmp, "%.17g", d);
+        size_t l = strlen(tmp);
+        if (p + l < cap) { memcpy(out + p, tmp, l); p += l; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i && p + 2 < cap) { out[p++] = ','; out[p++] = ' '; }
+            auth53_render_sorted(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        size_t n = v->c.count;
+        const char **keys = (const char **)calloc(n ? n : 1, sizeof(char *));
+        if (keys) {
+            size_t nk = 0;
+            for (size_t i = 0; i < n; i++) {
+                int dup = 0;
+                for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], v->c.keys[i]) == 0) { dup = 1; break; }
+                if (!dup) keys[nk++] = v->c.keys[i];
+            }
+            qsort(keys, nk, sizeof(char *), auth53_keycmp);
+            if (p + 1 < cap) out[p++] = '{';
+            for (size_t k = 0; k < nk; k++) {
+                if (k && p + 2 < cap) { out[p++] = ','; out[p++] = ' '; }
+                auth53_json_escape(out, cap, &p, keys[k]);
+                if (p + 2 < cap) { out[p++] = ':'; out[p++] = ' '; }
+                auth53_render_sorted(out, cap, &p, json_obj_get(v, keys[k]));
+            }
+            if (p + 1 < cap) out[p++] = '}';
+            free(keys);
+        }
+    }
+    out[p < cap ? p : cap - 1] = 0;
+    *pos = p;
+}
+
+/* PoP: auth53_migrate_stale_nous_portal_url_json @ hermes_cli/auth_nous.py:_migrate_stale_nous_portal_url
+ * Fixture: providers dict (or value); renders json.dumps(resulting nous value, sort_keys=True). */
+char *auth53_migrate_stale_nous_portal_url_json(const json_t *fx) {
+    const json_t *providers = fx ? json_obj_get(fx, "providers") : NULL;
+    const json_t *nous = (providers && providers->type == JSON_OBJECT) ? json_obj_get(providers, "nous") : NULL;
+    const char *result_url = NULL;
+    int do_migrate = 0;
+    if (nous && nous->type == JSON_OBJECT) {
+        const json_t *pb = json_obj_get(nous, "portal_base_url");
+        const char *stored = (pb && pb->type == JSON_STRING && pb->str_val) ? pb->str_val : "";
+        const char *p = stored;
+        while (*p && auth51_is_ws((unsigned char)*p)) p++;
+        size_t len = strlen(p);
+        while (len > 0 && auth51_is_ws((unsigned char)p[len - 1])) len--;
+        if (len > 0) {
+            char *tmp = (char *)malloc(len + 1);
+            if (tmp) {
+                memcpy(tmp, p, len);
+                tmp[len] = 0;
+                char host[512];
+                if (auth51_url_hostname(tmp, host, sizeof host) && strcmp(host, "api.nousresearch.com") == 0) {
+                    do_migrate = 1;
+                }
+                free(tmp);
+            }
+        }
+    }
+    (void)result_url;
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    if (nous && nous->type == JSON_OBJECT && do_migrate) {
+        /* render a shallow copy with portal_base_url replaced */
+        json_t *copy = json_copy(nous);
+        json_set(copy, "portal_base_url", json_string("https://portal.nousresearch.com"));
+        auth53_render_sorted(out, 8192, &pos, copy);
+        json_free(copy);
+    } else if (nous) {
+        auth53_render_sorted(out, 8192, &pos, nous);
+    } else {
+        memcpy(out, "null", 5);
+    }
+    return out;
+}
+
+/* PoP: auth53_default_verify_json @ hermes_cli/auth_device_flow.py:_default_verify
+ * Fixture seams: certifi bundle path (or null), platform is darwin, platform
+ * context cafile. Renders "True" or "context:<cafile>". */
+char *auth53_default_verify_json(const json_t *fx) {
+    const json_t *bv = fx ? json_obj_get(fx, "bundle") : NULL;
+    if (!bv || bv->type != JSON_STRING || !bv->str_val) {
+        const json_t *pv = fx ? json_obj_get(fx, "platform_cafile") : NULL;
+        const char *pc = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+        size_t need = strlen(pc) + 16;
+        char *out = (char *)malloc(need);
+        if (!out) return strdup("");
+        snprintf(out, need, "context:%s", pc);
+        return out;
+    }
+    const json_t *dv = json_obj_get(fx, "platform_darwin");
+    if (dv && dv->type == JSON_BOOL && dv->bool_val) {
+        size_t need = strlen(bv->str_val) + 16;
+        char *out = (char *)malloc(need);
+        if (!out) return strdup("");
+        snprintf(out, need, "context:%s", bv->str_val);
+        return out;
+    }
+    return strdup("True");
+}
+
+static int auth53_truthy(const json_t *v, int present) {
+    if (!present || !v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) {
+        const char *p = v->str_val ? v->str_val : "";
+        while (*p && auth51_is_ws((unsigned char)*p)) p++;
+        size_t len = strlen(p);
+        while (len > 0 && auth51_is_ws((unsigned char)p[len - 1])) len--;
+        char buf[64];
+        if (len >= sizeof buf) return 0;
+        for (size_t i = 0; i < len; i++) {
+            char c = p[i];
+            if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+            buf[i] = c;
+        }
+        buf[len] = 0;
+        return strcmp(buf, "1") == 0 || strcmp(buf, "true") == 0 ||
+               strcmp(buf, "yes") == 0 || strcmp(buf, "on") == 0;
+    }
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static const char *auth53_env_or(const json_t *env, const char *name) {
+    const json_t *v = env ? json_obj_get(env, name) : NULL;
+    if (v && v->type == JSON_STRING && v->str_val && v->str_val[0] != 0) return v->str_val;
+    return NULL;
+}
+
+/* PoP: auth53_resolve_verify_json @ hermes_cli/auth_device_flow.py:_resolve_verify
+ * Fixture seams: insecure/ca_bundle args, tls state, env map, ca existence,
+ * patched _default_verify outcome. Renders "False"/"True"/"context:<cafile>". */
+char *auth53_resolve_verify_json(const json_t *fx) {
+    const json_t *ins = fx ? json_obj_get(fx, "insecure") : NULL;
+    int has_ins = ins && ins->type != JSON_NULL;
+    int eff_insecure;
+    if (has_ins) {
+        eff_insecure = auth53_truthy(ins, 1);
+    } else {
+        const json_t *ti = fx ? json_obj_get(fx, "tls_insecure") : NULL;
+        eff_insecure = auth53_truthy(ti, ti != NULL);
+    }
+    if (eff_insecure) return strdup("False");
+    const char *eff_ca = NULL;
+    const json_t *cb = fx ? json_obj_get(fx, "ca_bundle") : NULL;
+    if (cb && cb->type == JSON_STRING && cb->str_val && cb->str_val[0] != 0) eff_ca = cb->str_val;
+    if (!eff_ca) {
+        const json_t *tc = json_obj_get(fx, "tls_ca");
+        if (tc && tc->type == JSON_STRING && tc->str_val && tc->str_val[0] != 0) eff_ca = tc->str_val;
+    }
+    const json_t *env = fx ? json_obj_get(fx, "env") : NULL;
+    if (!eff_ca) eff_ca = auth53_env_or(env, "HERMES_CA_BUNDLE");
+    if (!eff_ca) eff_ca = auth53_env_or(env, "SSL_CERT_FILE");
+    if (!eff_ca) eff_ca = auth53_env_or(env, "REQUESTS_CA_BUNDLE");
+    const json_t *dv = fx ? json_obj_get(fx, "default_kind") : NULL;
+    const char *dk = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+    if (eff_ca) {
+        const json_t *ce = json_obj_get(fx, "ca_exists");
+        int exists = (ce && ce->type == JSON_BOOL && ce->bool_val);
+        if (!exists) {
+            if (strcmp(dk, "context") == 0) {
+                const json_t *pv = json_obj_get(fx, "default_cafile");
+                const char *pc = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+                size_t need = strlen(pc) + 16;
+                char *out = (char *)malloc(need);
+                if (!out) return strdup("");
+                snprintf(out, need, "context:%s", pc);
+                return out;
+            }
+            return strdup("True");
+        }
+        size_t need = strlen(eff_ca) + 16;
+        char *out = (char *)malloc(need);
+        if (!out) return strdup("");
+        snprintf(out, need, "context:%s", eff_ca);
+        return out;
+    }
+    if (strcmp(dk, "context") == 0) {
+        const json_t *pv = json_obj_get(fx, "default_cafile");
+        const char *pc = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+        size_t need = strlen(pc) + 16;
+        char *out = (char *)malloc(need);
+        if (!out) return strdup("");
+        snprintf(out, need, "context:%s", pc);
+        return out;
+    }
+    return strdup("True");
+}

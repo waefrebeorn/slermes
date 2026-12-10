@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_default_verify",
+  "c_fn": "auth53_default_verify_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_default_verify",
   "inputs": [
-    "{\"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b2262756e646c65223a206e756c6c2c2022706c6174666f726d5f636166696c65223a20222f6574632f73736c2f706c6174666f726d2d62756e646c652e70656d227d\"}",
+    "{\"fx_hex\": \"7b2262756e646c65223a20222f6574632f73736c2f636572746966692e70656d222c2022706c6174666f726d5f64617277696e223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2262756e646c65223a20222f6574632f73736c2f636572746966692e70656d222c2022706c6174666f726d5f64617277696e223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b2262756e646c65223a2022222c2022706c6174666f726d5f64617277696e223a2066616c73652c2022706c6174666f726d5f636166696c65223a20222f706c61742e70656d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Default verify return kind (owner module located, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth53_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Default verify return kind (owner module located, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

@@ -3,14 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_migrate_stale_nous_portal_url",
+  "c_fn": "auth53_migrate_stale_nous_portal_url_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_migrate_stale_nous_portal_url",
   "inputs": [
-    "{\"stored\": \"https://old.example/x\", \"expected\": \"https://new.example\"}"
+    "{\"fx_hex\": \"7b2270726f766964657273223a207b226e6f7573223a207b22706f7274616c5f626173655f75726c223a202268747470733a2f2f6170692e6e6f757372657365617263682e636f6d222c20226170695f6b6579223a2022736b2d78227d7d7d\"}",
+    "{\"fx_hex\": \"7b2270726f766964657273223a207b226e6f7573223a207b22706f7274616c5f626173655f75726c223a202268747470733a2f2f706f7274616c2e6e6f757372657365617263682e636f6d227d7d7d\"}",
+    "{\"fx_hex\": \"7b2270726f766964657273223a207b226e6f7573223a207b22706f7274616c5f626173655f75726c223a2022202068747470733a2f2f6170692e6e6f757372657365617263682e636f6d2f76312020222c2022726567696f6e223a20226575227d7d7d\"}",
+    "{\"fx_hex\": \"7b2270726f766964657273223a207b226e6f7573223a207b22706f7274616c5f626173655f75726c223a20226170692e6e6f757372657365617263682e636f6d227d7d7d\"}",
+    "{\"fx_hex\": \"7b2270726f766964657273223a207b226e6f7573223a207b226f74686572223a20226b656570227d7d7d\"}",
+    "{\"fx_hex\": \"7b2270726f766964657273223a207b226e6f7573223a207b22706f7274616c5f626173655f75726c223a206e756c6c7d7d7d\"}",
+    "{\"fx_hex\": \"7b2270726f766964657273223a207b226e6f7573223a20226a75737461737472696e67227d7d\"}",
+    "{\"fx_hex\": \"7b2270726f766964657273223a207b226f74686572223a207b22706f7274616c5f626173655f75726c223a202268747470733a2f2f6170692e6e6f757372657365617263682e636f6d227d7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -25,8 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth53_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "note": "PORTED (measured shape). Migrate stale nous portal url (seams primed)."
 }

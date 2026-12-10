@@ -1,61 +1,56 @@
-"""twin for hermes_cli/auth.py:_resolve_verify (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/auth.py:_resolve_verify.'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "_resolve_verify"
-    C_FN = "auth_resolve_verify"
+    PY_MODULE = 'hermes_cli/auth.py'
+    PY_FN = '_resolve_verify'
+    C_FN = 'auth53_resolve_verify_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import sys as _sys
+        import os as _os
+        from types import SimpleNamespace as _NS
+        _df = _sys.modules['hermes_cli.auth_device_flow']
+        _auth = _sys.modules['hermes_cli.auth']
+        _oif = _os.path.isfile
+        _odv = _auth._default_verify
+        _ossl = _df.ssl.create_default_context
+        _envkeys = ('HERMES_CA_BUNDLE', 'SSL_CERT_FILE', 'REQUESTS_CA_BUNDLE')
+        _saved = {k: _os.environ.get(k) for k in _envkeys}
+        for k in _envkeys:
+            _os.environ.pop(k, None)
+        for k, v in (fx.get('env') or {}).items():
+            if v is not None:
+                _os.environ[k] = v
+        _os.path.isfile = lambda p: bool(fx.get('ca_exists'))
+        def _dv():
+            if fx.get('default_kind') == 'context':
+                return _NS(cafile=fx.get('default_cafile') or '')
+            return True
+        _auth._default_verify = _dv
+        _df.ssl.create_default_context = lambda cafile=None, **k: _NS(cafile=cafile or '')
+        try:
+            return _df._resolve_verify(insecure=fx.get('insecure'), ca_bundle=fx.get('ca_bundle'), auth_state={'tls': {'insecure': fx.get('tls_insecure'), 'ca_bundle': fx.get('tls_ca')}} if ('tls_insecure' in fx or 'tls_ca' in fx) else (fx.get('auth_state') if 'auth_state' in fx else None))
+        finally:
+            _os.path.isfile = _oif
+            _auth._default_verify = _odv
+            _df.ssl.create_default_context = _ossl
+            for k in _envkeys:
+                if _saved[k] is None:
+                    _os.environ.pop(k, None)
+                else:
+                    _os.environ[k] = _saved[k]
 
     def norm(self, c, result):
-        c.valstr(str(result))
+        if result is True:
+            c.valstr('True')
+        elif result is False:
+            c.valstr('False')
+        else:
+            c.valstr('context:' + str(getattr(result, 'cafile', '') or ''))
 
 
 _t = _Twin()
