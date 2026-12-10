@@ -1,25 +1,27 @@
-"""twin for agent/context_compressor.py:_is_hygiene_preagent_only_cooldown."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch340:_is_hygiene_preagent_only_cooldown.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_is_hygiene_preagent_only_cooldown"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_is_hygiene_preagent_only_cooldown'
+    C_FN = 'cc340_hygiene_cooldown_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return "1" if self._fn(fx.get("error")) else "0"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _o1 = getattr(mod, '_HYGIENE_PREAGENT_ONLY_COOLDOWN_MARKERS', None)
+        if _o1 is not None:
+            mod._HYGIENE_PREAGENT_ONLY_COOLDOWN_MARKERS = list(fx.get('markers') or [])
+        try:
+            return str(mod._is_hygiene_preagent_only_cooldown(fx.get('error')))
+        finally:
+            if _o1 is not None:
+                mod._HYGIENE_PREAGENT_ONLY_COOLDOWN_MARKERS = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

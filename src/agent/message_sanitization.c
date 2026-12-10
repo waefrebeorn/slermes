@@ -34799,3 +34799,111 @@ char *cc339_evict_outbound_json(const json_t *fx) {
     free(rr);
     return out;
 }
+
+/* ---- batch340: agent compressor warn/hygiene ---- */
+
+static int cc340_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc340_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc340_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc340_lower_into(char *out, size_t cap, const char *s) {
+    size_t n = 0;
+    for (size_t i = 0; s[i] && n < cap - 1; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n++] = ch;
+    }
+    out[n] = 0;
+}
+
+static void cc340_strip_lower(char *out, size_t cap, const char *s) {
+    size_t n = 0;
+    size_t len = strlen(s);
+    size_t a = 0;
+    while (a < len && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    size_t b = len;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    for (size_t i = a; i < b && n < cap - 1; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n++] = ch;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc340_hygiene_cooldown_json @ _is_hygiene_preagent_only_cooldown
+ * fx = {error:str|null, markers:[str]} (markers seam) */
+char *cc340_hygiene_cooldown_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "error");
+    char text[16384];
+    cc340_strip_lower(text, sizeof text, cc340_str_or_empty(ev));
+    const json_t *markers = json_obj_get(fx, "markers");
+    if (markers && markers->type == JSON_ARRAY) {
+        for (size_t i = 0; i < markers->c.count; i++) {
+            const char *mk = cc340_str_or_empty(markers->c.items[i]);
+            if (mk[0] && strstr(text, mk)) return strdup("True");
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc340_warn_no_op_json @ ContextCompressor._warn_reclamation_no_op
+ * fx = {reason:str, current_tokens:int|null, before:int|null,
+ *       over_threshold:bool, rearm:int, threshold:int, prev_warn:any}
+ * (billed-basis seam) -> "<warn_key dumps>|<calls>" */
+char *cc340_warn_no_op_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const json_t *ct = json_obj_get(fx, "current_tokens");
+    if (!ct || ct->type == JSON_NULL || !cc340_bool_field(fx, "over_threshold")) {
+        char *out = (char *)malloc(8);
+        if (!out) return strdup("");
+        snprintf(out, 8, "None");
+        json_free(calls);
+        return out;
+    }
+    long long rearm = 0;
+    const json_t *rv = json_obj_get(fx, "rearm");
+    if (rv && rv->type == JSON_NUMBER) rearm = (long long)rv->num_val;
+    const char *reason = cc340_str_or_empty(json_obj_get(fx, "reason"));
+    json_t *key = json_array();
+    json_array_append(key, json_string(reason));
+    json_array_append(key, json_number((double)rearm));
+    char *keyr = cc340_render_any(key);
+    json_free(key);
+    const json_t *prev = json_obj_get(fx, "prev_warn");
+    char *prevr = cc340_render_any(prev ? prev : json_null());
+    int same = strcmp(keyr, prevr) == 0;
+    free(prevr);
+    char *out;
+    if (same) {
+        out = (char *)malloc(strlen(keyr) + 4);
+        if (!out) { free(keyr); return strdup(""); }
+        sprintf(out, "%s|[]", keyr);
+    } else {
+        json_t *c = json_array();
+        json_array_append(c, json_string("warning"));
+        json_array_append(c, json_string(reason));
+        json_array_append(calls, c);
+        char *cr = cc340_render_any(calls);
+        out = (char *)malloc(strlen(keyr) + strlen(cr) + 4);
+        if (out) sprintf(out, "%s|%s", keyr, cr);
+        free(cr);
+    }
+    free(keyr);
+    json_free(calls);
+    return out ? out : strdup("");
+}

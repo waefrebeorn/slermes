@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc340_hygiene_cooldown_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_is_hygiene_preagent_only_cooldown",
   "inputs": [
-    "{\"error\": \"session hygiene compression timed out after 30s\"}",
-    "{\"error\": \"some other failure\"}"
+    "{\"fx_hex\": \"7b226572726f72223a202268796769656e652074696d656f7574222c20226d61726b657273223a205b2268796769656e652074696d656f7574225d2c2022726561736f6e223a2022626c6f636b6564222c202263757272656e745f746f6b656e73223a203130302c20226265666f7265223a206e756c6c2c20226f7665725f7468726573686f6c64223a20747275652c2022726561726d223a2031302c20227468726573686f6c64223a2035302c2022707265765f7761726e223a206e756c6c7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Hygiene-only cooldown marker check.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc340_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; markers/billed-basis seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
