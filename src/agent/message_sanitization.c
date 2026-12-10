@@ -35027,3 +35027,24 @@ char *cc343_user_origin_view_json(const json_t *fx) {
     if (!v || v->type == JSON_NULL) return strdup("None");
     return cc343_render_any(v);
 }
+
+/* ---- batch344: agent compressor emit/origin ---- */
+
+static int cc344_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc344_emit_once_json @ ContextCompressor._emit_init_summary_once
+ * fx = {_log_init_summary:bool} -> "<flag_after>|<logged>" */
+char *cc344_emit_once_json(const json_t *fx) {
+    if (!cc344_bool_field(fx, "_log_init_summary")) return strdup("False|False");
+    return strdup("False|True");
+}
+
+/* PoP: cc344_is_user_origin_json @ is_user_originated_turn
+ * fx = {view:any} (view seam) */
+char *cc344_is_user_origin_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "view");
+    return strdup((v && v->type != JSON_NULL) ? "True" : "False");
+}

@@ -1,37 +1,34 @@
-"""twin for agent/context_compressor.py:_emit_init_summary_once."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch344:_emit_init_summary_once.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_emit_init_summary_once"
-    C_FN = "_emit_init_summary_once"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_emit_init_summary_once'
+    C_FN = 'cc344_emit_once_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        obj = object.__new__(mod.ContextCompressor)
-        obj._log_init_summary = True
-        obj.model = "m1"
-        obj._resolved_context_length = 1000
-        obj._threshold_tokens = 500
-        obj.threshold_percent = 0.5
-        obj.summary_target_ratio = 0.2
-        obj._tail_token_budget = 100
-        obj.provider = None
-        obj.base_url = None
-        obj._emit_init_summary_once()
-        return str(obj._log_init_summary)
+        class _Self(mod.ContextCompressor):
+            pass
+        _self = _Self.__new__(_Self)
+        _self._log_init_summary = bool(fx.get('_log_init_summary'))
+        _self.model = fx.get('model') or ''
+        _self._resolved_context_length = int(fx.get('resolved') or 0)
+        _self.threshold_tokens = int(fx.get('threshold') or 0)
+        _self.threshold_percent = float(fx.get('percent') or 0)
+        _self.summary_target_ratio = float(fx.get('ratio') or 0)
+        _self.tail_token_budget = int(fx.get('tail_budget') or 0)
+        _self.provider = fx.get('provider') or ''
+        _self.base_url = fx.get('base_url') or ''
+        _before = _self._log_init_summary
+        _self._emit_init_summary_once()
+        return f"{_self._log_init_summary}|{_before and not _self._log_init_summary}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
