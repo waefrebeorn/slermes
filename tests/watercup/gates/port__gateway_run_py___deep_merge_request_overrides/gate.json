@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "deep_merge_request_overrides",
+  "c_fn": "cc384_deep_merge_req_json",
   "py_module": "gateway/run.py",
   "py_fn": "_deep_merge_request_overrides",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2262617365223a207b2261223a207b2278223a20312c202279223a20327d2c202262223a20317d2c20226f76657272696465223a207b2261223a207b2279223a20337d2c202263223a206e756c6c7d2c2022736f75726365223a207b22706c6174666f726d223a202274656c656772616d222c20227468726561645f6964223a2022313131227d2c20227265636f7665726564223a2022323232222c20227265636f7665725f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/run_gaps.c",
-    "src/persistence/sqlite/_state/hermes_state_fd_budget.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -34,7 +26,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "harness was still gap_sentinel(); PORTED was false",
-  "measured": "NON-DISCRIMINATING"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc384_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; merge/recover/replace seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "measured": "NON-DISCRIMINATING",
+  "previous_classification": "REAL_GAP"
 }

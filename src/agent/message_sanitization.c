@@ -37723,3 +37723,93 @@ char *cc383_prune_builtins_json(const json_t *fx) {
     }
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch384: gateway run pure ---- */
+
+static int cc384_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc384_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc384_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* deep copy via render/parse */
+static json_t *cc384_copy(const json_t *v) {
+    if (!v) return json_null();
+    char *r = cc384_render_any(v);
+    json_t *copy = json_parse(r, NULL);
+    free(r);
+    return copy ? copy : json_null();
+}
+
+static void cc384_deep_merge_into(json_t *result, const json_t *override) {
+    if (!override || override->type != JSON_OBJECT) return;
+    for (size_t i = 0; i < override->c.count; i++) {
+        const char *key = override->c.keys[i];
+        const json_t *value = override->c.items[i];
+        json_t *existing = json_obj_get(result, key);
+        int over_dict = existing && existing->type == JSON_OBJECT;
+        if (over_dict && value && value->type == JSON_OBJECT) {
+            /* recurse into a copy then replace */
+            json_t *merged = cc384_copy(existing);
+            cc384_deep_merge_into(merged, value);
+            json_set(result, key, merged);
+        } else if (!(over_dict && value && value->type == JSON_NULL)) {
+            json_set(result, key, cc384_copy(value));
+        }
+    }
+}
+
+/* PoP: cc384_deep_merge_req_json @ _deep_merge_request_overrides
+ * fx = {base:any, override:any} */
+char *cc384_deep_merge_req_json(const json_t *fx) {
+    const json_t *base = json_obj_get(fx, "base");
+    const json_t *over = json_obj_get(fx, "override");
+    json_t *base_dict = (base && base->type == JSON_OBJECT) ? cc384_copy(base) : json_object();
+    json_t *over_dict = (over && over->type == JSON_OBJECT) ? cc384_copy(over) : json_object();
+    int base_empty = base_dict->c.count == 0;
+    int over_empty = over_dict->c.count == 0;
+    json_t *result;
+    if (base_empty) {
+        result = over_dict;
+        json_free(base_dict);
+    } else if (over_empty) {
+        result = base_dict;
+        json_free(over_dict);
+    } else {
+        result = base_dict;
+        cc384_deep_merge_into(result, over_dict);
+        json_free(over_dict);
+    }
+    char *r = cc384_render_any(result);
+    json_free(result);
+    return r;
+}
+
+/* PoP: cc384_normalize_source_json @ GatewayRunner._normalize_source_for_session_key
+ * fx = {source:{...}, recovered:str|null, recover_raises:bool}
+ * (recover/replace seams) -> source dumps */
+char *cc384_normalize_source_json(const json_t *fx) {
+    const json_t *source = json_obj_get(fx, "source");
+    json_t *result = cc384_copy(source ? source : json_null());
+    if (!cc384_bool_field(fx, "recover_raises")) {
+        const json_t *rec = json_obj_get(fx, "recovered");
+        if (rec && rec->type == JSON_STRING && result && result->type == JSON_OBJECT) {
+            json_set(result, "thread_id", json_string(rec->str_val));
+        }
+    }
+    char *r = cc384_render_any(result);
+    json_free(result);
+    return r;
+}
