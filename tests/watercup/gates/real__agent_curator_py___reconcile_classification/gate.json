@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_reconcile_classification",
+  "c_fn": "cc219_reconcile_json",
   "py_module": "agent/curator.py",
   "py_fn": "_reconcile_classification",
   "inputs": [
-    "{\"a\": {}, \"b\": {}, \"expected\": \"exc:TypeError\"}"
+    "{\"fx_hex\": \"7b2272656d6f766564223a205b2261222c202262225d2c2022686575726973746963223a207b22636f6e736f6c696461746564223a205b7b226e616d65223a202261222c2022696e746f223a2022756d6272656c6c61222c202265766964656e6365223a2022657631227d5d7d2c20226d6f64656c5f626c6f636b223a207b22636f6e736f6c69646174696f6e73223a205b5d2c20227072756e696e6773223a205b7b226e616d65223a202262222c2022726561736f6e223a20227072756e652d62227d5d7d2c202264657374696e6174696f6e73223a205b22756d6272656c6c61225d2c20226162736f72626564223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Reconcile classification arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc219_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; skill-manage-args/yaml seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Reconcile classification arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

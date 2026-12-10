@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_extract_absorbed_into_declarations",
+  "c_fn": "cc219_extract_declarations_json",
   "py_module": "agent/curator.py",
   "py_fn": "_extract_absorbed_into_declarations",
   "inputs": [
-    "{\"tool_calls\": [], \"expected\": \"count:0\"}"
+    "{\"fx_hex\": \"7b22617267735f6c697374223a205b7b22616374696f6e223a202264656c657465222c20226e616d65223a20226f6c642d736b696c6c222c20226162736f726265645f696e746f223a2022756d6272656c6c61227d2c207b22616374696f6e223a2022637265617465222c20226e616d65223a202278227d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc219_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; skill-manage-args/yaml seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "curator_extract_absorbed_into_declarations"
   ],
-  "note": "PORTED (measured shape). Extract absorbed into declarations empty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Extract absorbed into declarations empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

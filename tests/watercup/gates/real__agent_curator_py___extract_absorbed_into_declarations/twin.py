@@ -1,31 +1,33 @@
-"""twin for agent/curator.py:_extract_absorbed_into_declarations."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch219:_extract_absorbed_into_declarations.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/curator.py"
-    PY_FN = "_extract_absorbed_into_declarations"
-    C_FN = "_extract_absorbed_into_declarations"
+    PY_MODULE = 'agent/curator.py'
+    PY_FN = '_extract_absorbed_into_declarations'
+    C_FN = 'cc219_extract_declarations_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j
+        _o1 = mod._skill_manage_args
+        _idx = [0]
+        def _args(tc, raw_fallback=False):
+            _i = _idx[0]
+            _idx[0] += 1
+            _lst = fx.get('args_list') or []
+            return _copy.deepcopy(_lst[_i]) if _i < len(_lst) else None
+        mod._skill_manage_args = _args
         try:
-            r = self._fn(fx.get("tool_calls") or [])
-            return "count:%d" % len(r) if isinstance(r, dict) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+            _r = mod._extract_absorbed_into_declarations([{}] * len(fx.get('args_list') or []))
+            return _j.dumps(_r, sort_keys=True)
+        finally:
+            mod._skill_manage_args = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

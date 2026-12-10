@@ -19808,3 +19808,321 @@ char *cc218_merge_overrides_json(const json_t *fx) {
     json_free(merged);
     return r;
 }
+
+/* ---- batch219: curator declarations/summary/reconcile ---- */
+
+static int cc219_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc219_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc219_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc219_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc219_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc219_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc219_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static int cc219_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+static int cc219_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc219_extract_declarations_json @ _extract_absorbed_into_declarations
+ * fx = {args_list:[{...}|null]} (_skill_manage_args seam by index) */
+char *cc219_extract_declarations_json(const json_t *fx) {
+    const json_t *list = json_obj_get(fx, "args_list");
+    json_t *out = json_object();
+    if (list && list->type == JSON_ARRAY) {
+        for (size_t i = 0; i < list->c.count; i++) {
+            const json_t *args = list->c.items[i];
+            if (!args || args->type != JSON_OBJECT) continue;
+            const json_t *act = json_obj_get(args, "action");
+            if (!act || act->type != JSON_STRING || !act->str_val || strcmp(act->str_val, "delete") != 0) continue;
+            const json_t *name = json_obj_get(args, "name");
+            const json_t *target = json_obj_get(args, "absorbed_into");
+            if (name && name->type == JSON_STRING && name->str_val &&
+                target && target->type == JSON_STRING) {
+                char *ns = cc219_strip_dup(name->str_val);
+                if (ns[0]) {
+                    char *ts = cc219_strip_dup(target->str_val ? target->str_val : "");
+                    json_t *entry = json_object();
+                    json_set(entry, "into", json_string(ts));
+                    json_set(entry, "declared", json_bool(1));
+                    json_set(out, ns, entry);
+                    free(ts);
+                }
+                free(ns);
+            }
+        }
+    }
+    char *r = cc219_render_any(out);
+    json_free(out);
+    return r;
+}
+
+static json_t *cc219_entries(const json_t *data, const char *key, const char *const *fields, int nfields) {
+    json_t *out = json_array();
+    const json_t *raw = (data && data->type == JSON_OBJECT) ? json_obj_get(data, key) : NULL;
+    if (!raw || raw->type != JSON_ARRAY) return out;
+    for (size_t i = 0; i < raw->c.count; i++) {
+        const json_t *e = raw->c.items[i];
+        if (!e || e->type != JSON_OBJECT) continue;
+        json_t *clean = json_object();
+        int all = 1;
+        for (int f = 0; f <= nfields; f++) {
+            const char *fname = f < nfields ? fields[f] : "reason";
+            const json_t *v = json_obj_get(e, fname);
+            const char *val = "";
+            char *stripped = NULL;
+            if (v && v->type == JSON_STRING && v->str_val) {
+                stripped = cc219_strip_dup(v->str_val);
+                val = stripped;
+            }
+            json_set(clean, fname, json_string(val));
+            if (f < nfields && !val[0]) all = 0;
+            free(stripped);
+        }
+        if (all) json_array_append(out, clean);
+        else json_free(clean);
+    }
+    return out;
+}
+
+/* PoP: cc219_parse_summary_json @ _parse_structured_summary
+ * fx = {llm_final:any, yaml_data:any, yaml_raises:bool}
+ * (fence regex + hermes_yaml.safe_load seams) */
+char *cc219_parse_summary_json(const json_t *fx) {
+    json_t *empty = json_object();
+    json_set(empty, "consolidations", json_array());
+    json_set(empty, "prunings", json_array());
+    const json_t *lv = json_obj_get(fx, "llm_final");
+    if (!lv || lv->type != JSON_STRING || !lv->str_val) return cc219_render_any(empty);
+    const char *s = lv->str_val;
+    /* find ```yml or ```yaml case-insensitive */
+    const char *cap = NULL;
+    for (size_t i = 0; s[i]; i++) {
+        if (s[i] != '`' || s[i + 1] != '`' || s[i + 2] != '`') continue;
+        const char *t = s + i + 3;
+        char low[8];
+        for (int j = 0; j < 4; j++) {
+            unsigned char c = (unsigned char)t[j];
+            low[j] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+        }
+        low[4] = 0;
+        const char *after = NULL;
+        if (strncmp(low, "yaml", 4) == 0) after = t + 4;
+        else if (strncmp(low, "yml", 3) == 0) after = t + 3;
+        else continue;
+        /* \s*\n : skip spaces/tabs/\r then require \n */
+        const char *p = after;
+        while (*p == ' ' || *p == 9 || *p == 13) p++;
+        if (*p != '\n') continue;
+        cap = p + 1;
+        break;
+    }
+    if (!cap) return cc219_render_any(empty);
+    const char *end = strstr(cap, "\n```");
+    if (!end) return cc219_render_any(empty);
+    (void)end;
+    json_free(empty);
+    if (cc219_bool_field(fx, "yaml_raises")) {
+        json_t *e2 = json_object();
+        json_set(e2, "consolidations", json_array());
+        json_set(e2, "prunings", json_array());
+        return cc219_render_any(e2);
+    }
+    const json_t *data = json_obj_get(fx, "yaml_data");
+    if (!data || data->type != JSON_OBJECT) {
+        json_t *e2 = json_object();
+        json_set(e2, "consolidations", json_array());
+        json_set(e2, "prunings", json_array());
+        return cc219_render_any(e2);
+    }
+    static const char *const cons_fields[2] = {"from", "into"};
+    static const char *const prune_fields[1] = {"name"};
+    json_t *out = json_object();
+    json_set(out, "consolidations", cc219_entries(data, "consolidations", cons_fields, 2));
+    json_set(out, "prunings", cc219_entries(data, "prunings", prune_fields, 1));
+    char *r = cc219_render_any(out);
+    json_free(out);
+    return r;
+}
+
+static const json_t *cc219_by_key(const json_t *arr, const char *key_field, const char *name) {
+    const json_t *hit = NULL;
+    if (!arr || arr->type != JSON_ARRAY) return NULL;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *e = arr->c.items[i];
+        if (e && e->type == JSON_OBJECT) {
+            const json_t *kv = json_obj_get(e, key_field);
+            if (kv && kv->type == JSON_STRING && kv->str_val && strcmp(kv->str_val, name) == 0) {
+                hit = e;
+            }
+        }
+    }
+    return hit;
+}
+
+/* PoP: cc219_reconcile_json @ _reconcile_classification
+ * fx = {removed:[str], heuristic:{...}, model_block:{...},
+ *       destinations:[str], absorbed:{name:{into,...}}|null} */
+char *cc219_reconcile_json(const json_t *fx) {
+    const json_t *removed = json_obj_get(fx, "removed");
+    const json_t *heuristic = json_obj_get(fx, "heuristic");
+    const json_t *model_block = json_obj_get(fx, "model_block");
+    const json_t *destinations = json_obj_get(fx, "destinations");
+    const json_t *declared = json_obj_get(fx, "absorbed");
+    const json_t *heur_cons_list = (heuristic && heuristic->type == JSON_OBJECT)
+        ? json_obj_get(heuristic, "consolidated") : NULL;
+    const json_t *model_cons_list = (model_block && model_block->type == JSON_OBJECT)
+        ? json_obj_get(model_block, "consolidations") : NULL;
+    const json_t *model_pruned_list = (model_block && model_block->type == JSON_OBJECT)
+        ? json_obj_get(model_block, "prunings") : NULL;
+    /* KeyError mirrors: model_cons entries missing "from" raise */
+    if (model_cons_list && model_cons_list->type == JSON_ARRAY) {
+        for (size_t i = 0; i < model_cons_list->c.count; i++) {
+            const json_t *e = model_cons_list->c.items[i];
+            if (!e || e->type != JSON_OBJECT || !json_obj_get(e, "from")) return strdup("ERROR:KeyError");
+        }
+    }
+    if (heur_cons_list && heur_cons_list->type == JSON_ARRAY) {
+        for (size_t i = 0; i < heur_cons_list->c.count; i++) {
+            const json_t *e = heur_cons_list->c.items[i];
+            if (!e || e->type != JSON_OBJECT || !json_obj_get(e, "name")) return strdup("ERROR:KeyError");
+        }
+    }
+    if (model_pruned_list && model_pruned_list->type == JSON_ARRAY) {
+        for (size_t i = 0; i < model_pruned_list->c.count; i++) {
+            const json_t *e = model_pruned_list->c.items[i];
+            if (!e || e->type != JSON_OBJECT || !json_obj_get(e, "name")) return strdup("ERROR:KeyError");
+        }
+    }
+    json_t *consolidated = json_array();
+    json_t *pruned = json_array();
+    if (removed && removed->type == JSON_ARRAY) {
+        for (size_t idx = 0; idx < removed->c.count; idx++) {
+            const char *name = cc219_str_or_empty(removed->c.items[idx]);
+            const json_t *mc = cc219_by_key(model_cons_list, "from", name);
+            const json_t *mp = cc219_by_key(model_pruned_list, "name", name);
+            const json_t *hc = cc219_by_key(heur_cons_list, "name", name);
+            const json_t *dec = (declared && declared->type == JSON_OBJECT) ? json_obj_get(declared, name) : NULL;
+            const char *mc_reason = "";
+            if (mc) {
+                const json_t *r = json_obj_get(mc, "reason");
+                if (r && r->type == JSON_STRING && r->str_val) mc_reason = r->str_val;
+            }
+            const json_t *hc_ev = hc ? json_obj_get(hc, "evidence") : NULL;
+            int has_ev = hc && cc219_truthy(hc_ev);
+            const json_t *into_claim_v = dec ? json_obj_get(dec, "into") : NULL;
+            const char *into_claim = NULL;
+            if (dec) into_claim = (into_claim_v && into_claim_v->type == JSON_STRING && into_claim_v->str_val)
+                ? into_claim_v->str_val : "";
+            const char *mc_into = mc ? cc219_str_or_empty(json_obj_get(mc, "into")) : NULL;
+            const char *hc_into = hc ? cc219_str_or_empty(json_obj_get(hc, "into")) : NULL;
+            if (into_claim && into_claim[0] && cc219_in_str_array(destinations, into_claim)) {
+                json_t *e = json_object();
+                json_set(e, "name", json_string(name));
+                json_set(e, "into", json_string(into_claim));
+                json_set(e, "source", json_string("absorbed_into (model-declared at delete)"));
+                json_set(e, "reason", json_string(mc_reason));
+                if (has_ev) json_set(e, "evidence", json_copy(hc_ev));
+                json_array_append(consolidated, e);
+            } else if (into_claim && into_claim[0] == 0) {
+                const char *rsn = "";
+                if (mp) {
+                    const json_t *r = json_obj_get(mp, "reason");
+                    if (r && r->type == JSON_STRING && r->str_val) rsn = r->str_val;
+                }
+                json_t *e = json_object();
+                json_set(e, "name", json_string(name));
+                json_set(e, "source", json_string("absorbed_into=\"\" (model-declared prune)"));
+                json_set(e, "reason", json_string(rsn));
+                json_array_append(pruned, e);
+            } else if (mc && mc_into && cc219_in_str_array(destinations, mc_into)) {
+                json_t *e = json_object();
+                json_set(e, "name", json_string(name));
+                json_set(e, "into", json_string(mc_into));
+                json_set(e, "source", json_string(hc ? "model+audit" : "model"));
+                json_set(e, "reason", json_string(mc_reason));
+                if (has_ev) json_set(e, "evidence", json_copy(hc_ev));
+                json_array_append(consolidated, e);
+            } else if (mc && hc) {
+                json_t *e = json_object();
+                json_set(e, "name", json_string(name));
+                json_set(e, "into", json_string(hc_into));
+                json_set(e, "source", json_string("tool-call audit (model named missing umbrella)"));
+                json_set(e, "reason", json_string(""));
+                json_set(e, "evidence", hc_ev ? json_copy(hc_ev) : json_string(""));
+                json_set(e, "model_claimed_into", json_string(mc_into));
+                json_array_append(consolidated, e);
+            } else if (mc) {
+                json_t *e = json_object();
+                json_set(e, "name", json_string(name));
+                json_set(e, "source", json_string("fallback (model named missing umbrella, no tool-call evidence)"));
+                json_set(e, "reason", json_string(""));
+                json_array_append(pruned, e);
+            } else if (hc) {
+                json_t *e = json_object();
+                json_set(e, "name", json_string(name));
+                json_set(e, "into", json_string(hc_into));
+                json_set(e, "source", json_string("tool-call audit (model omitted from structured block)"));
+                json_set(e, "reason", json_string(""));
+                json_set(e, "evidence", hc_ev ? json_copy(hc_ev) : json_string(""));
+                json_array_append(consolidated, e);
+            } else {
+                const char *rsn = "";
+                if (mp) {
+                    const json_t *r = json_obj_get(mp, "reason");
+                    if (r && r->type == JSON_STRING && r->str_val) rsn = r->str_val;
+                }
+                json_t *e = json_object();
+                json_set(e, "name", json_string(name));
+                json_set(e, "source", json_string(mp ? "model" : "no-evidence fallback"));
+                json_set(e, "reason", json_string(rsn));
+                json_array_append(pruned, e);
+            }
+        }
+    }
+    json_t *out = json_object();
+    json_set(out, "consolidated", consolidated);
+    json_set(out, "pruned", pruned);
+    char *r = cc219_render_any(out);
+    json_free(out);
+    return r;
+}
