@@ -3,16 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "as79_draining_response_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_draining_response",
   "inputs": [
-    "{\"draining\": true}",
-    "{\"draining\": false}"
+    "{\"fx_hex\": \"7b22647261696e696e67223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22647261696e696e67223a20747275657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/gateway/platforms/api_server_adapter_gaps.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). 503 drain response gated on runner state.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new as79_*_json fixture ports in src/gateway/platforms/api_server.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

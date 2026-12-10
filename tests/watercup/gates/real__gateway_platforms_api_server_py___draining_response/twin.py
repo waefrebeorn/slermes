@@ -1,49 +1,28 @@
-"""twin for gateway/platforms/api_server.py:_draining_response."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for gateway/platforms/api_server.py:APIServerAdapter._draining_response.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_draining_response"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = 'APIServerAdapter._draining_response'
+    C_FN = 'as79_draining_response_json'
+    NORM_NONE = True
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._gateway_is_draining = lambda: bool(fx.get("draining"))
-        seen = {}
-        def _err(msg, status, code=None, headers=None, **kw):
-            seen.update(msg=msg, status=status, code=code, headers=headers)
-            return "ERRRESP"
-        saved = mod._error_response
-        try:
-            mod._error_response = _err
-            r = R._draining_response()
-            if r is None:
-                return "none"
-            return "%s|%d|%s|Retry-After=%s" % (seen.get("msg"), seen.get("status"), seen.get("code"), (seen.get("headers") or {}).get("Retry-After"))
-        finally:
-            mod._error_response = saved
+        _cls = mod.APIServerAdapter
+        _T = type('T79', (_cls,), {m: (lambda *a, **k: None) for m in getattr(_cls, '__abstractmethods__', ())})
+        obj = object.__new__(_T)
+        obj._gateway_is_draining = lambda: bool(fx.get('draining'))
+        _resp = obj._draining_response()
+        if _resp is None:
+            return None
+        return f"{_resp.status}|{_resp.text}|{_resp.headers.get('Retry-After', '')}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

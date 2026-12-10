@@ -1,43 +1,54 @@
-/* gate: _check_auth */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <strings.h>
-#include <ctype.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
+#include "hermes_json.h"
+
+
+extern char *as79_check_auth_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("as79_check_auth_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = as79_check_auth_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_check_auth");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char pack[128];
-        {
-            json_t *ek = json_obj_get(fx, "expected_key");
-            int has_key = ek && ek->type == JSON_STRING && *ek->str_val;
-            int prof_nd = (json_obj_get(fx, "profile_nondefault") && json_obj_get(fx, "profile_nondefault")->type == JSON_BOOL && json_obj_get(fx, "profile_nondefault")->bool_val) ? 1 : 0;
-            int ok;
-            if (!has_key) {
-                ok = !prof_nd;
-            } else {
-                json_t *ah = json_obj_get(fx, "auth_header");
-                int bearer = ah && ah->type == JSON_STRING && strncmp(ah->str_val, "Bearer ", 7) == 0;
-                int match = (json_obj_get(fx, "token_matches") && json_obj_get(fx, "token_matches")->type == JSON_BOOL && json_obj_get(fx, "token_matches")->bool_val) ? 1 : 0;
-                ok = bearer && match;
-            }
-            snprintf(pack, sizeof(pack), "%s", ok ? "ok" : "fail");
-        }
-        WCUP_VALSTR(pack);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_check_auth");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

@@ -3928,3 +3928,68 @@ void apisg_drain_session_stream_task_on_disconnect(api_server_adapter_t *adapter
         fprintf(stderr, "[api_server] agent.interrupt(%s) for %s\n",
                 interrupt_message, run_id);
 }
+
+/* ---- batch79: api_server approval/drain/auth helpers ---- */
+
+static int as79_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    return 0;
+}
+
+static int as79_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = fx ? json_obj_get(fx, key) : NULL;
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: as79_approval_choices_json @ hermes_cli/api_server.py:_approval_event_choices
+ * fx = {smart_denied:bool, allow_session:bool, allow_permanent:bool} */
+char *as79_approval_choices_json(const json_t *fx) {
+    int smart_denied = as79_bool_field(fx, "smart_denied");
+    int allow_session = as79_bool_field(fx, "allow_session");
+    int allow_permanent = as79_bool_field(fx, "allow_permanent");
+    if (smart_denied || !allow_session) return strdup("[\"once\", \"deny\"]");
+    if (allow_permanent) return strdup("[\"once\", \"session\", \"always\", \"deny\"]");
+    return strdup("[\"once\", \"session\", \"deny\"]");
+}
+
+/* PoP: as79_draining_response_json @ APIServerAdapter._draining_response
+ * fx = {draining:bool} -> "None" or "<status>|<json body>|<Retry-After>" */
+char *as79_draining_response_json(const json_t *fx) {
+    if (!as79_bool_field(fx, "draining")) return strdup("None");
+    return strdup("503|{\"error\": {\"message\": \"Gateway is draining existing work; retry shortly.\", "
+                  "\"type\": \"invalid_request_error\", \"param\": null, \"code\": \"gateway_draining\"}}|1");
+}
+
+/* PoP: as79_check_auth_json @ APIServerAdapter._check_auth
+ * fx = {profile:str|null, expected_key:str|null, auth_header:str}
+ * Renders "None" when the request passes, else "401". */
+char *as79_check_auth_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "profile");
+    const char *profile = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : NULL;
+    const json_t *ev = json_obj_get(fx, "expected_key");
+    const char *expected = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : NULL;
+    int have_expected = expected && expected[0] != 0;
+    if (!have_expected) {
+        if (!(profile && profile[0] != 0 && strcmp(profile, "default") != 0)) {
+            return strdup("None");
+        }
+        return strdup("401");
+    }
+    const json_t *hv = json_obj_get(fx, "auth_header");
+    const char *header = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    if (strncmp(header, "Bearer ", 7) == 0) {
+        const char *token = header + 7;
+        while (*token && (*token == ' ' || *token == 9 || *token == 10 || *token == 13 ||
+                          *token == 11 || *token == 12)) token++;
+        size_t tlen = strlen(token);
+        while (tlen > 0 && (token[tlen - 1] == ' ' || token[tlen - 1] == 9 || token[tlen - 1] == 10 ||
+                            token[tlen - 1] == 13 || token[tlen - 1] == 11 || token[tlen - 1] == 12)) tlen--;
+        if (strlen(expected) == tlen && strncmp(token, expected, tlen) == 0) {
+            return strdup("None");
+        }
+    }
+    return strdup("401");
+}

@@ -1,45 +1,34 @@
-"""twin for gateway/platforms/api_server.py:_check_auth."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for gateway/platforms/api_server.py:APIServerAdapter._check_auth.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_check_auth"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = 'APIServerAdapter._check_auth'
+    C_FN = 'as79_check_auth_json'
+    NORM_NONE = True
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._expected_api_key = lambda: fx.get("expected_key") or ""
-        R._auth_failed_response = lambda: "FAILRESP"
-        R._request_audit_log_suffix = lambda req: " audit"
-        req = types.SimpleNamespace(headers={"Authorization": fx.get("auth_header") or ""}, remote="127.0.0.1", transport=None)
-        tok = mod._api_request_profile.set(fx.get("profile"))
+        from types import SimpleNamespace as _NS
+        _cls = mod.APIServerAdapter
+        _T = type('T79', (_cls,), {m: (lambda *a, **k: None) for m in getattr(_cls, '__abstractmethods__', ())})
+        obj = object.__new__(_T)
+        obj._expected_api_key = lambda: fx.get('expected_key')
+        obj._request_audit_log_suffix = lambda req: ''
+        _ovar = mod._api_request_profile
+        mod._api_request_profile = _NS(get=lambda: fx.get('profile'))
         try:
-            r = R._check_auth(req)
-            return "ok" if r is None else "fail"
+            _req = _NS(headers={'Authorization': fx.get('auth_header') or ''})
+            _resp = obj._check_auth(_req)
+            return _resp.status if _resp is not None else None
         finally:
-            mod._api_request_profile.reset(tok)
+            mod._api_request_profile = _ovar
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
