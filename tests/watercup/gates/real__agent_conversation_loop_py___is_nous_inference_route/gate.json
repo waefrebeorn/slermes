@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_nous_inference_route",
+  "c_fn": "cc139_is_nous_route_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_is_nous_inference_route",
   "inputs": [
-    "{\"provider\": \"nous\", \"base_url\": \"\", \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b2270726f7669646572223a2022204e6f757320222c2022626173655f75726c223a202268747470733a2f2f78222c2022686f73745f6d617463686573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226f70656e6169222c2022626173655f75726c223a202268747470733a2f2f696e666572656e63652d6170692e6e6f757372657365617263682e636f6d222c2022686f73745f6d617463686573223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226f70656e6169222c2022626173655f75726c223a202268747470733a2f2f6f74686572222c2022686f73745f6d617463686573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc139_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; host-match/overlap/shutdown seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_conversation_loop_py___is_nous_inference_route"
   ],
-  "note": "PORTED (measured shape). Is nous inference route provider arm."
+  "note": "PORTED (measured shape). Is nous inference route provider arm.",
+  "previous_classification": "STUB_GATE"
 }

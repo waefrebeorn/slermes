@@ -1,25 +1,19 @@
-"""twin for agent/conversation_loop.py:_billing_terminal_label."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch139:_billing_terminal_label.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
-    PY_FN = "_billing_terminal_label"
-    C_FN = "_billing_terminal_label"
+    PY_MODULE = 'agent/conversation_loop.py'
+    PY_FN = '_billing_terminal_label'
+    C_FN = 'cc139_billing_label_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("summary") or "sum", bool(fx.get("unverified", False))))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        return self._mod._billing_terminal_label(fx.get('summary') or '', bool(fx.get('unverified')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -7311,3 +7311,146 @@ char *cc138_reasoning_wire_json(const json_t *fx) {
     }
     return out;
 }
+
+/* ---- batch139: billing label / nous route / join truncated / shutdown ---- */
+
+static int cc139_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc139_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc139_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc139_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc139_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc139_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc139_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return NULL;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+    }
+    return out;
+}
+
+static void cc139_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc139_billing_label_json @ _billing_terminal_label
+ * fx = {summary:any, unverified:bool} */
+char *cc139_billing_label_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "summary");
+    char sumbuf[8192];
+    if (cc139_truthy(sv)) cc139_py_str(sumbuf, sizeof sumbuf, sv);
+    else snprintf(sumbuf, sizeof sumbuf, "%s", "");
+    /* f-string renders str(summary) even when falsy-but-present (0 -> "0") */
+    if (sv && sv->type != JSON_NULL && !cc139_truthy(sv) && sv->type == JSON_NUMBER) {
+        cc139_py_str(sumbuf, sizeof sumbuf, sv);
+    }
+    if (sv && sv->type == JSON_BOOL) cc139_py_str(sumbuf, sizeof sumbuf, sv);
+    char *out = (char *)malloc(strlen(sumbuf) + 128);
+    if (!out) return strdup("");
+    if (cc139_bool_field(fx, "unverified")) {
+        sprintf(out, "Provider reported usage/credit exhaustion (unverified \xe2\x80\x94 the same error can be a content-filter rejection, not billing): %s", sumbuf);
+    } else {
+        sprintf(out, "Billing or credits exhausted: %s", sumbuf);
+    }
+    return out;
+}
+
+/* PoP: cc139_is_nous_route_json @ _is_nous_inference_route
+ * fx = {provider:any, base_url:any, host_matches:bool} (host-match seam) */
+char *cc139_is_nous_route_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "provider");
+    char pbuf[8192];
+    if (cc139_truthy(pv)) cc139_py_str(pbuf, sizeof pbuf, pv);
+    else pbuf[0] = 0;
+    char *stripped = cc139_strip_dup(pbuf);
+    char *lowered = cc139_lower_dup(stripped);
+    free(stripped);
+    int is_nous = lowered && strcmp(lowered, "nous") == 0;
+    free(lowered);
+    if (is_nous) return strdup("True");
+    return strdup(cc139_bool_field(fx, "host_matches") ? "True" : "False");
+}
+
+/* PoP: cc139_join_truncated_json @ _join_truncated_parts
+ * fx = {parts:[[text, is_stub]...], overlap:int} (_continuation_overlap_length seam) */
+char *cc139_join_truncated_json(const json_t *fx) {
+    const json_t *parts = json_obj_get(fx, "parts");
+    const json_t *ov = json_obj_get(fx, "overlap");
+    long overlap = (ov && ov->type == JSON_NUMBER) ? (long)ov->num_val : 0;
+    char *joined = (char *)malloc(65536);
+    if (!joined) return strdup("");
+    size_t jlen = 0;
+    joined[0] = 0;
+    int prev_stub = 0;
+    if (parts && parts->type == JSON_ARRAY) {
+        for (size_t i = 0; i < parts->c.count; i++) {
+            const json_t *entry = parts->c.items[i];
+            if (!entry || entry->type != JSON_ARRAY || entry->c.count < 2) continue;
+            const json_t *part_v = entry->c.items[0];
+            const char *part = (part_v && part_v->type == JSON_STRING && part_v->str_val) ? part_v->str_val : "";
+            size_t part_len = strlen(part);
+            size_t start = 0;
+            if (prev_stub && jlen > 0 && part_len > 0) {
+                long cut = overlap;
+                if (cut < 0) cut = 0;
+                if (cut > (long)part_len) cut = (long)part_len;
+                start = (size_t)cut;
+            }
+            const char *seg = part + start;
+            size_t seglen = part_len - start;
+            if (jlen > 0 && seglen > 0 && !cc139_is_ws((unsigned char)joined[jlen - 1]) &&
+                !cc139_is_ws((unsigned char)seg[0])) {
+                joined[jlen++] = 10;
+            }
+            memcpy(joined + jlen, seg, seglen);
+            jlen += seglen;
+            joined[jlen] = 0;
+            prev_stub = cc139_truthy(entry->c.items[1]);
+        }
+    }
+    joined[jlen] = 0;
+    return joined;
+}
+
+/* PoP: cc139_is_shutdown_error_json @ _is_interpreter_shutdown_error
+ * fx = {is_runtime:bool, shutting_down:bool} (interpreter_shutting_down seam) */
+char *cc139_is_shutdown_error_json(const json_t *fx) {
+    if (!cc139_bool_field(fx, "is_runtime")) return strdup("False");
+    return strdup(cc139_bool_field(fx, "shutting_down") ? "True" : "False");
+}

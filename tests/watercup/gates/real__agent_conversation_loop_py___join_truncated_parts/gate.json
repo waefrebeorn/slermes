@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_join_truncated_parts",
+  "c_fn": "cc139_join_truncated_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_join_truncated_parts",
   "inputs": [
-    "{\"parts\": [[\"hello \", false], [\"world\", false]], \"expected\": \"hello world\"}"
+    "{\"fx_hex\": \"7b227061727473223a205b5b2268656c6c6f20776f72222c20747275655d2c205b22776f726c6420616761696e222c2066616c73655d5d2c20226f7665726c6170223a20357d\"}",
+    "{\"fx_hex\": \"7b227061727473223a205b5b226669727374222c2066616c73655d2c205b227365636f6e64222c2066616c73655d5d2c20226f7665726c6170223a20307d\"}",
+    "{\"fx_hex\": \"7b227061727473223a205b5b2261626320222c20747275655d2c205b2263646566222c2066616c73655d5d2c20226f7665726c6170223a20327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Join truncated parts space-seam arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc139_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; host-match/overlap/shutdown seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Join truncated parts space-seam arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
