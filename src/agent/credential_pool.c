@@ -1094,3 +1094,180 @@ char *cp85_exhausted_until_json(const json_t *fx) {
     long ttl = cp85_exhausted_ttl(code, has_code, sole, fr, ck, json_obj_get(entry, "transient_strikes"));
     return cp85_float_render(base_ts + (double)ttl);
 }
+
+/* ---- batch86: pool priorities + entry refresh decision ---- */
+
+static int cp86_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int cp86_is_manual_source(const char *source) {
+    if (!source) source = "";
+    const char *p = source;
+    while (*p && cp86_is_ws((unsigned char)*p)) p++;
+    size_t len = strlen(p);
+    while (len > 0 && cp86_is_ws((unsigned char)p[len - 1])) len--;
+    char buf[512];
+    if (len >= sizeof buf) len = sizeof buf - 1;
+    for (size_t i = 0; i < len; i++) {
+        char c = p[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        buf[i] = c;
+    }
+    buf[len] = 0;
+    if (strcmp(buf, "manual") == 0) return 1;
+    if (strncmp(buf, "manual:", 7) == 0) return 1;
+    return 0;
+}
+
+static int cp86_source_rank(const char *source) {
+    static const char *const names[] = {
+        "env:ANTHROPIC_TOKEN", "env:CLAUDE_CODE_OAUTH_TOKEN", "hermes_pkce",
+        "claude_code", "env:ANTHROPIC_API_KEY", NULL};
+    int n = 0;
+    for (int i = 0; names[i]; i++) {
+        n++;
+        if (source && strcmp(source, names[i]) == 0) return i;
+    }
+    return n;
+}
+
+typedef struct {
+    char id[256];
+    char source[512];
+    char label[512];
+    long long priority;
+    int manual;
+    int rank;
+    int orig_idx;
+} cp86_entry_t;
+
+static int cp86_cmp_manual(const cp86_entry_t *a, const cp86_entry_t *b) {
+    if (a->priority != b->priority) return a->priority < b->priority ? -1 : 1;
+    return 0;
+}
+
+static int cp86_cmp_seeded(const cp86_entry_t *a, const cp86_entry_t *b) {
+    if (a->rank != b->rank) return a->rank < b->rank ? -1 : 1;
+    if (a->priority != b->priority) return a->priority < b->priority ? -1 : 1;
+    int c = strcmp(a->label, b->label);
+    return c;
+}
+
+/* stable insertion sort on index array via entry snapshot array */
+static void cp86_stable_sort(cp86_entry_t *arr, int n, int seeded) {
+    for (int i = 1; i < n; i++) {
+        cp86_entry_t key = arr[i];
+        int j = i - 1;
+        while (j >= 0) {
+            int c = seeded ? cp86_cmp_seeded(&arr[j], &key) : cp86_cmp_manual(&arr[j], &key);
+            if (c <= 0) break;
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+}
+
+/* PoP: cp86_normalize_priorities_json @ _normalize_pool_priorities
+ * fx = {provider:str, entries:[{id,source,priority,label}]}
+ * Renders "<changed>|<priorities json>|<ids json>" (original list order). */
+char *cp86_normalize_priorities_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "provider");
+    const char *provider = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *entries = json_obj_get(fx, "entries");
+    cp86_entry_t orig[64];
+    int n = 0;
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count && n < 64; i++) {
+            const json_t *e = entries->c.items[i];
+            cp86_entry_t *t = &orig[n];
+            memset(t, 0, sizeof *t);
+            const json_t *iv = e ? json_obj_get(e, "id") : NULL;
+            const json_t *sv = e ? json_obj_get(e, "source") : NULL;
+            const json_t *lv = e ? json_obj_get(e, "label") : NULL;
+            const json_t *pr = e ? json_obj_get(e, "priority") : NULL;
+            snprintf(t->id, sizeof t->id, "%s", (iv && iv->type == JSON_STRING && iv->str_val) ? iv->str_val : "");
+            snprintf(t->source, sizeof t->source, "%s", (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "");
+            snprintf(t->label, sizeof t->label, "%s", (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "");
+            t->priority = (pr && pr->type == JSON_NUMBER) ? (long long)pr->num_val : 0;
+            t->manual = cp86_is_manual_source(t->source);
+            t->rank = cp86_source_rank(t->source);
+            t->orig_idx = n;
+            n++;
+        }
+    }
+    long long new_priority[64];
+    for (int i = 0; i < n; i++) new_priority[i] = orig[i].priority;
+    int changed = 0;
+    if (strcmp(provider, "anthropic") == 0) {
+        cp86_entry_t manual[64], seeded[64];
+        int nm = 0, ns = 0;
+        for (int i = 0; i < n; i++) {
+            if (orig[i].manual) manual[nm++] = orig[i];
+            else seeded[ns++] = orig[i];
+        }
+        cp86_stable_sort(manual, nm, 0);
+        cp86_stable_sort(seeded, ns, 1);
+        int np = 0;
+        for (int i = 0; i < nm; i++, np++) {
+            new_priority[manual[i].orig_idx] = np;
+            if (manual[i].priority != np) changed = 1;
+        }
+        for (int i = 0; i < ns; i++, np++) {
+            new_priority[seeded[i].orig_idx] = np;
+            if (seeded[i].priority != np) changed = 1;
+        }
+    }
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    pos += (size_t)snprintf(out + pos, 8192 - pos, "%s|", changed ? "True" : "False");
+    if (pos + 1 < 8192) out[pos++] = '[';
+    for (int i = 0; i < n; i++) {
+        if (i) { out[pos++] = ','; out[pos++] = ' '; }
+        pos += (size_t)snprintf(out + pos, 8192 - pos, "%lld", new_priority[i]);
+    }
+    if (pos + 1 < 8192) out[pos++] = ']';
+    if (pos + 1 < 8192) out[pos++] = '|';
+    if (pos + 1 < 8192) out[pos++] = '[';
+    for (int i = 0; i < n; i++) {
+        if (i) { out[pos++] = ','; out[pos++] = ' '; }
+        if (pos + 1 < 8192) out[pos++] = '"';
+        for (const char *s = orig[i].id; *s && pos + 2 < 8192; s++) {
+            if (*s == '"' || *s == 92) out[pos++] = 92;
+            out[pos++] = *s;
+        }
+        if (pos + 1 < 8192) out[pos++] = '"';
+    }
+    if (pos + 1 < 8192) out[pos++] = ']';
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: cp86_entry_needs_refresh_json @ CredentialPool._entry_needs_refresh
+ * fx = {provider, auth_type, plugin_hook:bool, plugin_expiring:bool,
+ *       codex_expiring:bool, xai_expiring:bool} */
+char *cp86_entry_needs_refresh_json(const json_t *fx) {
+    const json_t *av = json_obj_get(fx, "auth_type");
+    const char *auth_type = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : NULL;
+    if (!auth_type || strcmp(auth_type, "oauth") != 0) return strdup("False");
+    const json_t *pv = json_obj_get(fx, "provider");
+    const char *provider = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *hk = json_obj_get(fx, "plugin_hook");
+    int has_hook = hk && hk->type == JSON_BOOL && hk->bool_val;
+    const json_t *pe = json_obj_get(fx, "plugin_expiring");
+    int plugin_expiring = pe && pe->type == JSON_BOOL && pe->bool_val;
+    if (strcmp(provider, "anthropic") == 0 || has_hook) {
+        return strdup(plugin_expiring ? "True" : "False");
+    }
+    if (strcmp(provider, "openai-codex") == 0) {
+        const json_t *ce = json_obj_get(fx, "codex_expiring");
+        return strdup((ce && ce->type == JSON_BOOL && ce->bool_val) ? "True" : "False");
+    }
+    if (strcmp(provider, "xai-oauth") == 0) {
+        const json_t *xe = json_obj_get(fx, "xai_expiring");
+        return strdup((xe && xe->type == JSON_BOOL && xe->bool_val) ? "True" : "False");
+    }
+    return strdup("False");
+}

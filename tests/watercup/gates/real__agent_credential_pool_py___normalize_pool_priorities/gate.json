@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_normalize_pool_priorities",
+  "c_fn": "cp86_normalize_priorities_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "_normalize_pool_priorities",
   "inputs": [
-    "{\"provider\": \"anthropic\", \"expected\": \"True|1,0\", \"entries\": [{\"id\": \"a\", \"source\": \"env:ANTHROPIC_TOKEN\", \"priority\": 0, \"label\": \"env\"}, {\"id\": \"b\", \"source\": \"manual\", \"priority\": 1, \"label\": \"man\"}]}"
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226f70656e61692d636f646578222c2022656e7472696573223a205b7b226964223a202261222c2022736f75726365223a20226d616e75616c222c20227072696f72697479223a20352c20226c6162656c223a202241227d2c207b226964223a202262222c2022736f75726365223a2022656e763a58222c20227072696f72697479223a20312c20226c6162656c223a202242227d5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a2022616e7468726f706963222c2022656e7472696573223a205b7b226964223a202261222c2022736f75726365223a20226d616e75616c222c20227072696f72697479223a20352c20226c6162656c223a202241227d2c207b226964223a202262222c2022736f75726365223a2022636c617564655f636f6465222c20227072696f72697479223a20352c20226c6162656c223a202242227d2c207b226964223a202263222c2022736f75726365223a20226d616e75616c3a6465766963655f636f6465222c20227072696f72697479223a20322c20226c6162656c223a202243227d2c207b226964223a202264222c2022736f75726365223a2022656e763a414e5448524f5049435f544f4b454e222c20227072696f72697479223a20392c20226c6162656c223a202244227d2c207b226964223a202265222c2022736f75726365223a2022756e6b6e6f776e5f737263222c20227072696f72697479223a20302c20226c6162656c223a202245227d5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a2022616e7468726f706963222c2022656e7472696573223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a2022616e7468726f706963222c2022656e7472696573223a205b7b226964223a202261222c2022736f75726365223a2022204d616e75616c20222c20227072696f72697479223a20302c20226c6162656c223a202241227d2c207b226964223a202262222c2022736f75726365223a20226865726d65735f706b6365222c20227072696f72697479223a20312c20226c6162656c223a202242227d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/credential_pool.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new cp86_*_json fixture ports in src/agent/credential_pool.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_credential_pool_py___normalize_pool_priorities"
   ],
-  "note": "PORTED (measured shape). Anthropic pool priority normalization order."
+  "note": "PORTED (measured shape). Anthropic pool priority normalization order.",
+  "previous_classification": "STUB_GATE"
 }
