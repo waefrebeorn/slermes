@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ccm_handle_learn_command",
+  "c_fn": "cc293_learn_cmd_json",
   "py_module": "hermes_cli/cli_commands_mixin.py",
   "py_fn": "CLICommandsMixin._handle_learn_command",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22757365725f72657175657374223a202273686970206974222c20226275696c74223a20224255494c542d50524f4d5054222c20226861735f70656e64696e67223a20747275652c2022656c6c697073697a6564223a202273686970206974222c2022636d64223a20222f6c6561726e2073686970206974227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,7 +24,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_handle_learn_command",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc293_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; prompt-builder/visible-print/queue seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

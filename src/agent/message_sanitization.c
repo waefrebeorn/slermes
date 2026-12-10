@@ -30927,3 +30927,73 @@ char *cc292_memory_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch293: hermes_cli cli_commands_mixin learn/plan ---- */
+
+static int cc293_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc293_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc293_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static char *cc293_queue_render(const json_t *fx, const char *command,
+                                const char *ack_key, const char *ack_suffix) {
+    json_t *calls = json_array();
+    char ack_buf[16384];
+    if (ack_suffix) snprintf(ack_buf, sizeof ack_buf, "%s|%s", ack_key, ack_suffix);
+    else snprintf(ack_buf, sizeof ack_buf, "%s", ack_key);
+    {
+        json_t *c = json_array();
+        char vp[16384];
+        snprintf(vp, sizeof vp, "\n%s", ack_buf);
+        json_array_append(c, json_string("visible_print"));
+        json_array_append(c, json_string(vp));
+        json_array_append(calls, c);
+    }
+    if (cc293_bool_field(fx, "has_pending")) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("put"));
+        json_array_append(c, json_string(cc293_str_or_empty(json_obj_get(fx, "built"))));
+        json_array_append(calls, c);
+    } else {
+        json_t *p = json_array();
+        char msg[16384];
+        snprintf(msg, sizeof msg, "  shared.needs_active_session|command=%s", command);
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string(msg));
+        json_array_append(calls, p);
+    }
+    char *cr = cc293_render_any(calls);
+    json_free(calls);
+    return cr;
+}
+
+/* PoP: cc293_learn_cmd_json @ CLICommandsMixin._handle_learn_command
+ * fx = {user_request:str, built:str, has_pending:bool} seams -> calls dumps */
+char *cc293_learn_cmd_json(const json_t *fx) {
+    const char *req = cc293_str_or_empty(json_obj_get(fx, "user_request"));
+    return cc293_queue_render(fx, "/learn",
+        req[0] ? "learn.from_description" : "learn.from_conversation", NULL);
+}
+
+/* PoP: cc293_plan_cmd_json @ CLICommandsMixin._handle_plan_command
+ * fx = {user_request:str, built:str, has_pending:bool, ellipsized:str} */
+char *cc293_plan_cmd_json(const json_t *fx) {
+    const char *req = cc293_str_or_empty(json_obj_get(fx, "user_request"));
+    if (!req[0]) return cc293_queue_render(fx, "/plan", "plan.from_conversation", NULL);
+    char suffix[16384];
+    snprintf(suffix, sizeof suffix, "task=%s", cc293_str_or_empty(json_obj_get(fx, "ellipsized")));
+    return cc293_queue_render(fx, "/plan", "plan.planning", suffix);
+}
