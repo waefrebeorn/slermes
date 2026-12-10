@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "tool_result",
+  "c_fn": "cc376_tool_result_json",
   "py_module": "tools/registry.py",
   "py_fn": "tool_result",
   "inputs": [
-    "{\"content\": \"ok-content\", \"expected\": \"content:ok-content\"}"
+    "{\"fx_hex\": \"7b2264617461223a207b226f6b223a20747275657d2c20226b7761726773223a207b7d2c20226d657373616765223a2022626f6f6d222c20226578747261223a207b22636f6465223a20337d2c2022626f756e646564223a2022626f6f6d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Tool result envelope content field (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc376_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; bound seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Tool result envelope content field (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

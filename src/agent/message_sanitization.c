@@ -37130,3 +37130,62 @@ char *cc375_prepend_pythonpath_json(const json_t *fx) {
     json_free(overlay);
     return r;
 }
+
+/* ---- batch376: tools registry result/error ---- */
+
+static const char *cc376_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc376_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc376_tool_result_json @ tool_result
+ * fx = {data:any, kwargs:{}} (data None -> kwargs) */
+char *cc376_tool_result_json(const json_t *fx) {
+    const json_t *data = json_obj_get(fx, "data");
+    if (data && data->type != JSON_NULL) return cc376_render_any(data);
+    const json_t *kw = json_obj_get(fx, "kwargs");
+    return cc376_render_any(kw ? kw : json_null());
+}
+
+/* PoP: cc376_tool_error_json @ tool_error
+ * fx = {message:str, extra:{}, bounded:str} (bound seam) */
+char *cc376_tool_error_json(const json_t *fx) {
+    json_t *err_obj = json_object();
+    json_set(err_obj, "error", json_string(cc376_str_or_empty(json_obj_get(fx, "bounded"))));
+    char *err_render = cc376_render_any(err_obj);
+    json_free(err_obj);
+    /* insertion order: error first, then extras in fixture order */
+    const json_t *extra = json_obj_get(fx, "extra");
+    size_t cap = strlen(err_render) + 8192;
+    char *out = (char *)malloc(cap);
+    if (!out) { free(err_render); return strdup(""); }
+    /* err_render is {"error": "..."} sorted single-key; splice extras before closing brace */
+    size_t elen = strlen(err_render);
+    if (elen > 0 && err_render[elen - 1] == '}') err_render[elen - 1] = 0;
+    snprintf(out, cap, "%s", err_render);
+    free(err_render);
+    size_t pos = strlen(out);
+    if (extra && extra->type == JSON_OBJECT) {
+        for (size_t i = 0; i < extra->c.count; i++) {
+            const json_t *v = extra->c.items[i];
+            char *vr = cc376_render_any(v ? v : json_null());
+            int n = snprintf(out + pos, cap - pos, "%s\"%s\": %s", i == 0 && elen > 1 ? ", " : (i ? ", " : ""), extra->c.keys[i], vr);
+            if (n > 0) pos += (size_t)n;
+            free(vr);
+            if (pos >= cap - 1) break;
+        }
+    }
+    if (pos + 2 < cap) {
+        out[pos++] = '}';
+        out[pos] = 0;
+    }
+    return out;
+}

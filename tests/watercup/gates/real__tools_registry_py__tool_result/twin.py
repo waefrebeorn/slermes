@@ -1,30 +1,21 @@
-"""twin for tools/registry.py:tool_result."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch376:tool_result.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/registry.py"
-    PY_FN = "tool_result"
-    C_FN = "tool_result"
+    PY_MODULE = 'tools/registry.py'
+    PY_FN = 'tool_result'
+    C_FN = 'cc376_tool_result_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("content") or "ok-content")
-        try:
-            d = json.loads(r)
-            return "content:%s" % (d if isinstance(d, str) else (d.get("content") or d.get("result") or ""))
-        except Exception:
-            return "raw:%s" % str(r)[:40]
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        return mod.tool_result(_copy.deepcopy(fx.get('data')), **dict(fx.get('kwargs') or {}))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
