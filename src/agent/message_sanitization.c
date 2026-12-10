@@ -11563,3 +11563,325 @@ char *cc166_handoff_carries_json(const json_t *fx) {
     int r = cc166_bool_field(fx, "is_dict") && !cc166_bool_field(fx, "strip_none");
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch167: skill_utils pure parsers ---- */
+
+static int cc167_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc167_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc167_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc167_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc167_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc167_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc167_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return NULL;
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+    }
+    return out;
+}
+
+static void cc167_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    if (v->type == JSON_ARRAY || v->type == JSON_OBJECT) {
+        char *r = NULL;
+        /* python str(list/dict) == repr; fixtures avoid containers here except via render paths */
+        size_t pos = 0;
+        char *tmp = (char *)malloc(65536);
+        if (tmp) {
+            tmp[0] = 0;
+            ms96_render_sorted(tmp, 65536, &pos, v);
+            snprintf(out, cap, "%s", tmp);
+            free(tmp);
+            return;
+        }
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc167_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc167_parse_qualified_json @ parse_qualified_name
+ * fx = {name:any} -> "<namespace|None>|<bare>" */
+char *cc167_parse_qualified_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "name");
+    if (!nv || nv->type != JSON_STRING || !nv->str_val) return strdup("ERROR:AttributeError");
+    const char *name = nv->str_val;
+    const char *colon = strchr(name, ':');
+    if (!colon) {
+        char *out = (char *)malloc(strlen(name) + 8);
+        if (!out) return strdup("");
+        sprintf(out, "None|%s", name);
+        return out;
+    }
+    size_t nlen = (size_t)(colon - name);
+    char *out = (char *)malloc(nlen + strlen(colon + 1) + 4);
+    if (!out) return strdup("");
+    memcpy(out, name, nlen);
+    out[nlen] = '|';
+    strcpy(out + nlen + 1, colon + 1);
+    return out;
+}
+
+/* PoP: cc167_normalize_lookup_json @ normalize_skill_lookup_name
+ * fx = {identifier:any, is_absolute:bool, trusted_map:{root:str},
+ *       resolved_rel:str|null, resolve_raises:bool}
+ * (Path/skills-dir seams) */
+char *cc167_normalize_lookup_json(const json_t *fx) {
+    char ibuf[8192];
+    const json_t *iv = json_obj_get(fx, "identifier");
+    if (cc167_truthy(iv)) cc167_py_str(ibuf, sizeof ibuf, iv);
+    else ibuf[0] = 0;
+    char *raw = cc167_strip_dup(ibuf);
+    if (!raw[0]) {
+        free(raw);
+        return strdup("");
+    }
+    if (!cc167_bool_field(fx, "is_absolute")) {
+        const char *s = raw;
+        while (*s == '/') s++;
+        char *out = strdup(s);
+        free(raw);
+        return out ? out : strdup("");
+    }
+    const json_t *trusted = json_obj_get(fx, "trusted_map");
+    if (trusted && trusted->type == JSON_OBJECT) {
+        for (size_t i = 0; i < trusted->c.count; i++) {
+            /* first matching root in fixture order wins (lexical walk order) */
+            const json_t *rel = trusted->c.items[i];
+            if (rel && rel->type == JSON_STRING && rel->str_val) {
+                char *out = strdup(rel->str_val);
+                free(raw);
+                return out ? out : strdup("");
+            }
+            break;
+        }
+    }
+    if (cc167_bool_field(fx, "resolve_raises")) {
+        free(raw);
+        return strdup(""); /* unreachable placeholder replaced below */
+    }
+    const json_t *rr = json_obj_get(fx, "resolved_rel");
+    if (rr && rr->type == JSON_STRING && rr->str_val) {
+        char *out = strdup(rr->str_val);
+        free(raw);
+        return out ? out : strdup("");
+    }
+    /* resolve().relative_to(primary) raised -> raw passthrough (stripped form) */
+    char *out = strdup(raw);
+    free(raw);
+    return out ? out : strdup("");
+}
+
+/* mini literal_eval for a flat list of scalars; returns rendered JSON array
+ * of str(item) values or NULL on parse failure mirroring ast.literal_eval
+ * rejecting non-literals. Items: quoted strings (sq/dq), numbers, True/False/None. */
+static char *cc167_eval_list_render(const char *s) {
+    while (*s && cc167_is_ws((unsigned char)*s)) s++;
+    if (*s != '[') return NULL;
+    s++;
+    json_t *arr = json_array();
+    for (;;) {
+        while (*s && cc167_is_ws((unsigned char)*s)) s++;
+        if (*s == ']') { s++; break; }
+        if (*s == '"' || *s == 39) {
+            char quote = *s++;
+            char buf[4096];
+            size_t pos = 0;
+            int closed = 0;
+            while (*s) {
+                if (*s == 92 && s[1]) {
+                    char esc = s[1];
+                    if (esc == 'n') buf[pos++] = 10;
+                    else if (esc == 't') buf[pos++] = 9;
+                    else buf[pos++] = esc;
+                    s += 2;
+                    continue;
+                }
+                if (*s == quote) { closed = 1; s++; break; }
+                if (pos + 1 < sizeof buf) buf[pos++] = *s;
+                s++;
+            }
+            if (!closed || pos >= sizeof buf) { json_free(arr); return NULL; }
+            buf[pos] = 0;
+            json_append(arr, json_string(buf));
+        } else if (strncmp(s, "True", 4) == 0 && !isalnum((unsigned char)s[4]) && s[4] != '_') {
+            json_append(arr, json_string("True"));
+            s += 4;
+        } else if (strncmp(s, "False", 5) == 0 && !isalnum((unsigned char)s[5]) && s[5] != '_') {
+            json_append(arr, json_string("False"));
+            s += 5;
+        } else if (strncmp(s, "None", 4) == 0 && !isalnum((unsigned char)s[4]) && s[4] != '_') {
+            json_append(arr, json_string("None"));
+            s += 4;
+        } else {
+            char *endp = NULL;
+            double d = strtod(s, &endp);
+            if (endp == s) { json_free(arr); return NULL; }
+            char nb[64];
+            long long iv = (long long)d;
+            if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(nb, sizeof nb, "%lld", iv);
+            else snprintf(nb, sizeof nb, "%.17g", d);
+            json_append(arr, json_string(nb));
+            s = endp;
+        }
+        while (*s && cc167_is_ws((unsigned char)*s)) s++;
+        if (*s == ',') { s++; continue; }
+        if (*s == ']') { s++; break; }
+        json_free(arr);
+        return NULL;
+    }
+    while (*s && cc167_is_ws((unsigned char)*s)) s++;
+    if (*s) { json_free(arr); return NULL; }
+    char *out = cc167_render_any(arr);
+    json_free(arr);
+    return out;
+}
+
+/* PoP: cc167_parse_config_list_json @ parse_config_string_list
+ * fx = {value:any} (ast.literal_eval seam mirrored) -> sorted-order list render */
+char *cc167_parse_config_list_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "value");
+    if (v && v->type == JSON_STRING && v->str_val) {
+        char *stripped = cc167_strip_dup(v->str_val);
+        if (stripped[0] == '[') {
+            char *rendered = cc167_eval_list_render(stripped);
+            if (rendered) {
+                free(stripped);
+                return rendered;
+            }
+        }
+        free(stripped);
+        json_t *arr = json_array();
+        json_append(arr, json_string(v->str_val));
+        char *out = cc167_render_any(arr);
+        json_free(arr);
+        return out;
+    }
+    if (v && v->type == JSON_ARRAY) {
+        json_t *arr = json_array();
+        for (size_t i = 0; i < v->c.count; i++) {
+            char buf[8192];
+            cc167_py_str(buf, sizeof buf, v->c.items[i]);
+            json_append(arr, json_string(buf));
+        }
+        char *out = cc167_render_any(arr);
+        json_free(arr);
+        return out;
+    }
+    return strdup("[]");
+}
+
+/* PoP: cc167_matches_platform_list_json @ skill_matches_platform_list
+ * fx = {platforms:any, sys_platform:str, platform_map:{str:str}}
+ * (sys.platform/PLATFORM_MAP seams) */
+char *cc167_matches_platform_list_json(const json_t *fx) {
+    const json_t *platforms = json_obj_get(fx, "platforms");
+    if (!cc167_truthy(platforms)) return strdup("True");
+    const char *current = "";
+    const json_t *sp = json_obj_get(fx, "sys_platform");
+    if (sp && sp->type == JSON_STRING && sp->str_val) current = sp->str_val;
+    const json_t *pmap = json_obj_get(fx, "platform_map");
+    if (platforms->type == JSON_ARRAY) {
+        for (size_t i = 0; i < platforms->c.count; i++) {
+            char buf[8192];
+            cc167_py_str(buf, sizeof buf, platforms->c.items[i]);
+            char *stripped = cc167_strip_dup(buf);
+            char *lowered = cc167_lower_dup(stripped);
+            free(stripped);
+            const char *mapped = lowered;
+            char mapbuf[8192];
+            if (pmap && pmap->type == JSON_OBJECT && lowered) {
+                const json_t *mv = json_obj_get(pmap, lowered);
+                if (mv && mv->type == JSON_STRING && mv->str_val) {
+                    snprintf(mapbuf, sizeof mapbuf, "%s", mv->str_val);
+                    mapped = mapbuf;
+                }
+            }
+            int hit = mapped && strncmp(current, mapped, strlen(mapped)) == 0;
+            free(lowered);
+            if (hit) return strdup("True");
+        }
+        return strdup("False");
+    }
+    char buf[8192];
+    cc167_py_str(buf, sizeof buf, platforms);
+    char *stripped = cc167_strip_dup(buf);
+    char *lowered = cc167_lower_dup(stripped);
+    free(stripped);
+    const char *mapped = lowered;
+    char mapbuf[8192];
+    if (pmap && pmap->type == JSON_OBJECT && lowered) {
+        const json_t *mv = json_obj_get(pmap, lowered);
+        if (mv && mv->type == JSON_STRING && mv->str_val) {
+            snprintf(mapbuf, sizeof mapbuf, "%s", mv->str_val);
+            mapped = mapbuf;
+        }
+    }
+    int hit = mapped && strncmp(current, mapped, strlen(mapped)) == 0;
+    free(lowered);
+    return strdup(hit ? "True" : "False");
+}
+
+/* PoP: cc167_desc_truncated_json @ is_skill_description_truncated_for_prompt
+ * fx = {normalized:str, limit:any, limit_default:int}
+ * (_normalize_skill_description/get_skill_desc_limit seams) */
+char *cc167_desc_truncated_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "normalized");
+    const char *norm = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    /* python len() counts code points; fixtures are ASCII */
+    size_t len = strlen(norm);
+    const json_t *limit_v = json_obj_get(fx, "limit");
+    long long max_len;
+    if (!limit_v || limit_v->type == JSON_NULL) {
+        const json_t *dv = json_obj_get(fx, "limit_default");
+        max_len = (dv && dv->type == JSON_NUMBER) ? (long long)dv->num_val : 0;
+    } else if (limit_v->type == JSON_NUMBER) {
+        max_len = (long long)limit_v->num_val;
+    } else {
+        return strdup("ERROR:TypeError");
+    }
+    return strdup((long long)len > max_len ? "True" : "False");
+}

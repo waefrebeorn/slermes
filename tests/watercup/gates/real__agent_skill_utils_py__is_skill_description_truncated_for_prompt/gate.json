@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_skill_description_truncated_for_prompt",
+  "c_fn": "cc167_desc_truncated_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "is_skill_description_truncated_for_prompt",
   "inputs": [
-    "{\"frontmatter\": {\"description\": \"short\"}, \"expected\": \"False\"}"
+    "{\"fx_hex\": \"7b226e6f726d616c697a6564223a20227878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878222c20226c696d6974223a2031302c20226c696d69745f64656661756c74223a203130307d\"}",
+    "{\"fx_hex\": \"7b226e6f726d616c697a6564223a202273686f7274222c20226c696d6974223a206e756c6c2c20226c696d69745f64656661756c74223a203130307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc167_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; Path/platform-map/desc-limit seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_skill_utils_py__is_skill_description_truncated_for_prompt"
   ],
-  "note": "PORTED (measured shape). Is skill description truncated short arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Is skill description truncated short arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "normalize_skill_lookup_name",
+  "c_fn": "cc167_normalize_lookup_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "normalize_skill_lookup_name",
   "inputs": [
-    "{\"identifier\": \"  my-skill  \", \"expected\": \"my-skill\"}"
+    "{\"fx_hex\": \"7b226964656e746966696572223a2022736b696c6c732f666f6f222c202269735f6162736f6c757465223a2066616c73652c2022747275737465645f6d6170223a207b7d2c20227265736f6c7665645f72656c223a206e756c6c2c20227265736f6c76655f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b226964656e746966696572223a20222f686f6d652f752f2e6865726d65732f736b696c6c732f666f6f222c202269735f6162736f6c757465223a20747275652c2022747275737465645f6d6170223a207b222f686f6d652f752f2e6865726d65732f736b696c6c73223a2022666f6f227d2c20227265736f6c7665645f72656c223a206e756c6c2c20227265736f6c76655f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b226964656e746966696572223a20222f656c736577686572652f666f6f222c202269735f6162736f6c757465223a20747275652c2022747275737465645f6d6170223a207b7d2c20227265736f6c7665645f72656c223a206e756c6c2c20227265736f6c76655f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc167_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; Path/platform-map/desc-limit seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_skill_utils_py__normalize_skill_lookup_name"
   ],
-  "note": "PORTED (measured shape). Normalize skill lookup name relative arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Normalize skill lookup name relative arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

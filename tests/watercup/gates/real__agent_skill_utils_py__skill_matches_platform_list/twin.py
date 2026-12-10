@@ -1,25 +1,29 @@
-"""twin for agent/skill_utils.py:skill_matches_platform_list."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch167:skill_matches_platform_list.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/skill_utils.py"
-    PY_FN = "skill_matches_platform_list"
-    C_FN = "skill_matches_platform_list"
+    PY_MODULE = 'agent/skill_utils.py'
+    PY_FN = 'skill_matches_platform_list'
+    C_FN = 'cc167_matches_platform_list_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("platforms") or []))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import sys as _sys
+        _o1 = _sys.platform
+        _o2 = mod.PLATFORM_MAP
+        _sys.platform = fx.get('sys_platform') or ''
+        mod.PLATFORM_MAP = dict(fx.get('platform_map') or {})
+        try:
+            return str(mod.skill_matches_platform_list(fx.get('platforms')))
+        finally:
+            _sys.platform = _o1
+            mod.PLATFORM_MAP = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

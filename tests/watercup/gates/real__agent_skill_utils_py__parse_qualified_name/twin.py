@@ -1,26 +1,21 @@
-"""twin for agent/skill_utils.py:parse_qualified_name."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch167:parse_qualified_name.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/skill_utils.py"
-    PY_FN = "parse_qualified_name"
-    C_FN = "parse_qualified_name"
+    PY_MODULE = 'agent/skill_utils.py'
+    PY_FN = 'parse_qualified_name'
+    C_FN = 'cc167_parse_qualified_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("name") or "ns:skill")
-        return "%s|%s" % (r[0], r[1]) if isinstance(r, tuple) else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _r = mod.parse_qualified_name(fx.get('name'))
+        return f"{_r[0]}|{_r[1]}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
