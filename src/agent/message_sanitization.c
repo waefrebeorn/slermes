@@ -31885,3 +31885,35 @@ char *cc304_wake_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch305: hermes_cli cli_commands_mixin update ---- */
+
+static int cc305_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc305_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc305_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc305_update_cmd_json @ CLICommandsMixin._handle_update_command
+ * fx = {managed:bool, managed_msg:str} (managed branch) -> "<False>|<stdout>" */
+char *cc305_update_cmd_json(const json_t *fx) {
+    if (cc305_bool_field(fx, "managed")) {
+        char *out = (char *)malloc(strlen(cc305_str_or_empty(json_obj_get(fx, "managed_msg"))) + 32);
+        if (!out) return strdup("");
+        sprintf(out, "False|  \xe2\x9c\x97 %s", cc305_str_or_empty(json_obj_get(fx, "managed_msg")));
+        return out;
+    }
+    return strdup("<proceed>|");
+}
