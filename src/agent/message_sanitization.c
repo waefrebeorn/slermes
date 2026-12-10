@@ -5461,3 +5461,188 @@ char *cc127_has_tool_json(const json_t *fx) {
     }
     return strdup(found ? "True" : "False");
 }
+
+/* ---- batch128: owner allows / fork suppressed / tool-call keywords / strip scaffolding ---- */
+
+static int cc128_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc128_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc128_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc128_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+/* PoP: cc128_owner_allows_json @ MemoryManager._owner_allows
+ * fx = {providers_present:bool, scope_allows:bool} (caller_scope seam) */
+char *cc128_owner_allows_json(const json_t *fx) {
+    if (!cc128_bool_field(fx, "providers_present")) return strdup("True");
+    return strdup(cc128_bool_field(fx, "scope_allows") ? "True" : "False");
+}
+
+/* PoP: cc128_fork_suppressed_json @ MemoryManager._fork_turn_hooks_suppressed
+ * fx = {agent_context:str} */
+char *cc128_fork_suppressed_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "agent_context");
+    int r = v && v->type == JSON_STRING && v->str_val && strcmp(v->str_val, "subagent") == 0;
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc128_tool_call_keywords_json @ MemoryManager._tool_call_keywords
+ * fx = {cache_present:bool, cached:[str]|null, params:{name:kind}|null, has_var_kwargs:bool} */
+char *cc128_tool_call_keywords_json(const json_t *fx) {
+    if (cc128_bool_field(fx, "cache_present")) {
+        const json_t *cached = json_obj_get(fx, "cached");
+        if (!cached || cached->type == JSON_NULL) return strdup("None");
+        return cc128_render_any(cached);
+    }
+    const json_t *params = json_obj_get(fx, "params");
+    if (!params || params->type == JSON_NULL) return strdup("None");
+    if (cc128_bool_field(fx, "has_var_kwargs")) return strdup("None");
+    if (!params || params->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    const char *keys[1024];
+    size_t n = 0;
+    for (size_t i = 0; i < params->c.count && n < 1024; i++) keys[n++] = params->c.keys[i];
+    qsort(keys, n, sizeof(char *), cc128_keycmp);
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[pos++] = '[';
+    for (size_t i = 0; i < n; i++) {
+        if (i) { out[pos++] = ','; out[pos++] = ' '; }
+        json_t *sv = json_string(keys[i]);
+        ms96_render_sorted(out, 65536, &pos, sv);
+        json_free(sv);
+    }
+    out[pos++] = ']';
+    out[pos] = 0;
+    return out;
+}
+
+static char *cc128_strip_dup_range(const char *s, size_t len) {
+    while (len > 0 && (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13 || s[len - 1] == 11 || s[len - 1] == 12)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc128_cut_after(const char *content, const char *marker, const char *stop, int use_last) {
+    const char *hit = NULL;
+    if (use_last) {
+        const char *p = content;
+        const char *found = NULL;
+        while ((p = strstr(p, marker)) != NULL) { found = p; p += 1; }
+        hit = found;
+    } else {
+        hit = strstr(content, marker);
+    }
+    if (!hit) return NULL;
+    const char *seg = hit + strlen(marker);
+    const char *stop_hit = strstr(seg, stop);
+    size_t seglen = stop_hit ? (size_t)(stop_hit - seg) : strlen(seg);
+    char *stripped = cc128_strip_dup_range(seg, seglen);
+    if (!stripped[0]) { free(stripped); return NULL; }
+    return stripped;
+}
+
+/* PoP: cc128_strip_skill_scaffolding_json @ extract_user_instruction_from_skill_message
+ * fx = {content:any, registered_prefix:str|null} (auto-load scaffold registry seam) */
+char *cc128_strip_skill_scaffolding_json(const json_t *fx) {
+    static const char *AUTO_PREFIX = "[IMPORTANT: The \"";
+    static const char *AUTO_SUFFIX = "\" skill is auto-loaded. Follow its instructions for this session.]";
+    static const char *DIR_NOTE_END = "then run them with the terminal tool using the absolute path.";
+    static const char *INVOCATION_PREFIX = "[IMPORTANT: The user has invoked the ";
+    const json_t *cv = json_obj_get(fx, "content");
+    if (!cv || cv->type != JSON_STRING || !cv->str_val) return strdup("None");
+    const char *content = cv->str_val;
+    /* auto-load header: PREFIX + [^"]* + SUFFIX at start */
+    int is_autoload = 0;
+    if (strncmp(content, AUTO_PREFIX, strlen(AUTO_PREFIX)) == 0) {
+        const char *q = strchr(content + strlen(AUTO_PREFIX), '"');
+        if (q && strncmp(q, AUTO_SUFFIX, strlen(AUTO_SUFFIX)) == 0) is_autoload = 1;
+    }
+    if (is_autoload) {
+        const json_t *rp = json_obj_get(fx, "registered_prefix");
+        char *typed = NULL;
+        if (rp && rp->type == JSON_STRING && rp->str_val &&
+            strncmp(content, rp->str_val, strlen(rp->str_val)) == 0) {
+            typed = cc128_strip_dup_range(content + strlen(rp->str_val), strlen(content) - strlen(rp->str_val));
+        } else {
+            const char *footer = NULL;
+            const char *p = content;
+            const char *found = NULL;
+            while ((p = strstr(p, DIR_NOTE_END)) != NULL) { found = p; p += 1; }
+            footer = found;
+            if (!footer) {
+                typed = strdup("");
+            } else {
+                const char *tail = footer + strlen(DIR_NOTE_END);
+                while (*tail == ' ' || *tail == 9 || *tail == 10 || *tail == 13 || *tail == 11 || *tail == 12) tail++;
+                static const struct { const char *start; const char *end; } blocks[3] = {
+                    {"[Skill config (", "\n]"},
+                    {"[Skill setup note: ", "]\n\n"},
+                    {"[This skill has supporting files", "/scripts/foo.js`)."}};
+                int progressed = 1;
+                while (progressed) {
+                    progressed = 0;
+                    for (int b = 0; b < 3; b++) {
+                        if (strncmp(tail, blocks[b].start, strlen(blocks[b].start)) == 0) {
+                            const char *cut = strstr(tail, blocks[b].end);
+                            if (cut) {
+                                tail = cut + strlen(blocks[b].end);
+                                while (*tail == ' ' || *tail == 9 || *tail == 10 || *tail == 13 || *tail == 11 || *tail == 12) tail++;
+                            } else {
+                                tail = "";
+                            }
+                            progressed = 1;
+                            break;
+                        }
+                    }
+                }
+                typed = cc128_strip_dup_range(tail, strlen(tail));
+            }
+        }
+        if (!typed[0]) { free(typed); return strdup("None"); }
+        return typed;
+    }
+    if (strncmp(content, INVOCATION_PREFIX, strlen(INVOCATION_PREFIX)) != 0) {
+        return strdup(content);
+    }
+    if (strstr(content, " skill bundle,")) {
+        char *r = cc128_cut_after(content, "\nUser instruction: ", "\n\n[Loaded as part of the ", 0);
+        if (!r) return strdup("None");
+        return r;
+    }
+    if (strstr(content, "The full skill content is loaded below.]")) {
+        char *r = cc128_cut_after(content,
+            "The user has provided the following instruction alongside the skill invocation: ",
+            "\n\n[Runtime note:", 1);
+        if (!r) return strdup("None");
+        return r;
+    }
+    return strdup("None");
+}

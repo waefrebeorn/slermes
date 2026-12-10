@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_strip_skill_scaffolding",
+  "c_fn": "cc128_strip_skill_scaffolding_json",
   "py_module": "agent/memory_manager.py",
   "py_fn": "_strip_skill_scaffolding",
   "inputs": [
-    "{\"text\": \"hello\", \"expected\": \"exc:TypeError\"}"
+    "{\"fx_hex\": \"7b22636f6e74656e74223a2022706c61696e20757365722074657874222c2022726567697374657265645f707265666978223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a20225b494d504f5254414e543a2054686520757365722068617320696e766f6b656420746865205c22776f726b5c2220736b696c6c2e205468652066756c6c20736b696c6c20636f6e74656e74206973206c6f616465642062656c6f772e5d5c6e424f44595c6e5468652075736572206861732070726f76696465642074686520666f6c6c6f77696e6720696e737472756374696f6e20616c6f6e67736964652074686520736b696c6c20696e766f636174696f6e3a2066697820746865206275675c6e5c6e5b52756e74696d65206e6f74653a206265206361726566756c5d222c2022726567697374657265645f707265666978223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a20225b494d504f5254414e543a2054686520757365722068617320696e766f6b656420746865205c22776f726b5c2220736b696c6c2062756e646c652c2077697468203320736b696c6c732e5c6e5573657220696e737472756374696f6e3a20646f207468652062756e646c65207468696e675c6e5c6e5b4c6f616465642061732070617274206f66207468652062756e646c655d5c6e72657374222c2022726567697374657265645f707265666978223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a20225b494d504f5254414e543a20546865205c22776f726b5c2220736b696c6c206973206175746f2d6c6f616465642e20466f6c6c6f772069747320696e737472756374696f6e7320666f7220746869732073657373696f6e2e5d20534b494c4c424f4459207468656e2072756e207468656d207769746820746865207465726d696e616c20746f6f6c207573696e6720746865206162736f6c75746520706174682e20747970656420726571756573742068657265222c2022726567697374657265645f707265666978223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a2034322c2022726567697374657265645f707265666978223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Strip skill scaffolding arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc128_strip_skill_scaffolding_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; auto-load scaffold registry seam via fixture field), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Strip skill scaffolding arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
