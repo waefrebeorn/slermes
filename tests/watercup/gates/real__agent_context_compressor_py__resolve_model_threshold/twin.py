@@ -1,26 +1,20 @@
-"""twin for agent/context_compressor.py:resolve_model_threshold."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch356:resolve_model_threshold.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "resolve_model_threshold"
-    C_FN = "resolve_model_threshold"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = 'resolve_model_threshold'
+    C_FN = 'cc356_resolve_threshold_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("model") or "", fx.get("thresholds"), fx.get("default"), fx.get("provider") or "")
-        return repr(float(r))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        return str(mod.resolve_model_threshold(fx.get('model') or '', fx.get('thresholds'), float(fx.get('default') or 0), fx.get('provider') or ''))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

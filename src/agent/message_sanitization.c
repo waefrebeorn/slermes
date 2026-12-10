@@ -35639,3 +35639,111 @@ char *cc355_session_start_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch356: agent compressor cancelled/resolve ---- */
+
+static int cc356_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc356_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc356_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc356_compression_cancelled_json @ _compression_cancelled
+ * fx = {has_check:bool, check_result:bool, check_raises:bool} (check seam) */
+char *cc356_compression_cancelled_json(const json_t *fx) {
+    if (!cc356_bool_field(fx, "has_check")) return strdup("False");
+    if (cc356_bool_field(fx, "check_raises")) return strdup("False");
+    return strdup(cc356_bool_field(fx, "check_result") ? "True" : "False");
+}
+
+/* PoP: cc356_resolve_threshold_json @ resolve_model_threshold
+ * fx = {model:str, thresholds:{}, default:float, provider:str} */
+char *cc356_resolve_threshold_json(const json_t *fx) {
+    const char *model = cc356_str_or_empty(json_obj_get(fx, "model"));
+    const json_t *th = json_obj_get(fx, "thresholds");
+    const json_t *dv = json_obj_get(fx, "default");
+    double dflt = (dv && dv->type == JSON_NUMBER) ? dv->num_val : 0;
+    char prov_buf[256];
+    const char *prov_raw = cc356_str_or_empty(json_obj_get(fx, "provider"));
+    {
+        size_t n = 0;
+        size_t len = strlen(prov_raw);
+        size_t a = 0;
+        while (a < len && (prov_raw[a] == ' ' || prov_raw[a] == 9)) a++;
+        size_t b = len;
+        while (b > a && (prov_raw[b - 1] == ' ' || prov_raw[b - 1] == 9)) b--;
+        for (size_t i = a; i < b && n < sizeof prov_buf - 1; i++) {
+            char ch = prov_raw[i];
+            if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+            prov_buf[n++] = ch;
+        }
+        prov_buf[n] = 0;
+    }
+    char *out = (char *)malloc(64);
+    if (!out) return strdup("");
+    if (!th || th->type != JSON_OBJECT || th->c.count == 0 || !model[0]) {
+        cc356_float_str(out, 64, dflt);
+        return out;
+    }
+    long long best_len = -1;
+    int best_scoped = -1;
+    const char *best_key = NULL;
+    for (size_t i = 0; i < th->c.count; i++) {
+        const char *key = th->c.keys[i];
+        const char *colon = strchr(key, ':');
+        long long rlen = -1;
+        int scoped = 0;
+        if (!colon) {
+            if (strstr(model, key)) { rlen = (long long)strlen(key); scoped = 0; }
+        } else {
+            size_t scope_len = (size_t)(colon - key);
+            char scope_buf[256];
+            size_t n = 0;
+            size_t a = 0;
+            while (a < scope_len && (key[a] == ' ' || key[a] == 9)) a++;
+            size_t b = scope_len;
+            while (b > a && (key[b - 1] == ' ' || key[b - 1] == 9)) b--;
+            for (size_t j = a; j < b && n < sizeof scope_buf - 1; j++) {
+                char ch = key[j];
+                if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+                scope_buf[n++] = ch;
+            }
+            scope_buf[n] = 0;
+            const char *substr = colon + 1;
+            if (strcmp(scope_buf, prov_buf) == 0 && strstr(model, substr)) {
+                rlen = (long long)strlen(substr);
+                scoped = 1;
+            }
+        }
+        if (rlen < 0) continue;
+        if (rlen > best_len || (rlen == best_len && scoped > best_scoped)) {
+            best_len = rlen;
+            best_scoped = scoped;
+            best_key = key;
+        }
+    }
+    double r = dflt;
+    if (best_key) {
+        const json_t *v = json_obj_get(th, best_key);
+        if (v && v->type == JSON_NUMBER) r = v->num_val;
+    }
+    cc356_float_str(out, 64, r);
+    return out;
+}
