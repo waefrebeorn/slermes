@@ -35375,3 +35375,52 @@ char *cc351_persist_fallback_json(const json_t *fx) {
     snprintf(out, 48, "%lld|True", v);
     return out;
 }
+
+/* ---- batch352: agent compressor record-verdict ---- */
+
+static void cc352_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc352_record_verdict_json @ _record_ineffective_compression_verdict
+ * fx = {current:int, count:int} (persist seam) */
+char *cc352_record_verdict_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "current");
+    const json_t *nv = json_obj_get(fx, "count");
+    long long cur = (cv && cv->type == JSON_NUMBER) ? (long long)cv->num_val : 0;
+    long long cnt = (nv && nv->type == JSON_NUMBER) ? (long long)nv->num_val : 0;
+    int persisted = !(cnt == cur);
+    char *out = (char *)malloc(48);
+    if (!out) return strdup("");
+    snprintf(out, 48, "%lld|%s", persisted ? cnt : cur, persisted ? "True" : "False");
+    return out;
+}
+
+/* PoP: cc352_record_structural_json @ _record_structural_no_op
+ * fx = {now_mono:float, backoff_secs:float, n_messages:int,
+ *       reason:str} (time seam) -> "<until>|<len>" */
+char *cc352_record_structural_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "now_mono");
+    const json_t *bv = json_obj_get(fx, "backoff_secs");
+    const json_t *mv = json_obj_get(fx, "n_messages");
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0;
+    double secs = (bv && bv->type == JSON_NUMBER) ? bv->num_val : 0;
+    long long n = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
+    if (n == 0) n = 0;
+    char nb[64];
+    cc352_float_str(nb, sizeof nb, now + secs);
+    char *out = (char *)malloc(strlen(nb) + 24);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%lld", nb, n);
+    return out;
+}

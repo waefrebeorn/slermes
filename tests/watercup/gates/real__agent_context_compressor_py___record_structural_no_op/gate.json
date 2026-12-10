@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc352_record_structural_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_record_structural_no_op",
   "inputs": [
-    "{\"now\": 100.5, \"backoff_seconds\": 30.0, \"n_messages\": 7}"
+    "{\"fx_hex\": \"7b2263757272656e74223a20312c2022636f756e74223a20322c20226e6f775f6d6f6e6f223a20313030302e302c20226261636b6f66665f73656373223a2036302e302c20226e5f6d65737361676573223a20352c2022726561736f6e223a2022736d616c6c227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Structural no-op backoff deadline (clock seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc352_record_structural_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; time seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

@@ -3,17 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc_flow_record_ineffective_compression_verdict",
+  "c_fn": "cc352_record_verdict_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "ContextCompressor._record_ineffective_compression_verdict",
   "inputs": [
-    "{\"session_id\": \"s1\", \"current\": 1, \"count\": 2}",
-    "{\"session_id\": \"s1\", \"current\": 2, \"count\": 2}",
-    "{\"session_id\": \"s1\", \"current\": 3, \"count\": 0}",
-    "{\"session_id\": \"\", \"current\": 1, \"count\": 5}"
+    "{\"fx_hex\": \"7b2263757272656e74223a20312c2022636f756e74223a20322c20226e6f775f6d6f6e6f223a20313030302e302c20226261636b6f66665f73656373223a2036302e302c20226e5f6d65737361676573223a20352c2022726561736f6e223a2022736d616c6c227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

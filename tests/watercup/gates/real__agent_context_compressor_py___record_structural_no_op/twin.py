@@ -1,38 +1,36 @@
-"""twin for agent/context_compressor.py:_record_structural_no_op."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch352:_record_structural_no_op.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_record_structural_no_op"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_record_structural_no_op'
+    C_FN = 'cc352_record_structural_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.ContextCompressor):
+        import types as _types
+        _o1 = getattr(mod, 'time', None)
+        if _o1 is not None:
+            mod.time = _types.SimpleNamespace(monotonic=lambda: float(fx.get('now_mono') or 0))
+        class _Self(mod.ContextCompressor):
             pass
-        R = object.__new__(_Sub)
-        R.quiet_mode = True
-        R._STRUCTURAL_NO_OP_BACKOFF_SECONDS = fx.get("backoff_seconds")
-        import time as _time
-        saved_mono = _time.monotonic
+        _self = _Self.__new__(_Self)
+        _self._structural_no_op_backoff_until = 0.0
+        _self._structural_no_op_len = 0
+        _self._STRUCTURAL_NO_OP_BACKOFF_SECONDS = float(fx.get('backoff_secs') or 0)
+        _self.quiet_mode = True
         try:
-            _time.monotonic = lambda: fx.get("now")
-            R._record_structural_no_op("r", fx.get("n_messages"))
-            return "%s|%s" % (R._structural_no_op_backoff_until, R._structural_no_op_len)
+            _self._record_structural_no_op(fx.get('reason') or '', int(fx.get('n_messages') or 0))
+            return f"{_self._structural_no_op_backoff_until}|{_self._structural_no_op_len}"
         finally:
-            _time.monotonic = saved_mono
+            if _o1 is not None:
+                mod.time = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
