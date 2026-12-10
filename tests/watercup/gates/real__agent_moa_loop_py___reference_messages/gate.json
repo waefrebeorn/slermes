@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_reference_messages",
+  "c_fn": "cc119_reference_messages_json",
   "py_module": "agent/moa_loop.py",
   "py_fn": "_reference_messages",
   "inputs": [
-    "{\"messages\": [], \"expected\": \"count:0\"}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202273797374656d222c2022636f6e74656e74223a20227379732070726f6d7074227d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a2022646f20746865207461736b227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a2022776f726b696e67222c2022746f6f6c5f63616c6c73223a205b7b226e616d65223a202262617368222c2022617267756d656e7473223a20226c73227d5d7d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a202266696c65312066696c6532227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a2022646f6e65227d5d2c2022666c6174223a207b225c227379732070726f6d70745c22223a20227379732070726f6d7074222c20225c22646f20746865207461736b5c22223a2022646f20746865207461736b222c20225c22776f726b696e675c22223a2022776f726b696e67222c20225c2266696c65312066696c65325c22223a202266696c65312066696c6532222c20225c22646f6e655c22223a2022646f6e65227d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a205b7b2274797065223a2022696d616765222c202264617461223a202278227d5d7d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a2022666f6c6c6f77207570227d5d2c2022666c6174223a207b225b7b5c22646174615c223a205c22785c222c205c22747970655c223a205c22696d6167655c227d5d223a2022222c20225c22666f6c6c6f772075705c22223a2022666f6c6c6f77207570227d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b5d2c2022666c6174223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +25,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc119_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; flatten/transport seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_moa_loop_py___reference_messages",
     "moa_loop_reference_messages"
   ],
-  "note": "PORTED (measured shape). Reference messages empty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Reference messages empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

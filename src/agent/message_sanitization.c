@@ -4487,3 +4487,306 @@ char *cc118_moa_privacy_mode_json(const json_t *fx) {
     if (cv && cv->type == JSON_STRING && cv->str_val) return strdup(cv->str_val);
     return strdup("");
 }
+
+/* ---- batch119: guidance attach / reference view / extract text ---- */
+
+static int cc119_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc119_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc119_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc119_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc119_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc119_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc119_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc119_attach_guidance_json @ _attach_reference_guidance
+ * fx = {messages:[...], guidance:any} -> sorted messages after append */
+char *cc119_attach_guidance_json(const json_t *fx) {
+    json_t *msgs = json_copy(json_obj_get(fx, "messages"));
+    if (!msgs || msgs->type != JSON_ARRAY) {
+        json_t *nm = json_array();
+        if (msgs) json_free(msgs);
+        msgs = nm;
+    }
+    json_t *entry = json_object();
+    json_set(entry, "role", json_string("user"));
+    json_set(entry, "content", json_copy(json_obj_get(fx, "guidance")));
+    json_append(msgs, entry);
+    char *out = cc119_render_any(msgs);
+    json_free(msgs);
+    return out;
+}
+
+/* flatten seam: fx.flat maps sorted-render(content) -> text */
+static const char *cc119_flat_text(const json_t *fx, const json_t *content) {
+    const json_t *flat = json_obj_get(fx, "flat");
+    if (!flat || flat->type != JSON_OBJECT) return "";
+    char *key = cc119_render_any(content);
+    const json_t *v = key ? json_obj_get(flat, key) : NULL;
+    free(key);
+    if (v && v->type == JSON_STRING && v->str_val) return v->str_val;
+    return "";
+}
+
+static char *cc119_truncate_default(const char *text) {
+    /* _truncate_tool_result(text) with budget 4000 (ASCII fixtures) */
+    size_t len = strlen(text);
+    if (len == 0 || (long)len <= 4000) return strdup(text);
+    long half = 2000;
+    long omitted = (long)len - 2 * half;
+    char *out = (char *)malloc(len + 64);
+    if (!out) return strdup("");
+    snprintf(out, len + 64, "%.*s\n[... %ld chars omitted ...]\n%s", (int)half, text, omitted, text + len - (size_t)half);
+    return out;
+}
+
+static int cc119_str_in_list(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+static int cc119_strcmp_q(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+/* PoP: cc119_reference_messages_json @ _reference_messages
+ * fx = {messages:[...], flat:{sorted-render(content): text}} (flatten seam) */
+char *cc119_reference_messages_json(const json_t *fx) {
+    static const char *ADVISORY =
+        "[The conversation above is the current state of the task. Give your "
+        "most intelligent judgement: what is going on, what should happen next, "
+        "what risks or mistakes you see, and how the acting agent should "
+        "proceed.]";
+    const json_t *messages = json_obj_get(fx, "messages");
+    json_t *rendered = json_array();
+    char *last_user = NULL;
+    if (messages && messages->type == JSON_ARRAY) {
+        for (size_t mi = 0; mi < messages->c.count; mi++) {
+            const json_t *msg = messages->c.items[mi];
+            if (!msg || msg->type != JSON_OBJECT) continue;
+            const json_t *role_v = json_obj_get(msg, "role");
+            const char *role = (role_v && role_v->type == JSON_STRING) ? role_v->str_val : NULL;
+            const json_t *content = json_obj_get(msg, "content");
+            const char *text = cc119_flat_text(fx, content);
+            if (role && strcmp(role, "user") == 0) {
+                char *stripped = cc119_strip_dup(text);
+                int blank = stripped[0] == 0;
+                free(stripped);
+                const char *use_text = text;
+                char *placeholder = NULL;
+                if (blank && content && content->type == JSON_ARRAY && content->c.count > 0) {
+                    placeholder = strdup("[user sent non-text content (e.g. an image attachment)]");
+                    use_text = placeholder;
+                    blank = 0;
+                }
+                if (!blank) {
+                    free(last_user);
+                    last_user = strdup(use_text);
+                    json_t *entry = json_object();
+                    json_set(entry, "role", json_string("user"));
+                    json_set(entry, "content", json_string(use_text));
+                    json_append(rendered, entry);
+                }
+                free(placeholder);
+            } else if (role && strcmp(role, "assistant") == 0) {
+                char *stripped = cc119_strip_dup(text);
+                char callsbuf[65536];
+                callsbuf[0] = 0;
+                const json_t *tc = json_obj_get(msg, "tool_calls");
+                if (tc) {
+                    json_t *fx2 = json_object();
+                    json_set(fx2, "tool_calls", json_copy(tc));
+                    char *calls = cc117_render_tool_calls_json(fx2);
+                    if (calls) { snprintf(callsbuf, sizeof callsbuf, "%s", calls); free(calls); }
+                    json_free(fx2);
+                }
+                if (stripped[0] || callsbuf[0]) {
+                    json_t *entry = json_object();
+                    json_set(entry, "role", json_string("assistant"));
+                    char *joined = (char *)malloc(strlen(stripped) + strlen(callsbuf) + 2);
+                    if (joined) {
+                        if (stripped[0] && callsbuf[0]) sprintf(joined, "%s\n%s", stripped, callsbuf);
+                        else sprintf(joined, "%s%s", stripped, callsbuf);
+                        json_set(entry, "content", json_string(joined));
+                        free(joined);
+                    }
+                    json_append(rendered, entry);
+                }
+                free(stripped);
+            } else if (role && strcmp(role, "tool") == 0) {
+                char *trunc = cc119_truncate_default(text);
+                char *block = (char *)malloc(strlen(trunc) + 32);
+                if (block) sprintf(block, "[tool result: %s]", trunc);
+                free(trunc);
+                json_t *last_entry = rendered->c.count > 0 ? rendered->c.items[rendered->c.count - 1] : NULL;
+                const json_t *last_role = last_entry ? json_obj_get(last_entry, "role") : NULL;
+                if (last_entry && last_role && last_role->type == JSON_STRING && last_role->str_val &&
+                    strcmp(last_role->str_val, "assistant") == 0) {
+                    const json_t *prev_content = json_obj_get(last_entry, "content");
+                    const char *pc = (prev_content && prev_content->type == JSON_STRING && prev_content->str_val) ? prev_content->str_val : "";
+                    char *joined = (char *)malloc(strlen(pc) + strlen(block ? block : "") + 2);
+                    if (joined) {
+                        sprintf(joined, "%s\n%s", pc, block ? block : "");
+                        json_set(last_entry, "content", json_string(joined));
+                        free(joined);
+                    }
+                } else {
+                    json_t *entry = json_object();
+                    json_set(entry, "role", json_string("assistant"));
+                    json_set(entry, "content", json_string(block ? block : ""));
+                    json_append(rendered, entry);
+                    last_entry = entry;
+                }
+                free(block);
+                const json_t *du = json_obj_get(msg, "data_use");
+                if (cc119_truthy(du) && last_entry) {
+                    const json_t *existing = json_obj_get(last_entry, "data_use");
+                    const char *collected[256];
+                    size_t ncol = 0;
+                    if (existing && existing->type == JSON_ARRAY) {
+                        for (size_t k = 0; k < existing->c.count && ncol < 256; k++) {
+                            const json_t *p = existing->c.items[k];
+                            if (p && p->type == JSON_STRING && p->str_val) collected[ncol++] = p->str_val;
+                        }
+                    }
+                    if (du->type == JSON_ARRAY) {
+                        for (size_t k = 0; k < du->c.count && ncol < 256; k++) {
+                            const json_t *p = du->c.items[k];
+                            if (!p || p->type != JSON_STRING || !p->str_val) continue;
+                            int dup = 0;
+                            for (size_t q = 0; q < ncol; q++) if (strcmp(collected[q], p->str_val) == 0) dup = 1;
+                            if (!dup) collected[ncol++] = p->str_val;
+                        }
+                    }
+                    qsort(collected, ncol, sizeof(char *), cc119_strcmp_q);
+                    json_t *arr = json_array();
+                    for (size_t k = 0; k < ncol; k++) json_append(arr, json_string(collected[k]));
+                    json_set(last_entry, "data_use", arr);
+                }
+            }
+            /* system and other roles ignored */
+        }
+    }
+    const json_t *last_r = rendered->c.count > 0 ? json_obj_get(rendered->c.items[rendered->c.count - 1], "role") : NULL;
+    if (rendered->c.count > 0 && last_r && last_r->type == JSON_STRING && last_r->str_val &&
+        strcmp(last_r->str_val, "assistant") == 0) {
+        json_t *entry = json_object();
+        json_set(entry, "role", json_string("user"));
+        json_set(entry, "content", json_string(ADVISORY));
+        json_append(rendered, entry);
+    }
+    char *out = NULL;
+    if (rendered->c.count == 0) {
+        if (last_user) {
+            json_t *single = json_array();
+            json_t *entry = json_object();
+            json_set(entry, "role", json_string("user"));
+            json_set(entry, "content", json_string(last_user));
+            json_append(single, entry);
+            out = cc119_render_any(single);
+            json_free(single);
+        } else if (messages && messages->type == JSON_ARRAY) {
+            for (long i = (long)messages->c.count - 1; i >= 0 && !out; i--) {
+                const json_t *msg = messages->c.items[i];
+                if (!msg || msg->type != JSON_OBJECT) continue;
+                const json_t *role_v = json_obj_get(msg, "role");
+                if (!role_v || role_v->type != JSON_STRING || !role_v->str_val || strcmp(role_v->str_val, "user") != 0) continue;
+                const char *ft = cc119_flat_text(fx, json_obj_get(msg, "content"));
+                char *stripped = cc119_strip_dup(ft);
+                if (stripped[0]) {
+                    json_t *single = json_array();
+                    json_t *entry = json_object();
+                    json_set(entry, "role", json_string("user"));
+                    json_set(entry, "content", json_string(ft));
+                    json_append(single, entry);
+                    out = cc119_render_any(single);
+                    json_free(single);
+                }
+                free(stripped);
+            }
+        }
+    }
+    if (!out) out = cc119_render_any(rendered);
+    free(last_user);
+    json_free(rendered);
+    return out;
+}
+
+/* PoP: cc119_extract_text_json @ _extract_text
+ * fx = {transport_content:any, transport_raises:bool, has_choices:bool, choice_content:any}
+ * (get_transport + response-shape seams) */
+char *cc119_extract_text_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "transport_raises");
+    int raises = rv && rv->type == JSON_BOOL && rv->bool_val;
+    if (!raises) {
+        const json_t *tc = json_obj_get(fx, "transport_content");
+        if (tc && tc->type == JSON_STRING && tc->str_val) {
+            /* (content or "").strip() -- non-str content would AttributeError -> suppressed */
+            char *stripped = cc119_strip_dup(tc->str_val);
+            if (stripped[0]) { return stripped; }
+            free(stripped);
+        } else if (tc && tc->type != JSON_NULL && cc119_truthy(tc)) {
+            /* .strip() on non-str raises -> suppressed -> fall through */
+        }
+        /* content falsy -> ("" ).strip() empty -> fall through */
+    }
+    const json_t *hv = json_obj_get(fx, "has_choices");
+    int has_choices = hv && hv->type == JSON_BOOL && hv->bool_val;
+    if (!has_choices) return strdup("");
+    const json_t *cc = json_obj_get(fx, "choice_content");
+    if (!cc || cc->type == JSON_NULL) return strdup("");
+    if (cc->type == JSON_STRING) {
+        return cc119_strip_dup(cc->str_val ? cc->str_val : "");
+    }
+    if (!cc119_truthy(cc)) return strdup("");
+    char buf[8192];
+    cc119_py_str(buf, sizeof buf, cc);
+    return cc119_strip_dup(buf);
+}
