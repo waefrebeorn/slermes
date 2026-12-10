@@ -36021,3 +36021,137 @@ char *cc362_wants_tui_json(const json_t *fx) {
     if (!cc362_bool_field(fx, "stdin_tty") || !cc362_bool_field(fx, "stdout_tty")) return strdup("False");
     return strdup(strcmp(cc362_str_or_empty(json_obj_get(fx, "config_iface")), "tui") == 0 ? "True" : "False");
 }
+
+/* ---- batch363: hermes_cli gateway pure ---- */
+
+static int cc363_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc363_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc363_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc363_win(char *s) {
+    for (size_t i = 0; s[i]; i++) if (s[i] == '/') s[i] = 92;
+}
+
+/* PoP: cc363_default_user_json @ _default_system_service_user
+ * fx = {sudo_user:str|null, user:str|null, logname:str|null} (env seam ->
+ * None renders as "None") */
+char *cc363_default_user_json(const json_t *fx) {
+    const char *keys[3] = {"sudo_user", "user", "logname"};
+    for (int i = 0; i < 3; i++) {
+        const char *raw = cc363_str_or_empty(json_obj_get(fx, keys[i]));
+        size_t len = strlen(raw);
+        size_t a = 0;
+        while (a < len && (raw[a] == ' ' || raw[a] == 9)) a++;
+        size_t b = len;
+        while (b > a && (raw[b - 1] == ' ' || raw[b - 1] == 9)) b--;
+        if (b > a) {
+            char buf[1024];
+            size_t n = b - a;
+            if (n >= sizeof buf) n = sizeof buf - 1;
+            memcpy(buf, raw + a, n);
+            buf[n] = 0;
+            if (strcmp(buf, "root") != 0) return strdup(buf);
+        }
+    }
+    return strdup("None");
+}
+
+/* PoP: cc363_legacy_paths_json @ _legacy_unit_search_paths
+ * fx = {user_dir:str, system_dir:str} (dir seams) */
+char *cc363_legacy_paths_json(const json_t *fx) {
+    json_t *arr = json_array();
+    const char *dirs[2] = {cc363_str_or_empty(json_obj_get(fx, "user_dir")),
+                           cc363_str_or_empty(json_obj_get(fx, "system_dir"))};
+    for (int i = 0; i < 2; i++) {
+        json_t *pair = json_array();
+        json_array_append(pair, json_bool(i == 1));
+        char *copy = strdup(dirs[i]);
+        cc363_win(copy);
+        json_array_append(pair, json_string(copy));
+        json_array_append(arr, pair);
+    }
+    char *r = cc363_render_any(arr);
+    json_free(arr);
+    return r;
+}
+
+/* PoP: cc363_wsl_paths_json @ _build_wsl_interop_paths
+ * fx = {is_wsl:bool, which:{exe:str|null}, existing:[str],
+ *       path_entries:[str]} (is_wsl/which/exists seams) */
+char *cc363_wsl_paths_json(const json_t *fx) {
+    json_t *arr = json_array();
+    if (cc363_bool_field(fx, "is_wsl")) {
+        json_t *seen = json_object();
+        const json_t *pe = json_obj_get(fx, "path_entries");
+        if (pe && pe->type == JSON_ARRAY) {
+            for (size_t i = 0; i < pe->c.count; i++) {
+                const char *e = cc363_str_or_empty(pe->c.items[i]);
+                if (e[0]) json_set(seen, strdup(e), json_bool(1));
+            }
+        }
+        const char *exes[4] = {"powershell.exe", "cmd.exe", "explorer.exe", "wsl.exe"};
+        const json_t *which = json_obj_get(fx, "which");
+        char cand_buf[8][1024];
+        int n_cand = 0;
+        for (int i = 0; i < 4; i++) {
+            const char *res = which ? cc363_str_or_empty(json_obj_get(which, exes[i])) : "";
+            if (res[0] && n_cand < 8) {
+                const char *slash = strrchr(res, '/');
+                const char *bslash = strrchr(res, 92);
+                const char *cut = slash;
+                if (bslash && (!cut || bslash > cut)) cut = bslash;
+                size_t pn = cut ? (size_t)(cut - res) : strlen(res);
+                if (pn >= sizeof cand_buf[0]) pn = sizeof cand_buf[0] - 1;
+                memcpy(cand_buf[n_cand], res, pn);
+                cand_buf[n_cand][pn] = 0;
+                cc363_win(cand_buf[n_cand]);
+                n_cand++;
+            }
+        }
+        const char *hard[5] = {"/mnt/c/WINDOWS/system32", "/mnt/c/WINDOWS",
+                               "/mnt/c/WINDOWS/System32/Wbem",
+                               "/mnt/c/WINDOWS/System32/WindowsPowerShell/v1.0/",
+                               "/mnt/c/WINDOWS/System32/OpenSSH/"};
+        const json_t *existing = json_obj_get(fx, "existing");
+        for (int i = 0; i < 5; i++) {
+            int present = 0;
+            char win_hard[256];
+            snprintf(win_hard, sizeof win_hard, "%s", hard[i]);
+            cc363_win(win_hard);
+            if (existing && existing->type == JSON_ARRAY) {
+                for (size_t j = 0; j < existing->c.count; j++) {
+                    if (strcmp(cc363_str_or_empty(existing->c.items[j]), win_hard) == 0) present = 1;
+                }
+            }
+            if (present && n_cand < 8) {
+                snprintf(cand_buf[n_cand], sizeof cand_buf[n_cand], "%s", hard[i]);
+                n_cand++;
+            }
+        }
+        for (int i = 0; i < n_cand; i++) {
+            const char *e = cand_buf[i];
+            if (e[0] && !json_obj_get(seen, e)) {
+                json_set(seen, strdup(e), json_bool(1));
+                json_array_append(arr, json_string(e));
+            }
+        }
+        json_free(seen);
+    }
+    char *r = cc363_render_any(arr);
+    json_free(arr);
+    return r;
+}

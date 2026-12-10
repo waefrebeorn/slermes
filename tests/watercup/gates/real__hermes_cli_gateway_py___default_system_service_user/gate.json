@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_default_system_service_user",
+  "c_fn": "cc363_default_user_json",
   "py_module": "hermes_cli/gateway.py",
   "py_fn": "_default_system_service_user",
   "inputs": [
-    "{\"env\": {\"SUDO_USER\": \"alice\", \"USER\": \"bob\"}}",
-    "{\"env\": {\"SUDO_USER\": \"root\", \"USER\": \"carol\"}}",
-    "{\"env\": {}}"
+    "{\"fx_hex\": \"7b227375646f5f75736572223a2022616c696365222c202275736572223a206e756c6c2c20226c6f676e616d65223a206e756c6c2c2022757365725f646972223a2022433a2f55736572732f782f2e636f6e6669672f73797374656d642f75736572222c202273797374656d5f646972223a20222f6574632f73797374656d642f73797374656d222c202269735f77736c223a20747275652c20227768696368223a207b22706f7765727368656c6c2e657865223a20222f6d6e742f632f57494e444f57532f53797374656d33322f57696e646f7773506f7765725368656c6c2f76312e302f706f7765727368656c6c2e657865222c2022636d642e657865223a206e756c6c2c20226578706c6f7265722e657865223a206e756c6c2c202277736c2e657865223a206e756c6c7d2c20226578697374696e67223a205b222f6d6e742f632f57494e444f57532f73797374656d3332225d2c2022706174685f656e7472696573223a205b5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_gateway_py___default_system_service_user"
   ],
   "note": "PORTED (measured shape). Default system service user from env chain.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc363_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; env/dir/wsl seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

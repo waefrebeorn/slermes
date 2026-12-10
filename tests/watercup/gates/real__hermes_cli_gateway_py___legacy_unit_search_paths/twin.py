@@ -1,37 +1,35 @@
-"""twin for hermes_cli/gateway.py:_legacy_unit_search_paths."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch363:_legacy_unit_search_paths.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "_legacy_unit_search_paths"
-    C_FN = "_legacy_unit_search_paths"
+    PY_MODULE = 'hermes_cli/gateway.py'
+    PY_FN = '_legacy_unit_search_paths'
+    C_FN = 'cc363_legacy_paths_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_user = mod.user_systemd_unit_dir
-        saved_dir = getattr(mod, "_SYSTEM_UNIT_DIR", None)
+        from pathlib import Path as _Path
+        import json as _j
+        _o1 = getattr(mod, 'user_systemd_unit_dir', None)
+        _o2 = getattr(mod, '_SYSTEM_UNIT_DIR', None)
+        if _o1 is not None:
+            mod.user_systemd_unit_dir = lambda: _Path(fx.get('user_dir') or '')
+        if _o2 is not None:
+            mod._SYSTEM_UNIT_DIR = _Path(fx.get('system_dir') or '')
         try:
-            mod.user_systemd_unit_dir = lambda: Path("/user/unit")
-            if saved_dir is not None:
-                mod._SYSTEM_UNIT_DIR = Path("/etc/systemd/system")
-            r = self._fn()
-            return ";".join("%s:%s" % (s, str(p).replace("\\", "/")) for s, p in r)
+            _r = mod._legacy_unit_search_paths()
+            return _j.dumps([[bool(a), str(b)] for a, b in _r], sort_keys=True)
         finally:
-            mod.user_systemd_unit_dir = saved_user
-            if saved_dir is not None:
-                mod._SYSTEM_UNIT_DIR = saved_dir
+            if _o1 is not None:
+                mod.user_systemd_unit_dir = _o1
+            if _o2 is not None:
+                mod._SYSTEM_UNIT_DIR = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
