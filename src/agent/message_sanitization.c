@@ -24205,3 +24205,232 @@ char *cc241_mark_notify_json(const json_t *fx) {
     json_free(out);
     return r;
 }
+
+/* ---- batch242: gateway base reply-anchor/thread-event/media-text/audio ---- */
+
+static int cc242_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc242_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc242_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc242_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc242_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc242_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] = (char)(out[i] + 32);
+    }
+    return out;
+}
+
+static char *cc242_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc242_platform_name(char *out, size_t cap, const json_t *src) {
+    out[0] = 0;
+    if (!src || src->type != JSON_OBJECT) return;
+    const json_t *pv = json_obj_get(src, "platform_value");
+    char tmp[4096];
+    if (cc242_truthy(pv)) cc242_py_str(tmp, sizeof tmp, pv);
+    else tmp[0] = 0;
+    char *low = cc242_lower_dup(tmp);
+    snprintf(out, cap, "%s", low);
+    free(low);
+}
+
+/* anchor computation shared by _reply_anchor_for_event and _thread_metadata_for_event.
+ * Returns malloc'd py-str of the anchor value (raw value rendered), or NULL marker via *is_none.
+ * fx fields flat: override, has_source, platform_value, thread_id, chat_type,
+ * internal, raw_no_thread, message_id, reply_to_message_id, trait */
+static void cc242_anchor(const json_t *fx, char *out, size_t cap, int *is_none) {
+    *is_none = 1;
+    out[0] = 0;
+    const json_t *ov = json_obj_get(fx, "override");
+    if (ov && ov->type != JSON_NULL) {
+        cc242_py_str(out, cap, ov);
+        *is_none = 0;
+        return;
+    }
+    int has_source = cc242_bool_field(fx, "has_source");
+    char plat[4096];
+    plat[0] = 0;
+    const json_t *thread_v = NULL;
+    const char *chat_type = "";
+    if (has_source) {
+        cc242_platform_name(plat, sizeof plat, fx);
+        thread_v = json_obj_get(fx, "thread_id");
+        chat_type = cc242_str_or_empty(json_obj_get(fx, "chat_type"));
+    }
+    const json_t *raw_v = json_obj_get(fx, "raw_no_thread");
+    int slack_no_thread = strcmp(plat, "slack") == 0 && cc242_truthy(raw_v);
+    if (cc242_bool_field(fx, "internal") || slack_no_thread) return;
+    if (strcmp(plat, "telegram") == 0 && cc242_truthy(thread_v)) {
+        if (strcmp(chat_type, "dm") != 0) return;
+        const json_t *mid = json_obj_get(fx, "message_id");
+        const json_t *rid = json_obj_get(fx, "reply_to_message_id");
+        const json_t *anchor = cc242_truthy(mid) ? mid : (rid && rid->type != JSON_NULL ? rid : NULL);
+        if (anchor && anchor->type != JSON_NULL) {
+            cc242_py_str(out, cap, anchor);
+            *is_none = 0;
+        }
+        return;
+    }
+    const json_t *rid = json_obj_get(fx, "reply_to_message_id");
+    int anchored = cc242_truthy(thread_v) && cc242_truthy(rid) && cc242_bool_field(fx, "trait");
+    const json_t *pick = anchored ? rid : json_obj_get(fx, "message_id");
+    if (pick && pick->type != JSON_NULL) {
+        cc242_py_str(out, cap, pick);
+        *is_none = 0;
+    }
+}
+
+/* PoP: cc242_reply_anchor_json @ _reply_anchor_for_event */
+char *cc242_reply_anchor_json(const json_t *fx) {
+    char buf[8192];
+    int is_none = 1;
+    cc242_anchor(fx, buf, sizeof buf, &is_none);
+    if (is_none) return strdup("None");
+    return strdup(buf);
+}
+
+/* PoP: cc242_thread_event_json @ _thread_metadata_for_event
+ * fx = event fields (reply-anchor set) + source fields (thread_id, platform_value,
+ * scope_id, chat_type, message_id, profile) */
+char *cc242_thread_event_json(const json_t *fx) {
+    char anchor_buf[8192];
+    int anchor_none = 1;
+    cc242_anchor(fx, anchor_buf, sizeof anchor_buf, &anchor_none);
+    const json_t *thread_v = json_obj_get(fx, "thread_id");
+    char plat[4096];
+    cc242_platform_name(plat, sizeof plat, fx);
+    json_t *meta = json_object();
+    if (thread_v && thread_v->type != JSON_NULL) {
+        json_set(meta, "thread_id", json_copy(thread_v));
+    }
+    if (strcmp(plat, "slack") == 0) {
+        const json_t *scope = json_obj_get(fx, "scope_id");
+        if (cc242_truthy(scope)) {
+            char buf[8192];
+            cc242_py_str(buf, sizeof buf, scope);
+            json_set(meta, "slack_team_id", json_string(buf));
+        }
+    }
+    if (meta->c.count == 0) {
+        json_free(meta);
+        return strdup("None");
+    }
+    const char *chat_type = cc242_str_or_empty(json_obj_get(fx, "chat_type"));
+    if (strcmp(plat, "telegram") == 0 && strcmp(chat_type, "dm") == 0) {
+        json_set(meta, "telegram_dm_topic_reply_fallback", json_bool(1));
+        char tbuf[8192];
+        cc242_py_str(tbuf, sizeof tbuf, thread_v);
+        if (strcmp(tbuf, "") != 0 && strcmp(tbuf, "1") != 0) {
+            json_set(meta, "direct_messages_topic_id", json_string(tbuf));
+        }
+        if (!anchor_none) {
+            json_set(meta, "telegram_reply_to_message_id", json_string(anchor_buf));
+        }
+    }
+    const json_t *prof_v = json_obj_get(fx, "profile");
+    char pbuf[8192];
+    if (cc242_truthy(prof_v)) cc242_py_str(pbuf, sizeof pbuf, prof_v);
+    else pbuf[0] = 0;
+    char *pst = cc242_strip_dup(pbuf);
+    if (pst[0]) json_set(meta, "hermes_profile", json_string(pst));
+    free(pst);
+    char *r = cc242_render_any(meta);
+    /* cc242 uses its own render helper alias */
+    json_free(meta);
+    return r;
+}
+
+/* PoP: cc242_media_failure_json @ _media_failure_text
+ * fx = {kind:str, file_name:str|null, translated:str}
+ * (t() seam: twin returns fx.translated for kind keys, f-string-ish marker otherwise via real t replacement)
+ * -> rendered: "<kind_label>|<file_name or None>" where kind_label is fx.translated when kind in set else kind */
+char *cc242_media_failure_json(const json_t *fx) {
+    const char *kind = cc242_str_or_empty(json_obj_get(fx, "kind"));
+    static const char *const kinds[4] = {"audio", "video", "file", "image"};
+    int in_set = 0;
+    for (int i = 0; i < 4; i++) if (strcmp(kind, kinds[i]) == 0) in_set = 1;
+    const char *label = in_set ? cc242_str_or_empty(json_obj_get(fx, "translated")) : kind;
+    const json_t *fn_v = json_obj_get(fx, "file_name");
+    const char *fname = cc242_truthy(fn_v) ? cc242_str_or_empty(fn_v) : NULL;
+    char *out = (char *)malloc(strlen(label) + (fname ? strlen(fname) : 4) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", label, fname ? fname : "None");
+    return out;
+}
+
+/* PoP: cc242_as_audio_json @ should_send_media_as_audio
+ * fx = {platform_value:str, ext:str|null, is_voice:bool} */
+char *cc242_as_audio_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "ext");
+    const char *ext_raw = (ev && ev->type == JSON_STRING) ? ev->str_val : "";
+    char *ext = cc242_lower_dup(ext_raw ? ext_raw : "");
+    static const char *const audio_exts[7] = {".flac", ".m2a", ".m4a", ".mp3", ".ogg", ".opus", ".wav"};
+    int in_audio = 0;
+    for (int i = 0; i < 7; i++) if (strcmp(ext, audio_exts[i]) == 0) in_audio = 1;
+    if (!in_audio) { free(ext); return strdup("False"); }
+    char plat[4096];
+    plat[0] = 0;
+    {
+        const json_t *pv = json_obj_get(fx, "platform_value");
+        char tmp[4096];
+        if (cc242_truthy(pv)) cc242_py_str(tmp, sizeof tmp, pv);
+        else tmp[0] = 0;
+        char *low = cc242_lower_dup(tmp);
+        snprintf(plat, sizeof plat, "%s", low);
+        free(low);
+    }
+    if (strcmp(plat, "telegram") != 0) { free(ext); return strdup("True"); }
+    int tg = cc242_bool_field(fx, "is_voice") ||
+             strcmp(ext, ".mp3") == 0 || strcmp(ext, ".m4a") == 0;
+    free(ext);
+    return strdup(tg ? "True" : "False");
+}

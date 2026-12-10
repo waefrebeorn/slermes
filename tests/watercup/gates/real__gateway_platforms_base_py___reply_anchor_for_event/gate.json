@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_reply_anchor_core",
+  "c_fn": "cc242_reply_anchor_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_reply_anchor_for_event",
   "inputs": [
-    "{\"override\": \"OV1\", \"internal\": false, \"platform\": \"discord\", \"thread_id\": \"t1\", \"chat_type\": \"dm\", \"message_id\": \"m1\", \"reply_to_id\": \"r1\", \"trait\": false, \"slack_no_thread\": false, \"platform_is_slack\": false}",
-    "{\"override\": null, \"internal\": true, \"platform\": \"telegram\", \"thread_id\": \"t1\", \"chat_type\": \"dm\", \"message_id\": \"m1\", \"reply_to_id\": \"r1\", \"trait\": false, \"slack_no_thread\": false, \"platform_is_slack\": false}",
-    "{\"override\": null, \"internal\": false, \"platform\": \"telegram\", \"thread_id\": \"t1\", \"chat_type\": \"group\", \"message_id\": \"m1\", \"reply_to_id\": \"r1\", \"trait\": false, \"slack_no_thread\": false, \"platform_is_slack\": false}",
-    "{\"override\": null, \"internal\": false, \"platform\": \"telegram\", \"thread_id\": \"t1\", \"chat_type\": \"dm\", \"message_id\": \"m1\", \"reply_to_id\": \"r1\", \"trait\": false, \"slack_no_thread\": false, \"platform_is_slack\": false}"
+    "{\"fx_hex\": \"7b226f76657272696465223a206e756c6c2c20226861735f736f75726365223a20747275652c2022706c6174666f726d5f76616c7565223a202274656c656772616d222c20227468726561645f6964223a20227431222c2022636861745f74797065223a2022646d222c2022696e7465726e616c223a2066616c73652c20227261775f6e6f5f746872656164223a2066616c73652c20226d6573736167655f6964223a20226d31222c20227265706c795f746f5f6d6573736167655f6964223a206e756c6c2c20227472616974223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/base_cores.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
