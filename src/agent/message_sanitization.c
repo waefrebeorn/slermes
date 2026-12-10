@@ -28666,3 +28666,188 @@ char *cc272_backup_mode_json(const json_t *fx) {
     free(lr);
     return out;
 }
+
+/* ---- batch274: update_cmd_maint completion/fts notices ---- */
+
+static int cc274_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc274_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc274_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc274_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc274_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc274_print_completion_json @ _print_update_completion
+ * fx = {message:str, suffix:str, action_id:str|null} (_branch_head_suffix/env seams) */
+char *cc274_print_completion_json(const json_t *fx) {
+    json_t *prints = json_array();
+    char *buf = (char *)malloc(strlen(cc274_str_or_empty(json_obj_get(fx, "message"))) +
+                               strlen(cc274_str_or_empty(json_obj_get(fx, "suffix"))) + 4);
+    if (!buf) { json_free(prints); return strdup("[]"); }
+    sprintf(buf, "%s%s", cc274_str_or_empty(json_obj_get(fx, "message")),
+            cc274_str_or_empty(json_obj_get(fx, "suffix")));
+    json_array_append(prints, json_string(buf));
+    free(buf);
+    const json_t *av = json_obj_get(fx, "action_id");
+    const char *aid = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : "";
+    int ok = strlen(aid) == 32;
+    for (size_t i = 0; ok && aid[i]; i++) {
+        char c = aid[i];
+        ok = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+    }
+    if (ok && aid[0]) {
+        buf = (char *)malloc(strlen(aid) + 40);
+        if (buf) {
+            sprintf(buf, "=== hermes-update completed %s ===", aid);
+            json_array_append(prints, json_string(buf));
+            free(buf);
+        }
+    }
+    char *r = cc274_render_any(prints);
+    json_free(prints);
+    return r;
+}
+
+/* PoP: cc274_fts_notice_json @ _print_fts_optimize_available_notice
+ * fx = {config:any, config_raises:bool, db_present:bool, db_size:int,
+ *       admin_unsupported:bool, admin_raises:bool,
+ *       notice:{drift:bool, legacy_inline:bool, interrupted:bool}|null}
+ * (config/home/assembly seams) -> prints dumps */
+char *cc274_fts_notice_json(const json_t *fx) {
+    json_t *prints = json_array();
+    if (cc274_bool_field(fx, "config_raises")) {
+        /* mode = advise */
+    } else {
+        const json_t *cfg = json_obj_get(fx, "config");
+        const json_t *sess = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, "sessions") : NULL;
+        const json_t *mv = (sess && sess->type == JSON_OBJECT) ? json_obj_get(sess, "fts_optimize_notice") : NULL;
+        char mbuf[1024];
+        if (!mv || mv->type == JSON_NULL) snprintf(mbuf, sizeof mbuf, "advise");
+        else if (mv->type == JSON_STRING) snprintf(mbuf, sizeof mbuf, "%s", mv->str_val ? mv->str_val : "");
+        else if (mv->type == JSON_NUMBER) {
+            long long iv = (long long)mv->num_val;
+            if ((double)iv == mv->num_val) snprintf(mbuf, sizeof mbuf, "%lld", iv);
+            else snprintf(mbuf, sizeof mbuf, "%.17g", mv->num_val);
+        } else if (mv->type == JSON_BOOL) snprintf(mbuf, sizeof mbuf, "%s", mv->bool_val ? "True" : "False");
+        else snprintf(mbuf, sizeof mbuf, "None");
+        char *st = cc274_strip_dup(mbuf);
+        for (size_t i = 0; st[i]; i++) if (st[i] >= 'A' && st[i] <= 'Z') st[i] = (char)(st[i] + 32);
+        if (strcmp(st, "off") == 0) {
+            free(st);
+            char *r = cc274_render_any(prints);
+            json_free(prints);
+            return r;
+        }
+        /* is_require */
+        int is_require = strcmp(st, "require") == 0;
+        free(st);
+        /* continue with mode captured via re-read below */
+        /* fallthrough with flag */
+        /* stash in a static-ish way: encode into prints flow by recomputing */
+        /* (handled by goto-free structure below) */
+        /* NOTE: mode handling continues; see is_require */
+        if (!cc274_bool_field(fx, "db_present")) {
+            char *r = cc274_render_any(prints);
+            json_free(prints);
+            return r;
+        }
+        const json_t *sz_v = json_obj_get(fx, "db_size");
+        double size_gb = ((sz_v && sz_v->type == JSON_NUMBER) ? sz_v->num_val : 0.0) / 1073741824.0;
+        if (size_gb < 0.5) {
+            char *r = cc274_render_any(prints);
+            json_free(prints);
+            return r;
+        }
+        if (cc274_bool_field(fx, "admin_unsupported") || cc274_bool_field(fx, "admin_raises")) {
+            char *r = cc274_render_any(prints);
+            json_free(prints);
+            return r;
+        }
+        const json_t *notice = json_obj_get(fx, "notice");
+        int drift = notice && notice->type == JSON_OBJECT && cc274_truthy(json_obj_get(notice, "drift"));
+        int legacy = notice && notice->type == JSON_OBJECT && cc274_truthy(json_obj_get(notice, "legacy_inline"));
+        int interrupted = notice && notice->type == JSON_OBJECT && cc274_truthy(json_obj_get(notice, "interrupted"));
+        if (!drift && !interrupted) {
+            char *r = cc274_render_any(prints);
+            json_free(prints);
+            return r;
+        }
+        json_array_append(prints, json_string(""));
+        if (interrupted) {
+            json_array_append(prints, json_string("\xe2\x97\x86 Session database optimization incomplete"));
+            json_array_append(prints, json_string("  A previous `hermes sessions optimize-storage` run was interrupted. Search still works; re-run the command to resume and finish reclaiming disk:"));
+            json_array_append(prints, json_string("    hermes sessions optimize-storage"));
+            char *r = cc274_render_any(prints);
+            json_free(prints);
+            return r;
+        }
+        if (legacy) {
+            double est = size_gb * 0.6;
+            char buf[1024];
+            if (is_require) {
+                json_array_append(prints, json_string("\xe2\x97\x86 Session database upgrade required"));
+                snprintf(buf, sizeof buf, "  Your search index uses the OLD storage layout and should be upgraded. The new layout typically frees ~60%% of state.db (\xe2\x89\x88%.1f GB of your current %.1f GB) and is required for continued optimal operation.", est, size_gb);
+            } else {
+                json_array_append(prints, json_string("\xe2\x97\x86 Reclaim ~60% of your session database disk"));
+                snprintf(buf, sizeof buf, "  Your search index uses the old storage layout. Upgrading it typically frees ~60%% of state.db \xe2\x80\x94 about %.1f GB of your current %.1f GB.", est, size_gb);
+            }
+            json_array_append(prints, json_string(buf));
+        } else {
+            if (is_require) {
+                json_array_append(prints, json_string("\xe2\x97\x86 Search index rebuild required by your notice policy"));
+            } else {
+                json_array_append(prints, json_string("\xe2\x97\x86 Search index update available"));
+            }
+            json_array_append(prints, json_string("  Your search index is on the compact layout from an earlier optimization, but a later release changed it. Running the command again rebuilds it in the current layout."));
+        }
+        json_array_append(prints, json_string("  Run when convenient:  hermes sessions optimize-storage"));
+        json_array_append(prints, json_string("  It runs in the foreground with a progress bar, is safe to interrupt/re-run, and never changes your conversations."));
+        char *r = cc274_render_any(prints);
+        json_free(prints);
+        return r;
+    }
+    /* config_raises path: mode advise, rest identical with is_require=0 */
+    {
+        json_t *fx2 = json_copy(fx);
+        json_set(fx2, "config_raises", json_bool(0));
+        json_t *cfg2 = json_object();
+        json_t *sess2 = json_object();
+        json_set(sess2, "fts_optimize_notice", json_string("advise"));
+        json_set(cfg2, "sessions", sess2);
+        json_set(fx2, "config", cfg2);
+        char *r = cc274_fts_notice_json(fx2);
+        json_free(fx2);
+        return r;
+    }
+}

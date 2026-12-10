@@ -1,65 +1,70 @@
-"""twin for hermes_cli/update_cmd.py:_print_fts_optimize_available_notice (thin: shared runtime, cross-OS)."""
+'''twin for batch274:_print_fts_optimize_available_notice.'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
-    PY_FN = "_print_fts_optimize_available_notice"
-    C_FN = "uc_print_fts_optimize_available_notice"
+    PY_MODULE = 'hermes_cli/update_cmd_maint.py'
+    PY_FN = '_print_fts_optimize_available_notice'
+    C_FN = 'cc274_fts_notice_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import sys as _sys, types as _types, pathlib as _pl, shutil as _shutil, builtins as _bi, json as _j, copy as _copy
+        _root = _pl.Path('C:/Users/eman5/AppData/Local/hermes/cache/scratch/fts274')
+        if _root.exists():
+            _shutil.rmtree(_root)
+        _root.mkdir(parents=True, exist_ok=True)
+        _db = _root / 'state.db'
+        if fx.get('db_present'):
+            _db.write_bytes(b'x' * int(fx.get('db_size') or 0))
+        _saved = {}
+        def _install(name, **attrs):
+            _saved[name] = _sys.modules.get(name)
+            _m = _types.ModuleType(name)
+            for _k, _v in attrs.items():
+                setattr(_m, _k, _v)
+            _sys.modules[name] = _m
+            return _m
+        def _load_config():
+            if fx.get('config_raises'):
+                raise RuntimeError('boom')
+            return _copy.deepcopy(fx.get('config'))
+        _install('hermes_cli.config', load_config=_load_config)
+        _install('hermes_constants', get_hermes_home=lambda: _root)
+        class _AdminUnsupported(Exception):
+            pass
+        _install('persistence.core.admin', AdminUnsupported=_AdminUnsupported)
+        class _Admin:
+            def fts_storage_notice(self):
+                if fx.get('admin_raises'):
+                    raise RuntimeError('boom')
+                return _copy.deepcopy(fx.get('notice') or {})
+        def _open_store_admin(scope):
+            if fx.get('admin_unsupported'):
+                return _AdminUnsupported()
+            return _Admin()
+        _install('persistence_assembly',
+                 profile_scope=lambda home=None: 'SCOPE',
+                 store_location=lambda scope: _db if fx.get('db_present') else None,
+                 open_store_admin=_open_store_admin)
+        _prints = []
+        _op = _bi.print
+        _bi.print = lambda *a, **k: _prints.append(' '.join(str(x) for x in a))
+        try:
+            mod._print_fts_optimize_available_notice()
+            return _j.dumps(_prints, ensure_ascii=True)
+        finally:
+            _bi.print = _op
+            for _n, _old in _saved.items():
+                if _old is None:
+                    _sys.modules.pop(_n, None)
+                else:
+                    _sys.modules[_n] = _old
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
