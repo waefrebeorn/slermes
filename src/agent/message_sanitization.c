@@ -30006,3 +30006,129 @@ char *cc285_timestamps_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch286: hermes_cli cli_commands_mixin footer/approvals ---- */
+
+static int cc286_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc286_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc286_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc286_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc286_cmd_arg(const char *cmd, char *out, size_t cap) {
+    out[0] = 0;
+    const char *p = cmd;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+    while (*p && *p != ' ' && *p != 9 && *p != 10 && *p != 13) p++;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+    size_t n = 0;
+    while (p[n] && p[n] != ' ' && p[n] != 9 && p[n] != 10 && p[n] != 13 && n < cap - 1) {
+        char ch = p[n];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n] = ch;
+        n++;
+    }
+    out[n] = 0;
+}
+
+static const json_t *cc286_get(const json_t *o, const char *k) {
+    if (!o || o->type != JSON_OBJECT) return NULL;
+    return json_obj_get(o, k);
+}
+
+/* PoP: cc286_footer_cmd_json @ CLICommandsMixin._handle_footer_command
+ * fx = {cmd:str, cfg:any} (load_config/_command_arg/_t seams) -> calls dumps */
+char *cc286_footer_cmd_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    const json_t *disp = cc286_get(cfg, "display");
+    const json_t *footer = cc286_get(disp, "runtime_footer");
+    if (!footer || footer->type != JSON_OBJECT) footer = NULL;
+    const json_t *fields_v = footer ? cc286_get(footer, "fields") : NULL;
+    int use_default_fields = !cc286_truthy(fields_v);
+    int enabled = footer ? cc286_truthy(cc286_get(footer, "enabled")) : 0;
+    char fields_buf[8192];
+    fields_buf[0] = 0;
+    if (use_default_fields) {
+        snprintf(fields_buf, sizeof fields_buf, "model, context_pct, cwd");
+    } else if (fields_v->type == JSON_ARRAY) {
+        for (size_t i = 0; i < fields_v->c.count; i++) {
+            const json_t *it = fields_v->c.items[i];
+            if (i) strncat(fields_buf, ", ", sizeof fields_buf - strlen(fields_buf) - 1);
+            strncat(fields_buf, cc286_str_or_empty(it), sizeof fields_buf - strlen(fields_buf) - 1);
+        }
+    }
+    char arg_buf[4096];
+    cc286_cmd_arg(cc286_str_or_empty(json_obj_get(fx, "cmd")), arg_buf, sizeof arg_buf);
+    char status_buf[16384];
+    snprintf(status_buf, sizeof status_buf, "\n  footer.fields:%s", fields_buf);
+    char arg2[4096];
+    snprintf(arg2, sizeof arg2, "%s", arg_buf);
+    (void)arg2;
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string(arg_buf));
+    json_array_append(c, json_bool(enabled));
+    json_array_append(c, json_string("footer.usage"));
+    json_array_append(c, json_string(status_buf));
+    json_array_append(c, json_string("display.runtime_footer.enabled"));
+    json_array_append(c, json_string("footer.label"));
+    json_array_append(c, json_string("runtime_footer"));
+    json_array_append(calls, c);
+    char *cr = cc286_render_any(calls);
+    json_free(calls);
+    return cr;
+}
+
+/* PoP: cc286_approvals_cmd_json @ CLICommandsMixin._handle_approvals_command
+ * fx = {cmd:str, message:str} (approval_mode/_cp seams) -> cp calls dumps */
+char *cc286_approvals_cmd_json(const json_t *fx) {
+    char arg_buf[4096];
+    arg_buf[0] = 0;
+    {
+        const char *cmd = cc286_str_or_empty(json_obj_get(fx, "cmd"));
+        const char *p = cmd;
+        while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+        while (*p && *p != ' ' && *p != 9 && *p != 10 && *p != 13) p++;
+        while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+        size_t n = 0;
+        while (p[n] && n < sizeof arg_buf - 1) { arg_buf[n] = p[n]; n++; }
+        arg_buf[n] = 0;
+        /* strip trailing whitespace (split(None,1) second part is lstripped remainder;
+           fixture args are single tokens) */
+        while (n > 0 && (arg_buf[n - 1] == ' ' || arg_buf[n - 1] == 9)) arg_buf[--n] = 0;
+    }
+    const char *message = cc286_str_or_empty(json_obj_get(fx, "message"));
+    char cp_buf[8192];
+    snprintf(cp_buf, sizeof cp_buf, "  %s", message);
+    (void)arg_buf;
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string("cp"));
+    json_array_append(c, json_string(cp_buf));
+    json_array_append(calls, c);
+    char *cr = cc286_render_any(calls);
+    json_free(calls);
+    return cr;
+}

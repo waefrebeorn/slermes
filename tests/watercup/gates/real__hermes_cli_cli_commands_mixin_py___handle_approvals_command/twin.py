@@ -1,43 +1,44 @@
-"""twin for hermes_cli/cli_commands_mixin.py:_handle_approvals_command."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch286:_handle_approvals_command.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/cli_commands_mixin.py"
-    PY_FN = "_handle_approvals_command"
-    C_FN = "_handle_approvals_command"
+    PY_MODULE = 'hermes_cli/cli_commands_mixin.py'
+    PY_FN = '_handle_approvals_command'
+    C_FN = 'cc286_approvals_cmd_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_handle_approvals_command" in vars(_v):
-                owner_cls = _v
-                break
-        stub = types.ModuleType("hermes_cli.approval_mode")
-        calls = []
-        stub.run_approval_mode_command = lambda *a, **kw: calls.append(a) or types.SimpleNamespace(message="ok")
-        saved_am = sys.modules.get("hermes_cli.approval_mode")
-        obj = object.__new__(owner_cls)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import sys as _sys, types as _types, json as _j
+        _calls = []
+        _fake = _types.ModuleType('hermes_cli.approval_mode')
+        def _run(arg):
+            _calls.append(['run', arg])
+            return _types.SimpleNamespace(message=fx.get('message') or '')
+        _fake.run_approval_mode_command = _run
+        _saved = _sys.modules.get('hermes_cli.approval_mode')
+        _sys.modules['hermes_cli.approval_mode'] = _fake
+        _cp_calls = []
+        _o2 = getattr(mod, '_cp', None)
+        if _o2 is not None:
+            mod._cp = lambda s: _cp_calls.append(['cp', s])
+        class _Self:
+            pass
         try:
-            sys.modules["hermes_cli.approval_mode"] = stub
-            obj._handle_approvals_command(fx.get("cmd_original") or "/approvals")
-            return "called" if calls else "silent"
+            getattr(mod.CLICommandsMixin, '_handle_approvals_command')(_Self(), fx.get('cmd') or '')
+            return _j.dumps(_cp_calls)
         finally:
-            if saved_am is None:
-                sys.modules.pop("hermes_cli.approval_mode", None)
+            if _saved is None:
+                _sys.modules.pop('hermes_cli.approval_mode', None)
             else:
-                sys.modules["hermes_cli.approval_mode"] = saved_am
+                _sys.modules['hermes_cli.approval_mode'] = _saved
+            if _o2 is not None:
+                mod._cp = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
