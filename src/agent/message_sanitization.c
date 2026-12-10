@@ -37189,3 +37189,94 @@ char *cc376_tool_error_json(const json_t *fx) {
     }
     return out;
 }
+
+/* ---- batch377: hermes_cli auth paths ---- */
+
+static int cc377_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc377_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc377_win(char *s) {
+    for (size_t i = 0; s && s[i]; i++) if (s[i] == '/') s[i] = 92;
+}
+
+static char *cc377_join2(const char *a, const char *b) {
+    size_t cap = strlen(a) + strlen(b) + 4;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    snprintf(out, cap, "%s/%s", a, b);
+    cc377_win(out);
+    return out;
+}
+
+/* PoP: cc377_auth_file_path_json @ _auth_file_path
+ * fx = {home:str, pytest:bool, user_home:str, same:bool} (home/env/same seams) */
+char *cc377_auth_file_path_json(const json_t *fx) {
+    const char *home = cc377_str_or_empty(json_obj_get(fx, "home"));
+    char *path = cc377_join2(home, "auth.json");
+    if (cc377_bool_field(fx, "pytest") && cc377_bool_field(fx, "same")) {
+        size_t cap = strlen(path) + 160;
+        char *out = (char *)malloc(cap);
+        if (!out) { free(path); return strdup(""); }
+        snprintf(out, cap,
+                 "RAISED:Refusing to touch real user auth store during test run: %s. "
+                 "Set HERMES_HOME to a tmp_path in your test fixture, or run "
+                 "via scripts/run_tests.sh for hermetic CI-parity env.", path);
+        free(path);
+        return out;
+    }
+    return path;
+}
+
+/* PoP: cc377_global_auth_path_json @ _global_auth_file_path
+ * fx = {root:str|null, root_raises:bool, home:str, same:bool} (root/home seams) */
+char *cc377_global_auth_path_json(const json_t *fx) {
+    if (cc377_bool_field(fx, "root_raises")) return strdup("None");
+    const json_t *rv = json_obj_get(fx, "root");
+    if (!rv || rv->type == JSON_NULL) return strdup("None");
+    if (cc377_bool_field(fx, "same")) return strdup("None");
+    return cc377_join2(cc377_str_or_empty(rv), "auth.json");
+}
+
+/* PoP: cc377_nous_shared_path_json @ _nous_shared_store_path
+ * fx = {shared_dir:str, filename:str, pytest:bool, root:str,
+ *       resolved:str, resolve_raises:bool} (dir/root/resolve seams) */
+char *cc377_nous_shared_path_json(const json_t *fx) {
+    const char *dir = cc377_str_or_empty(json_obj_get(fx, "shared_dir"));
+    const char *fname = cc377_str_or_empty(json_obj_get(fx, "filename"));
+    char *path = cc377_join2(dir, fname);
+    if (cc377_bool_field(fx, "pytest")) {
+        const char *resolved = cc377_str_or_empty(json_obj_get(fx, "resolved"));
+        const char *root = cc377_str_or_empty(json_obj_get(fx, "root"));
+        char *real_path = cc377_join2(root, "shared");
+        char *real_full = (char *)malloc(strlen(real_path) + strlen(fname) + 4);
+        if (real_full) {
+            snprintf(real_full, strlen(real_path) + strlen(fname) + 4, "%s/%s", real_path, fname);
+            cc377_win(real_full);
+        }
+        char *win_resolved = strdup(resolved);
+        cc377_win(win_resolved);
+        int equal = real_full && strcmp(win_resolved, real_full) == 0;
+        free(real_path);
+        free(win_resolved);
+        if (equal) {
+            size_t cap = strlen(path) + 160;
+            char *out = (char *)malloc(cap);
+            if (out) {
+                snprintf(out, cap,
+                         "RAISED:Refusing to touch real user shared Nous auth store during test run: "
+                         "%s. Set HERMES_SHARED_AUTH_DIR to a tmp_path in your test fixture.", path);
+            }
+            free(real_full);
+            free(path);
+            return out ? out : strdup("");
+        }
+        free(real_full);
+    }
+    return path;
+}

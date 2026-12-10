@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_auth_file_path",
+  "c_fn": "cc377_auth_file_path_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_auth_file_path",
   "inputs": [
-    "{\"expected\": \"ok\"}"
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f55736572732f782f2e6865726d6573222c2022707974657374223a2066616c73652c2022757365725f686f6d65223a2022433a2f55736572732f78222c202273616d65223a2066616c73652c2022726f6f74223a2022433a2f55736572732f782f2e6865726d6573222c2022726f6f745f726169736573223a2066616c73652c20227368617265645f646972223a2022433a2f746d702f736861726564222c202266696c656e616d65223a20226e6f75735f7368617265642e6a736f6e222c20227265736f6c766564223a2022433a2f746d702f7368617265642f6e6f75735f7368617265642e6a736f6e222c20227265736f6c76655f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Auth file path under primed home (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc377_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/root/dir/resolve seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Auth file path under primed home (seam primed).",
+  "previous_classification": "STUB_GATE"
 }
