@@ -1,27 +1,27 @@
-{"func":"canonical_home_key","out":"c:\\users\\eman5","path":"$HOME","case":"home itself"}
-{"func":"canonical_home_key","out":"c:\\users\\eman5","path":"$HOME/","case":"trailing separator"}
-{"func":"canonical_home_key","out":"c:\\users\\eman5\\prof","path":"$HOME/prof","case":"existing subdir"}
-{"func":"canonical_home_key","out":"c:\\users\\eman5\\prof","path":"$HOME/PROF","case":"case folded to disk spelling"}
-{"func":"canonical_home_key","out":"c:\\users\\eman5\\prof","path":"$HOME/prof/../prof","case":"dotdot folded"}
-{"func":"canonical_home_key","out":"c:\\users\\eman5\\prof\\sub","path":"$HOME/prof/./sub","case":"dot dropped"}
-{"func":"canonical_home_key","out":"c:\\users\\eman5\\newdir\\deep","path":"$HOME/newdir/deep","case":"tail not on disk"}
+{"func":"canonical_home_key","out":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u","path":"$HOME","case":"home itself"}
+{"func":"canonical_home_key","out":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u","path":"$HOME/","case":"trailing separator"}
+{"func":"canonical_home_key","out":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof","path":"$HOME/prof","case":"existing subdir"}
+{"func":"canonical_home_key","out":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof","path":"$HOME/PROF","case":"case folded to disk spelling"}
+{"func":"canonical_home_key","out":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof","path":"$HOME/prof/../prof","case":"dotdot folded"}
+{"func":"canonical_home_key","out":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof\\sub","path":"$HOME/prof/./sub","case":"dot dropped"}
+{"func":"canonical_home_key","out":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u\\newdir\\deep","path":"$HOME/newdir/deep","case":"tail not on disk"}
 {"func":"canonical_home_key","out":"c:\\users\\eman5\\slermes\\docs","path":"docs","case":"relative path"}
 {"func":"canonical_home_key","out":"c:\\users\\eman5\\slermes\\docs","path":"x/../docs","case":"relative dotdot"}
 {"func":"canonical_home_key","out":"c:\\users\\eman5\\slermes","case":"missing path key"}
-{"func":"canonical_dir","out":"C:\\Users\\eman5\\prof\\sub","path":"$HOME/prof/sub","case":"existing nested"}
-{"func":"canonical_dir","out":"C:\\Users\\eman5\\prof","path":"$SLERMES_HOME/prof","case":"env placeholder alias"}
-{"func":"expand_user","out":"C:\\Users\\eman5\\x","path":"~/x","case":"tilde subpath"}
-{"func":"expand_user","out":"C:\\Users\\eman5","path":"~","case":"bare tilde"}
+{"func":"canonical_dir","out":"C:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof\\sub","path":"$HOME/prof/sub","case":"existing nested"}
+{"func":"canonical_dir","out":"C:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof","path":"$SLERMES_HOME/prof","case":"env placeholder alias"}
+{"func":"expand_user","out":"C:\\msys64\\tmp\\bakeenv_i9qj3y7u\\x","path":"~/x","case":"tilde subpath"}
+{"func":"expand_user","out":"C:\\msys64\\tmp\\bakeenv_i9qj3y7u","path":"~","case":"bare tilde"}
 {"func":"expand_user","out":"a\\b","path":"a/b/","case":"trailing slash kept off"}
-{"func":"expand_user","out":"C:\\Users\\eman5\\not\\..\\kept","path":"~/not/../kept","case":"dotdot kept by expanduser"}
+{"func":"expand_user","out":"C:\\msys64\\tmp\\bakeenv_i9qj3y7u\\not\\..\\kept","path":"~/not/../kept","case":"dotdot kept by expanduser"}
 {"func":"expand_user","out":"notatilde","path":"notatilde","case":"no tilde"}
-{"func":"scope","out":{"status":"ok","profile_dir":"C:\\Users\\eman5\\prof","name":"work","hermes_home_key":"c:\\users\\eman5\\prof"},"profile_dir":"$HOME/prof","name":"work","case":"valid scope"}
-{"func":"scope","out":{"status":"ok","profile_dir":"C:\\Users\\eman5\\prof","name":"other label","hermes_home_key":"c:\\users\\eman5\\prof"},"profile_dir":"$HOME/PROF/","name":"other label","case":"label kept, dir canonical"}
+{"func":"scope","out":{"status":"ok","profile_dir":"C:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof","name":"work","hermes_home_key":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof"},"profile_dir":"$HOME/prof","name":"work","case":"valid scope"}
+{"func":"scope","out":{"status":"ok","profile_dir":"C:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof","name":"other label","hermes_home_key":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof"},"profile_dir":"$HOME/PROF/","name":"other label","case":"label kept, dir canonical"}
 {"func":"scope","out":{"status":"error","type":"ValueError","message":"ProfileScope.profile_dir must be non-empty"},"profile_dir":"","name":"work","case":"empty profile_dir"}
 {"func":"scope","out":{"status":"error","type":"ValueError","message":"ProfileScope.name must be non-empty"},"profile_dir":"$HOME/prof","name":"","case":"empty name"}
 {"func":"scope","out":{"status":"error","type":"ValueError","message":"ProfileScope.name must be non-empty"},"profile_dir":"$HOME/prof","name":null,"case":"null name is empty"}
 {"func":"scope","out":{"status":"error","type":"ValueError","message":"ProfileScope.name must be non-empty"},"profile_dir":"$HOME/prof","name":0,"case":"zero name is empty"}
-{"func":"scope","out":{"status":"ok","profile_dir":"C:\\Users\\eman5\\prof\\sub","name":"5","hermes_home_key":"c:\\users\\eman5\\prof\\sub"},"profile_dir":"$HOME/prof/sub","name":5,"case":"numeric label coerced"}
+{"func":"scope","out":{"status":"ok","profile_dir":"C:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof\\sub","name":"5","hermes_home_key":"c:\\msys64\\tmp\\bakeenv_i9qj3y7u\\prof\\sub"},"profile_dir":"$HOME/prof/sub","name":5,"case":"numeric label coerced"}
 {"func":"scope_equal","out":{"status":"ok","equal":true},"dir_a":"$HOME/prof","name_a":"alpha","dir_b":"$SLERMES_HOME/PROF/","name_b":"beta","case":"same folder different label"}
 {"func":"scope_equal","out":{"status":"ok","equal":false},"dir_a":"$HOME/prof","name_a":"alpha","dir_b":"$HOME/prof/sub","name_b":"alpha","case":"different folders"}
 {"func":"scope_equal","out":{"status":"error","type":"ValueError","message":"ProfileScope.profile_dir must be non-empty"},"dir_a":"","name_a":"alpha","dir_b":"$HOME/prof","name_b":"beta","case":"invalid left scope"}

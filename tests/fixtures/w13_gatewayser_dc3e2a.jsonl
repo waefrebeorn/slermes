@@ -6,9 +6,9 @@
 {"func":"bypass","out":{"model":"gpt-4","provider":"openai"},"case":6,"model":"gpt-4","provider":"openai"}
 {"func":"bypass","out":{"model":"claude-3","provider":"anthropic"},"case":7,"model":"","imodel":"claude-3","provider":"anthropic"}
 {"func":"bypass","out":{"model":"m","provider":"p"},"case":8,"model":"  m  ","provider":"  p  "}
-{"func":"bypass","out":{"error":"--safe-mode / --ignore-user-config read no profile default model: launch with one, e.g. hermes -m <model> --provider <provider> --safe-mode acp"},"case":9,"model":"","imodel":"","provider":"openai"}
-{"func":"bypass","out":{"error":"--safe-mode / --ignore-user-config read no profile provider: launch with --provider too, e.g. hermes -m <model> --provider <provider> --safe-mode acp"},"case":10,"model":"m","provider":""}
-{"func":"bypass","out":{"error":"--safe-mode / --ignore-user-config read no profile default model: launch with one, e.g. hermes -m <model> --provider <provider> --safe-mode acp"},"case":11,"model":"   ","provider":"p"}
+{"func":"bypass","out":{"error":"--safe-mode / --ignore-user-config read no profile default model: launch with one, e.g. slermes -m <model> --provider <provider> --safe-mode acp"},"case":9,"model":"","imodel":"","provider":"openai"}
+{"func":"bypass","out":{"error":"--safe-mode / --ignore-user-config read no profile provider: launch with --provider too, e.g. slermes -m <model> --provider <provider> --safe-mode acp"},"case":10,"model":"m","provider":""}
+{"func":"bypass","out":{"error":"--safe-mode / --ignore-user-config read no profile default model: launch with one, e.g. slermes -m <model> --provider <provider> --safe-mode acp"},"case":11,"model":"   ","provider":"p"}
 {"func":"slash","out":"new","case":12,"text":"/new","commands":{"new":"new","model":"model","alias":"model"},"routes":[]}
 {"func":"slash","out":"model","case":13,"text":"  /model gpt-4 ","commands":{"new":"new","model":"model","alias":"model"},"routes":[]}
 {"func":"slash","out":"model","case":14,"text":"/alias","commands":{"new":"new","model":"model","alias":"model"},"routes":[]}

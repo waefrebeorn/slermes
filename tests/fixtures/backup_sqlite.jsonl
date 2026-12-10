@@ -1,9 +1,9 @@
-uses_wal journal
-preflight journal_first
-preflight journal_second
-preflight journal_third
-prune journal_after_three
-uses_wal wal
-preflight wal_first
-preflight missing_db
-sweep old_and_fresh
+{"family":"uses_wal","case":"journal","ret":0}
+{"family":"preflight","case":"journal_first","mode":"journal","result":{"path":"<TMP>/journal/state.db.pre-update-emergency-<TS>.bak","bytes":16384},"path_set":1,"baks":1,"baks_ok":1,"extra":0}
+{"family":"preflight","case":"journal_second","mode":"journal","result":{"path":"<TMP>/journal/state.db.pre-update-emergency-<TS>.bak","bytes":16384},"path_set":1,"baks":2,"baks_ok":1,"extra":0}
+{"family":"preflight","case":"journal_third","mode":"journal","result":{"path":"<TMP>/journal/state.db.pre-update-emergency-<TS>.bak","bytes":16384},"path_set":1,"baks":2,"baks_ok":1,"extra":0}
+{"family":"prune","case":"journal_after_three","baks":2}
+{"family":"uses_wal","case":"wal","ret":1}
+{"family":"preflight","case":"wal_first","mode":"wal","result":{"path":"<TMP>/wal/state.db.pre-update-emergency-<TS>.bak","bytes":16384},"path_set":1,"baks":1,"baks_ok":1,"extra":0}
+{"family":"preflight","case":"missing_db","mode":"none","result":{"path":null,"message":"state.db not found (fresh install?)"},"path_set":0,"baks":0,"baks_ok":0,"extra":0}
+{"family":"sweep","case":"old_and_fresh","partials":1}

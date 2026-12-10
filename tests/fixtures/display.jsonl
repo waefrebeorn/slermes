@@ -1,583 +1,583 @@
-{"fn": "oneline", "arg": "", "out": "", "case": "c0"}
-{"fn": "oneline", "arg": " ", "out": "", "case": "c1"}
-{"fn": "oneline", "arg": "  a  b  ", "out": "a b", "case": "c2"}
-{"fn": "oneline", "arg": "a\nb", "out": "a b", "case": "c3"}
-{"fn": "oneline", "arg": "a\tb\n c", "out": "a b c", "case": "c4"}
-{"fn": "oneline", "arg": "one two  three", "out": "one two three", "case": "c5"}
-{"fn": "oneline", "arg": " leading", "out": "leading", "case": "c6"}
-{"fn": "oneline", "arg": "trailing ", "out": "trailing", "case": "c7"}
-{"fn": "oneline", "arg": "a   \n\n   b", "out": "a b", "case": "c8"}
-{"fn": "oneline", "arg": "x", "out": "x", "case": "c9"}
-{"fn": "oneline", "arg": "aa", "out": "aa", "case": "c10"}
-{"fn": "oneline", "arg": "aaaa", "out": "aaaa", "case": "c11"}
-{"fn": "oneline", "arg": "aaaaa", "out": "aaaaa", "case": "c12"}
-{"fn": "oneline", "arg": "abcdefghij", "out": "abcdefghij", "case": "c13"}
-{"fn": "tail", "arg": "", "lim": 0, "out": "", "case": "c14"}
-{"fn": "tail", "arg": "", "lim": 1, "out": "", "case": "c15"}
-{"fn": "tail", "arg": "", "lim": 2, "out": "", "case": "c16"}
-{"fn": "tail", "arg": "", "lim": 3, "out": "", "case": "c17"}
-{"fn": "tail", "arg": "", "lim": 4, "out": "", "case": "c18"}
-{"fn": "tail", "arg": "", "lim": 5, "out": "", "case": "c19"}
-{"fn": "tail", "arg": "", "lim": 10, "out": "", "case": "c20"}
-{"fn": "tail", "arg": "", "lim": -1, "out": "", "case": "c21"}
-{"fn": "tail", "arg": " ", "lim": 0, "out": " ", "case": "c22"}
-{"fn": "tail", "arg": " ", "lim": 1, "out": " ", "case": "c23"}
-{"fn": "tail", "arg": " ", "lim": 2, "out": " ", "case": "c24"}
-{"fn": "tail", "arg": " ", "lim": 3, "out": " ", "case": "c25"}
-{"fn": "tail", "arg": " ", "lim": 4, "out": " ", "case": "c26"}
-{"fn": "tail", "arg": " ", "lim": 5, "out": " ", "case": "c27"}
-{"fn": "tail", "arg": " ", "lim": 10, "out": " ", "case": "c28"}
-{"fn": "tail", "arg": " ", "lim": -1, "out": " ", "case": "c29"}
-{"fn": "tail", "arg": "  a  b  ", "lim": 0, "out": "  a  b  ", "case": "c30"}
-{"fn": "tail", "arg": "  a  b  ", "lim": 1, "out": ".", "case": "c31"}
-{"fn": "tail", "arg": "  a  b  ", "lim": 2, "out": "..", "case": "c32"}
-{"fn": "tail", "arg": "  a  b  ", "lim": 3, "out": "...", "case": "c33"}
-{"fn": "tail", "arg": "  a  b  ", "lim": 4, "out": " ...", "case": "c34"}
-{"fn": "tail", "arg": "  a  b  ", "lim": 5, "out": "  ...", "case": "c35"}
-{"fn": "tail", "arg": "  a  b  ", "lim": 10, "out": "  a  b  ", "case": "c36"}
-{"fn": "tail", "arg": "  a  b  ", "lim": -1, "out": "  a  b  ", "case": "c37"}
-{"fn": "tail", "arg": "a\nb", "lim": 0, "out": "a\nb", "case": "c38"}
-{"fn": "tail", "arg": "a\nb", "lim": 1, "out": ".", "case": "c39"}
-{"fn": "tail", "arg": "a\nb", "lim": 2, "out": "..", "case": "c40"}
-{"fn": "tail", "arg": "a\nb", "lim": 3, "out": "a\nb", "case": "c41"}
-{"fn": "tail", "arg": "a\nb", "lim": 4, "out": "a\nb", "case": "c42"}
-{"fn": "tail", "arg": "a\nb", "lim": 5, "out": "a\nb", "case": "c43"}
-{"fn": "tail", "arg": "a\nb", "lim": 10, "out": "a\nb", "case": "c44"}
-{"fn": "tail", "arg": "a\nb", "lim": -1, "out": "a\nb", "case": "c45"}
-{"fn": "tail", "arg": "a\tb\n c", "lim": 0, "out": "a\tb\n c", "case": "c46"}
-{"fn": "tail", "arg": "a\tb\n c", "lim": 1, "out": ".", "case": "c47"}
-{"fn": "tail", "arg": "a\tb\n c", "lim": 2, "out": "..", "case": "c48"}
-{"fn": "tail", "arg": "a\tb\n c", "lim": 3, "out": "...", "case": "c49"}
-{"fn": "tail", "arg": "a\tb\n c", "lim": 4, "out": "a...", "case": "c50"}
-{"fn": "tail", "arg": "a\tb\n c", "lim": 5, "out": "a\t...", "case": "c51"}
-{"fn": "tail", "arg": "a\tb\n c", "lim": 10, "out": "a\tb\n c", "case": "c52"}
-{"fn": "tail", "arg": "a\tb\n c", "lim": -1, "out": "a\tb\n c", "case": "c53"}
-{"fn": "tail", "arg": "one two  three", "lim": 0, "out": "one two  three", "case": "c54"}
-{"fn": "tail", "arg": "one two  three", "lim": 1, "out": ".", "case": "c55"}
-{"fn": "tail", "arg": "one two  three", "lim": 2, "out": "..", "case": "c56"}
-{"fn": "tail", "arg": "one two  three", "lim": 3, "out": "...", "case": "c57"}
-{"fn": "tail", "arg": "one two  three", "lim": 4, "out": "o...", "case": "c58"}
-{"fn": "tail", "arg": "one two  three", "lim": 5, "out": "on...", "case": "c59"}
-{"fn": "tail", "arg": "one two  three", "lim": 10, "out": "one two...", "case": "c60"}
-{"fn": "tail", "arg": "one two  three", "lim": -1, "out": "one two  three", "case": "c61"}
-{"fn": "tail", "arg": " leading", "lim": 0, "out": " leading", "case": "c62"}
-{"fn": "tail", "arg": " leading", "lim": 1, "out": ".", "case": "c63"}
-{"fn": "tail", "arg": " leading", "lim": 2, "out": "..", "case": "c64"}
-{"fn": "tail", "arg": " leading", "lim": 3, "out": "...", "case": "c65"}
-{"fn": "tail", "arg": " leading", "lim": 4, "out": " ...", "case": "c66"}
-{"fn": "tail", "arg": " leading", "lim": 5, "out": " l...", "case": "c67"}
-{"fn": "tail", "arg": " leading", "lim": 10, "out": " leading", "case": "c68"}
-{"fn": "tail", "arg": " leading", "lim": -1, "out": " leading", "case": "c69"}
-{"fn": "tail", "arg": "trailing ", "lim": 0, "out": "trailing ", "case": "c70"}
-{"fn": "tail", "arg": "trailing ", "lim": 1, "out": ".", "case": "c71"}
-{"fn": "tail", "arg": "trailing ", "lim": 2, "out": "..", "case": "c72"}
-{"fn": "tail", "arg": "trailing ", "lim": 3, "out": "...", "case": "c73"}
-{"fn": "tail", "arg": "trailing ", "lim": 4, "out": "t...", "case": "c74"}
-{"fn": "tail", "arg": "trailing ", "lim": 5, "out": "tr...", "case": "c75"}
-{"fn": "tail", "arg": "trailing ", "lim": 10, "out": "trailing ", "case": "c76"}
-{"fn": "tail", "arg": "trailing ", "lim": -1, "out": "trailing ", "case": "c77"}
-{"fn": "tail", "arg": "a   \n\n   b", "lim": 0, "out": "a   \n\n   b", "case": "c78"}
-{"fn": "tail", "arg": "a   \n\n   b", "lim": 1, "out": ".", "case": "c79"}
-{"fn": "tail", "arg": "a   \n\n   b", "lim": 2, "out": "..", "case": "c80"}
-{"fn": "tail", "arg": "a   \n\n   b", "lim": 3, "out": "...", "case": "c81"}
-{"fn": "tail", "arg": "a   \n\n   b", "lim": 4, "out": "a...", "case": "c82"}
-{"fn": "tail", "arg": "a   \n\n   b", "lim": 5, "out": "a ...", "case": "c83"}
-{"fn": "tail", "arg": "a   \n\n   b", "lim": 10, "out": "a   \n\n   b", "case": "c84"}
-{"fn": "tail", "arg": "a   \n\n   b", "lim": -1, "out": "a   \n\n   b", "case": "c85"}
-{"fn": "tail", "arg": "x", "lim": 0, "out": "x", "case": "c86"}
-{"fn": "tail", "arg": "x", "lim": 1, "out": "x", "case": "c87"}
-{"fn": "tail", "arg": "x", "lim": 2, "out": "x", "case": "c88"}
-{"fn": "tail", "arg": "x", "lim": 3, "out": "x", "case": "c89"}
-{"fn": "tail", "arg": "x", "lim": 4, "out": "x", "case": "c90"}
-{"fn": "tail", "arg": "x", "lim": 5, "out": "x", "case": "c91"}
-{"fn": "tail", "arg": "x", "lim": 10, "out": "x", "case": "c92"}
-{"fn": "tail", "arg": "x", "lim": -1, "out": "x", "case": "c93"}
-{"fn": "tail", "arg": "aa", "lim": 0, "out": "aa", "case": "c94"}
-{"fn": "tail", "arg": "aa", "lim": 1, "out": ".", "case": "c95"}
-{"fn": "tail", "arg": "aa", "lim": 2, "out": "aa", "case": "c96"}
-{"fn": "tail", "arg": "aa", "lim": 3, "out": "aa", "case": "c97"}
-{"fn": "tail", "arg": "aa", "lim": 4, "out": "aa", "case": "c98"}
-{"fn": "tail", "arg": "aa", "lim": 5, "out": "aa", "case": "c99"}
-{"fn": "tail", "arg": "aa", "lim": 10, "out": "aa", "case": "c100"}
-{"fn": "tail", "arg": "aa", "lim": -1, "out": "aa", "case": "c101"}
-{"fn": "tail", "arg": "aaaa", "lim": 0, "out": "aaaa", "case": "c102"}
-{"fn": "tail", "arg": "aaaa", "lim": 1, "out": ".", "case": "c103"}
-{"fn": "tail", "arg": "aaaa", "lim": 2, "out": "..", "case": "c104"}
-{"fn": "tail", "arg": "aaaa", "lim": 3, "out": "...", "case": "c105"}
-{"fn": "tail", "arg": "aaaa", "lim": 4, "out": "aaaa", "case": "c106"}
-{"fn": "tail", "arg": "aaaa", "lim": 5, "out": "aaaa", "case": "c107"}
-{"fn": "tail", "arg": "aaaa", "lim": 10, "out": "aaaa", "case": "c108"}
-{"fn": "tail", "arg": "aaaa", "lim": -1, "out": "aaaa", "case": "c109"}
-{"fn": "tail", "arg": "aaaaa", "lim": 0, "out": "aaaaa", "case": "c110"}
-{"fn": "tail", "arg": "aaaaa", "lim": 1, "out": ".", "case": "c111"}
-{"fn": "tail", "arg": "aaaaa", "lim": 2, "out": "..", "case": "c112"}
-{"fn": "tail", "arg": "aaaaa", "lim": 3, "out": "...", "case": "c113"}
-{"fn": "tail", "arg": "aaaaa", "lim": 4, "out": "a...", "case": "c114"}
-{"fn": "tail", "arg": "aaaaa", "lim": 5, "out": "aaaaa", "case": "c115"}
-{"fn": "tail", "arg": "aaaaa", "lim": 10, "out": "aaaaa", "case": "c116"}
-{"fn": "tail", "arg": "aaaaa", "lim": -1, "out": "aaaaa", "case": "c117"}
-{"fn": "tail", "arg": "abcdefghij", "lim": 0, "out": "abcdefghij", "case": "c118"}
-{"fn": "tail", "arg": "abcdefghij", "lim": 1, "out": ".", "case": "c119"}
-{"fn": "tail", "arg": "abcdefghij", "lim": 2, "out": "..", "case": "c120"}
-{"fn": "tail", "arg": "abcdefghij", "lim": 3, "out": "...", "case": "c121"}
-{"fn": "tail", "arg": "abcdefghij", "lim": 4, "out": "a...", "case": "c122"}
-{"fn": "tail", "arg": "abcdefghij", "lim": 5, "out": "ab...", "case": "c123"}
-{"fn": "tail", "arg": "abcdefghij", "lim": 10, "out": "abcdefghij", "case": "c124"}
-{"fn": "tail", "arg": "abcdefghij", "lim": -1, "out": "abcdefghij", "case": "c125"}
-{"fn": "clip", "arg": "", "n": 0, "out": "", "case": "c126"}
-{"fn": "clip", "arg": "", "n": 1, "out": "", "case": "c127"}
-{"fn": "clip", "arg": "", "n": 3, "out": "", "case": "c128"}
-{"fn": "clip", "arg": "", "n": 5, "out": "", "case": "c129"}
-{"fn": "clip", "arg": "", "n": 25, "out": "", "case": "c130"}
-{"fn": "clip", "arg": " ", "n": 0, "out": "...", "case": "c131"}
-{"fn": "clip", "arg": " ", "n": 1, "out": " ", "case": "c132"}
-{"fn": "clip", "arg": " ", "n": 3, "out": " ", "case": "c133"}
-{"fn": "clip", "arg": " ", "n": 5, "out": " ", "case": "c134"}
-{"fn": "clip", "arg": " ", "n": 25, "out": " ", "case": "c135"}
-{"fn": "clip", "arg": "  a  b  ", "n": 0, "out": "...", "case": "c136"}
-{"fn": "clip", "arg": "  a  b  ", "n": 1, "out": " ...", "case": "c137"}
-{"fn": "clip", "arg": "  a  b  ", "n": 3, "out": "  a...", "case": "c138"}
-{"fn": "clip", "arg": "  a  b  ", "n": 5, "out": "  a  ...", "case": "c139"}
-{"fn": "clip", "arg": "  a  b  ", "n": 25, "out": "  a  b  ", "case": "c140"}
-{"fn": "clip", "arg": "a\nb", "n": 0, "out": "...", "case": "c141"}
-{"fn": "clip", "arg": "a\nb", "n": 1, "out": "a...", "case": "c142"}
-{"fn": "clip", "arg": "a\nb", "n": 3, "out": "a\nb", "case": "c143"}
-{"fn": "clip", "arg": "a\nb", "n": 5, "out": "a\nb", "case": "c144"}
-{"fn": "clip", "arg": "a\nb", "n": 25, "out": "a\nb", "case": "c145"}
-{"fn": "clip", "arg": "a\tb\n c", "n": 0, "out": "...", "case": "c146"}
-{"fn": "clip", "arg": "a\tb\n c", "n": 1, "out": "a...", "case": "c147"}
-{"fn": "clip", "arg": "a\tb\n c", "n": 3, "out": "a\tb...", "case": "c148"}
-{"fn": "clip", "arg": "a\tb\n c", "n": 5, "out": "a\tb\n ...", "case": "c149"}
-{"fn": "clip", "arg": "a\tb\n c", "n": 25, "out": "a\tb\n c", "case": "c150"}
-{"fn": "clip", "arg": "one two  three", "n": 0, "out": "...", "case": "c151"}
-{"fn": "clip", "arg": "one two  three", "n": 1, "out": "o...", "case": "c152"}
-{"fn": "clip", "arg": "one two  three", "n": 3, "out": "one...", "case": "c153"}
-{"fn": "clip", "arg": "one two  three", "n": 5, "out": "one t...", "case": "c154"}
-{"fn": "clip", "arg": "one two  three", "n": 25, "out": "one two  three", "case": "c155"}
-{"fn": "clip", "arg": " leading", "n": 0, "out": "...", "case": "c156"}
-{"fn": "clip", "arg": " leading", "n": 1, "out": " ...", "case": "c157"}
-{"fn": "clip", "arg": " leading", "n": 3, "out": " le...", "case": "c158"}
-{"fn": "clip", "arg": " leading", "n": 5, "out": " lead...", "case": "c159"}
-{"fn": "clip", "arg": " leading", "n": 25, "out": " leading", "case": "c160"}
-{"fn": "clip", "arg": "trailing ", "n": 0, "out": "...", "case": "c161"}
-{"fn": "clip", "arg": "trailing ", "n": 1, "out": "t...", "case": "c162"}
-{"fn": "clip", "arg": "trailing ", "n": 3, "out": "tra...", "case": "c163"}
-{"fn": "clip", "arg": "trailing ", "n": 5, "out": "trail...", "case": "c164"}
-{"fn": "clip", "arg": "trailing ", "n": 25, "out": "trailing ", "case": "c165"}
-{"fn": "clip", "arg": "a   \n\n   b", "n": 0, "out": "...", "case": "c166"}
-{"fn": "clip", "arg": "a   \n\n   b", "n": 1, "out": "a...", "case": "c167"}
-{"fn": "clip", "arg": "a   \n\n   b", "n": 3, "out": "a  ...", "case": "c168"}
-{"fn": "clip", "arg": "a   \n\n   b", "n": 5, "out": "a   \n...", "case": "c169"}
-{"fn": "clip", "arg": "a   \n\n   b", "n": 25, "out": "a   \n\n   b", "case": "c170"}
-{"fn": "clip", "arg": "x", "n": 0, "out": "...", "case": "c171"}
-{"fn": "clip", "arg": "x", "n": 1, "out": "x", "case": "c172"}
-{"fn": "clip", "arg": "x", "n": 3, "out": "x", "case": "c173"}
-{"fn": "clip", "arg": "x", "n": 5, "out": "x", "case": "c174"}
-{"fn": "clip", "arg": "x", "n": 25, "out": "x", "case": "c175"}
-{"fn": "clip", "arg": "aa", "n": 0, "out": "...", "case": "c176"}
-{"fn": "clip", "arg": "aa", "n": 1, "out": "a...", "case": "c177"}
-{"fn": "clip", "arg": "aa", "n": 3, "out": "aa", "case": "c178"}
-{"fn": "clip", "arg": "aa", "n": 5, "out": "aa", "case": "c179"}
-{"fn": "clip", "arg": "aa", "n": 25, "out": "aa", "case": "c180"}
-{"fn": "clip", "arg": "aaaa", "n": 0, "out": "...", "case": "c181"}
-{"fn": "clip", "arg": "aaaa", "n": 1, "out": "a...", "case": "c182"}
-{"fn": "clip", "arg": "aaaa", "n": 3, "out": "aaa...", "case": "c183"}
-{"fn": "clip", "arg": "aaaa", "n": 5, "out": "aaaa", "case": "c184"}
-{"fn": "clip", "arg": "aaaa", "n": 25, "out": "aaaa", "case": "c185"}
-{"fn": "clip", "arg": "aaaaa", "n": 0, "out": "...", "case": "c186"}
-{"fn": "clip", "arg": "aaaaa", "n": 1, "out": "a...", "case": "c187"}
-{"fn": "clip", "arg": "aaaaa", "n": 3, "out": "aaa...", "case": "c188"}
-{"fn": "clip", "arg": "aaaaa", "n": 5, "out": "aaaaa", "case": "c189"}
-{"fn": "clip", "arg": "aaaaa", "n": 25, "out": "aaaaa", "case": "c190"}
-{"fn": "clip", "arg": "abcdefghij", "n": 0, "out": "...", "case": "c191"}
-{"fn": "clip", "arg": "abcdefghij", "n": 1, "out": "a...", "case": "c192"}
-{"fn": "clip", "arg": "abcdefghij", "n": 3, "out": "abc...", "case": "c193"}
-{"fn": "clip", "arg": "abcdefghij", "n": 5, "out": "abcde...", "case": "c194"}
-{"fn": "clip", "arg": "abcdefghij", "n": 25, "out": "abcdefghij", "case": "c195"}
-{"fn": "words", "arg": "", "out": [], "case": "c196"}
-{"fn": "pipetail", "arg": "", "out": "", "case": "c197"}
-{"fn": "compound", "arg": "", "out": [], "case": "c198"}
-{"fn": "head", "arg": "", "out": "", "case": "c199"}
-{"fn": "clean", "arg": "", "out": "", "case": "c200"}
-{"fn": "echo", "arg": "", "out": 0, "case": "c201"}
-{"fn": "summary", "arg": "", "out": "", "case": "c202"}
-{"fn": "words", "arg": "ls", "out": ["ls"], "case": "c203"}
-{"fn": "pipetail", "arg": "ls", "out": "ls", "case": "c204"}
-{"fn": "compound", "arg": "ls", "out": ["ls"], "case": "c205"}
-{"fn": "head", "arg": "ls", "out": "ls", "case": "c206"}
-{"fn": "clean", "arg": "ls", "out": "ls", "case": "c207"}
-{"fn": "echo", "arg": "ls", "out": 0, "case": "c208"}
-{"fn": "summary", "arg": "ls", "out": "ls", "case": "c209"}
-{"fn": "words", "arg": "ls -la", "out": ["ls", "-la"], "case": "c210"}
-{"fn": "pipetail", "arg": "ls -la", "out": "ls -la", "case": "c211"}
-{"fn": "compound", "arg": "ls -la", "out": ["ls -la"], "case": "c212"}
-{"fn": "head", "arg": "ls -la", "out": "ls", "case": "c213"}
-{"fn": "clean", "arg": "ls -la", "out": "ls -la", "case": "c214"}
-{"fn": "echo", "arg": "ls -la", "out": 0, "case": "c215"}
-{"fn": "summary", "arg": "ls -la", "out": "ls -la", "case": "c216"}
-{"fn": "words", "arg": "ls | head -5", "out": ["ls", "|", "head", "-5"], "case": "c217"}
-{"fn": "pipetail", "arg": "ls | head -5", "out": "ls", "case": "c218"}
-{"fn": "compound", "arg": "ls | head -5", "out": ["ls"], "case": "c219"}
-{"fn": "head", "arg": "ls | head -5", "out": "ls", "case": "c220"}
-{"fn": "clean", "arg": "ls | head -5", "out": "ls | head -5", "case": "c221"}
-{"fn": "echo", "arg": "ls | head -5", "out": 0, "case": "c222"}
-{"fn": "summary", "arg": "ls | head -5", "out": "ls", "case": "c223"}
-{"fn": "words", "arg": "ls | head", "out": ["ls", "|", "head"], "case": "c224"}
-{"fn": "pipetail", "arg": "ls | head", "out": "ls", "case": "c225"}
-{"fn": "compound", "arg": "ls | head", "out": ["ls"], "case": "c226"}
-{"fn": "head", "arg": "ls | head", "out": "ls", "case": "c227"}
-{"fn": "clean", "arg": "ls | head", "out": "ls | head", "case": "c228"}
-{"fn": "echo", "arg": "ls | head", "out": 0, "case": "c229"}
-{"fn": "summary", "arg": "ls | head", "out": "ls", "case": "c230"}
-{"fn": "words", "arg": "ls | wc -l", "out": ["ls", "|", "wc", "-l"], "case": "c231"}
-{"fn": "pipetail", "arg": "ls | wc -l", "out": "ls", "case": "c232"}
-{"fn": "compound", "arg": "ls | wc -l", "out": ["ls"], "case": "c233"}
-{"fn": "head", "arg": "ls | wc -l", "out": "ls", "case": "c234"}
-{"fn": "clean", "arg": "ls | wc -l", "out": "ls | wc -l", "case": "c235"}
-{"fn": "echo", "arg": "ls | wc -l", "out": 0, "case": "c236"}
-{"fn": "summary", "arg": "ls | wc -l", "out": "ls", "case": "c237"}
-{"fn": "words", "arg": "ls | sort", "out": ["ls", "|", "sort"], "case": "c238"}
-{"fn": "pipetail", "arg": "ls | sort", "out": "ls", "case": "c239"}
-{"fn": "compound", "arg": "ls | sort", "out": ["ls"], "case": "c240"}
-{"fn": "head", "arg": "ls | sort", "out": "ls", "case": "c241"}
-{"fn": "clean", "arg": "ls | sort", "out": "ls | sort", "case": "c242"}
-{"fn": "echo", "arg": "ls | sort", "out": 0, "case": "c243"}
-{"fn": "summary", "arg": "ls | sort", "out": "ls", "case": "c244"}
-{"fn": "words", "arg": "ls | uniq", "out": ["ls", "|", "uniq"], "case": "c245"}
-{"fn": "pipetail", "arg": "ls | uniq", "out": "ls", "case": "c246"}
-{"fn": "compound", "arg": "ls | uniq", "out": ["ls"], "case": "c247"}
-{"fn": "head", "arg": "ls | uniq", "out": "ls", "case": "c248"}
-{"fn": "clean", "arg": "ls | uniq", "out": "ls | uniq", "case": "c249"}
-{"fn": "echo", "arg": "ls | uniq", "out": 0, "case": "c250"}
-{"fn": "summary", "arg": "ls | uniq", "out": "ls", "case": "c251"}
-{"fn": "words", "arg": "ls | grep x", "out": ["ls", "|", "grep", "x"], "case": "c252"}
-{"fn": "pipetail", "arg": "ls | grep x", "out": "ls | grep x", "case": "c253"}
-{"fn": "compound", "arg": "ls | grep x", "out": ["ls | grep x"], "case": "c254"}
-{"fn": "head", "arg": "ls | grep x", "out": "ls", "case": "c255"}
-{"fn": "clean", "arg": "ls | grep x", "out": "ls | grep x", "case": "c256"}
-{"fn": "echo", "arg": "ls | grep x", "out": 0, "case": "c257"}
-{"fn": "summary", "arg": "ls | grep x", "out": "ls | grep x", "case": "c258"}
-{"fn": "words", "arg": "FOO=1 BAR=2 ls -la", "out": ["FOO=1", "BAR=2", "ls", "-la"], "case": "c259"}
-{"fn": "pipetail", "arg": "FOO=1 BAR=2 ls -la", "out": "FOO=1 BAR=2 ls -la", "case": "c260"}
-{"fn": "compound", "arg": "FOO=1 BAR=2 ls -la", "out": ["FOO=1 BAR=2 ls -la"], "case": "c261"}
-{"fn": "head", "arg": "FOO=1 BAR=2 ls -la", "out": "ls", "case": "c262"}
-{"fn": "clean", "arg": "FOO=1 BAR=2 ls -la", "out": "FOO=1 BAR=2 ls -la", "case": "c263"}
-{"fn": "echo", "arg": "FOO=1 BAR=2 ls -la", "out": 0, "case": "c264"}
-{"fn": "summary", "arg": "FOO=1 BAR=2 ls -la", "out": "FOO=1 BAR=2 ls -la", "case": "c265"}
-{"fn": "words", "arg": "FOO=1", "out": ["FOO=1"], "case": "c266"}
-{"fn": "pipetail", "arg": "FOO=1", "out": "FOO=1", "case": "c267"}
-{"fn": "compound", "arg": "FOO=1", "out": ["FOO=1"], "case": "c268"}
-{"fn": "head", "arg": "FOO=1", "out": "", "case": "c269"}
-{"fn": "clean", "arg": "FOO=1", "out": "FOO=1", "case": "c270"}
-{"fn": "echo", "arg": "FOO=1", "out": 0, "case": "c271"}
-{"fn": "summary", "arg": "FOO=1", "out": "FOO=1", "case": "c272"}
-{"fn": "words", "arg": "   ", "out": [], "case": "c273"}
-{"fn": "pipetail", "arg": "   ", "out": "", "case": "c274"}
-{"fn": "compound", "arg": "   ", "out": [], "case": "c275"}
-{"fn": "head", "arg": "   ", "out": "", "case": "c276"}
-{"fn": "clean", "arg": "   ", "out": "", "case": "c277"}
-{"fn": "echo", "arg": "   ", "out": 0, "case": "c278"}
-{"fn": "summary", "arg": "   ", "out": "", "case": "c279"}
-{"fn": "words", "arg": "echo ---", "out": ["echo", "---"], "case": "c280"}
-{"fn": "pipetail", "arg": "echo ---", "out": "echo ---", "case": "c281"}
-{"fn": "compound", "arg": "echo ---", "out": ["echo ---"], "case": "c282"}
-{"fn": "head", "arg": "echo ---", "out": "echo", "case": "c283"}
-{"fn": "clean", "arg": "echo ---", "out": "echo ---", "case": "c284"}
-{"fn": "echo", "arg": "echo ---", "out": 1, "case": "c285"}
-{"fn": "summary", "arg": "echo ---", "out": "echo ---", "case": "c286"}
-{"fn": "words", "arg": "echo \"a  b\"", "out": ["echo", "\"a  b\""], "case": "c287"}
-{"fn": "pipetail", "arg": "echo \"a  b\"", "out": "echo \"a  b\"", "case": "c288"}
-{"fn": "compound", "arg": "echo \"a  b\"", "out": ["echo \"a  b\""], "case": "c289"}
-{"fn": "head", "arg": "echo \"a  b\"", "out": "echo", "case": "c290"}
-{"fn": "clean", "arg": "echo \"a  b\"", "out": "echo \"a  b\"", "case": "c291"}
-{"fn": "echo", "arg": "echo \"a  b\"", "out": 0, "case": "c292"}
-{"fn": "summary", "arg": "echo \"a  b\"", "out": "echo \"a b\"", "case": "c293"}
-{"fn": "words", "arg": "echo 'it''s'", "out": ["echo", "'it''s'"], "case": "c294"}
-{"fn": "pipetail", "arg": "echo 'it''s'", "out": "echo 'it''s'", "case": "c295"}
-{"fn": "compound", "arg": "echo 'it''s'", "out": ["echo 'it''s'"], "case": "c296"}
-{"fn": "head", "arg": "echo 'it''s'", "out": "echo", "case": "c297"}
-{"fn": "clean", "arg": "echo 'it''s'", "out": "echo 'it''s'", "case": "c298"}
-{"fn": "echo", "arg": "echo 'it''s'", "out": 0, "case": "c299"}
-{"fn": "summary", "arg": "echo 'it''s'", "out": "echo 'it''s'", "case": "c300"}
-{"fn": "words", "arg": "a > out.txt", "out": ["a", ">", "out.txt"], "case": "c301"}
-{"fn": "pipetail", "arg": "a > out.txt", "out": "a > out.txt", "case": "c302"}
-{"fn": "compound", "arg": "a > out.txt", "out": ["a > out.txt"], "case": "c303"}
-{"fn": "head", "arg": "a > out.txt", "out": "a", "case": "c304"}
-{"fn": "clean", "arg": "a > out.txt", "out": "a", "case": "c305"}
-{"fn": "echo", "arg": "a > out.txt", "out": 0, "case": "c306"}
-{"fn": "summary", "arg": "a > out.txt", "out": "a", "case": "c307"}
-{"fn": "words", "arg": "a >> out.txt", "out": ["a", ">>", "out.txt"], "case": "c308"}
-{"fn": "pipetail", "arg": "a >> out.txt", "out": "a >> out.txt", "case": "c309"}
-{"fn": "compound", "arg": "a >> out.txt", "out": ["a >> out.txt"], "case": "c310"}
-{"fn": "head", "arg": "a >> out.txt", "out": "a", "case": "c311"}
-{"fn": "clean", "arg": "a >> out.txt", "out": "a", "case": "c312"}
-{"fn": "echo", "arg": "a >> out.txt", "out": 0, "case": "c313"}
-{"fn": "summary", "arg": "a >> out.txt", "out": "a", "case": "c314"}
-{"fn": "words", "arg": "a 2>&1", "out": ["a", "2>&1"], "case": "c315"}
-{"fn": "pipetail", "arg": "a 2>&1", "out": "a 2>&1", "case": "c316"}
-{"fn": "compound", "arg": "a 2>&1", "out": ["a 2>&1"], "case": "c317"}
-{"fn": "head", "arg": "a 2>&1", "out": "a", "case": "c318"}
-{"fn": "clean", "arg": "a 2>&1", "out": "a", "case": "c319"}
-{"fn": "echo", "arg": "a 2>&1", "out": 0, "case": "c320"}
-{"fn": "summary", "arg": "a 2>&1", "out": "a", "case": "c321"}
-{"fn": "words", "arg": "a < in.txt", "out": ["a", "<", "in.txt"], "case": "c322"}
-{"fn": "pipetail", "arg": "a < in.txt", "out": "a < in.txt", "case": "c323"}
-{"fn": "compound", "arg": "a < in.txt", "out": ["a < in.txt"], "case": "c324"}
-{"fn": "head", "arg": "a < in.txt", "out": "a", "case": "c325"}
-{"fn": "clean", "arg": "a < in.txt", "out": "a", "case": "c326"}
-{"fn": "echo", "arg": "a < in.txt", "out": 0, "case": "c327"}
-{"fn": "summary", "arg": "a < in.txt", "out": "a", "case": "c328"}
-{"fn": "words", "arg": "a 2> err", "out": ["a", "2>", "err"], "case": "c329"}
-{"fn": "pipetail", "arg": "a 2> err", "out": "a 2> err", "case": "c330"}
-{"fn": "compound", "arg": "a 2> err", "out": ["a 2> err"], "case": "c331"}
-{"fn": "head", "arg": "a 2> err", "out": "a", "case": "c332"}
-{"fn": "clean", "arg": "a 2> err", "out": "a", "case": "c333"}
-{"fn": "echo", "arg": "a 2> err", "out": 0, "case": "c334"}
-{"fn": "summary", "arg": "a 2> err", "out": "a", "case": "c335"}
-{"fn": "words", "arg": "a &> all", "out": ["a", "&>", "all"], "case": "c336"}
-{"fn": "pipetail", "arg": "a &> all", "out": "a &> all", "case": "c337"}
-{"fn": "compound", "arg": "a &> all", "out": ["a &> all"], "case": "c338"}
-{"fn": "head", "arg": "a &> all", "out": "a", "case": "c339"}
-{"fn": "clean", "arg": "a &> all", "out": "a &> all", "case": "c340"}
-{"fn": "echo", "arg": "a &> all", "out": 0, "case": "c341"}
-{"fn": "summary", "arg": "a &> all", "out": "a &> all", "case": "c342"}
-{"fn": "words", "arg": "cd /x && ls", "out": ["cd", "/x", "&&", "ls"], "case": "c343"}
-{"fn": "pipetail", "arg": "cd /x && ls", "out": "cd /x && ls", "case": "c344"}
-{"fn": "compound", "arg": "cd /x && ls", "out": ["cd /x", "ls"], "case": "c345"}
-{"fn": "head", "arg": "cd /x && ls", "out": "cd", "case": "c346"}
-{"fn": "clean", "arg": "cd /x && ls", "out": "cd /x && ls", "case": "c347"}
-{"fn": "echo", "arg": "cd /x && ls", "out": 0, "case": "c348"}
-{"fn": "summary", "arg": "cd /x && ls", "out": "ls", "case": "c349"}
-{"fn": "words", "arg": "ls; pwd", "out": ["ls;", "pwd"], "case": "c350"}
-{"fn": "pipetail", "arg": "ls; pwd", "out": "ls; pwd", "case": "c351"}
-{"fn": "compound", "arg": "ls; pwd", "out": ["ls", "pwd"], "case": "c352"}
-{"fn": "head", "arg": "ls; pwd", "out": "ls;", "case": "c353"}
-{"fn": "clean", "arg": "ls; pwd", "out": "ls; pwd", "case": "c354"}
-{"fn": "echo", "arg": "ls; pwd", "out": 0, "case": "c355"}
-{"fn": "summary", "arg": "ls; pwd", "out": "ls + 1 command", "case": "c356"}
-{"fn": "words", "arg": "echo start ---; ls; echo done", "out": ["echo", "start", "---;", "ls;", "echo", "done"], "case": "c357"}
-{"fn": "pipetail", "arg": "echo start ---; ls; echo done", "out": "echo start ---; ls; echo done", "case": "c358"}
-{"fn": "compound", "arg": "echo start ---; ls; echo done", "out": ["echo start ---", "ls", "echo done"], "case": "c359"}
-{"fn": "head", "arg": "echo start ---; ls; echo done", "out": "echo", "case": "c360"}
-{"fn": "clean", "arg": "echo start ---; ls; echo done", "out": "echo start ---; ls; echo done", "case": "c361"}
-{"fn": "echo", "arg": "echo start ---; ls; echo done", "out": 1, "case": "c362"}
-{"fn": "summary", "arg": "echo start ---; ls; echo done", "out": "ls + 1 command", "case": "c363"}
-{"fn": "words", "arg": "echo $_exit=0", "out": ["echo", "$_exit=0"], "case": "c364"}
-{"fn": "pipetail", "arg": "echo $_exit=0", "out": "echo $_exit=0", "case": "c365"}
-{"fn": "compound", "arg": "echo $_exit=0", "out": ["echo $_exit=0"], "case": "c366"}
-{"fn": "head", "arg": "echo $_exit=0", "out": "echo", "case": "c367"}
-{"fn": "clean", "arg": "echo $_exit=0", "out": "echo $_exit=0", "case": "c368"}
-{"fn": "echo", "arg": "echo $_exit=0", "out": 1, "case": "c369"}
-{"fn": "summary", "arg": "echo $_exit=0", "out": "echo $_exit=0", "case": "c370"}
-{"fn": "words", "arg": "echo $?", "out": ["echo", "$?"], "case": "c371"}
-{"fn": "pipetail", "arg": "echo $?", "out": "echo $?", "case": "c372"}
-{"fn": "compound", "arg": "echo $?", "out": ["echo $?"], "case": "c373"}
-{"fn": "head", "arg": "echo $?", "out": "echo", "case": "c374"}
-{"fn": "clean", "arg": "echo $?", "out": "echo $?", "case": "c375"}
-{"fn": "echo", "arg": "echo $?", "out": 1, "case": "c376"}
-{"fn": "summary", "arg": "echo $?", "out": "echo $?", "case": "c377"}
-{"fn": "words", "arg": "echo ${X}", "out": ["echo", "${X}"], "case": "c378"}
-{"fn": "pipetail", "arg": "echo ${X}", "out": "echo ${X}", "case": "c379"}
-{"fn": "compound", "arg": "echo ${X}", "out": ["echo ${X}"], "case": "c380"}
-{"fn": "head", "arg": "echo ${X}", "out": "echo", "case": "c381"}
-{"fn": "clean", "arg": "echo ${X}", "out": "echo ${X}", "case": "c382"}
-{"fn": "echo", "arg": "echo ${X}", "out": 1, "case": "c383"}
-{"fn": "summary", "arg": "echo ${X}", "out": "echo ${X}", "case": "c384"}
-{"fn": "words", "arg": "echo $PIPESTATUS", "out": ["echo", "$PIPESTATUS"], "case": "c385"}
-{"fn": "pipetail", "arg": "echo $PIPESTATUS", "out": "echo $PIPESTATUS", "case": "c386"}
-{"fn": "compound", "arg": "echo $PIPESTATUS", "out": ["echo $PIPESTATUS"], "case": "c387"}
-{"fn": "head", "arg": "echo $PIPESTATUS", "out": "echo", "case": "c388"}
-{"fn": "clean", "arg": "echo $PIPESTATUS", "out": "echo $PIPESTATUS", "case": "c389"}
-{"fn": "echo", "arg": "echo $PIPESTATUS", "out": 1, "case": "c390"}
-{"fn": "summary", "arg": "echo $PIPESTATUS", "out": "echo $PIPESTATUS", "case": "c391"}
-{"fn": "words", "arg": "echo hi | grep x", "out": ["echo", "hi", "|", "grep", "x"], "case": "c392"}
-{"fn": "pipetail", "arg": "echo hi | grep x", "out": "echo hi | grep x", "case": "c393"}
-{"fn": "compound", "arg": "echo hi | grep x", "out": ["echo hi | grep x"], "case": "c394"}
-{"fn": "head", "arg": "echo hi | grep x", "out": "echo", "case": "c395"}
-{"fn": "clean", "arg": "echo hi | grep x", "out": "echo hi | grep x", "case": "c396"}
-{"fn": "echo", "arg": "echo hi | grep x", "out": 0, "case": "c397"}
-{"fn": "summary", "arg": "echo hi | grep x", "out": "echo hi | grep x", "case": "c398"}
-{"fn": "words", "arg": "a|b", "out": ["a|b"], "case": "c399"}
-{"fn": "pipetail", "arg": "a|b", "out": "a|b", "case": "c400"}
-{"fn": "compound", "arg": "a|b", "out": ["a|b"], "case": "c401"}
-{"fn": "head", "arg": "a|b", "out": "a|b", "case": "c402"}
-{"fn": "clean", "arg": "a|b", "out": "a|b", "case": "c403"}
-{"fn": "echo", "arg": "a|b", "out": 0, "case": "c404"}
-{"fn": "summary", "arg": "a|b", "out": "a|b", "case": "c405"}
-{"fn": "words", "arg": "a && b || c", "out": ["a", "&&", "b", "||", "c"], "case": "c406"}
-{"fn": "pipetail", "arg": "a && b || c", "out": "a && b || c", "case": "c407"}
-{"fn": "compound", "arg": "a && b || c", "out": ["a", "b", "c"], "case": "c408"}
-{"fn": "head", "arg": "a && b || c", "out": "a", "case": "c409"}
-{"fn": "clean", "arg": "a && b || c", "out": "a && b || c", "case": "c410"}
-{"fn": "echo", "arg": "a && b || c", "out": 0, "case": "c411"}
-{"fn": "summary", "arg": "a && b || c", "out": "a + 2 commands", "case": "c412"}
-{"fn": "words", "arg": "git status", "out": ["git", "status"], "case": "c413"}
-{"fn": "pipetail", "arg": "git status", "out": "git status", "case": "c414"}
-{"fn": "compound", "arg": "git status", "out": ["git status"], "case": "c415"}
-{"fn": "head", "arg": "git status", "out": "git", "case": "c416"}
-{"fn": "clean", "arg": "git status", "out": "git status", "case": "c417"}
-{"fn": "echo", "arg": "git status", "out": 0, "case": "c418"}
-{"fn": "summary", "arg": "git status", "out": "git status", "case": "c419"}
-{"fn": "words", "arg": "true", "out": ["true"], "case": "c420"}
-{"fn": "pipetail", "arg": "true", "out": "true", "case": "c421"}
-{"fn": "compound", "arg": "true", "out": ["true"], "case": "c422"}
-{"fn": "head", "arg": "true", "out": "true", "case": "c423"}
-{"fn": "clean", "arg": "true", "out": "true", "case": "c424"}
-{"fn": "echo", "arg": "true", "out": 0, "case": "c425"}
-{"fn": "summary", "arg": "true", "out": "true", "case": "c426"}
-{"fn": "words", "arg": "export X=1", "out": ["export", "X=1"], "case": "c427"}
-{"fn": "pipetail", "arg": "export X=1", "out": "export X=1", "case": "c428"}
-{"fn": "compound", "arg": "export X=1", "out": ["export X=1"], "case": "c429"}
-{"fn": "head", "arg": "export X=1", "out": "export", "case": "c430"}
-{"fn": "clean", "arg": "export X=1", "out": "export X=1", "case": "c431"}
-{"fn": "echo", "arg": "export X=1", "out": 0, "case": "c432"}
-{"fn": "summary", "arg": "export X=1", "out": "export X=1", "case": "c433"}
-{"fn": "words", "arg": "ls -la | tail -3 && echo end", "out": ["ls", "-la", "|", "tail", "-3", "&&", "echo", "end"], "case": "c434"}
-{"fn": "pipetail", "arg": "ls -la | tail -3 && echo end", "out": "ls -la", "case": "c435"}
-{"fn": "compound", "arg": "ls -la | tail -3 && echo end", "out": ["ls -la", "echo end"], "case": "c436"}
-{"fn": "head", "arg": "ls -la | tail -3 && echo end", "out": "ls", "case": "c437"}
-{"fn": "clean", "arg": "ls -la | tail -3 && echo end", "out": "ls -la | tail -3 && echo end", "case": "c438"}
-{"fn": "echo", "arg": "ls -la | tail -3 && echo end", "out": 0, "case": "c439"}
-{"fn": "summary", "arg": "ls -la | tail -3 && echo end", "out": "ls -la + 1 command", "case": "c440"}
-{"fn": "words", "arg": "python -c 'import os; print(1)'", "out": ["python", "-c", "'import os; print(1)'"], "case": "c441"}
-{"fn": "pipetail", "arg": "python -c 'import os; print(1)'", "out": "python -c 'import os; print(1)'", "case": "c442"}
-{"fn": "compound", "arg": "python -c 'import os; print(1)'", "out": ["python -c 'import os; print(1)'"], "case": "c443"}
-{"fn": "head", "arg": "python -c 'import os; print(1)'", "out": "python", "case": "c444"}
-{"fn": "clean", "arg": "python -c 'import os; print(1)'", "out": "python -c 'import os; print(1)'", "case": "c445"}
-{"fn": "echo", "arg": "python -c 'import os; print(1)'", "out": 0, "case": "c446"}
-{"fn": "summary", "arg": "python -c 'import os; print(1)'", "out": "python -c 'import os; print(1)'", "case": "c447"}
-{"fn": "words", "arg": "echo \"unterminated", "out": ["echo", "\"unterminated"], "case": "c448"}
-{"fn": "pipetail", "arg": "echo \"unterminated", "out": "echo \"unterminated", "case": "c449"}
-{"fn": "compound", "arg": "echo \"unterminated", "out": ["echo \"unterminated"], "case": "c450"}
-{"fn": "head", "arg": "echo \"unterminated", "out": "echo", "case": "c451"}
-{"fn": "clean", "arg": "echo \"unterminated", "out": "echo \"unterminated", "case": "c452"}
-{"fn": "echo", "arg": "echo \"unterminated", "out": 0, "case": "c453"}
-{"fn": "summary", "arg": "echo \"unterminated", "out": "echo \"unterminated", "case": "c454"}
-{"fn": "words", "arg": "echo 'a; b'; ls", "out": ["echo", "'a; b';", "ls"], "case": "c455"}
-{"fn": "pipetail", "arg": "echo 'a; b'; ls", "out": "echo 'a; b'; ls", "case": "c456"}
-{"fn": "compound", "arg": "echo 'a; b'; ls", "out": ["echo 'a; b'", "ls"], "case": "c457"}
-{"fn": "head", "arg": "echo 'a; b'; ls", "out": "echo", "case": "c458"}
-{"fn": "clean", "arg": "echo 'a; b'; ls", "out": "echo 'a; b'; ls", "case": "c459"}
-{"fn": "echo", "arg": "echo 'a; b'; ls", "out": 0, "case": "c460"}
-{"fn": "summary", "arg": "echo 'a; b'; ls", "out": "echo 'a; b' + 1 command", "case": "c461"}
-{"fn": "http_url", "arg": "https://x.com/p", "out": "https://x.com/p", "case": "c462"}
-{"fn": "http_url", "arg": "HTTP://X.COM", "out": "HTTP://X.COM", "case": "c463"}
-{"fn": "http_url", "arg": "http://", "out": null, "case": "c464"}
-{"fn": "http_url", "arg": "ftp://x.com", "out": null, "case": "c465"}
-{"fn": "http_url", "arg": "http://[::1]:8080/", "out": "http://[::1]:8080/", "case": "c466"}
-{"fn": "http_url", "arg": "http://[bad/", "out": null, "case": "c467"}
-{"fn": "http_url", "arg": "  http://x  ", "out": "  http://x  ", "case": "c468"}
-{"fn": "http_url", "arg": "http:///path", "out": null, "case": "c469"}
-{"fn": "hex_rgb", "arg": "#Ef5350", "out": "[239,83,80]", "case": "c470"}
-{"fn": "hex_rgb", "arg": "#000000", "out": "[0,0,0]", "case": "c471"}
-{"fn": "hex_rgb", "arg": "#ffffff", "out": "[255,255,255]", "case": "c472"}
-{"fn": "hex_rgb", "arg": "#4caf50", "out": "[76,175,80]", "case": "c473"}
-{"fn": "hex_rgb", "arg": "#102030", "out": "[16,32,48]", "case": "c474"}
-{"fn": "fg", "r": 1, "g": 2, "b": 3, "dominant": 0, "out": "\u001b[38;2;1;2;3m", "case": "c475"}
-{"fn": "fg", "r": 255, "g": 255, "b": 255, "dominant": 0, "out": "\u001b[38;2;255;255;255m", "case": "c476"}
-{"fn": "fg", "r": 0, "g": 0, "b": 0, "dominant": 0, "out": "\u001b[38;2;0;0;0m", "case": "c477"}
-{"fn": "tinted_bg", "r": 239, "g": 83, "b": 80, "dominant": 0, "out": "\u001b[38;2;255;255;255;48;2;119;20;20m", "case": "c478"}
-{"fn": "tinted_bg", "r": 10, "g": 10, "b": 10, "dominant": 1, "out": "\u001b[38;2;255;255;255;48;2;10;20;10m", "case": "c479"}
-{"fn": "tinted_bg", "r": 76, "g": 175, "b": 80, "dominant": 1, "out": "\u001b[38;2;255;255;255;48;2;19;87;20m", "case": "c480"}
-{"fn": "scan_quoted", "arg": "a 'b c' d", "out": "[[0,\"a\",false],[1,\" \",false],[2,\"'\",true],[3,\"b\",true],[4,\" \",true],[5,\"c\",true],[6,\"'\",true],[7,\" \",false],[8,\"d\",false]]", "case": "c481"}
-{"fn": "scan_quoted", "arg": "x \"y\" z", "out": "[[0,\"x\",false],[1,\" \",false],[2,\"\\\"\",true],[3,\"y\",true],[4,\"\\\"\",true],[5,\" \",false],[6,\"z\",false]]", "case": "c482"}
-{"fn": "scan_quoted", "arg": "a\\'b", "out": "[[0,\"a\",false],[1,\"\\\\\",false],[2,\"'\",true],[3,\"b\",true]]", "case": "c483"}
-{"fn": "scan_quoted", "arg": "'unterminated", "out": "[[0,\"'\",true],[1,\"u\",true],[2,\"n\",true],[3,\"t\",true],[4,\"e\",true],[5,\"r\",true],[6,\"m\",true],[7,\"i\",true],[8,\"n\",true],[9,\"a\",true],[10,\"t\",true],[11,\"e\",true],[12,\"d\",true]]", "case": "c484"}
-{"fn": "scan_quoted", "arg": "''", "out": "[[0,\"'\",true],[1,\"'\",true]]", "case": "c485"}
-{"fn": "scan_quoted", "arg": "", "out": "[]", "case": "c486"}
-{"fn": "verbose_tool_args_text", "arg": "{\"a\": 1, \"b\": \"x\"}", "max_len": 0, "code_block": 0, "out": "{\"a\": 1, \"b\": \"x\"}", "case": "c487"}
-{"fn": "verbose_tool_args_text", "arg": "{\"a\": 1}", "max_len": 0, "code_block": 1, "out": "```\n{\"a\": 1}\n```", "case": "c488"}
-{"fn": "verbose_tool_args_text", "arg": "{\"s\": \"line1\\nline2\\ttab\"}", "max_len": 0, "code_block": 1, "out": "```\n{\"s\": \"line1\nline2\ttab\"}\n```", "case": "c489"}
-{"fn": "verbose_tool_args_text", "arg": "{\"s\": \"a```b\"}", "max_len": 0, "code_block": 1, "out": "{\"s\": \"a```b\"}", "case": "c490"}
-{"fn": "verbose_tool_args_text", "arg": "{\"f\": 0.5}", "max_len": 0, "code_block": 0, "out": "{\"f\": 0.5}", "case": "c491"}
-{"fn": "verbose_tool_args_text", "arg": "{\"long\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}", "max_len": 10, "code_block": 0, "out": "{\"long\"...", "case": "c492"}
-{"fn": "verbose_tool_args_text", "arg": "{\"u\": \"héllo→\"}", "max_len": 0, "code_block": 0, "out": "{\"u\": \"héllo→\"}", "case": "c493"}
-{"fn": "delegate_task_goals", "arg": "[{\"goal\": \"do  thing\"}, {\"goal\": null}, {\"nope\": 1}, \"str\", {\"goal\": \"\"}]", "per_goal_len": 40, "out": "[\"do thing\",\"?\",\"?\",\"?\"]", "case": "c494"}
-{"fn": "delegate_task_goals", "arg": "[{\"goal\": 123}, {\"goal\": true}]", "per_goal_len": 40, "out": "[\"123\",\"True\"]", "case": "c495"}
-{"fn": "delegate_task_goals", "arg": "\"notlist\"", "per_goal_len": 40, "out": "[]", "case": "c496"}
-{"fn": "delegate_task_goals", "arg": "[]", "per_goal_len": 40, "out": "[]", "case": "c497"}
-{"fn": "delegate_task_goals", "arg": "[{\"goal\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]", "per_goal_len": 10, "out": "[\"aaaaaaa...\"]", "case": "c498"}
-{"fn": "delegate_action_preview", "arg": "{\"action\": \" LIST \", \"subagent_id\": \" s1 \"}", "out": "list s1", "case": "c499"}
-{"fn": "delegate_action_preview", "arg": "{\"action\": \"spawn\"}", "out": null, "case": "c500"}
-{"fn": "delegate_action_preview", "arg": "{}", "out": null, "case": "c501"}
-{"fn": "delegate_action_preview", "arg": "{\"action\": \"stop\", \"subagent_id\": \"s9\"}", "out": "stop s9", "case": "c502"}
-{"fn": "preview_browser_exec", "arg": "{\"code\": \"# Step label\\nprint(1)\"}", "max_len": 0, "out": "Step label", "case": "c503"}
-{"fn": "preview_browser_exec", "arg": "{\"code\": \"print( 1 )\\nprint(2)\"}", "max_len": 0, "out": "print( 1 ) print(2)", "case": "c504"}
-{"fn": "preview_browser_exec", "arg": "{}", "max_len": 0, "out": null, "case": "c505"}
-{"fn": "preview_browser_exec", "arg": "{\"code\": \"# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}", "max_len": 0, "out": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…", "case": "c506"}
-{"fn": "preview_browser_exec", "arg": "{\"code\": \"# yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"}", "max_len": 0, "out": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "case": "c507"}
-{"fn": "preview_browser_exec", "arg": "{\"code\": \"# yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"}", "max_len": 0, "out": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", "case": "c508"}
-{"fn": "preview_delegate_task", "arg": "{\"tasks\": [{\"goal\": \"a\"}, {\"goal\": \"b\"}]}", "max_len": 0, "out": "2 tasks: a | b", "case": "c509"}
-{"fn": "preview_delegate_task", "arg": "{\"tasks\": [\"x\", \"y\"]}", "max_len": 0, "out": "2 parallel tasks", "case": "c510"}
-{"fn": "preview_delegate_task", "arg": "{\"goal\": \"single  goal\"}", "max_len": 0, "out": "single goal", "case": "c511"}
-{"fn": "preview_delegate_task", "arg": "{\"goal\": null}", "max_len": 0, "out": null, "case": "c512"}
-{"fn": "preview_delegate_task", "arg": "{\"action\": \"stop\", \"subagent_id\": \"s9\"}", "max_len": 0, "out": "stop s9", "case": "c513"}
-{"fn": "preview_process_manage", "arg": "{\"action\": \"wait\", \"session_id\": \"abcdefghijklmnopqrst\", \"data\": \"hello  world\\nx\", \"timeout\": 30}", "max_len": 0, "out": "wait abcdefghijklmnop \"hello world x\" 30s", "case": "c514"}
-{"fn": "preview_process_manage", "arg": "{\"action\": \"poll\"}", "max_len": 0, "out": "poll", "case": "c515"}
-{"fn": "preview_process_manage", "arg": "{}", "max_len": 0, "out": null, "case": "c516"}
-{"fn": "preview_process_manage", "arg": "{\"action\": \"wait\", \"timeout\": 2.5}", "max_len": 0, "out": "wait 2.5s", "case": "c517"}
-{"fn": "preview_process_manage", "arg": "{\"action\": \"send\", \"session_id\": \"s\", \"data\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}", "max_len": 0, "out": "send s \"xxxxxxxxxxxxxxxxxxxx\"", "case": "c518"}
-{"fn": "preview_todo_list", "arg": "{\"todos\": [1, 2]}", "max_len": 0, "out": "planning 2 task(s)", "case": "c519"}
-{"fn": "preview_todo_list", "arg": "{\"todos\": [1], \"merge\": true}", "max_len": 0, "out": "updating 1 task(s)", "case": "c520"}
-{"fn": "preview_todo_list", "arg": "{}", "max_len": 0, "out": "reading task list", "case": "c521"}
-{"fn": "preview_todo_list", "arg": "{\"todos\": []}", "max_len": 0, "out": "planning 0 task(s)", "case": "c522"}
-{"fn": "preview_read_file", "arg": "{\"path\": \"C:/Users/x/y.txt\"}", "max_len": 0, "out": "y.txt", "case": "c523"}
-{"fn": "preview_read_file", "arg": "{\"path\": \"/a/b/c.py\", \"offset\": 5, \"limit\": 10}", "max_len": 0, "out": "c.py L5-14", "case": "c524"}
-{"fn": "preview_read_file", "arg": "{\"path\": \"dir/\"}", "max_len": 0, "out": "dir", "case": "c525"}
-{"fn": "preview_read_file", "arg": "{\"path\": \".\"}", "max_len": 0, "out": ".", "case": "c526"}
-{"fn": "preview_read_file", "arg": "{\"filepath\": \"x\\\\y\\\\z.md\"}", "max_len": 0, "out": "z.md", "case": "c527"}
-{"fn": "preview_read_file", "arg": "{\"path\": \"\"}", "max_len": 0, "out": null, "case": "c528"}
-{"fn": "preview_memory", "arg": "{\"target\": \"user\", \"operations\": [{\"action\": \"add\", \"content\": \"a  b\"}, {\"action\": \"remove\"}]}", "max_len": 0, "out": "+user: \"a b\" (1 more)", "case": "c529"}
-{"fn": "preview_memory", "arg": "{\"target\": \"m\", \"action\": \"replace\", \"old_text\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}", "max_len": 0, "out": "~m: \"xxxxxxxxxxxxxxxxxxxx\"", "case": "c530"}
-{"fn": "preview_memory", "arg": "{\"action\": \"remove\", \"target\": \"t\"}", "max_len": 0, "out": "-t: \"<missing old_text>\"", "case": "c531"}
-{"fn": "preview_memory", "arg": "{\"action\": \"search\"}", "max_len": 0, "out": "search", "case": "c532"}
-{"fn": "preview_memory", "arg": "{\"target\": \"t\", \"operations\": [{\"action\": \"add\", \"content\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}]}", "max_len": 0, "out": "+t: \"xxxxxxxxxxxxxxxxxxxxxxxxx...\"", "case": "c533"}
-{"fn": "preview_memory", "arg": "{}", "max_len": 0, "out": "", "case": "c534"}
-{"fn": "preview_send_message", "arg": "{\"target\": \"telegram\", \"message\": \"hi  there\"}", "max_len": 0, "out": "to telegram: \"hi there\"", "case": "c535"}
-{"fn": "preview_send_message", "arg": "{}", "max_len": 0, "out": "to ?: \"\"", "case": "c536"}
-{"fn": "preview_send_message", "arg": "{\"target\": \"slack\", \"message\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}", "max_len": 0, "out": "to slack: \"aaaaaaaaaaaaaaaaa...\"", "case": "c537"}
-{"fn": "preview_skill_view", "arg": "{\"name\": \"my skill\", \"file_path\": \"refs/a.md\"}", "max_len": 0, "out": "my skill → refs/a.md", "case": "c538"}
-{"fn": "preview_skill_view", "arg": "{\"file_path\": \"x.md\"}", "max_len": 0, "out": "x.md", "case": "c539"}
-{"fn": "preview_skill_view", "arg": "{}", "max_len": 0, "out": null, "case": "c540"}
-{"fn": "preview_skill_view", "arg": "{\"name\": \"a  b\"}", "max_len": 5, "out": "a b", "case": "c541"}
-{"fn": "preview_skill_view", "arg": "{\"name\": \"\", \"file_path\": \"f.md\"}", "max_len": 0, "out": "f.md", "case": "c542"}
-{"fn": "preview_clarify", "arg": "{\"questions\": [{\"question\": \"which  one?\"}]}", "max_len": 0, "out": "which one?", "case": "c543"}
-{"fn": "preview_clarify", "arg": "{\"questions\": []}", "max_len": 0, "out": null, "case": "c544"}
-{"fn": "preview_clarify", "arg": "{}", "max_len": 0, "out": null, "case": "c545"}
-{"fn": "preview_clarify", "arg": "{\"questions\": [\"notdict\"]}", "max_len": 0, "out": null, "case": "c546"}
-{"fn": "primary_arg_preview", "tool": "web_search", "arg": "{\"query\": \"hello  world\"}", "max_len": 0, "out": "hello world", "case": "c547"}
-{"fn": "primary_arg_preview", "tool": "web_extract", "arg": "{\"urls\": [\"http://a\", \"http://b\"]}", "max_len": 0, "out": "http://a", "case": "c548"}
-{"fn": "primary_arg_preview", "tool": "web_extract", "arg": "{\"urls\": []}", "max_len": 0, "out": null, "case": "c549"}
-{"fn": "primary_arg_preview", "tool": "read_file", "arg": "{\"path\": true}", "max_len": 0, "out": "True", "case": "c550"}
-{"fn": "primary_arg_preview", "tool": "unknown_tool", "arg": "{\"text\": \"fallback\"}", "max_len": 0, "out": "fallback", "case": "c551"}
-{"fn": "primary_arg_preview", "tool": "read_file", "arg": "{\"path\": {\"k\": 1}}", "max_len": 0, "out": "{'k': 1}", "case": "c552"}
-{"fn": "tool_verb", "arg": "web_search", "out": "Searching the web", "case": "c553"}
-{"fn": "tool_verb", "arg": "terminal", "out": "Running", "case": "c554"}
-{"fn": "tool_verb", "arg": "memory", "out": "Updating memory", "case": "c555"}
-{"fn": "tool_verb", "arg": "nope", "out": null, "case": "c556"}
-{"fn": "tool_verb", "arg": "skill_manage", "out": "Updating skill", "case": "c557"}
-{"fn": "bridge_generating_phrase", "arg": "tool_call", "friendly": 1, "out": "a tool call", "case": "c558"}
-{"fn": "bridge_generating_phrase", "arg": "tool_search", "friendly": 1, "out": "a tool search", "case": "c559"}
-{"fn": "bridge_generating_phrase", "arg": "tool_describe", "friendly": 1, "out": "tool details", "case": "c560"}
-{"fn": "bridge_generating_phrase", "arg": "terminal", "friendly": 1, "out": null, "case": "c561"}
-{"fn": "bridge_generating_phrase", "arg": "tool_call", "friendly": 0, "out": null, "case": "c562"}
-{"fn": "degraded_suffix", "arg": "{}", "out": " [terminal backend unavailable]", "case": "c563"}
-{"fn": "degraded_suffix", "arg": "{\"reason\": \"docker down\", \"retry_hint\": \"start it\"}", "out": " [docker down — start it]", "case": "c564"}
-{"fn": "degraded_suffix", "arg": "{\"error\": \"e\", \"retry_hint\": \"  h  \"}", "out": " [e — h]", "case": "c565"}
-{"fn": "degraded_suffix", "arg": "{\"reason\": \"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\"}", "out": " [rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...]", "case": "c566"}
-{"fn": "is_neutral_failure", "tool": "skill_manage", "arg": "{\"error\": \"too big\"}", "out": true, "case": "c567"}
-{"fn": "is_neutral_failure", "tool": "skill_manage", "arg": "{\"error\": \"ROLLBACK FAILED\"}", "out": false, "case": "c568"}
-{"fn": "is_neutral_failure", "tool": "skill_manage", "arg": "\"plain text\"", "out": true, "case": "c569"}
-{"fn": "is_neutral_failure", "tool": "skill_manage", "arg": "null", "out": true, "case": "c570"}
-{"fn": "is_neutral_failure", "tool": "terminal", "arg": "\"x\"", "out": false, "case": "c571"}
-{"fn": "is_neutral_failure", "tool": "skill_manage", "arg": "{\"error\": null}", "out": true, "case": "c572"}
-{"fn": "domain", "arg": "https://a.com/x/y", "out": "a.com", "case": "c573"}
-{"fn": "domain", "arg": "http://b.org", "out": "b.org", "case": "c574"}
-{"fn": "domain", "arg": "plain", "out": "plain", "case": "c575"}
-{"fn": "domain", "arg": "http://https://x", "out": "x", "case": "c576"}
-{"fn": "cute_trunc", "arg": "abcdef", "limit": 0, "out": "abcdef", "case": "c577"}
-{"fn": "cute_trunc", "arg": "abcdef", "limit": 5, "out": "ab...", "case": "c578"}
-{"fn": "cute_trunc", "arg": "ab", "limit": 5, "out": "ab", "case": "c579"}
-{"fn": "cute_path", "arg": "abcdefghij", "limit": 5, "out": "...ij", "case": "c580"}
-{"fn": "cute_path", "arg": "abcdefghij", "limit": 2, "out": "..", "case": "c581"}
-{"fn": "cute_path", "arg": "abc", "limit": 0, "out": "abc", "case": "c582"}
+{"fn":"oneline","arg":"","out":""}
+{"fn":"oneline","arg":" ","out":""}
+{"fn":"oneline","arg":"  a  b  ","out":"a b"}
+{"fn":"oneline","arg":"a\nb","out":"a b"}
+{"fn":"oneline","arg":"a\tb\n c","out":"a b c"}
+{"fn":"oneline","arg":"one two  three","out":"one two three"}
+{"fn":"oneline","arg":" leading","out":"leading"}
+{"fn":"oneline","arg":"trailing ","out":"trailing"}
+{"fn":"oneline","arg":"a   \n\n   b","out":"a b"}
+{"fn":"oneline","arg":"x","out":"x"}
+{"fn":"oneline","arg":"aa","out":"aa"}
+{"fn":"oneline","arg":"aaaa","out":"aaaa"}
+{"fn":"oneline","arg":"aaaaa","out":"aaaaa"}
+{"fn":"oneline","arg":"abcdefghij","out":"abcdefghij"}
+{"fn":"tail","arg":"","lim":0,"out":""}
+{"fn":"tail","arg":"","lim":1,"out":""}
+{"fn":"tail","arg":"","lim":2,"out":""}
+{"fn":"tail","arg":"","lim":3,"out":""}
+{"fn":"tail","arg":"","lim":4,"out":""}
+{"fn":"tail","arg":"","lim":5,"out":""}
+{"fn":"tail","arg":"","lim":10,"out":""}
+{"fn":"tail","arg":"","lim":-1,"out":""}
+{"fn":"tail","arg":" ","lim":0,"out":" "}
+{"fn":"tail","arg":" ","lim":1,"out":" "}
+{"fn":"tail","arg":" ","lim":2,"out":" "}
+{"fn":"tail","arg":" ","lim":3,"out":" "}
+{"fn":"tail","arg":" ","lim":4,"out":" "}
+{"fn":"tail","arg":" ","lim":5,"out":" "}
+{"fn":"tail","arg":" ","lim":10,"out":" "}
+{"fn":"tail","arg":" ","lim":-1,"out":" "}
+{"fn":"tail","arg":"  a  b  ","lim":0,"out":"  a  b  "}
+{"fn":"tail","arg":"  a  b  ","lim":1,"out":"."}
+{"fn":"tail","arg":"  a  b  ","lim":2,"out":".."}
+{"fn":"tail","arg":"  a  b  ","lim":3,"out":"..."}
+{"fn":"tail","arg":"  a  b  ","lim":4,"out":" ..."}
+{"fn":"tail","arg":"  a  b  ","lim":5,"out":"  ..."}
+{"fn":"tail","arg":"  a  b  ","lim":10,"out":"  a  b  "}
+{"fn":"tail","arg":"  a  b  ","lim":-1,"out":"  a  b  "}
+{"fn":"tail","arg":"a\nb","lim":0,"out":"a\nb"}
+{"fn":"tail","arg":"a\nb","lim":1,"out":"."}
+{"fn":"tail","arg":"a\nb","lim":2,"out":".."}
+{"fn":"tail","arg":"a\nb","lim":3,"out":"a\nb"}
+{"fn":"tail","arg":"a\nb","lim":4,"out":"a\nb"}
+{"fn":"tail","arg":"a\nb","lim":5,"out":"a\nb"}
+{"fn":"tail","arg":"a\nb","lim":10,"out":"a\nb"}
+{"fn":"tail","arg":"a\nb","lim":-1,"out":"a\nb"}
+{"fn":"tail","arg":"a\tb\n c","lim":0,"out":"a\tb\n c"}
+{"fn":"tail","arg":"a\tb\n c","lim":1,"out":"."}
+{"fn":"tail","arg":"a\tb\n c","lim":2,"out":".."}
+{"fn":"tail","arg":"a\tb\n c","lim":3,"out":"..."}
+{"fn":"tail","arg":"a\tb\n c","lim":4,"out":"a..."}
+{"fn":"tail","arg":"a\tb\n c","lim":5,"out":"a\t..."}
+{"fn":"tail","arg":"a\tb\n c","lim":10,"out":"a\tb\n c"}
+{"fn":"tail","arg":"a\tb\n c","lim":-1,"out":"a\tb\n c"}
+{"fn":"tail","arg":"one two  three","lim":0,"out":"one two  three"}
+{"fn":"tail","arg":"one two  three","lim":1,"out":"."}
+{"fn":"tail","arg":"one two  three","lim":2,"out":".."}
+{"fn":"tail","arg":"one two  three","lim":3,"out":"..."}
+{"fn":"tail","arg":"one two  three","lim":4,"out":"o..."}
+{"fn":"tail","arg":"one two  three","lim":5,"out":"on..."}
+{"fn":"tail","arg":"one two  three","lim":10,"out":"one two..."}
+{"fn":"tail","arg":"one two  three","lim":-1,"out":"one two  three"}
+{"fn":"tail","arg":" leading","lim":0,"out":" leading"}
+{"fn":"tail","arg":" leading","lim":1,"out":"."}
+{"fn":"tail","arg":" leading","lim":2,"out":".."}
+{"fn":"tail","arg":" leading","lim":3,"out":"..."}
+{"fn":"tail","arg":" leading","lim":4,"out":" ..."}
+{"fn":"tail","arg":" leading","lim":5,"out":" l..."}
+{"fn":"tail","arg":" leading","lim":10,"out":" leading"}
+{"fn":"tail","arg":" leading","lim":-1,"out":" leading"}
+{"fn":"tail","arg":"trailing ","lim":0,"out":"trailing "}
+{"fn":"tail","arg":"trailing ","lim":1,"out":"."}
+{"fn":"tail","arg":"trailing ","lim":2,"out":".."}
+{"fn":"tail","arg":"trailing ","lim":3,"out":"..."}
+{"fn":"tail","arg":"trailing ","lim":4,"out":"t..."}
+{"fn":"tail","arg":"trailing ","lim":5,"out":"tr..."}
+{"fn":"tail","arg":"trailing ","lim":10,"out":"trailing "}
+{"fn":"tail","arg":"trailing ","lim":-1,"out":"trailing "}
+{"fn":"tail","arg":"a   \n\n   b","lim":0,"out":"a   \n\n   b"}
+{"fn":"tail","arg":"a   \n\n   b","lim":1,"out":"."}
+{"fn":"tail","arg":"a   \n\n   b","lim":2,"out":".."}
+{"fn":"tail","arg":"a   \n\n   b","lim":3,"out":"..."}
+{"fn":"tail","arg":"a   \n\n   b","lim":4,"out":"a..."}
+{"fn":"tail","arg":"a   \n\n   b","lim":5,"out":"a ..."}
+{"fn":"tail","arg":"a   \n\n   b","lim":10,"out":"a   \n\n   b"}
+{"fn":"tail","arg":"a   \n\n   b","lim":-1,"out":"a   \n\n   b"}
+{"fn":"tail","arg":"x","lim":0,"out":"x"}
+{"fn":"tail","arg":"x","lim":1,"out":"x"}
+{"fn":"tail","arg":"x","lim":2,"out":"x"}
+{"fn":"tail","arg":"x","lim":3,"out":"x"}
+{"fn":"tail","arg":"x","lim":4,"out":"x"}
+{"fn":"tail","arg":"x","lim":5,"out":"x"}
+{"fn":"tail","arg":"x","lim":10,"out":"x"}
+{"fn":"tail","arg":"x","lim":-1,"out":"x"}
+{"fn":"tail","arg":"aa","lim":0,"out":"aa"}
+{"fn":"tail","arg":"aa","lim":1,"out":"."}
+{"fn":"tail","arg":"aa","lim":2,"out":"aa"}
+{"fn":"tail","arg":"aa","lim":3,"out":"aa"}
+{"fn":"tail","arg":"aa","lim":4,"out":"aa"}
+{"fn":"tail","arg":"aa","lim":5,"out":"aa"}
+{"fn":"tail","arg":"aa","lim":10,"out":"aa"}
+{"fn":"tail","arg":"aa","lim":-1,"out":"aa"}
+{"fn":"tail","arg":"aaaa","lim":0,"out":"aaaa"}
+{"fn":"tail","arg":"aaaa","lim":1,"out":"."}
+{"fn":"tail","arg":"aaaa","lim":2,"out":".."}
+{"fn":"tail","arg":"aaaa","lim":3,"out":"..."}
+{"fn":"tail","arg":"aaaa","lim":4,"out":"aaaa"}
+{"fn":"tail","arg":"aaaa","lim":5,"out":"aaaa"}
+{"fn":"tail","arg":"aaaa","lim":10,"out":"aaaa"}
+{"fn":"tail","arg":"aaaa","lim":-1,"out":"aaaa"}
+{"fn":"tail","arg":"aaaaa","lim":0,"out":"aaaaa"}
+{"fn":"tail","arg":"aaaaa","lim":1,"out":"."}
+{"fn":"tail","arg":"aaaaa","lim":2,"out":".."}
+{"fn":"tail","arg":"aaaaa","lim":3,"out":"..."}
+{"fn":"tail","arg":"aaaaa","lim":4,"out":"a..."}
+{"fn":"tail","arg":"aaaaa","lim":5,"out":"aaaaa"}
+{"fn":"tail","arg":"aaaaa","lim":10,"out":"aaaaa"}
+{"fn":"tail","arg":"aaaaa","lim":-1,"out":"aaaaa"}
+{"fn":"tail","arg":"abcdefghij","lim":0,"out":"abcdefghij"}
+{"fn":"tail","arg":"abcdefghij","lim":1,"out":"."}
+{"fn":"tail","arg":"abcdefghij","lim":2,"out":".."}
+{"fn":"tail","arg":"abcdefghij","lim":3,"out":"..."}
+{"fn":"tail","arg":"abcdefghij","lim":4,"out":"a..."}
+{"fn":"tail","arg":"abcdefghij","lim":5,"out":"ab..."}
+{"fn":"tail","arg":"abcdefghij","lim":10,"out":"abcdefghij"}
+{"fn":"tail","arg":"abcdefghij","lim":-1,"out":"abcdefghij"}
+{"fn":"clip","arg":"","n":0,"out":""}
+{"fn":"clip","arg":"","n":1,"out":""}
+{"fn":"clip","arg":"","n":3,"out":""}
+{"fn":"clip","arg":"","n":5,"out":""}
+{"fn":"clip","arg":"","n":25,"out":""}
+{"fn":"clip","arg":" ","n":0,"out":"..."}
+{"fn":"clip","arg":" ","n":1,"out":" "}
+{"fn":"clip","arg":" ","n":3,"out":" "}
+{"fn":"clip","arg":" ","n":5,"out":" "}
+{"fn":"clip","arg":" ","n":25,"out":" "}
+{"fn":"clip","arg":"  a  b  ","n":0,"out":"..."}
+{"fn":"clip","arg":"  a  b  ","n":1,"out":" ..."}
+{"fn":"clip","arg":"  a  b  ","n":3,"out":"  a..."}
+{"fn":"clip","arg":"  a  b  ","n":5,"out":"  a  ..."}
+{"fn":"clip","arg":"  a  b  ","n":25,"out":"  a  b  "}
+{"fn":"clip","arg":"a\nb","n":0,"out":"..."}
+{"fn":"clip","arg":"a\nb","n":1,"out":"a..."}
+{"fn":"clip","arg":"a\nb","n":3,"out":"a\nb"}
+{"fn":"clip","arg":"a\nb","n":5,"out":"a\nb"}
+{"fn":"clip","arg":"a\nb","n":25,"out":"a\nb"}
+{"fn":"clip","arg":"a\tb\n c","n":0,"out":"..."}
+{"fn":"clip","arg":"a\tb\n c","n":1,"out":"a..."}
+{"fn":"clip","arg":"a\tb\n c","n":3,"out":"a\tb..."}
+{"fn":"clip","arg":"a\tb\n c","n":5,"out":"a\tb\n ..."}
+{"fn":"clip","arg":"a\tb\n c","n":25,"out":"a\tb\n c"}
+{"fn":"clip","arg":"one two  three","n":0,"out":"..."}
+{"fn":"clip","arg":"one two  three","n":1,"out":"o..."}
+{"fn":"clip","arg":"one two  three","n":3,"out":"one..."}
+{"fn":"clip","arg":"one two  three","n":5,"out":"one t..."}
+{"fn":"clip","arg":"one two  three","n":25,"out":"one two  three"}
+{"fn":"clip","arg":" leading","n":0,"out":"..."}
+{"fn":"clip","arg":" leading","n":1,"out":" ..."}
+{"fn":"clip","arg":" leading","n":3,"out":" le..."}
+{"fn":"clip","arg":" leading","n":5,"out":" lead..."}
+{"fn":"clip","arg":" leading","n":25,"out":" leading"}
+{"fn":"clip","arg":"trailing ","n":0,"out":"..."}
+{"fn":"clip","arg":"trailing ","n":1,"out":"t..."}
+{"fn":"clip","arg":"trailing ","n":3,"out":"tra..."}
+{"fn":"clip","arg":"trailing ","n":5,"out":"trail..."}
+{"fn":"clip","arg":"trailing ","n":25,"out":"trailing "}
+{"fn":"clip","arg":"a   \n\n   b","n":0,"out":"..."}
+{"fn":"clip","arg":"a   \n\n   b","n":1,"out":"a..."}
+{"fn":"clip","arg":"a   \n\n   b","n":3,"out":"a  ..."}
+{"fn":"clip","arg":"a   \n\n   b","n":5,"out":"a   \n..."}
+{"fn":"clip","arg":"a   \n\n   b","n":25,"out":"a   \n\n   b"}
+{"fn":"clip","arg":"x","n":0,"out":"..."}
+{"fn":"clip","arg":"x","n":1,"out":"x"}
+{"fn":"clip","arg":"x","n":3,"out":"x"}
+{"fn":"clip","arg":"x","n":5,"out":"x"}
+{"fn":"clip","arg":"x","n":25,"out":"x"}
+{"fn":"clip","arg":"aa","n":0,"out":"..."}
+{"fn":"clip","arg":"aa","n":1,"out":"a..."}
+{"fn":"clip","arg":"aa","n":3,"out":"aa"}
+{"fn":"clip","arg":"aa","n":5,"out":"aa"}
+{"fn":"clip","arg":"aa","n":25,"out":"aa"}
+{"fn":"clip","arg":"aaaa","n":0,"out":"..."}
+{"fn":"clip","arg":"aaaa","n":1,"out":"a..."}
+{"fn":"clip","arg":"aaaa","n":3,"out":"aaa..."}
+{"fn":"clip","arg":"aaaa","n":5,"out":"aaaa"}
+{"fn":"clip","arg":"aaaa","n":25,"out":"aaaa"}
+{"fn":"clip","arg":"aaaaa","n":0,"out":"..."}
+{"fn":"clip","arg":"aaaaa","n":1,"out":"a..."}
+{"fn":"clip","arg":"aaaaa","n":3,"out":"aaa..."}
+{"fn":"clip","arg":"aaaaa","n":5,"out":"aaaaa"}
+{"fn":"clip","arg":"aaaaa","n":25,"out":"aaaaa"}
+{"fn":"clip","arg":"abcdefghij","n":0,"out":"..."}
+{"fn":"clip","arg":"abcdefghij","n":1,"out":"a..."}
+{"fn":"clip","arg":"abcdefghij","n":3,"out":"abc..."}
+{"fn":"clip","arg":"abcdefghij","n":5,"out":"abcde..."}
+{"fn":"clip","arg":"abcdefghij","n":25,"out":"abcdefghij"}
+{"fn":"words","arg":"","out":[]}
+{"fn":"pipetail","arg":"","out":""}
+{"fn":"compound","arg":"","out":[]}
+{"fn":"head","arg":"","out":""}
+{"fn":"clean","arg":"","out":""}
+{"fn":"echo","arg":"","out":0}
+{"fn":"summary","arg":"","out":""}
+{"fn":"words","arg":"ls","out":["ls"]}
+{"fn":"pipetail","arg":"ls","out":"ls"}
+{"fn":"compound","arg":"ls","out":["ls"]}
+{"fn":"head","arg":"ls","out":"ls"}
+{"fn":"clean","arg":"ls","out":"ls"}
+{"fn":"echo","arg":"ls","out":0}
+{"fn":"summary","arg":"ls","out":"ls"}
+{"fn":"words","arg":"ls -la","out":["ls","-la"]}
+{"fn":"pipetail","arg":"ls -la","out":"ls -la"}
+{"fn":"compound","arg":"ls -la","out":["ls -la"]}
+{"fn":"head","arg":"ls -la","out":"ls"}
+{"fn":"clean","arg":"ls -la","out":"ls -la"}
+{"fn":"echo","arg":"ls -la","out":0}
+{"fn":"summary","arg":"ls -la","out":"ls -la"}
+{"fn":"words","arg":"ls | head -5","out":["ls","|","head","-5"]}
+{"fn":"pipetail","arg":"ls | head -5","out":"ls"}
+{"fn":"compound","arg":"ls | head -5","out":["ls"]}
+{"fn":"head","arg":"ls | head -5","out":"ls"}
+{"fn":"clean","arg":"ls | head -5","out":"ls | head -5"}
+{"fn":"echo","arg":"ls | head -5","out":0}
+{"fn":"summary","arg":"ls | head -5","out":"ls"}
+{"fn":"words","arg":"ls | head","out":["ls","|","head"]}
+{"fn":"pipetail","arg":"ls | head","out":"ls"}
+{"fn":"compound","arg":"ls | head","out":["ls"]}
+{"fn":"head","arg":"ls | head","out":"ls"}
+{"fn":"clean","arg":"ls | head","out":"ls | head"}
+{"fn":"echo","arg":"ls | head","out":0}
+{"fn":"summary","arg":"ls | head","out":"ls"}
+{"fn":"words","arg":"ls | wc -l","out":["ls","|","wc","-l"]}
+{"fn":"pipetail","arg":"ls | wc -l","out":"ls"}
+{"fn":"compound","arg":"ls | wc -l","out":["ls"]}
+{"fn":"head","arg":"ls | wc -l","out":"ls"}
+{"fn":"clean","arg":"ls | wc -l","out":"ls | wc -l"}
+{"fn":"echo","arg":"ls | wc -l","out":0}
+{"fn":"summary","arg":"ls | wc -l","out":"ls"}
+{"fn":"words","arg":"ls | sort","out":["ls","|","sort"]}
+{"fn":"pipetail","arg":"ls | sort","out":"ls"}
+{"fn":"compound","arg":"ls | sort","out":["ls"]}
+{"fn":"head","arg":"ls | sort","out":"ls"}
+{"fn":"clean","arg":"ls | sort","out":"ls | sort"}
+{"fn":"echo","arg":"ls | sort","out":0}
+{"fn":"summary","arg":"ls | sort","out":"ls"}
+{"fn":"words","arg":"ls | uniq","out":["ls","|","uniq"]}
+{"fn":"pipetail","arg":"ls | uniq","out":"ls"}
+{"fn":"compound","arg":"ls | uniq","out":["ls"]}
+{"fn":"head","arg":"ls | uniq","out":"ls"}
+{"fn":"clean","arg":"ls | uniq","out":"ls | uniq"}
+{"fn":"echo","arg":"ls | uniq","out":0}
+{"fn":"summary","arg":"ls | uniq","out":"ls"}
+{"fn":"words","arg":"ls | grep x","out":["ls","|","grep","x"]}
+{"fn":"pipetail","arg":"ls | grep x","out":"ls | grep x"}
+{"fn":"compound","arg":"ls | grep x","out":["ls | grep x"]}
+{"fn":"head","arg":"ls | grep x","out":"ls"}
+{"fn":"clean","arg":"ls | grep x","out":"ls | grep x"}
+{"fn":"echo","arg":"ls | grep x","out":0}
+{"fn":"summary","arg":"ls | grep x","out":"ls | grep x"}
+{"fn":"words","arg":"FOO=1 BAR=2 ls -la","out":["FOO=1","BAR=2","ls","-la"]}
+{"fn":"pipetail","arg":"FOO=1 BAR=2 ls -la","out":"FOO=1 BAR=2 ls -la"}
+{"fn":"compound","arg":"FOO=1 BAR=2 ls -la","out":["FOO=1 BAR=2 ls -la"]}
+{"fn":"head","arg":"FOO=1 BAR=2 ls -la","out":"ls"}
+{"fn":"clean","arg":"FOO=1 BAR=2 ls -la","out":"FOO=1 BAR=2 ls -la"}
+{"fn":"echo","arg":"FOO=1 BAR=2 ls -la","out":0}
+{"fn":"summary","arg":"FOO=1 BAR=2 ls -la","out":"FOO=1 BAR=2 ls -la"}
+{"fn":"words","arg":"FOO=1","out":["FOO=1"]}
+{"fn":"pipetail","arg":"FOO=1","out":"FOO=1"}
+{"fn":"compound","arg":"FOO=1","out":["FOO=1"]}
+{"fn":"head","arg":"FOO=1","out":""}
+{"fn":"clean","arg":"FOO=1","out":"FOO=1"}
+{"fn":"echo","arg":"FOO=1","out":0}
+{"fn":"summary","arg":"FOO=1","out":"FOO=1"}
+{"fn":"words","arg":"   ","out":[]}
+{"fn":"pipetail","arg":"   ","out":""}
+{"fn":"compound","arg":"   ","out":[]}
+{"fn":"head","arg":"   ","out":""}
+{"fn":"clean","arg":"   ","out":""}
+{"fn":"echo","arg":"   ","out":0}
+{"fn":"summary","arg":"   ","out":""}
+{"fn":"words","arg":"echo ---","out":["echo","---"]}
+{"fn":"pipetail","arg":"echo ---","out":"echo ---"}
+{"fn":"compound","arg":"echo ---","out":["echo ---"]}
+{"fn":"head","arg":"echo ---","out":"echo"}
+{"fn":"clean","arg":"echo ---","out":"echo ---"}
+{"fn":"echo","arg":"echo ---","out":1}
+{"fn":"summary","arg":"echo ---","out":"echo ---"}
+{"fn":"words","arg":"echo \"a  b\"","out":["echo","\"a  b\""]}
+{"fn":"pipetail","arg":"echo \"a  b\"","out":"echo \"a  b\""}
+{"fn":"compound","arg":"echo \"a  b\"","out":["echo \"a  b\""]}
+{"fn":"head","arg":"echo \"a  b\"","out":"echo"}
+{"fn":"clean","arg":"echo \"a  b\"","out":"echo \"a  b\""}
+{"fn":"echo","arg":"echo \"a  b\"","out":0}
+{"fn":"summary","arg":"echo \"a  b\"","out":"echo \"a b\""}
+{"fn":"words","arg":"echo 'it''s'","out":["echo","'it''s'"]}
+{"fn":"pipetail","arg":"echo 'it''s'","out":"echo 'it''s'"}
+{"fn":"compound","arg":"echo 'it''s'","out":["echo 'it''s'"]}
+{"fn":"head","arg":"echo 'it''s'","out":"echo"}
+{"fn":"clean","arg":"echo 'it''s'","out":"echo 'it''s'"}
+{"fn":"echo","arg":"echo 'it''s'","out":0}
+{"fn":"summary","arg":"echo 'it''s'","out":"echo 'it''s'"}
+{"fn":"words","arg":"a > out.txt","out":["a",">","out.txt"]}
+{"fn":"pipetail","arg":"a > out.txt","out":"a > out.txt"}
+{"fn":"compound","arg":"a > out.txt","out":["a > out.txt"]}
+{"fn":"head","arg":"a > out.txt","out":"a"}
+{"fn":"clean","arg":"a > out.txt","out":"a"}
+{"fn":"echo","arg":"a > out.txt","out":0}
+{"fn":"summary","arg":"a > out.txt","out":"a"}
+{"fn":"words","arg":"a >> out.txt","out":["a",">>","out.txt"]}
+{"fn":"pipetail","arg":"a >> out.txt","out":"a >> out.txt"}
+{"fn":"compound","arg":"a >> out.txt","out":["a >> out.txt"]}
+{"fn":"head","arg":"a >> out.txt","out":"a"}
+{"fn":"clean","arg":"a >> out.txt","out":"a"}
+{"fn":"echo","arg":"a >> out.txt","out":0}
+{"fn":"summary","arg":"a >> out.txt","out":"a"}
+{"fn":"words","arg":"a 2>&1","out":["a","2>&1"]}
+{"fn":"pipetail","arg":"a 2>&1","out":"a 2>&1"}
+{"fn":"compound","arg":"a 2>&1","out":["a 2>&1"]}
+{"fn":"head","arg":"a 2>&1","out":"a"}
+{"fn":"clean","arg":"a 2>&1","out":"a"}
+{"fn":"echo","arg":"a 2>&1","out":0}
+{"fn":"summary","arg":"a 2>&1","out":"a"}
+{"fn":"words","arg":"a < in.txt","out":["a","<","in.txt"]}
+{"fn":"pipetail","arg":"a < in.txt","out":"a < in.txt"}
+{"fn":"compound","arg":"a < in.txt","out":["a < in.txt"]}
+{"fn":"head","arg":"a < in.txt","out":"a"}
+{"fn":"clean","arg":"a < in.txt","out":"a"}
+{"fn":"echo","arg":"a < in.txt","out":0}
+{"fn":"summary","arg":"a < in.txt","out":"a"}
+{"fn":"words","arg":"a 2> err","out":["a","2>","err"]}
+{"fn":"pipetail","arg":"a 2> err","out":"a 2> err"}
+{"fn":"compound","arg":"a 2> err","out":["a 2> err"]}
+{"fn":"head","arg":"a 2> err","out":"a"}
+{"fn":"clean","arg":"a 2> err","out":"a"}
+{"fn":"echo","arg":"a 2> err","out":0}
+{"fn":"summary","arg":"a 2> err","out":"a"}
+{"fn":"words","arg":"a &> all","out":["a","&>","all"]}
+{"fn":"pipetail","arg":"a &> all","out":"a &> all"}
+{"fn":"compound","arg":"a &> all","out":["a &> all"]}
+{"fn":"head","arg":"a &> all","out":"a"}
+{"fn":"clean","arg":"a &> all","out":"a &> all"}
+{"fn":"echo","arg":"a &> all","out":0}
+{"fn":"summary","arg":"a &> all","out":"a &> all"}
+{"fn":"words","arg":"cd /x && ls","out":["cd","/x","&&","ls"]}
+{"fn":"pipetail","arg":"cd /x && ls","out":"cd /x && ls"}
+{"fn":"compound","arg":"cd /x && ls","out":["cd /x","ls"]}
+{"fn":"head","arg":"cd /x && ls","out":"cd"}
+{"fn":"clean","arg":"cd /x && ls","out":"cd /x && ls"}
+{"fn":"echo","arg":"cd /x && ls","out":0}
+{"fn":"summary","arg":"cd /x && ls","out":"ls"}
+{"fn":"words","arg":"ls; pwd","out":["ls;","pwd"]}
+{"fn":"pipetail","arg":"ls; pwd","out":"ls; pwd"}
+{"fn":"compound","arg":"ls; pwd","out":["ls","pwd"]}
+{"fn":"head","arg":"ls; pwd","out":"ls;"}
+{"fn":"clean","arg":"ls; pwd","out":"ls; pwd"}
+{"fn":"echo","arg":"ls; pwd","out":0}
+{"fn":"summary","arg":"ls; pwd","out":"ls + 1 command"}
+{"fn":"words","arg":"echo start ---; ls; echo done","out":["echo","start","---;","ls;","echo","done"]}
+{"fn":"pipetail","arg":"echo start ---; ls; echo done","out":"echo start ---; ls; echo done"}
+{"fn":"compound","arg":"echo start ---; ls; echo done","out":["echo start ---","ls","echo done"]}
+{"fn":"head","arg":"echo start ---; ls; echo done","out":"echo"}
+{"fn":"clean","arg":"echo start ---; ls; echo done","out":"echo start ---; ls; echo done"}
+{"fn":"echo","arg":"echo start ---; ls; echo done","out":1}
+{"fn":"summary","arg":"echo start ---; ls; echo done","out":"ls + 1 command"}
+{"fn":"words","arg":"echo $_exit=0","out":["echo","$_exit=0"]}
+{"fn":"pipetail","arg":"echo $_exit=0","out":"echo $_exit=0"}
+{"fn":"compound","arg":"echo $_exit=0","out":["echo $_exit=0"]}
+{"fn":"head","arg":"echo $_exit=0","out":"echo"}
+{"fn":"clean","arg":"echo $_exit=0","out":"echo $_exit=0"}
+{"fn":"echo","arg":"echo $_exit=0","out":1}
+{"fn":"summary","arg":"echo $_exit=0","out":"echo $_exit=0"}
+{"fn":"words","arg":"echo $?","out":["echo","$?"]}
+{"fn":"pipetail","arg":"echo $?","out":"echo $?"}
+{"fn":"compound","arg":"echo $?","out":["echo $?"]}
+{"fn":"head","arg":"echo $?","out":"echo"}
+{"fn":"clean","arg":"echo $?","out":"echo $?"}
+{"fn":"echo","arg":"echo $?","out":1}
+{"fn":"summary","arg":"echo $?","out":"echo $?"}
+{"fn":"words","arg":"echo ${X}","out":["echo","${X}"]}
+{"fn":"pipetail","arg":"echo ${X}","out":"echo ${X}"}
+{"fn":"compound","arg":"echo ${X}","out":["echo ${X}"]}
+{"fn":"head","arg":"echo ${X}","out":"echo"}
+{"fn":"clean","arg":"echo ${X}","out":"echo ${X}"}
+{"fn":"echo","arg":"echo ${X}","out":1}
+{"fn":"summary","arg":"echo ${X}","out":"echo ${X}"}
+{"fn":"words","arg":"echo $PIPESTATUS","out":["echo","$PIPESTATUS"]}
+{"fn":"pipetail","arg":"echo $PIPESTATUS","out":"echo $PIPESTATUS"}
+{"fn":"compound","arg":"echo $PIPESTATUS","out":["echo $PIPESTATUS"]}
+{"fn":"head","arg":"echo $PIPESTATUS","out":"echo"}
+{"fn":"clean","arg":"echo $PIPESTATUS","out":"echo $PIPESTATUS"}
+{"fn":"echo","arg":"echo $PIPESTATUS","out":1}
+{"fn":"summary","arg":"echo $PIPESTATUS","out":"echo $PIPESTATUS"}
+{"fn":"words","arg":"echo hi | grep x","out":["echo","hi","|","grep","x"]}
+{"fn":"pipetail","arg":"echo hi | grep x","out":"echo hi | grep x"}
+{"fn":"compound","arg":"echo hi | grep x","out":["echo hi | grep x"]}
+{"fn":"head","arg":"echo hi | grep x","out":"echo"}
+{"fn":"clean","arg":"echo hi | grep x","out":"echo hi | grep x"}
+{"fn":"echo","arg":"echo hi | grep x","out":0}
+{"fn":"summary","arg":"echo hi | grep x","out":"echo hi | grep x"}
+{"fn":"words","arg":"a|b","out":["a|b"]}
+{"fn":"pipetail","arg":"a|b","out":"a|b"}
+{"fn":"compound","arg":"a|b","out":["a|b"]}
+{"fn":"head","arg":"a|b","out":"a|b"}
+{"fn":"clean","arg":"a|b","out":"a|b"}
+{"fn":"echo","arg":"a|b","out":0}
+{"fn":"summary","arg":"a|b","out":"a|b"}
+{"fn":"words","arg":"a && b || c","out":["a","&&","b","||","c"]}
+{"fn":"pipetail","arg":"a && b || c","out":"a && b || c"}
+{"fn":"compound","arg":"a && b || c","out":["a","b","c"]}
+{"fn":"head","arg":"a && b || c","out":"a"}
+{"fn":"clean","arg":"a && b || c","out":"a && b || c"}
+{"fn":"echo","arg":"a && b || c","out":0}
+{"fn":"summary","arg":"a && b || c","out":"a + 2 commands"}
+{"fn":"words","arg":"git status","out":["git","status"]}
+{"fn":"pipetail","arg":"git status","out":"git status"}
+{"fn":"compound","arg":"git status","out":["git status"]}
+{"fn":"head","arg":"git status","out":"git"}
+{"fn":"clean","arg":"git status","out":"git status"}
+{"fn":"echo","arg":"git status","out":0}
+{"fn":"summary","arg":"git status","out":"git status"}
+{"fn":"words","arg":"true","out":["true"]}
+{"fn":"pipetail","arg":"true","out":"true"}
+{"fn":"compound","arg":"true","out":["true"]}
+{"fn":"head","arg":"true","out":"true"}
+{"fn":"clean","arg":"true","out":"true"}
+{"fn":"echo","arg":"true","out":0}
+{"fn":"summary","arg":"true","out":"true"}
+{"fn":"words","arg":"export X=1","out":["export","X=1"]}
+{"fn":"pipetail","arg":"export X=1","out":"export X=1"}
+{"fn":"compound","arg":"export X=1","out":["export X=1"]}
+{"fn":"head","arg":"export X=1","out":"export"}
+{"fn":"clean","arg":"export X=1","out":"export X=1"}
+{"fn":"echo","arg":"export X=1","out":0}
+{"fn":"summary","arg":"export X=1","out":"export X=1"}
+{"fn":"words","arg":"ls -la | tail -3 && echo end","out":["ls","-la","|","tail","-3","&&","echo","end"]}
+{"fn":"pipetail","arg":"ls -la | tail -3 && echo end","out":"ls -la"}
+{"fn":"compound","arg":"ls -la | tail -3 && echo end","out":["ls -la","echo end"]}
+{"fn":"head","arg":"ls -la | tail -3 && echo end","out":"ls"}
+{"fn":"clean","arg":"ls -la | tail -3 && echo end","out":"ls -la | tail -3 && echo end"}
+{"fn":"echo","arg":"ls -la | tail -3 && echo end","out":0}
+{"fn":"summary","arg":"ls -la | tail -3 && echo end","out":"ls -la + 1 command"}
+{"fn":"words","arg":"python -c 'import os; print(1)'","out":["python","-c","'import os; print(1)'"]}
+{"fn":"pipetail","arg":"python -c 'import os; print(1)'","out":"python -c 'import os; print(1)'"}
+{"fn":"compound","arg":"python -c 'import os; print(1)'","out":["python -c 'import os; print(1)'"]}
+{"fn":"head","arg":"python -c 'import os; print(1)'","out":"python"}
+{"fn":"clean","arg":"python -c 'import os; print(1)'","out":"python -c 'import os; print(1)'"}
+{"fn":"echo","arg":"python -c 'import os; print(1)'","out":0}
+{"fn":"summary","arg":"python -c 'import os; print(1)'","out":"python -c 'import os; print(1)'"}
+{"fn":"words","arg":"echo \"unterminated","out":["echo","\"unterminated"]}
+{"fn":"pipetail","arg":"echo \"unterminated","out":"echo \"unterminated"}
+{"fn":"compound","arg":"echo \"unterminated","out":["echo \"unterminated"]}
+{"fn":"head","arg":"echo \"unterminated","out":"echo"}
+{"fn":"clean","arg":"echo \"unterminated","out":"echo \"unterminated"}
+{"fn":"echo","arg":"echo \"unterminated","out":0}
+{"fn":"summary","arg":"echo \"unterminated","out":"echo \"unterminated"}
+{"fn":"words","arg":"echo 'a; b'; ls","out":["echo","'a; b';","ls"]}
+{"fn":"pipetail","arg":"echo 'a; b'; ls","out":"echo 'a; b'; ls"}
+{"fn":"compound","arg":"echo 'a; b'; ls","out":["echo 'a; b'","ls"]}
+{"fn":"head","arg":"echo 'a; b'; ls","out":"echo"}
+{"fn":"clean","arg":"echo 'a; b'; ls","out":"echo 'a; b'; ls"}
+{"fn":"echo","arg":"echo 'a; b'; ls","out":0}
+{"fn":"summary","arg":"echo 'a; b'; ls","out":"echo 'a; b' + 1 command"}
+{"fn":"http_url","arg":"https://x.com/p","out":"https://x.com/p"}
+{"fn":"http_url","arg":"HTTP://X.COM","out":"HTTP://X.COM"}
+{"fn":"http_url","arg":"http://","out":null}
+{"fn":"http_url","arg":"ftp://x.com","out":null}
+{"fn":"http_url","arg":"http://[::1]:8080/","out":"http://[::1]:8080/"}
+{"fn":"http_url","arg":"http://[bad/","out":null}
+{"fn":"http_url","arg":"  http://x  ","out":"  http://x  "}
+{"fn":"http_url","arg":"http:///path","out":null}
+{"fn":"hex_rgb","arg":"#Ef5350","out":"[239,83,80]"}
+{"fn":"hex_rgb","arg":"#000000","out":"[0,0,0]"}
+{"fn":"hex_rgb","arg":"#ffffff","out":"[255,255,255]"}
+{"fn":"hex_rgb","arg":"#4caf50","out":"[76,175,80]"}
+{"fn":"hex_rgb","arg":"#102030","out":"[16,32,48]"}
+{"fn":"fg","r":1,"g":2,"b":3,"dominant":0,"out":"\u001b[38;2;1;2;3m"}
+{"fn":"fg","r":255,"g":255,"b":255,"dominant":0,"out":"\u001b[38;2;255;255;255m"}
+{"fn":"fg","r":0,"g":0,"b":0,"dominant":0,"out":"\u001b[38;2;0;0;0m"}
+{"fn":"tinted_bg","r":239,"g":83,"b":80,"dominant":0,"out":"\u001b[38;2;255;255;255;48;2;119;20;20m"}
+{"fn":"tinted_bg","r":10,"g":10,"b":10,"dominant":1,"out":"\u001b[38;2;255;255;255;48;2;10;20;10m"}
+{"fn":"tinted_bg","r":76,"g":175,"b":80,"dominant":1,"out":"\u001b[38;2;255;255;255;48;2;19;87;20m"}
+{"fn":"scan_quoted","arg":"a 'b c' d","out":"[[0,\"a\",false],[1,\" \",false],[2,\"'\",true],[3,\"b\",true],[4,\" \",true],[5,\"c\",true],[6,\"'\",true],[7,\" \",false],[8,\"d\",false]]"}
+{"fn":"scan_quoted","arg":"x \"y\" z","out":"[[0,\"x\",false],[1,\" \",false],[2,\"\\\"\",true],[3,\"y\",true],[4,\"\\\"\",true],[5,\" \",false],[6,\"z\",false]]"}
+{"fn":"scan_quoted","arg":"a\\'b","out":"[[0,\"a\",false],[1,\"\\\\\",false],[2,\"'\",true],[3,\"b\",true]]"}
+{"fn":"scan_quoted","arg":"'unterminated","out":"[[0,\"'\",true],[1,\"u\",true],[2,\"n\",true],[3,\"t\",true],[4,\"e\",true],[5,\"r\",true],[6,\"m\",true],[7,\"i\",true],[8,\"n\",true],[9,\"a\",true],[10,\"t\",true],[11,\"e\",true],[12,\"d\",true]]"}
+{"fn":"scan_quoted","arg":"''","out":"[[0,\"'\",true],[1,\"'\",true]]"}
+{"fn":"scan_quoted","arg":"","out":"[]"}
+{"fn":"verbose_tool_args_text","arg":"{\"a\": 1, \"b\": \"x\"}","max_len":0,"code_block":0,"out":"{\"a\": 1, \"b\": \"x\"}"}
+{"fn":"verbose_tool_args_text","arg":"{\"a\": 1}","max_len":0,"code_block":1,"out":"```\n{\"a\": 1}\n```"}
+{"fn":"verbose_tool_args_text","arg":"{\"s\": \"line1\\nline2\\ttab\"}","max_len":0,"code_block":1,"out":"```\n{\"s\": \"line1\nline2\ttab\"}\n```"}
+{"fn":"verbose_tool_args_text","arg":"{\"s\": \"a```b\"}","max_len":0,"code_block":1,"out":"{\"s\": \"a```b\"}"}
+{"fn":"verbose_tool_args_text","arg":"{\"f\": 0.5}","max_len":0,"code_block":0,"out":"{\"f\": 0.5}"}
+{"fn":"verbose_tool_args_text","arg":"{\"long\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}","max_len":10,"code_block":0,"out":"{\"long\"..."}
+{"fn":"verbose_tool_args_text","arg":"{\"u\": \"héllo→\"}","max_len":0,"code_block":0,"out":"{\"u\": \"héllo→\"}"}
+{"fn":"delegate_task_goals","arg":"[{\"goal\": \"do  thing\"}, {\"goal\": null}, {\"nope\": 1}, \"str\", {\"goal\": \"\"}]","per_goal_len":40,"out":"[\"do thing\",\"?\",\"?\",\"?\"]"}
+{"fn":"delegate_task_goals","arg":"[{\"goal\": 123}, {\"goal\": true}]","per_goal_len":40,"out":"[\"123\",\"True\"]"}
+{"fn":"delegate_task_goals","arg":"\"notlist\"","per_goal_len":40,"out":"[]"}
+{"fn":"delegate_task_goals","arg":"[]","per_goal_len":40,"out":"[]"}
+{"fn":"delegate_task_goals","arg":"[{\"goal\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}]","per_goal_len":10,"out":"[\"aaaaaaa...\"]"}
+{"fn":"delegate_action_preview","arg":"{\"action\": \" LIST \", \"subagent_id\": \" s1 \"}","out":"list s1"}
+{"fn":"delegate_action_preview","arg":"{\"action\": \"spawn\"}","out":null}
+{"fn":"delegate_action_preview","arg":"{}","out":null}
+{"fn":"delegate_action_preview","arg":"{\"action\": \"stop\", \"subagent_id\": \"s9\"}","out":"stop s9"}
+{"fn":"preview_browser_exec","arg":"{\"code\": \"# Step label\\nprint(1)\"}","max_len":0,"out":"Step label"}
+{"fn":"preview_browser_exec","arg":"{\"code\": \"print( 1 )\\nprint(2)\"}","max_len":0,"out":"print( 1 ) print(2)"}
+{"fn":"preview_browser_exec","arg":"{}","max_len":0,"out":null}
+{"fn":"preview_browser_exec","arg":"{\"code\": \"# xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}","max_len":0,"out":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"}
+{"fn":"preview_browser_exec","arg":"{\"code\": \"# yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"}","max_len":0,"out":"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"}
+{"fn":"preview_browser_exec","arg":"{\"code\": \"# yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"}","max_len":0,"out":"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"}
+{"fn":"preview_delegate_task","arg":"{\"tasks\": [{\"goal\": \"a\"}, {\"goal\": \"b\"}]}","max_len":0,"out":"2 tasks: a | b"}
+{"fn":"preview_delegate_task","arg":"{\"tasks\": [\"x\", \"y\"]}","max_len":0,"out":"2 parallel tasks"}
+{"fn":"preview_delegate_task","arg":"{\"goal\": \"single  goal\"}","max_len":0,"out":"single goal"}
+{"fn":"preview_delegate_task","arg":"{\"goal\": null}","max_len":0,"out":null}
+{"fn":"preview_delegate_task","arg":"{\"action\": \"stop\", \"subagent_id\": \"s9\"}","max_len":0,"out":"stop s9"}
+{"fn":"preview_process_manage","arg":"{\"action\": \"wait\", \"session_id\": \"abcdefghijklmnopqrst\", \"data\": \"hello  world\\nx\", \"timeout\": 30}","max_len":0,"out":"wait abcdefghijklmnop \"hello world x\" 30s"}
+{"fn":"preview_process_manage","arg":"{\"action\": \"poll\"}","max_len":0,"out":"poll"}
+{"fn":"preview_process_manage","arg":"{}","max_len":0,"out":null}
+{"fn":"preview_process_manage","arg":"{\"action\": \"wait\", \"timeout\": 2.5}","max_len":0,"out":"wait 2.5s"}
+{"fn":"preview_process_manage","arg":"{\"action\": \"send\", \"session_id\": \"s\", \"data\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}","max_len":0,"out":"send s \"xxxxxxxxxxxxxxxxxxxx\""}
+{"fn":"preview_todo_list","arg":"{\"todos\": [1, 2]}","max_len":0,"out":"planning 2 task(s)"}
+{"fn":"preview_todo_list","arg":"{\"todos\": [1], \"merge\": true}","max_len":0,"out":"updating 1 task(s)"}
+{"fn":"preview_todo_list","arg":"{}","max_len":0,"out":"reading task list"}
+{"fn":"preview_todo_list","arg":"{\"todos\": []}","max_len":0,"out":"planning 0 task(s)"}
+{"fn":"preview_read_file","arg":"{\"path\": \"C:/Users/x/y.txt\"}","max_len":0,"out":"y.txt"}
+{"fn":"preview_read_file","arg":"{\"path\": \"/a/b/c.py\", \"offset\": 5, \"limit\": 10}","max_len":0,"out":"c.py L5-14"}
+{"fn":"preview_read_file","arg":"{\"path\": \"dir/\"}","max_len":0,"out":"dir"}
+{"fn":"preview_read_file","arg":"{\"path\": \".\"}","max_len":0,"out":"."}
+{"fn":"preview_read_file","arg":"{\"filepath\": \"x\\\\y\\\\z.md\"}","max_len":0,"out":"z.md"}
+{"fn":"preview_read_file","arg":"{\"path\": \"\"}","max_len":0,"out":null}
+{"fn":"preview_memory","arg":"{\"target\": \"user\", \"operations\": [{\"action\": \"add\", \"content\": \"a  b\"}, {\"action\": \"remove\"}]}","max_len":0,"out":"+user: \"a b\" (1 more)"}
+{"fn":"preview_memory","arg":"{\"target\": \"m\", \"action\": \"replace\", \"old_text\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}","max_len":0,"out":"~m: \"xxxxxxxxxxxxxxxxxxxx\""}
+{"fn":"preview_memory","arg":"{\"action\": \"remove\", \"target\": \"t\"}","max_len":0,"out":"-t: \"<missing old_text>\""}
+{"fn":"preview_memory","arg":"{\"action\": \"search\"}","max_len":0,"out":"search"}
+{"fn":"preview_memory","arg":"{\"target\": \"t\", \"operations\": [{\"action\": \"add\", \"content\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}]}","max_len":0,"out":"+t: \"xxxxxxxxxxxxxxxxxxxxxxxxx...\""}
+{"fn":"preview_memory","arg":"{}","max_len":0,"out":""}
+{"fn":"preview_send_message","arg":"{\"target\": \"telegram\", \"message\": \"hi  there\"}","max_len":0,"out":"to telegram: \"hi there\""}
+{"fn":"preview_send_message","arg":"{}","max_len":0,"out":"to ?: \"\""}
+{"fn":"preview_send_message","arg":"{\"target\": \"slack\", \"message\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}","max_len":0,"out":"to slack: \"aaaaaaaaaaaaaaaaa...\""}
+{"fn":"preview_skill_view","arg":"{\"name\": \"my skill\", \"file_path\": \"refs/a.md\"}","max_len":0,"out":"my skill → refs/a.md"}
+{"fn":"preview_skill_view","arg":"{\"file_path\": \"x.md\"}","max_len":0,"out":"x.md"}
+{"fn":"preview_skill_view","arg":"{}","max_len":0,"out":null}
+{"fn":"preview_skill_view","arg":"{\"name\": \"a  b\"}","max_len":5,"out":"a b"}
+{"fn":"preview_skill_view","arg":"{\"name\": \"\", \"file_path\": \"f.md\"}","max_len":0,"out":"f.md"}
+{"fn":"preview_clarify","arg":"{\"questions\": [{\"question\": \"which  one?\"}]}","max_len":0,"out":"which one?"}
+{"fn":"preview_clarify","arg":"{\"questions\": []}","max_len":0,"out":null}
+{"fn":"preview_clarify","arg":"{}","max_len":0,"out":null}
+{"fn":"preview_clarify","arg":"{\"questions\": [\"notdict\"]}","max_len":0,"out":null}
+{"fn":"primary_arg_preview","tool":"web_search","arg":"{\"query\": \"hello  world\"}","max_len":0,"out":"hello world"}
+{"fn":"primary_arg_preview","tool":"web_extract","arg":"{\"urls\": [\"http://a\", \"http://b\"]}","max_len":0,"out":"http://a"}
+{"fn":"primary_arg_preview","tool":"web_extract","arg":"{\"urls\": []}","max_len":0,"out":null}
+{"fn":"primary_arg_preview","tool":"read_file","arg":"{\"path\": true}","max_len":0,"out":"True"}
+{"fn":"primary_arg_preview","tool":"unknown_tool","arg":"{\"text\": \"fallback\"}","max_len":0,"out":"fallback"}
+{"fn":"primary_arg_preview","tool":"read_file","arg":"{\"path\": {\"k\": 1}}","max_len":0,"out":"{'k': 1}"}
+{"fn":"tool_verb","arg":"web_search","out":"Searching the web"}
+{"fn":"tool_verb","arg":"terminal","out":"Running"}
+{"fn":"tool_verb","arg":"memory","out":"Updating memory"}
+{"fn":"tool_verb","arg":"nope","out":null}
+{"fn":"tool_verb","arg":"skill_manage","out":"Updating skill"}
+{"fn":"bridge_generating_phrase","arg":"tool_call","friendly":1,"out":"a tool call"}
+{"fn":"bridge_generating_phrase","arg":"tool_search","friendly":1,"out":"a tool search"}
+{"fn":"bridge_generating_phrase","arg":"tool_describe","friendly":1,"out":"tool details"}
+{"fn":"bridge_generating_phrase","arg":"terminal","friendly":1,"out":null}
+{"fn":"bridge_generating_phrase","arg":"tool_call","friendly":0,"out":null}
+{"fn":"degraded_suffix","arg":"{}","out":" [terminal backend unavailable]"}
+{"fn":"degraded_suffix","arg":"{\"reason\": \"docker down\", \"retry_hint\": \"start it\"}","out":" [docker down — start it]"}
+{"fn":"degraded_suffix","arg":"{\"error\": \"e\", \"retry_hint\": \"  h  \"}","out":" [e — h]"}
+{"fn":"degraded_suffix","arg":"{\"reason\": \"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\"}","out":" [rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr...]"}
+{"fn":"is_neutral_failure","tool":"skill_manage","arg":"{\"error\": \"too big\"}","out":true}
+{"fn":"is_neutral_failure","tool":"skill_manage","arg":"{\"error\": \"ROLLBACK FAILED\"}","out":false}
+{"fn":"is_neutral_failure","tool":"skill_manage","arg":"\"plain text\"","out":true}
+{"fn":"is_neutral_failure","tool":"skill_manage","arg":"null","out":true}
+{"fn":"is_neutral_failure","tool":"terminal","arg":"\"x\"","out":false}
+{"fn":"is_neutral_failure","tool":"skill_manage","arg":"{\"error\": null}","out":true}
+{"fn":"domain","arg":"https://a.com/x/y","out":"a.com"}
+{"fn":"domain","arg":"http://b.org","out":"b.org"}
+{"fn":"domain","arg":"plain","out":"plain"}
+{"fn":"domain","arg":"http://https://x","out":"x"}
+{"fn":"cute_trunc","arg":"abcdef","limit":0,"out":"abcdef"}
+{"fn":"cute_trunc","arg":"abcdef","limit":5,"out":"ab..."}
+{"fn":"cute_trunc","arg":"ab","limit":5,"out":"ab"}
+{"fn":"cute_path","arg":"abcdefghij","limit":5,"out":"...ij"}
+{"fn":"cute_path","arg":"abcdefghij","limit":2,"out":".."}
+{"fn":"cute_path","arg":"abc","limit":0,"out":"abc"}

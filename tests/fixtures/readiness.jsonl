@@ -1,37 +1,37 @@
-{"family": "sdb", "case": 0, "exists": 0, "corrupt": 0, "error": null, "out": {"status": "ok", "detail": "not initialized"}}
-{"family": "sdb", "case": 1, "exists": 1, "corrupt": 0, "error": null, "out": {"status": "ok"}}
-{"family": "sdb", "case": 2, "exists": 1, "corrupt": 1, "error": null, "out": {"status": "degraded", "detail": "corrupt"}}
-{"family": "sdb", "case": 3, "exists": 1, "corrupt": 0, "error": "corrupt", "out": {"status": "degraded", "detail": "corrupt"}}
-{"family": "sdb", "case": 4, "exists": 1, "corrupt": 0, "error": "OperationalError", "out": {"status": "degraded", "detail": "OperationalError"}}
-{"family": "sdb", "case": 5, "exists": 1, "corrupt": 0, "error": "", "out": {"status": "ok"}}
-{"family": "sdb", "case": 6, "exists": 0, "corrupt": 1, "error": "corrupt", "out": {"status": "ok", "detail": "not initialized"}}
-{"family": "cfg", "case": 0, "exists": 0, "backend": 0, "exc": null, "mapping": 1, "out": {"status": "ok", "detail": "using defaults"}}
-{"family": "cfg", "case": 1, "exists": 1, "backend": 0, "exc": null, "mapping": 1, "out": {"status": "ok"}}
-{"family": "cfg", "case": 2, "exists": 1, "backend": 1, "exc": null, "mapping": 1, "out": {"status": "degraded", "detail": "config backend unavailable"}}
-{"family": "cfg", "case": 3, "exists": 1, "backend": 0, "exc": "TypeError", "mapping": 1, "out": {"status": "degraded", "detail": "invalid config (TypeError)"}}
-{"family": "cfg", "case": 4, "exists": 1, "backend": 0, "exc": "ConfigBackendUnavailable", "mapping": 0, "out": {"status": "degraded", "detail": "invalid config (ConfigBackendUnavailable)"}}
-{"family": "cfg", "case": 5, "exists": 1, "backend": 0, "exc": null, "mapping": 0, "out": {"status": "degraded", "detail": "top level is not a mapping"}}
-{"family": "dsk", "case": 0, "used": 90.0, "free": 1, "error": null, "out": {"status": "degraded", "used_percent": 90.0, "free_bytes": 1}}
-{"family": "dsk", "case": 1, "used": 89.3, "free": 2048, "error": null, "out": {"status": "ok", "used_percent": 89.3, "free_bytes": 2048}}
-{"family": "dsk", "case": 2, "used": 0.0, "free": 1048576, "error": null, "out": {"status": "ok", "used_percent": 0.0, "free_bytes": 1048576}}
-{"family": "dsk", "case": 3, "used": 42.5, "free": 8, "error": null, "out": {"status": "ok", "used_percent": 42.5, "free_bytes": 8}}
-{"family": "dsk", "case": 4, "used": 12.0, "free": 64, "error": "PermissionError", "out": {"status": "degraded", "detail": "PermissionError"}}
-{"family": "gw", "case": 0, "state": "running", "platforms": "{\"telegram\":{\"state\":\"connected\"},\"discord\":{\"state\":\"OK\"}}", "out": {"status": "ok", "state": "running", "connected_platforms": 2, "platforms": 2}}
-{"family": "gw", "case": 1, "state": "draining", "platforms": "{\"telegram\":{\"state\":\"disconnected\"}}", "out": {"status": "ok", "state": "draining", "connected_platforms": 0, "platforms": 1}}
-{"family": "gw", "case": 2, "state": "stopped", "platforms": "{\"slack\":{\"status\":\"running\"},\"webhook\":{}}", "out": {"status": "degraded", "state": "stopped", "connected_platforms": 1, "platforms": 2}}
-{"family": "gw", "case": 3, "state": "unknown", "platforms": null, "out": {"status": "degraded", "state": "unknown", "connected_platforms": 0, "platforms": 0}}
-{"family": "gw", "case": 4, "state": "running", "platforms": "[]", "out": {"status": "ok", "state": "running", "connected_platforms": 0, "platforms": 0}}
-{"family": "gw", "case": 5, "state": "ok", "platforms": "{\"a\":{\"state\":\"connected\"},\"b\":{\"state\":\"unknown\"},\"c\":42}", "out": {"status": "degraded", "state": "ok", "connected_platforms": 1, "platforms": 3}}
-{"family": "ss", "case": 0, "db_detail": "corrupt", "db_status": "degraded", "store": "ok", "out": {"status": "unavailable", "detail": "corrupt"}}
-{"family": "ss", "case": 1, "db_detail": "", "db_status": "ok", "store": "ok", "out": {"status": "ok"}}
-{"family": "ss", "case": 2, "db_detail": "", "db_status": "ok", "store": "unavailable", "out": {"status": "unavailable"}}
-{"family": "ss", "case": 3, "db_detail": "", "db_status": "ok", "store": "retrying", "out": {"status": "retrying"}}
-{"family": "ss", "case": 4, "db_detail": "", "db_status": "ok", "store": "unknown", "out": {"status": "ok"}}
-{"family": "ss", "case": 5, "db_detail": "", "db_status": "degraded", "store": "unknown", "out": {"status": "unavailable"}}
-{"family": "ss", "case": 6, "db_detail": "", "db_status": "", "store": "", "out": {"status": "unavailable"}}
-{"family": "ss", "case": 7, "db_detail": "corrupt", "db_status": "", "store": "running", "out": {"status": "unavailable", "detail": "corrupt"}}
-{"family": "ov", "case": 0, "arr": [], "out": "ok"}
-{"family": "ov", "case": 1, "arr": [{"status": "ok"}, {"status": "ok"}], "out": "ok"}
-{"family": "ov", "case": 2, "arr": [{"status": "ok"}, {"status": "degraded"}], "out": "degraded"}
-{"family": "ov", "case": 3, "arr": [{"status": "degraded"}], "out": "degraded"}
-{"family": "ov", "case": 4, "arr": [{"status": "ok"}, "junk"], "out": "degraded"}
+{"family":"sdb","case":0,"exists":0,"corrupt":0,"error":null,"out":{"status":"ok","detail":"not initialized"}}
+{"family":"sdb","case":1,"exists":1,"corrupt":0,"error":null,"out":{"status":"ok"}}
+{"family":"sdb","case":2,"exists":1,"corrupt":1,"error":null,"out":{"status":"degraded","detail":"corrupt"}}
+{"family":"sdb","case":3,"exists":1,"corrupt":0,"error":"corrupt","out":{"status":"degraded","detail":"corrupt"}}
+{"family":"sdb","case":4,"exists":1,"corrupt":0,"error":"OperationalError","out":{"status":"degraded","detail":"OperationalError"}}
+{"family":"sdb","case":5,"exists":1,"corrupt":0,"error":"","out":{"status":"ok"}}
+{"family":"sdb","case":6,"exists":0,"corrupt":1,"error":"corrupt","out":{"status":"ok","detail":"not initialized"}}
+{"family":"cfg","case":0,"exists":0,"backend":0,"exc":null,"mapping":1,"out":{"status":"ok","detail":"using defaults"}}
+{"family":"cfg","case":1,"exists":1,"backend":0,"exc":null,"mapping":1,"out":{"status":"ok"}}
+{"family":"cfg","case":2,"exists":1,"backend":1,"exc":null,"mapping":1,"out":{"status":"degraded","detail":"config backend unavailable"}}
+{"family":"cfg","case":3,"exists":1,"backend":0,"exc":"TypeError","mapping":1,"out":{"status":"degraded","detail":"invalid config (TypeError)"}}
+{"family":"cfg","case":4,"exists":1,"backend":0,"exc":"ConfigBackendUnavailable","mapping":0,"out":{"status":"degraded","detail":"invalid config (ConfigBackendUnavailable)"}}
+{"family":"cfg","case":5,"exists":1,"backend":0,"exc":null,"mapping":0,"out":{"status":"degraded","detail":"top level is not a mapping"}}
+{"family":"dsk","case":0,"used":90.0,"free":1,"error":null,"out":{"status":"degraded","used_percent":90.0,"free_bytes":1}}
+{"family":"dsk","case":1,"used":89.3,"free":2048,"error":null,"out":{"status":"ok","used_percent":89.3,"free_bytes":2048}}
+{"family":"dsk","case":2,"used":0.0,"free":1048576,"error":null,"out":{"status":"ok","used_percent":0.0,"free_bytes":1048576}}
+{"family":"dsk","case":3,"used":42.5,"free":8,"error":null,"out":{"status":"ok","used_percent":42.5,"free_bytes":8}}
+{"family":"dsk","case":4,"used":12.0,"free":64,"error":"PermissionError","out":{"status":"degraded","detail":"PermissionError"}}
+{"family":"gw","case":0,"state":"running","platforms":"{\"telegram\":{\"state\":\"connected\"},\"discord\":{\"state\":\"OK\"}}","out":{"status":"ok","state":"running","connected_platforms":2,"platforms":2}}
+{"family":"gw","case":1,"state":"draining","platforms":"{\"telegram\":{\"state\":\"disconnected\"}}","out":{"status":"ok","state":"draining","connected_platforms":0,"platforms":1}}
+{"family":"gw","case":2,"state":"stopped","platforms":"{\"slack\":{\"status\":\"running\"},\"webhook\":{}}","out":{"status":"degraded","state":"stopped","connected_platforms":1,"platforms":2}}
+{"family":"gw","case":3,"state":"unknown","platforms":null,"out":{"status":"degraded","state":"unknown","connected_platforms":0,"platforms":0}}
+{"family":"gw","case":4,"state":"running","platforms":"[]","out":{"status":"ok","state":"running","connected_platforms":0,"platforms":0}}
+{"family":"gw","case":5,"state":"ok","platforms":"{\"a\":{\"state\":\"connected\"},\"b\":{\"state\":\"unknown\"},\"c\":42}","out":{"status":"degraded","state":"ok","connected_platforms":1,"platforms":3}}
+{"family":"ss","case":0,"db_detail":"corrupt","db_status":"degraded","store":"ok","out":{"status":"unavailable","detail":"corrupt"}}
+{"family":"ss","case":1,"db_detail":"","db_status":"ok","store":"ok","out":{"status":"ok"}}
+{"family":"ss","case":2,"db_detail":"","db_status":"ok","store":"unavailable","out":{"status":"unavailable"}}
+{"family":"ss","case":3,"db_detail":"","db_status":"ok","store":"retrying","out":{"status":"retrying"}}
+{"family":"ss","case":4,"db_detail":"","db_status":"ok","store":"unknown","out":{"status":"ok"}}
+{"family":"ss","case":5,"db_detail":"","db_status":"degraded","store":"unknown","out":{"status":"unavailable"}}
+{"family":"ss","case":6,"db_detail":"","db_status":"","store":"","out":{"status":"unavailable"}}
+{"family":"ss","case":7,"db_detail":"corrupt","db_status":"","store":"running","out":{"status":"unavailable","detail":"corrupt"}}
+{"family":"ov","case":0,"arr":[],"out":"ok"}
+{"family":"ov","case":1,"arr":[{"status":"ok"},{"status":"ok"}],"out":"ok"}
+{"family":"ov","case":2,"arr":[{"status":"ok"},{"status":"degraded"}],"out":"degraded"}
+{"family":"ov","case":3,"arr":[{"status":"degraded"}],"out":"degraded"}
+{"family":"ov","case":4,"arr":[{"status":"ok"},"junk"],"out":"degraded"}

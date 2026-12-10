@@ -1,10 +1,10 @@
-{"case": "turn_clear", "agent_null": true, "started_zero": true, "lease_null": true, "lease_token_kept": true, "lease_gen_kept": true}
-{"case": "conv_clear", "model_null": true, "tier_unset": true, "last_empty": true, "queued_empty": true}
-{"case": "view_getset", "get_val": "A", "rc_ok": true, "contains": true, "miss_null": true, "contains_miss": true}
-{"case": "view_del", "del_ok": true, "after_del_absent": true, "del_absent_rc": 1}
-{"case": "view_iter", "count": 3, "key0": "k1", "key1": "k2", "key2": "k3"}
-{"case": "view_clear", "c1": true, "c2": true}
-{"case": "service_tier", "def_present": false, "set_present": true, "unset_present": false}
-{"case": "zero_presence", "model_def": false, "model_set": true, "gen_def": false, "gen_set": true}
-{"case": "lease_view", "set_ok": true, "get_val": "TOK", "miss_null": true, "contains_ok": true, "contains_bad": true, "iter_count": 1}
-{"case": "lease_del", "del_ok": true, "after_absent": true, "del_absent_rc": 1}
+{"case":"turn_clear","agent_null":true,"started_zero":true,"lease_null":true,"lease_token_kept":true,"lease_gen_kept":true}
+{"case":"conv_clear","model_null":true,"tier_unset":true,"last_empty":true,"queued_empty":true}
+{"case":"view_getset","get_val":"A","rc_ok":true,"contains":true,"miss_null":true,"contains_miss":true}
+{"case":"view_del","del_ok":true,"after_del_absent":true,"del_absent_rc":1}
+{"case":"view_iter","count":3,"key0":"k1","key1":"k2","key2":"k3"}
+{"case":"view_clear","c1":true,"c2":true}
+{"case":"service_tier","def_present":false,"set_present":true,"unset_present":false}
+{"case":"zero_presence","model_def":false,"model_set":true,"gen_def":false,"gen_set":true}
+{"case":"lease_view","set_ok":true,"get_val":"TOK","miss_null":true,"contains_ok":true,"contains_bad":true,"iter_count":1}
+{"case":"lease_del","del_ok":true,"after_absent":true,"del_absent_rc":1}

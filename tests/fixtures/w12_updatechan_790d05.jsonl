@@ -1,17 +1,17 @@
-{"func": "is_canary_tag", "out": true, "case": "canary-valid", "tag": "canary.20260101T123456Z-v1.2.3"}
-{"func": "is_canary_tag", "out": true, "case": "canary-spaces", "tag": "  canary.20261231T235959Z-v12.34.567  "}
-{"func": "is_canary_tag", "out": false, "case": "canary-leading-zero", "tag": "canary.20260101T123456Z-v01.2.3"}
-{"func": "is_canary_tag", "out": false, "case": "canary-stable-no-suffix", "tag": "v1.2.3"}
-{"func": "is_canary_tag", "out": false, "case": "canary-empty", "tag": ""}
-{"func": "is_canary_tag", "out": false, "case": "canary-bad-major-4digits", "tag": "canary.20260101T123456Z-v1234.2.3"}
-{"func": "is_canary_tag", "out": false, "case": "canary-retired-shape", "tag": "v1.2.3+canary.20260101T123456Z"}
-{"func": "canary_timestamp", "out": "20260101T123456Z", "case": "timestamp-valid", "tag": "canary.20260101T123456Z-v1.2.3"}
-{"func": "canary_timestamp", "out": null, "case": "timestamp-invalid", "tag": "v1.2.3"}
-{"func": "canary_timestamp", "out": null, "case": "timestamp-retired-shape", "tag": "v1.2.3+canary.20260101T123456Z"}
-{"func": "canary_tag_for_date", "out": "canary.20260101T123456Z-v1.2.3", "case": "tag-for-date-v", "version": "v1.2.3", "date_utc": "20260101T123456Z"}
-{"func": "canary_tag_for_date", "out": "canary.20260101T000000Z-v1.2.3", "case": "tag-for-date-no-v", "version": "1.2.3", "date_utc": "20260101T000000Z"}
-{"func": "canary_tag_for_date", "out": null, "case": "tag-for-date-bad-date", "version": "v1.2.3", "date_utc": "20260101T12345Z"}
-{"func": "canary_tag_for_date", "out": null, "case": "tag-for-date-bad-version", "version": "v01.2.3", "date_utc": "20260101T123456Z"}
+{"func":"is_canary_tag","out":true,"case":"canary-valid","tag":"canary.20260101T123456Z-v1.2.3"}
+{"func":"is_canary_tag","out":true,"case":"canary-spaces","tag":"  canary.20261231T235959Z-v12.34.567  "}
+{"func":"is_canary_tag","out":false,"case":"canary-leading-zero","tag":"canary.20260101T123456Z-v01.2.3"}
+{"func":"is_canary_tag","out":false,"case":"canary-stable-no-suffix","tag":"v1.2.3"}
+{"func":"is_canary_tag","out":false,"case":"canary-empty","tag":""}
+{"func":"is_canary_tag","out":false,"case":"canary-bad-major-4digits","tag":"canary.20260101T123456Z-v1234.2.3"}
+{"func":"is_canary_tag","out":false,"case":"canary-retired-shape","tag":"v1.2.3+canary.20260101T123456Z"}
+{"func":"canary_timestamp","out":"20260101T123456Z","case":"timestamp-valid","tag":"canary.20260101T123456Z-v1.2.3"}
+{"func":"canary_timestamp","out":null,"case":"timestamp-invalid","tag":"v1.2.3"}
+{"func":"canary_timestamp","out":null,"case":"timestamp-retired-shape","tag":"v1.2.3+canary.20260101T123456Z"}
+{"func":"canary_tag_for_date","out":"canary.20260101T123456Z-v1.2.3","case":"tag-for-date-v","version":"v1.2.3","date_utc":"20260101T123456Z"}
+{"func":"canary_tag_for_date","out":"canary.20260101T000000Z-v1.2.3","case":"tag-for-date-no-v","version":"1.2.3","date_utc":"20260101T000000Z"}
+{"func":"canary_tag_for_date","out":null,"case":"tag-for-date-bad-date","version":"v1.2.3","date_utc":"20260101T12345Z"}
+{"func":"canary_tag_for_date","out":null,"case":"tag-for-date-bad-version","version":"v01.2.3","date_utc":"20260101T123456Z"}
 {"func":"install_records","out":{"a1":{"channel":"canary"}},"case":"records-nested","config":{"update":{"installs":{"a1":{"channel":"canary"}}},"other":1}}
 {"func":"install_records","out":{},"case":"records-update-scalar","config":{"update":5}}
 {"func":"install_records","out":{},"case":"records-list","config":[1,2,3]}

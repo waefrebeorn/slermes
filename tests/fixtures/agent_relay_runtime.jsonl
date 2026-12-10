@@ -1,87 +1,87 @@
-{"case": "session_id", "in": "abc", "out": "abc"}
-{"case": "session_id", "in": "", "out": ""}
-{"case": "session_id", "in": null, "out": ""}
-{"case": "profile_key", "out": "C:\\Users\\eman5\\AppData\\Local\\hermes"}
-{"case": "profile_key_stable", "out": true}
-{"case": "noop_available", "out": false}
-{"case": "noop_managed", "out": false}
-{"case": "noop_managed_after_retain", "out": false}
-{"case": "noop_intercepts", "out": "{\"a\":1,\"b\":\"x\"}"}
-{"case": "runtime_profile", "out": "/tmp/profile-a"}
-{"case": "runtime_id_len", "out": 0}
-{"case": "managed_initial", "out": false}
-{"case": "managed_after_c1", "out": true}
-{"case": "managed_after_release_c1", "out": true}
-{"case": "managed_after_release_all", "out": false}
-{"case": "managed_after_bogus_release", "out": false}
-{"case": "ensure_session_id", "out": "sess-1"}
-{"case": "ensure_session_handle_null", "out": true}
-{"case": "ensure_session_empty_id", "out": true}
-{"case": "ensure_session_idempotent", "out": true}
-{"case": "get_session_found", "out": true}
-{"case": "get_session_missing", "out": true}
-{"case": "get_session_handle_missing", "out": true}
-{"case": "subagent_child_id", "out": null}
-{"case": "subagent_parent_id", "out": null}
-{"case": "subagent_self_parent", "out": true}
-{"case": "subagent_empty", "out": true}
-{"case": "subagent_after_unregister", "out": true}
-{"case": "after_close", "out": true}
-{"case": "close_unknown_ok", "out": true}
-{"case": "intercepts_no_backend", "out": "{\"path\":\"/tmp/x\"}"}
-{"case": "intercepts_managed_no_backend", "out": "{\"path\":\"/tmp/x\"}"}
-{"case": "emit_mark_no_backend", "out": false}
-{"case": "registry_same_profile_identity", "out": true}
-{"case": "registry_distinct_profiles", "out": true}
-{"case": "registry_host_available", "out": false}
-{"case": "registry_host_profile", "out": "/tmp/p1"}
-{"case": "registry_host_runtime_null", "out": true}
-{"case": "registry_no_create", "out": true}
-{"case": "registry_after_shutdown_profile", "out": true}
-{"case": "registry_other_profile_survives", "out": true}
-{"case": "registry_after_shutdown_all", "out": true}
-{"case": "no_active_turn_initially", "out": false}
-{"case": "lease_session_id", "out": "conv-1"}
-{"case": "lease_platform", "out": "telegram"}
-{"case": "lease_profile", "out": "/tmp/p1"}
-{"case": "lease_released_initially", "out": false}
-{"case": "lease_not_cached", "out": true}
-{"case": "lease_empty_session", "out": true}
-{"case": "turn_id", "out": "turn-1"}
-{"case": "turn_task_id", "out": "task-9"}
-{"case": "turn_closed_initially", "out": false}
-{"case": "turn_is_current", "out": true}
-{"case": "has_active_turn", "out": true}
-{"case": "has_active_turn_other_conv", "out": false}
-{"case": "turn_generated_id_len", "out": 6}
-{"case": "logical_call_count", "out": 2}
-{"case": "logical_calls_after_finish", "out": 2}
-{"case": "two_turns_active", "out": true}
-{"case": "still_active_after_one_end", "out": true}
-{"case": "has_active_turn_after_end", "out": false}
-{"case": "turn_closed_after_end", "out": true}
-{"case": "current_turn_after_end", "out": false}
-{"case": "generated_turn_id_len", "out": 0}
-{"case": "lease_released_after_release", "out": true}
-{"case": "begin_turn_on_released_lease", "out": true}
-{"case": "active_turn_after_finalize", "out": true}
-{"case": "shutdown_profile_ok", "out": true}
-{"case": "get_runtime_no_create", "out": true}
-{"case": "get_runtime_create", "out": true}
-{"case": "get_host_create_available", "out": false}
-{"case": "get_session_handle_module", "out": true}
-{"case": "module_emit_mark", "out": false}
-{"case": "module_ensure_session", "out": true}
-{"case": "module_run_in_session", "out": false}
-{"case": "module_intercepts", "out": "{\"k\":1}"}
-{"case": "module_intercepts_empty_session", "out": "{\"k\":1}"}
-{"case": "resolve_execution_context", "out": false}
-{"case": "wrapped_error", "rk": "RuntimeError", "rm": "internal error: ValueError: boom", "ck": "ValueError", "cm": "boom", "out": true}
-{"case": "wrapped_error", "rk": "RuntimeError", "rm": "internal error: ValueError: boom", "ck": "TypeError", "cm": "boom", "out": false}
-{"case": "wrapped_error", "rk": "RuntimeError", "rm": "internal error: builtins.ValueError: boom", "ck": "builtins.ValueError", "cm": "boom", "out": true}
-{"case": "wrapped_error", "rk": "ValueError", "rm": "internal error: ValueError: boom", "ck": "ValueError", "cm": "boom", "out": false}
-{"case": "wrapped_error", "rk": "RuntimeError", "rm": "policy denied", "ck": "ValueError", "cm": "boom", "out": false}
-{"case": "wrapped_error", "rk": "ValueError", "rm": "boom", "ck": "ValueError", "cm": "boom", "out": true}
-{"case": "wrapped_error", "rk": "RuntimeError", "rm": "internal error: ValueError: boom trailing", "ck": "ValueError", "cm": "boom", "out": true}
-{"case": "after_reset_no_host", "out": true}
-{"case": "after_reset_no_turn", "out": false}
+{"case":"session_id","in":"abc","out":"abc"}
+{"case":"session_id","in":"","out":""}
+{"case":"session_id","in":null,"out":""}
+{"case":"profile_key","out":"C:\\msys64\\home\\eman5\\.hermes"}
+{"case":"profile_key_stable","out":true}
+{"case":"noop_available","out":false}
+{"case":"noop_managed","out":false}
+{"case":"noop_managed_after_retain","out":false}
+{"case":"noop_intercepts","out":"{\"a\":1,\"b\":\"x\"}"}
+{"case":"runtime_profile","out":"/tmp/profile-a"}
+{"case":"runtime_id_len","out":32}
+{"case":"managed_initial","out":false}
+{"case":"managed_after_c1","out":true}
+{"case":"managed_after_release_c1","out":true}
+{"case":"managed_after_release_all","out":false}
+{"case":"managed_after_bogus_release","out":false}
+{"case":"ensure_session_id","out":"sess-1"}
+{"case":"ensure_session_handle_null","out":true}
+{"case":"ensure_session_empty_id","out":true}
+{"case":"ensure_session_idempotent","out":true}
+{"case":"get_session_found","out":true}
+{"case":"get_session_missing","out":true}
+{"case":"get_session_handle_missing","out":true}
+{"case":"subagent_child_id","out":null}
+{"case":"subagent_parent_id","out":null}
+{"case":"subagent_self_parent","out":true}
+{"case":"subagent_empty","out":true}
+{"case":"subagent_after_unregister","out":true}
+{"case":"after_close","out":true}
+{"case":"close_unknown_ok","out":true}
+{"case":"intercepts_no_backend","out":"{\"path\":\"/tmp/x\"}"}
+{"case":"intercepts_managed_no_backend","out":"{\"path\":\"/tmp/x\"}"}
+{"case":"emit_mark_no_backend","out":false}
+{"case":"registry_same_profile_identity","out":true}
+{"case":"registry_distinct_profiles","out":true}
+{"case":"registry_host_available","out":false}
+{"case":"registry_host_profile","out":"/tmp/p1"}
+{"case":"registry_host_runtime_null","out":true}
+{"case":"registry_no_create","out":true}
+{"case":"registry_after_shutdown_profile","out":true}
+{"case":"registry_other_profile_survives","out":true}
+{"case":"registry_after_shutdown_all","out":true}
+{"case":"no_active_turn_initially","out":false}
+{"case":"lease_session_id","out":"conv-1"}
+{"case":"lease_platform","out":"telegram"}
+{"case":"lease_profile","out":"/tmp/p1"}
+{"case":"lease_released_initially","out":false}
+{"case":"lease_not_cached","out":true}
+{"case":"lease_empty_session","out":true}
+{"case":"turn_id","out":"turn-1"}
+{"case":"turn_task_id","out":"task-9"}
+{"case":"turn_closed_initially","out":false}
+{"case":"turn_is_current","out":true}
+{"case":"has_active_turn","out":true}
+{"case":"has_active_turn_other_conv","out":false}
+{"case":"turn_generated_id_len","out":6}
+{"case":"logical_call_count","out":2}
+{"case":"logical_calls_after_finish","out":2}
+{"case":"two_turns_active","out":true}
+{"case":"still_active_after_one_end","out":true}
+{"case":"has_active_turn_after_end","out":false}
+{"case":"turn_closed_after_end","out":true}
+{"case":"current_turn_after_end","out":false}
+{"case":"generated_turn_id_len","out":32}
+{"case":"lease_released_after_release","out":true}
+{"case":"begin_turn_on_released_lease","out":true}
+{"case":"active_turn_after_finalize","out":true}
+{"case":"shutdown_profile_ok","out":true}
+{"case":"get_runtime_no_create","out":true}
+{"case":"get_runtime_create","out":true}
+{"case":"get_host_create_available","out":false}
+{"case":"get_session_handle_module","out":true}
+{"case":"module_emit_mark","out":false}
+{"case":"module_ensure_session","out":true}
+{"case":"module_run_in_session","out":false}
+{"case":"module_intercepts","out":"{\"k\":1}"}
+{"case":"module_intercepts_empty_session","out":"{\"k\":1}"}
+{"case":"resolve_execution_context","out":false}
+{"case":"wrapped_error","rk":"RuntimeError","rm":"internal error: ValueError: boom","ck":"ValueError","cm":"boom","out":true}
+{"case":"wrapped_error","rk":"RuntimeError","rm":"internal error: ValueError: boom","ck":"TypeError","cm":"boom","out":false}
+{"case":"wrapped_error","rk":"RuntimeError","rm":"internal error: builtins.ValueError: boom","ck":"builtins.ValueError","cm":"boom","out":true}
+{"case":"wrapped_error","rk":"ValueError","rm":"internal error: ValueError: boom","ck":"ValueError","cm":"boom","out":false}
+{"case":"wrapped_error","rk":"RuntimeError","rm":"policy denied","ck":"ValueError","cm":"boom","out":false}
+{"case":"wrapped_error","rk":"ValueError","rm":"boom","ck":"ValueError","cm":"boom","out":true}
+{"case":"wrapped_error","rk":"RuntimeError","rm":"internal error: ValueError: boom trailing","ck":"ValueError","cm":"boom","out":true}
+{"case":"after_reset_no_host","out":true}
+{"case":"after_reset_no_turn","out":false}

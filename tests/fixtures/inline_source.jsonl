@@ -1,34 +1,34 @@
-{"cmd": "python -c src.py"}
-{"cmd": "python -c src.py a b"}
-{"cmd": "python -X utf8 -c src.py"}
-{"cmd": "python -Xutf8 -c src.py"}
-{"cmd": "python -Xc src.py"}
-{"cmd": "python -uc"}
-{"cmd": "python -IsB -c src.py"}
-{"cmd": "python -q -c src.py"}
-{"cmd": "python -Q -c src.py"}
-{"cmd": "python -m hermes_cli.main gateway run"}
-{"cmd": "python -m gateway.run"}
-{"cmd": "python --jit -c src.py"}
-{"cmd": "python --check-hash-based-pycs always -c src.py"}
-{"cmd": "python --check-hash-based-pycs -c src.py"}
-{"cmd": "python --jit=always -c src.py"}
-{"cmd": "python -- -c src.py"}
-{"cmd": "python -c"}
-{"cmd": "python"}
-{"cmd": "-c src.py"}
-{"cmd": "python -b -B -c src.py"}
-{"cmd": "python -W ignore -c src.py"}
-{"cmd": "python -Wignore -c src.py"}
-{"cmd": "python -X utf8 -X dev -c src.py"}
-{"cmd": "python -c src.py -m hermes_cli.main gateway run"}
-{"cmd": ""}
-{"cmd": "python -qq -c x"}
-{"cmd": "python -c  src.py"}
-{"cmd": "python -m -c src.py"}
-{"cmd": "python -W -c src.py"}
-{"cmd": "python -Xdev -c x"}
-{"cmd": "node -c x"}
-{"cmd": "python -W error -c x"}
-{"cmd": "/usr/bin/python3 -c x"}
-{"cmd": "python -c x -- extra"}
+{"i":0,"cmd":"python -c src.py","flag":1,"runs":true}
+{"i":1,"cmd":"python -c src.py a b","flag":1,"runs":true}
+{"i":2,"cmd":"python -X utf8 -c src.py","flag":3,"runs":true}
+{"i":3,"cmd":"python -Xutf8 -c src.py","flag":2,"runs":true}
+{"i":4,"cmd":"python -Xc src.py","flag":null,"runs":false}
+{"i":5,"cmd":"python -uc","flag":1,"runs":true}
+{"i":6,"cmd":"python -IsB -c src.py","flag":2,"runs":true}
+{"i":7,"cmd":"python -q -c src.py","flag":2,"runs":true}
+{"i":8,"cmd":"python -Q -c src.py","flag":null,"runs":false}
+{"i":9,"cmd":"python -m hermes_cli.main gateway run","flag":null,"runs":false}
+{"i":10,"cmd":"python -m gateway.run","flag":null,"runs":false}
+{"i":11,"cmd":"python --jit -c src.py","flag":null,"runs":false}
+{"i":12,"cmd":"python --check-hash-based-pycs always -c src.py","flag":3,"runs":true}
+{"i":13,"cmd":"python --check-hash-based-pycs -c src.py","flag":null,"runs":false}
+{"i":14,"cmd":"python --jit=always -c src.py","flag":2,"runs":true}
+{"i":15,"cmd":"python -- -c src.py","flag":null,"runs":false}
+{"i":16,"cmd":"python -c","flag":1,"runs":true}
+{"i":17,"cmd":"python","flag":null,"runs":false}
+{"i":18,"cmd":"-c src.py","flag":null,"runs":false}
+{"i":19,"cmd":"python -b -B -c src.py","flag":3,"runs":true}
+{"i":20,"cmd":"python -W ignore -c src.py","flag":3,"runs":true}
+{"i":21,"cmd":"python -Wignore -c src.py","flag":2,"runs":true}
+{"i":22,"cmd":"python -X utf8 -X dev -c src.py","flag":5,"runs":true}
+{"i":23,"cmd":"python -c src.py -m hermes_cli.main gateway run","flag":1,"runs":true}
+{"i":24,"cmd":"","flag":null,"runs":false}
+{"i":25,"cmd":"python -qq -c x","flag":2,"runs":true}
+{"i":26,"cmd":"python -c  src.py","flag":1,"runs":true}
+{"i":27,"cmd":"python -m -c src.py","flag":2,"runs":true}
+{"i":28,"cmd":"python -W -c src.py","flag":null,"runs":false}
+{"i":29,"cmd":"python -Xdev -c x","flag":2,"runs":true}
+{"i":30,"cmd":"node -c x","flag":1,"runs":true}
+{"i":31,"cmd":"python -W error -c x","flag":3,"runs":true}
+{"i":32,"cmd":"/usr/bin/python3 -c x","flag":1,"runs":true}
+{"i":33,"cmd":"python -c x -- extra","flag":1,"runs":true}

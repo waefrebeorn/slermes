@@ -1,14 +1,14 @@
-{"home": null, "out": "", "after_reset": ""}
-{"home": "", "out": "", "after_reset": ""}
-{"home": "/h/one", "out": "\\h\\one", "after_reset": ""}
-{"home": "C:/Users/u/AppData/Local/hermes", "out": "C:\\Users\\u\\AppData\\Local\\hermes", "after_reset": ""}
-{"home": "~/x", "out": "C:\\Users\\eman5\\x", "after_reset": ""}
-{"home": "~/x", "out": "C:\\Users\\eman5\\x", "after_reset": ""}
-{"home": "~", "out": "C:\\Users\\eman5", "after_reset": ""}
-{"home": "${HOME}/y", "out": "C:\\Users\\eman5\\y", "after_reset": ""}
-{"home": "$HOME/z", "out": "C:\\Users\\eman5\\z", "after_reset": ""}
-{"home": "a//b/", "out": "a\\b", "after_reset": ""}
-{"home": "./rel", "out": "rel", "after_reset": ""}
-{"home": "~/a/./b/", "out": "C:\\Users\\eman5\\a\\b", "after_reset": ""}
-{"home": "~someone/x", "out": "C:\\Users\\someone\\x", "after_reset": ""}
-{"home": "noexpansion", "out": "noexpansion", "after_reset": ""}
+{"home":null,"out":"","after_reset":""}
+{"home":"","out":"","after_reset":""}
+{"home":"/h/one","out":"\\h\\one","after_reset":""}
+{"home":"C:/Users/u/AppData/Local/hermes","out":"C:\\Users\\u\\AppData\\Local\\hermes","after_reset":""}
+{"home":"~/x","out":"C:\\Users\\eman5\\x","after_reset":""}
+{"home":"~/x","out":"C:\\Users\\eman5\\x","after_reset":""}
+{"home":"~","out":"C:\\Users\\eman5","after_reset":""}
+{"home":"${HOME}/y","out":"C:\\msys64\\home\\eman5\\y","after_reset":""}
+{"home":"$HOME/z","out":"C:\\msys64\\home\\eman5\\z","after_reset":""}
+{"home":"a//b/","out":"a\\b","after_reset":""}
+{"home":"./rel","out":"rel","after_reset":""}
+{"home":"~/a/./b/","out":"C:\\Users\\eman5\\a\\b","after_reset":""}
+{"home":"~someone/x","out":"C:\\Users\\someone\\x","after_reset":""}
+{"home":"noexpansion","out":"noexpansion","after_reset":""}

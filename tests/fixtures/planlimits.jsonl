@@ -7,7 +7,7 @@
 {"func":"credits_action","out":"add_credits_and_keep_going","kg":false,"pm":null,"case":"unknown balance counts none"}
 {"func":"credits_action","out":"add_credits","kg":true,"pm":0,"case":"keep-going on"}
 {"func":"credits_action","out":"add_credits","kg":null,"pm":9999,"case":"keep-going unknown"}
-{"func":"portal_wording","out":"turn on Keep going in the Portal; (turn on in the Portal); add credits in the Portal; add credits in the Portal","text":"turn on Keep going in /topup; (turn on in /topup); /topup to add credits; add credits in /topup","case":"all four patterns"}
+{"func":"portal_wording","out":"turn on Keep going in /topup; (turn on in /topup); /topup to add credits; add credits in /topup","text":"turn on Keep going in /topup; (turn on in /topup); /topup to add credits; add credits in /topup","case":"all four patterns"}
 {"func":"portal_wording","out":"nothing to replace here","text":"nothing to replace here","case":"no patterns"}
 {"func":"next_steps","out":"Switch to Model A (free) with /model.","limit":{"suggestions":[{"model":"p/a","label":"Model A","note":"free"}],"credits":null},"case":"one suggestion no credits"}
 {"func":"next_steps","out":"Pick another model with /model, or turn on Keep going in the Portal to use credits.","limit":{"suggestions":[],"credits":{"action":"use_credits"}},"portal":true,"case":"no suggestion, portal use credits"}

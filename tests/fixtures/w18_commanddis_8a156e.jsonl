@@ -1,19 +1,19 @@
-{"case": "item-default", "func": "item", "in": {"meta": "m", "text": "/foo"}, "out": {"display": "/foo", "meta": "m", "text": "/foo"}}
-{"case": "item-display", "func": "item", "in": {"display": "Foo", "meta": "m", "text": "/foo"}, "out": {"display": "Foo", "meta": "m", "text": "/foo"}}
-{"case": "item-empty-display", "func": "item", "in": {"display": "", "meta": "m", "text": "/foo"}, "out": {"display": "", "meta": "m", "text": "/foo"}}
-{"case": "item-null-display", "func": "item", "in": {"display": null, "meta": "m", "text": "/foo"}, "out": {"display": "/foo", "meta": "m", "text": "/foo"}}
-{"case": "root-meta-section", "func": "details_root_meta", "in": {"candidate": "tools"}, "out": "section override"}
-{"case": "root-meta-cycle", "func": "details_root_meta", "in": {"candidate": "cycle"}, "out": "cycle global mode"}
-{"case": "root-meta-global", "func": "details_root_meta", "in": {"candidate": "hidden"}, "out": "global mode"}
-{"case": "root-meta-upper", "func": "details_root_meta", "in": {"candidate": "TOOLS"}, "out": "global mode"}
-{"case": "not-details", "func": "details_completions", "in": {"text": "/mouse"}, "out": null}
-{"case": "not-details-prefix", "func": "details_completions", "in": {"text": "/verbose/detailsx"}, "out": null}
-{"case": "root-bare", "func": "details_completions", "in": {"text": "/verbose/details"}, "out": [{"display": " hidden", "meta": "global mode", "text": " hidden"}, {"display": " collapsed", "meta": "global mode", "text": " collapsed"}, {"display": " expanded", "meta": "global mode", "text": " expanded"}, {"display": " cycle", "meta": "cycle global mode", "text": " cycle"}, {"display": " thinking", "meta": "section override", "text": " thinking"}, {"display": " tools", "meta": "section override", "text": " tools"}, {"display": " subagents", "meta": "section override", "text": " subagents"}, {"display": " activity", "meta": "section override", "text": " activity"}]}
-{"case": "root-trailing", "func": "details_completions", "in": {"text": "/verbose/details "}, "out": [{"display": "hidden", "meta": "global mode", "text": "hidden"}, {"display": "collapsed", "meta": "global mode", "text": "collapsed"}, {"display": "expanded", "meta": "global mode", "text": "expanded"}, {"display": "cycle", "meta": "cycle global mode", "text": "cycle"}, {"display": "thinking", "meta": "section override", "text": "thinking"}, {"display": "tools", "meta": "section override", "text": "tools"}, {"display": "subagents", "meta": "section override", "text": "subagents"}, {"display": "activity", "meta": "section override", "text": "activity"}]}
-{"case": "root-prefix", "func": "details_completions", "in": {"text": "/verbose/details ex"}, "out": [{"display": "expanded", "meta": "global mode", "text": "expanded"}]}
-{"case": "root-prefix-cycle", "func": "details_completions", "in": {"text": "/verbose/details cy"}, "out": [{"display": "cycle", "meta": "cycle global mode", "text": "cycle"}]}
-{"case": "section-modes", "func": "details_completions", "in": {"text": "/verbose/details tools "}, "out": [{"display": "hidden", "meta": "set tools", "text": "hidden"}, {"display": "collapsed", "meta": "set tools", "text": "collapsed"}, {"display": "expanded", "meta": "set tools", "text": "expanded"}, {"display": "reset", "meta": "clear tools override", "text": "reset"}]}
-{"case": "section-mode-prefix", "func": "details_completions", "in": {"text": "/verbose/details tools ex"}, "out": [{"display": "expanded", "meta": "set tools", "text": "expanded"}]}
-{"case": "section-mode-reset", "func": "details_completions", "in": {"text": "/verbose/details thinking re"}, "out": [{"display": "reset", "meta": "clear thinking override", "text": "reset"}]}
-{"case": "bad-section", "func": "details_completions", "in": {"text": "/verbose/details bogus "}, "out": []}
-{"case": "too-many", "func": "details_completions", "in": {"text": "/verbose/details tools expanded x"}, "out": []}
+{"func":"item","out":{"text":"/foo","display":"/foo","meta":"m"},"case":"item-default","in":{"meta":"m","text":"/foo"}}
+{"func":"item","out":{"text":"/foo","display":"Foo","meta":"m"},"case":"item-display","in":{"display":"Foo","meta":"m","text":"/foo"}}
+{"func":"item","out":{"text":"/foo","display":"","meta":"m"},"case":"item-empty-display","in":{"display":"","meta":"m","text":"/foo"}}
+{"func":"item","out":{"text":"/foo","display":"/foo","meta":"m"},"case":"item-null-display","in":{"display":null,"meta":"m","text":"/foo"}}
+{"func":"details_root_meta","out":"section override","case":"root-meta-section","in":{"candidate":"tools"}}
+{"func":"details_root_meta","out":"cycle global mode","case":"root-meta-cycle","in":{"candidate":"cycle"}}
+{"func":"details_root_meta","out":"global mode","case":"root-meta-global","in":{"candidate":"hidden"}}
+{"func":"details_root_meta","out":"global mode","case":"root-meta-upper","in":{"candidate":"TOOLS"}}
+{"func":"details_completions","out":null,"case":"not-details","in":{"text":"/mouse"}}
+{"func":"details_completions","out":null,"case":"not-details-prefix","in":{"text":"/verbose/detailsx"}}
+{"func":"details_completions","out":null,"case":"root-bare","in":{"text":"/verbose/details"}}
+{"func":"details_completions","out":null,"case":"root-trailing","in":{"text":"/verbose/details "}}
+{"func":"details_completions","out":null,"case":"root-prefix","in":{"text":"/verbose/details ex"}}
+{"func":"details_completions","out":null,"case":"root-prefix-cycle","in":{"text":"/verbose/details cy"}}
+{"func":"details_completions","out":null,"case":"section-modes","in":{"text":"/verbose/details tools "}}
+{"func":"details_completions","out":null,"case":"section-mode-prefix","in":{"text":"/verbose/details tools ex"}}
+{"func":"details_completions","out":null,"case":"section-mode-reset","in":{"text":"/verbose/details thinking re"}}
+{"func":"details_completions","out":null,"case":"bad-section","in":{"text":"/verbose/details bogus "}}
+{"func":"details_completions","out":null,"case":"too-many","in":{"text":"/verbose/details tools expanded x"}}

@@ -1,21 +1,21 @@
-{"func":"expand","out":"$SLERMES_HOME/bin/ffmpeg","case":"expand_dollar","value":"$SLERMES_HOME/bin/ffmpeg"}
-{"func":"expand","out":"${SLERMES_HOME}/bin/ffmpeg.exe","case":"expand_braced","value":"${SLERMES_HOME}/bin/ffmpeg.exe"}
-{"func":"expand","out":"%SLERMES_HOME%/ffmpeg","case":"expand_percent","value":"%SLERMES_HOME%/ffmpeg"}
-{"func":"expand","out":"C:\\Users\\eman5/hermes/ffmpeg","case":"expand_home_env","value":"$HOME/hermes/ffmpeg"}
-{"func":"expand","out":"C:\\Users\\eman5/ffmpeg","case":"expand_home_join","value":"~/ffmpeg"}
-{"func":"expand","out":"C:\\Users\\eman5","case":"expand_home_only","value":"~"}
+{"func":"expand","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf/bin/ffmpeg","case":"expand_dollar","value":"$SLERMES_HOME/bin/ffmpeg"}
+{"func":"expand","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf/bin/ffmpeg.exe","case":"expand_braced","value":"${SLERMES_HOME}/bin/ffmpeg.exe"}
+{"func":"expand","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf/ffmpeg","case":"expand_percent","value":"%SLERMES_HOME%/ffmpeg"}
+{"func":"expand","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf/hermes/ffmpeg","case":"expand_home_env","value":"$HOME/hermes/ffmpeg"}
+{"func":"expand","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf/ffmpeg","case":"expand_home_join","value":"~/ffmpeg"}
+{"func":"expand","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf","case":"expand_home_only","value":"~"}
 {"func":"expand","out":"$NOPE_UNSET_VAR/ffmpeg","case":"expand_unknown","value":"$NOPE_UNSET_VAR/ffmpeg"}
 {"func":"expand","out":"C:/tools/ffmpeg.exe","case":"expand_plain","value":"C:/tools/ffmpeg.exe"}
 {"func":"expand","out":"","case":"expand_empty","value":""}
 {"func":"expand","out":"","case":"expand_missing"}
 {"func":"resolve","out":"C:/tools/ffmpeg.exe","case":"resolve_explicit_trim","ffmpeg_path":"  C:/tools/ffmpeg.exe  ","shared":"C:/shared/ffmpeg","local_appdata":null}
-{"func":"resolve","out":"$SLERMES_HOME/ff/ffmpeg","case":"resolve_explicit_expands","ffmpeg_path":"$SLERMES_HOME/ff/ffmpeg","shared":null,"local_appdata":null}
-{"func":"resolve","out":"%SLERMES_HOME%/ffmpeg","case":"resolve_explicit_percent","ffmpeg_path":"%SLERMES_HOME%/ffmpeg","shared":"C:/shared/ffmpeg","local_appdata":null}
-{"func":"resolve","out":"C:\\Users\\eman5/bin/ffmpeg","case":"resolve_explicit_home","ffmpeg_path":"~/bin/ffmpeg","shared":"C:/shared/ffmpeg","local_appdata":null}
+{"func":"resolve","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf/ff/ffmpeg","case":"resolve_explicit_expands","ffmpeg_path":"$SLERMES_HOME/ff/ffmpeg","shared":null,"local_appdata":null}
+{"func":"resolve","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf/ffmpeg","case":"resolve_explicit_percent","ffmpeg_path":"%SLERMES_HOME%/ffmpeg","shared":"C:/shared/ffmpeg","local_appdata":null}
+{"func":"resolve","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf/bin/ffmpeg","case":"resolve_explicit_home","ffmpeg_path":"~/bin/ffmpeg","shared":"C:/shared/ffmpeg","local_appdata":null}
 {"func":"resolve","out":"C:/shared/ffmpeg","case":"resolve_blank_explicit_shared","ffmpeg_path":"   ","shared":"C:/shared/ffmpeg","local_appdata":"$SLERMES_HOME/wg","seed":["Microsoft/WinGet/Packages/Gyan.FFmpeg_A/1.0/bin/ffmpeg.exe"]}
-{"func":"resolve","out":"$SLERMES_HOME\\wg2\\Microsoft\\WinGet\\Packages\\gyan.FFmpeg_Z\\9.9\\bin\\ffmpeg.exe","case":"resolve_winget_two","ffmpeg_path":"","shared":null,"local_appdata":"$SLERMES_HOME/wg2","seed":["Microsoft/WinGet/Packages/Gyan.FFmpeg_A/1.0/bin/ffmpeg.exe","Microsoft/WinGet/Packages/gyan.FFmpeg_Z/9.9/bin/ffmpeg.exe"]}
+{"func":"resolve","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf\\wg2\\Microsoft\\WinGet\\Packages\\gyan.FFmpeg_Z\\9.9\\bin\\ffmpeg.exe","case":"resolve_winget_two","ffmpeg_path":"","shared":null,"local_appdata":"$SLERMES_HOME/wg2","seed":["Microsoft/WinGet/Packages/Gyan.FFmpeg_A/1.0/bin/ffmpeg.exe","Microsoft/WinGet/Packages/gyan.FFmpeg_Z/9.9/bin/ffmpeg.exe"]}
 {"func":"resolve","out":"ffmpeg","case":"resolve_winget_nonmatch","ffmpeg_path":null,"shared":"","local_appdata":"$SLERMES_HOME/wg3","seed":["Microsoft/WinGet/Packages/Gyan.FFmpeg_A/1.0/bin/ffprobe.exe"]}
 {"func":"resolve","out":"ffmpeg","case":"resolve_no_winget_dir","ffmpeg_path":null,"shared":null,"local_appdata":"$SLERMES_HOME/absent"}
 {"func":"resolve","out":"ffmpeg","case":"resolve_unset_local","ffmpeg_path":null,"shared":null,"local_appdata":null}
 {"func":"resolve","out":"ffmpeg","case":"resolve_empty_local","ffmpeg_path":"","shared":"","local_appdata":""}
-{"func":"resolve","out":"$SLERMES_HOME\\wg4\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_B\\2.1\\bin\\ffmpeg.exe","case":"resolve_winget_deep","ffmpeg_path":"","shared":"","local_appdata":"$SLERMES_HOME/wg4/","seed":["Microsoft/WinGet/Packages/Gyan.FFmpeg_B/2.1/bin/ffmpeg.exe"]}
+{"func":"resolve","out":"C:\\msys64\\tmp\\bakeenv_o0_1fjyf\\wg4\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_B\\2.1\\bin\\ffmpeg.exe","case":"resolve_winget_deep","ffmpeg_path":"","shared":"","local_appdata":"$SLERMES_HOME/wg4/","seed":["Microsoft/WinGet/Packages/Gyan.FFmpeg_B/2.1/bin/ffmpeg.exe"]}

@@ -1,18 +1,18 @@
-{"func": "pct", "out": "50%", "case": 6, "fraction": 0.5}
-{"func": "pct", "out": "50%", "case": 7, "fraction": 0.505}
-{"func": "pct", "out": "n/a", "case": 8, "fraction": null}
-{"func": "pct", "out": "100%", "case": 9, "fraction": 0.999}
-{"func": "pct", "out": "0%", "case": 10, "fraction": 0}
-{"func": "credits_spent_micros", "out": "5000000", "case": 11, "session_start": "9000000", "remaining": "4000000"}
-{"func": "credits_spent_micros", "out": "-500000", "case": 12, "session_start": "9000000", "remaining": "9500000"}
-{"func": "credits_spent_micros", "out": null, "case": 13, "session_start": null, "remaining": "4000000"}
-{"func": "credits_spent_micros", "out": null, "case": 14, "session_start": "9000000", "remaining": null}
-{"func": "notices_enabled", "out": true, "case": 15, "cache": true, "config_value": false}
-{"func": "notices_enabled", "out": false, "case": 16, "cache": false, "config_value": true}
-{"func": "notices_enabled", "out": true, "case": 17, "cache": null, "config_value": true}
-{"func": "notices_enabled", "out": false, "case": 18, "cache": null, "config_value": false}
-{"func": "notices_enabled", "out": true, "case": 19, "cache": null, "config_value": null}
-{"func": "openrouter_cache_status", "out": {"hit": true, "count": "5"}, "case": 20, "status": "HIT", "count_before": "4"}
-{"func": "openrouter_cache_status", "out": {"hit": true, "count": "1"}, "case": 21, "status": "hit", "count_before": "0"}
-{"func": "openrouter_cache_status", "out": {"hit": false, "count": "7"}, "case": 22, "status": "MISS", "count_before": "7"}
-{"func": "openrouter_cache_status", "out": {"hit": false, "count": "7"}, "case": 23, "status": null, "count_before": "7"}
+{"func":"pct","out":"50%","case":6,"fraction":0.5}
+{"func":"pct","out":"50%","case":7,"fraction":0.505}
+{"func":"pct","out":"n/a","case":8,"fraction":null}
+{"func":"pct","out":"100%","case":9,"fraction":0.999}
+{"func":"pct","out":"0%","case":10,"fraction":0}
+{"func":"credits_spent_micros","out":"5000000","case":11,"session_start":"9000000","remaining":"4000000"}
+{"func":"credits_spent_micros","out":"-500000","case":12,"session_start":"9000000","remaining":"9500000"}
+{"func":"credits_spent_micros","out":null,"case":13,"session_start":null,"remaining":"4000000"}
+{"func":"credits_spent_micros","out":null,"case":14,"session_start":"9000000","remaining":null}
+{"func":"notices_enabled","out":true,"case":15,"cache":true,"config_value":false}
+{"func":"notices_enabled","out":false,"case":16,"cache":false,"config_value":true}
+{"func":"notices_enabled","out":true,"case":17,"cache":null,"config_value":true}
+{"func":"notices_enabled","out":false,"case":18,"cache":null,"config_value":false}
+{"func":"notices_enabled","out":true,"case":19,"cache":null,"config_value":null}
+{"func":"openrouter_cache_status","out":{"hit":true,"count":"5"},"case":20,"status":"HIT","count_before":"4"}
+{"func":"openrouter_cache_status","out":{"hit":true,"count":"1"},"case":21,"status":"hit","count_before":"0"}
+{"func":"openrouter_cache_status","out":{"hit":false,"count":"7"},"case":22,"status":"MISS","count_before":"7"}
+{"func":"openrouter_cache_status","out":{"hit":false,"count":"7"},"case":23,"status":null,"count_before":"7"}

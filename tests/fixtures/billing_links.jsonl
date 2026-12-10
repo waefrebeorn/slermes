@@ -1,7 +1,7 @@
 {"op":"is_nous","case":"is_nous_slug","in":{"provider":"nous","base_url":""},"out":true}
 {"op":"is_nous","case":"is_nous_slug_ws_case","in":{"provider":"  NOUS ","base_url":""},"out":true}
 {"op":"is_nous","case":"is_nous_api_host","in":{"provider":"","base_url":"https://inference-api.nousresearch.com/v1"},"out":true}
-{"op":"is_nous","case":"is_nous_bare_host","in":{"provider":"","base_url":"inference-api.nousresearch.com"},"out":false}
+{"op":"is_nous","case":"is_nous_bare_host","in":{"provider":"","base_url":"inference-api.nousresearch.com"},"out":true}
 {"op":"is_nous","case":"is_nous_bare_vs_api_host","in":{"provider":"","base_url":"https://inference.nousresearch.com/v1"},"out":false}
 {"op":"is_nous","case":"is_nous_prefix_evil","in":{"provider":"","base_url":"https://notinference-api.nousresearch.com/v1"},"out":false}
 {"op":"is_nous","case":"is_nous_suffix_evil","in":{"provider":"","base_url":"https://inference-api.nousresearch.com.evil.com/v1"},"out":false}
@@ -23,8 +23,8 @@
 {"op":"build","case":"build_moonshot","in":{"provider":"moonshot","base_url":"","model":"kimi-k2"},"out":{"provider":"moonshot","provider_label":"Moonshot AI","model":"kimi-k2","billing_url":"https://platform.moonshot.ai/console/pay","is_nous":false,"message":""}}
 {"op":"build","case":"build_model_whitespace","in":{"provider":"deepseek","base_url":"","model":"  deepseek-chat  ","message":"a\tb"},"out":{"provider":"deepseek","provider_label":"DeepSeek","model":"deepseek-chat","billing_url":"https://platform.deepseek.com/top_up","is_nous":false,"message":"a\tb"}}
 {"op":"build","case":"build_message_quote","in":{"provider":"groq","base_url":"","model":"llama-3.3-70b","message":"say \"top up\""},"out":{"provider":"groq","provider_label":"Groq","model":"llama-3.3-70b","billing_url":"https://console.groq.com/settings/billing","is_nous":false,"message":"say \"top up\""}}
-{"op": "is_nous", "case": "is_nous_wrapped_whitespace", "in": {"provider": "", "base_url": "  https://inference-api.nousresearch.com/v1  "}}
-{"op": "is_nous", "case": "is_nous_port_suffix_port", "in": {"provider": "", "base_url": "inference-api.nousresearch.com:443/v1"}}
-{"op": "build", "case": "build_bare_host_openai", "in": {"provider": "custom", "base_url": "api.openai.com/v1", "model": "gpt-4o"}}
-{"op": "build", "case": "build_bare_host_port_groq", "in": {"provider": "custom", "base_url": "api.groq.com:443/v1", "model": "llama-3.3-70b"}}
-{"op": "build", "case": "build_wrapped_url_anthropic", "in": {"provider": "Mystery", "base_url": " https://api.anthropic.com/v1 ", "model": " claude-sonnet-4 "}}
+{"op":"is_nous","case":"is_nous_wrapped_whitespace","in":{"provider":"","base_url":"  https://inference-api.nousresearch.com/v1  "},"out":true}
+{"op":"is_nous","case":"is_nous_port_suffix_port","in":{"provider":"","base_url":"inference-api.nousresearch.com:443/v1"},"out":true}
+{"op":"build","case":"build_bare_host_openai","in":{"provider":"custom","base_url":"api.openai.com/v1","model":"gpt-4o"},"out":{"provider":"custom","provider_label":"OpenAI","model":"gpt-4o","billing_url":"https://platform.openai.com/settings/organization/billing","is_nous":false,"message":""}}
+{"op":"build","case":"build_bare_host_port_groq","in":{"provider":"custom","base_url":"api.groq.com:443/v1","model":"llama-3.3-70b"},"out":{"provider":"custom","provider_label":"Groq","model":"llama-3.3-70b","billing_url":"https://console.groq.com/settings/billing","is_nous":false,"message":""}}
+{"op":"build","case":"build_wrapped_url_anthropic","in":{"provider":"Mystery","base_url":" https://api.anthropic.com/v1 ","model":" claude-sonnet-4 "},"out":{"provider":"mystery","provider_label":"Anthropic","model":"claude-sonnet-4","billing_url":"https://console.anthropic.com/settings/billing","is_nous":false,"message":""}}

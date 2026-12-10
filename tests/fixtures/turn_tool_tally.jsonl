@@ -1,31 +1,31 @@
-{"case": "fresh", "func": "reset", "in": {"agent": {}}}
-{"case": "overwrites", "func": "reset", "in": {"agent": {"_turn_tool_tally": {"attempted": 3, "refused": 2, "refused_names": ["terminal"]}}}}
-{"case": "request-tally-dropped", "func": "reset", "in": {"agent": {"_turn_tool_tally": {"attempted": 3, "refused": 2, "refused_names": ["terminal"]}, "model": "x"}}}
-{"case": "in-turn", "func": "count_attempt", "in": {"agent": {"_turn_tool_tally": {"attempted": 0, "refused": 0, "refused_names": []}}}}
-{"case": "outside-turn", "func": "count_attempt", "in": {"agent": {"model": "x"}}}
-{"case": "from-nonzero", "func": "count_attempt", "in": {"agent": {"_turn_tool_tally": {"attempted": 3, "refused": 2, "refused_names": ["terminal"]}}}}
-{"case": "attempted-positive", "func": "export", "in": {"agent": {"_turn_tool_tally": {"attempted": 4, "refused": 4, "refused_names": ["terminal", "read_file"]}}, "result": {"ok": true}}}
-{"case": "attempted-zero", "func": "export", "in": {"agent": {"_turn_tool_tally": {"attempted": 0, "refused": 0, "refused_names": []}}, "result": {"ok": true}}}
-{"case": "no-tally", "func": "export", "in": {"agent": {"model": "x"}, "result": {"ok": true}}}
-{"case": "result-not-dict", "func": "export", "in": {"agent": {"_turn_tool_tally": {"attempted": 0, "refused": 0, "refused_names": []}}, "result": [1, 2]}}
-{"case": "blocked-status", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
-{"case": "pending-approval", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"pending_approval\"}"}}
-{"case": "approval-pending-true", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "{\"output\": \"\", \"exit_code\": -1, \"error\": \"x\", \"approval_pending\": true}"}}
-{"case": "approval-pending-string", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "{\"output\": \"\", \"exit_code\": -1, \"error\": \"x\", \"approval_pending\": \"true\"}"}}
-{"case": "wrong-name", "func": "guard_refused", "in": {"agent": {}, "name": "read_file", "result": "{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
-{"case": "exit-code-0", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "{\"output\": \"\", \"exit_code\": 0, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
-{"case": "exit-code-true", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "{\"output\": \"\", \"exit_code\": true, \"error\": \"e\", \"status\": \"blocked\"}"}}
-{"case": "output-nonempty", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "{\"output\": \"x\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
-{"case": "no-error-key", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "{\"output\": \"\", \"exit_code\": 1, \"status\": \"blocked\"}"}}
-{"case": "not-json", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "{nope"}}
-{"case": "not-object", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "[\"blocked\"]"}}
-{"case": "leading-space", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": "  \n{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
-{"case": "result-none", "func": "guard_refused", "in": {"agent": {}, "name": "terminal", "result": null}}
-{"case": "plain", "func": "tracked_step", "in": {"agent": {"_turn_tool_tally": {"attempted": 0, "refused": 0, "refused_names": []}}, "function_name": "read_file", "state": {"blocked": false, "result": "ok"}}}
-{"case": "blocked", "func": "tracked_step", "in": {"agent": {"_turn_tool_tally": {"attempted": 0, "refused": 0, "refused_names": []}}, "function_name": "terminal", "state": {"blocked": true, "result": ""}}}
-{"case": "envelope", "func": "tracked_step", "in": {"agent": {"_turn_tool_tally": {"attempted": 0, "refused": 0, "refused_names": []}}, "function_name": "terminal", "state": {"blocked": false, "result": "{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}}
-{"case": "outside-turn", "func": "tracked_step", "in": {"agent": {"model": "x"}, "function_name": "terminal", "state": {"blocked": true, "result": ""}}}
-{"case": "name-cap", "func": "tracked_step", "in": {"agent": {"_turn_tool_tally": {"attempted": 1, "refused": 0, "refused_names": ["a", "b", "c", "d", "e"]}}, "function_name": "f", "state": {"blocked": true, "result": ""}}}
-{"case": "name-dedupe", "func": "tracked_step", "in": {"agent": {"_turn_tool_tally": {"attempted": 1, "refused": 1, "refused_names": ["f"]}}, "function_name": "f", "state": {"blocked": true, "result": ""}}}
-{"case": "result-list-attempted", "func": "export", "in": {"agent": {"_turn_tool_tally": {"attempted": 2, "refused": 1, "refused_names": ["terminal"]}}, "result": [1, 2]}}
-{"case": "result-string-attempted", "func": "export", "in": {"agent": {"_turn_tool_tally": {"attempted": 1, "refused": 0, "refused_names": []}}, "result": "x"}}
+{"func":"reset","out":{"tally":{"attempted":0,"refused":0,"refused_names":[]}},"case":"fresh","in":{"agent":{}}}
+{"func":"reset","out":{"tally":{"attempted":0,"refused":0,"refused_names":[]}},"case":"overwrites","in":{"agent":{"_turn_tool_tally":{"attempted":3,"refused":2,"refused_names":["terminal"]}}}}
+{"func":"reset","out":{"tally":{"attempted":0,"refused":0,"refused_names":[]}},"case":"request-tally-dropped","in":{"agent":{"_turn_tool_tally":{"attempted":3,"refused":2,"refused_names":["terminal"]},"model":"x"}}}
+{"func":"count_attempt","out":{"tally":{"attempted":1,"refused":0,"refused_names":[]}},"case":"in-turn","in":{"agent":{"_turn_tool_tally":{"attempted":0,"refused":0,"refused_names":[]}}}}
+{"func":"count_attempt","out":{"tally":null},"case":"outside-turn","in":{"agent":{"model":"x"}}}
+{"func":"count_attempt","out":{"tally":{"attempted":4,"refused":2,"refused_names":["terminal"]}},"case":"from-nonzero","in":{"agent":{"_turn_tool_tally":{"attempted":3,"refused":2,"refused_names":["terminal"]}}}}
+{"func":"export","out":{"result":{"ok":true,"tool_calls_attempted":4,"tool_calls_refused":4,"tool_calls_refused_names":["terminal","read_file"]},"tally":{"attempted":4,"refused":4,"refused_names":["terminal","read_file"]}},"case":"attempted-positive","in":{"agent":{"_turn_tool_tally":{"attempted":4,"refused":4,"refused_names":["terminal","read_file"]}},"result":{"ok":true}}}
+{"func":"export","out":{"result":{"ok":true},"tally":{"attempted":0,"refused":0,"refused_names":[]}},"case":"attempted-zero","in":{"agent":{"_turn_tool_tally":{"attempted":0,"refused":0,"refused_names":[]}},"result":{"ok":true}}}
+{"func":"export","out":{"result":{"ok":true},"tally":null},"case":"no-tally","in":{"agent":{"model":"x"},"result":{"ok":true}}}
+{"func":"export","out":{"result":[1,2],"tally":{"attempted":0,"refused":0,"refused_names":[]}},"case":"result-not-dict","in":{"agent":{"_turn_tool_tally":{"attempted":0,"refused":0,"refused_names":[]}},"result":[1,2]}}
+{"func":"guard_refused","out":{"guard":true},"case":"blocked-status","in":{"agent":{},"name":"terminal","result":"{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
+{"func":"guard_refused","out":{"guard":true},"case":"pending-approval","in":{"agent":{},"name":"terminal","result":"{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"pending_approval\"}"}}
+{"func":"guard_refused","out":{"guard":true},"case":"approval-pending-true","in":{"agent":{},"name":"terminal","result":"{\"output\": \"\", \"exit_code\": -1, \"error\": \"x\", \"approval_pending\": true}"}}
+{"func":"guard_refused","out":{"guard":false},"case":"approval-pending-string","in":{"agent":{},"name":"terminal","result":"{\"output\": \"\", \"exit_code\": -1, \"error\": \"x\", \"approval_pending\": \"true\"}"}}
+{"func":"guard_refused","out":{"guard":false},"case":"wrong-name","in":{"agent":{},"name":"read_file","result":"{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
+{"func":"guard_refused","out":{"guard":false},"case":"exit-code-0","in":{"agent":{},"name":"terminal","result":"{\"output\": \"\", \"exit_code\": 0, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
+{"func":"guard_refused","out":{"guard":true},"case":"exit-code-true","in":{"agent":{},"name":"terminal","result":"{\"output\": \"\", \"exit_code\": true, \"error\": \"e\", \"status\": \"blocked\"}"}}
+{"func":"guard_refused","out":{"guard":false},"case":"output-nonempty","in":{"agent":{},"name":"terminal","result":"{\"output\": \"x\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
+{"func":"guard_refused","out":{"guard":false},"case":"no-error-key","in":{"agent":{},"name":"terminal","result":"{\"output\": \"\", \"exit_code\": 1, \"status\": \"blocked\"}"}}
+{"func":"guard_refused","out":{"guard":false},"case":"not-json","in":{"agent":{},"name":"terminal","result":"{nope"}}
+{"func":"guard_refused","out":{"guard":false},"case":"not-object","in":{"agent":{},"name":"terminal","result":"[\"blocked\"]"}}
+{"func":"guard_refused","out":{"guard":true},"case":"leading-space","in":{"agent":{},"name":"terminal","result":"  \n{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}
+{"func":"guard_refused","out":{"guard":false},"case":"result-none","in":{"agent":{},"name":"terminal","result":null}}
+{"func":"tracked_step","out":{"tally":{"attempted":1,"refused":0,"refused_names":[]},"blocked":false},"case":"plain","in":{"agent":{"_turn_tool_tally":{"attempted":0,"refused":0,"refused_names":[]}},"function_name":"read_file","state":{"blocked":false,"result":"ok"}}}
+{"func":"tracked_step","out":{"tally":{"attempted":1,"refused":1,"refused_names":["terminal"]},"blocked":true},"case":"blocked","in":{"agent":{"_turn_tool_tally":{"attempted":0,"refused":0,"refused_names":[]}},"function_name":"terminal","state":{"blocked":true,"result":""}}}
+{"func":"tracked_step","out":{"tally":{"attempted":1,"refused":1,"refused_names":["terminal"]},"blocked":false},"case":"envelope","in":{"agent":{"_turn_tool_tally":{"attempted":0,"refused":0,"refused_names":[]}},"function_name":"terminal","state":{"blocked":false,"result":"{\"output\": \"\", \"exit_code\": 1, \"error\": \"blocked\", \"status\": \"blocked\"}"}}}
+{"func":"tracked_step","out":{"tally":null,"blocked":true},"case":"outside-turn","in":{"agent":{"model":"x"},"function_name":"terminal","state":{"blocked":true,"result":""}}}
+{"func":"tracked_step","out":{"tally":{"attempted":2,"refused":1,"refused_names":["a","b","c","d","e"]},"blocked":true},"case":"name-cap","in":{"agent":{"_turn_tool_tally":{"attempted":1,"refused":0,"refused_names":["a","b","c","d","e"]}},"function_name":"f","state":{"blocked":true,"result":""}}}
+{"func":"tracked_step","out":{"tally":{"attempted":2,"refused":2,"refused_names":["f"]},"blocked":true},"case":"name-dedupe","in":{"agent":{"_turn_tool_tally":{"attempted":1,"refused":1,"refused_names":["f"]}},"function_name":"f","state":{"blocked":true,"result":""}}}
+{"func":"export","out":{"result":[1,2],"tally":{"attempted":2,"refused":1,"refused_names":["terminal"]}},"case":"result-list-attempted","in":{"agent":{"_turn_tool_tally":{"attempted":2,"refused":1,"refused_names":["terminal"]}},"result":[1,2]}}
+{"func":"export","out":{"result":"x","tally":{"attempted":1,"refused":0,"refused_names":[]}},"case":"result-string-attempted","in":{"agent":{"_turn_tool_tally":{"attempted":1,"refused":0,"refused_names":[]}},"result":"x"}}

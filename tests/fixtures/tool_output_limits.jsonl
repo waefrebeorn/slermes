@@ -1,8 +1,8 @@
-coerce 5 10
-coerce 0 10
-coerce -3 10
-coerce 1 10
-coerce 7 7
-coerce 100 10
-coerce 2 1
-limits
+{"op":"coerce","in":5,"default":10,"out":5}
+{"op":"coerce","in":0,"default":10,"out":10}
+{"op":"coerce","in":-3,"default":10,"out":10}
+{"op":"coerce","in":1,"default":10,"out":1}
+{"op":"coerce","in":7,"default":7,"out":7}
+{"op":"coerce","in":100,"default":10,"out":100}
+{"op":"coerce","in":2,"default":1,"out":2}
+{"op":"limits","max_bytes":50000,"max_lines":2000,"max_line_length":2000}

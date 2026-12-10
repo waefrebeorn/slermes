@@ -17,7 +17,7 @@
 {"func":"slug_valid","out":0,"case":"slug-underscore-first","slug":"_x"}
 {"func":"cache_rel","out":"cache/connectors/f2441454528cdf26/0123456789abcdef/gmail.json","case":"cache-rel","origin":"https://portal.example","member_key":"0123456789abcdef","slug":"gmail"}
 {"func":"cache_rel","out":"cache/connectors/e3b0c44298fc1c14/0123456789abcdef/gmail.json","case":"cache-rel-empty-origin","origin":"","member_key":"0123456789abcdef","slug":"gmail"}
-{"func":"home_env","out":"C:\\Users\\eman5\\AppData\\Local\\hermes","case":"home-isolated"}
+{"func":"home_env","out":"C:\\msys64\\home\\eman5","case":"home-isolated"}
 {"func":"read_plan","out":{"source":"network","stale":false,"fetched_at":50,"stored":false,"unlinked":false,"error":null},"case":"plan-no-token-ok","token":null,"origin":"https://p","slug":"gmail","refresh":false,"now":50,"cached":null,"listing":"ok","connector":"c","toolkit_version":"v1","etag":"e1","tools":2}
 {"func":"read_plan","out":{"source":"raise","stale":false,"fetched_at":null,"stored":false,"unlinked":false,"error":"PortalToolsUnavailable"},"case":"plan-no-token-notmodified","token":null,"origin":"https://p","slug":"gmail","refresh":false,"now":50,"cached":{"connector":"c","toolkit_version":"v1","etag":"e1","fetched_at":100,"tools":2},"listing":"not_modified"}
 {"func":"read_plan","out":{"source":"raise","stale":false,"fetched_at":null,"stored":false,"unlinked":false,"error":"GatewayUnavailable"},"case":"plan-no-token-gateway","token":null,"origin":"https://p","slug":"gmail","refresh":false,"now":50,"cached":{"connector":"c","toolkit_version":"v1","etag":"e1","fetched_at":100,"tools":2},"listing":"gateway_unavailable"}

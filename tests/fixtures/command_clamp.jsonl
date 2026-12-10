@@ -1,11 +1,11 @@
-{"entries": [["alpha", "first command", "a"], ["beta", "second command", "b"]], "reserved": []}
-{"entries": [["alpha", "first command", "a"], ["alpha", "duplicate", "a2"], ["beta", "second command", "b"]], "reserved": []}
-{"entries": [["a_very_long_command_name_that_exceeds_here", "desc one", "k1"]], "reserved": []}
-{"entries": [["a_very_long_command_name_that_exceeds_here", "desc one", "k1"]], "reserved": ["a_very_long_command_name_that_ex"]}
-{"entries": [["a_very_long_command_name_that_exceeds_here", "desc one", "k1"], ["a_very_long_command_name_that_exceeds_here_too", "desc two", "k2"]], "reserved": []}
-{"entries": [["a_very_long_command_name_that_exceeds_here", "desc one", "k1"]], "reserved": ["a_very_long_command_name_that_ex", "a_very_long_command_name_that_e0", "a_very_long_command_name_that_e1", "a_very_long_command_name_that_e2", "a_very_long_command_name_that_e3", "a_very_long_command_name_that_e4", "a_very_long_command_name_that_e5", "a_very_long_command_name_that_e6", "a_very_long_command_name_that_e7", "a_very_long_command_name_that_e8", "a_very_long_command_name_that_e9"]}
-{"entries": [["help", "show help", "h"], ["status", "show status", "s"]], "reserved": ["help"]}
-{"entries": [["", "empty name", "k"], ["x", "desc", "x"]], "reserved": []}
-{"entries": [["a", "d1", "k1"], ["b", "d2", "k2"], ["c", "d3", "k3"]], "reserved": ["b"]}
-{"entries": "not-a-list", "reserved": []}
-{"entries": [], "reserved": []}
+{"i":0,"dropped":0,"kept":[{"name":"alpha","desc":"first command","key":"a"},{"name":"beta","desc":"second command","key":"b"}]}
+{"i":1,"dropped":1,"kept":[{"name":"alpha","desc":"first command","key":"a"},{"name":"beta","desc":"second command","key":"b"}]}
+{"i":2,"dropped":0,"kept":[{"name":"a_very_long_command_name_that_ex","desc":"desc one","key":"k1"}]}
+{"i":3,"dropped":0,"kept":[{"name":"a_very_long_command_name_that_e0","desc":"desc one","key":"k1"}]}
+{"i":4,"dropped":0,"kept":[{"name":"a_very_long_command_name_that_ex","desc":"desc one","key":"k1"},{"name":"a_very_long_command_name_that_e0","desc":"desc two","key":"k2"}]}
+{"i":5,"dropped":1,"kept":[]}
+{"i":6,"dropped":1,"kept":[{"name":"status","desc":"show status","key":"s"}]}
+{"i":7,"dropped":0,"kept":[{"name":"","desc":"empty name","key":"k"},{"name":"x","desc":"desc","key":"x"}]}
+{"i":8,"dropped":1,"kept":[{"name":"a","desc":"d1","key":"k1"},{"name":"c","desc":"d3","key":"k3"}]}
+{"i":9,"dropped":0,"kept":[]}
+{"i":10,"dropped":0,"kept":[]}

@@ -1,55 +1,55 @@
-{"case": 1, "fn": "clamp_fraction", "in": {"value": 0.4}, "out": 0.4}
-{"case": 2, "fn": "clamp_fraction", "in": {"value": -1}, "out": 0}
-{"case": 3, "fn": "clamp_fraction", "in": {"value": 2}, "out": 1}
-{"case": 4, "fn": "clamp_fraction", "in": {"value": 0}, "out": 0}
-{"case": 5, "fn": "clamp_fraction", "in": {"value": 1}, "out": 1}
-{"case": 6, "fn": "gauge_style", "in": {"left": 0.9}, "out": {"str": "green"}}
-{"case": 7, "fn": "gauge_style", "in": {"left": 0.5}, "out": {"str": "green"}}
-{"case": 8, "fn": "gauge_style", "in": {"left": 0.19}, "out": {"str": "red"}}
-{"case": 9, "fn": "gauge_style", "in": {"left": 0.0}, "out": {"str": "red"}}
-{"case": 10, "fn": "gauge_style", "in": {"left": -3}, "out": {"str": "red"}}
-{"case": 11, "fn": "gauge_style", "in": {"left": 4}, "out": {"str": "green"}}
-{"case": 12, "fn": "filled_cells", "in": {"fraction": 0.0, "width": 10}, "out": 0}
-{"case": 13, "fn": "filled_cells", "in": {"fraction": 0.04, "width": 10}, "out": 1}
-{"case": 14, "fn": "filled_cells", "in": {"fraction": 0.96, "width": 10}, "out": 9}
-{"case": 15, "fn": "filled_cells", "in": {"fraction": 1.0, "width": 10}, "out": 10}
-{"case": 16, "fn": "filled_cells", "in": {"fraction": 0.55, "width": 10}, "out": 6}
-{"case": 17, "fn": "filled_cells", "in": {"fraction": 0.5, "width": 3}, "out": 2}
-{"case": 18, "fn": "render_bar", "in": {"fraction": 0.0, "width": 10}, "out": {"str": "[          ]"}}
-{"case": 19, "fn": "render_bar", "in": {"fraction": 0.5, "width": 10}, "out": {"str": "[|||||     ]"}}
-{"case": 20, "fn": "render_bar", "in": {"fraction": 1.0, "width": 10}, "out": {"str": "[||||||||||]"}}
-{"case": 21, "fn": "render_bar", "in": {"fraction": 0.04, "width": 10}, "out": {"str": "[|         ]"}}
-{"case": 22, "fn": "render_bar", "in": {"fraction": 0.3, "width": 4}, "out": {"str": "[|   ]"}}
-{"case": 23, "fn": "format_percent_used", "in": {"used": 0.0}, "out": {"str": "0%"}}
-{"case": 24, "fn": "format_percent_used", "in": {"used": 0.005}, "out": {"str": "<1%"}}
-{"case": 25, "fn": "format_percent_used", "in": {"used": 0.02}, "out": {"str": "2%"}}
-{"case": 26, "fn": "format_percent_used", "in": {"used": 0.5}, "out": {"str": "50%"}}
-{"case": 27, "fn": "format_percent_used", "in": {"used": 1.0}, "out": {"str": "100%"}}
-{"case": 28, "fn": "format_percent_used", "in": {"used": 0.995}, "out": {"str": "99%"}}
-{"case": 29, "fn": "compact_duration", "in": {"resets": 4000000, "now": 0}, "out": {"str": "1h"}}
-{"case": 30, "fn": "compact_duration", "in": {"resets": 3600000, "now": 0}, "out": {"str": "1h"}}
-{"case": 31, "fn": "compact_duration", "in": {"resets": 60000, "now": 0}, "out": {"str": "1m"}}
-{"case": 32, "fn": "compact_duration", "in": {"resets": 59000, "now": 0}, "out": {"str": ""}}
-{"case": 33, "fn": "compact_duration", "in": {"resets": 90000000, "now": 0}, "out": {"str": "1d 1h"}}
-{"case": 34, "fn": "compact_duration", "in": {"resets": null, "now": 0}, "out": {"str": ""}}
-{"case": 35, "fn": "format_resets_in", "in": {"resets": 3600000, "now": 0}, "out": {"str": "resets in 1h"}}
-{"case": 36, "fn": "format_resets_in", "in": {"resets": 1000, "now": 0}, "out": {"str": "resets soon"}}
-{"case": 37, "fn": "split_recommended", "in": {"ids": ["a", "b", "c", "d"], "featured": ["c", "a"]}, "out": "{\"head\":[\"c\",\"a\"],\"rest\":[\"b\",\"d\"]}"}
-{"case": 38, "fn": "split_recommended", "in": {"ids": ["a", "b"], "featured": ["x", "y"]}, "out": "{\"head\":[],\"rest\":[\"a\",\"b\"]}"}
-{"case": 39, "fn": "split_recommended", "in": {"ids": ["a", "b"], "featured": ["b", "b", "a"]}, "out": "{\"head\":[\"b\",\"a\"],\"rest\":[]}"}
-{"case": 40, "fn": "featured_first", "in": {"ids": ["a", "b", "c"], "featured": ["c", "a"]}, "out": "[\"c\",\"a\",\"b\"]"}
-{"case": 41, "fn": "featured_first", "in": {"ids": ["a", "b"], "featured": []}, "out": "[\"a\",\"b\"]"}
-{"case": 42, "fn": "credits_pay", "in": {"info": {"paid_service_access_info": {"purchased_credits_remaining": 5}}, "window": {"keep_going_on_credits": true}}, "out": 1}
-{"case": 43, "fn": "credits_pay", "in": {"info": {"paid_service_access_info": {"purchased_credits_remaining": 5}}, "window": {"keep_going_on_credits": false}}, "out": 0}
-{"case": 44, "fn": "credits_pay", "in": {"info": {}, "window": {}}, "out": -1}
-{"case": 45, "fn": "credits_pay", "in": {"info": {"paid_service_access_info": {"purchased_credits_remaining": true}}, "window": {}}, "out": -1}
-{"case": 46, "fn": "is_free_model", "in": {"row": {"prompt": "0", "completion": "0"}}, "out": 1}
-{"case": 47, "fn": "is_free_model", "in": {"row": {"prompt": "1.5", "completion": "0"}}, "out": 0}
-{"case": 48, "fn": "is_free_model", "in": {"row": null}, "out": 0}
-{"case": 49, "fn": "is_free_model", "in": {"row": {}}, "out": 0}
-{"case": 50, "fn": "capitalize", "in": {"text": "hello world"}, "out": {"str": "Hello world"}}
-{"case": 51, "fn": "capitalize", "in": {"text": ""}, "out": {"str": ""}}
-{"case": 52, "fn": "capitalize", "in": {"text": "a"}, "out": {"str": "A"}}
-{"case": 53, "fn": "obj_get", "in": {"obj": {"k": "v"}, "name": "k", "default": null}, "out": "\"v\""}
-{"case": 54, "fn": "obj_get", "in": {"obj": {"k": "v"}, "name": "z", "default": "d"}, "out": "\"d\""}
-{"case": 55, "fn": "obj_get", "in": {"obj": null, "name": "k", "default": 1}, "out": "1"}
+{"case":1,"fn":"clamp_fraction","in":{"value":0.4},"out":0.40000000000000002}
+{"case":2,"fn":"clamp_fraction","in":{"value":-1},"out":0}
+{"case":3,"fn":"clamp_fraction","in":{"value":2},"out":1}
+{"case":4,"fn":"clamp_fraction","in":{"value":0},"out":0}
+{"case":5,"fn":"clamp_fraction","in":{"value":1},"out":1}
+{"case":6,"fn":"gauge_style","in":{"left":0.9},"out":{"str":"green"}}
+{"case":7,"fn":"gauge_style","in":{"left":0.5},"out":{"str":"green"}}
+{"case":8,"fn":"gauge_style","in":{"left":0.19},"out":{"str":"red"}}
+{"case":9,"fn":"gauge_style","in":{"left":0.0},"out":{"str":"red"}}
+{"case":10,"fn":"gauge_style","in":{"left":-3},"out":{"str":"red"}}
+{"case":11,"fn":"gauge_style","in":{"left":4},"out":{"str":"green"}}
+{"case":12,"fn":"filled_cells","in":{"fraction":0.0,"width":10},"out":0}
+{"case":13,"fn":"filled_cells","in":{"fraction":0.04,"width":10},"out":1}
+{"case":14,"fn":"filled_cells","in":{"fraction":0.96,"width":10},"out":9}
+{"case":15,"fn":"filled_cells","in":{"fraction":1.0,"width":10},"out":10}
+{"case":16,"fn":"filled_cells","in":{"fraction":0.55,"width":10},"out":6}
+{"case":17,"fn":"filled_cells","in":{"fraction":0.5,"width":3},"out":2}
+{"case":18,"fn":"render_bar","in":{"fraction":0.0,"width":10},"out":{"str":"[          ]"}}
+{"case":19,"fn":"render_bar","in":{"fraction":0.5,"width":10},"out":{"str":"[|||||     ]"}}
+{"case":20,"fn":"render_bar","in":{"fraction":1.0,"width":10},"out":{"str":"[||||||||||]"}}
+{"case":21,"fn":"render_bar","in":{"fraction":0.04,"width":10},"out":{"str":"[|         ]"}}
+{"case":22,"fn":"render_bar","in":{"fraction":0.3,"width":4},"out":{"str":"[|   ]"}}
+{"case":23,"fn":"format_percent_used","in":{"used":0.0},"out":{"str":"0%"}}
+{"case":24,"fn":"format_percent_used","in":{"used":0.005},"out":{"str":"<1%"}}
+{"case":25,"fn":"format_percent_used","in":{"used":0.02},"out":{"str":"2%"}}
+{"case":26,"fn":"format_percent_used","in":{"used":0.5},"out":{"str":"50%"}}
+{"case":27,"fn":"format_percent_used","in":{"used":1.0},"out":{"str":"100%"}}
+{"case":28,"fn":"format_percent_used","in":{"used":0.995},"out":{"str":"99%"}}
+{"case":29,"fn":"compact_duration","in":{"resets":4000000,"now":0},"out":{"str":"1h"}}
+{"case":30,"fn":"compact_duration","in":{"resets":3600000,"now":0},"out":{"str":"1h"}}
+{"case":31,"fn":"compact_duration","in":{"resets":60000,"now":0},"out":{"str":"1m"}}
+{"case":32,"fn":"compact_duration","in":{"resets":59000,"now":0},"out":{"str":""}}
+{"case":33,"fn":"compact_duration","in":{"resets":90000000,"now":0},"out":{"str":"1d 1h"}}
+{"case":34,"fn":"compact_duration","in":{"resets":null,"now":0},"out":{"str":""}}
+{"case":35,"fn":"format_resets_in","in":{"resets":3600000,"now":0},"out":{"str":"resets in 1h"}}
+{"case":36,"fn":"format_resets_in","in":{"resets":1000,"now":0},"out":{"str":"resets soon"}}
+{"case":37,"fn":"split_recommended","in":{"ids":["a","b","c","d"],"featured":["c","a"]},"out":"{\"head\":[\"c\",\"a\"],\"rest\":[\"b\",\"d\"]}"}
+{"case":38,"fn":"split_recommended","in":{"ids":["a","b"],"featured":["x","y"]},"out":"{\"head\":[],\"rest\":[\"a\",\"b\"]}"}
+{"case":39,"fn":"split_recommended","in":{"ids":["a","b"],"featured":["b","b","a"]},"out":"{\"head\":[\"b\",\"a\"],\"rest\":[]}"}
+{"case":40,"fn":"featured_first","in":{"ids":["a","b","c"],"featured":["c","a"]},"out":"[\"c\",\"a\",\"b\"]"}
+{"case":41,"fn":"featured_first","in":{"ids":["a","b"],"featured":[]},"out":"[\"a\",\"b\"]"}
+{"case":42,"fn":"credits_pay","in":{"info":{"paid_service_access_info":{"purchased_credits_remaining":5}},"window":{"keep_going_on_credits":true}},"out":1}
+{"case":43,"fn":"credits_pay","in":{"info":{"paid_service_access_info":{"purchased_credits_remaining":5}},"window":{"keep_going_on_credits":false}},"out":0}
+{"case":44,"fn":"credits_pay","in":{"info":{},"window":{}},"out":-1}
+{"case":45,"fn":"credits_pay","in":{"info":{"paid_service_access_info":{"purchased_credits_remaining":true}},"window":{}},"out":-1}
+{"case":46,"fn":"is_free_model","in":{"row":{"prompt":"0","completion":"0"}},"out":1}
+{"case":47,"fn":"is_free_model","in":{"row":{"prompt":"1.5","completion":"0"}},"out":0}
+{"case":48,"fn":"is_free_model","in":{"row":null},"out":0}
+{"case":49,"fn":"is_free_model","in":{"row":{}},"out":0}
+{"case":50,"fn":"capitalize","in":{"text":"hello world"},"out":{"str":"Hello world"}}
+{"case":51,"fn":"capitalize","in":{"text":""},"out":{"str":""}}
+{"case":52,"fn":"capitalize","in":{"text":"a"},"out":{"str":"A"}}
+{"case":53,"fn":"obj_get","in":{"obj":{"k":"v"},"name":"k","default":null},"out":"\"v\""}
+{"case":54,"fn":"obj_get","in":{"obj":{"k":"v"},"name":"z","default":"d"},"out":"\"d\""}
+{"case":55,"fn":"obj_get","in":{"obj":null,"name":"k","default":1},"out":"1"}

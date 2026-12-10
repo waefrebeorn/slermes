@@ -1,182 +1,182 @@
-{"fn": "split", "arg": "", "win": 0, "out": [""], "case": "c0"}
-{"fn": "split", "arg": "a", "win": 0, "out": ["a"], "case": "c1"}
-{"fn": "split", "arg": "a.b", "win": 0, "out": ["a", "b"], "case": "c2"}
-{"fn": "split", "arg": "a.b.c", "win": 0, "out": ["a", "b", "c"], "case": "c3"}
-{"fn": "split", "arg": "a\\.b", "win": 0, "out": ["a.b"], "case": "c4"}
-{"fn": "split", "arg": "a\\.b.c", "win": 0, "out": ["a.b", "c"], "case": "c5"}
-{"fn": "split", "arg": "a.b\\.c", "win": 0, "out": ["a", "b.c"], "case": "c6"}
-{"fn": "split", "arg": "providers.myprov.models.grok-4\\.6.context_length", "win": 0, "out": ["providers", "myprov", "models", "grok-4.6", "context_length"], "case": "c7"}
-{"fn": "split", "arg": "models.grok-4\\.6.supports_vision", "win": 0, "out": ["models", "grok-4.6", "supports_vision"], "case": "c8"}
-{"fn": "split", "arg": "qwen3.5-397b-wafer", "win": 0, "out": ["qwen3", "5-397b-wafer"], "case": "c9"}
-{"fn": "split", "arg": ".leading", "win": 0, "out": ["", "leading"], "case": "c10"}
-{"fn": "split", "arg": "trailing.", "win": 0, "out": ["trailing", ""], "case": "c11"}
-{"fn": "split", "arg": "..", "win": 0, "out": ["", "", ""], "case": "c12"}
-{"fn": "split", "arg": "a..b", "win": 0, "out": ["a", "", "b"], "case": "c13"}
-{"fn": "split", "arg": "\\", "win": 0, "out": ["\\"], "case": "c14"}
-{"fn": "split", "arg": "a\\", "win": 0, "out": ["a\\"], "case": "c15"}
-{"fn": "split", "arg": "\\\\.", "win": 0, "out": ["\\."], "case": "c16"}
-{"fn": "split", "arg": "deep.a.b.c.d.e.f", "win": 0, "out": ["deep", "a", "b", "c", "d", "e", "f"], "case": "c17"}
-{"fn": "split", "arg": "x\\.y\\.z", "win": 0, "out": ["x.y.z"], "case": "c18"}
-{"fn": "split", "arg": "X.Y", "win": 0, "out": ["X", "Y"], "case": "c19"}
-{"fn": "split", "arg": "1.2", "win": 0, "out": ["1", "2"], "case": "c20"}
-{"fn": "split", "arg": "_._", "win": 0, "out": ["_", "_"], "case": "c21"}
-{"fn": "policy", "arg": "PATH", "win": 0, "out": "PATH", "case": "c22"}
-{"fn": "policy", "arg": "PATH", "win": 1, "out": "PATH", "case": "c23"}
-{"fn": "policy", "arg": "path", "win": 0, "out": "path", "case": "c24"}
-{"fn": "policy", "arg": "path", "win": 1, "out": "PATH", "case": "c25"}
-{"fn": "policy", "arg": "Path", "win": 0, "out": "Path", "case": "c26"}
-{"fn": "policy", "arg": "Path", "win": 1, "out": "PATH", "case": "c27"}
-{"fn": "policy", "arg": "HERMES_HOME", "win": 0, "out": "HERMES_HOME", "case": "c28"}
-{"fn": "policy", "arg": "HERMES_HOME", "win": 1, "out": "HERMES_HOME", "case": "c29"}
-{"fn": "policy", "arg": "hermes_home", "win": 0, "out": "hermes_home", "case": "c30"}
-{"fn": "policy", "arg": "hermes_home", "win": 1, "out": "HERMES_HOME", "case": "c31"}
-{"fn": "policy", "arg": "LD_PRELOAD", "win": 0, "out": "LD_PRELOAD", "case": "c32"}
-{"fn": "policy", "arg": "LD_PRELOAD", "win": 1, "out": "LD_PRELOAD", "case": "c33"}
-{"fn": "policy", "arg": "ld_preload", "win": 0, "out": "ld_preload", "case": "c34"}
-{"fn": "policy", "arg": "ld_preload", "win": 1, "out": "LD_PRELOAD", "case": "c35"}
-{"fn": "policy", "arg": "Mixed_Case_Key", "win": 0, "out": "Mixed_Case_Key", "case": "c36"}
-{"fn": "policy", "arg": "Mixed_Case_Key", "win": 1, "out": "MIXED_CASE_KEY", "case": "c37"}
-{"fn": "policy", "arg": "_LEAD", "win": 0, "out": "_LEAD", "case": "c38"}
-{"fn": "policy", "arg": "_LEAD", "win": 1, "out": "_LEAD", "case": "c39"}
-{"fn": "policy", "arg": "9BAD", "win": 0, "out": "9BAD", "case": "c40"}
-{"fn": "policy", "arg": "9BAD", "win": 1, "out": "9BAD", "case": "c41"}
-{"fn": "envkey", "arg": "OPENAI_API_KEY", "win": 0, "out": 1, "case": "c42"}
-{"fn": "envkey", "arg": "openai_api_key", "win": 0, "out": 1, "case": "c43"}
-{"fn": "envkey", "arg": "OPENROUTER_API_KEY", "win": 0, "out": 1, "case": "c44"}
-{"fn": "envkey", "arg": "GITHUB_TOKEN", "win": 0, "out": 1, "case": "c45"}
-{"fn": "envkey", "arg": "SUDO_PASSWORD", "win": 0, "out": 1, "case": "c46"}
-{"fn": "envkey", "arg": "TERMINAL_SSH_HOST", "win": 0, "out": 1, "case": "c47"}
-{"fn": "envkey", "arg": "TERMINAL_SSH_USER", "win": 0, "out": 1, "case": "c48"}
-{"fn": "envkey", "arg": "TERMINAL_SSH_KEY", "win": 0, "out": 1, "case": "c49"}
-{"fn": "envkey", "arg": "SOMETHING_TOKEN", "win": 0, "out": 1, "case": "c50"}
-{"fn": "envkey", "arg": "SOMETHING_SECRET", "win": 0, "out": 1, "case": "c51"}
-{"fn": "envkey", "arg": "X_API_KEY", "win": 0, "out": 1, "case": "c52"}
-{"fn": "envkey", "arg": "API_KEY", "win": 0, "out": 0, "case": "c53"}
-{"fn": "envkey", "arg": "PLAIN", "win": 0, "out": 0, "case": "c54"}
-{"fn": "envkey", "arg": "A.B", "win": 0, "out": 0, "case": "c55"}
-{"fn": "envkey", "arg": "a.b", "win": 0, "out": 0, "case": "c56"}
-{"fn": "envkey", "arg": "HONCHO_API_KEY", "win": 0, "out": 1, "case": "c57"}
-{"fn": "envkey", "arg": "SLACK_APP_TOKEN", "win": 0, "out": 1, "case": "c58"}
-{"fn": "envkey", "arg": "TOOL_GATEWAY_DOMAIN", "win": 0, "out": 1, "case": "c59"}
-{"fn": "envkey", "arg": "FIRECRAWL_GATEWAY_URL", "win": 0, "out": 1, "case": "c60"}
-{"fn": "envkey", "arg": "NOT_A_CRED", "win": 0, "out": 0, "case": "c61"}
-{"fn": "validate", "arg": "GOOD_NAME", "win": 0, "out": 0, "case": "c62"}
-{"fn": "validate", "arg": "GOOD_NAME", "win": 1, "out": 0, "case": "c63"}
-{"fn": "validate", "arg": "good_name", "win": 0, "out": 0, "case": "c64"}
-{"fn": "validate", "arg": "good_name", "win": 1, "out": 0, "case": "c65"}
-{"fn": "validate", "arg": "_LEAD", "win": 0, "out": 0, "case": "c66"}
-{"fn": "validate", "arg": "_LEAD", "win": 1, "out": 0, "case": "c67"}
-{"fn": "validate", "arg": "9BAD", "win": 0, "out": 1, "case": "c68"}
-{"fn": "validate", "arg": "9BAD", "win": 1, "out": 1, "case": "c69"}
-{"fn": "validate", "arg": "-BAD", "win": 0, "out": 1, "case": "c70"}
-{"fn": "validate", "arg": "-BAD", "win": 1, "out": 1, "case": "c71"}
-{"fn": "validate", "arg": "HAS SPACE", "win": 0, "out": 1, "case": "c72"}
-{"fn": "validate", "arg": "HAS SPACE", "win": 1, "out": 1, "case": "c73"}
-{"fn": "validate", "arg": "", "win": 0, "out": 1, "case": "c74"}
-{"fn": "validate", "arg": "", "win": 1, "out": 1, "case": "c75"}
-{"fn": "validate", "arg": "PATH", "win": 0, "out": 2, "case": "c76"}
-{"fn": "validate", "arg": "PATH", "win": 1, "out": 2, "case": "c77"}
-{"fn": "validate", "arg": "LD_PRELOAD", "win": 0, "out": 2, "case": "c78"}
-{"fn": "validate", "arg": "LD_PRELOAD", "win": 1, "out": 2, "case": "c79"}
-{"fn": "validate", "arg": "LD_ANYTHING", "win": 0, "out": 2, "case": "c80"}
-{"fn": "validate", "arg": "LD_ANYTHING", "win": 1, "out": 2, "case": "c81"}
-{"fn": "validate", "arg": "DYLD_X", "win": 0, "out": 2, "case": "c82"}
-{"fn": "validate", "arg": "DYLD_X", "win": 1, "out": 2, "case": "c83"}
-{"fn": "validate", "arg": "GIT_CONFIG_X", "win": 0, "out": 2, "case": "c84"}
-{"fn": "validate", "arg": "GIT_CONFIG_X", "win": 1, "out": 2, "case": "c85"}
-{"fn": "validate", "arg": "PYTHONPATH", "win": 0, "out": 2, "case": "c86"}
-{"fn": "validate", "arg": "PYTHONPATH", "win": 1, "out": 2, "case": "c87"}
-{"fn": "validate", "arg": "HERMES_HOME", "win": 0, "out": 2, "case": "c88"}
-{"fn": "validate", "arg": "HERMES_HOME", "win": 1, "out": 2, "case": "c89"}
-{"fn": "validate", "arg": "HERMES_YOLO_MODE", "win": 0, "out": 2, "case": "c90"}
-{"fn": "validate", "arg": "HERMES_YOLO_MODE", "win": 1, "out": 2, "case": "c91"}
-{"fn": "validate", "arg": "BROWSER", "win": 0, "out": 2, "case": "c92"}
-{"fn": "validate", "arg": "BROWSER", "win": 1, "out": 2, "case": "c93"}
-{"fn": "validate", "arg": "EDITOR", "win": 0, "out": 2, "case": "c94"}
-{"fn": "validate", "arg": "EDITOR", "win": 1, "out": 2, "case": "c95"}
-{"fn": "validate", "arg": "BASH_ENV", "win": 0, "out": 2, "case": "c96"}
-{"fn": "validate", "arg": "BASH_ENV", "win": 1, "out": 2, "case": "c97"}
-{"fn": "validate", "arg": "ENV", "win": 0, "out": 2, "case": "c98"}
-{"fn": "validate", "arg": "ENV", "win": 1, "out": 2, "case": "c99"}
-{"fn": "validate", "arg": "CLASSPATH", "win": 0, "out": 2, "case": "c100"}
-{"fn": "validate", "arg": "CLASSPATH", "win": 1, "out": 2, "case": "c101"}
-{"fn": "validate", "arg": "RUSTFLAGS", "win": 0, "out": 2, "case": "c102"}
-{"fn": "validate", "arg": "RUSTFLAGS", "win": 1, "out": 2, "case": "c103"}
-{"fn": "validate", "arg": "SOMETHING_TOKEN", "win": 0, "out": 0, "case": "c104"}
-{"fn": "validate", "arg": "SOMETHING_TOKEN", "win": 1, "out": 0, "case": "c105"}
-{"fn": "validate", "arg": "TERMINAL_SSH_HOST", "win": 0, "out": 0, "case": "c106"}
-{"fn": "validate", "arg": "TERMINAL_SSH_HOST", "win": 1, "out": 0, "case": "c107"}
-{"fn": "validate", "arg": "GITHUB_TOKEN", "win": 0, "out": 0, "case": "c108"}
-{"fn": "validate", "arg": "GITHUB_TOKEN", "win": 1, "out": 0, "case": "c109"}
-{"fn": "validate", "arg": "A.B", "win": 0, "out": 1, "case": "c110"}
-{"fn": "validate", "arg": "A.B", "win": 1, "out": 1, "case": "c111"}
-{"fn": "nixmethod", "arg": "", "out": 0, "case": "c112"}
-{"fn": "updatecmd", "arg": "", "out": "hermes update", "case": "c113"}
-{"fn": "unsupwarn", "arg": "", "out": "", "case": "c114"}
-{"fn": "nixmethod", "arg": "nix", "out": 1, "case": "c115"}
-{"fn": "updatecmd", "arg": "nix", "out": "Update Hermes through the Nix source that installed it (e.g. nix profile upgrade, or update your flake input and rebuild with nixos-rebuild or home-manager switch)", "case": "c116"}
-{"fn": "unsupwarn", "arg": "nix", "out": "", "case": "c117"}
-{"fn": "nixmethod", "arg": "nixos", "out": 1, "case": "c118"}
-{"fn": "updatecmd", "arg": "nixos", "out": "Update Hermes through the Nix source that installed it (e.g. nix profile upgrade, or update your flake input and rebuild with nixos-rebuild or home-manager switch)", "case": "c119"}
-{"fn": "unsupwarn", "arg": "nixos", "out": "", "case": "c120"}
-{"fn": "nixmethod", "arg": "home-manager", "out": 1, "case": "c121"}
-{"fn": "updatecmd", "arg": "home-manager", "out": "Update Hermes through the Nix source that installed it (e.g. nix profile upgrade, or update your flake input and rebuild with nixos-rebuild or home-manager switch)", "case": "c122"}
-{"fn": "unsupwarn", "arg": "home-manager", "out": "", "case": "c123"}
-{"fn": "nixmethod", "arg": "docker", "out": 0, "case": "c124"}
-{"fn": "updatecmd", "arg": "docker", "out": "docker pull nousresearch/hermes-agent:latest", "case": "c125"}
-{"fn": "unsupwarn", "arg": "docker", "out": "", "case": "c126"}
-{"fn": "nixmethod", "arg": "apt", "out": 0, "case": "c127"}
-{"fn": "updatecmd", "arg": "apt", "out": "pkg upgrade hermes-agent", "case": "c128"}
-{"fn": "unsupwarn", "arg": "apt", "out": "", "case": "c129"}
-{"fn": "nixmethod", "arg": "git", "out": 0, "case": "c130"}
-{"fn": "updatecmd", "arg": "git", "out": "hermes update", "case": "c131"}
-{"fn": "unsupwarn", "arg": "git", "out": "", "case": "c132"}
-{"fn": "nixmethod", "arg": "unknown", "out": 0, "case": "c133"}
-{"fn": "updatecmd", "arg": "unknown", "out": "hermes update", "case": "c134"}
-{"fn": "unsupwarn", "arg": "unknown", "out": "", "case": "c135"}
-{"fn": "nixmethod", "arg": "NIX", "out": 0, "case": "c136"}
-{"fn": "updatecmd", "arg": "NIX", "out": "hermes update", "case": "c137"}
-{"fn": "unsupwarn", "arg": "NIX", "out": "", "case": "c138"}
-{"fn": "nixmethod", "arg": "NixOS", "out": 0, "case": "c139"}
-{"fn": "updatecmd", "arg": "NixOS", "out": "hermes update", "case": "c140"}
-{"fn": "unsupwarn", "arg": "NixOS", "out": "", "case": "c141"}
-{"fn": "nixmethod", "arg": "snap", "out": 0, "case": "c142"}
-{"fn": "updatecmd", "arg": "snap", "out": "hermes update", "case": "c143"}
-{"fn": "unsupwarn", "arg": "snap", "out": "", "case": "c144"}
-{"fn": "nixmethod", "arg": "  nix  ", "out": 0, "case": "c145"}
-{"fn": "updatecmd", "arg": "  nix  ", "out": "hermes update", "case": "c146"}
-{"fn": "unsupwarn", "arg": "  nix  ", "out": "", "case": "c147"}
-{"fn": "nixmethod", "arg": "nix-manager", "out": 0, "case": "c148"}
-{"fn": "updatecmd", "arg": "nix-manager", "out": "hermes update", "case": "c149"}
-{"fn": "unsupwarn", "arg": "nix-manager", "out": "", "case": "c150"}
-{"fn": "uvinstall", "arg": "", "out": 0, "case": "c151"}
-{"fn": "unsupmethod", "arg": "nix", "out": 0, "case": "c152"}
-{"fn": "unsupmethod", "arg": "", "out": 0, "case": "c153"}
-{"fn": "valcp", "arg": "null", "out": "[{\"severity\":\"error\",\"message\":\"custom_providers is a NoneType — it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]", "case": "c154"}
-{"fn": "valcp", "arg": "\"str\"", "out": "[{\"severity\":\"error\",\"message\":\"custom_providers is a str — it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]", "case": "c155"}
-{"fn": "valcp", "arg": "42", "out": "[{\"severity\":\"error\",\"message\":\"custom_providers is a int — it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]", "case": "c156"}
-{"fn": "valcp", "arg": "true", "out": "[{\"severity\":\"error\",\"message\":\"custom_providers is a bool — it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]", "case": "c157"}
-{"fn": "valcp", "arg": "{}", "out": "[{\"severity\":\"error\",\"message\":\"custom_providers is a dict — it must be a YAML list (items prefixed with '-')\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]", "case": "c158"}
-{"fn": "valcp", "arg": "{\"base_url\":\"u\"}", "out": "[{\"severity\":\"error\",\"message\":\"custom_providers is a dict — it must be a YAML list (items prefixed with '-')\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"},{\"severity\":\"warning\",\"message\":\"Root-level keys ['base_url'] look like custom_providers entry fields\",\"hint\":\"These should be indented under a '- name: ...' list entry, not at root level\"}]", "case": "c159"}
-{"fn": "valcp", "arg": "{\"base_url\":\"u\",\"api_key\":\"k\",\"api_mode\":\"x\"}", "out": "[{\"severity\":\"error\",\"message\":\"custom_providers is a dict — it must be a YAML list (items prefixed with '-')\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"},{\"severity\":\"warning\",\"message\":\"Root-level keys ['api_key', 'api_mode', 'base_url'] look like custom_providers entry fields\",\"hint\":\"These should be indented under a '- name: ...' list entry, not at root level\"}]", "case": "c160"}
-{"fn": "valcp", "arg": "[]", "out": "[]", "case": "c161"}
-{"fn": "valcp", "arg": "[{\"name\":\"n\",\"base_url\":\"u\"}]", "out": "[]", "case": "c162"}
-{"fn": "valcp", "arg": "[{\"name\":\"n\"}]", "out": "[{\"severity\":\"warning\",\"message\":\"custom_providers[0] is missing 'base_url' field\",\"hint\":\"Add the API endpoint URL, e.g.: base_url: https://api.example.com/v1\"}]", "case": "c163"}
-{"fn": "valcp", "arg": "[null]", "out": "[{\"severity\":\"warning\",\"message\":\"custom_providers[0] is not a dict (got NoneType)\",\"hint\":\"Each entry should have at minimum: name, base_url\"}]", "case": "c164"}
-{"fn": "valcp", "arg": "[\"str\"]", "out": "[{\"severity\":\"warning\",\"message\":\"custom_providers[0] is not a dict (got str)\",\"hint\":\"Each entry should have at minimum: name, base_url\"}]", "case": "c165"}
-{"fn": "valcp", "arg": "[42]", "out": "[{\"severity\":\"warning\",\"message\":\"custom_providers[0] is not a dict (got int)\",\"hint\":\"Each entry should have at minimum: name, base_url\"}]", "case": "c166"}
-{"fn": "valcp", "arg": "[{\"name\":\"n\",\"base_url\":\"u\"},{\"base_url\":\"u\"}]", "out": "[{\"severity\":\"warning\",\"message\":\"custom_providers[1] is missing 'name' field\",\"hint\":\"Add a name, e.g.: name: my-provider\"}]", "case": "c167"}
-{"fn": "valfb", "arg": "null", "out": "[{\"severity\":\"error\",\"message\":\"fallback_model should be a dict with 'provider' and 'model', got NoneType\",\"hint\":\"Change to:\\n  fallback_model:\\n    provider: openrouter\\n    model: anthropic/claude-sonnet-4\"}]", "case": "c168"}
-{"fn": "valfb", "arg": "\"str\"", "out": "[{\"severity\":\"error\",\"message\":\"fallback_model should be a dict with 'provider' and 'model', got str\",\"hint\":\"Change to:\\n  fallback_model:\\n    provider: openrouter\\n    model: anthropic/claude-sonnet-4\"}]", "case": "c169"}
-{"fn": "valfb", "arg": "42", "out": "[{\"severity\":\"error\",\"message\":\"fallback_model should be a dict with 'provider' and 'model', got int\",\"hint\":\"Change to:\\n  fallback_model:\\n    provider: openrouter\\n    model: anthropic/claude-sonnet-4\"}]", "case": "c170"}
-{"fn": "valfb", "arg": "true", "out": "[{\"severity\":\"error\",\"message\":\"fallback_model should be a dict with 'provider' and 'model', got bool\",\"hint\":\"Change to:\\n  fallback_model:\\n    provider: openrouter\\n    model: anthropic/claude-sonnet-4\"}]", "case": "c171"}
-{"fn": "valfb", "arg": "{}", "out": "[]", "case": "c172"}
-{"fn": "valfb", "arg": "{\"provider\":\"openrouter\",\"model\":\"m\"}", "out": "[]", "case": "c173"}
-{"fn": "valfb", "arg": "{\"provider\":\"openrouter\"}", "out": "[{\"severity\":\"warning\",\"message\":\"fallback_model is missing 'model' field — fallback will be disabled\",\"hint\":\"Add: model: anthropic/claude-sonnet-4 (or another model)\"}]", "case": "c174"}
-{"fn": "valfb", "arg": "{\"model\":\"m\"}", "out": "[{\"severity\":\"warning\",\"message\":\"fallback_model is missing 'provider' field — fallback will be disabled\",\"hint\":\"Add: provider: openrouter (or another provider)\"}]", "case": "c175"}
-{"fn": "valfb", "arg": "[]", "out": "[]", "case": "c176"}
-{"fn": "valfb", "arg": "[{\"provider\":\"p\",\"model\":\"m\"}]", "out": "[]", "case": "c177"}
-{"fn": "valfb", "arg": "[{\"provider\":\"p\"}]", "out": "[{\"severity\":\"warning\",\"message\":\"fallback_model[0] is missing 'model' field\",\"hint\":\"Add: model: <model-name>\"}]", "case": "c178"}
-{"fn": "valfb", "arg": "[null]", "out": "[{\"severity\":\"error\",\"message\":\"fallback_model[0] should be a dict, got NoneType\",\"hint\":\"Each entry needs provider + model\"}]", "case": "c179"}
-{"fn": "valfb", "arg": "[\"str\"]", "out": "[{\"severity\":\"error\",\"message\":\"fallback_model[0] should be a dict, got str\",\"hint\":\"Each entry needs provider + model\"}]", "case": "c180"}
-{"fn": "valfb", "arg": "[{}]", "out": "[{\"severity\":\"warning\",\"message\":\"fallback_model[0] is missing 'provider' field\",\"hint\":\"Add: provider: openrouter (or another provider)\"},{\"severity\":\"warning\",\"message\":\"fallback_model[0] is missing 'model' field\",\"hint\":\"Add: model: <model-name>\"}]", "case": "c181"}
+{"fn":"split","arg":"","win":0,"out":[""]}
+{"fn":"split","arg":"a","win":0,"out":["a"]}
+{"fn":"split","arg":"a.b","win":0,"out":["a","b"]}
+{"fn":"split","arg":"a.b.c","win":0,"out":["a","b","c"]}
+{"fn":"split","arg":"a\\.b","win":0,"out":["a.b"]}
+{"fn":"split","arg":"a\\.b.c","win":0,"out":["a.b","c"]}
+{"fn":"split","arg":"a.b\\.c","win":0,"out":["a","b.c"]}
+{"fn":"split","arg":"providers.myprov.models.grok-4\\.6.context_length","win":0,"out":["providers","myprov","models","grok-4.6","context_length"]}
+{"fn":"split","arg":"models.grok-4\\.6.supports_vision","win":0,"out":["models","grok-4.6","supports_vision"]}
+{"fn":"split","arg":"qwen3.5-397b-wafer","win":0,"out":["qwen3","5-397b-wafer"]}
+{"fn":"split","arg":".leading","win":0,"out":["","leading"]}
+{"fn":"split","arg":"trailing.","win":0,"out":["trailing",""]}
+{"fn":"split","arg":"..","win":0,"out":["","",""]}
+{"fn":"split","arg":"a..b","win":0,"out":["a","","b"]}
+{"fn":"split","arg":"\\","win":0,"out":["\\"]}
+{"fn":"split","arg":"a\\","win":0,"out":["a\\"]}
+{"fn":"split","arg":"\\\\.","win":0,"out":["\\."]}
+{"fn":"split","arg":"deep.a.b.c.d.e.f","win":0,"out":["deep","a","b","c","d","e","f"]}
+{"fn":"split","arg":"x\\.y\\.z","win":0,"out":["x.y.z"]}
+{"fn":"split","arg":"X.Y","win":0,"out":["X","Y"]}
+{"fn":"split","arg":"1.2","win":0,"out":["1","2"]}
+{"fn":"split","arg":"_._","win":0,"out":["_","_"]}
+{"fn":"policy","arg":"PATH","win":0,"out":"PATH"}
+{"fn":"policy","arg":"PATH","win":1,"out":"PATH"}
+{"fn":"policy","arg":"path","win":0,"out":"path"}
+{"fn":"policy","arg":"path","win":1,"out":"PATH"}
+{"fn":"policy","arg":"Path","win":0,"out":"Path"}
+{"fn":"policy","arg":"Path","win":1,"out":"PATH"}
+{"fn":"policy","arg":"HERMES_HOME","win":0,"out":"HERMES_HOME"}
+{"fn":"policy","arg":"HERMES_HOME","win":1,"out":"HERMES_HOME"}
+{"fn":"policy","arg":"hermes_home","win":0,"out":"hermes_home"}
+{"fn":"policy","arg":"hermes_home","win":1,"out":"HERMES_HOME"}
+{"fn":"policy","arg":"LD_PRELOAD","win":0,"out":"LD_PRELOAD"}
+{"fn":"policy","arg":"LD_PRELOAD","win":1,"out":"LD_PRELOAD"}
+{"fn":"policy","arg":"ld_preload","win":0,"out":"ld_preload"}
+{"fn":"policy","arg":"ld_preload","win":1,"out":"LD_PRELOAD"}
+{"fn":"policy","arg":"Mixed_Case_Key","win":0,"out":"Mixed_Case_Key"}
+{"fn":"policy","arg":"Mixed_Case_Key","win":1,"out":"MIXED_CASE_KEY"}
+{"fn":"policy","arg":"_LEAD","win":0,"out":"_LEAD"}
+{"fn":"policy","arg":"_LEAD","win":1,"out":"_LEAD"}
+{"fn":"policy","arg":"9BAD","win":0,"out":"9BAD"}
+{"fn":"policy","arg":"9BAD","win":1,"out":"9BAD"}
+{"fn":"envkey","arg":"OPENAI_API_KEY","win":0,"out":1}
+{"fn":"envkey","arg":"openai_api_key","win":0,"out":1}
+{"fn":"envkey","arg":"OPENROUTER_API_KEY","win":0,"out":1}
+{"fn":"envkey","arg":"GITHUB_TOKEN","win":0,"out":1}
+{"fn":"envkey","arg":"SUDO_PASSWORD","win":0,"out":1}
+{"fn":"envkey","arg":"TERMINAL_SSH_HOST","win":0,"out":1}
+{"fn":"envkey","arg":"TERMINAL_SSH_USER","win":0,"out":1}
+{"fn":"envkey","arg":"TERMINAL_SSH_KEY","win":0,"out":1}
+{"fn":"envkey","arg":"SOMETHING_TOKEN","win":0,"out":1}
+{"fn":"envkey","arg":"SOMETHING_SECRET","win":0,"out":1}
+{"fn":"envkey","arg":"X_API_KEY","win":0,"out":1}
+{"fn":"envkey","arg":"API_KEY","win":0,"out":0}
+{"fn":"envkey","arg":"PLAIN","win":0,"out":0}
+{"fn":"envkey","arg":"A.B","win":0,"out":0}
+{"fn":"envkey","arg":"a.b","win":0,"out":0}
+{"fn":"envkey","arg":"HONCHO_API_KEY","win":0,"out":1}
+{"fn":"envkey","arg":"SLACK_APP_TOKEN","win":0,"out":1}
+{"fn":"envkey","arg":"TOOL_GATEWAY_DOMAIN","win":0,"out":1}
+{"fn":"envkey","arg":"FIRECRAWL_GATEWAY_URL","win":0,"out":1}
+{"fn":"envkey","arg":"NOT_A_CRED","win":0,"out":0}
+{"fn":"validate","arg":"GOOD_NAME","win":0,"out":0}
+{"fn":"validate","arg":"GOOD_NAME","win":1,"out":0}
+{"fn":"validate","arg":"good_name","win":0,"out":0}
+{"fn":"validate","arg":"good_name","win":1,"out":0}
+{"fn":"validate","arg":"_LEAD","win":0,"out":0}
+{"fn":"validate","arg":"_LEAD","win":1,"out":0}
+{"fn":"validate","arg":"9BAD","win":0,"out":1}
+{"fn":"validate","arg":"9BAD","win":1,"out":1}
+{"fn":"validate","arg":"-BAD","win":0,"out":1}
+{"fn":"validate","arg":"-BAD","win":1,"out":1}
+{"fn":"validate","arg":"HAS SPACE","win":0,"out":1}
+{"fn":"validate","arg":"HAS SPACE","win":1,"out":1}
+{"fn":"validate","arg":"","win":0,"out":1}
+{"fn":"validate","arg":"","win":1,"out":1}
+{"fn":"validate","arg":"PATH","win":0,"out":2}
+{"fn":"validate","arg":"PATH","win":1,"out":2}
+{"fn":"validate","arg":"LD_PRELOAD","win":0,"out":2}
+{"fn":"validate","arg":"LD_PRELOAD","win":1,"out":2}
+{"fn":"validate","arg":"LD_ANYTHING","win":0,"out":2}
+{"fn":"validate","arg":"LD_ANYTHING","win":1,"out":2}
+{"fn":"validate","arg":"DYLD_X","win":0,"out":2}
+{"fn":"validate","arg":"DYLD_X","win":1,"out":2}
+{"fn":"validate","arg":"GIT_CONFIG_X","win":0,"out":2}
+{"fn":"validate","arg":"GIT_CONFIG_X","win":1,"out":2}
+{"fn":"validate","arg":"PYTHONPATH","win":0,"out":2}
+{"fn":"validate","arg":"PYTHONPATH","win":1,"out":2}
+{"fn":"validate","arg":"HERMES_HOME","win":0,"out":2}
+{"fn":"validate","arg":"HERMES_HOME","win":1,"out":2}
+{"fn":"validate","arg":"HERMES_YOLO_MODE","win":0,"out":2}
+{"fn":"validate","arg":"HERMES_YOLO_MODE","win":1,"out":2}
+{"fn":"validate","arg":"BROWSER","win":0,"out":2}
+{"fn":"validate","arg":"BROWSER","win":1,"out":2}
+{"fn":"validate","arg":"EDITOR","win":0,"out":2}
+{"fn":"validate","arg":"EDITOR","win":1,"out":2}
+{"fn":"validate","arg":"BASH_ENV","win":0,"out":2}
+{"fn":"validate","arg":"BASH_ENV","win":1,"out":2}
+{"fn":"validate","arg":"ENV","win":0,"out":2}
+{"fn":"validate","arg":"ENV","win":1,"out":2}
+{"fn":"validate","arg":"CLASSPATH","win":0,"out":2}
+{"fn":"validate","arg":"CLASSPATH","win":1,"out":2}
+{"fn":"validate","arg":"RUSTFLAGS","win":0,"out":2}
+{"fn":"validate","arg":"RUSTFLAGS","win":1,"out":2}
+{"fn":"validate","arg":"SOMETHING_TOKEN","win":0,"out":0}
+{"fn":"validate","arg":"SOMETHING_TOKEN","win":1,"out":0}
+{"fn":"validate","arg":"TERMINAL_SSH_HOST","win":0,"out":0}
+{"fn":"validate","arg":"TERMINAL_SSH_HOST","win":1,"out":0}
+{"fn":"validate","arg":"GITHUB_TOKEN","win":0,"out":0}
+{"fn":"validate","arg":"GITHUB_TOKEN","win":1,"out":0}
+{"fn":"validate","arg":"A.B","win":0,"out":1}
+{"fn":"validate","arg":"A.B","win":1,"out":1}
+{"fn":"nixmethod","arg":"","out":0}
+{"fn":"updatecmd","arg":"","out":"hermes update"}
+{"fn":"unsupwarn","arg":"","out":""}
+{"fn":"nixmethod","arg":"nix","out":1}
+{"fn":"updatecmd","arg":"nix","out":"Update Hermes through the Nix source that installed it (e.g. nix profile upgrade, or update your flake input and rebuild with nixos-rebuild or home-manager switch)"}
+{"fn":"unsupwarn","arg":"nix","out":""}
+{"fn":"nixmethod","arg":"nixos","out":1}
+{"fn":"updatecmd","arg":"nixos","out":"Update Hermes through the Nix source that installed it (e.g. nix profile upgrade, or update your flake input and rebuild with nixos-rebuild or home-manager switch)"}
+{"fn":"unsupwarn","arg":"nixos","out":""}
+{"fn":"nixmethod","arg":"home-manager","out":1}
+{"fn":"updatecmd","arg":"home-manager","out":"Update Hermes through the Nix source that installed it (e.g. nix profile upgrade, or update your flake input and rebuild with nixos-rebuild or home-manager switch)"}
+{"fn":"unsupwarn","arg":"home-manager","out":""}
+{"fn":"nixmethod","arg":"docker","out":0}
+{"fn":"updatecmd","arg":"docker","out":"docker pull nousresearch/hermes-agent:latest"}
+{"fn":"unsupwarn","arg":"docker","out":""}
+{"fn":"nixmethod","arg":"apt","out":0}
+{"fn":"updatecmd","arg":"apt","out":"pkg upgrade hermes-agent"}
+{"fn":"unsupwarn","arg":"apt","out":""}
+{"fn":"nixmethod","arg":"git","out":0}
+{"fn":"updatecmd","arg":"git","out":"hermes update"}
+{"fn":"unsupwarn","arg":"git","out":""}
+{"fn":"nixmethod","arg":"unknown","out":0}
+{"fn":"updatecmd","arg":"unknown","out":"hermes update"}
+{"fn":"unsupwarn","arg":"unknown","out":""}
+{"fn":"nixmethod","arg":"NIX","out":0}
+{"fn":"updatecmd","arg":"NIX","out":"hermes update"}
+{"fn":"unsupwarn","arg":"NIX","out":""}
+{"fn":"nixmethod","arg":"NixOS","out":0}
+{"fn":"updatecmd","arg":"NixOS","out":"hermes update"}
+{"fn":"unsupwarn","arg":"NixOS","out":""}
+{"fn":"nixmethod","arg":"snap","out":0}
+{"fn":"updatecmd","arg":"snap","out":"hermes update"}
+{"fn":"unsupwarn","arg":"snap","out":""}
+{"fn":"nixmethod","arg":"  nix  ","out":0}
+{"fn":"updatecmd","arg":"  nix  ","out":"hermes update"}
+{"fn":"unsupwarn","arg":"  nix  ","out":""}
+{"fn":"nixmethod","arg":"nix-manager","out":0}
+{"fn":"updatecmd","arg":"nix-manager","out":"hermes update"}
+{"fn":"unsupwarn","arg":"nix-manager","out":""}
+{"fn":"uvinstall","arg":"","out":0}
+{"fn":"unsupmethod","arg":"nix","out":0}
+{"fn":"unsupmethod","arg":"","out":0}
+{"fn":"valcp","arg":"null","out":"[{\"severity\":\"error\",\"message\":\"custom_providers is a NoneType — it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]"}
+{"fn":"valcp","arg":"\"str\"","out":"[{\"severity\":\"error\",\"message\":\"custom_providers is a str — it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]"}
+{"fn":"valcp","arg":"42","out":"[{\"severity\":\"error\",\"message\":\"custom_providers is a int — it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]"}
+{"fn":"valcp","arg":"true","out":"[{\"severity\":\"error\",\"message\":\"custom_providers is a bool — it must be a YAML list (items prefixed with '-'); legacy custom_providers entries are ignored until it is\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]"}
+{"fn":"valcp","arg":"{}","out":"[{\"severity\":\"error\",\"message\":\"custom_providers is a dict — it must be a YAML list (items prefixed with '-')\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"}]"}
+{"fn":"valcp","arg":"{\"base_url\":\"u\"}","out":"[{\"severity\":\"error\",\"message\":\"custom_providers is a dict — it must be a YAML list (items prefixed with '-')\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"},{\"severity\":\"warning\",\"message\":\"Root-level keys ['base_url'] look like custom_providers entry fields\",\"hint\":\"These should be indented under a '- name: ...' list entry, not at root level\"}]"}
+{"fn":"valcp","arg":"{\"base_url\":\"u\",\"api_key\":\"k\",\"api_mode\":\"x\"}","out":"[{\"severity\":\"error\",\"message\":\"custom_providers is a dict — it must be a YAML list (items prefixed with '-')\",\"hint\":\"Change to:\\n  custom_providers:\\n    - name: my-provider\\n      base_url: https://...\\n      api_key: ...\"},{\"severity\":\"warning\",\"message\":\"Root-level keys ['api_key', 'api_mode', 'base_url'] look like custom_providers entry fields\",\"hint\":\"These should be indented under a '- name: ...' list entry, not at root level\"}]"}
+{"fn":"valcp","arg":"[]","out":"[]"}
+{"fn":"valcp","arg":"[{\"name\":\"n\",\"base_url\":\"u\"}]","out":"[]"}
+{"fn":"valcp","arg":"[{\"name\":\"n\"}]","out":"[{\"severity\":\"warning\",\"message\":\"custom_providers[0] is missing 'base_url' field\",\"hint\":\"Add the API endpoint URL, e.g.: base_url: https://api.example.com/v1\"}]"}
+{"fn":"valcp","arg":"[null]","out":"[{\"severity\":\"warning\",\"message\":\"custom_providers[0] is not a dict (got NoneType)\",\"hint\":\"Each entry should have at minimum: name, base_url\"}]"}
+{"fn":"valcp","arg":"[\"str\"]","out":"[{\"severity\":\"warning\",\"message\":\"custom_providers[0] is not a dict (got str)\",\"hint\":\"Each entry should have at minimum: name, base_url\"}]"}
+{"fn":"valcp","arg":"[42]","out":"[{\"severity\":\"warning\",\"message\":\"custom_providers[0] is not a dict (got int)\",\"hint\":\"Each entry should have at minimum: name, base_url\"}]"}
+{"fn":"valcp","arg":"[{\"name\":\"n\",\"base_url\":\"u\"},{\"base_url\":\"u\"}]","out":"[{\"severity\":\"warning\",\"message\":\"custom_providers[1] is missing 'name' field\",\"hint\":\"Add a name, e.g.: name: my-provider\"}]"}
+{"fn":"valfb","arg":"null","out":"[{\"severity\":\"error\",\"message\":\"fallback_model should be a dict with 'provider' and 'model', got NoneType\",\"hint\":\"Change to:\\n  fallback_model:\\n    provider: openrouter\\n    model: anthropic/claude-sonnet-4\"}]"}
+{"fn":"valfb","arg":"\"str\"","out":"[{\"severity\":\"error\",\"message\":\"fallback_model should be a dict with 'provider' and 'model', got str\",\"hint\":\"Change to:\\n  fallback_model:\\n    provider: openrouter\\n    model: anthropic/claude-sonnet-4\"}]"}
+{"fn":"valfb","arg":"42","out":"[{\"severity\":\"error\",\"message\":\"fallback_model should be a dict with 'provider' and 'model', got int\",\"hint\":\"Change to:\\n  fallback_model:\\n    provider: openrouter\\n    model: anthropic/claude-sonnet-4\"}]"}
+{"fn":"valfb","arg":"true","out":"[{\"severity\":\"error\",\"message\":\"fallback_model should be a dict with 'provider' and 'model', got bool\",\"hint\":\"Change to:\\n  fallback_model:\\n    provider: openrouter\\n    model: anthropic/claude-sonnet-4\"}]"}
+{"fn":"valfb","arg":"{}","out":"[]"}
+{"fn":"valfb","arg":"{\"provider\":\"openrouter\",\"model\":\"m\"}","out":"[]"}
+{"fn":"valfb","arg":"{\"provider\":\"openrouter\"}","out":"[{\"severity\":\"warning\",\"message\":\"fallback_model is missing 'model' field — fallback will be disabled\",\"hint\":\"Add: model: anthropic/claude-sonnet-4 (or another model)\"}]"}
+{"fn":"valfb","arg":"{\"model\":\"m\"}","out":"[{\"severity\":\"warning\",\"message\":\"fallback_model is missing 'provider' field — fallback will be disabled\",\"hint\":\"Add: provider: openrouter (or another provider)\"}]"}
+{"fn":"valfb","arg":"[]","out":"[]"}
+{"fn":"valfb","arg":"[{\"provider\":\"p\",\"model\":\"m\"}]","out":"[]"}
+{"fn":"valfb","arg":"[{\"provider\":\"p\"}]","out":"[{\"severity\":\"warning\",\"message\":\"fallback_model[0] is missing 'model' field\",\"hint\":\"Add: model: <model-name>\"}]"}
+{"fn":"valfb","arg":"[null]","out":"[{\"severity\":\"error\",\"message\":\"fallback_model[0] should be a dict, got NoneType\",\"hint\":\"Each entry needs provider + model\"}]"}
+{"fn":"valfb","arg":"[\"str\"]","out":"[{\"severity\":\"error\",\"message\":\"fallback_model[0] should be a dict, got str\",\"hint\":\"Each entry needs provider + model\"}]"}
+{"fn":"valfb","arg":"[{}]","out":"[{\"severity\":\"warning\",\"message\":\"fallback_model[0] is missing 'provider' field\",\"hint\":\"Add: provider: openrouter (or another provider)\"},{\"severity\":\"warning\",\"message\":\"fallback_model[0] is missing 'model' field\",\"hint\":\"Add: model: <model-name>\"}]"}

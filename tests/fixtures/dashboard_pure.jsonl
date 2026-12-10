@@ -1,34 +1,34 @@
-{"op":"is_desktop_serve","cmd":"python -m hermes_cli.main serve --host 127.0.0.1 --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes serve --host 127.0.0.1 --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes serve --host=127.0.0.1 --port=0"}
-{"op":"is_desktop_serve","cmd":"hermes serve --host localhost --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes serve --host LOCALHOST --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes serve --host 0.0.0.0 --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes serve --host 127.0.0.1 --port 9119"}
-{"op":"is_desktop_serve","cmd":"hermes serve --host 100.64.0.7 --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes serve --isolated --host 127.0.0.1 --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes kanban --preserve-cache"}
-{"op":"is_desktop_serve","cmd":"vim notes about hermes serve"}
-{"op":"is_desktop_serve","cmd":"hermes gateway --host 127.0.0.1 --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes --profile X serve --host 127.0.0.1 --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes serve"}
-{"op":"is_desktop_serve","cmd":""}
-{"op":"is_desktop_serve","cmd":"HERMES serve --host 127.0.0.1 --port 0"}
-{"op":"is_desktop_serve","cmd":"hermes.exe serve --host 127.0.0.1 --port 0"}
-{"op":"is_desktop_serve","cmd":"python -c 'x' -m hermes_cli.main serve --host 127.0.0.1 --port 0"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 1, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 2, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"other\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"xyz\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789ABCDEF\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"0000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 0, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4194305, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 65536, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 0, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/elsewhere.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"2026-12-01T00:00:00Z\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"{\"schemaVersion\": 2, \"protocolVersion\": 1, \"ownershipId\": \"own-1\", \"spawnNonce\": \"0123456789abcdef\", \"tokenFingerprint\": \"00000000000000000000000000000000\", \"pid\": 4242, \"port\": 9119, \"profile\": \"default\", \"hermesPath\": \"C:/h/hermes\", \"hermesHome\": \"C:/h/.hermes\", \"logPath\": \"C:/h/.hermes/desktop-ssh/own-1/0123456789abcdef.log\", \"startedAt\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}","ownership":"own-1"}
-{"op":"valid_lockfile","json":"[]","ownership":"own-1"}
-{"op":"valid_lockfile","json":"not json","ownership":"own-1"}
+{"op":"is_desktop_serve","out":true}
+{"op":"is_desktop_serve","out":true}
+{"op":"is_desktop_serve","out":true}
+{"op":"is_desktop_serve","out":true}
+{"op":"is_desktop_serve","out":true}
+{"op":"is_desktop_serve","out":false}
+{"op":"is_desktop_serve","out":false}
+{"op":"is_desktop_serve","out":false}
+{"op":"is_desktop_serve","out":true}
+{"op":"is_desktop_serve","out":false}
+{"op":"is_desktop_serve","out":false}
+{"op":"is_desktop_serve","out":false}
+{"op":"is_desktop_serve","out":true}
+{"op":"is_desktop_serve","out":false}
+{"op":"is_desktop_serve","out":false}
+{"op":"is_desktop_serve","out":true}
+{"op":"is_desktop_serve","out":true}
+{"op":"is_desktop_serve","out":false}
+{"op":"valid_lockfile","out":true}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":true}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":true}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}
+{"op":"valid_lockfile","out":false}

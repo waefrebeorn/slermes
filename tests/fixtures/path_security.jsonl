@@ -1,22 +1,22 @@
-traversal a/b/c
-traversal ../x
-traversal a/../b
-traversal ..
-traversal a..b
-traversal .hidden/../x
-traversal a/./b
-traversal a/..
-traversal …/x
-traversal a//b
-unsafe plain/path.txt
-unsafe dir	name.txt
-unsafe dirname.txt
-unsafe dirname.txt
-unsafe dir name.txt
-unsafe dir name.txt
-unsafe café/naïve.txt
-within .testbin/psec/c1 | a/b.txt
-within .testbin/psec/c2 | ../escape.txt
-within .testbin/psec/c3 | a/../../x.txt
-within .testbin/psec/c4 | ..
-within .testbin/psec/c5 | sub/./file.txt
+{"op":"traversal","in":"a/b/c","has":false}
+{"op":"traversal","in":"../x","has":true}
+{"op":"traversal","in":"a/../b","has":true}
+{"op":"traversal","in":"..","has":true}
+{"op":"traversal","in":"a..b","has":false}
+{"op":"traversal","in":".hidden/../x","has":true}
+{"op":"traversal","in":"a/./b","has":false}
+{"op":"traversal","in":"a/..","has":true}
+{"op":"traversal","in":"…/x","has":false}
+{"op":"traversal","in":"a//b","has":false}
+{"op":"unsafe","in":"plain/path.txt","has":false}
+{"op":"unsafe","in":"dir\u0009name.txt","has":true}
+{"op":"unsafe","in":"dirname.txt","has":true}
+{"op":"unsafe","in":"dirname.txt","has":true}
+{"op":"unsafe","in":"dir name.txt","has":true}
+{"op":"unsafe","in":"dir name.txt","has":true}
+{"op":"unsafe","in":"café/naïve.txt","has":false}
+{"op":"within","in":".testbin/psec/c1/a/b.txt","safe":true}
+{"op":"within","in":".testbin/psec/c2/../escape.txt","safe":false}
+{"op":"within","in":".testbin/psec/c3/a/../../x.txt","safe":false}
+{"op":"within","in":".testbin/psec/c4/..","safe":false}
+{"op":"within","in":".testbin/psec/c5/sub/./file.txt","safe":true}

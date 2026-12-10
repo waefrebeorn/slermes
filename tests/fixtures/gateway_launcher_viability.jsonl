@@ -1,14 +1,14 @@
-{"case":"c1","fn":"scope","system":false}
-{"case":"c2","fn":"scope","system":true,"run_as_user":"bob"}
-{"case":"c3","fn":"scope","system":true}
-{"case":"c4","fn":"activation","publishes":"no"}
-{"case":"c5","fn":"activation","venv":"none"}
-{"case":"c6","fn":"activation","venv":"ok","site_is_dir":true}
-{"case":"c7","fn":"activation","venv":"ok","site_is_dir":false,"facts":true}
-{"case":"c8","fn":"activation","venv":"ok","site_is_dir":false,"facts":false}
-{"case":"c9","fn":"activation","venv":"raise_perm","named_state":"/n"}
-{"case":"c10","fn":"activation","venv":"raise_other"}
-{"case":"c11","fn":"definition","definition":"/usr/bin/hermes-gateway"}
-{"case":"c12","fn":"definition","definition":"/x/.hermes/bin/hermes","venv":"none"}
-{"case":"c13","fn":"refuse","definition":"/x/.hermes/bin/hermes","venv":"none","kind":"unit"}
-{"case":"c14","fn":"refuse","definition":"/usr/bin/hermes-gateway","venv":"none","kind":"unit"}
+{"case":"c1","fn":"scope","system":false,"run_as_user":null,"definition":"","kind":"unit","publishes":"yes","venv":"ok","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","root":"proj-root","home":"/h","owner":null}
+{"case":"c2","fn":"scope","system":true,"run_as_user":"bob","definition":"","kind":"unit","publishes":"yes","venv":"ok","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","root":"/r","home":"/home/bob/.hermes","owner":["bob",1000]}
+{"case":"c3","fn":"scope","system":true,"run_as_user":null,"definition":"","kind":"unit","publishes":"yes","venv":"ok","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","raise":"TypeError: getpwnam() argument must be str"}
+{"case":"c4","fn":"activation","system":false,"run_as_user":null,"definition":"","kind":"unit","publishes":"no","venv":"ok","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","reason":null}
+{"case":"c5","fn":"activation","system":false,"run_as_user":null,"definition":"","kind":"unit","publishes":"yes","venv":"none","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","reason":"no dependency environment is committed for this install"}
+{"case":"c6","fn":"activation","system":false,"run_as_user":null,"definition":"","kind":"unit","publishes":"yes","venv":"ok","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","reason":null}
+{"case":"c7","fn":"activation","system":false,"run_as_user":null,"definition":"","kind":"unit","publishes":"yes","venv":"ok","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":false,"facts":true,"named_state":"","reason":"dependency environment has no site-packages: /v/lib/site-packages"}
+{"case":"c8","fn":"activation","system":false,"run_as_user":null,"definition":"","kind":"unit","publishes":"yes","venv":"ok","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":false,"facts":false,"named_state":"","reason":null}
+{"case":"c9","fn":"activation","system":false,"run_as_user":null,"definition":"","kind":"unit","publishes":"yes","venv":"raise_perm","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"/n","reason":null}
+{"case":"c10","fn":"activation","system":false,"run_as_user":null,"definition":"","kind":"unit","publishes":"yes","venv":"raise_other","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","reason":"install record is not a readable file"}
+{"case":"c11","fn":"definition","system":false,"run_as_user":null,"definition":"/usr/bin/hermes-gateway","kind":"unit","publishes":"yes","venv":"ok","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","out_root":null,"reason":null}
+{"case":"c12","fn":"definition","system":false,"run_as_user":null,"definition":"/x/.hermes/bin/hermes","kind":"unit","publishes":"yes","venv":"none","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","out_root":"proj-root","reason":"no dependency environment is committed for this install"}
+{"case":"c13","fn":"refuse","system":false,"run_as_user":null,"definition":"/x/.hermes/bin/hermes","kind":"unit","publishes":"yes","venv":"none","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","refused":true,"printed":"✗ Not writing the gateway unit: its launcher proj-root/.hermes/bin/hermes would exit at start (no dependency environment is committed for this install).\n  The installed service definition, if any, is left unchanged.\n  Run `hermes pm repair` for this install, or rerun this command with the install's own `hermes` (the one your service already runs), then retry."}
+{"case":"c14","fn":"refuse","system":false,"run_as_user":null,"definition":"/usr/bin/hermes-gateway","kind":"unit","publishes":"yes","venv":"none","venv_path":"/v","site_packages":"/v/lib/site-packages","site_is_dir":true,"facts":false,"named_state":"","refused":false,"printed":""}

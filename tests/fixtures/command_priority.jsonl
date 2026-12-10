@@ -1,15 +1,15 @@
-{"cfg": null, "entries": [["zeta", "zeta desc", "zeta"], ["alpha", "alpha desc", "alpha"], ["mu", "mu desc", "mu"]]}
-{"cfg": {"priority": ["mu", "alpha"]}, "entries": [["zeta", "zeta desc", "zeta"], ["alpha", "alpha desc", "alpha"], ["mu", "mu desc", "mu"]]}
-{"cfg": {"priority": ["zeta"]}, "entries": [["status", "status desc", "status"], ["zeta", "zeta desc", "zeta"], ["help", "help desc", "help"], ["zzz", "zzz desc", "zzz"]]}
-{"cfg": {"priority": ["zeta"], "priority_mode": "append"}, "entries": [["status", "status desc", "status"], ["zeta", "zeta desc", "zeta"], ["help", "help desc", "help"]]}
-{"cfg": {"priority": ["zeta"], "priority_mode": "replace"}, "entries": [["status", "status desc", "status"], ["zeta", "zeta desc", "zeta"], ["help", "help desc", "help"]]}
-{"cfg": {"priority": ["zeta"], "priority_mode": "sideways"}, "entries": [["status", "status desc", "status"], ["zeta", "zeta desc", "zeta"]]}
-{"cfg": {"priority": ["Mu", "mu!", "mu"]}, "entries": [["mu", "mu desc", "mu"], ["status", "status desc", "status"]]}
-{"cfg": {"priority": "mu"}, "entries": [["status", "status desc", "status"], ["mu", "mu desc", "mu"]]}
-{"cfg": {"priority": ["", "  ", "mu"]}, "entries": [["mu", "mu desc", "mu"]]}
-{"cfg": {"priority": ["mu"], "max_commands": 0}, "entries": [["mu", "mu desc", "mu"], ["status", "status desc", "status"]]}
-{"cfg": {"priority": ["mu"], "max_commands": 999}, "entries": [["mu", "mu desc", "mu"], ["status", "status desc", "status"]]}
-{"cfg": {"priority": ["mu"], "max_commands": "nonsense"}, "entries": [["mu", "mu desc", "mu"], ["status", "status desc", "status"]]}
-{"cfg": {"priority": []}, "entries": [["bbb", "bbb desc", "bbb"], ["aaa", "aaa desc", "aaa"], ["ccc", "ccc desc", "ccc"]]}
-{"cfg": null, "entries": [["whoami", "whoami desc", "whoami"], ["profile", "profile desc", "profile"], ["platforms", "platforms desc", "platforms"], ["usage", "usage desc", "usage"], ["help", "help desc", "help"]]}
-{"cfg": {"priority": ["mu"]}, "entries": []}
+{"i":0,"priority":["help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["zeta","alpha","mu"]}
+{"i":1,"priority":["mu","alpha","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["mu","alpha","zeta"]}
+{"i":2,"priority":["zeta","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["zeta","help","status","zzz"]}
+{"i":3,"priority":["help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami","zeta"],"order":["help","status","zeta"]}
+{"i":4,"priority":["zeta"],"order":["zeta","status","help"]}
+{"i":5,"priority":["zeta","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["zeta","status"]}
+{"i":6,"priority":["mu","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["mu","status"]}
+{"i":7,"priority":["mu","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["mu","status"]}
+{"i":8,"priority":["mu","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["mu"]}
+{"i":9,"priority":["mu","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["mu","status"]}
+{"i":10,"priority":["mu","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["mu","status"]}
+{"i":11,"priority":["mu","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["mu","status"]}
+{"i":12,"priority":["help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["bbb","aaa","ccc"]}
+{"i":13,"priority":["help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":["help","usage","platforms","profile","whoami"]}
+{"i":14,"priority":["mu","help","new","stop","status","egress","resume","sessions","model","debug","restart","update","verbose","commands","approve","deny","queue","steer","bg","btw","reasoning","usage","platforms","platform","profile","whoami"],"order":[]}

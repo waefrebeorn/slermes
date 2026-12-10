@@ -1,6 +1,6 @@
-{"t": "get_none", "out": null, "case": "c0"}
-{"t": "get", "out": "{\"confirm_id\": \"cid-1\", \"command\": \"reload-mcp\"}", "case": "c1"}
-{"t": "resolve", "out": "handled:once", "case": "c2"}
-{"t": "get_after_resolve", "out": null, "case": "c3"}
-{"t": "resolve_wrong", "out": null, "case": "c4"}
-{"t": "get_after_clear", "out": null, "case": "c5"}
+{"t":"get_none","out":null}
+{"t":"get","out":"{\"confirm_id\": \"cid-1\", \"command\": \"reload-mcp\"}"}
+{"t":"resolve","out":"handled:once"}
+{"t":"get_after_resolve","out":null}
+{"t":"resolve_wrong","out":null}
+{"t":"get_after_clear","out":null}

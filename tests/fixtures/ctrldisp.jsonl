@@ -1,19 +1,19 @@
-{"func": "select", "out": "producers", "case": "cd01_hosted", "raw": "{\"verb\": \"hosted-producer\"}", "peer": null}
-{"func": "select", "out": "controls", "case": "cd02_other", "raw": "{\"verb\": \"other\"}", "peer": "1.2.3.4"}
-{"func": "select", "out": "controls", "case": "cd03_badjson", "raw": "not json", "peer": null}
-{"func": "select", "out": "controls", "case": "cd04_list", "raw": "[{\"verb\": \"hosted-producer\"}]", "peer": null}
-{"func": "select", "out": "controls", "case": "cd05_null", "raw": "null", "peer": null}
-{"func": "select", "out": "controls", "case": "cd06_string", "raw": "\"hosted-producer\"", "peer": null}
-{"func": "select", "out": "controls", "case": "cd07_numverb", "raw": "{\"verb\": 123}", "peer": null}
-{"func": "select", "out": "controls", "case": "cd08_empty", "raw": "", "peer": null}
-{"func": "select", "out": "producers", "case": "cd09_extra", "raw": "{\"verb\": \"hosted-producer\", \"payload\": [1,2]}", "peer": "peer"}
-{"func": "select", "out": "controls", "case": "cd10_case", "raw": "{\"VERB\": \"hosted-producer\"}", "peer": null}
-{"func": "is_producer", "out": true, "case": "cd11_bool", "raw": "{\"verb\": \"hosted-producer\"}", "peer": null}
-{"func": "is_producer", "out": false, "case": "cd12_bool", "raw": "{\"verb\": \"nope\"}", "peer": null}
-{"func": "select", "out": "producers", "case": "cd13_ws", "raw": "  { \"verb\" : \"hosted-producer\" }  ", "peer": null}
-{"func": "select", "out": "cron-fire", "case": "cd06_cronfire", "raw": "{\"verb\": \"cron-fire\"}", "peer": null}
-{"func": "select", "out": "cron-fire", "case": "cd07_cronfire_peer", "raw": "{\"verb\": \"cron-fire\", \"cursor\": \"x\"}", "peer": "1.2.3.4"}
-{"func": "select", "out": "controls", "case": "cd08_hosted_typo", "raw": "{\"verb\": \"hosted-producer \"}", "peer": null}
-{"func": "select", "out": "controls", "case": "cd09_verb_nonstring", "raw": "{\"verb\": [\"cron-fire\"]}", "peer": null}
-{"func": "select", "out": "controls", "case": "cd10_deep", "raw": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]", "peer": null}
-{"func": "select", "out": "controls", "case": "cd11_cronfire_case", "raw": "{\"verb\": \"Cron-Fire\"}", "peer": null}
+{"func":"select","out":"producers","case":"cd01_hosted","raw":"{\"verb\": \"hosted-producer\"}","peer":null}
+{"func":"select","out":"controls","case":"cd02_other","raw":"{\"verb\": \"other\"}","peer":"1.2.3.4"}
+{"func":"select","out":"controls","case":"cd03_badjson","raw":"not json","peer":null}
+{"func":"select","out":"controls","case":"cd04_list","raw":"[{\"verb\": \"hosted-producer\"}]","peer":null}
+{"func":"select","out":"controls","case":"cd05_null","raw":"null","peer":null}
+{"func":"select","out":"controls","case":"cd06_string","raw":"\"hosted-producer\"","peer":null}
+{"func":"select","out":"controls","case":"cd07_numverb","raw":"{\"verb\": 123}","peer":null}
+{"func":"select","out":"controls","case":"cd08_empty","raw":"","peer":null}
+{"func":"select","out":"producers","case":"cd09_extra","raw":"{\"verb\": \"hosted-producer\", \"payload\": [1,2]}","peer":"peer"}
+{"func":"select","out":"controls","case":"cd10_case","raw":"{\"VERB\": \"hosted-producer\"}","peer":null}
+{"func":"is_producer","out":true,"case":"cd11_bool","raw":"{\"verb\": \"hosted-producer\"}","peer":null}
+{"func":"is_producer","out":false,"case":"cd12_bool","raw":"{\"verb\": \"nope\"}","peer":null}
+{"func":"select","out":"producers","case":"cd13_ws","raw":"  { \"verb\" : \"hosted-producer\" }  ","peer":null}
+{"func":"select","out":"cron-fire","case":"cd06_cronfire","raw":"{\"verb\": \"cron-fire\"}","peer":null}
+{"func":"select","out":"cron-fire","case":"cd07_cronfire_peer","raw":"{\"verb\": \"cron-fire\", \"cursor\": \"x\"}","peer":"1.2.3.4"}
+{"func":"select","out":"controls","case":"cd08_hosted_typo","raw":"{\"verb\": \"hosted-producer \"}","peer":null}
+{"func":"select","out":"controls","case":"cd09_verb_nonstring","raw":"{\"verb\": [\"cron-fire\"]}","peer":null}
+{"func":"select","out":"controls","case":"cd10_deep","raw":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]","peer":null}
+{"func":"select","out":"controls","case":"cd11_cronfire_case","raw":"{\"verb\": \"Cron-Fire\"}","peer":null}

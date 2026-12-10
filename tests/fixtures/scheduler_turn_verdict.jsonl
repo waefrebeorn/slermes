@@ -1,22 +1,22 @@
-{"case": "bare-marker", "func": "marker_error", "in": {"text": "[CRON_FAILURE]"}}
-{"case": "marker-and-evidence", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\nboom: retries exhausted"}}
-{"case": "marker-trailing-space", "func": "marker_error", "in": {"text": "[CRON_FAILURE]   \nreason"}}
-{"case": "marker-not-first", "func": "marker_error", "in": {"text": "hello\n[CRON_FAILURE]"}}
-{"case": "marker-suffixed", "func": "marker_error", "in": {"text": "[CRON_FAILURE]x"}}
-{"case": "empty", "func": "marker_error", "in": {"text": ""}}
-{"case": "crlf", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\r\nevidence line\r\n"}}
-{"case": "vertical-tab", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\u000bevidence"}}
-{"case": "blank-evidence", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\n \n\t\n"}}
-{"case": "null-text", "func": "marker_error", "in": {"text": null}}
-{"case": "marker-only-rstrip-tab", "func": "marker_error", "in": {"text": "[CRON_FAILURE]\t"}}
-{"case": "all-refused", "func": "refused_turn_error", "in": {"final_response": "I could not.", "result": {"tool_calls_attempted": 3, "tool_calls_refused": 3}}}
-{"case": "partial-refused", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": 3, "tool_calls_refused": 2}}}
-{"case": "zero-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": 0, "tool_calls_refused": 0}}}
-{"case": "missing-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_refused": 3}}}
-{"case": "float-equality", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": 3, "tool_calls_refused": 3.0}}}
-{"case": "bool-refused", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": 3, "tool_calls_refused": true}}}
-{"case": "marker-wins", "func": "refused_turn_error", "in": {"final_response": "[CRON_FAILURE]", "result": {"tool_calls_attempted": 3, "tool_calls_refused": 3}}}
-{"case": "string-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": "3", "tool_calls_refused": "3"}}}
-{"case": "negative-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": -1, "tool_calls_refused": -1}}}
-{"case": "null-attempted", "func": "refused_turn_error", "in": {"final_response": "x", "result": {"tool_calls_attempted": null, "tool_calls_refused": null}}}
-{"case": "no-result", "func": "refused_turn_error", "in": {"final_response": "x"}}
+{"func":"marker_error","out":"Cron agent reported failure.","case":"bare-marker","in":{"text":"[CRON_FAILURE]"}}
+{"func":"marker_error","out":"boom: retries exhausted","case":"marker-and-evidence","in":{"text":"[CRON_FAILURE]\nboom: retries exhausted"}}
+{"func":"marker_error","out":"reason","case":"marker-trailing-space","in":{"text":"[CRON_FAILURE]   \nreason"}}
+{"func":"marker_error","out":null,"case":"marker-not-first","in":{"text":"hello\n[CRON_FAILURE]"}}
+{"func":"marker_error","out":null,"case":"marker-suffixed","in":{"text":"[CRON_FAILURE]x"}}
+{"func":"marker_error","out":null,"case":"empty","in":{"text":""}}
+{"func":"marker_error","out":"evidence line","case":"crlf","in":{"text":"[CRON_FAILURE]\r\nevidence line\r\n"}}
+{"func":"marker_error","out":"evidence","case":"vertical-tab","in":{"text":"[CRON_FAILURE]\u000bevidence"}}
+{"func":"marker_error","out":"Cron agent reported failure.","case":"blank-evidence","in":{"text":"[CRON_FAILURE]\n \n\t\n"}}
+{"func":"marker_error","out":null,"case":"null-text","in":{"text":null}}
+{"func":"marker_error","out":"Cron agent reported failure.","case":"marker-only-rstrip-tab","in":{"text":"[CRON_FAILURE]\t"}}
+{"func":"refused_turn_error","out":"Every tool call in this run was refused before it ran (by a plugin, guardrail, scope, terminal guard or approval policy); no work was done.","case":"all-refused","in":{"final_response":"I could not.","result":{"tool_calls_attempted":3,"tool_calls_refused":3}}}
+{"func":"refused_turn_error","out":null,"case":"partial-refused","in":{"final_response":"x","result":{"tool_calls_attempted":3,"tool_calls_refused":2}}}
+{"func":"refused_turn_error","out":null,"case":"zero-attempted","in":{"final_response":"x","result":{"tool_calls_attempted":0,"tool_calls_refused":0}}}
+{"func":"refused_turn_error","out":null,"case":"missing-attempted","in":{"final_response":"x","result":{"tool_calls_refused":3}}}
+{"func":"refused_turn_error","out":"Every tool call in this run was refused before it ran (by a plugin, guardrail, scope, terminal guard or approval policy); no work was done.","case":"float-equality","in":{"final_response":"x","result":{"tool_calls_attempted":3,"tool_calls_refused":3}}}
+{"func":"refused_turn_error","out":null,"case":"bool-refused","in":{"final_response":"x","result":{"tool_calls_attempted":3,"tool_calls_refused":true}}}
+{"func":"refused_turn_error","out":null,"case":"marker-wins","in":{"final_response":"[CRON_FAILURE]","result":{"tool_calls_attempted":3,"tool_calls_refused":3}}}
+{"func":"refused_turn_error","out":{"__raise__":"TypeError","message":"'<=' not supported between instances of 'str' and 'int'"},"case":"string-attempted","in":{"final_response":"x","result":{"tool_calls_attempted":"3","tool_calls_refused":"3"}}}
+{"func":"refused_turn_error","out":null,"case":"negative-attempted","in":{"final_response":"x","result":{"tool_calls_attempted":-1,"tool_calls_refused":-1}}}
+{"func":"refused_turn_error","out":null,"case":"null-attempted","in":{"final_response":"x","result":{"tool_calls_attempted":null,"tool_calls_refused":null}}}
+{"func":"refused_turn_error","out":null,"case":"no-result","in":{"final_response":"x"}}

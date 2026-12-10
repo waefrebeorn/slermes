@@ -1,14 +1,14 @@
-{"md": "| a | b |\n|---|---|\n| 1 | 2 |\n"}
-{"md": "|name|value|\n|-|-|\n| x | longvalue |\n"}
-{"md": "| a | b | c |\n|:--|:-:|--:|\n| 1 | 2 | 3 |\n"}
-{"md": "| cmd | note |\n|---|---|\n| `a|b` | pipe inside code |\n"}
-{"md": "| a | b |\n|---|---|\n| x\\|y | escaped |\n"}
-{"md": "| 名前 | 値 |\n|---|---|\n| 例え | 123 |\n"}
-{"md": "prose with a | pipe, but no divider\nnext line\n"}
-{"md": "| key | description |\n|---|---|\n| alpha | a fairly long description of alpha |\n", "width": 20}
-{"md": "| only |\n|---|\n| one |\n"}
-{"md": "| a | b |\n|---|---|\n| it's|fine | ok |\n"}
-{"md": "| a | b |\n|---|---|\n| 1 | 2 |\n\ntrailing prose\n"}
-{"md": "| a | b |\n|---|---|\n|  |  |\n"}
-{"md": "| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n"}
-{"md": "no pipes at all\n"}
+{"i":0,"out":"| a   | b   |\n|-----|-----|\n| 1   | 2   |\n"}
+{"i":1,"out":"|name|value|\n|-|-|\n| x | longvalue |\n"}
+{"i":2,"out":"| a | b | c |\n|:--|:-:|--:|\n| 1 | 2 | 3 |\n"}
+{"i":3,"out":"| cmd   | note             |\n|-------|------------------|\n| `a|b` | pipe inside code |\n"}
+{"i":4,"out":"| a    | b       |\n|------|---------|\n| x\\|y | escaped |\n"}
+{"i":5,"out":"| 名前 | 値  |\n|------|-----|\n| 例え | 123 |\n"}
+{"i":6,"out":"prose with a | pipe, but no divider\nnext line\n"}
+{"i":7,"out":"key: alpha\ndescription: a fairly\n  long descriptio n\n  of alpha\n"}
+{"i":8,"out":"| only |\n|---|\n| one |\n"}
+{"i":9,"out":"| a    | b    |     |\n|------|------|-----|\n| it's | fine | ok  |\n"}
+{"i":10,"out":"| a   | b   |\n|-----|-----|\n| 1   | 2   |\n\ntrailing prose\n"}
+{"i":11,"out":"| a   | b   |\n|-----|-----|\n|     |     |\n"}
+{"i":12,"out":"| a   | b   |\n|-----|-----|\n| 1   | 2   |\n| 3   | 4   |\n"}
+{"i":13,"out":"no pipes at all\n"}

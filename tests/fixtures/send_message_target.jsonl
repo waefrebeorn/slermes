@@ -1,18 +1,18 @@
-{"fn": "retry", "err": "retry_after=30.0 something", "attempt": 1, "out": -1.0, "case": "c0"}
-{"fn": "retry", "err": "502 Bad Gateway", "attempt": 2, "out": 4.0, "case": "c1"}
-{"fn": "retry", "err": "429 Too Many Requests", "attempt": 3, "out": 8.0, "case": "c2"}
-{"fn": "retry", "err": "503 Service Unavailable", "attempt": 1, "out": 2.0, "case": "c3"}
-{"fn": "retry", "err": "504 Gateway Timeout", "attempt": 2, "out": -1.0, "case": "c4"}
-{"fn": "retry", "err": "timed out waiting", "attempt": 1, "out": -1.0, "case": "c5"}
-{"fn": "retry", "err": "some other error", "attempt": 2, "out": -1.0, "case": "c6"}
-{"fn": "ptr", "platform": "telegram", "target": "123456:789", "chat": "123456", "thread": "789", "explicit": 1, "case": "c7"}
-{"fn": "ptr", "platform": "telegram", "target": "@username", "chat": "@username", "thread": "", "explicit": 1, "case": "c8"}
-{"fn": "ptr", "platform": "telegram", "target": "plainnoat", "chat": "", "thread": "", "explicit": 0, "case": "c9"}
-{"fn": "ptr", "platform": "telegram", "target": "abc:def", "chat": "", "thread": "", "explicit": 0, "case": "c10"}
-{"fn": "ptr", "platform": "feishu", "target": "ou_abc:thread1", "chat": "ou_abc", "thread": "thread1", "explicit": 1, "case": "c11"}
-{"fn": "ptr", "platform": "feishu", "target": "ou_abc", "chat": "ou_abc", "thread": "", "explicit": 1, "case": "c12"}
-{"fn": "ptr", "platform": "discord", "target": "111:222", "chat": "111", "thread": "222", "explicit": 1, "case": "c13"}
-{"fn": "ptr", "platform": "slack", "target": "C12345678:threadts123", "chat": "C12345678", "thread": "threadts123", "explicit": 1, "case": "c14"}
-{"fn": "ptr", "platform": "slack", "target": "C12345678", "chat": "C12345678", "thread": "", "explicit": 1, "case": "c15"}
-{"fn": "ptr", "platform": "slack", "target": "C123:threadts", "chat": "", "thread": "", "explicit": 0, "case": "c16"}
-{"fn": "ptr", "platform": "unknownplat", "target": "x:y", "chat": "", "thread": "", "explicit": 0, "case": "c17"}
+{"fn":"retry","err":"retry_after=30.0 something","attempt":1,"out":-1.000000}
+{"fn":"retry","err":"502 Bad Gateway","attempt":2,"out":4.000000}
+{"fn":"retry","err":"429 Too Many Requests","attempt":3,"out":8.000000}
+{"fn":"retry","err":"503 Service Unavailable","attempt":1,"out":2.000000}
+{"fn":"retry","err":"504 Gateway Timeout","attempt":2,"out":-1.000000}
+{"fn":"retry","err":"timed out waiting","attempt":1,"out":-1.000000}
+{"fn":"retry","err":"some other error","attempt":2,"out":-1.000000}
+{"fn":"ptr","platform":"telegram","target":"123456:789","chat":"123456","thread":"789","explicit":1}
+{"fn":"ptr","platform":"telegram","target":"@username","chat":"@username","thread":"","explicit":1}
+{"fn":"ptr","platform":"telegram","target":"plainnoat","chat":"","thread":"","explicit":0}
+{"fn":"ptr","platform":"telegram","target":"abc:def","chat":"","thread":"","explicit":0}
+{"fn":"ptr","platform":"feishu","target":"ou_abc:thread1","chat":"ou_abc","thread":"thread1","explicit":1}
+{"fn":"ptr","platform":"feishu","target":"ou_abc","chat":"ou_abc","thread":"","explicit":1}
+{"fn":"ptr","platform":"discord","target":"111:222","chat":"111","thread":"222","explicit":1}
+{"fn":"ptr","platform":"slack","target":"C12345678:threadts123","chat":"C12345678","thread":"threadts123","explicit":1}
+{"fn":"ptr","platform":"slack","target":"C12345678","chat":"C12345678","thread":"","explicit":1}
+{"fn":"ptr","platform":"slack","target":"C123:threadts","chat":"","thread":"","explicit":0}
+{"fn":"ptr","platform":"unknownplat","target":"x:y","chat":"","thread":"","explicit":0}

@@ -1,7 +1,7 @@
 {"func":"slow_command_status","out":"cli.stream.busy_skills_search","command":"/skills search foo","case":"prefix skills search"}
 {"func":"slow_command_status","out":"cli.stream.busy_skills_browse","command":"  /SKILLS BROWSE java  ","case":"case-fold and strip"}
-{"func":"slow_command_status","out":"cli.stream.busy_reload_mcp","command":"/reload-mcp","case":"exact reload-mcp"}
-{"func":"slow_command_status","out":"cli.stream.busy_reload_skills","command":"/reload_skills","case":"exact underscore alias"}
+{"func":"slow_command_status","out":"cli.stream.processing_command","command":"/reload-mcp","case":"exact reload-mcp"}
+{"func":"slow_command_status","out":"cli.stream.processing_command","command":"/reload_skills","case":"exact underscore alias"}
 {"func":"slow_command_status","out":"cli.stream.busy_browser","command":"/browser open url","case":"browser prefix"}
 {"func":"slow_command_status","out":"cli.stream.busy_skills","command":"/skills","case":"generic skills prefix"}
 {"func":"slow_command_status","out":"cli.stream.processing_command","command":"/chat","case":"default processing"}

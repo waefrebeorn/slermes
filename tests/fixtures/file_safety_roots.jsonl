@@ -1,12 +1,12 @@
-roots C:/Users/eman5/AppData/Local/Temp
-roots ~
-roots ~/projects
-roots C:/one;C:/two
-roots C:/one:C:/two
-roots ;;;
-roots 
-roots C:/Users/eman5/./AppData/../AppData/Local/Temp
-roots C:/does/not/exist/zzz
-roots ~/nonexistent/sub
-roots C:/a; C:/b
-roots /tmp/x
+{"in":"C:/Users/eman5/AppData/Local/Temp","roots":["C:\\Users\\eman5\\AppData\\Local\\Temp"]}
+{"in":"~","roots":["C:\\Users\\eman5"]}
+{"in":"~/projects","roots":["C:\\Users\\eman5\\projects"]}
+{"in":"C:/one;C:/two","roots":["C:\\one","C:\\two"]}
+{"in":"C:/one:C:/two","roots":["C:\\one:C:\\two"]}
+{"in":";;;","roots":[]}
+{"in":"","roots":[]}
+{"in":"C:/Users/eman5/./AppData/../AppData/Local/Temp","roots":["C:\\Users\\eman5\\AppData\\Local\\Temp"]}
+{"in":"C:/does/not/exist/zzz","roots":["C:\\does\\not\\exist\\zzz"]}
+{"in":"~/nonexistent/sub","roots":["C:\\Users\\eman5\\nonexistent\\sub"]}
+{"in":"C:/a; C:/b","roots":["C:\\Users\\eman5\\slermes\\ C:\\b","C:\\a"]}
+{"in":"/tmp/x","roots":["C:\\tmp\\x"]}

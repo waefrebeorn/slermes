@@ -1,18 +1,18 @@
-set/first
-get/present
-get/absent
-set/update
-set/second_key
-set/other_job
-list/job1
-delete/present
-delete/absent
-render/job1
-render/empty
-clear/job1
-clear/job1_again
-set/key_too_long
-set/value_too_large
-set/job_total_overflow
-set/empty_job_id
-set/empty_key
+{"family":"set","case":"first","ok":1,"err":null,"key":"cursor","value":"5"}
+{"family":"get","case":"present","value":"5"}
+{"family":"get","case":"absent","value":null}
+{"family":"set","case":"update","ok":1,"err":null,"key":"cursor","value":"9"}
+{"family":"set","case":"second_key","ok":1,"err":null,"key":"seen","value":"alpha"}
+{"family":"set","case":"other_job","ok":1,"err":null,"key":"cursor","value":"1"}
+{"family":"list","case":"job1","notes":[{"job_id":"job1","key":"cursor","value":"9","updated_at":"2026-12-10T02:10:07.959628-05:00"},{"job_id":"job1","key":"seen","value":"alpha","updated_at":"2026-12-10T02:10:07.962335-05:00"}]}
+{"family":"delete","case":"present","ret":1}
+{"family":"delete","case":"absent","ret":0}
+{"family":"render","case":"job1","text":"## Job notepad (persistent across runs)\nThis durable scratchpad survives between scheduled runs of this job. Update it via the CLI, e.g.:\n`hermes cron notepad job1 set <key> <value>` (also: get/delete/list; `hermes cron notepad job1 delete <key>` removes an entry).\n\n- cursor: 9\n\n"}
+{"family":"render","case":"empty","text":""}
+{"family":"clear","case":"job1","ret":1}
+{"family":"clear","case":"job1_again","ret":0}
+{"family":"set","case":"key_too_long","ok":0,"err":"key too long (max 128 characters)","key":null,"value":null}
+{"family":"set","case":"value_too_large","ok":0,"err":"value too large (max 16384 bytes per key)","key":null,"value":null}
+{"family":"set","case":"job_total_overflow","ok":0,"err":"notepad full: job 'capjob' would exceed 65536 bytes total; delete unused keys first","key":null,"value":null}
+{"family":"set","case":"empty_job_id","ok":0,"err":"job_id must be non-empty","key":null,"value":null}
+{"family":"set","case":"empty_key","ok":0,"err":"key must be non-empty","key":null,"value":null}

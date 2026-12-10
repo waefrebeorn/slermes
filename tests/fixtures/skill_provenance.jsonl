@@ -1,29 +1,29 @@
-{"op": "get"}
-{"op": "is_bg"}
-{"op": "set", "origin": "background_review"}
-{"op": "get"}
-{"op": "is_bg"}
-{"op": "set", "origin": "foreground"}
-{"op": "get"}
-{"op": "is_bg"}
-{"op": "reset"}
-{"op": "get"}
-{"op": "is_bg"}
-{"op": "reset"}
-{"op": "get"}
-{"op": "is_bg"}
-{"op": "reset"}
-{"op": "get"}
-{"op": "set", "origin": ""}
-{"op": "get"}
-{"op": "is_bg"}
-{"op": "set", "origin": "background_review"}
-{"op": "set", "origin": "custom-origin"}
-{"op": "get"}
-{"op": "is_bg"}
-{"op": "reset"}
-{"op": "get"}
-{"op": "is_bg"}
-{"op": "reset"}
-{"op": "get"}
-{"op": "is_bg"}
+{"i":0,"op":"get","out":"foreground"}
+{"i":1,"op":"is_bg","out":false}
+{"i":2,"op":"set","out":null}
+{"i":3,"op":"get","out":"background_review"}
+{"i":4,"op":"is_bg","out":true}
+{"i":5,"op":"set","out":null}
+{"i":6,"op":"get","out":"foreground"}
+{"i":7,"op":"is_bg","out":false}
+{"i":8,"op":"reset","out":null}
+{"i":9,"op":"get","out":"background_review"}
+{"i":10,"op":"is_bg","out":true}
+{"i":11,"op":"reset","out":null}
+{"i":12,"op":"get","out":"foreground"}
+{"i":13,"op":"is_bg","out":false}
+{"i":14,"op":"reset","out":null}
+{"i":15,"op":"get","out":"foreground"}
+{"i":16,"op":"set","out":null}
+{"i":17,"op":"get","out":"foreground"}
+{"i":18,"op":"is_bg","out":false}
+{"i":19,"op":"set","out":null}
+{"i":20,"op":"set","out":null}
+{"i":21,"op":"get","out":"custom-origin"}
+{"i":22,"op":"is_bg","out":false}
+{"i":23,"op":"reset","out":null}
+{"i":24,"op":"get","out":"background_review"}
+{"i":25,"op":"is_bg","out":true}
+{"i":26,"op":"reset","out":null}
+{"i":27,"op":"get","out":"foreground"}
+{"i":28,"op":"is_bg","out":false}

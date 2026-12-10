@@ -72,7 +72,7 @@
 {"func":"fetch_realpath","out":"/p","case":"rc-false","remote_path":"/x","result":{"returncode":false,"output":"/p\n"}}
 {"func":"usable_cwd","out":{"cwd":"/x","fallback":null},"case":"identity","cwd":"/x"}
 {"func":"usable_cwd","out":{"cwd":"","fallback":null},"case":"empty","cwd":""}
-{"func":"temp_dir","out":"/tmp","case":"constant"}
+{"func":"temp_dir","out":"C:\\msys64\\tmp","case":"constant"}
 {"func":"script_kwargs","out":{"quoted_cwd":"$HOME/'a b'","quoted_snap":"/tmp/hermes-snap-a.sh","snap_tmp_template":"/tmp/hermes-snap-a.sh.tmp.XXXXXXXXXX","cwd_marker":"__HERMES_CWD_s1__"},"case":"home-tilde-space","cwd":"~/a b","snap":null,"snapshot_path":"/tmp/hermes-snap-a.sh","cwd_marker":"__HERMES_CWD_s1__"}
 {"func":"script_kwargs","out":{"quoted_cwd":"'/work dir'","quoted_snap":"'/tmp/othe r.sh'","snap_tmp_template":"'/tmp/othe r.sh.tmp.XXXXXXXXXX'","cwd_marker":"__HERMES_CWD_s1__"},"case":"snap-override","cwd":"/work dir","snap":"/tmp/othe r.sh","snapshot_path":"/tmp/hermes-snap-a.sh","cwd_marker":"__HERMES_CWD_s1__"}
 {"func":"script_kwargs","out":{"quoted_cwd":"~","quoted_snap":"/tmp/hermes-snap-a.sh","snap_tmp_template":"/tmp/hermes-snap-a.sh.tmp.XXXXXXXXXX","cwd_marker":"__HERMES_CWD_s1__"},"case":"bare-tilde","cwd":"~","snap":"","snapshot_path":"/tmp/hermes-snap-a.sh","cwd_marker":"__HERMES_CWD_s1__"}

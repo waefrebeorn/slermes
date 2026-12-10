@@ -1,19 +1,19 @@
-verb_list_start
-verb_list_stop
-verb_list_restart
-verb_list_none
-verb_str_restart
-verb_str_whitespace
-verb_str_substring
-verb_str_empty
-verb_null
-no_systemctl
-unexplained
-failed_start
-failed_stop
-failed_restart
-failed_noverb
-failed_str_cmd
-failed_signal_term
-failed_signal_kill
-failed_rc_string
+{"case":"verb_list_start","verb":"start"}
+{"case":"verb_list_stop","verb":"stop"}
+{"case":"verb_list_restart","verb":"restart"}
+{"case":"verb_list_none","verb":"start"}
+{"case":"verb_str_restart","verb":"restart"}
+{"case":"verb_str_whitespace","verb":"stop"}
+{"case":"verb_str_substring","verb":"start"}
+{"case":"verb_str_empty","verb":"start"}
+{"case":"verb_null","verb":"start"}
+{"case":"no_systemctl","lines":["This system has no systemd, so Hermes cannot install a background service here.","Run the gateway directly with `hermes gateway run` (keep it alive with tmux or screen)."]}
+{"case":"unexplained","lines":null}
+{"case":"failed_start","lines":["Could not start the gateway service; systemd reported an error.","See why with `hermes gateway status --deep` or `journalctl --user -u hermes-gateway --since \"5 min ago\"`.","To reinstall the service run `hermes gateway install --force`.","Details: Command '['systemctl', '--user', 'start', 'hermes-gateway']' returned non-zero exit status 1."]}
+{"case":"failed_stop","lines":["Could not stop the gateway service; systemd reported an error.","See why with `hermes gateway status --deep` or `journalctl --user -u hermes-gateway --since \"5 min ago\"`.","To reinstall the service run `hermes gateway install --force`.","Details: Command '['systemctl', '--user', 'stop', 'hermes-gateway']' returned non-zero exit status 3."]}
+{"case":"failed_restart","lines":["Could not restart the gateway service; systemd reported an error.","See why with `hermes gateway status --deep` or `journalctl --user -u hermes-gateway --since \"5 min ago\"`.","To reinstall the service run `hermes gateway install --force`.","Details: Command '['systemctl', '--user', 'restart', 'hermes-gateway']' returned non-zero exit status 1."]}
+{"case":"failed_noverb","lines":["Could not start the gateway service; systemd reported an error.","See why with `hermes gateway status --deep` or `journalctl --user -u hermes-gateway --since \"5 min ago\"`.","To reinstall the service run `hermes gateway install --force`.","Details: Command '['systemctl', '--user', 'status', 'hermes-gateway']' returned non-zero exit status 5."]}
+{"case":"failed_str_cmd","lines":["Could not stop the gateway service; systemd reported an error.","See why with `hermes gateway status --deep` or `journalctl --user -u hermes-gateway --since \"5 min ago\"`.","To reinstall the service run `hermes gateway install --force`.","Details: Command 'systemctl --user stop hermes-gateway' returned non-zero exit status 2."]}
+{"case":"failed_signal_term","lines":["Could not start the gateway service; systemd reported an error.","See why with `hermes gateway status --deep` or `journalctl --user -u hermes-gateway --since \"5 min ago\"`.","To reinstall the service run `hermes gateway install --force`.","Details: Command '['systemctl', '--user', 'start', 'hermes-gateway']' died with <Signals.SIGTERM: 15>."]}
+{"case":"failed_signal_kill","lines":["Could not start the gateway service; systemd reported an error.","See why with `hermes gateway status --deep` or `journalctl --user -u hermes-gateway --since \"5 min ago\"`.","To reinstall the service run `hermes gateway install --force`.","Details: Command '['systemctl', '--user', 'start', 'hermes-gateway']' died with unknown signal 9."]}
+{"case":"failed_rc_string","lines":["Could not start the gateway service; systemd reported an error.","See why with `hermes gateway status --deep` or `journalctl --user -u hermes-gateway --since \"5 min ago\"`.","To reinstall the service run `hermes gateway install --force`.","Details: Command '['systemctl', '--user', 'start', 'hermes-gateway']' returned non-zero exit status 7."]}

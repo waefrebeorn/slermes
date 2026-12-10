@@ -1,29 +1,29 @@
-{"family": "pn", "case": "pn_0", "prompt": "seen", "count": 1, "out": "seen"}
-{"family": "pn", "case": "pn_1", "prompt": "started build", "count": 3, "out": "started build\n\n(Note: 3 webhook events for this item arrived in quick succession and were coalesced — this is the most recent one; earlier events are superseded.)"}
-{"family": "pn", "case": "pn_2", "prompt": "", "count": 2, "out": "\n\n(Note: 2 webhook events for this item arrived in quick succession and were coalesced — this is the most recent one; earlier events are superseded.)"}
-{"family": "gk", "case": "gk_0_0", "route": "gh", "rendered": "42", "out": "gh|42"}
-{"family": "gk", "case": "gk_0_1", "route": "gh", "rendered": "main", "out": "gh|main"}
-{"family": "gk", "case": "gk_0_2", "route": "gh", "rendered": "{pull_request.number}", "out": null}
-{"family": "gk", "case": "gk_0_3", "route": "gh", "rendered": "repo#12", "out": "gh|repo#12"}
-{"family": "gk", "case": "gk_0_4", "route": "gh", "rendered": "x{bad", "out": "gh|x{bad"}
-{"family": "gk", "case": "gk_0_5", "route": "gh", "rendered": "{a}", "out": null}
-{"family": "gk", "case": "gk_1_0", "route": "pr", "rendered": "42", "out": "pr|42"}
-{"family": "gk", "case": "gk_1_1", "route": "pr", "rendered": "main", "out": "pr|main"}
-{"family": "gk", "case": "gk_1_2", "route": "pr", "rendered": "{pull_request.number}", "out": null}
-{"family": "gk", "case": "gk_1_3", "route": "pr", "rendered": "repo#12", "out": "pr|repo#12"}
-{"family": "gk", "case": "gk_1_4", "route": "pr", "rendered": "x{bad", "out": "pr|x{bad"}
-{"family": "gk", "case": "gk_1_5", "route": "pr", "rendered": "{a}", "out": null}
-{"family": "vc", "case": "vc_0", "route_name": "gh_pr", "route": "{}", "code": 0, "err": null}
-{"family": "vc", "case": "vc_1", "route_name": "slack", "route": "{\"coalesce\":null}", "code": 0, "err": null}
-{"family": "vc", "case": "vc_2", "route_name": "gh_pr", "route": "{\"coalesce\":{\"key\":\"pull\",\"window_seconds\":30}}", "code": 0, "err": null}
-{"family": "vc", "case": "vc_3", "route_name": "slack", "route": "{\"coalesce\":{\"key\":\"x\",\"window_seconds\":1.5,\"max_wait_seconds\":300}}", "code": 0, "err": null}
-{"family": "vc", "case": "vc_4", "route_name": "gh_pr", "route": "{\"coalesce\":{\"key\":\"k\"},\"deliver_only\":true}", "code": -1, "err": "[webhook] Route 'gh_pr' combines deliver_only with coalesce. Coalescing only applies to agent-mode routes."}
-{"family": "vc", "case": "vc_5", "route_name": "slack", "route": "{\"coalesce\":{\"key\":\"k\"},\"cron_job\":true}", "code": -1, "err": "[webhook] Route 'slack' combines cron_job with coalesce. Coalescing only applies to agent-mode routes."}
-{"family": "vc", "case": "vc_6", "route_name": "gh_pr", "route": "{\"coalesce\":{}}", "code": -2, "err": "[webhook] Route 'gh_pr' has a coalesce block without a non-empty string 'key'. Set coalesce.key to a payload field (e.g. 'pull_request.number') or a template (e.g. '{repository.full_name}#{number}')."}
-{"family": "vc", "case": "vc_7", "route_name": "slack", "route": "{\"coalesce\":{\"key\":\"   \"}}", "code": -2, "err": "[webhook] Route 'slack' has a coalesce block without a non-empty string 'key'. Set coalesce.key to a payload field (e.g. 'pull_request.number') or a template (e.g. '{repository.full_name}#{number}')."}
-{"family": "vc", "case": "vc_8", "route_name": "gh_pr", "route": "{\"coalesce\":{\"key\":5}}", "code": -2, "err": "[webhook] Route 'gh_pr' has a coalesce block without a non-empty string 'key'. Set coalesce.key to a payload field (e.g. 'pull_request.number') or a template (e.g. '{repository.full_name}#{number}')."}
-{"family": "vc", "case": "vc_9", "route_name": "slack", "route": "{\"coalesce\":\"not-a-dict\"}", "code": -2, "err": "[webhook] Route 'slack' has a coalesce block without a non-empty string 'key'. Set coalesce.key to a payload field (e.g. 'pull_request.number') or a template (e.g. '{repository.full_name}#{number}')."}
-{"family": "vc", "case": "vc_10", "route_name": "gh_pr", "route": "{\"coalesce\":{\"key\":\"k\",\"window_seconds\":false}}", "code": -3, "err": "[webhook] Route 'gh_pr' coalesce.window_seconds must be a positive number, got False."}
-{"family": "vc", "case": "vc_11", "route_name": "slack", "route": "{\"coalesce\":{\"key\":\"k\",\"window_seconds\":0}}", "code": -3, "err": "[webhook] Route 'slack' coalesce.window_seconds must be a positive number, got 0."}
-{"family": "vc", "case": "vc_12", "route_name": "gh_pr", "route": "{\"coalesce\":{\"key\":\"k\",\"max_wait_seconds\":-5}}", "code": -3, "err": "[webhook] Route 'gh_pr' coalesce.max_wait_seconds must be a positive number, got -5."}
-{"family": "vc", "case": "vc_13", "route_name": "slack", "route": "{\"coalesce\":{\"key\":\"k\",\"window_seconds\":\"abc\"}}", "code": -3, "err": "[webhook] Route 'slack' coalesce.window_seconds must be a positive number, got 'abc'."}
+{"family":"pn","case":"pn_0","prompt":"seen","count":1,"out":"seen"}
+{"family":"pn","case":"pn_1","prompt":"started build","count":3,"out":"started build\n\n(Note: 3 webhook events for this item arrived in quick succession and were coalesced — this is the most recent one; earlier events are superseded.)"}
+{"family":"pn","case":"pn_2","prompt":"","count":2,"out":"\n\n(Note: 2 webhook events for this item arrived in quick succession and were coalesced — this is the most recent one; earlier events are superseded.)"}
+{"family":"gk","case":"gk_0_0","route":"gh","rendered":"42","out":"gh|42"}
+{"family":"gk","case":"gk_0_1","route":"gh","rendered":"main","out":"gh|main"}
+{"family":"gk","case":"gk_0_2","route":"gh","rendered":"{pull_request.number}","out":null}
+{"family":"gk","case":"gk_0_3","route":"gh","rendered":"repo#12","out":"gh|repo#12"}
+{"family":"gk","case":"gk_0_4","route":"gh","rendered":"x{bad","out":"gh|x{bad"}
+{"family":"gk","case":"gk_0_5","route":"gh","rendered":"{a}","out":null}
+{"family":"gk","case":"gk_1_0","route":"pr","rendered":"42","out":"pr|42"}
+{"family":"gk","case":"gk_1_1","route":"pr","rendered":"main","out":"pr|main"}
+{"family":"gk","case":"gk_1_2","route":"pr","rendered":"{pull_request.number}","out":null}
+{"family":"gk","case":"gk_1_3","route":"pr","rendered":"repo#12","out":"pr|repo#12"}
+{"family":"gk","case":"gk_1_4","route":"pr","rendered":"x{bad","out":"pr|x{bad"}
+{"family":"gk","case":"gk_1_5","route":"pr","rendered":"{a}","out":null}
+{"family":"vc","case":"vc_0","route_name":"gh_pr","route":"{}","code":0,"err":null}
+{"family":"vc","case":"vc_1","route_name":"slack","route":"{\"coalesce\":null}","code":0,"err":null}
+{"family":"vc","case":"vc_2","route_name":"gh_pr","route":"{\"coalesce\":{\"key\":\"pull\",\"window_seconds\":30}}","code":0,"err":null}
+{"family":"vc","case":"vc_3","route_name":"slack","route":"{\"coalesce\":{\"key\":\"x\",\"window_seconds\":1.5,\"max_wait_seconds\":300}}","code":0,"err":null}
+{"family":"vc","case":"vc_4","route_name":"gh_pr","route":"{\"coalesce\":{\"key\":\"k\"},\"deliver_only\":true}","code":-1,"err":"[webhook] Route 'gh_pr' combines deliver_only with coalesce. Coalescing only applies to agent-mode routes."}
+{"family":"vc","case":"vc_5","route_name":"slack","route":"{\"coalesce\":{\"key\":\"k\"},\"cron_job\":true}","code":-1,"err":"[webhook] Route 'slack' combines cron_job with coalesce. Coalescing only applies to agent-mode routes."}
+{"family":"vc","case":"vc_6","route_name":"gh_pr","route":"{\"coalesce\":{}}","code":-2,"err":"[webhook] Route 'gh_pr' has a coalesce block without a non-empty string 'key'. Set coalesce.key to a payload field (e.g. 'pull_request.number') or a template (e.g. '{repository.full_name}#{number}')."}
+{"family":"vc","case":"vc_7","route_name":"slack","route":"{\"coalesce\":{\"key\":\"   \"}}","code":-2,"err":"[webhook] Route 'slack' has a coalesce block without a non-empty string 'key'. Set coalesce.key to a payload field (e.g. 'pull_request.number') or a template (e.g. '{repository.full_name}#{number}')."}
+{"family":"vc","case":"vc_8","route_name":"gh_pr","route":"{\"coalesce\":{\"key\":5}}","code":-2,"err":"[webhook] Route 'gh_pr' has a coalesce block without a non-empty string 'key'. Set coalesce.key to a payload field (e.g. 'pull_request.number') or a template (e.g. '{repository.full_name}#{number}')."}
+{"family":"vc","case":"vc_9","route_name":"slack","route":"{\"coalesce\":\"not-a-dict\"}","code":-2,"err":"[webhook] Route 'slack' has a coalesce block without a non-empty string 'key'. Set coalesce.key to a payload field (e.g. 'pull_request.number') or a template (e.g. '{repository.full_name}#{number}')."}
+{"family":"vc","case":"vc_10","route_name":"gh_pr","route":"{\"coalesce\":{\"key\":\"k\",\"window_seconds\":false}}","code":-3,"err":"[webhook] Route 'gh_pr' coalesce.window_seconds must be a positive number, got False."}
+{"family":"vc","case":"vc_11","route_name":"slack","route":"{\"coalesce\":{\"key\":\"k\",\"window_seconds\":0}}","code":-3,"err":"[webhook] Route 'slack' coalesce.window_seconds must be a positive number, got 0."}
+{"family":"vc","case":"vc_12","route_name":"gh_pr","route":"{\"coalesce\":{\"key\":\"k\",\"max_wait_seconds\":-5}}","code":-3,"err":"[webhook] Route 'gh_pr' coalesce.max_wait_seconds must be a positive number, got -5."}
+{"family":"vc","case":"vc_13","route_name":"slack","route":"{\"coalesce\":{\"key\":\"k\",\"window_seconds\":\"abc\"}}","code":-3,"err":"[webhook] Route 'slack' coalesce.window_seconds must be a positive number, got 'abc'."}

@@ -1,6 +1,6 @@
-initial_not_engaged
-after_engage
-after_disengage
-disengage_not_engaged
-engage_no_reason
-engage_again_updates
+{"step":"initial_not_engaged","arg":"","engaged":0,"rc":0,"sentinel":"C:\\msys64\\home\\eman5/.slermes/ESTOP"}
+{"step":"after_engage","arg":"test reason","engaged":1,"rc":1,"sentinel":"C:\\msys64\\home\\eman5/.slermes/ESTOP"}
+{"step":"after_disengage","arg":"off","engaged":0,"rc":1,"sentinel":"C:\\msys64\\home\\eman5/.slermes/ESTOP"}
+{"step":"disengage_not_engaged","arg":"off","engaged":0,"rc":0,"sentinel":"C:\\msys64\\home\\eman5/.slermes/ESTOP"}
+{"step":"engage_no_reason","arg":"","engaged":1,"rc":1,"sentinel":"C:\\msys64\\home\\eman5/.slermes/ESTOP"}
+{"step":"engage_again_updates","arg":"second reason","engaged":1,"rc":1,"sentinel":"C:\\msys64\\home\\eman5/.slermes/ESTOP"}

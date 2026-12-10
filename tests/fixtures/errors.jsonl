@@ -1,3 +1,3 @@
-EmptyStreamError
-MoAPresetNotFoundError
-InvalidProviderResponseError
+{"name":"EmptyStreamError","base":1}
+{"name":"MoAPresetNotFoundError","base":2}
+{"name":"InvalidProviderResponseError","base":1}

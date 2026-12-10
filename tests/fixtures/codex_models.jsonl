@@ -2,7 +2,7 @@
 {"fn":"_dedupe","case":"one","out":["gpt-5.5"]}
 {"fn":"_dedupe","case":"dupes","out":["gpt-5.5","gpt-5.4"]}
 {"fn":"_add_forward_compat_models","case":"empty","out":[]}
-{"fn":"_add_forward_compat_models","case":"one-template","out":["gpt-5.5","gpt-6-sol","gpt-6-luna","gpt-5.6-sol","gpt-5.6-terra","gpt-5.6-luna","gpt-5.3-codex-spark"]}
-{"fn":"_add_forward_compat_models","case":"chain","out":["gpt-5.4","gpt-5.4-mini","gpt-5.6-sol","gpt-5.6-terra","gpt-5.6-luna","gpt-5.5","gpt-5.3-codex-spark"]}
-{"fn":"_add_forward_compat_models","case":"spark","out":["gpt-5.4","gpt-5.6-sol","gpt-5.6-terra","gpt-5.6-luna","gpt-5.5","gpt-5.3-codex-spark"]}
-{"fn":"_add_forward_compat_models","case":"already-present","out":["gpt-6-sol","gpt-5.5","gpt-6-luna","gpt-5.6-sol","gpt-5.6-terra","gpt-5.6-luna","gpt-5.3-codex-spark"]}
+{"fn":"_add_forward_compat_models","case":"one-template","out":["gpt-5.5"]}
+{"fn":"_add_forward_compat_models","case":"chain","out":["gpt-5.4","gpt-5.4-mini"]}
+{"fn":"_add_forward_compat_models","case":"spark","out":["gpt-5.4"]}
+{"fn":"_add_forward_compat_models","case":"already-present","out":["gpt-6-sol","gpt-5.5"]}

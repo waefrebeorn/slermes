@@ -1,16 +1,16 @@
-{"setting": "tool_progress", "value": "False", "out": "false", "case": "c0"}
-{"setting": "tool_progress", "value": "True", "out": "true", "case": "c1"}
-{"setting": "tool_progress", "value": "ALL", "out": "all", "case": "c2"}
-{"setting": "show_reasoning", "value": "yes", "out": "true", "case": "c3"}
-{"setting": "show_reasoning", "value": "off", "out": "false", "case": "c4"}
-{"setting": "streaming", "value": "1", "out": "true", "case": "c5"}
-{"setting": "interim_assistant_messages", "value": "no", "out": "false", "case": "c6"}
-{"setting": "long_running_notifications", "value": "ON", "out": "true", "case": "c7"}
-{"setting": "busy_ack_detail", "value": "FALSE", "out": "false", "case": "c8"}
-{"setting": "tool_progress_grouping", "value": "separate", "out": "separate", "case": "c9"}
-{"setting": "tool_progress_grouping", "value": "weird", "out": "accumulate", "case": "c10"}
-{"setting": "reasoning_style", "value": "blockquote", "out": "blockquote", "case": "c11"}
-{"setting": "reasoning_style", "value": "xyz", "out": "code", "case": "c12"}
-{"setting": "tool_preview_length", "value": "120", "out": "120", "case": "c13"}
-{"setting": "tool_preview_length", "value": "abc", "out": "0", "case": "c14"}
-{"setting": "some_other", "value": "KEEPme", "out": "KEEPme", "case": "c15"}
+{"setting":"tool_progress","value":"False","out":"false"}
+{"setting":"tool_progress","value":"True","out":"true"}
+{"setting":"tool_progress","value":"ALL","out":"all"}
+{"setting":"show_reasoning","value":"yes","out":"true"}
+{"setting":"show_reasoning","value":"off","out":"false"}
+{"setting":"streaming","value":"1","out":"true"}
+{"setting":"interim_assistant_messages","value":"no","out":"false"}
+{"setting":"long_running_notifications","value":"ON","out":"true"}
+{"setting":"busy_ack_detail","value":"FALSE","out":"false"}
+{"setting":"tool_progress_grouping","value":"separate","out":"separate"}
+{"setting":"tool_progress_grouping","value":"weird","out":"accumulate"}
+{"setting":"reasoning_style","value":"blockquote","out":"blockquote"}
+{"setting":"reasoning_style","value":"xyz","out":"code"}
+{"setting":"tool_preview_length","value":"120","out":"120"}
+{"setting":"tool_preview_length","value":"abc","out":"0"}
+{"setting":"some_other","value":"KEEPme","out":"KEEPme"}

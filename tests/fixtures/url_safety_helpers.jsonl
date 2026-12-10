@@ -1,16 +1,16 @@
-{"func":"allows_private_ip","case":"trusted host, https","in":{"host":"multimedia.nt.qq.com.cn","scheme":"https"}}
-{"func":"allows_private_ip","case":"trusted host, http","in":{"host":"multimedia.nt.qq.com.cn","scheme":"http"}}
-{"func":"allows_private_ip","case":"trusted host, HTTPS upper","in":{"host":"multimedia.nt.qq.com.cn","scheme":"HTTPS"}}
-{"func":"allows_private_ip","case":"trusted host, empty scheme","in":{"host":"multimedia.nt.qq.com.cn","scheme":""}}
-{"func":"allows_private_ip","case":"trusted host, null scheme","in":{"host":"multimedia.nt.qq.com.cn","scheme":null}}
-{"func":"allows_private_ip","case":"untrusted host, https","in":{"host":"example.com","scheme":"https"}}
-{"func":"allows_private_ip","case":"untrusted host, http","in":{"host":"example.com","scheme":"http"}}
-{"func":"allows_private_ip","case":"localhost, https","in":{"host":"localhost","scheme":"https"}}
-{"func":"allows_private_ip","case":"private ip literal, https","in":{"host":"10.0.0.1","scheme":"https"}}
-{"func":"allows_private_ip","case":"empty host, https","in":{"host":"","scheme":"https"}}
-{"func":"allows_private_ip","case":"null host, https","in":{"host":null,"scheme":"https"}}
-{"func":"allows_private_ip","case":"trusted host with port, https","in":{"host":"multimedia.nt.qq.com.cn:443","scheme":"https"}}
-{"func":"allows_private_ip","case":"trusted host trailing dot, https","in":{"host":"multimedia.nt.qq.com.cn.","scheme":"https"}}
-{"func":"allows_private_ip","case":"trusted host uppercase, https","in":{"host":"MULTIMEDIA.NT.QQ.COM.CN","scheme":"https"}}
-{"func":"allows_private_ip","case":"scheme with spaces","in":{"host":"multimedia.nt.qq.com.cn","scheme":" https"}}
-{"func":"allows_private_ip","case":"subdomain of trusted host, https","in":{"host":"a.multimedia.nt.qq.com.cn","scheme":"https"}}
+{"func":"allows_private_ip","case":"trusted host, https","in":{"host":"multimedia.nt.qq.com.cn","scheme":"https"},"out":true}
+{"func":"allows_private_ip","case":"trusted host, http","in":{"host":"multimedia.nt.qq.com.cn","scheme":"http"},"out":false}
+{"func":"allows_private_ip","case":"trusted host, HTTPS upper","in":{"host":"multimedia.nt.qq.com.cn","scheme":"HTTPS"},"out":false}
+{"func":"allows_private_ip","case":"trusted host, empty scheme","in":{"host":"multimedia.nt.qq.com.cn","scheme":""},"out":false}
+{"func":"allows_private_ip","case":"trusted host, null scheme","in":{"host":"multimedia.nt.qq.com.cn","scheme":null},"out":false}
+{"func":"allows_private_ip","case":"untrusted host, https","in":{"host":"example.com","scheme":"https"},"out":false}
+{"func":"allows_private_ip","case":"untrusted host, http","in":{"host":"example.com","scheme":"http"},"out":false}
+{"func":"allows_private_ip","case":"localhost, https","in":{"host":"localhost","scheme":"https"},"out":false}
+{"func":"allows_private_ip","case":"private ip literal, https","in":{"host":"10.0.0.1","scheme":"https"},"out":false}
+{"func":"allows_private_ip","case":"empty host, https","in":{"host":"","scheme":"https"},"out":false}
+{"func":"allows_private_ip","case":"null host, https","in":{"host":null,"scheme":"https"},"out":false}
+{"func":"allows_private_ip","case":"trusted host with port, https","in":{"host":"multimedia.nt.qq.com.cn:443","scheme":"https"},"out":false}
+{"func":"allows_private_ip","case":"trusted host trailing dot, https","in":{"host":"multimedia.nt.qq.com.cn.","scheme":"https"},"out":false}
+{"func":"allows_private_ip","case":"trusted host uppercase, https","in":{"host":"MULTIMEDIA.NT.QQ.COM.CN","scheme":"https"},"out":false}
+{"func":"allows_private_ip","case":"scheme with spaces","in":{"host":"multimedia.nt.qq.com.cn","scheme":" https"},"out":false}
+{"func":"allows_private_ip","case":"subdomain of trusted host, https","in":{"host":"a.multimedia.nt.qq.com.cn","scheme":"https"},"out":false}
