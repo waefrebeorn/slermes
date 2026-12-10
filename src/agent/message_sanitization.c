@@ -37280,3 +37280,71 @@ char *cc377_nous_shared_path_json(const json_t *fx) {
     }
     return path;
 }
+
+/* ---- batch378: cron scheduler pure ---- */
+
+static int cc378_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc378_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc378_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc378_fd_text_json @ _is_fd_exhaustion_text fx={text:str} */
+char *cc378_fd_text_json(const json_t *fx) {
+    const char *s = cc378_str_or_empty(json_obj_get(fx, "text"));
+    char low[8192];
+    size_t n = 0;
+    for (size_t i = 0; s[i] && n < sizeof low - 1; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        low[n++] = ch;
+    }
+    low[n] = 0;
+    int r = strstr(low, "too many open files") != NULL || strstr(low, "emfile") != NULL;
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc378_silence_json @ _is_cron_silence_response
+ * fx = {text:str, silence:bool} (matcher seam) */
+char *cc378_silence_json(const json_t *fx) {
+    return strdup(cc378_bool_field(fx, "silence") ? "True" : "False");
+}
+
+/* PoP: cc378_utcnow_json @ _utcnow_iso_ms fx={ts:str} (datetime seam) */
+char *cc378_utcnow_json(const json_t *fx) {
+    return strdup(cc378_str_or_empty(json_obj_get(fx, "ts")));
+}
+
+/* PoP: cc378_fallback_phrase_json @ _fallback_chain_phrase
+ * fx = {job:any, job_id:str, pinned:bool, chain_nonempty:bool,
+ *       cfg_raises:bool} (pinned/config/chain seams) */
+char *cc378_fallback_phrase_json(const json_t *fx) {
+    const json_t *job = json_obj_get(fx, "job");
+    if (job && job->type != JSON_NULL && cc378_bool_field(fx, "pinned")) {
+        const char *jid = cc378_str_or_empty(json_obj_get(fx, "job_id"));
+        size_t cap = strlen(jid) + 256;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap,
+                 "This job is pinned to its own provider/model, so it does not fall back to "
+                 "`fallback_providers`; `hermes cron edit %s --unpin` lets it follow the "
+                 "main model and its fallback chain.", jid);
+        return out;
+    }
+    if (cc378_bool_field(fx, "cfg_raises")) return strdup("No backup provider succeeded either.");
+    if (cc378_bool_field(fx, "chain_nonempty")) return strdup("No backup provider succeeded either.");
+    return strdup("No backup provider is configured \xe2\x80\x94 add one with `hermes fallback add`, "
+                  "or set a cron-wide default via `cron.model` + `cron.model_provider` in config.yaml.");
+}

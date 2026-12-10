@@ -1,34 +1,42 @@
-"""twin for cron/scheduler.py:_fallback_chain_phrase."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch378:_fallback_chain_phrase.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_fallback_chain_phrase"
-    C_FN = "_fallback_chain_phrase"
+    PY_MODULE = 'cron/scheduler.py'
+    PY_FN = '_fallback_chain_phrase'
+    C_FN = 'cc378_fallback_phrase_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_pin = getattr(mod, "_job_route_pinned", None)
+        import copy as _copy
+        _o1 = getattr(mod, '_job_route_pinned', None)
+        _o2 = getattr(mod, 'load_config', None)
+        _o3 = getattr(mod, 'get_fallback_chain', None)
+        if _o1 is not None:
+            mod._job_route_pinned = lambda job: bool(fx.get('pinned'))
+        if _o2 is not None:
+            def _load():
+                if fx.get('cfg_raises'):
+                    raise RuntimeError('x')
+                return {}
+            mod.load_config = _load
+        if _o3 is not None:
+            mod.get_fallback_chain = lambda cfg: [1] if fx.get('chain_nonempty') else []
         try:
-            if saved_pin is not None:
-                mod._job_route_pinned = lambda job: bool(fx.get("pinned"))
-            r = self._fn(fx.get("job"))
-            return "pinned" if r.startswith("This job is pinned") else "other:%s" % r[:24]
+            return mod._fallback_chain_phrase(_copy.deepcopy(fx.get('job')))
         finally:
-            if saved_pin is not None:
-                mod._job_route_pinned = saved_pin
+            if _o1 is not None:
+                mod._job_route_pinned = _o1
+            if _o2 is not None:
+                mod.load_config = _o2
+            if _o3 is not None:
+                mod.get_fallback_chain = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

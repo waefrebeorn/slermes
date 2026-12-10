@@ -1,25 +1,20 @@
-"""twin for cron/scheduler.py:_is_fd_exhaustion_text."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch378:_is_fd_exhaustion_text.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cron/scheduler.py"
-    PY_FN = "_is_fd_exhaustion_text"
-    C_FN = "_is_fd_exhaustion_text"
+    PY_MODULE = 'cron/scheduler.py'
+    PY_FN = '_is_fd_exhaustion_text'
+    C_FN = 'cc378_fd_text_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("text") or ""))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        return str(mod._is_fd_exhaustion_text(fx.get('text') or ''))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
