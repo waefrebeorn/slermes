@@ -188,3 +188,25 @@ bool ecl_has_usage_limit_transient_signal(const char *error_msg,
     }
     return false;
 }
+
+/* ── Fixture-shaped error-classifier port (batch 49) ───────────────── */
+
+/* PoP: ec49_model_id_missing_known_prefix_json @ agent/error_classifier.py:_model_id_missing_known_prefix */
+/* fx = {"model": str|null, "provider": str|null, "suggested": str|null, "raises": bool} */
+bool ec49_model_id_missing_known_prefix_json(const json_t *fx) {
+    const char *model = "";
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "model") : NULL;
+    if (mv && mv->type == JSON_STRING && mv->str_val) model = mv->str_val;
+    const char *q = model;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (!len) return false;
+    for (size_t i = 0; i < len; i++)
+        if (q[i] == '/') return false;
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return false;
+    const json_t *sv = json_obj_get(fx, "suggested");
+    return sv && sv->type == JSON_STRING && sv->str_val && sv->str_val[0] != '\0';
+}

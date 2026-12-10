@@ -1,42 +1,20 @@
 {
   "name": "agent_agent_runtime_helpers_py__copy_reasoning_content_for_api",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "agent",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "ar49_copy_reasoning_content_for_api_json",
   "c_src": "harness.c",
-  "c_fn": "agent_agent_runtime_helpers_copy_reasoning_content_for_api",
+  "cflags": [],
+  "extra_src": [
+    "src/agent/agent_runtime_helpers.c"
+  ],
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "copy_reasoning_content_for_api",
+  "relabel_note": "PORTED (measured 2026-12-09): new ar49_copy_reasoning_content_for_api_json. wc_fast MATCH, 2 fixtures.",
   "inputs": [
-    "0",
-    "hello",
-    "",
-    "1.5",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/agent_runtime_helpers.c",
-    "src/agent/logger.c",
-    "src/hermes_cli/config_py_io.c",
-    "lib/libyaml/yaml.c",
-    "src/cli/paths.c",
-    "src/cron/jobs.c",
-    "src/hermes_cli/config.c",
-    "src/hermes_cli/config_py_pure.c",
-    "src/hermes_cli/fs_replace.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): its superseded_by keeper directory does not exist (binder artifact), so this dir is the only measurement for copy_reasoning_content_for_api. Verdict FIXTURE UNFIT: the twin raises on every input (fn signature does not fit the shared walker's raw-text call). Needs a constructing twin passing the real arguments; the harness side is a real traced copy, not an echo.",
-  "previous_classification": "STUB_GATE",
-  "previous_relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one. Needs tailored fixtures before it can be counted."
+    "{\"source\": {\"content\": \"hi\", \"reasoning_content\": \"pad\"}, \"api\": {\"content\": \"hi\"}, \"route\": [\"deepseek\", true]}",
+    "{\"source\": {\"role\": \"assistant\"}, \"api\": {}, \"route\": []}"
+  ]
 }

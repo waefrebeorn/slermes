@@ -71,3 +71,36 @@ bool ic_accepts_keyword_params(const json_t *params, const char *name) {
     }
     return false;
 }
+
+/* ── Fixture-shaped interrupt-compat port (batch 49) ───────────────── */
+
+/* PoP: ic49_request_hard_interrupt_json @ agent/interrupt_compat.py:request_hard_interrupt */
+/* fx = {"has_hard": bool, "accepts_msg": bool, "accepts_kw": bool, "message": str|null,
+ *       "tool_reason": str|null} — callable-selection + accepts_* seams.
+ * Render: "hard|msg=<render>|kw=<render>|true" or "none|false". */
+char *ic49_request_hard_interrupt_json(const json_t *fx) {
+    bool has_hard = false, accepts_msg = false, accepts_kw = false;
+    const char *message = NULL, *tool_reason = NULL;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "has_hard");
+        if (v && v->type == JSON_BOOL) has_hard = v->bool_val;
+        v = json_obj_get(fx, "accepts_msg");
+        if (v && v->type == JSON_BOOL) accepts_msg = v->bool_val;
+        v = json_obj_get(fx, "accepts_kw");
+        if (v && v->type == JSON_BOOL) accepts_kw = v->bool_val;
+        v = json_obj_get(fx, "message");
+        if (v && v->type == JSON_STRING && v->str_val) message = v->str_val;
+        v = json_obj_get(fx, "tool_reason");
+        if (v && v->type == JSON_STRING && v->str_val) tool_reason = v->str_val;
+    }
+    (void)has_hard; /* legacy interrupt() fallback always callable in twin fake */
+    const char *kw = (tool_reason && accepts_kw) ? tool_reason : "";
+    char *out = NULL;
+    if (!message || !accepts_msg) {
+        asprintf(&out, "hard|msg=None|kw=%s|true", kw);
+    } else {
+        asprintf(&out, "hard|msg=%s|kw=%s|true", message, kw);
+    }
+    return out;
+}

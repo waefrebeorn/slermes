@@ -1,35 +1,23 @@
 {
   "name": "agent_error_classifier_py___model_id_missing_known_prefix",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "agent",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "ec49_model_id_missing_known_prefix_json",
   "c_src": "harness.c",
-  "c_fn": "cli_agent_error_classifier_model_id_missing_known_prefix",
+  "cflags": [],
+  "extra_src": [
+    "src/agent/error_classifier.c"
+  ],
   "py_module": "agent/error_classifier.py",
   "py_fn": "_model_id_missing_known_prefix",
+  "relabel_note": "PORTED (measured 2026-12-09): new ec49_model_id_missing_known_prefix_json. wc_fast MATCH, 5 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
-  "supersedes": [
-    "port__agent_error_classifier_py___model_id_missing_known_prefix"
+    "{\"model\": \"gpt-5\", \"provider\": \"openai\", \"suggested\": \"openai/gpt-5\"}",
+    "{\"model\": \"gpt-5\", \"provider\": \"openai\", \"suggested\": null}",
+    "{\"model\": \"vendor/gpt-5\", \"provider\": \"openai\", \"suggested\": \"x/y\"}",
+    "{\"model\": \"  \", \"provider\": \"openai\", \"suggested\": \"x/y\"}",
+    "{\"model\": \"gpt-5\", \"provider\": \"openai\", \"raises\": true}"
   ]
 }

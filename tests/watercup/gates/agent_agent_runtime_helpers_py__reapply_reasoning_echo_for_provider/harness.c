@@ -1,25 +1,30 @@
-/* gate: agent_agent_runtime_helpers_py__reapply_reasoning_echo_for_provider — traced copy of agent_runtime_helpers_reapply_reasoning_echo_for_provider */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int agent_runtime_helpers_reapply_reasoning_echo_for_provider(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("agent_runtime_helpers_reapply_reasoning_echo_for_provider");
-    int result = agent_runtime_helpers_reapply_reasoning_echo_for_provider(input);
-    WCUP_VALINT(result);
+extern char *ar49_reapply_reasoning_echo_for_provider_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("ar49_reapply_reasoning_echo_for_provider_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = ar49_reapply_reasoning_echo_for_provider_json(fx);
+    WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("agent_runtime_helpers_reapply_reasoning_echo_for_provider");
+    WCUP_END("ar49_reapply_reasoning_echo_for_provider_json");
+    free(r);
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s agent_runtime_helpers_reapply_reasoning_echo_for_provider <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

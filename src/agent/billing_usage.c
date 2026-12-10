@@ -422,3 +422,122 @@ int agent_billing_usage_u_dev_fixture_usage_model(const char *arg) {
     printf("fixture usage model: %s\n", tab ? tab + 1 : "free");
     return 0;
 }
+
+static void ar49_fmt_float(double v, char *out, size_t outsz) {
+    if (v == (double)(long long)v && v < 1e15 && v > -1e15) {
+        snprintf(out, outsz, "%lld.0", (long long)v);
+        return;
+    }
+    char tmp[64];
+    snprintf(tmp, sizeof(tmp), "%.17g", v);
+    for (int prec = 1; prec <= 17; prec++) {
+        char cand[64];
+        snprintf(cand, sizeof(cand), "%.*g", prec, v);
+        if (strtod(cand, NULL) == v) {
+            snprintf(out, outsz, "%s", cand);
+            /* python repr keeps .0 for integral floats */
+            if (!strchr(cand, '.') && !strchr(cand, 'e') && !strchr(cand, 'n')) {
+                size_t l = strlen(out);
+                if (l + 3 < outsz) { out[l] = '.'; out[l + 1] = '0'; out[l + 2] = '\0'; }
+            }
+            return;
+        }
+    }
+    snprintf(out, outsz, "%s", tmp);
+}
+
+/* ── Fixture-shaped billing-usage port (batch 49) ──────────────────── */
+
+static bool bu49_finite(const json_t *v, double *out) {
+    if (!v || v->type != JSON_NUMBER) return false;
+    double d = v->num_val;
+    if (d != d || d == 1.0 / 0.0 || d == -1.0 / 0.0) return false;
+    *out = d;
+    return true;
+}
+
+/* PoP: bu49_usage_model_from_account_json @ agent/billing_usage.py:usage_model_from_account */
+/* fx = {"logged_in": bool, "paid": bool|null, "access": {...}|null,
+ *       "subscription": {"plan": str|null, "current_period_end": str|null,
+ *                        "monthly_credits": number|null}|null,
+ *       "threshold": float, "renews_display": str} — _finite/format_renews seams.
+ * Render: available|status|plan|renews|renews_display|sub|topup|total|plan_bar|topup_bar */
+char *bu49_usage_model_from_account_json(const json_t *fx) {
+    bool logged_in = false;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(fx, "logged_in");
+        if (v && v->type == JSON_BOOL) logged_in = v->bool_val;
+    }
+    if (!logged_in) return strdup("false");
+    const json_t *access = json_obj_get(fx, "access");
+    const json_t *sub = json_obj_get(fx, "subscription");
+    double sub_rem = 0, topup_rem = 0, total_usable = 0, monthly = 0;
+    bool have_sub_rem = false, have_topup = false, have_total = false, have_monthly = false;
+    if (access && access->type == JSON_OBJECT) {
+        have_sub_rem = bu49_finite(json_obj_get(access, "subscription_credits_remaining"), &sub_rem);
+        have_topup = bu49_finite(json_obj_get(access, "purchased_credits_remaining"), &topup_rem);
+        have_total = bu49_finite(json_obj_get(access, "total_usable_credits"), &total_usable);
+    }
+    const char *plan_name = NULL, *renews_at = NULL;
+    if (sub && sub->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(sub, "plan");
+        if (v && v->type == JSON_STRING && v->str_val) plan_name = v->str_val;
+        v = json_obj_get(sub, "current_period_end");
+        if (v && v->type == JSON_STRING && v->str_val) renews_at = v->str_val;
+        have_monthly = bu49_finite(json_obj_get(sub, "monthly_credits"), &monthly);
+    }
+    bool has_subscription = (plan_name && plan_name[0]) || (have_monthly && monthly > 0);
+    bool has_topup = have_topup && topup_rem > 0;
+    bool have_total_spend = false;
+    double total_spendable = 0;
+    if (have_total) {
+        total_spendable = total_usable;
+        have_total_spend = true;
+    } else if (have_sub_rem || have_topup) {
+        total_spendable = (have_sub_rem ? sub_rem : 0) + (have_topup ? topup_rem : 0);
+        have_total_spend = true;
+    }
+    const json_t *paid_v = json_obj_get(fx, "paid");
+    bool paid_is_false = paid_v && paid_v->type == JSON_BOOL && !paid_v->bool_val;
+    double threshold = 0;
+    const json_t *thv = json_obj_get(fx, "threshold");
+    if (thv && thv->type == JSON_NUMBER) threshold = thv->num_val;
+    const char *status;
+    if (paid_is_false) status = "depleted";
+    else if (!has_subscription && !has_topup) status = "free";
+    else if (have_total_spend && total_spendable < threshold) status = "low";
+    else status = "healthy";
+    const char *renews_display = "";
+    {
+        const json_t *v = json_obj_get(fx, "renews_display");
+        if (v && v->type == JSON_STRING && v->str_val) renews_display = v->str_val;
+    }
+    char sub_s[64], top_s[64], tot_s[64];
+    if (have_sub_rem) ar49_fmt_float(sub_rem, sub_s, sizeof(sub_s)); else snprintf(sub_s, sizeof(sub_s), "None");
+    if (have_topup) ar49_fmt_float(topup_rem, top_s, sizeof(top_s)); else snprintf(top_s, sizeof(top_s), "None");
+    if (have_total_spend) ar49_fmt_float(total_spendable, tot_s, sizeof(tot_s)); else snprintf(tot_s, sizeof(tot_s), "None");
+    char plan_bar[256], topup_bar[256];
+    snprintf(plan_bar, sizeof(plan_bar), "None");
+    snprintf(topup_bar, sizeof(topup_bar), "None");
+    if (have_monthly && monthly > 0 && have_sub_rem) {
+        double rem = sub_rem < 0 ? 0 : (sub_rem > monthly ? monthly : sub_rem);
+        double spent = monthly - sub_rem;
+        if (spent < 0) spent = 0;
+        char rb[64], tb[64], sb[64];
+        ar49_fmt_float(rem, rb, sizeof(rb));
+        ar49_fmt_float(monthly, tb, sizeof(tb));
+        ar49_fmt_float(spent, sb, sizeof(sb));
+        snprintf(plan_bar, sizeof(plan_bar), "plan:%s/%s/spent:%s", rb, tb, sb);
+    }
+    if (have_topup && topup_rem > 0) {
+        char rb[64];
+        ar49_fmt_float(topup_rem, rb, sizeof(rb));
+        snprintf(topup_bar, sizeof(topup_bar), "topup:%s/%s/spent:0.0", rb, rb);
+    }
+    char *out = NULL;
+    asprintf(&out, "true|%s|%s|%s|%s|%s|%s|%s|%s|%s", status,
+             plan_name ? plan_name : "None", renews_at ? renews_at : "None",
+             renews_display, sub_s, top_s, tot_s, plan_bar, topup_bar);
+    return out;
+}

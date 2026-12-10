@@ -6368,4 +6368,36 @@ char *auxc_replan_cache_core(int is_one_shot, int ttl) {
     return auxc_xstrdup(buf);
 }
 
+/* ── Fixture-shaped auxiliary-client port (batch 49) ───────────────── */
 
+/* PoP: aux49_compression_config_claims_fast_lane_json @ agent/auxiliary_client.py:_compression_config_claims_fast_lane */
+/* fx = {"provider": str, "model": str, "non_reasoning": any} — _fast_lane_config_fields seam */
+bool aux49_compression_config_claims_fast_lane_json(const json_t *fx) {
+    const char *provider = "", *model = "";
+    bool non_reasoning = false;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "provider");
+        if (v && v->type == JSON_STRING && v->str_val) provider = v->str_val;
+        v = json_obj_get(fx, "model");
+        if (v && v->type == JSON_STRING && v->str_val) model = v->str_val;
+        v = json_obj_get(fx, "non_reasoning");
+        if (v) {
+            if (v->type == JSON_BOOL) non_reasoning = v->bool_val;
+            else if (v->type == JSON_NUMBER) non_reasoning = v->num_val != 0;
+            else if (v->type == JSON_STRING) non_reasoning = v->str_val && v->str_val[0] != '\0';
+            else if (v->type == JSON_NULL) non_reasoning = false;
+            else non_reasoning = true;
+        }
+    }
+    if (strcmp(provider, "") == 0 || strcmp(provider, "auto") == 0) return false;
+    char mlow[512];
+    size_t pos = 0;
+    for (size_t i = 0; model[i] && pos + 1 < sizeof(mlow); i++) {
+        unsigned char c = (unsigned char)model[i];
+        mlow[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    mlow[pos] = '\0';
+    if (strcmp(mlow, "") == 0 || strcmp(mlow, "auto") == 0) return false;
+    return non_reasoning;
+}

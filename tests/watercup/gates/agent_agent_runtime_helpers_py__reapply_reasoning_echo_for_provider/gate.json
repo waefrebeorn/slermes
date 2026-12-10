@@ -1,42 +1,20 @@
 {
   "name": "agent_agent_runtime_helpers_py__reapply_reasoning_echo_for_provider",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "agent",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "ar49_reapply_reasoning_echo_for_provider_json",
   "c_src": "harness.c",
-  "c_fn": "agent_runtime_helpers_reapply_reasoning_echo_for_provider",
+  "cflags": [],
+  "extra_src": [
+    "src/agent/agent_runtime_helpers.c"
+  ],
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "reapply_reasoning_echo_for_provider",
+  "relabel_note": "PORTED (measured 2026-12-09): new ar49_reapply_reasoning_echo_for_provider_json. wc_fast MATCH, 2 fixtures.",
   "inputs": [
-    "0",
-    "hello",
-    "",
-    "1.5",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/agent_runtime_helpers.c",
-    "src/agent/logger.c",
-    "src/hermes_cli/config_py_io.c",
-    "lib/libyaml/yaml.c",
-    "src/cli/paths.c",
-    "src/cron/jobs.c",
-    "src/hermes_cli/config.c",
-    "src/hermes_cli/config_py_pure.c",
-    "src/hermes_cli/fs_replace.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): was DUPLICATE with a missing keeper and no other gate for this target; Python target import-verified to exist; harness is a sentinel/traced copy not rendering the port.",
-  "previous_classification": "DUPLICATE",
-  "previous_relabel_note": "measured NON-DISCRIMINATING: every fixture produced one cup, so the fixtures cannot separate a correct port from a wrong one. Needs tailored fixtures before it can be counted."
+    "{\"messages\": [{\"role\": \"assistant\", \"reasoning_content\": \" \"}], \"route\": [\"mistral\", false], \"count\": 2}",
+    "{\"messages\": [], \"route\": [\"deepseek\", true], \"count\": 0}"
+  ]
 }

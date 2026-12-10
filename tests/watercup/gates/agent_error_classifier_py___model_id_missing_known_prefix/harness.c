@@ -1,29 +1,29 @@
-/* gate: agent_error_classifier_py___model_id_missing_known_prefix — traced copy of cli_agent_error_classifier_model_id_missing_known_prefix */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern int cli_agent_error_classifier_model_id_missing_known_prefix(const char *a, const char *b);
 
-static void trace_one(const char *a, const char *b) {
-    WCUP_BEGIN("cli_agent_error_classifier_model_id_missing_known_prefix");
-    int result = cli_agent_error_classifier_model_id_missing_known_prefix(a, b);
-    WCUP_VALINT(result);
+extern bool ec49_model_id_missing_known_prefix_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("ec49_model_id_missing_known_prefix_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = ec49_model_id_missing_known_prefix_json(fx);
+    WCUP_VALSTR(r ? "true" : "false");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("cli_agent_error_classifier_model_id_missing_known_prefix");
+    WCUP_END("ec49_model_id_missing_known_prefix_json");
+    if (fx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    /* One cup per input: argv[2..] are the inputs (the runner's protocol). The generated body
-     * printed a single cup and fed the fn NAME as the first argument, so every such gate either
-     * failed the arity check or compared a constant. The second parameter is the next input in the
-     * walk, wrapping -- exactly what the twin's call_fn feeds. */
-    int n = argc - 2;
-    if (n < 1) { fprintf(stderr, "usage: %s <fn> <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++)
-        trace_one(argv[i], argv[2 + ((i - 2 + 1) % n)]);
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

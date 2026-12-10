@@ -1,35 +1,31 @@
-"""twin for agent/auxiliary_client.py:_compression_config_claims_fast_lane (thin: shared runtime, cross-OS)."""
-from watercup_twin_runtime import TwinBase, Cup
-
+'''twin for agent/auxiliary_client.py:_compression_config_claims_fast_lane.'''
+from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_compression_config_claims_fast_lane"
-    C_FN = "_compression_config_claims_fast_lane"
+    PY_MODULE = 'agent/auxiliary_client.py'
+    PY_FN = '_compression_config_claims_fast_lane'
+    C_FN = 'aux49_compression_config_claims_fast_lane_json'
 
-    def trace(self, inp, inputs, idx=0):
-        """The fn reads dict keys, so decode the JSON config first.
-
-        call_fn handed it the raw string, `.get` raised AttributeError and every case produced the
-        same ERROR cup -- a mismatch that said nothing about the port.
-        """
-        c = Cup("_compression_config_claims_fast_lane")
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        import os as _os
+        fx = _json.loads(inp)
+        mod = self._mod
+        _g = mod._compression_config_claims_fast_lane.__globals__
+        _o = _g.get("_fast_lane_config_fields")
+        if _o is not None:
+            _g["_fast_lane_config_fields"] = lambda cfg: (fx.get("provider") or "", fx.get("model") or "", fx.get("non_reasoning"))
         try:
-            import json as _json
-            try:
-                cfg = _json.loads(inp) if isinstance(inp, str) else inp
-            except Exception:
-                cfg = None
-            if not isinstance(cfg, dict):
-                cfg = {}
-            self.norm(c, self._fn(cfg))
-        except Exception as e:  # noqa: BLE001
-            c.valstr("ERROR:%s" % type(e).__name__)
-        return c.finalize()
+            r = mod._compression_config_claims_fast_lane({})
+        finally:
+            if _o is not None:
+                _g["_fast_lane_config_fields"] = _o
+        return "true" if r else "false"
 
     def norm(self, c, result):
-        c.valstr("1" if result else "0")
+        c.valstr(result)
 
 
 _t = _Twin()

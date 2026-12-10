@@ -418,3 +418,97 @@ char *agent_runtime_helpers__tool_call_id_variants(const char *tc_json) {
     json_free(arr);
     return r ? r : strdup("[]");
 }
+
+static void ar49_fmt_float(double v, char *out, size_t outsz) {
+    if (v == (double)(long long)v && v < 1e15 && v > -1e15) {
+        snprintf(out, outsz, "%lld.0", (long long)v);
+        return;
+    }
+    char tmp[64];
+    snprintf(tmp, sizeof(tmp), "%.17g", v);
+    for (int prec = 1; prec <= 17; prec++) {
+        char cand[64];
+        snprintf(cand, sizeof(cand), "%.*g", prec, v);
+        if (strtod(cand, NULL) == v) {
+            snprintf(out, outsz, "%s", cand);
+            /* python repr keeps .0 for integral floats */
+            if (!strchr(cand, '.') && !strchr(cand, 'e') && !strchr(cand, 'n')) {
+                size_t l = strlen(out);
+                if (l + 3 < outsz) { out[l] = '.'; out[l + 1] = '0'; out[l + 2] = '\0'; }
+            }
+            return;
+        }
+    }
+    snprintf(out, outsz, "%s", tmp);
+}
+
+/* ── Fixture-shaped reasoning-copy ports (batch 49) ────────────────── */
+
+static char *ar49_render_route(const json_t *fx, const json_t *source, const json_t *api) {
+    char *s_dump = source ? json_dumps_default(source) : strdup("null");
+    char *a_dump = api ? json_dumps_default(api) : strdup("null");
+    size_t cap = 16384, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    const char *parts[3];
+    char rbuf[4096];
+    rbuf[0] = '\0';
+    const json_t *route = fx ? json_obj_get(fx, "route") : NULL;
+    if (route && route->type == JSON_ARRAY) {
+        size_t rpos = 0;
+        for (size_t i = 0; i < route->c.count; i++) {
+            const json_t *t = route->c.items[i];
+            char piece[1024];
+            piece[0] = '\0';
+            if (t && t->type == JSON_STRING && t->str_val) snprintf(piece, sizeof(piece), "%s", t->str_val);
+            else if (t && t->type == JSON_BOOL) snprintf(piece, sizeof(piece), "%s", t->bool_val ? "True" : "False");
+            else if (t && t->type == JSON_NUMBER) {
+                char fb[64];
+                ar49_fmt_float(t->num_val, fb, sizeof(fb));
+                snprintf(piece, sizeof(piece), "%s", fb);
+            } else if (t && t->type == JSON_NULL) snprintf(piece, sizeof(piece), "None");
+            size_t pl = strlen(piece);
+            if (rpos + pl + 2 < sizeof(rbuf)) {
+                if (rpos) rbuf[rpos++] = ',';
+                memcpy(rbuf + rpos, piece, pl);
+                rpos += pl;
+                rbuf[rpos] = '\0';
+            }
+        }
+    }
+    parts[0] = s_dump;
+    parts[1] = a_dump;
+    parts[2] = rbuf;
+    for (int i = 0; i < 3; i++) {
+        size_t pl = strlen(parts[i]);
+        if (len + pl + 2 > cap) { cap = (len + pl + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (len) out[len++] = '|';
+        memcpy(out + len, parts[i], pl);
+        len += pl;
+        out[len] = '\0';
+    }
+    free(s_dump);
+    free(a_dump);
+    return out;
+}
+
+/* PoP: ar49_copy_reasoning_content_for_api_json @ agent/agent_runtime_helpers.py:copy_reasoning_content_for_api */
+/* fx = {"source": {...}, "api": {...}, "route": [any]} — apply_reasoning_content_policy seam */
+char *ar49_copy_reasoning_content_for_api_json(const json_t *fx) {
+    const json_t *source = fx ? json_obj_get(fx, "source") : NULL;
+    const json_t *api = fx ? json_obj_get(fx, "api") : NULL;
+    return ar49_render_route(fx, source, api);
+}
+
+/* PoP: ar49_reapply_reasoning_echo_for_provider_json @ agent/agent_runtime_helpers.py:reapply_reasoning_echo_for_provider */
+/* fx = {"messages": [...], "route": [any], "count": int} — reapply_reasoning_echo seam */
+char *ar49_reapply_reasoning_echo_for_provider_json(const json_t *fx) {
+    const json_t *messages = fx ? json_obj_get(fx, "messages") : NULL;
+    char *rendered = ar49_render_route(fx, messages, NULL);
+    const json_t *cv = fx ? json_obj_get(fx, "count") : NULL;
+    long long count = cv && cv->type == JSON_NUMBER ? (long long)cv->num_val : 0;
+    char *out = NULL;
+    asprintf(&out, "%s|%lld", rendered, count);
+    free(rendered);
+    return out;
+}
