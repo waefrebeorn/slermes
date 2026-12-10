@@ -3,14 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_passthrough_from_wire",
+  "c_fn": "wt82_passthrough_from_wire_json",
   "py_module": "gateway/relay/ws_transport.py",
   "py_fn": "_passthrough_from_wire",
   "inputs": [
-    "{\"raw\": {}, \"expected\": \"value:PassthroughForward\"}"
+    "{\"fx_hex\": \"7b22726177223a207b22706c6174666f726d223a2022646973636f7264222c2022626f744964223a20224239222c20226d6574686f64223a2022504f5354222c202270617468223a20222f20696e746572616374696f6e73222c202268656164657273223a205b5b22436f6e74656e742d54797065222c20226170706c69636174696f6e2f6a736f6e225d2c205b22582d4f6e65222c202231225d2c205b22626164225d2c20226e6f7065222c205b312c20747275655d5d2c2022626f6479423634223a2022614756736247383d222c202270726f66696c65223a2022776f726b227d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a207b22626f6479423634223a2022212121227d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a207b22626f6479423634223a202261227d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a207b22706c6174666f726d223a206e756c6c2c202268656164657273223a206e756c6c2c2022626f6479423634223a206e756c6c7d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a207b22706c6174666f726d223a2022736c61636b222c2022626f6479423634223a2022595749227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/relay/relay_ws_transport_ports.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +27,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new wt82_*_json fixture ports in src/gateway/relay/relay_ws_transport_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "gateway_relay_ws_transport_py___passthrough_from_wire"
   ],
-  "note": "PORTED (measured shape). Passthrough from wire empty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Passthrough from wire empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

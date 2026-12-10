@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_event_from_wire",
+  "c_fn": "wt82_event_from_wire_json",
   "py_module": "gateway/relay/ws_transport.py",
   "py_fn": "_event_from_wire",
   "inputs": [
-    "{\"raw\": {}, \"expected\": \"value:MessageEvent\"}"
+    "{\"fx_hex\": \"7b22726177223a207b2274657874223a202268656c6c6f222c20226d6573736167655f74797065223a202274657874222c2022736f75726365223a207b22706c6174666f726d223a202274656c656772616d222c2022636861745f6964223a20223432222c2022757365725f6e616d65223a2022626f62222c2022757365725f646973706c61795f6e616d65223a2022426f626279227d2c20226d656469615f75726c73223a205b227531222c20227532225d2c20226d65646961223a205b7b2275726c223a20227532222c20226d696d65223a2022696d6167652f706e67222c202266696c656e616d65223a2022782f795c5c5c5c7a2e706e67227d2c207b2275726c223a20227531222c20226d696d65223a2022746578742f706c61696e222c202266696c656e616d65223a20222e2e2f6576696c2e747874227d5d2c2022636f6e74657874223a205b7b2274657874223a202270726576222c2022736f75726365223a207b22757365725f6e616d65223a2022416e6e227d7d5d2c20227265706c795f746f223a207b2274657874223a20226f726967222c2022617574686f72223a2022416e6e222c202269735f6f776e223a20747275657d2c202270726f6d70745f726573706f6e7365223a207b227a223a20226c617374222c202261223a20317d2c20226d6573736167655f6964223a20226d31227d2c20227375625f6d6170223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a207b2274657874223a2022706c61696e227d2c20227375625f6d6170223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a207b2274657874223a20222f6865726d657320737461747573206e6f77222c20226d6573736167655f74797065223a2022626f677573222c2022736f75726365223a207b22706c6174666f726d223a2022736c61636b222c2022636861745f6964223a20224331227d7d2c20227375625f6d6170223a207b22737461747573223a20222f737461747573227d7d\"}",
+    "{\"fx_hex\": \"7b22726177223a207b7d2c20227375625f6d6170223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/relay/relay_ws_transport_ports.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Event from wire empty arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new wt82_*_json fixture ports in src/gateway/relay/relay_ws_transport_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Event from wire empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
