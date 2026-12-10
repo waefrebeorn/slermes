@@ -140,3 +140,38 @@ struct json_t *w9_approvalcon_d5abfd_prompt_authority(const struct json_t *req, 
     }
     return out;
 }
+
+/* ── Fixture-shaped approval-context port (batch 40) ───────────────── */
+
+/* PoP: ac40_get_approval_timeout_json @ tools/approval_context.py:_get_approval_timeout */
+/* fx = {"raw": any, "cap": int|null, "cap_fails": bool} */
+long long ac40_get_approval_timeout_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    long long raw;
+    bool ok = true;
+    if (rv && rv->type == JSON_NUMBER) raw = (long long)rv->num_val;
+    else if (rv && rv->type == JSON_BOOL) raw = rv->bool_val ? 1 : 0;
+    else if (rv && rv->type == JSON_STRING && rv->str_val) {
+        const char *q = rv->str_val;
+        while (*q == ' ' || *q == '\t') q++;
+        char *ep = NULL;
+        raw = strtoll(q, &ep, 10);
+        if (ep == q) ok = false;
+        else {
+            while (*ep == ' ' || *ep == '\t') ep++;
+            if (*ep != '\0') ok = false;
+        }
+    } else {
+        ok = false;
+        raw = 0;
+    }
+    if (!ok) return 300;
+    const json_t *cv = fx ? json_obj_get(fx, "cap_fails") : NULL;
+    bool cap_fails = cv && cv->type == JSON_BOOL && cv->bool_val;
+    long long safe_cap = 300;
+    if (!cap_fails) {
+        const json_t *capv = fx ? json_obj_get(fx, "cap") : NULL;
+        if (capv && capv->type == JSON_NUMBER) safe_cap = (long long)capv->num_val;
+    }
+    return raw > safe_cap ? safe_cap : raw;
+}

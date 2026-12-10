@@ -1,61 +1,28 @@
-"""twin for hermes_cli/web_server.py:should_require_auth (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/web_server.py:should_require_auth.'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/web_server.py"
     PY_FN = "should_require_auth"
-    C_FN = "ws_should_require_auth"
+    C_FN = "ws40_should_require_auth_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.web_server")
+        _orig = getattr(mod, "_LOOPBACK_HOST_VALUES", None)
+        if _orig is not None:
+            mod._LOOPBACK_HOST_VALUES = frozenset(fx.get("loopback_hosts") or [])
+        try:
+            return "true" if mod.should_require_auth(fx.get("host") or "", bool(fx.get("allow_public"))) else "false"
+        finally:
+            if _orig is not None:
+                mod._LOOPBACK_HOST_VALUES = _orig
 
     def norm(self, c, result):
-        c.valstr("true" if result else "false")
+        c.valstr(result)
 
 
 _t = _Twin()

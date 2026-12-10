@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ws_events_resolve_client_host",
+  "c_fn": "wsc40_resolve_client_ws_host_json",
   "py_module": "hermes_cli/web_server_chat.py",
   "py_fn": "_resolve_client_ws_host",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"env\": \" ws.example.com \", \"bound_host\": \"0.0.0.0\", \"wildcards\": [\"0.0.0.0\", \"::\"]}",
+    "{\"env\": \"\", \"bound_host\": \"0.0.0.0\", \"wildcards\": [\"0.0.0.0\", \"::\"]}",
+    "{\"env\": null, \"bound_host\": \"127.0.0.1\", \"wildcards\": [\"0.0.0.0\"]}",
+    "{\"env\": null, \"bound_host\": null, \"wildcards\": []}",
+    "{\"env\": null, \"bound_host\": \"\", \"wildcards\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new wsc40_resolve_client_ws_host_json. wc_fast MATCH, 5 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

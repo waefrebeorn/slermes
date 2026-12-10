@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "wgc_tree_size_mb",
+  "c_fn": "wtg40_tree_size_mb_json",
   "py_module": "hermes_cli/worktree_gc.py",
   "py_fn": "_tree_size_mb",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_9z90ye5n.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_9qhr5k5o.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_ysruda7u.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_mixrzfo3.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_jo9ppbu7.txt"
+    "{\"rc\": 0, \"stdout\": \"512\\t/path\\n\"}",
+    "{\"rc\": 1, \"stdout\": \"512\\n\"}",
+    "{\"rc\": 0, \"stdout\": \"\"}",
+    "{\"rc\": 0, \"stdout\": \"garbage\\n\"}",
+    "{\"rc\": 0, \"stdout\": null}",
+    "{\"raises\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new wtg40_tree_size_mb_json. wc_fast MATCH, 6 fixtures."
 }

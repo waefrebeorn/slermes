@@ -271,3 +271,72 @@ char *wsc39_build_sidecar_url_json(const json_t *fx) {
     if (uv && uv->type == JSON_STRING && uv->str_val) return strdup(uv->str_val);
     return strdup("null");
 }
+
+/* ── Fixture-shaped client-ws-host ports (batch 40) ────────────────── */
+
+/* PoP: wsc40_resolve_client_ws_host_json @ hermes_cli/web_server_chat.py:_resolve_client_ws_host */
+/* fx = {"env": str|null, "bound_host": str|null, "wildcards": [str]} */
+char *wsc40_resolve_client_ws_host_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env") : NULL;
+    const char *raw = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+    char explicit[512];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(explicit)) len = sizeof(explicit) - 1;
+        memcpy(explicit, q, len);
+        explicit[len] = '\0';
+    }
+    if (explicit[0]) return strdup(explicit);
+    const json_t *hv = fx ? json_obj_get(fx, "bound_host") : NULL;
+    const char *host = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : NULL;
+    if (!host || !host[0]) return strdup("null");
+    const json_t *wild = fx ? json_obj_get(fx, "wildcards") : NULL;
+    if (wild && wild->type == JSON_ARRAY) {
+        for (size_t i = 0; i < wild->c.count; i++) {
+            const json_t *t = wild->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val &&
+                strcmp(t->str_val, host) == 0) return strdup("127.0.0.1");
+        }
+    }
+    return strdup(host);
+}
+
+/* PoP: wsc40_ws_auth_mode_json @ hermes_cli/web_server_chat.py:_ws_auth_mode */
+/* fx = {"auth_required": bool, "bound_host": str|null, "loopback_hosts": [str]} */
+char *wsc40_ws_auth_mode_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "auth_required") : NULL;
+    if (av && av->type == JSON_BOOL && av->bool_val) return strdup("gated");
+    const json_t *hv = fx ? json_obj_get(fx, "bound_host") : NULL;
+    const char *raw = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char host[512];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(host); i++) {
+            unsigned char c = (unsigned char)q[i];
+            host[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        host[pos] = '\0';
+    }
+    if (host[0]) {
+        bool loopback = false;
+        const json_t *lh = fx ? json_obj_get(fx, "loopback_hosts") : NULL;
+        if (lh && lh->type == JSON_ARRAY) {
+            for (size_t i = 0; i < lh->c.count; i++) {
+                const json_t *t = lh->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val &&
+                    strcmp(t->str_val, host) == 0) loopback = true;
+            }
+        }
+        if (!loopback) return strdup("insecure");
+    }
+    return strdup("loopback");
+}

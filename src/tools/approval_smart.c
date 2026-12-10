@@ -314,3 +314,31 @@ struct json_t *apprsmart_verdict(const char *answer) {
     free(buf);
     return json_string(r);
 }
+
+/* ── Fixture-shaped approval-smart ports (batch 40) ────────────────── */
+
+/* PoP: as40_get_smart_policy_json @ tools/approval_smart.py:_get_smart_policy */
+/* fx = {"policy": any} */
+char *as40_get_smart_policy_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "policy") : NULL;
+    if (!pv || pv->type != JSON_STRING || !pv->str_val) return strdup("");
+    const char *q = pv->str_val;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    return strndup(q, len);
+}
+
+/* PoP: as40_strip_line_comment_json @ tools/approval_smart.py:_strip_line_comment */
+/* fx = {"line": str, "start": int|null} */
+char *as40_strip_line_comment_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "line") : NULL;
+    const char *line = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    const json_t *sv = fx ? json_obj_get(fx, "start") : NULL;
+    if (!sv || sv->type != JSON_NUMBER) return strdup(line);
+    long long start = (long long)sv->num_val;
+    if (start < 0) start = 0;
+    if ((size_t)start > strlen(line)) start = (long long)strlen(line);
+    return strndup(line, (size_t)start);
+}

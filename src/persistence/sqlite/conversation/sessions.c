@@ -1170,3 +1170,106 @@ json_t *w29_sessions_2114c9_p4_worker_session(const json_t *req) {
     json_set(out, "last_active", sr_truthy(la) ? json_copy(la) : json_number(0));
     return out;
 }
+
+/* ── Fixture-shaped title ports (batch 40) ─────────────────────────── */
+
+static unsigned long pst40_decode_cp(const char *s, size_t *adv) {
+    unsigned char c = (unsigned char)s[0];
+    if (c < 0x80) { *adv = 1; return c; }
+    if ((c & 0xE0) == 0xC0 && s[1]) { *adv = 2; return ((c & 0x1F) << 6) | ((unsigned char)s[1] & 0x3F); }
+    if ((c & 0xF0) == 0xE0 && s[1] && s[2]) { *adv = 3; return ((c & 0x0F) << 12) | (((unsigned char)s[1] & 0x3F) << 6) | ((unsigned char)s[2] & 0x3F); }
+    if ((c & 0xF8) == 0xF0 && s[1] && s[2] && s[3]) { *adv = 4; return ((c & 0x07) << 18) | (((unsigned char)s[1] & 0x3F) << 12) | (((unsigned char)s[2] & 0x3F) << 6) | ((unsigned char)s[3] & 0x3F); }
+    *adv = 1;
+    return c;
+}
+static bool pst40_is_control_cp(unsigned long cp) {
+    return (cp <= 0x08) || cp == 0x0B || cp == 0x0C || (cp >= 0x0E && cp <= 0x1F) || cp == 0x7F;
+}
+static bool pst40_is_invisible_cp(unsigned long cp) {
+    return (cp >= 0x200B && cp <= 0x200F) || (cp >= 0x2028 && cp <= 0x202E) ||
+           (cp >= 0x2060 && cp <= 0x2069) || cp == 0xFEFF || cp == 0xFFFC ||
+           (cp >= 0xFFF9 && cp <= 0xFFFB);
+}
+static bool pst40_is_ws_cp(unsigned long cp) {
+    return cp == ' ' || cp == '\t' || cp == '\n' || cp == '\r' || cp == '\f' || cp == '\v';
+}
+
+/* PoP: pst40_sanitize_title_json @ persistence/sqlite/conversation/_store/titles.py:sanitize_title */
+/* fx = {"title": str|null} */
+char *pst40_sanitize_title_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "title") : NULL;
+    if (!tv || tv->type != JSON_STRING || !tv->str_val || !tv->str_val[0])
+        return strdup("null");
+    const char *s = tv->str_val;
+    /* remove control + invisible codepoints */
+    char cleaned[4096];
+    size_t pos = 0, cps = 0;
+    for (size_t i = 0; s[i];) {
+        size_t adv = 1;
+        unsigned long cp = pst40_decode_cp(s + i, &adv);
+        if (!pst40_is_control_cp(cp) && !pst40_is_invisible_cp(cp)) {
+            if (pos + adv < sizeof(cleaned)) {
+                memcpy(cleaned + pos, s + i, adv);
+                pos += adv;
+            }
+            cps++;
+        }
+        i += adv;
+    }
+    cleaned[pos] = '\0';
+    /* re.sub(r'\s+', ' ', cleaned).strip() */
+    char out[4096];
+    size_t opos = 0, ocps = 0;
+    {
+        bool in_ws = true;
+        bool pending = false;
+        for (size_t i = 0; cleaned[i];) {
+            size_t adv = 1;
+            unsigned long cp = pst40_decode_cp(cleaned + i, &adv);
+            if (pst40_is_ws_cp(cp)) {
+                if (!in_ws) pending = true;
+                in_ws = true;
+                i += adv;
+                continue;
+            }
+            if (pending && opos + 1 < sizeof(out)) { out[opos++] = ' '; ocps++; }
+            pending = false;
+            in_ws = false;
+            if (opos + adv < sizeof(out)) {
+                memcpy(out + opos, cleaned + i, adv);
+                opos += adv;
+                ocps++;
+            }
+            i += adv;
+        }
+        out[opos] = '\0';
+    }
+    if (!out[0]) return strdup("null");
+    if (ocps > 100) {
+        char *res = NULL;
+        asprintf(&res, "exc:ValueError:Title too long (%zu chars, max 100)", ocps);
+        return res;
+    }
+    (void)cps;
+    return strdup(out);
+}
+
+/* PoP: pst40_normalize_telegram_topic_profile_name_json @ persistence/sqlite/conversation/_store/telegram.py:_normalize_telegram_topic_profile_name */
+/* fx = {"profile_name": str|null} */
+char *pst40_normalize_telegram_topic_profile_name_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "profile_name") : NULL;
+    const char *raw = "";
+    if (pv && pv->type == JSON_STRING && pv->str_val) raw = pv->str_val;
+    else if (pv && pv->type == JSON_NUMBER) {
+        static char buf[64];
+        snprintf(buf, sizeof(buf), "%lld", (long long)pv->num_val);
+        raw = buf;
+    }
+    const char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (!len) return strdup("default");
+    return strndup(q, len);
+}

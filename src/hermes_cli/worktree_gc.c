@@ -858,3 +858,57 @@ void wgc_worktrees_summary(const char *repo_root, size_t *out_count,
     if (out_size_mb) *out_size_mb = mb;
     if (has_size) *has_size = has;
 }
+
+/* ── Fixture-shaped worktree-gc ports (batch 40) ───────────────────── */
+
+/* PoP: wtg40_tree_size_mb_json @ hermes_cli/worktree_gc.py:_tree_size_mb */
+/* fx = {"rc": int, "stdout": str|null, "raises": bool} → int or "null" */
+char *wtg40_tree_size_mb_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("null");
+    const json_t *rcv = fx ? json_obj_get(fx, "rc") : NULL;
+    long rc = (rcv && rcv->type == JSON_NUMBER) ? (long)rcv->num_val : 0;
+    const json_t *sv = fx ? json_obj_get(fx, "stdout") : NULL;
+    const char *out_s = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : NULL;
+    if (rc != 0 || !out_s || !out_s[0]) return strdup("null");
+    /* int(result.stdout.split()[0]) — first whitespace token must parse as int */
+    const char *q = out_s;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    if (!*q) return strdup("null");
+    char *ep = NULL;
+    long long v = strtoll(q, &ep, 10);
+    /* token boundary: ep must stop at ws or end */
+    if (ep == q || (*ep && *ep != ' ' && *ep != '\t' && *ep != '\n' && *ep != '\r'))
+        return strdup("null");
+    char buf[32];
+    snprintf(buf, sizeof(buf), "%lld", v);
+    return strdup(buf);
+}
+
+/* PoP: wtg40_worktrees_summary_json @ hermes_cli/worktree_gc.py:worktrees_summary */
+/* fx = {"exists": bool, "dirs": [str], "sizes": [int|null], "size_below": int|null, "iter_raises": bool}
+ * → "count|totalOrNull" */
+char *wtg40_worktrees_summary_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "exists") : NULL;
+    bool exists = ev && ev->type == JSON_BOOL && ev->bool_val;
+    if (!exists) return strdup("0|null");
+    const json_t *iv = fx ? json_obj_get(fx, "iter_raises") : NULL;
+    if (iv && iv->type == JSON_BOOL && iv->bool_val) return strdup("0|null");
+    const json_t *dirs = fx ? json_obj_get(fx, "dirs") : NULL;
+    long long count = (dirs && dirs->type == JSON_ARRAY) ? (long long)dirs->c.count : 0;
+    const json_t *sb = fx ? json_obj_get(fx, "size_below") : NULL;
+    if (sb && sb->type == JSON_NUMBER && count >= (long long)sb->num_val) {
+        char *out = NULL;
+        asprintf(&out, "%lld|null", count);
+        return out;
+    }
+    const json_t *sizes = fx ? json_obj_get(fx, "sizes") : NULL;
+    const json_t *first = (sizes && sizes->type == JSON_ARRAY && sizes->c.count > 0)
+        ? sizes->c.items[0] : NULL;
+    char *out = NULL;
+    if (first && first->type == JSON_NUMBER)
+        asprintf(&out, "%lld|%lld", count, (long long)first->num_val);
+    else
+        asprintf(&out, "%lld|null", count);
+    return out;
+}

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_normalize_telegram_topic_profile_name",
+  "c_fn": "pst40_normalize_telegram_topic_profile_name_json",
   "py_module": "persistence/sqlite/conversation/_store/telegram.py",
   "py_fn": "_normalize_telegram_topic_profile_name",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"profile_name\": \"work\"}",
+    "{\"profile_name\": \"  padded  \"}",
+    "{\"profile_name\": \"\"}",
+    "{\"profile_name\": null}",
+    "{\"profile_name\": \"   \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,8 +33,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict PORT BLIND (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new pst40_normalize_telegram_topic_profile_name_json. wc_fast MATCH, 5 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

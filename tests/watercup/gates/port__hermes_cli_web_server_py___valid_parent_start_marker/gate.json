@@ -3,15 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ws_valid_parent_start_marker",
+  "c_fn": "wsl40_valid_parent_start_marker_json",
   "py_module": "hermes_cli/web_server_lifecycle.py",
   "py_fn": "_valid_parent_start_marker",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"marker\": \"linux:12345\"}",
+    "{\"marker\": \"win:621355968000000000\"}",
+    "{\"marker\": \"winms:1700000000\"}",
+    "{\"marker\": \"linux:\"}",
+    "{\"marker\": \"linux: 123\"}",
+    "{\"marker\": \"linux:12a\"}",
+    "{\"marker\": \"ps:Sat Aug 29 15:04:31 2026\"}",
+    "{\"marker\": \"ps:Sat\"}",
+    "{\"marker\": \"bogus:123\"}",
+    "{\"marker\": \"no-colon\"}",
+    "{\"marker\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +36,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new wsl40_valid_parent_start_marker_json. wc_fast MATCH, 11 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

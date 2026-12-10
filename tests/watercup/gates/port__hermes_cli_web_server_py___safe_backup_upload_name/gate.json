@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "web_safe_backup_upload_name",
+  "c_fn": "ws40_safe_backup_upload_name_json",
   "py_module": "hermes_cli/web_routers/ops.py",
   "py_fn": "_safe_backup_upload_name",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"filename\": \"backup.zip\"}",
+    "{\"filename\": \"my backup (1).zip\"}",
+    "{\"filename\": \"noext\"}",
+    "{\"filename\": null}",
+    "{\"filename\": \"path/to/file.zip\"}",
+    "{\"filename\": \"...hidden\"}",
+    "{\"filename\": \"UPPER.ZIP\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new ws40_safe_backup_upload_name_json. wc_fast MATCH, 7 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

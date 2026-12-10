@@ -832,3 +832,91 @@ bool wsl39_parent_markers_match_json(const json_t *fx) {
     long long actual_unix_ms = (ticks - 621355968000000000LL) / 10000;
     return actual_unix_ms == exp_ms;
 }
+
+/* ── Fixture-shaped lifecycle ports (batch 40) ─────────────────────── */
+
+/* PoP: wsl40_resolve_restart_drain_timeout_json @ hermes_cli/web_server_lifecycle.py:_resolve_restart_drain_timeout */
+/* fx = {"primary": float|null, "import_fails": bool, "fallback": float} */
+char *wsl40_resolve_restart_drain_timeout_json(const json_t *fx) {
+    const json_t *iv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "import_fails") : NULL;
+    bool fails = iv && iv->type == JSON_BOOL && iv->bool_val;
+    double v;
+    char out[64];
+    if (!fails) {
+        const json_t *pv = fx ? json_obj_get(fx, "primary") : NULL;
+        v = (pv && pv->type == JSON_NUMBER) ? pv->num_val : 0.0;
+    } else {
+        const json_t *fv = fx ? json_obj_get(fx, "fallback") : NULL;
+        v = (fv && fv->type == JSON_NUMBER) ? fv->num_val : 0.0;
+    }
+    if (v == (double)(long long)v && v < 1e15 && v > -1e15) {
+        snprintf(out, sizeof(out), "%lld.0", (long long)v);
+    } else {
+        snprintf(out, sizeof(out), "%.17g", v);
+        {
+            char cand[64];
+            for (int prec = 1; prec <= 17; prec++) {
+                snprintf(cand, sizeof(cand), "%.*g", prec, v);
+                if (strtod(cand, NULL) == v) break;
+            }
+            snprintf(out, sizeof(out), "%s", cand);
+        }
+        if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E')) {
+            size_t l = strlen(out);
+            if (l + 2 < sizeof(out)) { out[l] = '.'; out[l+1] = '0'; out[l+2] = '\0'; }
+        }
+    }
+    return strdup(out);
+}
+
+/* PoP: wsl40_valid_parent_start_marker_json @ hermes_cli/web_server_lifecycle.py:_valid_parent_start_marker */
+/* fx = {"marker": str} */
+bool wsl40_valid_parent_start_marker_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "marker") : NULL;
+    const char *marker = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    const char *sep = strchr(marker, ':');
+    if (!sep) return false;
+    size_t plen = (size_t)(sep - marker);
+    const char *value = sep + 1;
+    if (!value[0]) return false;
+    /* value != value.strip() */
+    {
+        unsigned char f = (unsigned char)value[0];
+        size_t vl = strlen(value);
+        unsigned char l = (unsigned char)value[vl - 1];
+        if (f == ' ' || f == '\t' || f == '\n' || f == '\r' || f == '\f' || f == '\v') return false;
+        if (l == ' ' || l == '\t' || l == '\n' || l == '\r' || l == '\f' || l == '\v') return false;
+    }
+    char prefix[64];
+    if (plen >= sizeof(prefix)) plen = sizeof(prefix) - 1;
+    memcpy(prefix, marker, plen);
+    prefix[plen] = '\0';
+    if (strcmp(prefix, "linux") == 0 || strcmp(prefix, "win") == 0 ||
+        strcmp(prefix, "winms") == 0) {
+        for (size_t i = 0; value[i]; i++)
+            if (value[i] < '0' || value[i] > '9') return false;
+        return true;
+    }
+    if (strcmp(prefix, "ps") != 0) return false;
+    /* tokens = value.split(); len>=4 and has_year(4-digit) and has_time(contains ':') */
+    size_t ntoks = 0;
+    bool has_year = false, has_time = false;
+    const char *p = value;
+    while (*p) {
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r' || *p == '\f' || *p == '\v') p++;
+        if (!*p) break;
+        const char *start = p;
+        while (*p && *p != ' ' && *p != '\t' && *p != '\n' && *p != '\r' && *p != '\f' && *p != '\v') p++;
+        size_t tl = (size_t)(p - start);
+        ntoks++;
+        bool all_digit = tl > 0;
+        bool has_colon = false;
+        for (size_t i = 0; i < tl; i++) {
+            if (start[i] < '0' || start[i] > '9') all_digit = false;
+            if (start[i] == ':') has_colon = true;
+        }
+        if (all_digit && tl == 4) has_year = true;
+        if (has_colon) has_time = true;
+    }
+    return ntoks >= 4 && has_year && has_time;
+}

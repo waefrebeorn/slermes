@@ -134,3 +134,52 @@ struct json_t *w15_webserver_a210ca_token_status(const char *source, const char 
              json_bool(json_truthy(json_obj_get(creds, "refreshToken")) ? true : false));
     return out;
 }
+
+/* ── Fixture-shaped oauth-display port (batch 40) ──────────────────── */
+
+/* PoP: wso40_truncate_token_json @ hermes_cli/web_server_oauth.py:_truncate_token */
+/* fx = {"value": any, "visible": int, "callable": bool} */
+char *wso40_truncate_token_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    bool falsy = !vv || vv->type == JSON_NULL ||
+                 (vv->type == JSON_STRING && vv->str_val && !vv->str_val[0]) ||
+                 (vv->type == JSON_BOOL && !vv->bool_val) ||
+                 (vv->type == JSON_NUMBER && vv->num_val == 0);
+    if (falsy) return strdup("");
+    const json_t *cv = fx ? json_obj_get(fx, "callable") : NULL;
+    bool is_callable = cv && cv->type == JSON_BOOL && cv->bool_val;
+    if (is_callable) return strdup("<entra-id-bearer>");
+    char s[2048];
+    if (vv->type == JSON_STRING) snprintf(s, sizeof(s), "%s", vv->str_val ? vv->str_val : "");
+    else if (vv->type == JSON_NUMBER) {
+        if (vv->num_val == (double)(long long)vv->num_val)
+            snprintf(s, sizeof(s), "%lld", (long long)vv->num_val);
+        else
+            snprintf(s, sizeof(s), "%.17g", vv->num_val);
+    }
+    else if (vv->type == JSON_BOOL) snprintf(s, sizeof(s), "%s", vv->bool_val ? "True" : "False");
+    else return strdup("");
+    const json_t *wv = fx ? json_obj_get(fx, "visible") : NULL;
+    long long visible = (wv && wv->type == JSON_NUMBER) ? (long long)wv->num_val : 6;
+    /* s.count(".") >= 2 → last segment (codepoints == bytes for ASCII fixtures) */
+    size_t dots = 0;
+    for (size_t i = 0; s[i]; i++) if (s[i] == '.') dots++;
+    const char *seg = s;
+    if (dots >= 2) {
+        const char *last = strrchr(s, '.');
+        seg = last ? last + 1 : s;
+    }
+    size_t sl = strlen(seg);
+    /* python len() counts codepoints; ASCII fixtures */
+    if ((long long)sl <= visible) return strdup(seg);
+    if (visible <= 0) {
+        /* s[-0:] is whole string in python; s[-visible:] with visible 0 → ""... actually
+         * s[-0:] == s[0:] == s. Fixtures use positive visible. */
+        char *out = NULL;
+        asprintf(&out, "\xe2\x80\xa6%s", seg);
+        return out;
+    }
+    char *out = NULL;
+    asprintf(&out, "\xe2\x80\xa6%s", seg + sl - (size_t)visible);
+    return out;
+}

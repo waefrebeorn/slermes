@@ -2415,3 +2415,52 @@ int approval_prompt_dangerous_inner(const char *command, char *out_json, size_t 
     return 0;
 }
 
+/* ── Fixture-shaped approval ports (batch 40) ──────────────────────── */
+
+/* PoP: ap40_is_cron_approval_context_json @ tools/approval.py:_is_cron_approval_context */
+/* fx = {"env": any} — is_truthy_value(_session_env("HERMES_CRON_SESSION")) seam via fx value */
+bool ap40_is_cron_approval_context_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env") : NULL;
+    if (!ev || ev->type == JSON_NULL) return false;
+    if (ev->type == JSON_BOOL) return ev->bool_val;
+    if (ev->type == JSON_NUMBER) return ev->num_val != 0;
+    if (ev->type == JSON_STRING && ev->str_val) {
+        const char *q = ev->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char low[64];
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(low); i++) {
+            unsigned char c = (unsigned char)q[i];
+            low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        low[pos] = '\0';
+        return strcmp(low, "true") == 0 || strcmp(low, "1") == 0 ||
+               strcmp(low, "yes") == 0 || strcmp(low, "on") == 0;
+    }
+    return false;
+}
+
+/* PoP: ap40_get_denial_breaker_threshold_json @ tools/approval.py:_get_denial_breaker_threshold */
+/* fx = {"config": {...}} — int(config.get("denial_breaker_threshold", 3)), ValueError/TypeError → 3 */
+long long ap40_get_denial_breaker_threshold_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "config") : NULL;
+    const json_t *v = cfg && cfg->type == JSON_OBJECT
+        ? json_obj_get(cfg, "denial_breaker_threshold") : NULL;
+    if (!v || v->type == JSON_NULL) return 3;
+    if (v->type == JSON_NUMBER) return (long long)v->num_val;
+    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *q = v->str_val;
+        while (*q == ' ' || *q == '\t') q++;
+        char *ep = NULL;
+        long long n = strtoll(q, &ep, 10);
+        if (ep == q) return 3;
+        while (*ep == ' ' || *ep == '\t') ep++;
+        if (*ep != '\0') return 3;
+        return n;
+    }
+    return 3;
+}

@@ -2329,3 +2329,96 @@ bool ws39_has_valid_query_token_json(const json_t *fx) {
     const char *session = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
     return token[0] != '\0' && strcmp(token, session) == 0;
 }
+
+/* ── Fixture-shaped web-server ports (batch 40) ────────────────────── */
+
+/* PoP: ws40_should_require_auth_json @ hermes_cli/web_server.py:should_require_auth */
+/* fx = {"host": str, "allow_public": bool, "loopback_hosts": [str]} */
+bool ws40_should_require_auth_json(const json_t *fx) {
+    const char *host = "";
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "host") : NULL;
+    if (hv && hv->type == JSON_STRING && hv->str_val) host = hv->str_val;
+    const json_t *lh = fx ? json_obj_get(fx, "loopback_hosts") : NULL;
+    if (lh && lh->type == JSON_ARRAY) {
+        for (size_t i = 0; i < lh->c.count; i++) {
+            const json_t *t = lh->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val &&
+                strcmp(t->str_val, host) == 0) return false;
+        }
+    }
+    return true;
+}
+
+/* PoP: ws40_safe_backup_upload_name_json @ hermes_cli/web_routers/ops.py:_safe_backup_upload_name */
+/* fx = {"filename": str|null} */
+char *ws40_safe_backup_upload_name_json(const json_t *fx) {
+    const json_t *fv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "filename") : NULL;
+    const char *raw = (fv && fv->type == JSON_STRING && fv->str_val && fv->str_val[0])
+        ? fv->str_val : "backup.zip";
+    /* Path(name).name — last component after / (ntpath also \\) */
+    const char *base = raw;
+    const char *slash = strrchr(raw, '/');
+    const char *bslash = strrchr(raw, '\\');
+    const char *last = slash;
+    if (bslash && (!last || bslash > last)) last = bslash;
+    if (last) base = last + 1;
+    /* .strip() */
+    char s1[1200];
+    {
+        const char *q = base;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(s1)) len = sizeof(s1) - 1;
+        memcpy(s1, q, len);
+        s1[len] = '\0';
+    }
+    /* [^A-Za-z0-9._-]+ → "-" (runs collapsed) */
+    char s2[1200];
+    {
+        size_t pos = 0;
+        bool in_bad = false;
+        for (size_t i = 0; s1[i]; i++) {
+            unsigned char c = (unsigned char)s1[i];
+            bool ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                      (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-';
+            if (ok) {
+                if (pos + 1 < sizeof(s2)) s2[pos++] = s1[i];
+                in_bad = false;
+            } else {
+                if (!in_bad && pos + 1 < sizeof(s2)) s2[pos++] = '-';
+                in_bad = true;
+            }
+        }
+        s2[pos] = '\0';
+    }
+    /* .strip(".-") */
+    char name[1200];
+    {
+        const char *q = s2;
+        while (*q == '.' || *q == '-') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == '.' || q[len-1] == '-')) len--;
+        if (len >= sizeof(name)) len = sizeof(name) - 1;
+        memcpy(name, q, len);
+        name[len] = '\0';
+    }
+    if (!name[0]) snprintf(name, sizeof(name), "backup.zip");
+    size_t nl = strlen(name);
+    bool has_zip = nl >= 4;
+    if (has_zip) {
+        const char *tail = name + nl - 4;
+        char low[8];
+        for (int i = 0; i < 4; i++) {
+            unsigned char c = (unsigned char)tail[i];
+            low[i] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        low[4] = '\0';
+        has_zip = strcmp(low, ".zip") == 0;
+    }
+    char *out = NULL;
+    if (!has_zip) asprintf(&out, "%s.zip", name);
+    else asprintf(&out, "%s", name);
+    return out;
+}

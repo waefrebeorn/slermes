@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "apr_get_approval_timeout",
+  "c_fn": "ac40_get_approval_timeout_json",
   "py_module": "tools/approval_context.py",
   "py_fn": "_get_approval_timeout",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw\": 120, \"cap\": 31536000}",
+    "{\"raw\": \"45\", \"cap\": 1000}",
+    "{\"raw\": 99999, \"cap\": 1000}",
+    "{\"raw\": \"abc\", \"cap\": 1000}",
+    "{\"cap\": 1000}",
+    "{\"raw\": 50, \"cap_fails\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,8 +31,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module tools/approval_context.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new ac40_get_approval_timeout_json. wc_fast MATCH, 6 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_py_module": "tools/approval.py"
 }

@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "session_title_sanitize",
+  "c_fn": "pst40_sanitize_title_json",
   "py_module": "persistence/sqlite/conversation/_store/titles.py",
   "py_fn": "sanitize_title",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"title\": \"  My   Title  \"}",
+    "{\"title\": \"\"}",
+    "{\"title\": null}",
+    "{\"title\": \"tab\\tand\\nnewline\"}",
+    "{\"title\": \"bad\\u0001\\u0007title\"}",
+    "{\"title\": \"invis\\u200bible\\u202eword\"}",
+    "{\"title\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+    "{\"title\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,8 +36,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module persistence/sqlite/conversation/_store/titles.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new pst40_sanitize_title_json. wc_fast MATCH, 8 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_py_module": "hermes_state.py"
 }

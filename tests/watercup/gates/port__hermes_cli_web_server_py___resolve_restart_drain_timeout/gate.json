@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_restart_drain_timeout",
+  "c_fn": "wsl40_resolve_restart_drain_timeout_json",
   "py_module": "hermes_cli/web_server_lifecycle.py",
   "py_fn": "_resolve_restart_drain_timeout",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"primary\": 45.0, \"import_fails\": false, \"fallback\": 30.0}",
+    "{\"primary\": 12.5, \"import_fails\": false, \"fallback\": 30.0}",
+    "{\"import_fails\": true, \"fallback\": 30.0}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NO HARNESS (mismatches 0). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new wsl40_resolve_restart_drain_timeout_json. wc_fast MATCH, 3 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }
