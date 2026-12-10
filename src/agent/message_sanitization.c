@@ -16372,3 +16372,131 @@ char *cc194_proxy_version_json(const json_t *fx) {
     out[len] = 0;
     return out;
 }
+
+/* ---- batch195: iron_proxy kill/pidfile/mappings ---- */
+
+static int cc195_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc195_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc195_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc195_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc195_kill_and_wait_json @ _kill_and_wait
+ * fx = {term_raises:bool, wait1:str, kill_raises:bool, wait2:str, grace:int}
+ * (Popen seam) -> sorted render of calls list */
+char *cc195_kill_and_wait_json(const json_t *fx) {
+    const json_t *gr = json_obj_get(fx, "grace");
+    long long grace = (gr && gr->type == JSON_NUMBER) ? (long long)gr->num_val : 2;
+    json_t *calls = json_array();
+    char buf[64];
+    json_array_append(calls, json_string("terminate"));
+    if (cc195_bool_field(fx, "term_raises")) {
+        char *r = cc195_render_any(calls);
+        json_free(calls);
+        return r;
+    }
+    snprintf(buf, sizeof buf, "wait:%lld", grace);
+    json_array_append(calls, json_string(buf));
+    if (strcmp(cc195_str_or_empty(json_obj_get(fx, "wait1")), "timeout") == 0) {
+        json_array_append(calls, json_string("kill"));
+        if (!cc195_bool_field(fx, "kill_raises")) {
+            snprintf(buf, sizeof buf, "wait:%lld", grace);
+            json_array_append(calls, json_string(buf));
+        }
+    }
+    char *r = cc195_render_any(calls);
+    json_free(calls);
+    return r;
+}
+
+/* PoP: cc195_write_pidfile_json @ _write_pidfile_safely
+ * fx = {pid:int, exists_first:bool, existing_pid:int|null, existing_alive:bool,
+ *       owned:bool, open_error:bool, nonce:str|null}
+ * (os.open/_read_pid/_pid_alive/_fd_owned_by_us/_write_private_file seams)
+ * -> "written:<pid>|nonce:<0/1>" or "ERROR:RuntimeError:<kind>" */
+char *cc195_write_pidfile_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "pid");
+    long long pid = (pv && pv->type == JSON_NUMBER) ? (long long)pv->num_val : 0;
+    int nonce_written = 0;
+    if (cc195_bool_field(fx, "open_error") && !cc195_bool_field(fx, "exists_first")) {
+        return strdup("ERROR:RuntimeError:refusing");
+    }
+    if (cc195_bool_field(fx, "exists_first")) {
+        const json_t *ep = json_obj_get(fx, "existing_pid");
+        int has_ep = ep && ep->type == JSON_NUMBER && ep->num_val != 0;
+        if (has_ep && cc195_bool_field(fx, "existing_alive")) {
+            return strdup("ERROR:RuntimeError:in-progress");
+        }
+        if (cc195_bool_field(fx, "open_error")) return strdup("ERROR:OSError");
+    }
+    if (!cc195_bool_field(fx, "owned") && cc195_bool_field(fx, "owned_set")) {
+        return strdup("ERROR:RuntimeError:owner");
+    }
+    const json_t *nonce = json_obj_get(fx, "nonce");
+    if (nonce && nonce->type == JSON_STRING && nonce->str_val && nonce->str_val[0]) nonce_written = 1;
+    char buf[128];
+    snprintf(buf, sizeof buf, "written:%lld|nonce:%d", pid, nonce_written);
+    return strdup(buf);
+}
+
+/* PoP: cc195_load_mappings_json @ load_mappings
+ * fx = {exists:bool, payload:any, json_error:bool}
+ * (_proxy_state_dir seam; file written by twin) -> sorted render */
+char *cc195_load_mappings_json(const json_t *fx) {
+    if (!cc195_bool_field(fx, "exists")) return strdup("[]");
+    if (cc195_bool_field(fx, "json_error")) return strdup("[]");
+    const json_t *payload = json_obj_get(fx, "payload");
+    if (!payload || payload->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    const json_t *tokens = json_obj_get(payload, "tokens");
+    json_t *out = json_array();
+    if (tokens && tokens->type == JSON_ARRAY) {
+        for (size_t i = 0; i < tokens->c.count; i++) {
+            const json_t *item = tokens->c.items[i];
+            if (!item || item->type != JSON_OBJECT) continue;
+            const json_t *pt = json_obj_get(item, "proxy_token");
+            const json_t *en = json_obj_get(item, "env_name");
+            if (!pt || !en) continue;
+            json_t *entry = json_object();
+            json_set(entry, "proxy_token", json_copy(pt));
+            json_set(entry, "real_env_name", json_copy(en));
+            const json_t *uh = json_obj_get(item, "upstream_hosts");
+            json_set(entry, "upstream_hosts", cc195_truthy(uh) ? json_copy(uh) : json_array());
+            const json_t *mh = json_obj_get(item, "match_headers");
+            if (cc195_truthy(mh)) {
+                json_set(entry, "match_headers", json_copy(mh));
+            } else {
+                json_t *def = json_array();
+                json_array_append(def, json_string("Authorization"));
+                json_set(entry, "match_headers", def);
+            }
+            const json_t *al = json_obj_get(item, "alias_env_names");
+            json_set(entry, "alias_env_names", cc195_truthy(al) ? json_copy(al) : json_array());
+            json_array_append(out, entry);
+        }
+    }
+    char *r = cc195_render_any(out);
+    json_free(out);
+    return r;
+}

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_write_pidfile_safely",
+  "c_fn": "cc195_write_pidfile_json",
   "py_module": "agent/proxy_sources/iron_proxy.py",
   "py_fn": "_write_pidfile_safely",
   "inputs": [
-    "{\"pid\": 4242, \"expected\": \"written\"}"
+    "{\"fx_hex\": \"7b22706964223a20353135302c20226578697374735f6669727374223a2066616c73652c20226578697374696e675f706964223a206e756c6c2c20226578697374696e675f616c697665223a2066616c73652c20226f776e6564223a20747275652c20226f776e65645f736574223a20747275652c20226f70656e5f6572726f72223a2066616c73652c20226e6f6e6365223a20226e313233227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Write pidfile safely fresh-write arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc195_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; Popen/pidfile/mappings-file seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Write pidfile safely fresh-write arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
