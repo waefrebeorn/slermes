@@ -11048,3 +11048,68 @@ char *cc161_attempt_stalled_json(const json_t *fx) {
     double mono = (mono_v && mono_v->type == JSON_NUMBER) ? mono_v->num_val : 0.0;
     return strdup((mono - started) >= idle ? "True" : "False");
 }
+
+/* ---- batch162: admission slots / replay warning ---- */
+
+static int cc162_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc162_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static long long cc162_int_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    if (v && v->type == JSON_NUMBER) return (long long)v->num_val;
+    if (v && v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    return 0;
+}
+
+/* PoP: cc162_try_admit_json @ _try_admit_compression_job
+ * fx = {count:int, max_workers:int} (module counter seam)
+ * -> "<bool>|<count after>" */
+char *cc162_try_admit_json(const json_t *fx) {
+    long long count = cc162_int_field(fx, "count");
+    long long maxw = cc162_int_field(fx, "max_workers");
+    int admitted = 0;
+    if (count < maxw) {
+        count += 1;
+        admitted = 1;
+    }
+    char buf[48];
+    snprintf(buf, sizeof buf, "%s|%lld", admitted ? "True" : "False", count);
+    return strdup(buf);
+}
+
+/* PoP: cc162_release_admission_json @ _release_compression_admission
+ * fx = {count:int} -> "<count after>" */
+char *cc162_release_admission_json(const json_t *fx) {
+    long long count = cc162_int_field(fx, "count");
+    if (count > 0) count -= 1;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", count);
+    return strdup(buf);
+}
+
+/* PoP: cc162_replay_warning_json @ replay_compression_warning
+ * fx = {msg:any, has_callback:bool, callback_raises:bool}
+ * (status_callback/DiagnosticText seams; callback errors suppressed)
+ * -> "<called>|<kind>|<text>" */
+char *cc162_replay_warning_json(const json_t *fx) {
+    const json_t *msg = json_obj_get(fx, "msg");
+    if (!cc162_truthy(msg)) return strdup("False|");
+    if (!cc162_bool_field(fx, "has_callback")) return strdup("False|");
+    const char *text = (msg && msg->type == JSON_STRING && msg->str_val) ? msg->str_val : "";
+    char *out = (char *)malloc(strlen(text) + 24);
+    if (!out) return strdup("");
+    sprintf(out, "True|lifecycle|%s", text);
+    return out;
+}

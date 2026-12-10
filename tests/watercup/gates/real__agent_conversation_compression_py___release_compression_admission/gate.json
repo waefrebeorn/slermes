@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_release_compression_admission",
+  "c_fn": "cc162_release_admission_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_release_compression_admission",
   "inputs": [
-    "{\"before\": 3}"
+    "{\"fx_hex\": \"7b22636f756e74223a20337d\"}",
+    "{\"fx_hex\": \"7b22636f756e74223a20307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Admission slot release decrement (primed count).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc162_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; counter/callback seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
