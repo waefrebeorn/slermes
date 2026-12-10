@@ -1,3 +1,5 @@
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Authoritative check using the scanner's own C index + classification:
 For every module/feature classified PORTED, verify the crediting C function
 (1) exists in the C index (real impl, not orphaned) and
@@ -20,13 +22,13 @@ for fns in ci.functions.values():
 problems=[]
 ported=0; partial=0
 import pathlib
-HERMES='C:/Users/eman5/hermes-agent'
+QUARRY = quarry()
 from pathlib import Path
 PYTHON_SOURCE_DIRS=bg.PYTHON_SOURCE_DIRS
 # iterate tracked modules
 d=json.load(open('/tmp/parity_now.json'))
 for modkey, mod in d['modules'].items():
-    f=Path(HERMES)/modkey
+    f=Path(QUARRY)/modkey
     if not f.exists(): continue
     for feat in a.extractor.extract_file(f):
         g=a.classify_feature(modkey,feat)

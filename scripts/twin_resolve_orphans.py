@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Resolve remaining orphan PoP targets by FUNCTION NAME in the twin tree.
 
 A module path can be wrong while the function is right: the twin directory is
@@ -15,7 +17,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = quarry()
 GATES = REPO / "tests" / "watercup" / "gates"
 POP = re.compile(r"PoP:\s*(\S+)\s*@\s*([A-Za-z0-9_./-]+\.py)\s*:\s*(\S+)")
 

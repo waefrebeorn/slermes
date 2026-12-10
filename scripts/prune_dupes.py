@@ -20,8 +20,8 @@ MK = REPO / "build" / "objects.mk"
 
 
 def link():
-    p = subprocess.run(["make", "-j8", "slermes", 'USERPROFILE=C:\\Users\\eman5',
-                        'LOCALAPPDATA=C:\\Users\\eman5\\AppData\\Local'],
+    p = subprocess.run(["make", "-j8", "slermes", 'USERPROFILE=' + (os.environ.get('USERPROFILE') or str(Path.home())),
+                        'LOCALAPPDATA=' + (os.environ.get('LOCALAPPDATA') or str(Path.home() / 'AppData' / 'Local'))],
                        cwd=str(REPO), capture_output=True, text=True, errors="replace")
     log = ((p.stdout or "") + (p.stderr or ""))
     (REPO / ".testbin").mkdir(exist_ok=True)

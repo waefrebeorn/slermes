@@ -61,8 +61,8 @@ def main():
         log.unlink(missing_ok=True)
         import os
         env = dict(os.environ)
-        env.update({"USERPROFILE": r"C:\Users\eman5",
-                    "LOCALAPPDATA": r"C:\Users\eman5\AppData\Local",
+        env.update({"USERPROFILE": (os.environ.get("USERPROFILE") or str(Path.home())),
+                    "LOCALAPPDATA": (os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")),
                     "PYTHONIOENCODING": "utf-8",
                     "PATH": "/usr/bin:/c/msys64/mingw64/bin:" + os.environ.get("PATH", "")})
         subprocess.run(["bash", "tests/oracle/runners/run_oracle.sh", port],

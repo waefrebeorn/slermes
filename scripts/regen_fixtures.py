@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """Regenerate a gate's fixtures so its cups can move.
 
 The generated suite feeds every gate the same five words -- hello / world / "" / test123 / NULL -- so
@@ -15,6 +16,7 @@ touch the port, the harness, or the twin: only the data the gate is driven with.
 """
 
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import importlib
@@ -28,7 +30,7 @@ import sys
 REPO = pathlib.Path(__file__).resolve().parent.parent
 GATES = REPO / "tests" / "watercup" / "gates"
 _IMPORT_ERRORS: dict[str, str] = {}
-QUARRY = pathlib.Path("C:/Users/eman5/hermes-agent")
+QUARRY = pathlib.quarry()
 
 # Per-annotation corpora. Every entry is text the harness can pass on argv, and "NULL" is the
 # harness's spelling of a null pointer.

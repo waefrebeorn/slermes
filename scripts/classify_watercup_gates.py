@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """Separate the watercup gates that prove something from the ones that cannot fail.
 
 tests/watercup/gates holds one harness per Python function to port. Two kinds exist:
@@ -15,6 +16,7 @@ against the product.
     python scripts/classify_watercup_gates.py [--json out.json] [--list real]
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import os
 
@@ -86,7 +88,7 @@ def main() -> int:
         # helper nor that shape exists in agent/monitoring/gateway_health.py. Those are not a porting
         # list, they are broken harnesses, and the difference matters when picking work.
         fabricated, real_gap = [], []
-        quarry = Path(r"C:/Users/eman5/hermes-agent")
+        quarry = quarry()
         for path, names in missing:
             gate_dir = REPO / Path(path).parent
             meta = gate_dir / "gate.json"

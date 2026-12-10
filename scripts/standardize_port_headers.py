@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Rename decidable unit-owned headers to port_<python module>.h.
 
 Decidable = the unit owns exactly one include/ header AND the target name is not
@@ -15,9 +17,8 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-GIT = "C:/Users/eman5/AppData/Local/hermes/tools/git-2.53.0-win32-x64/mingw64/bin/git.exe"
-GIT_ENV = ("C:/Users/eman5/AppData/Local/hermes/tools/git-2.53.0-win32-x64/"
-           "mingw64/libexec/git-core")
+GIT = portable_git()
+GIT_ENV = str(Path(GIT).resolve().parent.parent / "libexec" / "git-core") if GIT != "git" else ""
 POP = re.compile(r"PoP:\s+(\S+)\s+@\s+([\w./]+\.py):")
 INC = re.compile(r'#\s*include\s*[<"]([^>"]+)[>"]')
 

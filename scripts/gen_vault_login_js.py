@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Generate src/agent/port_vault_login_js.c from the LIVE Python templates.
 
 The two JS expressions are byte-level contracts (backslash escapes,
@@ -7,7 +9,7 @@ so they are emitted from the module's own string constants.
 """
 import sys
 
-sys.path.insert(0, "C:/Users/eman5/hermes-agent")
+sys.path.insert(0, str(quarry()))
 import agent.vault_login_classifier as V  # noqa: E402
 
 

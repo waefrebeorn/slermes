@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """Compare the C tool registry against the Python product's builtin tool names.
 
 `toolsets.BUILTIN_TOOL_NAMES` is the contract a model calls against: a tool registered in C under a
@@ -8,6 +9,7 @@ script measures both instead of guessing, and exits non-zero when a contract nam
 Usage:  python scripts/check_tool_parity.py [--json]
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import json
 import os
@@ -17,7 +19,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 EXE = REPO / "slermes.exe"
-PY_QUARRY = Path(os.environ.get("HERMES_QUARRY", r"C:/Users/eman5/hermes-agent"))
+PY_QUARRY = quarry()
 PY_BIN = PY_QUARRY / ".venv" / "Scripts" / "python.exe"
 
 

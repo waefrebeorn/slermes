@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Auto-port constants-only Python modules into real, differentially gated C11.
 
 For every module classified `consts_only` in docs/gap-complexity.json, emit:
@@ -12,7 +14,7 @@ For every module classified `consts_only` in docs/gap-complexity.json, emit:
 import ast, hashlib, json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-QUARRY = 'C:/Users/eman5/hermes-agent'
+QUARRY = quarry()
 
 
 def cstr(s):
@@ -174,9 +176,9 @@ int main(void) {
 import importlib.util, json, os, sys
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-Q = "C:/Users/eman5/hermes-agent"
+Q = str(quarry())
 sys.path.insert(0, Q)
-SRC = "C:/Users/eman5/hermes-agent/%s.py"
+SRC = str(quarry() / "%s.py")
 def _load_live():
     parts = %r.split("/")
     for i in range(1, len(parts)):

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """audit_gate_provenance.py — where does a gate's C answer actually come from?
 
 A cup gate prints two numbers: one from a C program, one from live Python. The
@@ -25,6 +26,7 @@ Usage:
   python scripts/audit_gate_provenance.py --json out.json
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import os
@@ -56,7 +58,7 @@ def port_symbols() -> set[str]:
     return _ps()
 
 
-QUARRY = Path(os.environ.get("HERMES_QUARRY", r"C:\Users\eman5\hermes-agent"))
+QUARRY = quarry()
 _EXISTS: dict[str, bool] = {}
 
 

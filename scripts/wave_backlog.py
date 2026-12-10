@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """wave_backlog.py -- keep a queue of ready-to-dispatch waves, so seeding the
 pipeline never costs a thinking pause.
 
@@ -19,6 +20,7 @@ Writes docs/wave<N>-plan.json plus docs/.w<N>-assign-<i>.txt (snake-dealt by
 descending function count so each batch carries a mix).
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import ast
@@ -29,7 +31,7 @@ import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = quarry()
 
 
 def existing():

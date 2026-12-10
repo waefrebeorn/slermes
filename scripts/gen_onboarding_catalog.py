@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """Generate src/agent/onboarding_task_catalog_data.c from the Python catalog.
 
 The first-task catalog (13 rows of prose: goal, steps, output, quality, done, skills) is data, and
@@ -10,12 +11,13 @@ Run after the quarry's catalog changes:
     python scripts/gen_onboarding_catalog.py
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import os
 import sys
 from pathlib import Path
 
-QUARRY = Path(os.environ.get("HERMES_QUARRY", r"C:/Users/eman5/hermes-agent"))
+QUARRY = quarry()
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(QUARRY))
 

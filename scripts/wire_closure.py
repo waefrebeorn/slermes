@@ -28,8 +28,8 @@ BAD_NAMED = re.compile(r"^([^\s:]+\.o)\b")
 
 def link() -> tuple:
     proc = subprocess.run(
-        ["make", "-j8", "slermes", 'USERPROFILE=C:\\Users\\eman5',
-         'LOCALAPPDATA=C:\\Users\\eman5\\AppData\\Local'],
+        ["make", "-j8", "slermes", 'USERPROFILE=' + (os.environ.get('USERPROFILE') or str(Path.home())),
+         'LOCALAPPDATA=' + (os.environ.get('LOCALAPPDATA') or str(Path.home() / 'AppData' / 'Local'))],
         cwd=str(REPO), capture_output=True, text=True, errors="replace")
     log = (proc.stdout or "") + (proc.stderr or "")
     try:

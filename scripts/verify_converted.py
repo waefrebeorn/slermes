@@ -12,6 +12,7 @@ Usage:
     python scripts/verify_converted.py --list .testbin/safe_batch.txt [--link full]
 """
 from __future__ import annotations
+from _quarry import REPO
 
 import argparse
 import json
@@ -29,9 +30,11 @@ HEAD = re.compile(r"^-- (\S+) \(subsystem: [^)]*\) --")
 
 
 def rebuild() -> int:
-    cmd = ("cd /c/Users/eman5/slermes && export PATH=\"/c/msys64/mingw64/bin:$PATH\" && "
+    _up = (os.environ.get("USERPROFILE") or str(Path.home())).replace(chr(92), "/")
+    _la = (os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")).replace(chr(92), "/")
+    cmd = (f"cd {REPO} && export PATH=\"/c/msys64/mingw64/bin:$PATH\" && "
            "source build/winlibs-env.sh >/dev/null 2>&1; make -j8 "
-           "USERPROFILE=\"C:\\Users\\eman5\" LOCALAPPDATA=\"C:\\Users\\eman5\\AppData\\Local\" "
+           f"USERPROFILE=\"{_up}\" LOCALAPPDATA=\"{_la}\" "
            "2>&1 | grep -E \"error:\" | head -8")
     r = subprocess.run(["C:/msys64/usr/bin/bash.exe", "-lc", cmd], capture_output=True, text=True)
     errs = [ln for ln in r.stdout.splitlines() if "error:" in ln]

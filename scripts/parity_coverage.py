@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """parity_coverage.py — which reference modules the C tree actually covers.
 
 The battleground scanner and the strict scorer disagree on what "covered"
@@ -30,7 +32,7 @@ import sys
 from pathlib import Path
 from collections import defaultdict
 
-HERMES = "C:/Users/eman5/hermes-agent"
+QUARRY = quarry()
 REPO = str(Path(__file__).resolve().parent.parent)
 SKIP = ("tests/", "optional-skills/", "skills/", "scripts/")
 PREFIXES = ("agent", "tools", "gateway", "cron", "hermes_cli", "cli",
@@ -43,9 +45,9 @@ def load_reference():
     defs = {}
     trees = {}
     for sub in PREFIXES:
-        root = os.path.join(HERMES, sub)
+        root = os.path.join(QUARRY, sub)
         for p in glob.glob(root + "/**/*.py", recursive=True):
-            rel = os.path.relpath(p, HERMES).replace("\\", "/")
+            rel = os.path.relpath(p, QUARRY).replace("\\", "/")
             if rel.startswith(SKIP):
                 continue
             try:

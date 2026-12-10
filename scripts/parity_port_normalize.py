@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """parity_port_normalize.py — one command that keeps a port's registration
 consistent.
 
@@ -31,7 +33,7 @@ import re
 import sys
 from pathlib import Path
 
-SLERMES = Path("C:/Users/eman5/slermes")
+SLERMES = REPO
 
 INCLUDE_DEPS = [
     ("hermes_json.h", "lib/libjson/json.o"),

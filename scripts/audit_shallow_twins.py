@@ -1,3 +1,4 @@
+
 """Measure gates whose twin cannot be parity evidence, whatever the cup says.
 
 A generated twin hands the fixture string straight to the Python function:
@@ -25,6 +26,7 @@ Usage:
     python scripts/audit_shallow_twins.py [--list SHALLOW] [--json out.json]
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import ast
@@ -35,7 +37,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 GATES = REPO / "tests" / "watercup" / "gates"
-QUARRY = Path(r"C:\Users\eman5\hermes-agent")
+QUARRY = quarry()
 
 _sig_cache: dict[tuple[str, str], str] = {}
 

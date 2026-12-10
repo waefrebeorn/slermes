@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """mark_na_gates.py — declare the gates that cannot discriminate, with a reason.
 
 A water-cup gate compares two implementations over a list of inputs. If the Python
@@ -23,6 +24,7 @@ Usage:
   python scripts/mark_na_gates.py --apply    # write na_reason into gate.json
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import ast
@@ -32,7 +34,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 GATES = REPO / "tests" / "watercup" / "gates"
 PROV = REPO / "tests" / "watercup" / "build" / "gate_provenance.json"
-QUARRY = Path(r"C:\Users\eman5\hermes-agent")
+QUARRY = quarry()
 
 _cache: dict[str, object] = {}
 

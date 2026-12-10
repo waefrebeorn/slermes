@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """Rebind oracle attribute reads whose target upstream moved to a sibling module.
 
 The drift gate reports `alias.NAME` reads that the module no longer defines. When
@@ -14,6 +15,7 @@ Idempotent: skips an oracle that already carries a rebind_used call for the
 alias, and syntax-checks the result.
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import ast
 import os
@@ -25,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests" / "oracle")
 import load_dev_module as ldm  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = quarry()
 
 
 def is_shim(p: Path) -> bool:

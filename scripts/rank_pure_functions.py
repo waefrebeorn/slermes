@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Rank Python modules by unported pure-function yield.
 
 Earlier versions of this comparison matched a Python function name against C
@@ -16,7 +18,7 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = quarry()
 
 # Substrings that mark a function as not portable in a clean unit.
 NOT_PURE = (

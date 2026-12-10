@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Re-point PoP annotations at the Python files that actually exist.
 
 Upstream rehomed the messaging platforms from `gateway/platforms/<name>.py`
@@ -22,7 +24,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = quarry()
 ROOTS = [REPO, QUARRY]
 POP = re.compile(r"(PoP:\s*\S+\s*@\s*)([A-Za-z0-9_./-]+\.py)(\s*:\s*\S+\s*\*/)")
 # The loose form carries the module too: "Port of Python <mod>.py:<fn>()". It is

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """fast_gates.py -- run differential oracle gates without the per-gate shell tax.
 
 `tests/run_all_oracles.sh` spawns ~20 processes per gate (bash, dirname,
@@ -10,7 +11,7 @@ This driver does the same work with three spawns per gate (link, harness,
 oracle), all fanned out across a thread pool:
 
     source build/winlibs-env.sh   # once, in the caller
-    C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe scripts/fast_gates.py w19_a w19_b ...
+    <quarry-venv-python> scripts/fast_gates.py w19_a w19_b ...
     ... /path/to/.venv/python scripts/fast_gates.py --plan docs/wave19-plan.json
 
 It reads the same DEPS map out of tests/run_all_oracles.sh, honours
@@ -21,6 +22,7 @@ parallel, and reports the same `PASS <gate> (N cases, M mismatches)` /
 here means exactly what a green there means.
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import concurrent.futures
@@ -36,7 +38,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TESTS = os.path.join(REPO, "tests")
 ORACLE_SH = os.path.join(TESTS, "run_all_oracles.sh")
 HARNESS_DIR = os.path.join(REPO, ".testbin", "harnesses")
-SITECOPY = "C:/Users/eman5/hermes-agent/sitecopy"
+SITECOPY = str(quarry() / "sitecopy")
 JOBS = min(12, os.cpu_count() or 4)
 
 GCC = os.environ.get("CC") or "C:/winlibs/mingw64/bin/gcc.exe"
@@ -233,7 +235,7 @@ def main():
 
     pybin = os.environ.get("PYTHON_BIN")
     if not pybin:
-        for cand in ("C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe", sys.executable):
+        for cand in (quarry_python(), sys.executable):
             if os.path.isfile(cand):
                 pybin = cand
                 break

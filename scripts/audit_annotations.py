@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """audit_annotations.py — verify every PoP annotation credits the module that
 actually DEFINES the function.
 
@@ -31,7 +33,7 @@ import sys
 from pathlib import Path
 from collections import defaultdict
 
-HERMES = "C:/Users/eman5/hermes-agent"
+QUARRY = quarry()
 REPO = str(Path(__file__).resolve().parent.parent)
 SKIP = ("tests/", "optional-skills/", "skills/", "scripts/")
 ANN = re.compile(r"(PoP:\s*)(\S+)(\s*@\s*)([\w\./]+)(:)(\w+)")
@@ -40,8 +42,8 @@ IDENT = re.compile(r"[A-Za-z_]\w*$")
 
 def load_reference():
     defs = {}
-    for p in glob.glob(HERMES + "/**/*.py", recursive=True):
-        rel = os.path.relpath(p, HERMES).replace("\\", "/")
+    for p in glob.glob(QUARRY + "/**/*.py", recursive=True):
+        rel = os.path.relpath(p, QUARRY).replace("\\", "/")
         if rel.startswith(SKIP) or rel.startswith("slermes/"):
             continue
         if os.path.basename(p).startswith("test_"):

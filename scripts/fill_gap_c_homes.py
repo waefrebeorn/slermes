@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Phase 1 of gap closure: create an honest C HOME for every remaining Python gap.
 
 These are NOT verified ports. Each file states STATUS: C HOME CREATED — behavior
@@ -9,7 +11,7 @@ wires and gates real ports separately. PoP annotations are provenance, not parit
 import json, os, re, sys
 
 REPO = str(Path(__file__).resolve().parent.parent)
-QUARRY = r'C:/Users/eman5/hermes-agent'
+QUARRY = quarry()
 GAPJSON = os.path.join(REPO, 'docs/organization-parity.json')
 
 # Real ports already landed or in flight — never overwrite them.

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Classify each PoP annotation whose module is absent.
 
 Two very different situations look identical from a filename check:
@@ -12,7 +14,7 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-ROOTS = [REPO, Path("C:/Users/eman5/hermes-agent")]
+ROOTS = [REPO, quarry()]
 POP = re.compile(r"PoP:\s*(\S+)\s*@\s*([A-Za-z0-9_./-]+\.py)\s*:\s*(\S+)")
 
 # One pass: every identifier defined in any Python file in either tree.

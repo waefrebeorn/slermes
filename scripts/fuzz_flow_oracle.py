@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Randomized differential fuzzing of flow oracles (recursive audit level 2).
 
 Research grounding: WFDB-x conformance porting + DIFUZZI — hand-written
@@ -38,7 +40,7 @@ from collections import defaultdict
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-PY = "C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe"
+PY = quarry_python()
 ASCII = string.ascii_letters + string.digits + " _-./:+=@#"
 STARTUP = 10  # seconds of slack per oracle/harness invocation
 

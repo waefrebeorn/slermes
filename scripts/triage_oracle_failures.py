@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Classify oracle-suite failures into actionable buckets.
 
 A red suite is only useful if you can tell a C-side mismatch from a broken
@@ -61,7 +63,7 @@ def main():
         print(f"{len(buckets[k]):4} {k}")
         for p in buckets[k][:6]:
             print(f"        {p}")
-    out = Path("C:/Users/eman5/AppData/Local/hermes/cache/scratch/oracle_triage.json")
+    out = Path(tempfile.gettempdir()) / "oracle_triage.json"
     out.write_text(json.dumps({k: v for k, v in buckets.items()}, indent=1),
                    encoding="utf-8")
     print("\nwritten:", out)

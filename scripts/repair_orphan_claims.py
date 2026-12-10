@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Repair orphan PoP claims: re-point module paths to where the claimed
 functions actually live in the current quarry (function-name evidence).
 
@@ -8,7 +10,7 @@ import ast, collections, json, os, re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-QUARRY = Path("C:/Users/eman5/hermes-agent")
+QUARRY = quarry()
 APPLY = "--apply" in sys.argv
 
 # 1. Index live defs: fn_name -> set of module paths (skip slermes/ mirror dir)

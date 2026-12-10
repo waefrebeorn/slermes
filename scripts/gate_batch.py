@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """gate_batch.py -- verify K differential gates with the fewest possible spawns.
 
 Measured on this box under load: a bash+python spawn costs 0.3-1.7 s, so
@@ -10,7 +11,7 @@ so a 60-gate wave pays 0 interpreter startups instead of 60.
 Same contract as fast_gates.py: one PASS/FAIL line per gate, then
 `oracles run: N`, exit 0 only when every gate is green.
 
-    C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe scripts/gate_batch.py \
+    <quarry-venv-python> scripts/gate_batch.py \
         --plan docs/wave23-plan.json --jobs 8
     C:/.../python.exe scripts/gate_batch.py w23_aio_785f45 w23_core_082b31
 
@@ -18,6 +19,7 @@ Same contract as fast_gates.py: one PASS/FAIL line per gate, then
 is how a speed claim gets re-measured instead of extrapolated.
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import concurrent.futures

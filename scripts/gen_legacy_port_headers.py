@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
+from _quarry import quarry, quarry_python, portable_git, REPO
+
 """Regenerate tests/legacy_port_headers.txt -- port units whose header does not
 follow include/port_<stem>.h. These are pre-existing; the naming gate fails only
 on NEW violations, so the debt cannot grow silently."""
 import re
 from pathlib import Path
 
-R = Path("C:/Users/eman5/slermes")
+R = REPO
 POP = re.compile(r"PoP:\s+(\S+)\s+@\s+([\w./]+\.py):")
 
 rows = []

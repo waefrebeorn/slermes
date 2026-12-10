@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """repair_method_gates.py — point a gate's py_fn at Class.method when it names a method bare.
 
 931 PORT gates name a Python function that is not module-level: it is a method (or a
@@ -17,6 +18,7 @@ Usage:
   python scripts/repair_method_gates.py [--apply] [gate ...]
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import ast
@@ -26,7 +28,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 GATES = REPO / "tests" / "watercup" / "gates"
 PROV = REPO / "tests" / "watercup" / "build" / "gate_provenance.json"
-QUARRY = Path(r"C:\Users\eman5\hermes-agent")
+QUARRY = quarry()
 
 
 def owners(tree, name: str) -> list[str]:

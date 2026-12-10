@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """Generate the C11 tables for hermes_cli/observability/shared_metrics_contract.py.
 
 The contract is ~100 KB of literal tables in Python. Re-typing them by hand is
@@ -13,14 +14,15 @@ generated accessors take the catalog values the caller loaded, so the seam is
 explicit instead of silently frozen.
 
 Run from the repo root with the quarry's venv python:
-    C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe scripts/gen_metrics_contract_tables.py
+    <quarry-venv-python> scripts/gen_metrics_contract_tables.py
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import os
 import sys
 
-Q = "C:/Users/eman5/hermes-agent"
+Q = str(quarry())
 sys.path.insert(0, Q)
 
 from hermes_cli.observability import shared_metrics_contract as C  # noqa: E402

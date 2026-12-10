@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """wave_size.py -- size-first planning: port the biggest modules that still have
 no C code, decomposed into per-function-group gates.
 
@@ -21,6 +22,7 @@ Assignment files (`docs/.size-assign-<i>.txt`) carry one line per module:
     <module>\t<gate1>,<gate2>,...
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import ast
@@ -31,7 +33,7 @@ import os
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-QUARRY = "C:/Users/eman5/hermes-agent"
+QUARRY = quarry()
 
 
 def inventory():

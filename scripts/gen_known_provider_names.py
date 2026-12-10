@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+
 """gen_known_provider_names.py -- regenerate the C copy of _KNOWN_PROVIDER_NAMES.
 
 The C port needs the same provider-name set Python builds at import:
@@ -17,6 +18,7 @@ Usage: python scripts/gen_known_provider_names.py [--check]
   --check  exit 1 if the C table differs from live Python (CI-friendly), write nothing
 """
 from __future__ import annotations
+from _quarry import quarry, quarry_python, portable_git, REPO
 
 import argparse
 import json
@@ -27,9 +29,8 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARGO = os.path.join(REPO, "src", "hermes_cli", "model_catalog.c")
-PYBIN = r"C:\Users\eman5\hermes-agent\.venv\Scripts\python.exe"
-WS = (r"C:\Users\eman5\AppData\Local\hermes\installs\6f623c1c0ce6b8d1"
-      r"\environments\604f24761f31407bb4ee85fcd7acfe20\workspace")
+PYBIN = quarry_python()
+WS = os.environ.get("SLERMES_WS") or str(quarry())
 
 BEGIN = "/* BEGIN GENERATED _KNOWN_PROVIDER_NAMES */"
 END = "/* END GENERATED _KNOWN_PROVIDER_NAMES */"
