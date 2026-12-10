@@ -482,3 +482,124 @@ char *cp56_sync_nous_entry_json(const json_t *fx) {
     cp56_render_sorted(out, 16384, &pos, result);
     return out;
 }
+
+/* ---- batch60: device-code entry sync-back to auth store ---- */
+
+static void cp60_code_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) return;
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { if (v->bool_val) snprintf(out, cap, "True"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d == 0.0) return;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -9.0e15 && d < 9.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+}
+
+static const char *cp60_str(const json_t *o, const char *key) {
+    const json_t *v = o ? json_obj_get(o, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cp60_sync_device_code_json @ agent/credential_pool.py:CredentialPool._sync_device_code_entry_to_auth_store
+ * fx = {provider, entry:{...}, spent:str|null, state:dict|null, store:{...},
+ *       source_path:str|null, global_root:str|null, same_path:bool,
+ *       predates:bool, load_raises:bool}
+ * Renders "<bool>|<saved store|null>|root=<state|null>" (sorted json). */
+char *cp60_sync_device_code_json(const json_t *fx) {
+    static const char *const early_true = "True|null|root=null";
+    const char *provider = cp60_str(fx, "provider");
+    const json_t *entry = json_obj_get(fx, "entry");
+    const char *esource = cp60_str(entry, "source");
+    int eligible = strcmp(esource, "device_code") == 0 &&
+                   (strcmp(provider, "nous") == 0 || strcmp(provider, "openai-codex") == 0 ||
+                    strcmp(provider, "xai-oauth") == 0);
+    if (!eligible) return strdup(early_true);
+    const json_t *rz = json_obj_get(fx, "load_raises");
+    if (rz && rz->type == JSON_BOOL && rz->bool_val) return strdup(early_true);
+    const json_t *statev = json_obj_get(fx, "state");
+    if (!statev || statev->type != JSON_OBJECT) return strdup(early_true);
+    json_t *state = json_copy(statev);
+    const json_t *storev = json_obj_get(fx, "store");
+    json_t *store = (storev && storev->type == JSON_OBJECT) ? json_copy(storev) : json_object();
+    /* stored refresh token (CAS): str(((state.tokens or {}).get("refresh_token")) or "") */
+    const json_t *tokens = json_obj_get(state, "tokens");
+    if (tokens && tokens->type != JSON_NULL && cp56_truthy(tokens) && tokens->type != JSON_OBJECT) {
+        return strdup(early_true);
+    }
+    char stored[1024];
+    if (tokens && tokens->type == JSON_OBJECT) {
+        cp60_code_str(stored, sizeof stored, json_obj_get(tokens, "refresh_token"));
+    } else {
+        stored[0] = 0;
+    }
+    const json_t *spentv = json_obj_get(fx, "spent");
+    int have_spent = spentv && spentv->type != JSON_NULL;
+    char spent_buf[1024];
+    cp60_code_str(spent_buf, sizeof spent_buf, spentv);
+    const json_t *pdv = json_obj_get(fx, "predates");
+    int predates = (pdv && pdv->type == JSON_BOOL && pdv->bool_val);
+    if (have_spent && stored[0] != 0 && strcmp(stored, spent_buf) != 0 &&
+        strcmp(stored, cp60_str(entry, "refresh_token")) != 0 && !predates) {
+        return strdup("False|null|root=null");
+    }
+    /* _apply_entry_to_singleton_state */
+    int apply_ok = 1;
+    if (strcmp(provider, "nous") == 0) {
+        json_set(state, "access_token", json_string(cp60_str(entry, "access_token")));
+        static const char *const keys[] = {"refresh_token", "expires_at", "agent_key", "agent_key_expires_at", NULL};
+        for (int i = 0; keys[i]; i++) {
+            const json_t *v = entry ? json_obj_get(entry, keys[i]) : NULL;
+            if (cp56_truthy(v)) json_set(state, keys[i], json_copy(v));
+        }
+        const json_t *ex = entry ? json_obj_get(entry, "extra") : NULL;
+        for (int i = 0; cp56_extra_keys[i]; i++) {
+            const json_t *v = (ex && ex->type == JSON_OBJECT) ? json_obj_get(ex, cp56_extra_keys[i]) : NULL;
+            if (v && v->type != JSON_NULL) json_set(state, cp56_extra_keys[i], json_copy(v));
+        }
+        const json_t *ib = entry ? json_obj_get(entry, "inference_base_url") : NULL;
+        if (cp56_truthy(ib)) json_set(state, "inference_base_url", json_copy(ib));
+    } else {
+        json_t *tok = json_obj_get(state, "tokens");
+        if (!tok || tok->type != JSON_OBJECT) {
+            apply_ok = 0;
+        } else {
+            json_set(tok, "access_token", json_string(cp60_str(entry, "access_token")));
+            const json_t *rt = entry ? json_obj_get(entry, "refresh_token") : NULL;
+            if (cp56_truthy(rt)) json_set(tok, "refresh_token", json_copy(rt));
+            const json_t *lr = entry ? json_obj_get(entry, "last_refresh") : NULL;
+            if (cp56_truthy(lr)) json_set(state, "last_refresh", json_copy(lr));
+        }
+    }
+    if (!apply_ok) return strdup(early_true);
+    const json_t *sp = json_obj_get(fx, "source_path");
+    const json_t *gr = json_obj_get(fx, "global_root");
+    const json_t *sm = json_obj_get(fx, "same_path");
+    int is_root = sp && sp->type == JSON_STRING && gr && gr->type == JSON_STRING &&
+                  sm && sm->type == JSON_BOOL && sm->bool_val;
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    out[0] = 0;
+    if (is_root) {
+        int w = snprintf(out, 16384, "True|null|root=");
+        pos = (size_t)(w > 0 ? w : 0);
+        cp56_render_sorted(out, 16384, &pos, state);
+        return out;
+    }
+    json_t *providers = json_obj_get(store, "providers");
+    if (!providers || providers->type != JSON_OBJECT) {
+        providers = json_object();
+        json_set(store, "providers", providers);
+    }
+    json_set(providers, provider, json_copy(state));
+    int w = snprintf(out, 16384, "True|");
+    pos = (size_t)(w > 0 ? w : 0);
+    cp56_render_sorted(out, 16384, &pos, store);
+    snprintf(out + pos, 16384 - pos, "|root=null");
+    return out;
+}

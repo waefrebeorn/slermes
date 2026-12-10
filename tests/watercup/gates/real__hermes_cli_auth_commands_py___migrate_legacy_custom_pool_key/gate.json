@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_migrate_legacy_custom_pool_key",
+  "c_fn": "auth60_migrate_legacy_json",
   "py_module": "hermes_cli/auth_commands.py",
   "py_fn": "_migrate_legacy_custom_pool_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2273746f7265223a207b2263726564656e7469616c5f706f6f6c223a207b22637573746f6d3a6c6567616379223a205b7b226964223a202261227d2c207b226964223a202262227d5d2c2022637573746f6d3a70726f76223a205b7b226964223a202262227d2c207b226964223a202263227d5d7d2c20226f74686572223a20317d2c202270726f7669646572223a2022637573746f6d3a70726f76222c20226c65676163795f6b6579223a2022637573746f6d3a6c6567616379227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2263726564656e7469616c5f706f6f6c223a207b226c6567616379223a205b7b226964223a202261227d2c2022726177737472222c207b226e6f6964223a20317d5d2c202270726f76223a205b5d7d7d2c202270726f7669646572223a202270726f76222c20226c65676163795f6b6579223a20226c6567616379227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2278223a20317d2c202270726f7669646572223a202270726f76222c20226c65676163795f6b6579223a20226c6567616379227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2263726564656e7469616c5f706f6f6c223a207b226c6567616379223a205b5d2c202270726f76223a205b7b226964223a202261227d5d7d7d2c202270726f7669646572223a202270726f76222c20226c65676163795f6b6579223a20226c6567616379227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2263726564656e7469616c5f706f6f6c223a207b226b223a205b7b226964223a202261227d5d7d7d2c202270726f7669646572223a20226b222c20226c65676163795f6b6579223a20226b227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2263726564656e7469616c5f706f6f6c223a207b226c6567616379223a205b7b226964223a202261227d5d7d7d2c202270726f7669646572223a202270726f76222c20226c65676163795f6b6579223a20226c6567616379222c20226c6f61645f726169736573223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/auth_commands.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "PORTED (measured 2026-12-10): new fixture port (auth60_migrate_legacy_json in src/hermes_cli/auth.c; hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

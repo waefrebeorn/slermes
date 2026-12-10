@@ -2484,3 +2484,85 @@ char *auth59_pick_provider_json(const json_t *fx) {
     }
     return auth59_normalize_provider(fx, raw);
 }
+
+static int auth60_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int auth60_json_equal(const json_t *a, const json_t *b) {
+    if (!a || a->type == JSON_NULL) return !b || b->type == JSON_NULL;
+    if (!b || b->type == JSON_NULL) return 0;
+    if (a->type == JSON_STRING && b->type == JSON_STRING) {
+        return strcmp(a->str_val ? a->str_val : "", b->str_val ? b->str_val : "") == 0;
+    }
+    if (a->type == JSON_NUMBER && b->type == JSON_NUMBER) return a->num_val == b->num_val;
+    if (a->type == JSON_BOOL && b->type == JSON_BOOL) return a->bool_val == b->bool_val;
+    return 0;
+}
+
+
+/* ---- batch60: legacy custom pool key migration ---- */
+
+/* PoP: auth60_migrate_legacy_json @ hermes_cli/auth_commands.py:_migrate_legacy_custom_pool_key
+ * fx = {store, provider, legacy_key, load_raises:bool}
+ * Renders the saved store as sorted json, "null" when nothing was saved,
+ * or the ERROR raise-spec when the load fails. */
+char *auth60_migrate_legacy_json(const json_t *fx) {
+    if (auth54_fx_bool(fx, "load_raises")) return strdup("ERROR:RuntimeError");
+    const char *provider = auth54_fx_str(fx, "provider");
+    const char *legacy = auth54_fx_str(fx, "legacy_key");
+    const json_t *storev = json_obj_get(fx, "store");
+    json_t *store = (storev && storev->type == JSON_OBJECT) ? json_copy(storev) : json_object();
+    json_t *pool = json_obj_get(store, "credential_pool");
+    if (!pool || pool->type != JSON_OBJECT) return strdup("null");
+    json_t *legacy_entries = json_obj_get(pool, legacy);
+    if (!legacy_entries || legacy_entries->type != JSON_ARRAY || legacy_entries->c.count == 0) {
+        return strdup("null");
+    }
+    json_t *merged = json_array();
+    json_t *cur = json_obj_get(pool, provider);
+    if (cur && cur->type == JSON_ARRAY) {
+        for (size_t i = 0; i < cur->c.count; i++) json_append(merged, json_copy(cur->c.items[i]));
+    }
+    /* known ids from merged dict entries with a truthy id */
+    for (size_t i = 0; i < legacy_entries->c.count; i++) {
+        const json_t *e = legacy_entries->c.items[i];
+        const json_t *eid = NULL;
+        int eid_truthy = 0;
+        const char *eid_str = NULL;
+        int eid_is_str = 0;
+        if (e && e->type == JSON_OBJECT) {
+            eid = json_obj_get(e, "id");
+            eid_truthy = auth60_truthy(eid);
+            if (eid && eid->type == JSON_STRING) { eid_is_str = 1; eid_str = eid->str_val ? eid->str_val : ""; }
+        }
+        int known = 0;
+        if (eid_truthy) {
+            for (size_t k = 0; k < merged->c.count; k++) {
+                const json_t *me = merged->c.items[k];
+                if (!me || me->type != JSON_OBJECT) continue;
+                const json_t *mid = json_obj_get(me, "id");
+                if (eid_is_str) {
+                    if (mid && mid->type == JSON_STRING && mid->str_val && strcmp(mid->str_val, eid_str) == 0) { known = 1; break; }
+                } else if (auth60_json_equal(eid, mid)) { known = 1; break; }
+            }
+        }
+        if (!eid_truthy || !known) {
+            json_append(merged, json_copy(e));
+        }
+    }
+    json_set(pool, provider, merged);
+    auth54_obj_remove(pool, legacy);
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    auth53_render_sorted(out, 16384, &pos, store);
+    return out;
+}
