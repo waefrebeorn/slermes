@@ -121,7 +121,7 @@ char *whatsapp_common_normalize_whatsapp_id(const char *id) {
 }
 
 /* PoP: whatsapp_common_is_broadcast_chat @ plugins/platforms/qqbot/adapter.py:_is_broadcast_chat */
-bool whatsapp_common_is_broadcast_chat(const char *chat_type) {
+bool whatsapp_common_is_broadcast_chat__alt(const char *chat_type) {
     if (!chat_type) return false;
     return strcasecmp(chat_type, "broadcast") == 0 || strcasecmp(chat_type, "status") == 0;
 }

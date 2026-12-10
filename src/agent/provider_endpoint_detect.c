@@ -26,7 +26,7 @@
  * ================================================================ */
 
 /* Port of Python anthropic_adapter.py:_is_oauth_token(). */
-bool is_oauth_token(const char *key) {
+bool is_oauth_token__alt(const char *key) {
     if (!key || !*key) return false;
     /* Anthropic Console API-key families — x-api-key auth, never OAuth.
      * Python excludes all four (agent/anthropic_credentials.py:67); this used
@@ -48,7 +48,7 @@ bool is_oauth_token(const char *key) {
 }
 
 /* Port of Python anthropic_adapter.py:_normalize_base_url_text(). */
-char *anthropic_normalize_base_url_text(const char *base_url) {
+char *anthropic_normalize_base_url_text__alt(const char *base_url) {
     if (!base_url || !*base_url) return strdup("");
     /* Strip leading/trailing whitespace */
     while (*base_url == ' ' || *base_url == '\t') base_url++;
@@ -59,8 +59,8 @@ char *anthropic_normalize_base_url_text(const char *base_url) {
 }
 
 /* Port of Python anthropic_adapter.py:_is_third_party_anthropic_endpoint(). */
-bool anthropic_is_third_party_endpoint(const char *base_url) {
-    char *norm = anthropic_normalize_base_url_text(base_url);
+bool anthropic_is_third_party_endpoint__alt(const char *base_url) {
+    char *norm = anthropic_normalize_base_url_text__alt(base_url);
     if (!norm || !*norm) { free(norm); return false; }
     /* Lowercase for comparison */
     size_t len = strlen(norm);
@@ -77,8 +77,8 @@ bool anthropic_is_third_party_endpoint(const char *base_url) {
 }
 
 /* Port of Python anthropic_adapter.py:_is_kimi_coding_endpoint(). */
-bool is_kimi_coding_endpoint(const char *base_url) {
-    char *norm = anthropic_normalize_base_url_text(base_url);
+bool is_kimi_coding_endpoint__alt(const char *base_url) {
+    char *norm = anthropic_normalize_base_url_text__alt(base_url);
     if (!norm || !*norm) { free(norm); return false; }
     size_t len = strlen(norm);
     char *lower = malloc(len + 1);
@@ -105,7 +105,7 @@ static bool str_is_kimi_prefix(const char *m) {
 }
 
 /* Port of Python anthropic_adapter.py:_model_name_is_kimi_family(). */
-bool model_name_is_kimi_family(const char *model) {
+bool model_name_is_kimi_family__alt(const char *model) {
     if (!model || !*model) return false;
     const char *m = model;
     while (*m == ' ' || *m == '\t') m++;
@@ -127,8 +127,8 @@ bool model_name_is_kimi_family(const char *model) {
 }
 
 /* Port of Python anthropic_adapter.py:_is_kimi_family_endpoint(). */
-bool is_kimi_family_endpoint(const char *base_url, const char *model) {
-    if (is_kimi_coding_endpoint(base_url)) return true;
+bool is_kimi_family_endpoint__alt(const char *base_url, const char *model) {
+    if (is_kimi_coding_endpoint__alt(base_url)) return true;
     /* Check known domains */
     if (base_url && *base_url) {
         if (url_host_matches(base_url, "api.kimi.com") ||
@@ -136,15 +136,15 @@ bool is_kimi_family_endpoint(const char *base_url, const char *model) {
             url_host_matches(base_url, "moonshot.cn"))
             return true;
     }
-    if (model_name_is_kimi_family(model)) return true;
+    if (model_name_is_kimi_family__alt(model)) return true;
     return false;
 }
 
 /* Port of Python anthropic_adapter.py:_is_deepseek_anthropic_endpoint(). */
-bool anthropic_is_deepseek_endpoint(const char *base_url) {
+bool anthropic_is_deepseek_endpoint__alt(const char *base_url) {
     if (!base_url || !*base_url) return false;
     if (!url_host_matches(base_url, "api.deepseek.com")) return false;
-    char *norm = anthropic_normalize_base_url_text(base_url);
+    char *norm = anthropic_normalize_base_url_text__alt(base_url);
     if (!norm || !*norm) { free(norm); return false; }
     size_t len = strlen(norm);
     char *lower = malloc(len + 1);
@@ -159,8 +159,8 @@ bool anthropic_is_deepseek_endpoint(const char *base_url) {
 }
 
 /* Port of Python anthropic_adapter.py:_requires_bearer_auth(). */
-bool requires_bearer_auth(const char *base_url) {
-    char *norm = anthropic_normalize_base_url_text(base_url);
+bool requires_bearer_auth__alt(const char *base_url) {
+    char *norm = anthropic_normalize_base_url_text__alt(base_url);
     if (!norm || !*norm) { free(norm); return false; }
     size_t len = strlen(norm);
     char *lower = malloc(len + 1);
@@ -179,8 +179,8 @@ bool requires_bearer_auth(const char *base_url) {
 }
 
 /* Port of Python anthropic_adapter.py:_base_url_needs_context_1m_beta(). */
-bool anthropic_base_url_needs_1m_beta(const char *base_url) {
-    char *norm = anthropic_normalize_base_url_text(base_url);
+bool anthropic_base_url_needs_1m_beta__alt(const char *base_url) {
+    char *norm = anthropic_normalize_base_url_text__alt(base_url);
     if (!norm || !*norm) { free(norm); return false; }
     size_t len = strlen(norm);
     char *lower = malloc(len + 1);
@@ -194,8 +194,8 @@ bool anthropic_base_url_needs_1m_beta(const char *base_url) {
 }
 
 /* Port of Python anthropic_adapter.py:_is_minimax_anthropic_endpoint(). */
-bool anthropic_is_minimax_endpoint(const char *base_url) {
-    char *norm = anthropic_normalize_base_url_text(base_url);
+bool anthropic_is_minimax_endpoint__alt(const char *base_url) {
+    char *norm = anthropic_normalize_base_url_text__alt(base_url);
     if (!norm || !*norm) { free(norm); return false; }
     size_t len = strlen(norm);
     char *lower = malloc(len + 1);
@@ -213,8 +213,8 @@ bool anthropic_is_minimax_endpoint(const char *base_url) {
 }
 
 /* Port of Python anthropic_adapter.py:_is_azure_anthropic_endpoint(). */
-bool is_azure_anthropic_endpoint(const char *base_url) {
-    char *norm = anthropic_normalize_base_url_text(base_url);
+bool is_azure_anthropic_endpoint__alt(const char *base_url) {
+    char *norm = anthropic_normalize_base_url_text__alt(base_url);
     if (!norm || !*norm) { free(norm); return false; }
     size_t len = strlen(norm);
     char *lower = malloc(len + 1);
@@ -246,7 +246,7 @@ bool is_azure_anthropic_endpoint(const char *base_url) {
 }
 
 /* Port of Python anthropic_adapter.py:_is_bedrock_model_id(). */
-bool is_bedrock_model_id(const char *model_id) {
+bool is_bedrock_model_id__alt(const char *model_id) {
     if (!model_id || !*model_id) return false;
     /* Bedrock model IDs: anthropic.claude-* */
     if (strncmp(model_id, "anthropic.claude-", 17) == 0) return true;
@@ -259,7 +259,7 @@ bool is_bedrock_model_id(const char *model_id) {
 /* Port of Python anthropic_adapter.py:_resolve_positive_anthropic_max_tokens().
  * Duplicate definition of the provider_anthropic.c port (kept in
  * sync; the linker binds one). */
-int anthropic_resolve_positive_max_tokens(double value) {
+int anthropic_resolve_positive_max_tokens__alt(double value) {
     if (!isfinite(value)) return 0;
     double t = trunc(value);
     if (t <= 0.0) return 0;
@@ -267,11 +267,11 @@ int anthropic_resolve_positive_max_tokens(double value) {
     return (int)t;
 }
 
-/* Port of Python anthropic_adapter.py:is_claude_code_token_valid().
+/* Port of Python anthropic_adapter.py:is_claude_code_token_valid__alt().
  * Check if Claude Code credentials have a non-expired access token.
  * Takes a parsed JSON object of credentials and returns true if valid.
  */
-bool is_claude_code_token_valid(json_t *creds) {
+bool is_claude_code_token_valid__alt(json_t *creds) {
     if (!creds) return false;
 
     double expires_at = json_get_num(creds, "expiresAt", 0.0);

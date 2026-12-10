@@ -1749,7 +1749,7 @@ long cc_pure_find_last_assistant_message_idx(const json_t *messages, long head_e
 extern long cc_micro_find_turn_pair_end(json_t *messages, long user_idx);
 
 /* PoP: cc_ensure_last_user_message_in_tail @ agent/context_compressor.py:_ensure_last_user_message_in_tail */
-long cc_ensure_last_user_message_in_tail(const json_t *messages, long cut_idx,
+long cc_ensure_last_user_message_in_tail__alt(const json_t *messages, long cut_idx,
                                          long head_end) {
     long last_user_idx = cc_pure_find_last_user_message_idx(messages, head_end);
     if (last_user_idx < 0 || last_user_idx >= cut_idx) return cut_idx;
@@ -2064,7 +2064,7 @@ char *cc_ground_historical_task_snapshot(const char *summary,
 /* PoP: cc_ensure_last_n_user_messages_in_tail @ agent/context_compressor.py:_ensure_last_n_user_messages_in_tail */
 long cc_ensure_last_n_user_messages_in_tail(const json_t *messages, long cut_idx,
                                             long head_end, long n) {
-    if (n <= 1) return cc_ensure_last_user_message_in_tail(messages, cut_idx, head_end);
+    if (n <= 1) return cc_ensure_last_user_message_in_tail__alt(messages, cut_idx, head_end);
     if (!messages || messages->type != JSON_ARRAY) return cut_idx;
     long total = (long)json_len(messages);
     long *indices = malloc(sizeof(long) * (size_t)(total > 0 ? total : 1));

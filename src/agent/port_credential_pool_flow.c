@@ -357,7 +357,7 @@ long cp_next_priority(const json_t *entries) {
 }
 
 /* PoP: cp_is_manual_source @ agent/credential_pool.py:_is_manual_source */
-bool cp_is_manual_source(const char *source) {
+bool cp_is_manual_source__alt(const char *source) {
     char *s = cp_strip(source ? source : "");
     char *n = cp_lower(s);
     free(s);
@@ -542,7 +542,7 @@ bool cp_normalize_pool_priorities(const char *provider, json_t *entries) {
     size_t nm = 0, ns = 0;
     for (size_t i = 0; i < n; i++) {
         const char *src = cp_get_str(json_get(entries, i), "source", "");
-        if (cp_is_manual_source(src)) manual[nm++] = i;
+        if (cp_is_manual_source__alt(src)) manual[nm++] = i;
         else seeded[ns++] = i;
     }
     /* stable sort manual by priority */
@@ -608,7 +608,7 @@ bool cp_prune_stale_seeded_entries(cp_flow_io_t *io, json_t *entries,
     for (size_t i = 0; i < json_len(entries); i++) {
         json_t *e = json_get(entries, i);
         const char *src = cp_get_str(e, "source", "");
-        bool keep = cp_is_manual_source(src);
+        bool keep = cp_is_manual_source__alt(src);
         if (!keep && active_sources && active_sources->type == JSON_ARRAY) {
             for (size_t k = 0; k < json_len(active_sources); k++) {
                 json_t *a = json_get(active_sources, k);
@@ -938,7 +938,7 @@ json_t *cp_available_entries(cp_flow_io_t *io, bool clear_expired, bool refresh,
             json_t *pp = seam(io, "pool_is_per_profile", pp_args);
             bool per_profile = cp_truthy(pp);
             json_free(pp);
-            if (cp_is_manual_source(cp_get_str(entry, "source", "")) && !per_profile) {
+            if (cp_is_manual_source__alt(cp_get_str(entry, "source", "")) && !per_profile) {
                 json_t *da = cp_get(entry, "last_status_at");
                 double dead_at = cp_truthy(da) && da->type == JSON_NUMBER ? da->num_val : 0.0;
                 if (dead_at && now - dead_at > CP_DEAD_MANUAL_PRUNE_TTL_SECONDS) {

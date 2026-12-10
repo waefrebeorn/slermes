@@ -1167,7 +1167,7 @@ int parse_available_output_tokens_from_error(const char *error_msg) {
 /* ---- model_id_matches ---- */
 /* Port of Python model_metadata._model_id_matches(). */
 /* PoP: model_id_matches @ agent/model_metadata.py:_model_id_matches */
-bool model_id_matches(const char *candidate_id, const char *lookup_model) {
+bool model_id_matches__alt(const char *candidate_id, const char *lookup_model) {
     if (!candidate_id || !lookup_model) return false;
 
     /* Exact match */
@@ -2835,7 +2835,7 @@ static int probe_v1_models_list(http_t *h, const char *server_url,
         if (!m || m->type != JSON_OBJECT) continue;
         const char *mid = json_get_str(m, "id", "");
         if (!*mid) continue;
-        if (model_id_matches(mid, model)) {
+        if (model_id_matches__alt(mid, model)) {
             ctx = parse_model_ctx_from_json(m);
             break;
         }
@@ -2906,7 +2906,7 @@ int query_local_context_length(const char *model, const char *base_url, const ch
                         if (!m || m->type != JSON_OBJECT) continue;
                         const char *key = json_get_str(m, "key", "");
                         const char *mid = json_get_str(m, "id", "");
-                        if (model_id_matches(key, bare_model) || model_id_matches(mid, bare_model)) {
+                        if (model_id_matches__alt(key, bare_model) || model_id_matches__alt(mid, bare_model)) {
                             json_t *instances = json_obj_get(m, "loaded_instances");
                             if (instances && instances->type == JSON_ARRAY) {
                                 for (size_t j = 0; j < instances->c.count; j++) {
