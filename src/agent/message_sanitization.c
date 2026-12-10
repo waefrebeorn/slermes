@@ -36908,3 +36908,118 @@ char *cc373_should_seed_json(const json_t *fx) {
     int r = cc373_bool_field(fx, "stdin_tty") && cc373_bool_field(fx, "stdout_tty");
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch374: hermes_cli gateway_windows pure ---- */
+
+static const char *cc374_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc374_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc374_quote_cmd_json @ _quote_cmd_script_arg fx={value:str} */
+char *cc374_quote_cmd_json(const json_t *fx) {
+    const char *value = cc374_str_or_empty(json_obj_get(fx, "value"));
+    if (strchr(value, 13) || strchr(value, 10)) {
+        size_t cap = strlen(value) + 48;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap, "RAISED:refusing to quote value containing newline: %s", value);
+        return out;
+    }
+    if (!value[0]) return strdup("\"\"");
+    int needs = 0;
+    for (size_t i = 0; value[i]; i++) {
+        if (value[i] == ' ' || value[i] == 9 || value[i] == '"') needs = 1;
+    }
+    if (!needs) return strdup(value);
+    size_t cap = strlen(value) * 2 + 4;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    size_t n = 0;
+    out[n++] = '"';
+    for (size_t i = 0; value[i]; i++) {
+        if (value[i] == '"') out[n++] = '"';
+        out[n++] = value[i];
+    }
+    out[n++] = '"';
+    out[n] = 0;
+    return out;
+}
+
+/* PoP: cc374_quote_vbs_json @ _quote_vbs_string fx={value:str} */
+char *cc374_quote_vbs_json(const json_t *fx) {
+    const char *value = cc374_str_or_empty(json_obj_get(fx, "value"));
+    if (strchr(value, 13) || strchr(value, 10)) {
+        size_t cap = strlen(value) + 56;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap, "RAISED:refusing to quote VBScript value containing newline: %s", value);
+        return out;
+    }
+    size_t cap = strlen(value) * 2 + 4;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    size_t n = 0;
+    out[n++] = '"';
+    for (size_t i = 0; value[i]; i++) {
+        if (value[i] == '"') out[n++] = '"';
+        out[n++] = value[i];
+    }
+    out[n++] = '"';
+    out[n] = 0;
+    return out;
+}
+
+/* PoP: cc374_sanitize_filename_json @ _sanitize_filename fx={value:str} */
+char *cc374_sanitize_filename_json(const json_t *fx) {
+    const char *value = cc374_str_or_empty(json_obj_get(fx, "value"));
+    char *out = strdup(value);
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        unsigned char c = (unsigned char)out[i];
+        if (c < 0x20 || c == '<' || c == '>' || c == ':' || c == '"' ||
+            c == '/' || c == 92 || c == '|' || c == '?' || c == '*') {
+            out[i] = '_';
+        }
+    }
+    return out;
+}
+
+/* PoP: cc374_schtasks_encoding_json @ _schtasks_encoding
+ * fx = {preferred:str|null, raises:bool} (locale seam) */
+char *cc374_schtasks_encoding_json(const json_t *fx) {
+    if (cc374_bool_field(fx, "raises")) return strdup("utf-8");
+    const char *p = cc374_str_or_empty(json_obj_get(fx, "preferred"));
+    if (p[0]) return strdup(p);
+    return strdup("utf-8");
+}
+
+/* PoP: cc374_install_choice_json @ _install_choice_from_env
+ * fx = {name:str, env_value:str|null} (env seam; twin sets env) */
+char *cc374_install_choice_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "env_value");
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    const char *raw = cc374_str_or_empty(v);
+    char buf[256];
+    size_t len = strlen(raw);
+    size_t a = 0;
+    while (a < len && (raw[a] == ' ' || raw[a] == 9 || raw[a] == 10 || raw[a] == 13)) a++;
+    size_t b = len;
+    while (b > a && (raw[b - 1] == ' ' || raw[b - 1] == 9 || raw[b - 1] == 10 || raw[b - 1] == 13)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < sizeof buf - 1; i++) {
+        char ch = raw[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        buf[n++] = ch;
+    }
+    buf[n] = 0;
+    const char *on_set[5] = {"1", "true", "yes", "y", "on"};
+    const char *off_set[5] = {"0", "false", "no", "n", "off"};
+    for (int i = 0; i < 5; i++) if (strcmp(buf, on_set[i]) == 0) return strdup("True");
+    for (int i = 0; i < 5; i++) if (strcmp(buf, off_set[i]) == 0) return strdup("False");
+    return strdup("None");
+}
