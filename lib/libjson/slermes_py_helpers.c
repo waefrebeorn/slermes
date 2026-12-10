@@ -8,6 +8,8 @@
 
 #include "slermes_py_helpers.h"
 
+#include <stdarg.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -97,4 +99,82 @@ bool slermes_raised_string(const json_t *r) {
 
 bool slermes_raised_present(const json_t *r) {
     return r && r->type == JSON_OBJECT && json_obj_get(r, "__raise__") != NULL;
+}
+
+char *slermes_xsfv(const char *fmt, va_list ap) {
+    va_list ap2;
+    int n;
+    char *buf;
+    va_copy(ap2, ap);
+    n = vsnprintf(NULL, 0, fmt, ap);
+    if (n < 0) { va_end(ap2); return strdup(""); }
+    buf = malloc((size_t)n + 1);
+    if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
+    va_end(ap2);
+    return buf ? buf : strdup("");
+}
+
+char *slermes_xsf(const char *fmt, ...) {
+    va_list ap;
+    char *r;
+    va_start(ap, fmt);
+    r = slermes_xsfv(fmt, ap);
+    va_end(ap);
+    return r;
+}
+
+char *slermes_xfmtv(const char *fmt, va_list ap) {
+    va_list ap2;
+    int n;
+    char *buf;
+    va_copy(ap2, ap);
+    n = vsnprintf(NULL, 0, fmt, ap);
+    if (n < 0) { va_end(ap2); return NULL; }
+    buf = (char *)malloc((size_t)n + 1);
+    if (!buf) { va_end(ap2); return NULL; }
+    vsnprintf(buf, (size_t)n + 1, fmt, ap2);
+    va_end(ap2);
+    return buf;
+}
+
+char *slermes_xfmt(const char *fmt, ...) {
+    va_list ap;
+    char *buf;
+    int n;
+    va_start(ap, fmt);
+    n = vsnprintf(NULL, 0, fmt, ap);
+    va_end(ap);
+    if (n < 0) return NULL;
+    buf = (char *)malloc((size_t)n + 1);
+    if (!buf) return NULL;
+    va_start(ap, fmt);
+    vsnprintf(buf, (size_t)n + 1, fmt, ap);
+    va_end(ap);
+    return buf;
+}
+
+int slermes_json_number(const json_t *v, double *out) {
+    if (!v) return 0;
+    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
+    return 0;
+}
+
+int slermes_hexval(char c) {
+    if (c >= 48 && c <= 57) return c - 48;
+    if (c >= 97 && c <= 102) return c - 97 + 10;
+    if (c >= 65 && c <= 70) return c - 65 + 10;
+    return -1;
+}
+
+const char *slermes_json_typename(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return "NoneType";
+    switch (v->type) {
+    case JSON_BOOL:   return "bool";
+    case JSON_NUMBER: return v->num_val == (double)(long long)v->num_val ? "int" : "float";
+    case JSON_STRING: return "str";
+    case JSON_ARRAY:  return "list";
+    case JSON_OBJECT: return "dict";
+    default:          return "object";
+    }
 }

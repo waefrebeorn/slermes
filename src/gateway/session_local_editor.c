@@ -8,6 +8,7 @@
  * oracle), matching validate_servers' success path.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,18 +21,7 @@ static char *dupstr(const char *s) {
     return p;
 }
 
-static const char *type_name(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return "NoneType";
-    switch (v->type) {
-        case JSON_BOOL:   return "bool";
-        case JSON_NUMBER:
-            return v->num_val == (double)(long long)v->num_val ? "int" : "float";
-        case JSON_STRING: return "str";
-        case JSON_ARRAY:  return "list";
-        case JSON_OBJECT: return "dict";
-        default:          return "object";
-    }
-}
+static const char *type_name(const json_t *v) { return slermes_json_typename(v); }
 
 static json_t *ok_result(void) {
     json_t *o = json_object();

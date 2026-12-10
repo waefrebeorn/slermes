@@ -10,18 +10,14 @@
  * of this seam; fixtures exercise the pure canonicalization step.
  */
 #include "noc_w13_debugredac_c651e1.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static int hexval(unsigned char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int hexval(unsigned char c) { return slermes_hexval(c); }
 
 /* One urllib.parse.unquote_plus round (ASCII percent bytes; malformed kept). */
 static void unquote_plus_one(const char *in, char *out, size_t cap) {

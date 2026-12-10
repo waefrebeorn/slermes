@@ -8,6 +8,7 @@
  * PNG verification (a soft Pillow dependency) is injected as `png_verify_ok`.
  */
 #include "noc_w18_visiontool_49e404.h"
+#include "slermes_py_helpers.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -82,12 +83,7 @@ const char *w18_visiontool_49e404_unsupported_inline_image_media_type(const char
     return result;
 }
 
-static int vis_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int vis_hexval(char c) { return slermes_hexval(c); }
 static const char *vis_brand_has(const unsigned char *b, size_t n, const char *const *set, size_t nset) {
     for (size_t i = 0; i + 4 <= n; i += 4)
         for (size_t k = 0; k < nset; ++k)

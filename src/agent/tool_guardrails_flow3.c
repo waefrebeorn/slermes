@@ -64,6 +64,7 @@
  * =========================================================================== */
 
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -190,19 +191,7 @@ static json_t *tg3_mkraise(const char *kind, const char *msg)
     return o;
 }
 static char *tg3_xfmt(const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    int n = vsnprintf(NULL, 0, fmt, ap);
-    va_end(ap);
-    if (n < 0) return NULL;
-    char *buf = (char *)malloc((size_t)n + 1);
-    if (!buf) return NULL;
-    va_start(ap, fmt);
-    vsnprintf(buf, (size_t)n + 1, fmt, ap);
-    va_end(ap);
-    return buf;
-}
+{ va_list ap; char *r; va_start(ap, fmt); r = slermes_xfmtv(fmt, ap); va_end(ap); return r; }
 
 /* Python repr() of a str, as str(KeyError(code)) renders it: use double
  * quotes only when the value holds a single quote but no double quote, and

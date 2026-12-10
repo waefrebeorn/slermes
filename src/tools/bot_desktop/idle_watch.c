@@ -12,17 +12,13 @@
  * function of the limit, the current idle age and the launcher's own argv.
  */
 #include <math.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w25_idlewatch_8d8b25.h"
 
 /* Python's numeric view of a JSON value: int/float/bool; None is none of them. */
-static int iw_num(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int iw_num(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 json_t *w25_idlewatch_8d8b25_next_check_in(const json_t *req) {
     const json_t *v_idle, *v_def;

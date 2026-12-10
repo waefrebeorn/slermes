@@ -40,6 +40,7 @@
  * the Python type alongside the value (``value_type``: "int" or "float").
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w32_hostedroom_be7d8d_p1.h"
@@ -64,12 +65,7 @@ static int hpd_truthy(const json_t *v) {
 }
 
 /* Python's numeric view: an int, a float or a bool; None is none of those. */
-static int hpd_number(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int hpd_number(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 static const char *hpd_str(const json_t *v) {
     if (v && v->type == JSON_STRING && v->str_val) return v->str_val;

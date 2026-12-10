@@ -523,12 +523,7 @@ static unsigned long le32(const unsigned char *p) {
     return (unsigned long)p[0] | ((unsigned long)p[1] << 8)
          | ((unsigned long)p[2] << 16) | ((unsigned long)p[3] << 24);
 }
-static int hexval(unsigned char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int hexval(unsigned char c) { return slermes_hexval(c); }
 /* file.read(n) seam: hex-encoded bytes -> malloc'd buffer. Returns a raise
  * descriptor on a scripted exception, else NULL (buffer handed out). */
 static json_t *pe_read(mdf_io_t *io, const char *path, int n,

@@ -86,19 +86,7 @@ static long long cc3_int(const json_t *v) { return (long long)cc3_num(v); }
 
 /* ── formatting helpers ── */
 static char *cc3_xfmt(const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    int n = vsnprintf(NULL, 0, fmt, ap);
-    va_end(ap);
-    if (n < 0) return NULL;
-    char *buf = (char *)malloc((size_t)n + 1);
-    if (!buf) return NULL;
-    va_start(ap, fmt);
-    vsnprintf(buf, (size_t)n + 1, fmt, ap);
-    va_end(ap);
-    return buf;
-}
+{ va_list ap; char *r; va_start(ap, fmt); r = slermes_xfmtv(fmt, ap); va_end(ap); return r; }
 
 static json_t *cc3_s(char *buf) { json_t *j = json_string(buf ? buf : ""); free(buf); return j; }
 

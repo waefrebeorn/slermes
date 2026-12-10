@@ -6,6 +6,7 @@
  * PoP: w8_approvalans_fc15b6_skip_continuations @ tools/approval_ansi_c.py:_skip_continuations
  */
 #include "noc_w8_approvalans_fc15b6.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,12 +29,7 @@ static void bcodepoint(buf_t *b, unsigned cp) {
     else if (cp < 0x10000) { bput(b, (char)(0xE0 | (cp >> 12))); bput(b, (char)(0x80 | ((cp >> 6) & 0x3F))); bput(b, (char)(0x80 | (cp & 0x3F))); }
     else { bput(b, (char)(0xF0 | (cp >> 18))); bput(b, (char)(0x80 | ((cp >> 12) & 0x3F))); bput(b, (char)(0x80 | ((cp >> 6) & 0x3F))); bput(b, (char)(0x80 | (cp & 0x3F))); }
 }
-static int hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int hexval(char c) { return slermes_hexval(c); }
 static int is_surrogate(unsigned c) { return c >= 0xD800 && c <= 0xDFFF; }
 
 /* _ESCAPE_RE.sub(_decode_escape, body) then split at first NUL. */

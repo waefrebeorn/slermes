@@ -110,12 +110,7 @@ static int strncasecmp_generic(const char *a, const char *b, size_t n)
 }
 
 static int hexval(unsigned char c)
-{
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+{ return slermes_hexval(c); }
 
 /* urllib.parse.parse_qs value decoding (percent + '+' -> space). */
 static char *pct_decode(const char *s, size_t n)

@@ -473,12 +473,7 @@ static char *rf_utf8_decode_replace(const unsigned char *b, size_t n) {
     return o;
 }
 
-static int rf_hexval(unsigned char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int rf_hexval(unsigned char c) { return slermes_hexval(c); }
 
 /* urllib.parse.unquote_plus (UTF-8, errors='replace'). */
 static char *rf_unquote_plus(const char *s) {

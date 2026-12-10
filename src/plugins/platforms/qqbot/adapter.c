@@ -91,12 +91,7 @@ static int ends_with(const char *s, const char *suffix) {
     return b <= a && !strcmp(s + a - b, suffix);
 }
 
-static int hexval(int c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int hexval(int c) { return slermes_hexval(c); }
 
 static unsigned char *hex2bin(const char *hex, size_t *out_len) {
     size_t n, i;

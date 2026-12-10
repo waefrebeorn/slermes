@@ -78,14 +78,7 @@ static bool ft2_jtruth(const json_t *v) {
 }
 static bool ft2_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool ft2_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
-static char *ft2_xsf(const char *fmt, ...) {
-    va_list ap, ap2; va_start(ap, fmt); va_copy(ap2, ap);
-    int n = vsnprintf(NULL, 0, fmt, ap); va_end(ap);
-    if (n < 0) { va_end(ap2); return strdup(""); }
-    char *buf = malloc((size_t)n + 1);
-    if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
-    va_end(ap2); return buf ? buf : strdup("");
-}
+static char *ft2_xsf(const char *fmt, ...) { va_list ap; char *r; va_start(ap, fmt); r = slermes_xsfv(fmt, ap); va_end(ap); return r; }
 static void ft2_set_str(json_t *o, const char *k, const char *v) {
     json_set(o, k, json_string(v ? v : ""));
 }

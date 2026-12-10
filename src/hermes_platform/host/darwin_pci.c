@@ -14,6 +14,7 @@
  * (class-code >> 16 == 0x03) and the "vendor & 0xffff:04x" spelling.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w25_darwinpci_ff026b.h"
@@ -62,12 +63,7 @@ json_t *w25_darwinpci_ff026b_data_int(const json_t *hex) {
     return json_number((double)acc);
 }
 
-static int dp_value(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int dp_value(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 json_t *w25_darwinpci_ff026b_format_vendor(const json_t *value) {
     char buf[16];

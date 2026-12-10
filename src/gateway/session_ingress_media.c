@@ -5,15 +5,11 @@
  * PoP: w17_sessioning_a01966_admission_media_references @ gateway/session_ingress_media.py:admission_media_references
  */
 #include "noc_w17_sessioning_a01966.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <string.h>
 
-static int s_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int s_hexval(char c) { return slermes_hexval(c); }
 
 /* Decode a hex string into out (up to cap bytes); return the byte count. */
 static size_t s_hexdecode(const char *hex, unsigned char *out, size_t cap) {

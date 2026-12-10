@@ -436,12 +436,7 @@ static void nc_quote_into(sb_t *b, const char *s) {
     }
 }
 
-static int nc_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int nc_hexval(char c) { return slermes_hexval(c); }
 
 /* urllib.parse.unquote: invalid escapes stay literal, bytes decode as UTF-8
  * with undecodable sequences replaced. */

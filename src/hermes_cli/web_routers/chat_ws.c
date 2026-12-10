@@ -23,6 +23,7 @@
  * broadcast fan-out, and the /api/pty marker state.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -137,12 +138,7 @@ static int cw_utf8_valid(const unsigned char *s, size_t n) {
     return 1;
 }
 
-static int cw_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int cw_hexval(char c) { return slermes_hexval(c); }
 
 /* "6869" -> two bytes.  Returns 0 on odd length or a non-hex digit. */
 static int cw_hex_decode(const char *hex, unsigned char **out, size_t *n) {

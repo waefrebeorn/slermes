@@ -81,12 +81,7 @@ static int ms_truthy(const json_t *v)
 { return slermes_json_truthy(v); }
 
 static int ms_num(const json_t *v, double *out)
-{
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+{ return slermes_json_number(v, out); }
 
 /* Python str() over the scalar shapes a value can hold. */
 static char *ms_pystr(const json_t *v)

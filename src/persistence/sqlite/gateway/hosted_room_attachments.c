@@ -39,12 +39,7 @@
 
 static int w30_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-static int w30_num(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int w30_num(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 /* Python str() over the scalars a row or payload element can hold. */
 static char *w30_str_of(const json_t *v) {

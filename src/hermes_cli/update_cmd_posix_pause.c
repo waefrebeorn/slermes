@@ -36,6 +36,7 @@
  * its token mutations, the replay environment cleanup and the adopted-pid rule.
  */
 #include <stdarg.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,12 +62,7 @@ static int pp_truthy(const json_t *v) {
 }
 
 /* Python's numeric view: an int, a float or a bool. */
-static int pp_number(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int pp_number(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 /* The string value of a JSON string, else NULL. */
 static const char *pp_text(const json_t *v) {

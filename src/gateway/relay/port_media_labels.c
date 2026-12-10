@@ -3,6 +3,7 @@
  */
 
 #include "port_media_labels.h"
+#include "slermes_py_helpers.h"
 #include "port_aux_outcome_event.h"
 #include "../lib/libcrypto/crypto.h"
 
@@ -22,12 +23,7 @@ static char *ml_strndup(const char *s, size_t n)
 }
 
 static int ml_hexval(int c)
-{
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+{ return slermes_hexval(c); }
 
 /* RFC 2231 extended value decode: percent-decode, then interpret the octets
  * as `charset` and re-emit as UTF-8. iso-8859-1/latin-1 bytes (<0x100) expand

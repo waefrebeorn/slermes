@@ -7,6 +7,7 @@
  * PoP: w19_doctor_60f499_newest_mtime_ns @ persistence/sqlite/admin/_doctor.py:_newest_mtime_ns
  */
 #include "noc_w19_doctor_60f499.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,12 +31,7 @@ static json_t *json_printf_string(const char *fmt, const char *a, const char *b)
     return out;
 }
 
-static int hex_val(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int hex_val(char c) { return slermes_hexval(c); }
 
 /* Decode hex text into bytes; returns the number of bytes decoded (stops at the first
  * malformed pair), never more than `cap`. */

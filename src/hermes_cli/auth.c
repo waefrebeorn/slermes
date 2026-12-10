@@ -4,6 +4,7 @@
  */
 
 #include "hermes_logger.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include "libcrypto/crypto.h"
 #include "libcredentialfiles/credential_files.h"
@@ -1133,12 +1134,7 @@ bool auth_nous_billing_scope_json(const json_t *fx) {
     return false;
 }
 
-static int auth_hexval(int c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int auth_hexval(int c) { return slermes_hexval(c); }
 static size_t auth_hex_decode(const char *hex, unsigned char *out, size_t outsz) {
     size_t n = 0;
     if (!hex) return 0;

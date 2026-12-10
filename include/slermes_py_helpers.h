@@ -53,6 +53,27 @@ bool slermes_raised_string(const json_t *r);
 /* True when r is an object containing a __raise__ key of any type. */
 bool slermes_raised_present(const json_t *r);
 
+/* malloc'd printf-style string; empty string on any failure. */
+char *slermes_xsf(const char *fmt, ...);
+
+/* va_list core of slermes_xsf (C11 callers cannot forward ...). */
+char *slermes_xsfv(const char *fmt, va_list ap);
+
+/* malloc'd printf-style string; NULL on any failure. */
+char *slermes_xfmt(const char *fmt, ...);
+
+/* va_list core of slermes_xfmt (C11 callers cannot forward ...). */
+char *slermes_xfmtv(const char *fmt, va_list ap);
+
+/* JSON number/bool -> double; 1 on conversion, 0 otherwise. */
+int slermes_json_number(const json_t *v, double *out);
+
+/* Hex digit value, or -1. */
+int slermes_hexval(char c);
+
+/* Python type name of a JSON value ("NoneType"/"bool"/"int"/"float"/...). */
+const char *slermes_json_typename(const json_t *v);
+
 #ifdef __cplusplus
 }
 #endif

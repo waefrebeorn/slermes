@@ -74,12 +74,7 @@ static char *dt_strndup(const char *s, size_t n) {
 static int dt_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python's numeric view: int, float and bool are numbers; None is not. */
-static int dt_number(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int dt_number(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 /* str(): None -> "None", True/False, integral numbers without a ".0", strings
  * verbatim.  libjson carries one number type, so an integral JSON number is

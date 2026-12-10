@@ -10,6 +10,7 @@
  * so this translation unit is self-contained for the allowlist operator scan.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w8_approvalflo_1e3a51.h"
 #include <ctype.h>
 #include <stdarg.h>
@@ -34,12 +35,7 @@ static void fl_bcodepoint(fl_buf_t *b, unsigned cp) {
     else if (cp < 0x10000) { fl_bput(b, (char)(0xE0 | (cp >> 12))); fl_bput(b, (char)(0x80 | ((cp >> 6) & 0x3F))); fl_bput(b, (char)(0x80 | (cp & 0x3F))); }
     else { fl_bput(b, (char)(0xF0 | (cp >> 18))); fl_bput(b, (char)(0x80 | ((cp >> 12) & 0x3F))); fl_bput(b, (char)(0x80 | ((cp >> 6) & 0x3F))); fl_bput(b, (char)(0x80 | (cp & 0x3F))); }
 }
-static int fl_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int fl_hexval(char c) { return slermes_hexval(c); }
 static int fl_is_surrogate(unsigned c) { return c >= 0xD800 && c <= 0xDFFF; }
 
 /* _ESCAPE_RE.sub(_decode_escape, body) then split at first NUL. */

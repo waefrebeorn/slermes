@@ -21,6 +21,7 @@
  * PoP tags name the upstream symbol each function ports.
  */
 #include <stddef.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,12 +36,7 @@
 
 /* PoP: db_hex @ persistence/sqlite/_state/dbfile.py:module (fixture codec)
  * Lowercase hex -> bytes; "" decodes to 0 bytes.  -1 on odd length / bad digit. */
-static int db_hexv(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int db_hexv(char c) { return slermes_hexval(c); }
 
 static int db_hex(const char *hex, unsigned char **out, size_t *len) {
     size_t n = hex ? strlen(hex) : 0, i;

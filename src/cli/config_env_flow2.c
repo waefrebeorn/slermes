@@ -159,14 +159,7 @@ static bool ce3_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
 static const json_t *ce3_get(const json_t *o, const char *k) {
     return (o && o->type == JSON_OBJECT && k) ? json_obj_get(o, k) : NULL;
 }
-static char *ce3_xsf(const char *fmt, ...) {
-    va_list ap, ap2; va_start(ap, fmt); va_copy(ap2, ap);
-    int n = vsnprintf(NULL, 0, fmt, ap); va_end(ap);
-    if (n < 0) { va_end(ap2); return strdup(""); }
-    char *buf = malloc((size_t)n + 1);
-    if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
-    va_end(ap2); return buf ? buf : strdup("");
-}
+static char *ce3_xsf(const char *fmt, ...) { va_list ap; char *r; va_start(ap, fmt); r = slermes_xsfv(fmt, ap); va_end(ap); return r; }
 /* Python str() projection for the fixture domain (scalars only; containers are
  * outside the domain — str(dict/list) repr is not modeled). Integral numbers
  * format as ints (libjson has no int/float identity). */

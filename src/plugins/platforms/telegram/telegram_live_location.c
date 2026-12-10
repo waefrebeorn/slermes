@@ -12,6 +12,7 @@
  * table of tracked shares looks like afterwards.
  */
 #include <math.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -40,12 +41,7 @@ static int ll_truthy(const json_t *v) {
 }
 
 /* A numeric value, or 0 when the fixture did not give one. */
-static int ll_number(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int ll_number(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 /* Python str() over the shapes a chat/message id can hold. */
 static void ll_str(const json_t *v, char *out, size_t cap) {

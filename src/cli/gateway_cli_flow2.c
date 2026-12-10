@@ -111,14 +111,7 @@ static bool gc2_is_num(const json_t *v) { return v && v->type == JSON_NUMBER; }
 static const char *gc2_jstr(const json_t *v) {
     return (gc2_is_str(v) && v->str_val) ? v->str_val : NULL;
 }
-static char *gc2_xsf(const char *fmt, ...) {
-    va_list ap, ap2; va_start(ap, fmt); va_copy(ap2, ap);
-    int n = vsnprintf(NULL, 0, fmt, ap); va_end(ap);
-    if (n < 0) { va_end(ap2); return strdup(""); }
-    char *buf = malloc((size_t)n + 1);
-    if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
-    va_end(ap2); return buf ? buf : strdup("");
-}
+static char *gc2_xsf(const char *fmt, ...) { va_list ap; char *r; va_start(ap, fmt); r = slermes_xsfv(fmt, ap); va_end(ap); return r; }
 static char *gc2_py_float_str(double d) {
     if (d == (double)(long long)d) return gc2_xsf("%.0f", d);
     char buf[64];

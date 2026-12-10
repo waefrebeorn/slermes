@@ -281,12 +281,7 @@ static char *sig_slice(const char *s, size_t cap_cp) {
     if (o) { memcpy(o, s, i); o[i] = '\0'; }
     return o;
 }
-static int sig_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int sig_hexval(char c) { return slermes_hexval(c); }
 /* urllib.parse.unquote for the ASCII %XX (<0x80) domain; '+' stays '+'. */
 static char *sig_unquote(const char *s) {
     if (!s) s = "";

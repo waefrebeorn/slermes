@@ -61,12 +61,7 @@ static const char *zc_field(const json_t *obj, const char *key) {
 }
 
 /* Python's numeric view: int, float or bool; None is none of those. */
-static int zc_num(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int zc_num(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 static int zc_space(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

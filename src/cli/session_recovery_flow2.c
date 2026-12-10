@@ -45,6 +45,7 @@
 #define _GNU_SOURCE
 #endif
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
@@ -71,14 +72,7 @@ static bool sr2_is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }
 static const json_t *sr2_get(const json_t *o, const char *k) {
     return (o && o->type == JSON_OBJECT && k) ? json_obj_get(o, k) : NULL;
 }
-static char *sr2_xsf(const char *fmt, ...) {
-    va_list ap, ap2; va_start(ap, fmt); va_copy(ap2, ap);
-    int n = vsnprintf(NULL, 0, fmt, ap); va_end(ap);
-    if (n < 0) { va_end(ap2); return strdup(""); }
-    char *buf = malloc((size_t)n + 1);
-    if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
-    va_end(ap2); return buf ? buf : strdup("");
-}
+static char *sr2_xsf(const char *fmt, ...) { va_list ap; char *r; va_start(ap, fmt); r = slermes_xsfv(fmt, ap); va_end(ap); return r; }
 /* Python str() for the fixture domain: scalars only, integral numbers as ints. */
 static char *sr2_str_of(const json_t *v) {
     if (!v || v->type == JSON_NULL) return strdup("None");

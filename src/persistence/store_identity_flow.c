@@ -603,12 +603,7 @@ typedef struct { const char *p; int depth; } si_jp_t;
 static void si_jp_ws(si_jp_t *j) {
     while (*j->p == ' ' || *j->p == '\t' || *j->p == '\n' || *j->p == '\r') j->p++;
 }
-static int si_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int si_hexval(char c) { return slermes_hexval(c); }
 static bool si_jp_string(si_jp_t *j, char **out) {
     if (*j->p != '"') return false;
     j->p++;

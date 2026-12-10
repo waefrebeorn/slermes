@@ -13,6 +13,7 @@
  * the process environment. All exports are w8_clirender_3bf599_ prefixed.
  */
 #include "noc_w8_clirender_3bf599.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -28,12 +29,7 @@ static char *cr_strdup_n(const char *s, size_t n) {
 static char *cr_strdup(const char *s) {
     return cr_strdup_n(s ? s : "", strlen(s ? s : ""));
 }
-static int cr_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int cr_hexval(char c) { return slermes_hexval(c); }
 /* strip leading/trailing ASCII whitespace, then lstrip('#'), then expand #RGB */
 static int cr_hex_digits(const char *hex_str, char out[6]) {
     const char *p = hex_str ? hex_str : "";

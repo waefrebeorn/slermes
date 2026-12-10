@@ -523,12 +523,7 @@ static void fo_splitext(const char *p, char **root, char **ext) {
 
 typedef struct { unsigned char *data; size_t len; } fo_bytes;
 
-static int fo_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int fo_hexval(char c) { return slermes_hexval(c); }
 
 /* bytes.fromhex on a whitespace-free string: even length + hex digits. */
 static fo_bytes fo_bytes_fromhex(const char *s, int *ok) {

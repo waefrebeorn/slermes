@@ -10,6 +10,7 @@
  * mirrors array("h").frombytes / .tobytes on a little-endian host.
  */
 #include "noc_w18_transcripti_9f815d.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <stdlib.h>
@@ -68,12 +69,7 @@ static char *byt_hex(const byt_t *b) {
     return out;
 }
 
-static int hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int hexval(char c) { return slermes_hexval(c); }
 static unsigned char *hex_decode(const char *s, size_t *n) {
     size_t len = strlen(s);
     size_t nb = len / 2;

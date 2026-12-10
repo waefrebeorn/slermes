@@ -46,6 +46,7 @@
  *   - agent/bedrock_adapter._resolve_inference_profile_model_id (network).
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -94,12 +95,7 @@ static int amc_blank(const char *s) {
 }
 
 /* Python's numeric view: int/float/bool; None is none of those. */
-static int amc_number(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int amc_number(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 /* Python '==' over the JSON shapes this module compares (absent == null). */
 static int amc_eq(const json_t *a, const json_t *b) {

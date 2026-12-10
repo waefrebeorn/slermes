@@ -58,18 +58,7 @@ static const char *rd3_str(const json_t *v) {
     return (rd3_is_str(v) && v->str_val) ? v->str_val : NULL;
 }
 
-static char *rd3_xsf(const char *fmt, ...) {
-    va_list ap, ap2;
-    va_start(ap, fmt);
-    va_copy(ap2, ap);
-    int n = vsnprintf(NULL, 0, fmt, ap);
-    va_end(ap);
-    if (n < 0) { va_end(ap2); return strdup(""); }
-    char *buf = malloc((size_t)n + 1);
-    if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
-    va_end(ap2);
-    return buf ? buf : strdup("");
-}
+static char *rd3_xsf(const char *fmt, ...) { va_list ap; char *r; va_start(ap, fmt); r = slermes_xsfv(fmt, ap); va_end(ap); return r; }
 
 static json_t *rd3_call(const rd3_seams_t *s, const char *name, const json_t *args) {
     return s->call(s->ctx, name, args);

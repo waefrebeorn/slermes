@@ -44,12 +44,7 @@ static const char *w34_str(const json_t *v) {
 static int w34_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python's numeric view of a JSON value. */
-static int w34_number(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int w34_number(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 static int w34_is_ws(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
@@ -388,12 +383,7 @@ json_t *w34_webserverl_f96a1a_port_in_use_hint(const json_t *req) {
 
 /* --------------------------------------------------- trusted proxy allow-list */
 
-static int w34_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int w34_hexval(char c) { return slermes_hexval(c); }
 
 /* Strict dotted quad: four decimal fields 0..255, no leading zeros. */
 static int w34_parse_ipv4(const char *s, unsigned long *out) {

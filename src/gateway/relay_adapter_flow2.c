@@ -176,19 +176,7 @@ static const char *ra2_msg(const json_t *r)
 static json_t *ra2_mkraise(const char *kind, const char *msg)
 { return slermes_raise_spec_s(kind, msg); }
 static char *ra2_xfmt(const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    int n = vsnprintf(NULL, 0, fmt, ap);
-    va_end(ap);
-    if (n < 0) return NULL;
-    char *buf = (char *)malloc((size_t)n + 1);
-    if (!buf) return NULL;
-    va_start(ap, fmt);
-    vsnprintf(buf, (size_t)n + 1, fmt, ap);
-    va_end(ap);
-    return buf;
-}
+{ va_list ap; char *r; va_start(ap, fmt); r = slermes_xfmtv(fmt, ap); va_end(ap); return r; }
 
 /* parent table: every builtin Exception subclass walks to Exception; the
  * BaseException trio (and CancelledError) walk to BaseException ONLY. */

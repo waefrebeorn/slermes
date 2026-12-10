@@ -326,19 +326,7 @@ static int au2_caught_by(const char *kind, const char *const *names, size_t n)
 
 /* malloc'd printf-style string builder */
 static char *au2_xfmt(const char *fmt, ...)
-{
-    va_list ap;
-    va_start(ap, fmt);
-    int n = vsnprintf(NULL, 0, fmt, ap);
-    va_end(ap);
-    if (n < 0) return NULL;
-    char *buf = (char *)malloc((size_t)n + 1);
-    if (!buf) return NULL;
-    va_start(ap, fmt);
-    vsnprintf(buf, (size_t)n + 1, fmt, ap);
-    va_end(ap);
-    return buf;
-}
+{ va_list ap; char *r; va_start(ap, fmt); r = slermes_xfmtv(fmt, ap); va_end(ap); return r; }
 
 /* ---- universal seam call ----
  * args OWNED by the caller (built fresh), borrowed by the dispatcher, freed

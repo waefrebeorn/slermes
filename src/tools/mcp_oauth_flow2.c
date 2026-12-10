@@ -664,12 +664,7 @@ static void mo2_decode_bytes(mo2_sb *b, const unsigned char *buf, size_t n) {
     }
 }
 
-static int mo2_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int mo2_hexval(char c) { return slermes_hexval(c); }
 
 static char *mo2_unquote_plus(const char *s) {
     mo2_sb b; mo2_sb_init(&b);

@@ -16,6 +16,7 @@
  * pending admission already covers the route.
  */
 #include <math.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,12 +36,7 @@ static int rh_truthy(const json_t *v) {
     return 0;
 }
 
-static int rh_num(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int rh_num(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 /* Python '==': absent and null are the same value, True == 1, 1 == 1.0. */
 static int rh_equal(const json_t *a, const json_t *b) {

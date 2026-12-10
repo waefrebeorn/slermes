@@ -46,12 +46,7 @@ static int st_present(const json_t *v) { return v && v->type != JSON_NULL; }
 
 static int st_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-static int st_number(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL)   { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int st_number(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 static const char *st_cstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;

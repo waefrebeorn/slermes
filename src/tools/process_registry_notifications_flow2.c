@@ -74,14 +74,7 @@ static bool prn2_jtruth(const json_t *v) {
 static bool prn2_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static bool prn2_is_str(const json_t *v) { return v && v->type == JSON_STRING; }
 static bool prn2_is_arr(const json_t *v) { return v && v->type == JSON_ARRAY; }
-static char *prn2_xsf(const char *fmt, ...) {
-    va_list ap, ap2; va_start(ap, fmt); va_copy(ap2, ap);
-    int n = vsnprintf(NULL, 0, fmt, ap); va_end(ap);
-    if (n < 0) { va_end(ap2); return strdup(""); }
-    char *buf = malloc((size_t)n + 1);
-    if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
-    va_end(ap2); return buf ? buf : strdup("");
-}
+static char *prn2_xsf(const char *fmt, ...) { va_list ap; char *r; va_start(ap, fmt); r = slermes_xsfv(fmt, ap); va_end(ap); return r; }
 
 /* ── universal seam ── */
 typedef struct prn2_seams {

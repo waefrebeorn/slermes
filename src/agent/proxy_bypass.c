@@ -144,12 +144,7 @@ static void pb_split_host_port(const char *value, pb_hp *res) {
 static void pb_hp_free(pb_hp *h) { free(h->host); h->host = NULL; }
 
 /* ---------------- IP parse / matching ---------------- */
-static int pb_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int pb_hexval(char c) { return slermes_hexval(c); }
 static int pb_parse_ipv4(const char *s, pb_ip *out) {
     if (!s) return 0;
     unsigned int v[4]; int idx = 0; const char *p = s;

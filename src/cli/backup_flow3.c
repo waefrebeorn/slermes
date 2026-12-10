@@ -81,14 +81,7 @@ static size_t bk3_len(const json_t *v) { return (bk3_is_arr(v) || bk3_is_obj(v))
 static const json_t *bk3_at(const json_t *v, size_t i) {
     return (bk3_is_arr(v) && i < v->c.count) ? v->c.items[i] : NULL;
 }
-static char *bk3_xsf(const char *fmt, ...) {
-    va_list ap, ap2; va_start(ap, fmt); va_copy(ap2, ap);
-    int n = vsnprintf(NULL, 0, fmt, ap); va_end(ap);
-    if (n < 0) { va_end(ap2); return strdup(""); }
-    char *buf = malloc((size_t)n + 1);
-    if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
-    va_end(ap2); return buf ? buf : strdup("");
-}
+static char *bk3_xsf(const char *fmt, ...) { va_list ap; char *r; va_start(ap, fmt); r = slermes_xsfv(fmt, ap); va_end(ap); return r; }
 
 /* ---- exception model (FULL builtin parent hierarchy, py3.14) ---- */
 static const char *bk3_raise_class(const json_t *r) {

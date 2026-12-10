@@ -47,17 +47,7 @@ static json_t *ba_raise(const char *type, const char *msg) {
 
 static int ba_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-static const char *ba_typename(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return "NoneType";
-    switch (v->type) {
-        case JSON_BOOL:   return "bool";
-        case JSON_NUMBER: return v->num_val == (double)(long long)v->num_val ? "int" : "float";
-        case JSON_STRING: return "str";
-        case JSON_ARRAY:  return "list";
-        case JSON_OBJECT: return "dict";
-        default: return "object";
-    }
-}
+static const char *ba_typename(const json_t *v) { return slermes_json_typename(v); }
 
 static json_t *ba_attr_error(const json_t *v, const char *attr) {
     char msg[160];

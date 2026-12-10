@@ -213,18 +213,7 @@ static bool te2_is_true(const json_t *v) {
     return v && v->type == JSON_BOOL && v->bool_val;
 }
 
-static char *te2_xsf(const char *fmt, ...) {
-    va_list ap, ap2;
-    va_start(ap, fmt);
-    va_copy(ap2, ap);
-    int n = vsnprintf(NULL, 0, fmt, ap);
-    va_end(ap);
-    if (n < 0) { va_end(ap2); return strdup(""); }
-    char *buf = malloc((size_t)n + 1);
-    if (buf) vsnprintf(buf, (size_t)n + 1, fmt, ap2);
-    va_end(ap2);
-    return buf ? buf : strdup("");
-}
+static char *te2_xsf(const char *fmt, ...) { va_list ap; char *r; va_start(ap, fmt); r = slermes_xsfv(fmt, ap); va_end(ap); return r; }
 
 typedef struct { char *p; size_t len, cap; } te2_buf;
 static void te2_binit(te2_buf *b) { b->p = NULL; b->len = 0; b->cap = 0; }

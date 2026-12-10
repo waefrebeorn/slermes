@@ -32,12 +32,7 @@ static char *ai_dup(const char *s) {
 
 static int ai_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-static int ai_hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int ai_hexval(char c) { return slermes_hexval(c); }
 
 /* urllib.parse.unquote: %XX -> byte, invalid escapes kept verbatim, UTF-8 passes
  * through as-is (the oracle compares decoded strings, not code points). */

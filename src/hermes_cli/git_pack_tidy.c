@@ -9,6 +9,7 @@
  * ported verbatim, including the "last hit first" search order.
  */
 #include "noc_w10_gitpackti_d631c8.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,12 +51,7 @@ int w10_gitpackti_d631c8_is_redundant(const struct json_t *oids, const struct js
     return 1;
 }
 
-static int hexval(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int hexval(char c) { return slermes_hexval(c); }
 /* Decode a hex string into a malloc'd byte buffer; sets *n. Returns NULL on odd/invalid hex. */
 static unsigned char *hexdecode(const char *hex, size_t *n) {
     if (!hex) return NULL;

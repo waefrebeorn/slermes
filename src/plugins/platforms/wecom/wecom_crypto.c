@@ -102,12 +102,7 @@ static char *wc20_hex_encode(const unsigned char *data, size_t n) {
     return out;
 }
 
-static int wc20_hex_val(char c) {
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
+static int wc20_hex_val(char c) { return slermes_hexval(c); }
 
 /* "hex" spec field -> malloc'd bytes; NULL on odd/invalid input. */
 static unsigned char *wc20_hex_decode(const char *hex, size_t *out_len) {

@@ -1,5 +1,6 @@
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -38,17 +39,7 @@ static int cm_is_raise(const json_t *r) {
     return r && r->type == JSON_OBJECT && json_obj_get(r, "__raise__") != NULL;
 }
 
-static const char *cm_typename(const json_t *v) {
-    if (!v || v->type == JSON_NULL) return "NoneType";
-    switch (v->type) {
-        case JSON_BOOL:   return "bool";
-        case JSON_NUMBER: return v->num_val == (double)(long long)v->num_val ? "int" : "float";
-        case JSON_STRING: return "str";
-        case JSON_ARRAY:  return "list";
-        case JSON_OBJECT: return "dict";
-        default: return "object";
-    }
-}
+static const char *cm_typename(const json_t *v) { return slermes_json_typename(v); }
 
 static json_t *cm_raise(const char *type, const char *msg) {
     json_t *e = json_object();

@@ -57,6 +57,7 @@
  * Everything here is a pure function of the values it is handed.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -145,12 +146,7 @@ static void gt_replace_str(char **dst, const char *src) {
 }
 
 /* An int/float/bool as a number; None is none of those. */
-static int gt_number_view(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL)   { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int gt_number_view(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 /* Python int(str): whitespace, sign, decimal digits with '_' between digits. */
 static int gt_str_to_int(const char *s, long long *out) {

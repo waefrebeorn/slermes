@@ -79,12 +79,7 @@ static int sa_truthy_default_true(const json_t *v) {
 }
 
 /* Python's numeric view: an int, a float or a bool; None is none of those. */
-static int sa_number(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int sa_number(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 /* Python str() over the scalar shapes a prompt / offset / text can hold. */
 static char *sa_pystr(const json_t *v) {

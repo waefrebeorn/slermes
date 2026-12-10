@@ -108,12 +108,7 @@ static char *rt_strip(const char *s) {
 static int rt_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
 /* Python's numeric view: an int, a float or a bool; None is none of those. */
-static int rt_number(const json_t *v, double *out) {
-    if (!v) return 0;
-    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
-    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
-    return 0;
-}
+static int rt_number(const json_t *v, double *out) { return slermes_json_number(v, out); }
 
 /* repr() of the numbers a retention or a clock can hold: an integral value
  * prints without a fraction, anything else at the shortest width that
