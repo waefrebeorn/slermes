@@ -8387,3 +8387,214 @@ char *cc144_sync_failover_json(const json_t *fx) {
     json_free(messages);
     return out;
 }
+
+/* ---- batch145: active-turn redirect / context selection / turn-complete / moa metrics ---- */
+
+static int cc145_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc145_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc145_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc145_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc145_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc145_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc145_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc145_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc145_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc145_join2(const char *a, const char *b) {
+    char *out = (char *)malloc(strlen(a) + 2 + strlen(b) + 1);
+    if (!out) return strdup("");
+    sprintf(out, "%s\n\n%s", a, b);
+    return out;
+}
+
+/* PoP: cc145_apply_redirect_json @ _apply_active_turn_redirect
+ * fx = {streamed:any, stripped:str, runaway:bool, marker:str, repetition:str,
+ *       placeholder:any, messages:[...], text:str}
+ * (is_runaway_repetition/consts/placeholder/append seams) -> sorted messages */
+char *cc145_apply_redirect_json(const json_t *fx) {
+    json_t *messages = json_copy(json_obj_get(fx, "messages"));
+    if (!messages || messages->type != JSON_ARRAY) {
+        if (messages) json_free(messages);
+        messages = json_array();
+    }
+    const json_t *stripped_v = json_obj_get(fx, "stripped");
+    char *visible_owned = cc145_strip_dup(cc145_str_or_empty(stripped_v));
+    const char *marker = cc145_str_or_empty(json_obj_get(fx, "marker"));
+    const char *repetition = cc145_str_or_empty(json_obj_get(fx, "repetition"));
+    const char *text = cc145_str_or_empty(json_obj_get(fx, "text"));
+    char *checkpoint = (char *)malloc(65536);
+    if (!checkpoint) { free(visible_owned); json_free(messages); return strdup("[]"); }
+    checkpoint[0] = 0;
+    strcat(checkpoint, marker);
+    if (cc145_bool_field(fx, "runaway")) {
+        char *joined = cc145_join2(checkpoint, repetition);
+        snprintf(checkpoint, 65536, "%s", joined);
+        free(joined);
+        visible_owned[0] = 0;
+    } else if (visible_owned[0]) {
+        char *j1 = cc145_join2(checkpoint, "Visible response before the interruption:");
+        char *j2 = cc145_join2(j1, visible_owned);
+        free(j1);
+        snprintf(checkpoint, 65536, "%s", j2);
+        free(j2);
+    }
+    char *correction = (char *)malloc(strlen(checkpoint) + strlen(text) + 64);
+    if (correction) {
+        sprintf(correction, "[Context from the interrupted assistant response]\n%s\n\n%s", checkpoint, text);
+    }
+    int tail_is_assistant = 0;
+    if (messages->c.count > 0) {
+        const json_t *last = messages->c.items[messages->c.count - 1];
+        if (last && last->type == JSON_OBJECT) {
+            const json_t *role = json_obj_get(last, "role");
+            if (role && role->type == JSON_STRING && role->str_val && strcmp(role->str_val, "assistant") == 0) {
+                tail_is_assistant = 1;
+            }
+        }
+    }
+    if (!tail_is_assistant) {
+        json_t *row;
+        if (visible_owned[0]) {
+            row = json_object();
+            json_set(row, "role", json_string("assistant"));
+            json_set(row, "content", json_string(visible_owned));
+        } else {
+            row = json_copy(json_obj_get(fx, "placeholder"));
+            if (!row) row = json_object();
+        }
+        json_append(messages, row);
+    }
+    json_t *user_row = json_object();
+    json_set(user_row, "role", json_string("user"));
+    json_set(user_row, "content", json_string(text));
+    json_set(user_row, "api_content", json_string(correction ? correction : ""));
+    json_append(messages, user_row);
+    free(correction);
+    free(checkpoint);
+    free(visible_owned);
+    char *out = cc145_render_any(messages);
+    json_free(messages);
+    return out;
+}
+
+/* PoP: cc145_apply_selection_json @ _apply_context_engine_selection
+ * fx = {overrides:bool, api_messages:[...], selected:any, raises:bool,
+ *       persist_fields:[str]} (overrides/select/strip seams) -> sorted result */
+char *cc145_apply_selection_json(const json_t *fx) {
+    const json_t *api_messages = json_obj_get(fx, "api_messages");
+    if (!cc145_bool_field(fx, "overrides")) return cc145_render_any(api_messages);
+    if (cc145_bool_field(fx, "raises")) return cc145_render_any(api_messages);
+    const json_t *selected = json_obj_get(fx, "selected");
+    if (!selected || selected->type == JSON_NULL) return cc145_render_any(api_messages);
+    if (selected->type == JSON_ARRAY && selected->c.count > 0) {
+        int all_dict = 1;
+        for (size_t i = 0; i < selected->c.count; i++) {
+            if (!selected->c.items[i] || selected->c.items[i]->type != JSON_OBJECT) all_dict = 0;
+        }
+        if (all_dict) {
+            const json_t *fields = json_obj_get(fx, "persist_fields");
+            json_t *stripped = json_array();
+            for (size_t i = 0; i < selected->c.count; i++) {
+                const json_t *m = selected->c.items[i];
+                json_t *nm = json_object();
+                for (size_t k = 0; k < m->c.count; k++) {
+                    int drop = 0;
+                    if (fields && fields->type == JSON_ARRAY) {
+                        for (size_t f = 0; f < fields->c.count; f++) {
+                            const json_t *fv = fields->c.items[f];
+                            if (fv && fv->type == JSON_STRING && fv->str_val &&
+                                strcmp(fv->str_val, m->c.keys[k]) == 0) drop = 1;
+                        }
+                    }
+                    if (!drop) json_set(nm, m->c.keys[k], json_copy(m->c.items[k]));
+                }
+                json_append(stripped, nm);
+            }
+            char *out = cc145_render_any(stripped);
+            json_free(stripped);
+            return out;
+        }
+    }
+    return cc145_render_any(api_messages);
+}
+
+/* PoP: cc145_notify_turn_complete_json @ _notify_context_engine_turn_complete
+ * fx = {overrides:bool, messages:[...], usage:any, meta:any, raises:bool}
+ * -> "<called>|<sorted messages>|<sorted usage>|<sorted meta>|<warned>" */
+char *cc145_notify_turn_complete_json(const json_t *fx) {
+    char *msgs = cc145_render_any(json_obj_get(fx, "messages"));
+    char *usage = cc145_render_any(json_obj_get(fx, "usage"));
+    char *meta = cc145_render_any(json_obj_get(fx, "meta"));
+    int called = cc145_bool_field(fx, "overrides") ? 1 : 0;
+    int warned = (called && cc145_bool_field(fx, "raises")) ? 1 : 0;
+    char *out = (char *)malloc(strlen(msgs) + strlen(usage) + strlen(meta) + 16);
+    if (out) {
+        sprintf(out, "%s|%s|%s|%s|%s", called ? "True" : "False", msgs, usage, meta, warned ? "True" : "False");
+    }
+    free(msgs);
+    free(usage);
+    free(meta);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc145_moa_metrics_json @ _moa_reference_metrics_for_hook
+ * fx = {getter:"value"|"raises"|"none"|"noncallable", value:any} */
+char *cc145_moa_metrics_json(const json_t *fx) {
+    const json_t *gv = json_obj_get(fx, "getter");
+    const char *getter = cc145_str_or_empty(gv);
+    if (strcmp(getter, "value") == 0) {
+        const json_t *value = json_obj_get(fx, "value");
+        if (!value || value->type == JSON_NULL) return strdup("None");
+        return cc145_render_any(value);
+    }
+    return strdup("None");
+}

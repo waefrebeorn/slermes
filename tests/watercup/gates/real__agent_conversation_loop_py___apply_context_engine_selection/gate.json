@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_apply_context_engine_selection",
+  "c_fn": "cc145_apply_selection_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_apply_context_engine_selection",
   "inputs": [
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"hi\"}]}"
+    "{\"fx_hex\": \"7b226f7665727269646573223a20747275652c20226170695f6d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d5d2c202273656c6563746564223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20227132222c20225f64625f706572736973746564223a20317d5d2c2022726169736573223a2066616c73652c2022706572736973745f6669656c6473223a205b225f64625f706572736973746564225d7d\"}",
+    "{\"fx_hex\": \"7b226f7665727269646573223a20747275652c20226170695f6d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d5d2c202273656c6563746564223a206e756c6c2c2022726169736573223a2066616c73652c2022706572736973745f6669656c6473223a205b225f64625f706572736973746564225d7d\"}",
+    "{\"fx_hex\": \"7b226f7665727269646573223a2066616c73652c20226170695f6d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d5d2c202273656c6563746564223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202278227d5d2c2022726169736573223a2066616c73652c2022706572736973745f6669656c6473223a205b5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "agent_conversation_loop_py___apply_context_engine_selection"
   ],
   "note": "PORTED (measured shape). Apply context engine selection no-engine identity arm (probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc145_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; engine/const/append seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

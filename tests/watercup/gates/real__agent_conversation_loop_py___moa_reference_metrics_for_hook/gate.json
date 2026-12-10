@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_moa_reference_metrics_for_hook",
+  "c_fn": "cc145_moa_metrics_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_moa_reference_metrics_for_hook",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b22676574746572223a202276616c7565222c202276616c7565223a207b2261647669736f7273223a205b7b22636f7374223a20337d5d7d7d\"}",
+    "{\"fx_hex\": \"7b22676574746572223a2022726169736573222c202276616c7565223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22676574746572223a20226e6f6e63616c6c61626c65222c202276616c7565223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Moa reference metrics no-getter None arm.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc145_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; engine/const/append seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
