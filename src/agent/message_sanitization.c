@@ -35092,3 +35092,53 @@ char *cc345_tail_budget_json(const json_t *fx) {
     snprintf(out, 32, "%lld", budget);
     return out;
 }
+
+/* ---- batch346: agent compressor properties ---- */
+
+/* PoP: cc346_max_summary_json @ ContextCompressor.max_summary_tokens (property)
+ * fx = {cached:int|null, context_length:int, ceiling:int} (ceiling seam) */
+char *cc346_max_summary_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "cached");
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    if (cv && cv->type == JSON_NUMBER) {
+        snprintf(out, 32, "%lld", (long long)cv->num_val);
+        return out;
+    }
+    const json_t *xv = json_obj_get(fx, "context_length");
+    const json_t *gv = json_obj_get(fx, "ceiling");
+    long long ctx = (xv && xv->type == JSON_NUMBER) ? (long long)xv->num_val : 0;
+    long long ceiling = (gv && gv->type == JSON_NUMBER) ? (long long)gv->num_val : 0;
+    long long v = (long long)((double)ctx * 0.05);
+    if (ceiling < v) v = ceiling;
+    snprintf(out, 32, "%lld", v);
+    return out;
+}
+
+/* PoP: cc346_context_length_json @ ContextCompressor.context_length (property)
+ * fx = {resolved:int} (resolve seam) */
+char *cc346_context_length_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "resolved");
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    snprintf(out, 32, "%lld", (rv && rv->type == JSON_NUMBER) ? (long long)rv->num_val : 0);
+    return out;
+}
+
+/* PoP: cc346_threshold_tokens_json @ ContextCompressor.threshold_tokens (property)
+ * fx = {cached:int|null, ctx_value:int, computed:int, capped:int} (seams) */
+char *cc346_threshold_tokens_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "cached");
+    char *out = (char *)malloc(48);
+    if (!out) return strdup("");
+    if (cv && cv->type == JSON_NUMBER) {
+        snprintf(out, 48, "%lld|[]", (long long)cv->num_val);
+        return out;
+    }
+    const json_t *mv = json_obj_get(fx, "computed");
+    const json_t *capv = json_obj_get(fx, "capped");
+    long long computed = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
+    long long capped = (capv && capv->type == JSON_NUMBER) ? (long long)capv->num_val : computed;
+    snprintf(out, 48, "%lld|[\"compute\", \"cap\"]", capped);
+    return out;
+}
