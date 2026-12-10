@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "claude_code_credentials_path",
+  "c_fn": "cc207_claude_code_path_json",
   "py_module": "agent/anthropic_credentials.py",
   "py_fn": "claude_code_credentials_path",
   "inputs": [
-    "{\"expected\": \".credentials.json\"}"
+    "{\"fx_hex\": \"7b22656e765f6f76657272696465223a2022433a2f637573746f6d2f636c61756465222c2022686f6d65223a2022433a2f55736572732f656d616e35227d\"}",
+    "{\"fx_hex\": \"7b22656e765f6f76657272696465223a2022222c2022686f6d65223a2022433a2f55736572732f656d616e35227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Claude code credentials path override arm (env primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc207_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; secrets/home/state seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Claude code credentials path override arm (env primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

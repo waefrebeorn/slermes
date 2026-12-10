@@ -1,31 +1,21 @@
-"""twin for agent/anthropic_credentials.py:_spent_rotation_sidecar_path."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch207:_spent_rotation_sidecar_path.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/anthropic_credentials.py"
-    PY_FN = "_spent_rotation_sidecar_path"
-    C_FN = "_spent_rotation_sidecar_path"
+    PY_MODULE = 'agent/anthropic_credentials.py'
+    PY_FN = '_spent_rotation_sidecar_path'
+    C_FN = 'cc207_sidecar_path_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        try:
-            r = self._fn(Path(fx.get("path") or "x.json"))
-            return Path(str(r)).name
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import pathlib as _pl
+        return str(mod._spent_rotation_sidecar_path(_pl.Path(fx.get('path') or '')))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

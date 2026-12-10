@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "mark_rotation_consumed_uncommitted",
+  "c_fn": "cc207_mark_rotation_json",
   "py_module": "agent/anthropic_credentials.py",
   "py_fn": "mark_rotation_consumed_uncommitted",
   "inputs": [
-    "{\"token\": \"tok\", \"expected\": \"returned\"}"
+    "{\"fx_hex\": \"7b2266696e6765727072696e7473223a205b2266702d6e6577225d2c2022696e697469616c223a205b2266702d6f6c64225d2c20226d61785f747261636b6564223a20352c20226861735f736f75726365223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Mark rotation consumed uncommitted arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc207_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; secrets/home/state seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Mark rotation consumed uncommitted arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

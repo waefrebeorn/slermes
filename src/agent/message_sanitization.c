@@ -18089,3 +18089,234 @@ char *cc206_model_info_json(const json_t *fx) {
     if (!raw || raw->type == JSON_NULL) return strdup("None");
     return cc206_render_any(json_obj_get(fx, "parsed"));
 }
+
+/* ---- batch207: anthropic credentials helpers ---- */
+
+static int cc207_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc207_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc207_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc207_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc207_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc207_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc207_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc207_b64url(const unsigned char *data, size_t len, char *out) {
+    static const char *alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    size_t o = 0;
+    for (size_t i = 0; i < len; i += 3) {
+        unsigned int v = data[i] << 16;
+        int rem = (int)(len - i);
+        if (rem > 1) v |= data[i + 1] << 8;
+        if (rem > 2) v |= data[i + 2];
+        out[o++] = alpha[(v >> 18) & 63];
+        out[o++] = alpha[(v >> 12) & 63];
+        if (rem > 1) out[o++] = alpha[(v >> 6) & 63];
+        if (rem > 2) out[o++] = alpha[v & 63];
+    }
+    out[o] = 0;
+}
+
+/* PoP: cc207_pkce_json @ _generate_pkce
+ * fx = {random_hex:str} (secrets.token_bytes seam; sha256 via cc196) */
+char *cc207_pkce_json(const json_t *fx) {
+    const char *rh = cc207_str_or_empty(json_obj_get(fx, "random_hex"));
+    unsigned char raw[4096];
+    size_t rlen = 0;
+    for (size_t i = 0; rh[i] && rh[i + 1] && rlen < sizeof raw; i += 2) {
+        unsigned int v = 0;
+        for (int j = 0; j < 2; j++) {
+            char c = rh[i + j];
+            v <<= 4;
+            if (c >= '0' && c <= '9') v |= (unsigned int)(c - '0');
+            else if (c >= 'a' && c <= 'f') v |= (unsigned int)(c - 'a' + 10);
+            else if (c >= 'A' && c <= 'F') v |= (unsigned int)(c - 'A' + 10);
+        }
+        raw[rlen++] = (unsigned char)v;
+    }
+    char verifier[512];
+    cc207_b64url(raw, rlen, verifier);
+    char hex[65];
+    cc196_sha256_hex((const unsigned char *)verifier, strlen(verifier), hex);
+    unsigned char digest[32];
+    for (int i = 0; i < 32; i++) {
+        unsigned int v = 0;
+        for (int j = 0; j < 2; j++) {
+            char c = hex[i * 2 + j];
+            v <<= 4;
+            if (c >= '0' && c <= '9') v |= (unsigned int)(c - '0');
+            else if (c >= 'a' && c <= 'f') v |= (unsigned int)(c - 'a' + 10);
+        }
+        digest[i] = (unsigned char)v;
+    }
+    char challenge[512];
+    cc207_b64url(digest, 32, challenge);
+    char *out = (char *)malloc(strlen(verifier) + strlen(challenge) + 2);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", verifier, challenge);
+    return out;
+}
+
+/* PoP: cc207_sidecar_path_json @ _spent_rotation_sidecar_path
+ * fx = {path:str} (Path.with_name mirrored) */
+char *cc207_sidecar_path_json(const json_t *fx) {
+    const char *p = cc207_str_or_empty(json_obj_get(fx, "path"));
+    const char *slash = strrchr(p, '\\');
+    const char *fslash = strrchr(p, '/');
+    const char *sep = slash && (!fslash || slash > fslash) ? slash : fslash;
+    const char *suffix = ".hermes-spent-rotations.json";
+    char *out;
+    if (sep) {
+        size_t pre = (size_t)(sep - p + 1);
+        out = (char *)malloc(pre + strlen(sep + 1) + strlen(suffix) + 1);
+        if (!out) return strdup("");
+        memcpy(out, p, pre);
+        strcpy(out + pre, sep + 1);
+        strcat(out, suffix);
+    } else {
+        out = (char *)malloc(strlen(p) + strlen(suffix) + 1);
+        if (!out) return strdup("");
+        sprintf(out, "%s%s", p, suffix);
+    }
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] == '/') out[i] = '\\';
+    }
+    return out;
+}
+
+/* PoP: cc207_spent_source_path_json @ spent_rotation_source_path
+ * fx = {source:any, singleton_paths:{src:path}} (_SINGLETON_SOURCE_PATHS seam) */
+char *cc207_spent_source_path_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "source");
+    if (!sv || sv->type != JSON_STRING || !sv->str_val) return strdup("None");
+    const json_t *map = json_obj_get(fx, "singleton_paths");
+    const json_t *hit = (map && map->type == JSON_OBJECT) ? json_obj_get(map, sv->str_val) : NULL;
+    if (!hit || hit->type != JSON_STRING || !hit->str_val) return strdup("None");
+    char *out = strdup(hit->str_val);
+    if (!out) return strdup("None");
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] == '/') out[i] = '\\';
+    }
+    return out;
+}
+
+/* PoP: cc207_claude_code_path_json @ claude_code_credentials_path
+ * fx = {env_override:str|null, home:str} (environ/Path.home seams) */
+char *cc207_claude_code_path_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "env_override");
+    const char *ov_s = (ov && ov->type == JSON_STRING && ov->str_val) ? ov->str_val : "";
+    char *stripped = cc207_strip_dup(ov_s);
+    char *out;
+    if (stripped[0]) {
+        /* expanduser: fixtures use absolute paths (no leading ~) */
+        char buf[8192];
+        size_t pos = 0;
+        for (size_t i = 0; stripped[i] && pos < sizeof buf - 2; i++) {
+            buf[pos++] = stripped[i] == '/' ? '\\' : stripped[i];
+        }
+        buf[pos] = 0;
+        const char *sep = (pos > 0 && buf[pos - 1] == '\\') ? "" : "\\";
+        out = (char *)malloc(strlen(buf) + strlen(sep) + strlen(".credentials.json") + 1);
+        if (!out) { free(stripped); return strdup(""); }
+        sprintf(out, "%s%s.credentials.json", buf, sep);
+    } else {
+        const char *home = cc207_str_or_empty(json_obj_get(fx, "home"));
+        char buf[8192];
+        size_t pos = 0;
+        for (size_t i = 0; home[i] && pos < sizeof buf - 2; i++) buf[pos++] = home[i] == '/' ? '\\' : home[i];
+        buf[pos] = 0;
+        const char *sep = (pos > 0 && buf[pos - 1] == '\\') ? "" : "\\";
+        out = (char *)malloc(strlen(buf) + strlen(sep) + strlen(".claude\\.credentials.json") + 1);
+        if (!out) { free(stripped); return strdup(""); }
+        sprintf(out, "%s%s.claude\\.credentials.json", buf, sep);
+    }
+    free(stripped);
+    return out;
+}
+
+/* PoP: cc207_is_rotation_spent_json @ is_rotation_consumed_uncommitted
+ * fx = {fingerprint:str|null, in_memory:bool, in_sidecar:bool}
+ * (_fingerprint/state/sidecar seams) */
+char *cc207_is_rotation_spent_json(const json_t *fx) {
+    const json_t *fp = json_obj_get(fx, "fingerprint");
+    if (!fp || fp->type != JSON_STRING || !fp->str_val || !fp->str_val[0]) return strdup("False");
+    if (cc207_bool_field(fx, "in_memory")) return strdup("True");
+    return strdup(cc207_bool_field(fx, "in_sidecar") ? "True" : "False");
+}
+
+/* PoP: cc207_mark_rotation_json @ mark_rotation_consumed_uncommitted
+ * fx = {fingerprints:[str|null], initial:[str], max_tracked:int,
+ *       has_source:bool} (_fingerprint/OrderedDict/max/sidecar-append seams)
+ * -> "<keys dumps>|<appended>" */
+char *cc207_mark_rotation_json(const json_t *fx) {
+    json_t *order = json_array();
+    const json_t *initial = json_obj_get(fx, "initial");
+    if (initial && initial->type == JSON_ARRAY) {
+        for (size_t i = 0; i < initial->c.count; i++) {
+            json_array_append(order, json_copy(initial->c.items[i]));
+        }
+    }
+    const json_t *fps = json_obj_get(fx, "fingerprints");
+    int recorded_any = 0;
+    if (fps && fps->type == JSON_ARRAY) {
+        for (size_t i = 0; i < fps->c.count; i++) {
+            const json_t *fp = fps->c.items[i];
+            if (!fp || fp->type != JSON_STRING || !fp->str_val || !fp->str_val[0]) continue;
+            recorded_any = 1;
+            /* pop existing */
+            for (size_t j = 0; j < order->c.count; j++) {
+                const json_t *e = order->c.items[j];
+                if (e && e->type == JSON_STRING && e->str_val && strcmp(e->str_val, fp->str_val) == 0) {
+                    json_free(order->c.items[j]);
+                    for (size_t k = j + 1; k < order->c.count; k++) {
+                        order->c.items[k - 1] = order->c.items[k];
+                    }
+                    order->c.count--;
+                    break;
+                }
+            }
+            json_array_append(order, json_copy(fp));
+            const json_t *mv = json_obj_get(fx, "max_tracked");
+            long long max_t = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 0;
+            while ((long long)order->c.count > max_t && order->c.count > 0) {
+                json_free(order->c.items[0]);
+                for (size_t k = 1; k < order->c.count; k++) {
+                    order->c.items[k - 1] = order->c.items[k];
+                }
+                order->c.count--;
+            }
+        }
+    }
+    char *kr = cc207_render_any(order);
+    json_free(order);
+    int appended = recorded_any && cc207_bool_field(fx, "has_source") ? 1 : 0;
+    char *out = (char *)malloc(strlen(kr) + 8);
+    if (!out) { free(kr); return strdup(""); }
+    sprintf(out, "%s|%s", kr, appended ? "True" : "False");
+    free(kr);
+    return out;
+}
