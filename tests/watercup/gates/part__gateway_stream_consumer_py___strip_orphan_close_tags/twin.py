@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/stream_consumer.py"
+    PY_MODULE = "agent/think_scrubber.py"
     PY_FN = "_strip_orphan_close_tags"
     C_FN = "think_scrubber_strip_orphan_close_tags"
 

@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "think_scrubber_strip_orphan_close_tags",
-  "py_module": "gateway/stream_consumer.py",
+  "py_module": "agent/think_scrubber.py",
   "py_fn": "_strip_orphan_close_tags",
   "inputs": [
     "hello",
@@ -30,5 +30,6 @@
   "classification": "DEAD_PATH",
   "previous_classification": "PARTIAL",
   "relabel_note": "phantom py_fn: gateway/stream_consumer.py does not expose _strip_orphan_close_tags (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_py_module": "gateway/stream_consumer.py"
 }

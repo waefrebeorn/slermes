@@ -27,8 +27,8 @@
     "src"
   ],
   "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/learning_mutations.py does not expose _write_memory (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "writes through MemoryStore with the same lock and drift guard as _mutate_memory.",
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2 batch): def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: agent/learning_mutations.py does not expose _write_memory (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
   "measured": "BUILD FAIL e-pointer-types] 24 | char *r = learning_mutations_read_memory_file"
 }
