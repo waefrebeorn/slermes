@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_state.py"
+    PY_MODULE = "persistence/sqlite/housekeeping/maintenance.py"
     PY_FN = "prune_empty_ghost_sessions"
     C_FN = "prune_empty_ghost_sessions"
 

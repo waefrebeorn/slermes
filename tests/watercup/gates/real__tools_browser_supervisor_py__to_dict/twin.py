@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/browser_supervisor.py"
+    PY_MODULE = "hermes_cli/update_inventory.py"
     PY_FN = "to_dict"
     C_FN = "to_dict"
 

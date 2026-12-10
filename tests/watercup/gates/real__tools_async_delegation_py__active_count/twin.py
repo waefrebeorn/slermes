@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "tools/async_delegation.py"
+    PY_MODULE = "hermes_cli/backend_retirement.py"
     PY_FN = "active_count"
     C_FN = "async_delegation_active_count"
 

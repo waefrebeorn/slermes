@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "release",
-  "py_module": "hermes_state.py",
+  "py_module": "gateway/turn_lease.py",
   "py_fn": "release",
   "inputs": [
     "hello",
@@ -26,7 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
-  "previous_classification": "DEAD_PATH"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry via PoP repoint to gateway/turn_lease.py; wc_fast verdict NON-DISCRIMINATING - tier-4 rewiring required.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "hermes_state.py",
+  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
 }
