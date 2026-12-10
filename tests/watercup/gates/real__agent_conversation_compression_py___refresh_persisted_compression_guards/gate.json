@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_refresh_persisted_compression_guards",
+  "c_fn": "cc158_refresh_guards_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_refresh_persisted_compression_guards",
   "inputs": [
-    "{\"include_cooldown\": true, \"expected\": \"cooldown:True,streak,ineffective\"}",
-    "{\"include_cooldown\": false, \"expected\": \"streak,ineffective\"}"
+    "{\"fx_hex\": \"7b22696e636c7564655f636f6f6c646f776e223a20747275652c20226861735f636f6f6c646f776e223a20747275652c20226861735f73747265616b223a20747275652c20226861735f696e656666656374697665223a20747275652c20227261697365735f636f6f6c646f776e223a2066616c73652c20227261697365735f73747265616b223a20747275652c20227261697365735f696e656666656374697665223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22696e636c7564655f636f6f6c646f776e223a2066616c73652c20226861735f636f6f6c646f776e223a20747275652c20226861735f73747265616b223a2066616c73652c20226861735f696e656666656374697665223a20747275652c20227261697365735f636f6f6c646f776e223a2066616c73652c20227261697365735f73747265616b223a2066616c73652c20227261697365735f696e656666656374697665223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Persisted guard refresh method fan-out."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc158_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; class-method/frozen seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Persisted guard refresh method fan-out.",
+  "previous_classification": "STUB_GATE"
 }

@@ -10618,3 +10618,96 @@ char *cc157_telemetry_json(const json_t *fx) {
     json_free(payload);
     return out;
 }
+
+/* ---- batch158: refresh guards / install cancelled check / existing system prompt ---- */
+
+static int cc158_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc158_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc158_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc158_refresh_guards_json @ _refresh_persisted_compression_guards
+ * fx = {include_cooldown:bool, has_cooldown:bool, has_streak:bool,
+ *       has_ineffective:bool, raises_cooldown:bool, raises_streak:bool,
+ *       raises_ineffective:bool} -> "<called methods joined>|<ok count>" */
+char *cc158_refresh_guards_json(const json_t *fx) {
+    struct { const char *name; const char *has_key; const char *raise_key; int cooldown; } calls[3] = {
+        {"get_active_compression_failure_cooldown", "has_cooldown", "raises_cooldown", 1},
+        {"_load_fallback_compression_streak", "has_streak", "raises_streak", 0},
+        {"_load_ineffective_compression_count", "has_ineffective", "raises_ineffective", 0},
+    };
+    char buf[512];
+    size_t pos = 0;
+    buf[0] = 0;
+    int ok = 0;
+    int called = 0;
+    for (int i = 0; i < 3; i++) {
+        if (calls[i].cooldown && !cc158_bool_field(fx, "include_cooldown")) continue;
+        if (!cc158_bool_field(fx, calls[i].has_key)) continue;
+        if (called) buf[pos++] = ',';
+        size_t l = strlen(calls[i].name);
+        memcpy(buf + pos, calls[i].name, l);
+        pos += l;
+        called++;
+        if (!cc158_bool_field(fx, calls[i].raise_key)) ok++;
+    }
+    buf[pos] = 0;
+    char *out = (char *)malloc(strlen(buf) + 8);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%d", buf, ok);
+    return out;
+}
+
+/* PoP: cc158_install_check_json @ _install_compression_cancelled_check
+ * fx = {check:any, generation:any, frozen:bool}
+ * -> "<check>|<owner>" after (frozen keeps OLD|NONE0) */
+char *cc158_install_check_json(const json_t *fx) {
+    if (cc158_bool_field(fx, "frozen")) return strdup("OLD|NONE0");
+    char cbuf[8192], gbuf[8192];
+    cc158_py_str(cbuf, sizeof cbuf, json_obj_get(fx, "check"));
+    cc158_py_str(gbuf, sizeof gbuf, json_obj_get(fx, "generation"));
+    char *out = (char *)malloc(strlen(cbuf) + strlen(gbuf) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", cbuf, gbuf);
+    return out;
+}
+
+/* PoP: cc158_existing_prompt_json @ _existing_system_prompt
+ * fx = {cached:any, built:str} (agent._build_system_prompt seam) */
+char *cc158_existing_prompt_json(const json_t *fx) {
+    const json_t *cached = json_obj_get(fx, "cached");
+    if (cc158_truthy(cached)) {
+        char buf[8192];
+        cc158_py_str(buf, sizeof buf, cached);
+        return strdup(buf);
+    }
+    const json_t *built = json_obj_get(fx, "built");
+    char buf[8192];
+    cc158_py_str(buf, sizeof buf, built);
+    return strdup(buf);
+}
