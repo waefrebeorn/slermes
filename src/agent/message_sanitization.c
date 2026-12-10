@@ -24975,3 +24975,84 @@ char *cc246_termux_fp_json(const json_t *fx) {
     }
     return out;
 }
+
+/* ---- batch247: hermes_cli main deferred/termux-sync ---- */
+
+static int cc247_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc247_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc247_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc247_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc247_deferred_json @ _resolve_deferred_platform_cli_command
+ * fx = {command_name:str|null, get_raises:bool} -> logs dumps */
+char *cc247_deferred_json(const json_t *fx) {
+    json_t *logs = json_array();
+    const json_t *cn = json_obj_get(fx, "command_name");
+    if (cc247_truthy(cn)) {
+        if (cc247_bool_field(fx, "get_raises")) {
+            json_t *lg = json_array();
+            json_array_append(lg, json_string("Deferred platform CLI resolution failed for %s: %s"));
+            json_array_append(lg, json_string(cc247_str_or_empty(cn)));
+            json_array_append(lg, json_string("boom"));
+            json_array_append(logs, lg);
+        }
+    }
+    char *out = (char *)malloc(65536);
+    if (!out) { json_free(logs); return strdup("[]"); }
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, logs);
+    json_free(logs);
+    return out;
+}
+
+/* PoP: cc247_sync_needed_json @ _termux_bundled_skills_sync_needed
+ * fx = {is_termux:bool, force_env:str|null, stamp_text:str|null, fingerprint:str} */
+char *cc247_sync_needed_json(const json_t *fx) {
+    if (!cc247_bool_field(fx, "is_termux")) return strdup("True");
+    const json_t *fe = json_obj_get(fx, "force_env");
+    if (fe && fe->type == JSON_STRING && fe->str_val && strcmp(fe->str_val, "1") == 0) return strdup("True");
+    const json_t *st = json_obj_get(fx, "stamp_text");
+    if (!st || st->type != JSON_STRING) return strdup("True");
+    char *stamp = cc247_strip_dup(st->str_val ? st->str_val : "");
+    int neq = strcmp(stamp, cc247_str_or_empty(json_obj_get(fx, "fingerprint"))) != 0;
+    free(stamp);
+    return strdup(neq ? "True" : "False");
+}
+
+/* PoP: cc247_mark_synced_json @ _mark_termux_bundled_skills_synced
+ * fx = {is_termux:bool, fingerprint:str, write_fails:bool} -> post stamp content or "<missing>" */
+char *cc247_mark_synced_json(const json_t *fx) {
+    if (!cc247_bool_field(fx, "is_termux")) return strdup("<missing>");
+    if (cc247_bool_field(fx, "write_fails")) return strdup("<missing>");
+    char *out = (char *)malloc(strlen(cc247_str_or_empty(json_obj_get(fx, "fingerprint"))) + 4);
+    if (!out) return strdup("<missing>");
+    sprintf(out, "'%s\\n'", cc247_str_or_empty(json_obj_get(fx, "fingerprint")));
+    /* render as literal backslash-n marker pair handled by twin transform below */
+    return out;
+}
