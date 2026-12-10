@@ -15041,3 +15041,133 @@ char *cc184_drain_warnings_json(const json_t *fx) {
     free(dr);
     return out;
 }
+
+/* ---- batch185: scan context / memory guidance / hud note ---- */
+
+static int cc185_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc185_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static const char *cc185_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc185_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+static void cc185_join_strs(char *out, size_t cap, const json_t *arr, const char *sep) {
+    out[0] = 0;
+    if (!arr || arr->type != JSON_ARRAY) return;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (!p || p->type != JSON_STRING || !p->str_val) continue;
+        if (i > 0) strncat(out, sep, cap - strlen(out) - 1);
+        strncat(out, p->str_val, cap - strlen(out) - 1);
+    }
+}
+
+/* PoP: cc185_scan_context_json @ _scan_context_content
+ * fx = {content:str, filename:str, findings:[str], user_authored:bool}
+ * (_scan_for_threats seam) */
+char *cc185_scan_context_json(const json_t *fx) {
+    const char *content = cc185_str_or_empty(json_obj_get(fx, "content"));
+    if ((unsigned char)content[0] == 0xEF && (unsigned char)content[1] == 0xBB &&
+        (unsigned char)content[2] == 0xBF) {
+        content += 3;
+    }
+    const json_t *findings = json_obj_get(fx, "findings");
+    int has = findings && findings->type == JSON_ARRAY && findings->c.count > 0;
+    if (!has) return strdup(content);
+    if (cc185_bool_field(fx, "user_authored")) return strdup(content);
+    char joined[4096];
+    cc185_join_strs(joined, sizeof joined, findings, ", ");
+    const char *filename = cc185_str_or_empty(json_obj_get(fx, "filename"));
+    char *out = (char *)malloc(strlen(filename) + strlen(joined) + 96);
+    if (!out) return strdup("");
+    sprintf(out, "[BLOCKED: %s contained potential prompt injection (%s). Content not loaded.]", filename, joined);
+    return out;
+}
+
+/* PoP: cc185_memory_guidance_json @ build_memory_guidance
+ * fx = {memory_enabled:bool, profile_enabled:bool, skill_manage_available:bool} */
+char *cc185_memory_guidance_json(const json_t *fx) {
+    int mem = cc185_bool_field(fx, "memory_enabled");
+    int prof = cc185_bool_field(fx, "profile_enabled");
+    int sma = cc185_bool_field(fx, "skill_manage_available");
+    if (!mem && !prof) return strdup("");
+    const char *frame = mem
+        ? "You have persistent memory, carried across sessions and loaded into each new session's context; the memory tool's schema defines what belongs there. "
+        : "You have a persistent user profile, carried across sessions and loaded into each new session's context; save durable facts about the user with the memory tool (target='user') — the built-in notes store is disabled, so never target='memory'. ";
+    const char *routing = sma
+        ? "Skills come first: when you learn something while doing a task — a procedure, a pitfall, and the user's preferences and corrections for that kind of work — record it in the skill you used or built for the task (skill_manage), where it loads only when relevant. "
+        : "Task-specific knowledge — procedures, pitfalls, and the user's preferences and corrections for that kind of work — belongs in skills, not in memory, even when skill writing is unavailable. ";
+    const char *tail =
+        "Memory is the narrow exception for facts that apply to EVERY session regardless of task (who the user is, environment facts, standing conventions with no task home); it has a hard character budget, so when it fills, replace or consolidate stale entries rather than skipping the save. Write entries as declarative facts, not instructions to yourself: 'User prefers concise responses' ✓ — 'Always respond concisely' ✗ (imperative phrasing gets re-read as a directive in later sessions and can override the user's current request). A fact stale within a week belongs in session history; procedures and workflows belong in skills.";
+    char *out = (char *)malloc(strlen(frame) + strlen(routing) + strlen(tail) + 1);
+    if (!out) return strdup("");
+    sprintf(out, "%s%s%s", frame, routing, tail);
+    return out;
+}
+
+/* PoP: cc185_hud_note_json @ hud_surface_note
+ * fx = {valid:[str]|null, deferred:[str]} */
+char *cc185_hud_note_json(const json_t *fx) {
+    const json_t *valid = json_obj_get(fx, "valid");
+    const json_t *deferred = json_obj_get(fx, "deferred");
+    int has_rwb = cc185_in_str_array(valid, "read_window_below") || cc185_in_str_array(deferred, "read_window_below");
+    if (!has_rwb) return strdup("");
+    int has_cu = cc185_in_str_array(valid, "computer_use") || cc185_in_str_array(deferred, "computer_use");
+    int has_bn = cc185_in_str_array(valid, "browser_navigate") || cc185_in_str_array(deferred, "browser_navigate");
+    char note[8192];
+    note[0] = 0;
+    const char *s1 = "[Note: this message came from HUD mode — a small floating Hermes window sitting over whatever the user is actually working in, so an unqualified \"this\" or \"here\" usually means the app behind the HUD rather than anything inside Hermes. read_window_below identifies that app.";
+    const char *s2 = "They move the HUD from app to app mid-conversation, so one you identified on an earlier turn is still a live target: a reference that does not fit the window below may name one from a turn or two ago, and a single message can span both.";
+    const char *s3 = "Prefer carrying the work out in that same app — computer_use takes its name in `app` — over pulling the task into a surface of your own.";
+    const char *s4 = "When the app underneath is a browser, that means driving the user's browser rather than opening yours with browser_navigate.";
+    const char *s5 = "This is a prior, not a rule: when the request names its own target, follow the request.";
+    const char *parts[5];
+    int np = 0;
+    parts[np++] = s1;
+    parts[np++] = s2;
+    if (has_cu) parts[np++] = s3;
+    if (has_cu && has_bn) parts[np++] = s4;
+    parts[np++] = s5;
+    for (int i = 0; i < np; i++) {
+        if (i > 0) strncat(note, " ", sizeof note - strlen(note) - 1);
+        strncat(note, parts[i], sizeof note - strlen(note) - 1);
+    }
+    /* bridged: named in deferred-set minus direct */
+    int rwb_bridged = cc185_in_str_array(deferred, "read_window_below") &&
+                      !cc185_in_str_array(valid, "read_window_below");
+    int cu_bridged = has_cu && cc185_in_str_array(deferred, "computer_use") &&
+                     !cc185_in_str_array(valid, "computer_use");
+    if (rwb_bridged || cu_bridged) {
+        char bridged[128];
+        bridged[0] = 0;
+        if (rwb_bridged) strncat(bridged, "read_window_below", sizeof bridged - strlen(bridged) - 1);
+        if (rwb_bridged && cu_bridged) strncat(bridged, " and ", sizeof bridged - strlen(bridged) - 1);
+        if (cu_bridged) strncat(bridged, "computer_use", sizeof bridged - strlen(bridged) - 1);
+        char suffix[512];
+        snprintf(suffix, sizeof suffix, " Call %s through the tool_call bridge (deferred behind tool search).", bridged);
+        strncat(note, suffix, sizeof note - strlen(note) - 1);
+    }
+    strncat(note, "]", sizeof note - strlen(note) - 1);
+    return strdup(note);
+}

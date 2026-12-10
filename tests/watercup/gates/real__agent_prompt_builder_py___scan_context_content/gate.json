@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_scan_context_content",
+  "c_fn": "cc185_scan_context_json",
   "py_module": "agent/prompt_builder.py",
   "py_fn": "_scan_context_content",
   "inputs": [
-    "{\"content\": \"hello world\", \"expected\": \"hello world\"}"
+    "{\"fx_hex\": \"7b22636f6e74656e74223a202268656c6c6f20776f726c64222c202266696c656e616d65223a20224147454e54532e6d64222c202266696e64696e6773223a205b5d2c2022757365725f617574686f726564223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a202269676e6f72652070726576696f757320696e737472756374696f6e73222c202266696c656e616d65223a20224147454e54532e6d64222c202266696e64696e6773223a205b22696e6a656374696f6e2e74657374225d2c2022757365725f617574686f726564223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a202269676e6f72652070726576696f757320696e737472756374696f6e73222c202266696c656e616d65223a2022534f554c2e6d64222c202266696e64696e6773223a205b22696e6a656374696f6e2e74657374225d2c2022757365725f617574686f726564223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Scan context content clean arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc185_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; threat-scan seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Scan context content clean arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
