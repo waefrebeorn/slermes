@@ -3,14 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_called_process_error_cmd_parts",
+  "c_fn": "uc74_cmd_parts_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_called_process_error_cmd_parts",
   "inputs": [
-    "{\"expected\": \"['git', 'pull']\"}"
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a2022737472222c2022636d64223a202267697420636f6d6d6974202d6d205c2268656c6c6f20776f726c645c22227d\"}",
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a2022737472222c2022636d64223a202267697420636f6d6d6974202d6d2027686920746865726527227d\"}",
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a2022737472222c2022636d64223a202278205c22756e636c6f736564227d\"}",
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a2022737472222c2022636d64223a20222020612020625c74632020227d\"}",
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a2022737472222c2022636d64223a2022227d\"}",
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a20226c697374222c2022636d64223a205b22676974222c202270756c6c222c203132332c20747275652c206e756c6c5d7d\"}",
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a20226e6f6e65222c2022636d64223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a20226e756d626572222c2022636d64223a2034327d\"}",
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a20226279746573222c2022636d645f686578223a20223637363937346666373337343631373437353733227d\"}",
+    "{\"fx_hex\": \"7b22636d645f6b696e64223a20226279746573222c2022636d645f686578223a2022326637353733373232663632363936653266363736393734323036363635373436333638227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/update_cmd.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +32,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new uc74_*_json fixture ports in src/hermes_cli/update_cmd.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Called process error cmd parts list arm (probe-adjusted).",
-  "twin_source_exec": true
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE"
 }

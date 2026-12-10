@@ -1,34 +1,36 @@
-'''twin for hermes_cli/update_cmd.py:_branch_head_suffix.'''
+'''twin for batch74:_branch_head_suffix.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd_git.py"
-    PY_FN = "_branch_head_suffix"
-    C_FN = "uc37_branch_head_suffix_json"
+    PY_MODULE = 'hermes_cli/update_cmd_git.py'
+    PY_FN = '_branch_head_suffix'
+    C_FN = 'uc74_branch_head_suffix_json'
 
     def call(self, inp, inputs, idx=0):
         import json as _json
-        import sys as _sys
-        fx = _json.loads(inp)
-        mod = None
-        for _m in list(_sys.modules.values()):
-            if _m is not None and getattr(_m, "__file__", "") and _m.__file__.replace(chr(92), "/").endswith("hermes_cli/update_cmd_git.py"):
-                mod = _m
-                break
-        if mod is None:
-            mod = _sys.modules.get("hermes_cli.update_cmd_git")
-        _orig = getattr(mod, "_branch_head_label", None)
-        if _orig is not None:
-            mod._branch_head_label = lambda *a, **k: fx.get("label")
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import hermes_cli.update_cmd as _uc
+        import hermes_cli.update_custody as _cust
+        from types import SimpleNamespace as _NS
+        def _run_git(cmd, args, cwd=None, **k):
+            if fx.get('run_raises'):
+                raise RuntimeError('gitfail')
+            if '--abbrev-ref' in args:
+                return _NS(stdout=fx.get('branch') or '', returncode=fx.get('branch_rc') or 0)
+            return _NS(stdout=fx.get('sha') or '', returncode=fx.get('sha_rc') or 0)
+        _org, _om = _cust.run_git, _uc._m
+        _cust.run_git = _run_git
+        _uc._m = lambda: _NS(PROJECT_ROOT='/repo')
         try:
             return mod._branch_head_suffix()
         finally:
-            if _orig is not None:
-                mod._branch_head_label = _orig
+            _cust.run_git = _org
+            _uc._m = _om
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

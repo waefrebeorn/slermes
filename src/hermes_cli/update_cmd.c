@@ -5256,3 +5256,353 @@ char *uc37_format_time_ago_json(const json_t *fx) {
     if (secs < 86400) { char *o = NULL; asprintf(&o, "%lldh ago", secs / 3600); return o; }
     { char *o = NULL; asprintf(&o, "%lldd ago", secs / 86400); return o; }
 }
+
+/* ---- batch74: update_cmd CalledProcessError helpers + branch label ---- */
+
+static void uc74_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int uc74_is_ws_shlex(char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13;
+}
+
+static int uc74_is_ws_split(char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+/* decode bytes with utf-8/replace (per-byte maximal-invalid -> U+FFFD) */
+static void uc74_decode_utf8_replace(char *out, size_t cap, const unsigned char *in, size_t len) {
+    size_t p = 0;
+    size_t i = 0;
+    while (i < len && p + 4 < cap) {
+        unsigned char c = in[i];
+        if (c < 0x80) { out[p++] = (char)c; i++; continue; }
+        int need = 0;
+        unsigned long cp = 0;
+        if ((c & 0xE0) == 0xC0) { need = 1; cp = c & 0x1F; }
+        else if ((c & 0xF0) == 0xE0) { need = 2; cp = c & 0x0F; }
+        else if ((c & 0xF8) == 0xF0) { need = 3; cp = c & 0x07; }
+        else {
+            memcpy(out + p, "\xEF\xBF\xBD", 3); p += 3; i++; continue;
+        }
+        int ok = 1;
+        if (i + need >= len + 0 && i + need > len - 1) ok = 0;
+        for (int k = 1; ok && k <= need; k++) {
+            if (i + k >= len || (in[i + k] & 0xC0) != 0x80) ok = 0;
+            else cp = (cp << 6) | (in[i + k] & 0x3F);
+        }
+        if (ok && ((need == 1 && cp < 0x80) || (need == 2 && cp < 0x800) ||
+                   (need == 3 && cp < 0x10000) || cp > 0x10FFFF ||
+                   (cp >= 0xD800 && cp <= 0xDFFF))) {
+            ok = 0;
+        }
+        if (!ok) {
+            memcpy(out + p, "\xEF\xBF\xBD", 3); p += 3; i++; continue;
+        }
+        for (int k = 0; k <= need; k++) out[p++] = (char)in[i + k];
+        i += need + 1;
+    }
+    out[p] = 0;
+}
+
+typedef struct { char **items; size_t n; } uc74_parts_t;
+
+static void uc74_parts_free(uc74_parts_t *p) {
+    for (size_t i = 0; i < p->n; i++) free(p->items[i]);
+    free(p->items);
+    p->items = NULL;
+    p->n = 0;
+}
+
+static void uc74_parts_push(uc74_parts_t *p, const char *s, size_t len) {
+    char *copy = (char *)malloc(len + 1);
+    if (!copy) return;
+    memcpy(copy, s, len);
+    copy[len] = 0;
+    p->items = (char **)realloc(p->items, (p->n + 1) * sizeof(char *));
+    if (p->items) p->items[p->n++] = copy;
+}
+
+/* shlex.split(text, posix=False); returns 0 on ValueError (no closing quotation) */
+static int uc74_shlex_split(const char *s, uc74_parts_t *out) {
+    size_t n = strlen(s);
+    size_t i = 0;
+    char *tok = (char *)malloc(n + 1);
+    if (!tok) return 0;
+    while (i < n) {
+        while (i < n && uc74_is_ws_shlex(s[i])) i++;
+        if (i >= n) break;
+        size_t tp = 0;
+        if (s[i] == '"' || s[i] == '\'') {
+            char q = s[i];
+            tok[tp++] = s[i++];
+            int closed = 0;
+            while (i < n) {
+                if (s[i] == q) { tok[tp++] = s[i++]; closed = 1; break; }
+                tok[tp++] = s[i++];
+            }
+            if (!closed) { free(tok); return 0; }
+        }
+        while (i < n && !uc74_is_ws_shlex(s[i])) tok[tp++] = s[i++];
+        uc74_parts_push(out, tok, tp);
+    }
+    free(tok);
+    return 1;
+}
+
+static void uc74_plain_split(const char *s, uc74_parts_t *out) {
+    size_t n = strlen(s);
+    size_t i = 0;
+    while (i < n) {
+        while (i < n && uc74_is_ws_split(s[i])) i++;
+        if (i >= n) break;
+        size_t st = i;
+        while (i < n && !uc74_is_ws_split(s[i])) i++;
+        uc74_parts_push(out, s + st, i - st);
+    }
+}
+
+/* returns 0 ok, 1 = TypeError (non-iterable cmd) */
+static int uc74_cmd_parts(const json_t *fx, uc74_parts_t *out) {
+    out->items = NULL;
+    out->n = 0;
+    const json_t *kv = json_obj_get(fx, "cmd_kind");
+    const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "none";
+    const json_t *cmd = json_obj_get(fx, "cmd");
+    if (strcmp(kind, "none") == 0) return 0;
+    if (strcmp(kind, "bytes") == 0) {
+        const json_t *hv = json_obj_get(fx, "cmd_hex");
+        const char *hex = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+        size_t hl = strlen(hex);
+        unsigned char *bytes = (unsigned char *)malloc(hl / 2 + 1);
+        size_t bn = 0;
+        for (size_t i = 0; i + 1 < hl; i += 2) {
+            unsigned int byte = 0;
+            char tmp[3] = {hex[i], hex[i + 1], 0};
+            byte = (unsigned int)strtoul(tmp, NULL, 16);
+            bytes[bn++] = (unsigned char)byte;
+        }
+        char *text = (char *)malloc(bn * 4 + 1);
+        uc74_decode_utf8_replace(text, bn * 4 + 1, bytes, bn);
+        free(bytes);
+        if (!uc74_shlex_split(text, out)) {
+            uc74_parts_free(out);
+            uc74_plain_split(text, out);
+        }
+        free(text);
+        return 0;
+    }
+    if (strcmp(kind, "list") == 0) {
+        if (cmd && cmd->type == JSON_ARRAY) {
+            for (size_t i = 0; i < cmd->c.count; i++) {
+                char buf[1024];
+                uc74_py_str(buf, sizeof buf, cmd->c.items[i]);
+                uc74_parts_push(out, buf, strlen(buf));
+            }
+        }
+        return 0;
+    }
+    if (strcmp(kind, "str") == 0) {
+        const char *text = (cmd && cmd->type == JSON_STRING && cmd->str_val) ? cmd->str_val : "";
+        if (!uc74_shlex_split(text, out)) {
+            uc74_parts_free(out);
+            uc74_plain_split(text, out);
+        }
+        return 0;
+    }
+    return 1;
+}
+
+static void uc74_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i];) {
+        unsigned char c = (unsigned char)s[i];
+        if (c >= 0x80) {
+            /* decode one UTF-8 codepoint; emit json \uXXXX (ensure_ascii style) */
+            unsigned long cp = 0;
+            int need = 0;
+            if ((c & 0xE0) == 0xC0) { need = 1; cp = c & 0x1F; }
+            else if ((c & 0xF0) == 0xE0) { need = 2; cp = c & 0x0F; }
+            else if ((c & 0xF8) == 0xF0) { need = 3; cp = c & 0x07; }
+            int ok = need > 0;
+            for (int k = 1; ok && k <= need; k++) {
+                unsigned char cc = (unsigned char)s[i + k];
+                if (!cc || (cc & 0xC0) != 0x80) ok = 0;
+                else cp = (cp << 6) | (cc & 0x3F);
+            }
+            if (!ok) { cp = 0xFFFD; need = 0; }
+            char tmp[16];
+            if (cp > 0xFFFF) {
+                unsigned long v = cp - 0x10000;
+                snprintf(tmp, sizeof tmp, "\\u%04x\\u%04x",
+                         (unsigned)(0xD800 + (v >> 10)), (unsigned)(0xDC00 + (v & 0x3FF)));
+            } else {
+                snprintf(tmp, sizeof tmp, "\\u%04x", (unsigned)cp);
+            }
+            size_t rl = strlen(tmp);
+            if (p + rl + 2 < cap) { memcpy(out + p, tmp, rl); p += rl; }
+            i += need + 1;
+            continue;
+        }
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+        i++;
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+/* PoP: uc74_cmd_parts_json @ hermes_cli/update_cmd.py:_called_process_error_cmd_parts
+ * fx = {cmd_kind:str|bytes|list|none|number, cmd:any, cmd_hex:str} */
+char *uc74_cmd_parts_json(const json_t *fx) {
+    uc74_parts_t parts;
+    if (uc74_cmd_parts(fx, &parts)) return strdup("ERROR:TypeError");
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[pos++] = '[';
+    for (size_t i = 0; i < parts.n; i++) {
+        if (i) { out[pos++] = ','; out[pos++] = ' '; }
+        uc74_escape(out, 8192, &pos, parts.items[i]);
+    }
+    out[pos++] = ']';
+    out[pos] = 0;
+    uc74_parts_free(&parts);
+    return out;
+}
+
+static void uc74_basename_lower(char *out, size_t cap, const char *s) {
+    /* os.path.basename(s.replace("\\", "/")).lower() */
+    const char *base = s;
+    for (const char *p = s; *p; p++) {
+        if (*p == '/' || *p == 92) base = p + 1;
+    }
+    size_t p2 = 0;
+    for (const char *p = base; *p && p2 + 1 < cap; p++) {
+        char c = *p;
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        out[p2++] = c;
+    }
+    out[p2] = 0;
+}
+
+static int uc74_parts_contain_lower(uc74_parts_t *parts, const char *want) {
+    for (size_t i = 0; i < parts->n; i++) {
+        char low[1024];
+        size_t p = 0;
+        for (const char *s = parts->items[i]; *s && p + 1 < sizeof low; s++) {
+            char c = *s;
+            if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+            low[p++] = c;
+        }
+        low[p] = 0;
+        if (strcmp(low, want) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: uc74_format_failure_stage_json @ hermes_cli/update_cmd.py:_format_update_failure_stage
+ * fx = same cmd fixture shape as uc74_cmd_parts_json */
+char *uc74_format_failure_stage_json(const json_t *fx) {
+    uc74_parts_t parts;
+    if (uc74_cmd_parts(fx, &parts)) return strdup("ERROR:TypeError");
+    const char *stage = "Update step failed";
+    if (parts.n > 0) {
+        char exe[1024];
+        uc74_basename_lower(exe, sizeof exe, parts.items[0]);
+        int is_dep = uc74_parts_contain_lower(&parts, "ensurepip") ||
+            (uc74_parts_contain_lower(&parts, "install") &&
+             (uc74_parts_contain_lower(&parts, "pip") ||
+              strcmp(exe, "pip") == 0 || strcmp(exe, "pip.exe") == 0 ||
+              strcmp(exe, "pip3") == 0 || strcmp(exe, "pip3.exe") == 0 ||
+              strcmp(exe, "uv") == 0 || strcmp(exe, "uv.exe") == 0));
+        if (is_dep) {
+            stage = "Python dependency install failed";
+        } else if (strcmp(exe, "git") == 0 || strcmp(exe, "git.exe") == 0) {
+            stage = "Git update failed";
+        }
+    }
+    uc74_parts_free(&parts);
+    return strdup(stage);
+}
+
+static char *uc74_branch_label(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "run_raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return NULL;
+    const json_t *brc = json_obj_get(fx, "branch_rc");
+    const json_t *src = json_obj_get(fx, "sha_rc");
+    long brcv = (brc && brc->type == JSON_NUMBER) ? (long)brc->num_val : 0;
+    long srcv = (src && src->type == JSON_NUMBER) ? (long)src->num_val : 0;
+    if (brcv != 0 || srcv != 0) return NULL;
+    const json_t *bv = json_obj_get(fx, "branch");
+    const json_t *sv = json_obj_get(fx, "sha");
+    char branch[512], sha[512];
+    {
+        const char *b = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : "";
+        const char *s = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+        const char *bp = b;
+        while (*bp && uc74_is_ws_split(*bp)) bp++;
+        size_t bl = strlen(bp);
+        while (bl > 0 && uc74_is_ws_split(bp[bl - 1])) bl--;
+        if (bl >= sizeof branch) bl = sizeof branch - 1;
+        memcpy(branch, bp, bl);
+        branch[bl] = 0;
+        const char *sp = s;
+        while (*sp && uc74_is_ws_split(*sp)) sp++;
+        size_t sl2 = strlen(sp);
+        while (sl2 > 0 && uc74_is_ws_split(sp[sl2 - 1])) sl2--;
+        if (sl2 >= sizeof sha) sl2 = sizeof sha - 1;
+        memcpy(sha, sp, sl2);
+        sha[sl2] = 0;
+    }
+    if (sha[0] == 0 || branch[0] == 0) return NULL;
+    const char *label = strcmp(branch, "HEAD") == 0 ? "detached" : branch;
+    char *out = (char *)malloc(strlen(label) + strlen(sha) + 8);
+    if (!out) return NULL;
+    snprintf(out, strlen(label) + strlen(sha) + 8, "%s @ %s", label, sha);
+    return out;
+}
+
+/* PoP: uc74_branch_head_label_json @ hermes_cli/update_cmd_git.py:_branch_head_label
+ * fx = {branch, branch_rc, sha, sha_rc, run_raises} */
+char *uc74_branch_head_label_json(const json_t *fx) {
+    char *label = uc74_branch_label(fx);
+    if (!label) return strdup("None");
+    return label;
+}
+
+/* PoP: uc74_branch_head_suffix_json @ hermes_cli/update_cmd_git.py:_branch_head_suffix */
+char *uc74_branch_head_suffix_json(const json_t *fx) {
+    char *label = uc74_branch_label(fx);
+    if (!label) return strdup("");
+    char *out = (char *)malloc(strlen(label) + 4);
+    if (!out) return strdup("");
+    snprintf(out, strlen(label) + 4, " [%s]", label);
+    free(label);
+    return out;
+}

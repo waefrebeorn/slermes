@@ -3,24 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "upd_branch_head_label",
+  "c_fn": "uc74_branch_head_label_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_branch_head_label",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226272616e6368223a20226d61696e5c6e222c20226272616e63685f7263223a20302c2022736861223a2022616263313233345c6e222c20227368615f7263223a20307d\"}",
+    "{\"fx_hex\": \"7b226272616e6368223a202248454144222c20226272616e63685f7263223a20302c2022736861223a202264656635363738222c20227368615f7263223a20307d\"}",
+    "{\"fx_hex\": \"7b226272616e6368223a20226d61696e222c20226272616e63685f7263223a20312c2022736861223a202261626331323334222c20227368615f7263223a20307d\"}",
+    "{\"fx_hex\": \"7b226272616e6368223a20226d61696e222c20226272616e63685f7263223a20302c2022736861223a20222020222c20227368615f7263223a20307d\"}",
+    "{\"fx_hex\": \"7b226272616e6368223a2022666561747572652f78222c20226272616e63685f7263223a20302c2022736861223a202239393939393939222c20227368615f7263223a203132387d\"}",
+    "{\"fx_hex\": \"7b226272616e6368223a20226d61696e222c20226272616e63685f7263223a20302c2022736861223a202261626331323334222c20227368615f7263223a20302c202272756e5f726169736573223a20747275657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/update_cmd.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_migrate.c"
+    "src/hermes_cli/update_cmd.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +31,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new uc74_*_json fixture ports in src/hermes_cli/update_cmd.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
