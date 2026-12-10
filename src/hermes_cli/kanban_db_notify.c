@@ -222,3 +222,86 @@ json_t *w15_kanbandbn_8ba814_notify_profile_filter(const struct json_t *profiles
     free(sql.p);
     return out;
 }
+
+/* ── Fixture-shaped notify port (batch 30) ─────────────────────────── */
+
+/* PoP: kb30n_notify_profile_filter_json @ hermes_cli/kanban_db_notify.py:_notify_profile_filter */
+/* fx = {"profiles": [str]|null, "include_unowned": bool} → clause|params-csv */
+char *kb30n_notify_profile_filter_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "profiles") : NULL;
+    if (!pv || pv->type == JSON_NULL) return strdup("|");
+    const json_t *iv = fx ? json_obj_get(fx, "include_unowned") : NULL;
+    bool include_unowned = iv && iv->type == JSON_BOOL && iv->bool_val;
+    /* sorted set of stripped nonempty str(p) */
+    char profs[64][256];
+    size_t nprof = 0;
+    if (pv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < pv->c.count; i++) {
+            const json_t *it = pv->c.items[i];
+            char buf[256];
+            buf[0] = '\0';
+            if (it && it->type == JSON_STRING && it->str_val)
+                snprintf(buf, sizeof(buf), "%s", it->str_val);
+            else if (it && it->type == JSON_NUMBER) {
+                double d = it->num_val;
+                if (d == (double)(long long)d) snprintf(buf, sizeof(buf), "%lld", (long long)d);
+                else snprintf(buf, sizeof(buf), "%.15g", d);
+            } else if (it && it->type == JSON_BOOL)
+                snprintf(buf, sizeof(buf), "%s", it->bool_val ? "True" : "False");
+            /* strip */
+            const char *q = buf;
+            while (*q == ' ' || *q == '\t') q++;
+            size_t l = strlen(q);
+            while (l > 0 && (q[l-1] == ' ' || q[l-1] == '\t')) l--;
+            if (!l) continue;
+            char val[256];
+            if (l >= sizeof(val)) l = sizeof(val) - 1;
+            memcpy(val, q, l);
+            val[l] = '\0';
+            bool dup = false;
+            for (size_t k = 0; k < nprof; k++)
+                if (strcmp(profs[k], val) == 0) dup = true;
+            if (!dup && nprof < 64) snprintf(profs[nprof++], sizeof(profs[0]), "%s", val);
+        }
+    }
+    /* sort */
+    for (size_t i = 0; i < nprof; i++)
+        for (size_t j = i + 1; j < nprof; j++)
+            if (strcmp(profs[j], profs[i]) < 0) {
+                char tmp[256];
+                snprintf(tmp, sizeof(tmp), "%s", profs[i]);
+                snprintf(profs[i], sizeof(profs[0]), "%s", profs[j]);
+                snprintf(profs[j], sizeof(profs[0]), "%s", tmp);
+            }
+    char clauses[4][1200];
+    size_t nclauses = 0;
+    char params[4096];
+    params[0] = '\0';
+    if (nprof > 0) {
+        char cl[1200];
+        snprintf(cl, sizeof(cl), "notifier_profile IN (");
+        for (size_t i = 0; i < nprof; i++) {
+            if (i) strncat(cl, ",", sizeof(cl) - strlen(cl) - 1);
+            strncat(cl, "?", sizeof(cl) - strlen(cl) - 1);
+            if (i) strncat(params, ",", sizeof(params) - strlen(params) - 1);
+            strncat(params, profs[i], sizeof(params) - strlen(params) - 1);
+        }
+        strncat(cl, ")", sizeof(cl) - strlen(cl) - 1);
+        snprintf(clauses[nclauses++], sizeof(clauses[0]), "%s", cl);
+    }
+    if (include_unowned)
+        snprintf(clauses[nclauses++], sizeof(clauses[0]), "notifier_profile IS NULL OR notifier_profile = ''");
+    char *out = NULL;
+    if (nclauses == 0) {
+        return strdup("0|");
+    }
+    char joined[2600];
+    snprintf(joined, sizeof(joined), "(%s)", clauses[0]);
+    for (size_t i = 1; i < nclauses; i++) {
+        strncat(joined, " OR (", sizeof(joined) - strlen(joined) - 1);
+        strncat(joined, clauses[i], sizeof(joined) - strlen(joined) - 1);
+        strncat(joined, ")", sizeof(joined) - strlen(joined) - 1);
+    }
+    asprintf(&out, "%s|%s", joined, params);
+    return out;
+}

@@ -3,15 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kb_to_epoch",
+  "c_fn": "kb30_to_epoch_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_to_epoch",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": 1700000000}",
+    "{\"value\": 1700000000.9}",
+    "{\"value\": \"1700000000\"}",
+    "{\"value\": \"2023-11-14T22:13:20Z\"}",
+    "{\"value\": \"2023-11-14T23:13:20+01:00\"}",
+    "{\"value\": \"\"}",
+    "{\"value\": null}",
+    "{\"value\": \"junk\"}",
+    "{\"value\": \"1_700_000_000\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new kb30_to_epoch_json. wc_fast MATCH, 9 fixtures."
 }

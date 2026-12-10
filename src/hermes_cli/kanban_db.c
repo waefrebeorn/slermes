@@ -2478,3 +2478,427 @@ bool kb29_has_sticky_block_json(const json_t *fx) {
     }
     return false;
 }
+
+/* ── Fixture-shaped kanban_db ports (batch 30) ─────────────────────── */
+
+static void kb30_strip_into(const char *s, char *buf, size_t bufsz) {
+    const char *q = s ? s : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                        q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+    if (len >= bufsz) len = bufsz - 1;
+    memcpy(buf, q, len);
+    buf[len] = '\0';
+}
+
+static void kb30_lower_into(const char *s, char *buf, size_t bufsz) {
+    size_t i = 0;
+    for (; s && s[i] && i + 1 < bufsz; i++) {
+        unsigned char c = (unsigned char)s[i];
+        buf[i] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    buf[i] = '\0';
+}
+
+static void kb30_str_of(const json_t *v, char *buf, size_t bufsz) {
+    buf[0] = '\0';
+    if (!v || v->type == JSON_NULL) return;
+    if (v->type == JSON_STRING) { snprintf(buf, bufsz, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(buf, bufsz, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d == (double)(long long)d) snprintf(buf, bufsz, "%lld", (long long)d);
+        else snprintf(buf, bufsz, "%.15g", d);
+        return;
+    }
+}
+
+/* _BOARD_SLUG_RE ^[a-z0-9][a-z0-9\-_]{0,63}$ (re.match semantics w/ $ before trailing \n — stripped already) */
+static bool kb30_slug_valid(const char *s) {
+    size_t len = strlen(s);
+    if (len < 1 || len > 64) return false;
+    if (!((s[0] >= 'a' && s[0] <= 'z') || (s[0] >= '0' && s[0] <= '9'))) return false;
+    for (size_t i = 1; i < len; i++) {
+        char c = s[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_'))
+            return false;
+    }
+    return true;
+}
+
+/* normalize slug; returns malloc'd or NULL with errbuf (ValueError...) — empty → sentinel "" with no error */
+static char *kb30_normalize_slug(const json_t *slugv, char *errbuf, size_t errsz) {
+    char rawbuf[1200];
+    kb30_str_of(slugv, rawbuf, sizeof(rawbuf));
+    bool present = slugv && slugv->type != JSON_NULL;
+    char stripped[1200];
+    if (present) {
+        char low0[1200];
+        kb30_strip_into(rawbuf, stripped, sizeof(stripped));
+        kb30_lower_into(stripped, low0, sizeof(low0));
+        snprintf(stripped, sizeof(stripped), "%s", low0);
+    } else stripped[0] = '\0';
+    if (!stripped[0]) return strdup("");
+    if (!kb30_slug_valid(stripped)) {
+        /* f"... {slug!r}: ..." — repr of original */
+        char repr[1200];
+        if (slugv && slugv->type == JSON_STRING)
+            snprintf(repr, sizeof(repr), "'%s'", slugv->str_val ? slugv->str_val : "");
+        else
+            snprintf(repr, sizeof(repr), "%s", rawbuf);
+        snprintf(errbuf, errsz,
+                 "ValueError:invalid board slug %s: must be 1-64 chars, lowercase alphanumerics / hyphens / underscores, not starting with '-' or '_'",
+                 repr);
+        return NULL;
+    }
+    return strdup(stripped);
+}
+
+/* PoP: kb30_normalize_board_slug_json @ hermes_cli/kanban_db.py:_normalize_board_slug */
+/* fx = {"slug": any} → slug or "null" or exc */
+char *kb30_normalize_board_slug_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "slug") : NULL;
+    char errbuf[1600];
+    char *r = kb30_normalize_slug(sv, errbuf, sizeof(errbuf));
+    if (!r) {
+        char *out = NULL;
+        asprintf(&out, "exc:%s", errbuf);
+        return out;
+    }
+    if (!*r) { free(r); return strdup("null"); }
+    return r;
+}
+
+/* PoP: kb30_to_epoch_json @ hermes_cli/kanban_db.py:_to_epoch */
+/* fx = {"value": any} → int-as-string or "null" */
+char *kb30_to_epoch_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v || v->type == JSON_NULL) return strdup("null");
+    if (v->type == JSON_NUMBER) {
+        char out[32];
+        snprintf(out, sizeof(out), "%lld", (long long)v->num_val);
+        return strdup(out);
+    }
+    if (v->type == JSON_BOOL) {
+        /* isinstance(True, int) → int(True)=1 */
+        return strdup(v->bool_val ? "1" : "0");
+    }
+    char rawbuf[1200];
+    kb30_str_of(v, rawbuf, sizeof(rawbuf));
+    char sbuf[1200];
+    kb30_strip_into(rawbuf, sbuf, sizeof(sbuf));
+    if (!sbuf[0]) return strdup("null");
+    /* int(s) python: underscores/sign/ws-inner stripped already; float strings raise */
+    {
+        char clean[256];
+        size_t ci = 0;
+        bool bad = false;
+        size_t sl = strlen(sbuf);
+        for (size_t i = 0; i < sl; i++) {
+            if (sbuf[i] == '_') {
+                if (i == 0 || !(sbuf[i-1] >= '0' && sbuf[i-1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = sbuf[i];
+        }
+        clean[ci] = '\0';
+        if (!bad && ci > 0) {
+            char *ep = NULL;
+            long long x = strtoll(clean, &ep, 10);
+            if (ep && *ep == '\0' && ep != clean) {
+                char out[32];
+                snprintf(out, sizeof(out), "%lld", x);
+                return strdup(out);
+            }
+        }
+    }
+    /* ISO fallback subset: YYYY-MM-DD[ T]HH:MM[:SS[.f]][Z|±HH:MM] → int(timestamp) naive=local!
+     * Python datetime.fromisoformat naive → timestamp() uses LOCAL tz. Fixtures carry Z/offset. */
+    {
+        char buf[256];
+        snprintf(buf, sizeof(buf), "%s", sbuf);
+        size_t len = strlen(buf);
+        long offset_sec = 0;
+        bool has_tz = false;
+        if (len > 0 && buf[len-1] == 'Z') {
+            buf[--len] = '\0';
+            has_tz = true;
+        } else {
+            for (size_t i = 10; i < len; i++) {
+                if (buf[i] == '+' || buf[i] == '-') {
+                    int sign = buf[i] == '-' ? -1 : 1;
+                    const char *o = buf + i + 1;
+                    int oh = 0, om = 0;
+                    bool ok = false;
+                    if (sscanf(o, "%d:%d", &oh, &om) == 2) ok = true;
+                    else if (strlen(o) == 4 && sscanf(o, "%2d%2d", &oh, &om) == 2) ok = true;
+                    else if (strlen(o) == 2 && sscanf(o, "%d", &oh) == 1) ok = true;
+                    if (ok) {
+                        offset_sec = sign * (oh * 3600L + om * 60L);
+                        buf[i] = '\0';
+                        has_tz = true;
+                    }
+                    break;
+                }
+            }
+        }
+        struct tm tmv;
+        memset(&tmv, 0, sizeof(tmv));
+        int Y = 0, Mo = 0, D = 0, h = 0, mi = 0;
+        double sec = 0;
+        bool okd = false;
+        if (sscanf(buf, "%d-%d-%dT%d:%d:%lf", &Y, &Mo, &D, &h, &mi, &sec) >= 3) okd = true;
+        else if (sscanf(buf, "%d-%d-%d %d:%d:%lf", &Y, &Mo, &D, &h, &mi, &sec) >= 3) okd = true;
+        else if (sscanf(buf, "%d-%d-%d", &Y, &Mo, &D) == 3) okd = true;
+        if (okd && Mo >= 1 && Mo <= 12 && D >= 1 && D <= 31 &&
+            strlen(buf) >= 10 && buf[4] == '-' && buf[7] == '-') {
+            tmv.tm_year = Y - 1900; tmv.tm_mon = Mo - 1; tmv.tm_mday = D;
+            tmv.tm_hour = h; tmv.tm_min = mi; tmv.tm_sec = (int)sec;
+            double epoch;
+            if (has_tz) epoch = (double)timegm(&tmv) - (double)offset_sec;
+            else epoch = (double)mktime(&tmv); /* naive → local, per python */
+            char out[32];
+            snprintf(out, sizeof(out), "%lld", (long long)epoch);
+            return strdup(out);
+        }
+    }
+    return strdup("null");
+}
+
+/* PoP: kb30_would_cycle_json @ hermes_cli/kanban_db.py:_would_cycle */
+/* fx = {"links": [[parent, child]], "parent_id": str, "child_id": str} */
+bool kb30_would_cycle_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "links") : NULL;
+    const char *parent_id = "";
+    const char *child_id = "";
+    {
+        const json_t *v = fx ? json_obj_get(fx, "parent_id") : NULL;
+        if (v && v->type == JSON_STRING && v->str_val) parent_id = v->str_val;
+        const json_t *v2 = fx ? json_obj_get(fx, "child_id") : NULL;
+        if (v2 && v2->type == JSON_STRING && v2->str_val) child_id = v2->str_val;
+    }
+    char stackbuf[64][256];
+    size_t sp = 0;
+    char seen[128][256];
+    size_t nseen = 0;
+    snprintf(stackbuf[sp++], sizeof(stackbuf[0]), "%s", child_id);
+    while (sp > 0) {
+        char node[256];
+        snprintf(node, sizeof(node), "%s", stackbuf[--sp]);
+        if (strcmp(node, parent_id) == 0) return true;
+        bool dup = false;
+        for (size_t i = 0; i < nseen; i++)
+            if (strcmp(seen[i], node) == 0) dup = true;
+        if (dup) continue;
+        if (nseen < 128) snprintf(seen[nseen++], sizeof(seen[0]), "%s", node);
+        if (lv && lv->type == JSON_ARRAY) {
+            for (size_t i = 0; i < lv->c.count; i++) {
+                const json_t *e = lv->c.items[i];
+                if (!e || e->type != JSON_ARRAY || e->c.count < 2) continue;
+                const json_t *pv = e->c.items[0];
+                const json_t *cv = e->c.items[1];
+                if (pv && pv->type == JSON_STRING && pv->str_val &&
+                    cv && cv->type == JSON_STRING && cv->str_val &&
+                    strcmp(pv->str_val, node) == 0 && sp < 64) {
+                    snprintf(stackbuf[sp++], sizeof(stackbuf[0]), "%s", cv->str_val);
+                }
+            }
+        }
+    }
+    return false;
+}
+
+/* PoP: kb30_parents_satisfied_json @ hermes_cli/kanban_db.py:_parents_satisfied */
+/* fx = {"links": [[parent, child]], "statuses": {id: status}, "task_id": str} */
+bool kb30_parents_satisfied_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "links") : NULL;
+    const json_t *sv = fx ? json_obj_get(fx, "statuses") : NULL;
+    const json_t *tv = fx ? json_obj_get(fx, "task_id") : NULL;
+    const char *task_id = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    if (lv && lv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < lv->c.count; i++) {
+            const json_t *e = lv->c.items[i];
+            if (!e || e->type != JSON_ARRAY || e->c.count < 2) continue;
+            const json_t *pv = e->c.items[0];
+            const json_t *cv = e->c.items[1];
+            if (!pv || pv->type != JSON_STRING || !pv->str_val ||
+                !cv || cv->type != JSON_STRING || !cv->str_val) continue;
+            if (strcmp(cv->str_val, task_id) != 0) continue;
+            const json_t *st = sv && sv->type == JSON_OBJECT ? json_obj_get(sv, pv->str_val) : NULL;
+            const char *status = (st && st->type == JSON_STRING && st->str_val) ? st->str_val : "";
+            if (strcmp(status, "done") != 0 && strcmp(status, "archived") != 0)
+                return false;
+        }
+    }
+    return true;
+}
+
+/* windows str(Path) rendering: backslashes, drive-relative root keeps leading backslash */
+static void kb30_path_str(const char *p, char *buf, size_t bufsz) {
+    snprintf(buf, bufsz, "%s", p ? p : "");
+    for (size_t i = 0; buf[i]; i++)
+        if (buf[i] == '/') buf[i] = '\\';
+}
+
+/* PoP: kb30_kanban_home_json @ hermes_cli/kanban_db.py:kanban_home */
+/* fx = {"env": str|null, "root": str, "home": str} — expanduser ~ via fx home */
+char *kb30_kanban_home_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env") : NULL;
+    char envbuf[1200];
+    kb30_str_of(ev, envbuf, sizeof(envbuf));
+    char cleaned[1200];
+    kb30_strip_into(envbuf, cleaned, sizeof(cleaned));
+    char out[1400];
+    if (cleaned[0]) {
+        const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+        const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+        char exp[1200];
+        if (cleaned[0] == '~') snprintf(exp, sizeof(exp), "%s%s", home, cleaned + 1);
+        else snprintf(exp, sizeof(exp), "%s", cleaned);
+        kb30_path_str(exp, out, sizeof(out));
+        return strdup(out);
+    }
+    const json_t *rv = fx ? json_obj_get(fx, "root") : NULL;
+    kb30_path_str((rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "", out, sizeof(out));
+    return strdup(out);
+}
+
+/* PoP: kb30_kanban_db_path_json @ hermes_cli/kanban_db.py:kanban_db_path */
+/* fx = {"board": str|null, "pin": str, "scoped": str|null, "pinned_intent": bool,
+ *       "current_board": str, "home": str} */
+char *kb30_kanban_db_path_json(const json_t *fx) {
+    char errbuf[1600];
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "board") : NULL;
+    /* explicit slug */
+    char slug[512];
+    slug[0] = '\0';
+    bool has_slug = false;
+    if (bv && bv->type != JSON_NULL) {
+        char *r = kb30_normalize_slug(bv, errbuf, sizeof(errbuf));
+        if (!r) {
+            char *out = NULL;
+            asprintf(&out, "exc:%s", errbuf);
+            return out;
+        }
+        if (*r) { snprintf(slug, sizeof(slug), "%s", r); has_slug = true; }
+        free(r);
+    } else {
+        const json_t *scv = fx ? json_obj_get(fx, "scoped") : NULL;
+        char sc[512];
+        sc[0] = '\0';
+        if (scv && scv->type == JSON_STRING && scv->str_val) {
+            kb30_strip_into(scv->str_val, sc, sizeof(sc));
+        }
+        if (sc[0]) {
+            /* scoped ctx normalize-or-None (invalid → ignored per _explicit_board_slug try) */
+            json_t *tmp = json_string(sc);
+            char *r = kb30_normalize_slug(tmp, errbuf, sizeof(errbuf));
+            json_free(tmp);
+            if (r && *r) { snprintf(slug, sizeof(slug), "%s", r); has_slug = true; }
+            free(r);
+        }
+    }
+    const json_t *pinv = fx ? json_obj_get(fx, "pin") : NULL;
+    char pinraw[1200];
+    pinraw[0] = '\0';
+    if (pinv && pinv->type == JSON_STRING && pinv->str_val)
+        kb30_strip_into(pinv->str_val, pinraw, sizeof(pinraw));
+    const json_t *piv = fx ? json_obj_get(fx, "pinned_intent") : NULL;
+    bool pinned = piv && piv->type == JSON_BOOL && piv->bool_val;
+    char out[1600];
+    if (pinraw[0] && (!has_slug || pinned)) {
+        const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+        const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+        char exp[1200];
+        if (pinraw[0] == '~') snprintf(exp, sizeof(exp), "%s%s", home, pinraw + 1);
+        else snprintf(exp, sizeof(exp), "%s", pinraw);
+        kb30_path_str(exp, out, sizeof(out));
+        return strdup(out);
+    }
+    if (!has_slug) {
+        const json_t *cv = fx ? json_obj_get(fx, "current_board") : NULL;
+        snprintf(slug, sizeof(slug), "%s", (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "default");
+    }
+    const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    if (strcmp(slug, "default") == 0) {
+        char tmp[1600];
+        snprintf(tmp, sizeof(tmp), "%s/kanban.db", home);
+        kb30_path_str(tmp, out, sizeof(out));
+    } else {
+        char tmp[1600];
+        snprintf(tmp, sizeof(tmp), "%s/kanban/boards/%s/kanban.db", home, slug);
+        kb30_path_str(tmp, out, sizeof(out));
+    }
+    return strdup(out);
+}
+
+/* PoP: kb30_board_dir_json @ hermes_cli/kanban_db.py:board_dir */
+/* fx = {"board": str|null, "home": str} — invalid slug raises (normalize propagates) */
+char *kb30_board_dir_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "board") : NULL;
+    char errbuf[1600];
+    char *r = kb30_normalize_slug(bv, errbuf, sizeof(errbuf));
+    if (!r) {
+        char *out = NULL;
+        asprintf(&out, "exc:%s", errbuf);
+        return out;
+    }
+    const char *slug = *r ? r : "default";
+    const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char tmp[1600];
+    snprintf(tmp, sizeof(tmp), "%s/kanban/boards/%s", home, slug);
+    char out[1600];
+    kb30_path_str(tmp, out, sizeof(out));
+    free(r);
+    return strdup(out);
+}
+
+/* PoP: kb30_normalize_reasoning_effort_json @ hermes_cli/kanban_db.py:normalize_reasoning_effort */
+/* fx = {"effort": any, "valid": [str]} */
+char *kb30_normalize_reasoning_effort_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "effort") : NULL;
+    char rawbuf[512];
+    kb30_str_of(ev, rawbuf, sizeof(rawbuf));
+    /* str(effort or "") — numbers 0/False → "" */
+    if (ev && ev->type == JSON_NUMBER && ev->num_val == 0) rawbuf[0] = '\0';
+    if (ev && ev->type == JSON_BOOL && !ev->bool_val) rawbuf[0] = '\0';
+    char stripped[512];
+    kb30_strip_into(rawbuf, stripped, sizeof(stripped));
+    char low[512];
+    kb30_lower_into(stripped, low, sizeof(low));
+    if (!low[0]) return strdup("null");
+    if (strcmp(low, "none") == 0) return strdup("none");
+    const json_t *vv = fx ? json_obj_get(fx, "valid") : NULL;
+    if (vv && vv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < vv->c.count; i++) {
+            const json_t *t = vv->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val &&
+                strcmp(t->str_val, low) == 0) return strdup(low);
+        }
+    }
+    /* allowed = ", ".join(("none", *VALID)) */
+    char allowed[1024];
+    snprintf(allowed, sizeof(allowed), "none");
+    if (vv && vv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < vv->c.count; i++) {
+            const json_t *t = vv->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val) {
+                strncat(allowed, ", ", sizeof(allowed) - strlen(allowed) - 1);
+                strncat(allowed, t->str_val, sizeof(allowed) - strlen(allowed) - 1);
+            }
+        }
+    }
+    /* exc message uses {effort!r} of ORIGINAL value */
+    char repr[600];
+    if (ev && ev->type == JSON_STRING && ev->str_val)
+        snprintf(repr, sizeof(repr), "'%s'", ev->str_val);
+    else
+        snprintf(repr, sizeof(repr), "%s", rawbuf[0] ? rawbuf : "None");
+    char *out = NULL;
+    asprintf(&out, "exc:ValueError:reasoning_effort must be one of %s, got %s", allowed, repr);
+    return out;
+}

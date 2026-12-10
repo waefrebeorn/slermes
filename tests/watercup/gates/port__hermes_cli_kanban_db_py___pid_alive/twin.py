@@ -1,36 +1,26 @@
-"""twin for hermes_cli/kanban_db.py:_pid_alive."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/kanban_db_dispatch.py:_pid_alive.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
+    PY_MODULE = "hermes_cli/kanban_db_dispatch.py"
     PY_FN = "_pid_alive"
-    C_FN = "_pid_alive"
+    C_FN = "kbd30_pid_alive_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        fn = getattr(self._mod, "_pid_alive", None)
-        if fn is None:
-            from hermes_cli.kanban_db_dispatch import _pid_alive as fn
-        stub = types.ModuleType("gateway.status")
-        stub._pid_exists = lambda pid: bool(fx.get("alive"))
-        saved_gs = sys.modules.get("gateway.status")
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        import gateway.status as _gs
+        mod = _sys.modules.get("hermes_cli.kanban_db_dispatch")
+        _orig = getattr(_gs, "_pid_exists", None)
+        if _orig is not None:
+            _gs._pid_exists = lambda pid: bool(fx.get("exists"))
         try:
-            sys.modules["gateway.status"] = stub
-            pid = os.getpid() if fx.get("alive") else fx.get("pid")
-            return str(fn(pid))
+            return "true" if mod._pid_alive(fx.get("pid")) else "false"
         finally:
-            if saved_gs is None:
-                sys.modules.pop("gateway.status", None)
-            else:
-                sys.modules["gateway.status"] = saved_gs
+            if _orig is not None:
+                _gs._pid_exists = _orig
 
     def norm(self, c, result):
         c.valstr(result)

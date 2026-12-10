@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdb_now",
+  "c_fn": "kbc30_resolve_busy_timeout_json",
   "py_module": "hermes_cli/kanban_db_connect.py",
   "py_fn": "_resolve_busy_timeout_ms",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"env_value\": null}",
+    "{\"env_value\": \"5000\"}",
+    "{\"env_value\": \"0\"}",
+    "{\"env_value\": \"junk\"}",
+    "{\"env_value\": \" 250 \"}",
+    "{\"env_value\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kbc30_resolve_busy_timeout_json (env seam). wc_fast MATCH, 6 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

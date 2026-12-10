@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdb_derive_default_max_in_progress",
+  "c_fn": "kbd30_derive_max_in_progress_json",
   "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "derive_default_max_in_progress",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"sample\": {\"mem_total_kib\": 16777216}}",
+    "{\"sample\": {\"mem_total_kib\": 1048576}}",
+    "{\"sample\": {\"mem_total_kib\": 524288}}",
+    "{\"sample\": {\"mem_total_kib\": 0}}",
+    "{\"sample\": {\"mem_total_kib\": true}}",
+    "{\"sample\": {\"mem_total_kib\": \"big\"}}",
+    "{\"sample\": {}}",
+    "{\"sample\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +37,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kbd30_derive_max_in_progress_json (sample seam). wc_fast MATCH, 8 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

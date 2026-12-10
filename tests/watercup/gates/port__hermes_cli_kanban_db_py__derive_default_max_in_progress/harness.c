@@ -1,37 +1,30 @@
-/* gate: port__hermes_cli_kanban_db_py__derive_default_max_in_progress — traced copy of kdb_derive_default_max_in_progress (json_param) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
-#include "json.h"
-extern void json_free(json_t *);
-extern char *json_serialize(const json_t *);
-extern json_t *json_parse(const char *, char **);
+#include "hermes_json.h"
 
 
-extern long kdb_derive_default_max_in_progress(const json_t *sample);
+extern char *kbd30_derive_max_in_progress_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("kbd30_derive_max_in_progress_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = kbd30_derive_max_in_progress_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("kbd30_derive_max_in_progress_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s kdb_derive_default_max_in_progress <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("kdb_derive_default_max_in_progress");
-    json_t *_j0 = json_parse(argv[i], NULL);
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    long result = kdb_derive_default_max_in_progress(_j0);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }    if (_j0) json_free(_j0);
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%ld", result);
-    WCUP_VALSTR(buf);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("kdb_derive_default_max_in_progress");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

@@ -344,3 +344,196 @@ char *kbd29_hermes_path_argv_json(const json_t *fx) {
     char *abs = kbd29_absolute_hermes_path_json(fx);
     return abs;
 }
+
+/* ── Fixture-shaped dispatch ports (batch 30) ──────────────────────── */
+
+/* PoP: kbd30_safe_which_json @ hermes_cli/kanban_db_dispatch.py:_safe_which_no_cwd */
+/* fx = {"command": str, "path_env": str, "is_windows": bool, "pathext": str,
+ *       "home": str, "files": {dir: [names]}, "executable": {dir: [names]}} → candidate or "null"
+ * (executable used only when not windows) */
+char *kbd30_safe_which_json(const json_t *fx) {
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "command") : NULL;
+    const char *command = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    const json_t *pv = fx ? json_obj_get(fx, "path_env") : NULL;
+    const char *path_env = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *wv = fx ? json_obj_get(fx, "is_windows") : NULL;
+    bool is_win = wv && wv->type == JSON_BOOL && wv->bool_val;
+    const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    /* search names */
+    char names[16][512];
+    size_t nnames = 0;
+    bool has_ext = false;
+    for (size_t i = 0; command[i]; i++)
+        if (command[i] == '.') {
+            /* splitext: dot in final component not at start */
+            const char *slash = NULL;
+            for (size_t k = 0; command[k]; k++)
+                if (command[k] == '/' || command[k] == '\\') slash = command + k;
+            const char *base = slash ? slash + 1 : command;
+            if (command + i > base) has_ext = true;
+        }
+    if (!is_win || has_ext) {
+        snprintf(names[nnames++], sizeof(names[0]), "%s", command);
+    } else {
+        const json_t *xv = fx ? json_obj_get(fx, "pathext") : NULL;
+        const char *pathext = (xv && xv->type == JSON_STRING && xv->str_val && xv->str_val[0])
+            ? xv->str_val : ".COM;.EXE;.BAT;.CMD";
+        const char *p = pathext;
+        while (*p && nnames < 16) {
+            const char *semi = strchr(p, ';');
+            size_t el = semi ? (size_t)(semi - p) : strlen(p);
+            if (el > 0) {
+                char ext[64];
+                if (el >= sizeof(ext)) el = sizeof(ext) - 1;
+                memcpy(ext, p, el);
+                ext[el] = '\0';
+                snprintf(names[nnames++], sizeof(names[0]), "%s%s", command, ext);
+            }
+            if (!semi) break;
+            p = semi + 1;
+        }
+    }
+    const json_t *files = fx ? json_obj_get(fx, "files") : NULL;
+    const json_t *execs = fx ? json_obj_get(fx, "executable") : NULL;
+    /* split path_env on os.pathsep (';' windows, ':' posix) */
+    char sep = is_win ? ';' : ':';
+    const char *p = path_env;
+    for (;;) {
+        const char *semi = strchr(p, sep);
+        size_t dl = semi ? (size_t)(semi - p) : strlen(p);
+        char raw_dir[1200];
+        if (dl >= sizeof(raw_dir)) dl = sizeof(raw_dir) - 1;
+        memcpy(raw_dir, p, dl);
+        raw_dir[dl] = '\0';
+        if (raw_dir[0] && strcmp(raw_dir, ".") != 0) {
+            /* expanduser */
+            char dir[1200];
+            if (raw_dir[0] == '~') snprintf(dir, sizeof(dir), "%s%s", home, raw_dir + 1);
+            else snprintf(dir, sizeof(dir), "%s", raw_dir);
+            for (size_t ni = 0; ni < nnames; ni++) {
+                /* candidate = join(dir, name); check files[dir] (key as in fx: expanded dir) */
+                char cand[1600];
+                /* os.path.join on this (windows) host: backslash separator */
+                {
+                    size_t dl3 = strlen(dir);
+                    if (dl3 > 0 && (dir[dl3-1] == '/' || dir[dl3-1] == '\\'))
+                        snprintf(cand, sizeof(cand), "%s%s", dir, names[ni]);
+                    else
+                        snprintf(cand, sizeof(cand), "%s\\%s", dir, names[ni]);
+                }
+                bool is_file = false;
+                bool is_exec = false;
+                if (files && files->type == JSON_OBJECT) {
+                    const json_t *arr = json_obj_get(files, dir);
+                    if (arr && arr->type == JSON_ARRAY) {
+                        for (size_t k = 0; k < arr->c.count; k++) {
+                            const json_t *t = arr->c.items[k];
+                            if (t && t->type == JSON_STRING && t->str_val &&
+                                strcmp(t->str_val, names[ni]) == 0) is_file = true;
+                        }
+                    }
+                }
+                if (!is_file) continue;
+                if (!is_win && execs && execs->type == JSON_OBJECT) {
+                    const json_t *arr = json_obj_get(execs, dir);
+                    is_exec = false;
+                    if (arr && arr->type == JSON_ARRAY) {
+                        for (size_t k = 0; k < arr->c.count; k++) {
+                            const json_t *t = arr->c.items[k];
+                            if (t && t->type == JSON_STRING && t->str_val &&
+                                strcmp(t->str_val, names[ni]) == 0) is_exec = true;
+                        }
+                    }
+                    if (!is_exec) continue;
+                }
+                return strdup(cand);
+            }
+        }
+        if (!semi) break;
+        p = semi + 1;
+    }
+    return strdup("null");
+}
+
+/* PoP: kbd30_pid_alive_json @ hermes_cli/kanban_db_dispatch.py:_pid_alive */
+/* fx = {"pid": int, "exists": bool} — windows path (zombie arm unmeasured) */
+bool kbd30_pid_alive_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "pid") : NULL;
+    long long pid = 0;
+    if (pv && pv->type == JSON_NUMBER) pid = (long long)pv->num_val;
+    else if (pv && pv->type == JSON_BOOL) pid = pv->bool_val ? 1 : 0;
+    if (!pid || pid <= 0) return false;
+    const json_t *xv = fx ? json_obj_get(fx, "exists") : NULL;
+    return xv && xv->type == JSON_BOOL && xv->bool_val;
+}
+
+/* PoP: kbd30_derive_max_in_progress_json @ hermes_cli/kanban_db_dispatch.py:derive_default_max_in_progress */
+/* fx = {"sample": {"mem_total_kib": any}|null} */
+char *kbd30_derive_max_in_progress_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "sample") : NULL;
+    const json_t *tv = sv && sv->type == JSON_OBJECT ? json_obj_get(sv, "mem_total_kib") : NULL;
+    if (!tv || tv->type != JSON_NUMBER) return strdup("null");
+    /* bool is excluded by type check; float is not int → None */
+    if (tv->num_val != (double)(long long)tv->num_val) return strdup("null");
+    long long kib = (long long)tv->num_val;
+    if (kib <= 0) return strdup("null");
+    long long workers = (kib / 1024) / 512;
+    long long v = workers < 2 ? 2 : workers > 8 ? 8 : workers;
+    char out[32];
+    snprintf(out, sizeof(out), "%lld", v);
+    return strdup(out);
+}
+
+/* PoP: kbd30_configured_max_in_progress_json @ hermes_cli/kanban_db_dispatch.py:configured_max_in_progress */
+/* fx = {"config": {...}|null, "raises": bool} */
+char *kbd30_configured_max_in_progress_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("null");
+    const json_t *cfg = fx ? json_obj_get(fx, "config") : NULL;
+    const json_t *kb = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "kanban") : NULL;
+    const json_t *raw = kb && kb->type == JSON_OBJECT ? json_obj_get(kb, "max_in_progress") : NULL;
+    if (!raw || raw->type == JSON_NULL) return strdup("null");
+    long long ival = 0;
+    bool ok = false;
+    if (raw->type == JSON_NUMBER) {
+        /* int(float) truncates; int("3.5") raises */
+        ival = (long long)raw->num_val;
+        ok = true;
+    } else if (raw->type == JSON_BOOL) {
+        ival = raw->bool_val ? 1 : 0;
+        ok = true;
+    } else if (raw->type == JSON_STRING && raw->str_val) {
+        char *ep = NULL;
+        long long x = strtoll(raw->str_val, &ep, 10);
+        /* python int() allows surrounding ws + underscores */
+        const char *q = raw->str_val;
+        while (*q == ' ' || *q == '\t') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+        char clean[256];
+        size_t ci = 0;
+        bool bad = false;
+        for (size_t i = 0; i < len; i++) {
+            if (q[i] == '_') {
+                if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                    !(i + 1 < len && q[i+1] >= '0' && q[i+1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+        }
+        clean[ci] = '\0';
+        if (!bad && ci > 0) {
+            char *ep2 = NULL;
+            long long x2 = strtoll(clean, &ep2, 10);
+            if (ep2 && *ep2 == '\0' && ep2 != clean) { ival = x2; ok = true; }
+        }
+        (void)ep;
+        (void)x;
+    }
+    if (!ok) return strdup("null");
+    if (ival < 1) return strdup("null");
+    char out[32];
+    snprintf(out, sizeof(out), "%lld", ival);
+    return strdup(out);
+}

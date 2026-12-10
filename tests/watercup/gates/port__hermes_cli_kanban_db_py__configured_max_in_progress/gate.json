@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdb_configured_max_in_progress",
+  "c_fn": "kbd30_configured_max_in_progress_json",
   "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "configured_max_in_progress",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config\": {\"kanban\": {\"max_in_progress\": 5}}}",
+    "{\"config\": {\"kanban\": {\"max_in_progress\": \"3\"}}}",
+    "{\"config\": {\"kanban\": {\"max_in_progress\": 0}}}",
+    "{\"config\": {\"kanban\": {\"max_in_progress\": -2}}}",
+    "{\"config\": {\"kanban\": {\"max_in_progress\": \"junk\"}}}",
+    "{\"config\": {}}",
+    "{\"config\": null}",
+    "{\"raises\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,7 +34,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kbd30_configured_max_in_progress_json (config seam). wc_fast MATCH, 8 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

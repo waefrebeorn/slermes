@@ -3,15 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_relative_age",
+  "c_fn": "kb30c_relative_age_json",
   "py_module": "hermes_cli/kanban_db_context.py",
   "py_fn": "_relative_age",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
+    "{\"ts\": 1700000000, \"now\": 1700000030}",
+    "{\"ts\": 1700000000, \"now\": 1700000900}",
+    "{\"ts\": 1700000000, \"now\": 1700010000}",
+    "{\"ts\": 1700000000, \"now\": 1700200000}",
+    "{\"ts\": null, \"now\": 1700000000}",
+    "{\"ts\": \"junk\", \"now\": 1700000000}",
+    "{\"ts\": \"1700000000\", \"now\": 1700003600}",
+    "{\"ts\": 1700001000, \"now\": 1700000000}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,8 +37,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NO HARNESS (mismatches 0). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kb30c_relative_age_json (now seam). wc_fast MATCH, 8 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

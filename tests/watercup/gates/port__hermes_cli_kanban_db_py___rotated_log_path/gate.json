@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kb_rotated_log_path",
+  "c_fn": "kb30w_rotated_log_path_json",
   "py_module": "hermes_cli/kanban_worker_log.py",
   "py_fn": "_rotated_log_path",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_0xq1q53f.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_zjph1rxl.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_lmqcceun.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_h_5f3g45.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_0srix51u.txt"
+    "{\"log_path\": \"C:/logs/worker.log\", \"generation\": 1}",
+    "{\"log_path\": \"C:/logs/worker\", \"generation\": 2}",
+    "{\"log_path\": \"C:/logs/a.b.c\", \"generation\": 3}",
+    "{\"log_path\": \"worker.log\", \"generation\": 0}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kb30w_rotated_log_path_json. wc_fast MATCH, 4 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

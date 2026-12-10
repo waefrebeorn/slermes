@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_validate_sqlite_header",
+  "c_fn": "kbc30_validate_sqlite_header_json",
   "py_module": "hermes_cli/kanban_db_connect.py",
   "py_fn": "_validate_sqlite_header",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_avcnmmki.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_0veg5d6t.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_mm60m_9i.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3__ott7s0n.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_20k5kv2v.txt"
+    "{\"kind\": \"missing\", \"path\": \"C:/nonexistent-dir-xyz\"}",
+    "{\"kind\": \"empty\", \"path\": \"DBPATH\"}",
+    "{\"kind\": \"content\", \"head_hex\": \"53514c69746520666f726d6174203300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\", \"path\": \"DBPATH\"}",
+    "{\"kind\": \"content\", \"head_hex\": \"4e4f5420412044415441424153452e2e2e2e2e2e2e\", \"path\": \"DBPATH\"}",
+    "{\"kind\": \"content\", \"head_hex\": \"53514c6974160301002030313233343536373839\", \"path\": \"DBPATH\"}",
+    "{\"kind\": \"content\", \"head_hex\": \"16030300106162636465666768696a\", \"path\": \"DBPATH\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -31,8 +32,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-08): wc_fast verdict NON-DISCRIMINATING (mismatches 5). Python target import-verified to exist; harness is a GAP sentinel/traced copy that does not render the real port's output (or the port diverges). Rewire harness to the real port to measure parity.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kbc30_validate_sqlite_header_json (temp-file twin, path placeholder). wc_fast MATCH, 6 fixtures.",
+  "previous_classification": "STUB_GATE",
   "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
 }

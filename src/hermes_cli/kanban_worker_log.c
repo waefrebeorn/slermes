@@ -94,3 +94,38 @@ struct json_t *w16_kanbanwork_76ce43_rotated_log_path(const char *log_path, long
     free(out);
     return res;
 }
+
+/* ── Fixture-shaped worker-log port (batch 30) ─────────────────────── */
+
+/* PoP: kb30w_rotated_log_path_json @ hermes_cli/kanban_worker_log.py:_rotated_log_path */
+/* fx = {"log_path": str, "generation": int} — Path.with_suffix(suffix + f".{generation}") */
+char *kb30w_rotated_log_path_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "log_path") : NULL;
+    const json_t *gv = fx ? json_obj_get(fx, "generation") : NULL;
+    const char *path = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    long long gen = (gv && gv->type == JSON_NUMBER) ? (long long)gv->num_val : 0;
+    /* find last path separator (either slash) then last dot in final component */
+    const char *slash = NULL;
+    for (const char *p = path; *p; p++)
+        if (*p == '/' || *p == '\\') slash = p;
+    const char *base = slash ? slash + 1 : path;
+    const char *dot = NULL;
+    for (const char *p = base; *p; p++)
+        if (*p == '.') dot = p;
+    /* purepath with_suffix: suffix is from last dot; dot at component start (dotfile) → no suffix */
+    char *out = NULL;
+    if (dot && dot != base) {
+        asprintf(&out, "%.*s.%lld", (int)(dot - path), path, gen);
+        /* with_suffix(suffix + ".gen"): new suffix replaces old: stem + old_suffix + .gen
+         * wait: with_suffix(new) replaces suffix entirely: result = stem + new where
+         * new = old_suffix + ".gen" → stem + old_suffix + ".gen" == path + ".gen" */
+        free(out);
+        asprintf(&out, "%s.%lld", path, gen);
+    } else {
+        asprintf(&out, "%s.%lld", path, gen);
+    }
+    /* str(Path) backslash conversion */
+    for (size_t i = 0; out && out[i]; i++)
+        if (out[i] == '/') out[i] = '\\';
+    return out;
+}

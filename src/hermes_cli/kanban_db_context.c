@@ -200,3 +200,67 @@ json_t *w16_kanbandbc_e9b464_ctx_tail(const json_t *items, int cap, const char *
     json_append(result, json_string(buf));
     return result;
 }
+
+/* ── Fixture-shaped context port (batch 30) ────────────────────────── */
+
+/* PoP: kb30c_relative_age_json @ hermes_cli/kanban_db_context.py:_relative_age */
+/* fx = {"ts": any, "now": int} */
+char *kb30c_relative_age_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ts") : NULL;
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    long long ts = 0;
+    bool ok = false;
+    if (tv && tv->type == JSON_NUMBER) { ts = (long long)tv->num_val; ok = true; }
+    else if (tv && tv->type == JSON_BOOL) { ts = tv->bool_val ? 1 : 0; ok = true; }
+    else if (tv && tv->type == JSON_STRING && tv->str_val) {
+        /* int(str): strip ws, optional sign, digits/underscores; full-string */
+        const char *q = tv->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char clean[256];
+        size_t ci = 0;
+        bool bad = false;
+        for (size_t i = 0; i < len; i++) {
+            if (q[i] == '_') { bad = true; continue; }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+        }
+        clean[ci] = '\0';
+        if (!bad && ci > 0) {
+            char *ep = NULL;
+            long long x = strtoll(clean, &ep, 10);
+            if (ep && *ep == '\0' && ep != clean) { ts = x; ok = true; }
+        } else if (ci == 0) {
+            ok = false;
+        } else {
+            /* underscore form retry */
+            char clean2[256];
+            size_t c2 = 0;
+            bool bad2 = false;
+            for (size_t i = 0; i < len; i++) {
+                if (q[i] == '_') {
+                    if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                        !(i + 1 < len && q[i+1] >= '0' && q[i+1] <= '9')) bad2 = true;
+                    continue;
+                }
+                if (c2 + 1 < sizeof(clean2)) clean2[c2++] = q[i];
+            }
+            clean2[c2] = '\0';
+            if (!bad2 && c2 > 0) {
+                char *ep = NULL;
+                long long x = strtoll(clean2, &ep, 10);
+                if (ep && *ep == '\0' && ep != clean2) { ts = x; ok = true; }
+            }
+        }
+    }
+    if (!ok) return strdup("");
+    long long now = (nv && nv->type == JSON_NUMBER) ? (long long)nv->num_val : 0;
+    long long delta = now - ts;
+    char out[64];
+    if (delta < 60) return strdup("just now");
+    if (delta < 3600) snprintf(out, sizeof(out), "%lldm ago", delta / 60);
+    else if (delta < 86400) snprintf(out, sizeof(out), "%lldh ago", delta / 3600);
+    else snprintf(out, sizeof(out), "%lldd ago", delta / 86400);
+    return strdup(out);
+}

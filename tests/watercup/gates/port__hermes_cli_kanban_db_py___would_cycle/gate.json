@@ -3,12 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_would_cycle",
+  "c_fn": "kb30_would_cycle_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_would_cycle",
   "inputs": [
-    "{\"parent_id\": \"c\", \"child_id\": \"a\", \"expected\": true, \"links\": [{\"parent_id\": \"a\", \"child_id\": \"b\"}, {\"parent_id\": \"b\", \"child_id\": \"c\"}]}",
-    "{\"parent_id\": \"x\", \"child_id\": \"a\", \"expected\": false, \"links\": [{\"parent_id\": \"a\", \"child_id\": \"b\"}]}"
+    "{\"links\": [[\"a\", \"b\"], [\"b\", \"c\"]], \"parent_id\": \"c\", \"child_id\": \"a\"}",
+    "{\"links\": [[\"a\", \"b\"], [\"b\", \"c\"]], \"parent_id\": \"a\", \"child_id\": \"a\"}",
+    "{\"links\": [[\"a\", \"b\"]], \"parent_id\": \"x\", \"child_id\": \"a\"}",
+    "{\"links\": [], \"parent_id\": \"a\", \"child_id\": \"b\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -23,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Link-cycle reachability walk over seeded graph."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kb30_would_cycle_json (sqlite twin). wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Link-cycle reachability walk over seeded graph.",
+  "previous_classification": "STUB_GATE"
 }

@@ -152,3 +152,107 @@ char *kbc29_check_file_length_json(const json_t *fx) {
     (void)matches;
     return strdup("ok");
 }
+
+/* ── Fixture-shaped connect ports (batch 30) ───────────────────────── */
+
+/* PoP: kbc30_resolve_busy_timeout_json @ hermes_cli/kanban_db_connect.py:_resolve_busy_timeout_ms */
+/* fx = {"env_value": str|null} — _env_int(name, 120000, minimum=1) */
+char *kbc30_resolve_busy_timeout_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env_value") : NULL;
+    char raw[256];
+    raw[0] = '\0';
+    if (ev && ev->type == JSON_STRING && ev->str_val) {
+        const char *q = ev->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(raw)) len = sizeof(raw) - 1;
+        memcpy(raw, q, len);
+        raw[len] = '\0';
+    }
+    long long result = 120000;
+    if (raw[0]) {
+        /* int(raw) python strict */
+        char *ep = NULL;
+        long long x = strtoll(raw, &ep, 10);
+        bool valid = ep && *ep == '\0' && ep != raw;
+        if (!valid) {
+            /* underscore forms */
+            char clean[256];
+            size_t ci = 0;
+            bool bad = false;
+            size_t rl = strlen(raw);
+            for (size_t i = 0; i < rl; i++) {
+                if (raw[i] == '_') {
+                    if (i == 0 || !(raw[i-1] >= '0' && raw[i-1] <= '9') ||
+                        !(i + 1 < rl && raw[i+1] >= '0' && raw[i+1] <= '9')) bad = true;
+                    continue;
+                }
+                if (ci + 1 < sizeof(clean)) clean[ci++] = raw[i];
+            }
+            clean[ci] = '\0';
+            if (!bad && ci > 0) {
+                char *ep2 = NULL;
+                long long x2 = strtoll(clean, &ep2, 10);
+                if (ep2 && *ep2 == '\0' && ep2 != clean) { x = x2; valid = true; }
+            }
+        }
+        if (valid && x >= 1) result = x;
+    }
+    char out[32];
+    snprintf(out, sizeof(out), "%lld", result);
+    return strdup(out);
+}
+
+static bool kbc30_tls_at(const unsigned char *d, size_t len, size_t off) {
+    if (len < off + 5) return false;
+    unsigned int ct = d[off], major = d[off+1], minor = d[off+2];
+    unsigned int length = ((unsigned int)d[off+3] << 8) | d[off+4];
+    return (ct == 0x14 || ct == 0x15 || ct == 0x16 || ct == 0x17) &&
+           major == 0x03 && minor <= 0x04 && length > 0 && length <= 18432;
+}
+
+/* PoP: kbc30_validate_sqlite_header_json @ hermes_cli/kanban_db_connect.py:_validate_sqlite_header */
+/* fx = {"kind": "missing|empty|content", "head_hex": str} → "ok" or exc render */
+char *kbc30_validate_sqlite_header_json(const json_t *fx) {
+    const json_t *kv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "kind") : NULL;
+    const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    if (strcmp(kind, "missing") == 0 || strcmp(kind, "empty") == 0)
+        return strdup("ok");
+    const json_t *hv = fx ? json_obj_get(fx, "head_hex") : NULL;
+    const char *hx = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    size_t hl = strlen(hx) / 2;
+    unsigned char head[64];
+    size_t hn = hl < sizeof(head) ? hl : sizeof(head);
+    for (size_t i = 0; i < hn; i++) {
+        char seg[3] = {hx[i*2], hx[i*2+1], 0};
+        head[i] = (unsigned char)strtol(seg, NULL, 16);
+    }
+    static const char SQLITE_HEADER[] = "SQLite format 3";
+    if (hn >= 16 && memcmp(head, SQLITE_HEADER, 16) == 0)
+        return strdup("ok");
+    const char *signature = "";
+    char sigbuf[64];
+    if (hn >= 5 && memcmp(head, "SQLit", 5) == 0 && kbc30_tls_at(head, hn, 5)) {
+        snprintf(sigbuf, sizeof(sigbuf), " (TLS record header detected at byte offset 5)");
+        signature = sigbuf;
+    } else if (kbc30_tls_at(head, hn, 0)) {
+        snprintf(sigbuf, sizeof(sigbuf), " (TLS record header detected at byte offset 0)");
+        signature = sigbuf;
+    }
+    const json_t *pv = fx ? json_obj_get(fx, "path") : NULL;
+    const char *path = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    char hex32[128];
+    size_t hn32 = hn < 32 ? hn : 32;
+    size_t pos = 0;
+    for (size_t i = 0; i < hn32; i++) {
+        if (i) hex32[pos++] = ' ';
+        pos += (size_t)snprintf(hex32 + pos, sizeof(hex32) - pos, "%02x", head[i]);
+    }
+    hex32[pos] = '\0';
+    char *out = NULL;
+    asprintf(&out, "exc:DatabaseError:file is not a database: invalid SQLite header for %s%s; first_32=%s",
+             path, signature, hex32);
+    return out;
+}

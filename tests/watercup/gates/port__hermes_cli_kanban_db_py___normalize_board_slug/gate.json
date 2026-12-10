@@ -3,13 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_normalize_board_slug",
+  "c_fn": "kb30_normalize_board_slug_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_normalize_board_slug",
   "inputs": [
-    "{\"slug\": \"  My-Board \", \"expected\": \"my-board\", \"raises\": false}",
-    "{\"slug\": \"   \", \"expected\": null, \"raises\": false}",
-    "{\"slug\": \"-bad\", \"expected\": null, \"raises\": true}"
+    "{\"slug\": \"MyBoard\"}",
+    "{\"slug\": \"  padded-slug  \"}",
+    "{\"slug\": \"\"}",
+    "{\"slug\": null}",
+    "{\"slug\": \"-leadingdash\"}",
+    "{\"slug\": \"has space\"}",
+    "{\"slug\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+    "{\"slug\": \"ok_slug-1\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -27,7 +32,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Board slug normalize/validate/raise."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kb30_normalize_board_slug_json. wc_fast MATCH, 8 fixtures.",
+  "note": "PORTED (measured shape). Board slug normalize/validate/raise.",
+  "previous_classification": "STUB_GATE"
 }
