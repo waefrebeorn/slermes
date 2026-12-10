@@ -37592,3 +37592,53 @@ char *cc381_default_home_json(const json_t *fx) {
     cc381_win(out);
     return out;
 }
+
+/* ---- batch382: agent auxiliary replan ---- */
+
+static const char *cc382_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc382_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc382_replan_json @ _replan_synchronous_cache_sections
+ * fx = {messages:[...], tools:any, provider:str, base_url:str,
+ *       api_mode:str|null, model:str|null, ttl:str, one_shot:bool,
+ *       planned:[any]} (plan/ttl/one-shot seams)
+ * -> calls dumps | planned dumps */
+char *cc382_replan_json(const json_t *fx) {
+    json_t *call = json_object();
+    const json_t *msgs = json_obj_get(fx, "messages");
+    json_set(call, "messages", msgs ? msgs : json_null());
+    const json_t *tools = json_obj_get(fx, "tools");
+    json_set(call, "tools", tools ? tools : json_null());
+    json_set(call, "provider", json_string(cc382_str_or_empty(json_obj_get(fx, "provider"))));
+    json_set(call, "base_url", json_string(cc382_str_or_empty(json_obj_get(fx, "base_url"))));
+    const char *am = cc382_str_or_empty(json_obj_get(fx, "api_mode"));
+    json_set(call, "api_mode", json_string(am));
+    const char *md = cc382_str_or_empty(json_obj_get(fx, "model"));
+    json_set(call, "model", json_string(md));
+    json_set(call, "cache_ttl", json_string(cc382_str_or_empty(json_obj_get(fx, "ttl"))));
+    const json_t *osv = json_obj_get(fx, "one_shot");
+    int one_shot = osv && osv->type == JSON_BOOL && osv->bool_val;
+    if (one_shot) json_set(call, "cache_disabled", json_bool(1));
+    else json_set(call, "cache_disabled", json_null());
+    char *cr = cc382_render_any(call);
+    const json_t *planned = json_obj_get(fx, "planned");
+    char *pr = cc382_render_any(planned ? planned : json_null());
+    size_t cap = strlen(cr) + strlen(pr) + 12;
+    char *out = (char *)malloc(cap);
+    if (!out) { free(cr); free(pr); return strdup(""); }
+    /* render as list-of-one calls to match twin format: [call]|planned */
+    snprintf(out, cap, "[%s]|%s", cr, pr);
+    free(cr);
+    free(pr);
+    return out;
+}

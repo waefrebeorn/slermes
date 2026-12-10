@@ -1,50 +1,46 @@
-"""twin for agent/auxiliary_client.py:_replan_synchronous_cache_sections."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch382:_replan_synchronous_cache_sections.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_replan_synchronous_cache_sections"
-    C_FN = "_replan_synchronous_cache_sections"
+    PY_MODULE = 'agent/auxiliary_client.py'
+    PY_FN = '_replan_synchronous_cache_sections'
+    C_FN = 'cc382_replan_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        calls = []
-        rh = types.ModuleType("agent.agent_runtime_helpers")
-        rh.configured_cache_ttl = lambda: "1h"
-        def _plan(messages, tools, provider="", base_url="", api_mode="", model="", cache_ttl=None, cache_disabled=None):
-            calls.append((provider, cache_ttl, cache_disabled))
-            return (messages, tools)
-        rh.plan_cache_sections_for_destination = _plan
-        pc = types.ModuleType("agent.prompt_caching")
-        pc.is_one_shot_request = lambda messages, tools: False
-        saved_rh = sys.modules.get("agent.agent_runtime_helpers")
-        saved_pc = sys.modules.get("agent.prompt_caching")
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j, types as _types
+        import agent.agent_runtime_helpers as _arh
+        import agent.prompt_caching as _pc
+        _captured = {}
+        _o1 = getattr(_arh, 'configured_cache_ttl', None)
+        _o2 = getattr(_arh, 'plan_cache_sections_for_destination', None)
+        _o3 = getattr(_pc, 'is_one_shot_request', None)
+        if _o1 is not None:
+            _arh.configured_cache_ttl = lambda: fx.get('ttl') or ''
+        if _o2 is not None:
+            def _plan(messages, tools, **kw):
+                _captured['call'] = {'messages': messages, 'tools': tools, **kw}
+                return _copy.deepcopy(fx.get('planned'))
+            _arh.plan_cache_sections_for_destination = _plan
+        if _o3 is not None:
+            _pc.is_one_shot_request = lambda messages, tools: bool(fx.get('one_shot'))
+        _dest = _types.SimpleNamespace(provider=fx.get('provider') or '', base_url=fx.get('base_url') or '', api_mode=fx.get('api_mode'), model=fx.get('model'))
         try:
-            sys.modules["agent.agent_runtime_helpers"] = rh
-            sys.modules["agent.prompt_caching"] = pc
-            dest = types.SimpleNamespace(provider="openai", base_url="https://x", api_mode="chat", model="m1")
-            msgs, tools = self._fn([{"role": "user", "content": "x"}], [], destination=dest)
-            return "%s|%s|%s" % (calls[0][0], calls[0][1], calls[0][2])
+            _r = mod._replan_synchronous_cache_sections(_copy.deepcopy(fx.get('messages') or []), _copy.deepcopy(fx.get('tools')), destination=_dest)
+            return f"{_j.dumps([_captured.get('call')], sort_keys=True)}|{_j.dumps(_r, sort_keys=True)}"
         finally:
-            if saved_rh is None:
-                sys.modules.pop("agent.agent_runtime_helpers", None)
-            else:
-                sys.modules["agent.agent_runtime_helpers"] = saved_rh
-            if saved_pc is None:
-                sys.modules.pop("agent.prompt_caching", None)
-            else:
-                sys.modules["agent.prompt_caching"] = saved_pc
+            if _o1 is not None:
+                _arh.configured_cache_ttl = _o1
+            if _o2 is not None:
+                _arh.plan_cache_sections_for_destination = _o2
+            if _o3 is not None:
+                _pc.is_one_shot_request = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
