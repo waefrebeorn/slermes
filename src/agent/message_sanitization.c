@@ -30364,3 +30364,90 @@ char *cc287_fast_cmd_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch288: hermes_cli cli_commands_mixin busy ---- */
+
+static const char *cc288_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc288_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc288_busy_cmd_json @ CLICommandsMixin._handle_busy_command
+ * fx = {cmd:str, busy_mode:str|null} (_command_arg/_t/_cp/persist seams)
+ * -> "<busy_mode after>|<calls>" */
+char *cc288_busy_cmd_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "busy_mode");
+    const char *busy_raw = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : NULL;
+    char busy_buf[4096];
+    snprintf(busy_buf, sizeof busy_buf, "%s", busy_raw ? busy_raw : "None");
+    const char *cmd = cc288_str_or_empty(json_obj_get(fx, "cmd"));
+    char arg_buf[4096];
+    arg_buf[0] = 0;
+    {
+        const char *p = cmd;
+        while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+        while (*p && *p != ' ' && *p != 9 && *p != 10 && *p != 13) p++;
+        while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+        size_t n = 0;
+        while (p[n] && p[n] != ' ' && p[n] != 9 && p[n] != 10 && p[n] != 13 && n < sizeof arg_buf - 1) {
+            char ch = p[n];
+            if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+            arg_buf[n] = ch;
+            n++;
+        }
+        arg_buf[n] = 0;
+    }
+    json_t *calls = json_array();
+    if (!arg_buf[0] || strcmp(arg_buf, "status") == 0) {
+        const char *mode = "interrupt";
+        if (busy_raw) {
+            if (strcmp(busy_raw, "queue") == 0 || strcmp(busy_raw, "steer") == 0 ||
+                strcmp(busy_raw, "interrupt") == 0) mode = busy_raw;
+        }
+        json_t *c = json_array();
+        char msg1[8192];
+        char msg2[8192];
+        snprintf(msg1, sizeof msg1, "ACC(busy.status|mode=%s)", busy_raw ? busy_raw : "None");
+        snprintf(msg2, sizeof msg2, "DIM(busy.enter_while_busy|behavior=busy.short_%s)", mode);
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(msg1));
+        json_array_append(c, json_string(msg2));
+        json_array_append(c, json_string("DIM(busy.usage)"));
+        json_array_append(calls, c);
+    } else if (strcmp(arg_buf, "queue") != 0 && strcmp(arg_buf, "steer") != 0 &&
+               strcmp(arg_buf, "interrupt") != 0) {
+        json_t *c = json_array();
+        char msg[8192];
+        snprintf(msg, sizeof msg, "DIM(shared.unknown_argument|arg=%s)", arg_buf);
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(msg));
+        json_array_append(c, json_string("DIM(busy.usage)"));
+        json_array_append(calls, c);
+    } else {
+        snprintf(busy_buf, sizeof busy_buf, "%s", arg_buf);
+        json_t *c = json_array();
+        char longkey[256];
+        snprintf(longkey, sizeof longkey, "busy.long_%s", arg_buf);
+        json_array_append(c, json_string("persist_display_choice"));
+        json_array_append(c, json_string("display.busy_input_mode"));
+        json_array_append(c, json_string(arg_buf));
+        json_array_append(c, json_string("busy.label"));
+        json_array_append(c, json_string(longkey));
+        json_array_append(calls, c);
+    }
+    char *cr = cc288_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + strlen(busy_buf) + 4);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", busy_buf, cr);
+    free(cr);
+    return out;
+}
