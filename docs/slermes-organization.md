@@ -142,7 +142,7 @@ Report runner verdicts, never label totals, as progress.
   (STUB_GATE), 13,737 wired, 2,930 unknown-symbol.
 - Fake-echo harness purge (2026-12-08): 3,264 gate harnesses share
   one generated template — parse the fixture, echo its `expected`
-  field as the cup, call no port (sole extern is boilerplate).
+  field as the `cup`, call no port (sole extern is boilerplate).
   Sampled gates MATCH under wc_fast by construction (the fixture
   author's recorded answer compared to live Python; the C port is
   never exercised). 3,255 of them were labelled PORTED. All 3,260
@@ -152,6 +152,28 @@ Report runner verdicts, never label totals, as progress.
   measuring a discriminating verdict is what restores PORTED —
   see should_probe_ollama_vision / inchannel_seed_allowed /
   target_mirror_eligible / the conversation-compression pair.
+- Identity + hardcoding pass (2026-12-10): the shared probe is
+  `scripts/_quarry.py` (`$SLERMES_QUARRY` → legacy `$HERMES_QUARRY` →
+  sibling `../hermes-agent`; python via `$WATERCUP_PYTHON` → quarry
+  venv → interpreter). All `C:/Users/eman5` box literals removed from
+  `scripts/*.py` (37 files), `scripts/{check,land_wave,sync-upstream}.sh`
+  and `scripts/rebaseline.sh` (probes instead). Tracked `__pycache__`
+  untracked; upstream installer copies (`install.{sh,cmd,ps1}`,
+  `hermes-gateway`) removed — slermes does not ship Hermes installers;
+  stray upstream Python copies removed from `tools/` (C tools only).
+  Mirrored reference strings (wire keys, `X-Title`, markers) stay until
+  the reference renames them or the gate re-measures: identity-owned
+  surfaces say slermes, parity literals say what the reference says.
+- Quarry rebase to v1.0.0 (2026-12-10): `~/hermes-agent` checked out at
+  tag `v1.0.0` (`2e0157dd93`, The Olympus Release, 2026-12-08) via
+  `scripts/sync-upstream.sh` fetch. Re-baseline order per §4 skill
+  reference: bake (`bake_all_oracles.py --write`, serial, lock-held) →
+  record clean rows only → sweep; reds go to the known-reds registry,
+  never recorded green. Tier work (UNMEASURED → DEAD_PATH → DUPLICATE →
+  STUB_GATE → GAP) proceeds against the frozen v1.0.0 tree; DEAD_PATH
+  labels are verified by import + PoP provenance + a measured verdict
+  before they are believed, and `superseded_by` gates are skipped until
+  the DUPLICATE tier.
 
 ## 6. Post-parity improvements (harvest list — parity first)
 
