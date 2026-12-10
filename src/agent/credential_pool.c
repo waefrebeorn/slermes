@@ -294,3 +294,191 @@ long agent_credential_pool_u_next_priority(const char *arg) {
     if (arr) json_free(arr);
     return best + 1;
 }
+
+/* ---- batch56: credential pool Nous sync-from-auth-store ---- */
+
+static void cp56_json_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c == 8) rep = "\\b";
+        else if (c == 12) rep = "\\f";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static int cp56_keycmp(const void *a, const void *b) {
+    const char * const *ka = (const char * const *)a;
+    const char * const *kb = (const char * const *)b;
+    return strcmp(*ka, *kb);
+}
+
+static void cp56_render_sorted(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "null", 4); p += 4; }
+    } else if (v->type == JSON_STRING) {
+        cp56_json_escape(out, cap, &p, v->str_val ? v->str_val : "");
+    } else if (v->type == JSON_BOOL) {
+        const char *s = v->bool_val ? "true" : "false";
+        size_t l = strlen(s);
+        if (p + l < cap) { memcpy(out + p, s, l); p += l; }
+    } else if (v->type == JSON_NUMBER) {
+        char tmp[40];
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -9.0e15 && d < 9.0e15) snprintf(tmp, sizeof tmp, "%lld", iv);
+        else snprintf(tmp, sizeof tmp, "%.17g", d);
+        size_t l = strlen(tmp);
+        if (p + l < cap) { memcpy(out + p, tmp, l); p += l; }
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i && p + 2 < cap) { out[p++] = ','; out[p++] = ' '; }
+            cp56_render_sorted(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else if (v->type == JSON_OBJECT) {
+        size_t n = v->c.count;
+        const char **keys = (const char **)calloc(n ? n : 1, sizeof(char *));
+        if (keys) {
+            size_t nk = 0;
+            for (size_t i = 0; i < n; i++) {
+                int dup = 0;
+                for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], v->c.keys[i]) == 0) { dup = 1; break; }
+                if (!dup) keys[nk++] = v->c.keys[i];
+            }
+            qsort(keys, nk, sizeof(char *), cp56_keycmp);
+            if (p + 1 < cap) out[p++] = '{';
+            for (size_t k = 0; k < nk; k++) {
+                if (k && p + 2 < cap) { out[p++] = ','; out[p++] = ' '; }
+                cp56_json_escape(out, cap, &p, keys[k]);
+                if (p + 2 < cap) { out[p++] = ':'; out[p++] = ' '; }
+                cp56_render_sorted(out, cap, &p, json_obj_get(v, keys[k]));
+            }
+            if (p + 1 < cap) out[p++] = '}';
+            free(keys);
+        }
+    }
+    out[p < cap ? p : cap - 1] = 0;
+    *pos = p;
+}
+
+static int cp56_json_equal(const json_t *a, const json_t *b) {
+    if (!a || a->type == JSON_NULL) return !b || b->type == JSON_NULL;
+    if (!b || b->type == JSON_NULL) return 0;
+    if (a->type == JSON_STRING && b->type == JSON_STRING) {
+        return strcmp(a->str_val ? a->str_val : "", b->str_val ? b->str_val : "") == 0;
+    }
+    if (a->type == JSON_NUMBER && b->type == JSON_NUMBER) return a->num_val == b->num_val;
+    if (a->type == JSON_BOOL && b->type == JSON_BOOL) return a->bool_val == b->bool_val;
+    return 0;
+}
+
+static int cp56_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static const char *const cp56_fields[] = {
+    "access_token", "refresh_token", "expires_at", "agent_key",
+    "agent_key_expires_at", "inference_base_url", "last_status",
+    "last_status_at", "last_error_code", "last_error_reason",
+    "last_error_message", "last_error_reset_at", NULL};
+static const char *const cp56_comparable[] = {
+    "access_token", "refresh_token", "expires_at", "agent_key",
+    "agent_key_expires_at", "inference_base_url", NULL};
+static const char *const cp56_extra_keys[] = {
+    "obtained_at", "expires_in", "agent_key_id", "agent_key_expires_in",
+    "agent_key_reused", "agent_key_obtained_at", "auth_method",
+    "account_tier", "anon_token", "user_id", "org_id", NULL};
+
+static json_t *cp56_entry_result(const json_t *entry, const json_t *extra_override) {
+    json_t *r = json_object();
+    for (int i = 0; cp56_fields[i]; i++) {
+        const json_t *v = (entry && entry->type == JSON_OBJECT) ? json_obj_get(entry, cp56_fields[i]) : NULL;
+        json_set(r, cp56_fields[i], v ? json_copy(v) : json_new_null());
+    }
+    const json_t *ex = extra_override;
+    if (!ex) ex = (entry && entry->type == JSON_OBJECT) ? json_obj_get(entry, "extra") : NULL;
+    if (ex && ex->type == JSON_OBJECT) json_set(r, "extra", json_copy(ex));
+    else json_set(r, "extra", json_object());
+    return r;
+}
+
+/* PoP: cp56_sync_nous_entry_json @ agent/credential_pool.py:CredentialPool._sync_nous_entry_from_auth_store
+ * fx = {provider, entry:{...}, state:dict|null, load_raises:bool}
+ * Renders the resulting entry's selected fields as sorted json. */
+char *cp56_sync_nous_entry_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "provider");
+    const char *provider = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *entry = json_obj_get(fx, "entry");
+    const json_t *sv = (entry && entry->type == JSON_OBJECT) ? json_obj_get(entry, "source") : NULL;
+    const char *source = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    json_t *result = NULL;
+    int synced = 0;
+    if (strcmp(provider, "nous") == 0 && strcmp(source, "device_code") == 0) {
+        const json_t *rz = json_obj_get(fx, "load_raises");
+        int raises = (rz && rz->type == JSON_BOOL && rz->bool_val);
+        const json_t *state = json_obj_get(fx, "state");
+        if (!raises && state && state->type == JSON_OBJECT && state->c.count > 0) {
+            int differs = 0;
+            for (int i = 0; cp56_comparable[i]; i++) {
+                const json_t *v = json_obj_get(state, cp56_comparable[i]);
+                if (!v || v->type == JSON_NULL) continue;
+                if (v->type == JSON_STRING && v->str_val && v->str_val[0] == 0) continue;
+                const json_t *ev = (entry && entry->type == JSON_OBJECT) ? json_obj_get(entry, cp56_comparable[i]) : NULL;
+                if (!cp56_json_equal(ev, v)) { differs = 1; break; }
+            }
+            if (differs) {
+                synced = 1;
+                result = cp56_entry_result(entry, NULL);
+                static const char *const clear_fields[] = {
+                    "last_status", "last_status_at", "last_error_code",
+                    "last_error_reason", "last_error_message", "last_error_reset_at", NULL};
+                for (int i = 0; clear_fields[i]; i++) {
+                    json_set(result, clear_fields[i], json_new_null());
+                }
+                for (int i = 0; cp56_comparable[i]; i++) {
+                    const json_t *v = json_obj_get(state, cp56_comparable[i]);
+                    if (cp56_truthy(v)) json_set(result, cp56_comparable[i], json_copy(v));
+                }
+                json_t *extra = json_copy(json_obj_get(result, "extra"));
+                for (int i = 0; cp56_extra_keys[i]; i++) {
+                    const json_t *v = json_obj_get(state, cp56_extra_keys[i]);
+                    if (v && v->type != JSON_NULL) json_set(extra, cp56_extra_keys[i], json_copy(v));
+                }
+                json_set(result, "extra", extra);
+            }
+        }
+    }
+    (void)synced;
+    if (!result) result = cp56_entry_result(entry, NULL);
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    cp56_render_sorted(out, 16384, &pos, result);
+    return out;
+}
