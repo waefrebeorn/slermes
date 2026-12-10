@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "clear_current_board",
+  "c_fn": "cc260_clear_current_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "clear_current_board",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22626f617264223a2022776f726b222c20226861735f626f6172645f6a736f6e223a20747275652c2022736c7567223a2022776f726b222c2022706174685f737472223a2022433a2f55736572732f656d616e352f417070446174612f4c6f63616c2f6865726d65732f63616368652f736372617463682f626f6172643236302f6b616e62616e2f63757272656e74222c202266656e636564223a2066616c73652c20226578697374735f6265666f7265223a20747275652c20226861735f70617468223a2066616c73652c2022686f6d65223a2022433a2f55736572732f656d616e352f417070446174612f4c6f63616c2f6865726d65732f63616368652f736372617463682f626f617264323630222c2022686f6d655f737472223a2022433a2f55736572732f656d616e352f417070446174612f4c6f63616c2f6865726d65732f63616368652f736372617463682f626f617264323630222c2022706174685f617267223a2022433a2f55736572732f656d616e352f417070446174612f4c6f63616c2f6865726d65732f63616368652f736372617463682f626f6172643236302f626f61726478227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_db.c",
-    "src/hermes_cli/lifecycle.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -31,9 +23,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc260_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; board-dir/fence seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

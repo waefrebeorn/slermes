@@ -1,15 +1,52 @@
-"""twin for hermes_cli/kanban_db.py:set_current_board (thin: shared runtime, cross-OS)."""
+'''twin for batch260:set_current_board.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
-    PY_FN = "set_current_board"
-    C_FN = "set_current_board"
+    PY_MODULE = 'hermes_cli/kanban_db.py'
+    PY_FN = 'set_current_board'
+    C_FN = 'cc260_set_current_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import sys as _sys, types as _types, pathlib as _pl, shutil as _shutil
+        _saved_dc = _sys.modules.get('agent.delegation_context')
+        _fake_dc = _types.ModuleType('agent.delegation_context')
+        _fake_dc.kanban_path_is_fenced = lambda path: bool(fx.get('fenced'))
+        _sys.modules['agent.delegation_context'] = _fake_dc
+        import pathlib as _pl
+        _o_home = getattr(mod, 'kanban_home', None)
+        if _o_home is not None:
+            mod.kanban_home = lambda: _pl.Path(fx.get('home') or '')
+        _root = _pl.Path(fx.get('home') or '')
+        if _root.exists():
+            _shutil.rmtree(_root)
+        _root.mkdir(parents=True, exist_ok=True)
+        _path = _root / 'kanban' / 'current'
+        _o1 = getattr(mod, 'current_board_path', None)
+        if _o1 is not None:
+            mod.current_board_path = lambda: _path
+        try:
+            try:
+                _r = mod.set_current_board(fx.get('slug') or '')
+                _content = _path.read_text(encoding='utf-8') if _path.exists() else '<missing>'
+                return f"{_r}|{_content!r}"
+            except Exception as e:
+                return f"ERROR:{type(e).__name__}"
+        finally:
+            if _o1 is not None:
+                mod.current_board_path = _o1
+            if _o_home is not None:
+                mod.kanban_home = _o_home
+            if _saved_dc is None:
+                _sys.modules.pop('agent.delegation_context', None)
+            else:
+                _sys.modules['agent.delegation_context'] = _saved_dc
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

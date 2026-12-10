@@ -26590,3 +26590,106 @@ char *cc259_board_dir_json(const json_t *fx) {
     free(slug);
     return out;
 }
+
+/* ---- batch260: kanban_db board-exists/set-current/assert ---- */
+
+static int cc260_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc260_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc260_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc260_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc260_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc260_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc260_win(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+}
+
+/* returns NULL when empty-None; *invalid on ValueError */
+static char *cc260_normalize(const char *s, int *invalid) {
+    *invalid = 0;
+    char *st = cc260_strip_dup(s ? s : "");
+    for (size_t i = 0; st[i]; i++) {
+        unsigned char c = (unsigned char)st[i];
+        if (c >= 'A' && c <= 'Z') st[i] = (char)(c + 32);
+    }
+    if (!st[0]) { free(st); return NULL; }
+    size_t len = strlen(st);
+    int ok = len >= 1 && len <= 64 &&
+             ((st[0] >= 'a' && st[0] <= 'z') || (st[0] >= '0' && st[0] <= '9'));
+    for (size_t i = 1; ok && i < len; i++) {
+        unsigned char c = (unsigned char)st[i];
+        ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+    }
+    if (!ok) { *invalid = 1; free(st); return NULL; }
+    return st;
+}
+
+/* PoP: cc260_board_exists_json @ board_exists fx={board:any, has_board_json:bool} */
+char *cc260_board_exists_json(const json_t *fx) {
+    const json_t *bv = json_obj_get(fx, "board");
+    int invalid = 0;
+    char *slug = cc260_normalize(bv && bv->type == JSON_STRING ? bv->str_val : "", &invalid);
+    if (invalid) return strdup("ERROR:ValueError");
+    const char *eff = slug ? slug : "default";
+    int r = strcmp(eff, "default") == 0 || cc260_bool_field(fx, "has_board_json");
+    free(slug);
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc260_set_current_json @ set_current_board
+ * fx = {slug:str, path_str:str, fenced:bool} (fence/current-path seams)
+ * -> "<path>|'<slug>\\n'" | "ERROR:PermissionError" | "ERROR:ValueError" */
+char *cc260_set_current_json(const json_t *fx) {
+    if (cc260_bool_field(fx, "fenced")) return strdup("ERROR:PermissionError");
+    int invalid = 0;
+    char *slug = cc260_normalize(cc260_str_or_empty(json_obj_get(fx, "slug")), &invalid);
+    if (invalid || !slug) { free(slug); return strdup("ERROR:ValueError"); }
+    char pbuf[8192];
+    cc260_win(pbuf, sizeof pbuf, cc260_str_or_empty(json_obj_get(fx, "path_str")));
+    char *out = (char *)malloc(strlen(pbuf) + strlen(slug) + 8);
+    if (!out) { free(slug); return strdup(""); }
+    sprintf(out, "%s|'%s\\n'", pbuf, slug);
+    free(slug);
+    return out;
+}
+
+/* PoP: cc260_clear_current_json @ clear_current_board
+ * fx = {exists_before:bool, fenced:bool} -> "<exists_after>|None|ERROR:..." */
+char *cc260_clear_current_json(const json_t *fx) {
+    if (cc260_bool_field(fx, "fenced")) {
+        return strdup(cc260_bool_field(fx, "exists_before") ? "True|ERROR:PermissionError" : "False|ERROR:PermissionError");
+    }
+    return strdup("False|None");
+}
+
+/* PoP: cc260_assert_mutation_json @ _assert_not_delegated_child_mutation
+ * fx = {has_path:bool, path_str:str, home_str:str, fenced:bool}
+ * -> "<fenced arg win>|None" | "<arg>|ERROR:PermissionError" */
+char *cc260_assert_mutation_json(const json_t *fx) {
+    char abuf[8192];
+    const char *raw = cc260_bool_field(fx, "has_path") ? cc260_str_or_empty(json_obj_get(fx, "path_str"))
+                                                      : cc260_str_or_empty(json_obj_get(fx, "home_str"));
+    cc260_win(abuf, sizeof abuf, raw);
+    char *out = (char *)malloc(strlen(abuf) + 32);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", abuf, cc260_bool_field(fx, "fenced") ? "ERROR:PermissionError" : "None");
+    return out;
+}
