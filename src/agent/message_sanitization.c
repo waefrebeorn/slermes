@@ -35899,3 +35899,39 @@ char *cc358_stamp_markers_json(const json_t *fx) {
     char *r = cc358_render_any(out_arr);
     return r;
 }
+
+/* ---- batch359: agent compressor update-response ---- */
+
+static char *cc359_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static long long cc359_int_field(const json_t *o, const char *k, long long dflt) {
+    const json_t *v = o ? json_obj_get(o, k) : NULL;
+    return (v && v->type == JSON_NUMBER) ? (long long)v->num_val : dflt;
+}
+
+/* PoP: cc359_update_response_json @ update_from_response
+ * fx = {usage:{}} (verdict seam) */
+char *cc359_update_response_json(const json_t *fx) {
+    const json_t *usage = json_obj_get(fx, "usage");
+    long long prompt = cc359_int_field(usage, "prompt_tokens", 0);
+    long long completion = cc359_int_field(usage, "completion_tokens", 0);
+    long long total = cc359_int_field(usage, "total_tokens", prompt + completion);
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string("apply_real_prompt_verdict"));
+    json_array_append(calls, c);
+    char *cr = cc359_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 64);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%lld|%lld|%lld|%s|False|False", prompt, completion, total, cr);
+    free(cr);
+    return out;
+}

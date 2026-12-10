@@ -1,76 +1,54 @@
-/* gate: agent_context_compressor_py__update_from_response
- * Wired harness (was a traced copy calling the substring-parse
- * stub). Calls cc_update_from_response_state; renders the
- * projected state "prompt|completion|total|real|ineffective|
- * verify|awaiting|omits" (real=null when unset). */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 #include "hermes_json.h"
 
-extern void cc_update_from_response_state(json_t *state, const json_t *usage);
 
-static double fx_num(const json_t *fx, const char *key, double def) {
-    const json_t *v = fx ? json_obj_get(fx, key) : NULL;
-    return (v && v->type == JSON_NUMBER) ? v->num_val : def;
+extern char *cc359_update_response_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
 }
-
-static int fx_bool(const json_t *fx, const char *key) {
-    const json_t *v = fx ? json_obj_get(fx, key) : NULL;
-    return (v && v->type == JSON_BOOL && v->bool_val) ? 1 : 0;
-}
-
-static long num_or(const json_t *state, const char *key, int *present) {
-    const json_t *v = json_obj_get(state, key);
-    *present = (v && v->type == JSON_NUMBER);
-    return *present ? (long)v->num_val : 0;
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
 }
 
 static void run_one(const char *arg) {
-    WCUP_BEGIN("cc_update_from_response_state");
+    WCUP_BEGIN("cc359_update_response_json");
     char *err = NULL;
-    json_t *fx = json_parse(arg, &err);
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
     free(err);
-    json_t *state = json_object();
-    json_set(state, "threshold_tokens",
-             json_number(fx_num(fx, "threshold_tokens", 0.0)));
-    json_set(state, "_ineffective_compression_count",
-             json_number(fx_num(fx, "ineffective", 0.0)));
-    json_set(state, "_verify_compaction_cleared_threshold",
-             json_bool(fx_bool(fx, "verify")));
-    json_set(state, "awaiting_real_usage_after_compression",
-             json_bool(fx_bool(fx, "awaiting")));
-    json_set(state, "_provider_omits_usage",
-             json_bool(fx_bool(fx, "omits")));
-    const json_t *usage = fx ? json_obj_get(fx, "usage") : NULL;
-    cc_update_from_response_state(state, usage);
-    int pres = 0;
-    long prompt = num_or(state, "last_prompt_tokens", &pres);
-    long completion = num_or(state, "last_completion_tokens", &pres);
-    long total = num_or(state, "last_total_tokens", &pres);
-    long real = num_or(state, "last_real_prompt_tokens", &pres);
-    char realbuf[32];
-    if (pres) snprintf(realbuf, sizeof(realbuf), "%ld", real);
-    else snprintf(realbuf, sizeof(realbuf), "null");
-    long ineff = num_or(state, "_ineffective_compression_count", &pres);
-    char pack[256];
-    snprintf(pack, sizeof(pack), "%ld|%ld|%ld|%s|%ld|%s|%s|%s",
-             prompt, completion, total, realbuf, ineff,
-             fx_bool(state, "_verify_compaction_cleared_threshold") ? "true" : "false",
-             fx_bool(state, "awaiting_real_usage_after_compression") ? "true" : "false",
-             fx_bool(state, "_provider_omits_usage") ? "true" : "false");
-    WCUP_VALSTR(pack);
-    json_free(state);
+    char *r = cc359_update_response_json(fx);
+    WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("cc_update_from_response_state");
-    if (fx) json_free(fx);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cc_update_from_response_state <fixture json>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

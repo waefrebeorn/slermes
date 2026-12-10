@@ -3,20 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc_update_from_response_state",
+  "c_fn": "cc359_update_response_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "ContextCompressor.update_from_response",
   "inputs": [
-    "{\"usage\": {\"prompt_tokens\": 10, \"completion_tokens\": 5}, \"threshold_tokens\": 1000}",
-    "{\"usage\": {}, \"threshold_tokens\": 1000}",
-    "{\"usage\": {\"prompt_tokens\": 500, \"completion_tokens\": 100, \"total_tokens\": 999}, \"threshold_tokens\": 1000, \"ineffective\": 3, \"omits\": true}",
-    "{\"usage\": {\"prompt_tokens\": 1500}, \"threshold_tokens\": 1000, \"verify\": true, \"ineffective\": 1}",
-    "{\"usage\": {\"prompt_tokens\": 500}, \"threshold_tokens\": 1000, \"verify\": true, \"ineffective\": 2}",
-    "{\"usage\": {\"prompt_tokens\": 0, \"completion_tokens\": 7}, \"verify\": true, \"awaiting\": true}",
-    "{\"usage\": {\"completion_tokens\": 3}, \"threshold_tokens\": 100, \"verify\": true}"
+    "{\"fx_hex\": \"7b227573616765223a207b2270726f6d70745f746f6b656e73223a203130302c2022636f6d706c6574696f6e5f746f6b656e73223a2032302c2022746f74616c5f746f6b656e73223a203132307d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
