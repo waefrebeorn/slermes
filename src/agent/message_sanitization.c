@@ -13008,3 +13008,182 @@ char *cc173_iter_index_files_json(const json_t *fx) {
     json_free(matches);
     return out;
 }
+
+/* ---- batch174: discover config vars / iter project skill files ---- */
+
+static int cc174_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc174_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc174_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc174_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc174_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc174_discover_vars_json @ discover_all_skill_config_vars
+ * fx = {disabled:[str], dirs:[{path:str,is_dir:bool}],
+ *       files_map:{dir:[file]}, frontmatters:{file:{...}},
+ *       parse_raises:[file], platform_map:{id:bool}}
+ * (disabled/dirs/iter/parse/platform seams; extract_skill_config_vars real logic mirrored)
+ * -> insertion-ordered var list render */
+char *cc174_discover_vars_json(const json_t *fx) {
+    const json_t *disabled = json_obj_get(fx, "disabled");
+    const json_t *dirs = json_obj_get(fx, "dirs");
+    const json_t *files_map = json_obj_get(fx, "files_map");
+    const json_t *frontmatters = json_obj_get(fx, "frontmatters");
+    const json_t *parse_raises = json_obj_get(fx, "parse_raises");
+    const json_t *platform_map = json_obj_get(fx, "platform_map");
+    json_t *result = json_array();
+    char seen_keys[256][512];
+    int nseen = 0;
+    if (dirs && dirs->type == JSON_ARRAY) {
+        for (size_t di = 0; di < dirs->c.count; di++) {
+            const json_t *dir = dirs->c.items[di];
+            if (!dir || dir->type != JSON_OBJECT) continue;
+            const json_t *is_dir_v = json_obj_get(dir, "is_dir");
+            if (!is_dir_v || is_dir_v->type != JSON_BOOL || !is_dir_v->bool_val) continue;
+            const char *dir_path = cc174_str_or_empty(json_obj_get(dir, "path"));
+            const json_t *files = (files_map && files_map->type == JSON_OBJECT) ? json_obj_get(files_map, dir_path) : NULL;
+            if (!files || files->type != JSON_ARRAY) continue;
+            for (size_t fi = 0; fi < files->c.count; fi++) {
+                const json_t *file_v = files->c.items[fi];
+                if (!file_v || file_v->type != JSON_STRING || !file_v->str_val) continue;
+                const char *file = file_v->str_val;
+                if (cc174_in_str_array(parse_raises, file)) continue;
+                const json_t *fm = (frontmatters && frontmatters->type == JSON_OBJECT) ? json_obj_get(frontmatters, file) : NULL;
+                if (!fm || fm->type != JSON_OBJECT) continue;
+                char skillbuf[8192];
+                const json_t *name_v = json_obj_get(fm, "name");
+                if (cc174_truthy(name_v) && name_v->type == JSON_STRING) {
+                    snprintf(skillbuf, sizeof skillbuf, "%s", name_v->str_val);
+                } else if (cc174_truthy(name_v)) {
+                    snprintf(skillbuf, sizeof skillbuf, "other");
+                } else {
+                    /* parent dir name of file */
+                    const char *slash = strrchr(file, '/');
+                    const char *bslash = strrchr(file, 92);
+                    const char *sep = slash;
+                    if (bslash && (!sep || bslash > sep)) sep = bslash;
+                    if (!sep) {
+                        snprintf(skillbuf, sizeof skillbuf, "%s", file);
+                    } else {
+                        const char *parent_end = sep;
+                        const char *p2 = strrchr(file, '/');
+                        /* parent component = between previous sep and sep */
+                        const char *prev = NULL;
+                        for (const char *p = file; p < parent_end; p++) {
+                            if (*p == '/' || *p == 92) prev = p;
+                        }
+                        (void)p2;
+                        if (!prev) {
+                            size_t l = (size_t)(parent_end - file);
+                            if (l >= sizeof skillbuf) l = sizeof skillbuf - 1;
+                            memcpy(skillbuf, file, l);
+                            skillbuf[l] = 0;
+                        } else {
+                            size_t l = (size_t)(parent_end - (prev + 1));
+                            if (l >= sizeof skillbuf) l = sizeof skillbuf - 1;
+                            memcpy(skillbuf, prev + 1, l);
+                            skillbuf[l] = 0;
+                        }
+                    }
+                }
+                if (cc174_in_str_array(disabled, skillbuf)) continue;
+                const char *fid = cc174_str_or_empty(json_obj_get(fm, "__id"));
+                const json_t *pok = (platform_map && platform_map->type == JSON_OBJECT) ? json_obj_get(platform_map, fid) : NULL;
+                if (pok && pok->type == JSON_BOOL && !pok->bool_val) continue;
+                /* extract_skill_config_vars(fm) mirrored */
+                const json_t *metadata = json_obj_get(fm, "metadata");
+                const json_t *hermes = (metadata && metadata->type == JSON_OBJECT) ? json_obj_get(metadata, "hermes") : NULL;
+                const json_t *raw = (hermes && hermes->type == JSON_OBJECT) ? json_obj_get(hermes, "config") : NULL;
+                json_t *single = NULL;
+                const json_t *items = raw;
+                if (raw && raw->type == JSON_OBJECT) {
+                    single = json_array();
+                    json_append(single, json_copy(raw));
+                    items = single;
+                }
+                if (items && items->type == JSON_ARRAY && items->c.count > 0) {
+                    for (size_t vi = 0; vi < items->c.count; vi++) {
+                        const json_t *item = items->c.items[vi];
+                        if (!item || item->type != JSON_OBJECT) continue;
+                        const char *k = cc174_str_or_empty(json_obj_get(item, "key"));
+                        const char *d = cc174_str_or_empty(json_obj_get(item, "description"));
+                        /* str(...).strip() approximated with raw fixture strings */
+                        if (!k[0] || !d[0]) continue;
+                        int dup = 0;
+                        for (int s2 = 0; s2 < nseen; s2++) if (strcmp(seen_keys[s2], k) == 0) dup = 1;
+                        if (dup) continue;
+                        if (nseen < 256) snprintf(seen_keys[nseen++], 512, "%s", k);
+                        json_t *entry = json_object();
+                        json_set(entry, "key", json_string(k));
+                        json_set(entry, "description", json_string(d));
+                        const json_t *def = json_obj_get(item, "default");
+                        if (def && def->type != JSON_NULL) json_set(entry, "default", json_copy(def));
+                        const json_t *pv = json_obj_get(item, "prompt");
+                        if (pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0]) {
+                            json_set(entry, "prompt", json_string(pv->str_val));
+                        } else {
+                            json_set(entry, "prompt", json_string(d));
+                        }
+                        json_set(entry, "skill", json_string(skillbuf));
+                        json_append(result, entry);
+                    }
+                }
+                if (single) json_free(single);
+            }
+        }
+    }
+    char *out = cc174_render_any(result);
+    json_free(result);
+    return out;
+}
+
+/* PoP: cc174_iter_project_files_json @ iter_project_skill_files
+ * fx = {files:[str], quarantined:{str:bool}}
+ * (iter_skill_index_files/is_quarantined seams) -> list render */
+char *cc174_iter_project_files_json(const json_t *fx) {
+    const json_t *files = json_obj_get(fx, "files");
+    const json_t *quar = json_obj_get(fx, "quarantined");
+    json_t *result = json_array();
+    if (files && files->type == JSON_ARRAY) {
+        for (size_t i = 0; i < files->c.count; i++) {
+            const json_t *f = files->c.items[i];
+            if (!f || f->type != JSON_STRING || !f->str_val) continue;
+            const json_t *qv = (quar && quar->type == JSON_OBJECT) ? json_obj_get(quar, f->str_val) : NULL;
+            int q = qv && qv->type == JSON_BOOL && qv->bool_val;
+            if (!q) json_append(result, json_copy(f));
+        }
+    }
+    char *out = cc174_render_any(result);
+    json_free(result);
+    return out;
+}
