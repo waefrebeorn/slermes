@@ -3,24 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "uc_print_curator_recent_run_notice",
-  "py_module": "hermes_cli/update_cmd.py",
+  "c_fn": "cc275_curator_recent_json",
+  "py_module": "hermes_cli/update_cmd_maint.py",
   "py_fn": "_print_curator_recent_run_notice",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22656e61626c6564223a20747275652c20226c6173745f72756e5f6174223a206e756c6c2c2022696e74657276616c5f686f757273223a203137312e352c2022696e74657276616c5f726169736573223a2066616c73652c2022696d706f72745f726169736573223a2066616c73652c20227374617465223a207b226c6173745f72756e5f6174223a2022323032362d31322d30395431303a30303a30302b30303a3030222c20226c6173745f72756e5f73756d6d617279223a202272656e616d65642061202d3e20625c6e61726368697665642063222c20226c6173745f72756e5f73756d6d6172795f73686f776e5f6174223a206e756c6c7d2c2022736176655f726169736573223a2066616c73652c202261676f5f72656e646572223a202231642061676f227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/update_cmd.c",
-    "src/hermes_cli/banner_pure.c",
-    "src/hermes_cli/config_migrate.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc275_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; agent.curator seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

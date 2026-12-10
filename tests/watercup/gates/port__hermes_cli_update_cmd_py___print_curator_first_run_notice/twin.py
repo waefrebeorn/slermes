@@ -1,65 +1,52 @@
-"""twin for hermes_cli/update_cmd.py:_print_curator_first_run_notice (thin: shared runtime, cross-OS)."""
+'''twin for batch275:_print_curator_first_run_notice.'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
-    PY_FN = "_print_curator_first_run_notice"
-    C_FN = "uc_print_curator_first_run_notice"
+    PY_MODULE = 'hermes_cli/update_cmd_maint.py'
+    PY_FN = '_print_curator_first_run_notice'
+    C_FN = 'cc275_curator_first_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types, copy as _copy, builtins as _bi, json as _j
+        _saved_state = []
+        import agent as _agentpkg
+        _o_cur = getattr(_agentpkg, 'curator', None)
+        _fake_cur = _types.SimpleNamespace(
+            is_enabled=lambda: bool(fx.get('enabled')),
+            load_state=lambda: _copy.deepcopy(fx.get('state') or {}),
+            get_interval_hours=lambda: (_ for _ in ()).throw(RuntimeError('boom')) if fx.get('interval_raises') else float(fx.get('interval_hours') or 168.0),
+            save_state=lambda st: (_ for _ in ()).throw(RuntimeError('boom')) if fx.get('save_raises') else _saved_state.append(_copy.deepcopy(st)))
+        _agentpkg.curator = _fake_cur
+        _prints = []
+        _op = _bi.print
+        _bi.print = lambda *a, **k: _prints.append(' '.join(str(x) for x in a))
+        try:
+            if fx.get('import_raises'):
+                _saved_mod = __import__('sys').modules.pop('agent', None)
+                try:
+                    mod._print_curator_first_run_notice()
+                finally:
+                    if _saved_mod is not None:
+                        __import__('sys').modules['agent'] = _saved_mod
+            else:
+                mod._print_curator_first_run_notice()
+            return _j.dumps(_prints, ensure_ascii=True)
+        finally:
+            _bi.print = _op
+            if _o_cur is None:
+                try:
+                    del _agentpkg.curator
+                except Exception:
+                    pass
+            else:
+                _agentpkg.curator = _o_cur
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

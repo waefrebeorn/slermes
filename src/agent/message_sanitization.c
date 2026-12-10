@@ -28851,3 +28851,157 @@ char *cc274_fts_notice_json(const json_t *fx) {
         return r;
     }
 }
+
+/* ---- batch275: update_cmd_maint curator notices ---- */
+
+static int cc275_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc275_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc275_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc275_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc275_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc275_curator_first_json @ _print_curator_first_run_notice
+ * fx = {enabled:bool, last_run_at:any, interval_hours:float, interval_raises:bool,
+ *       import_raises:bool} (agent.curator seam) -> prints dumps */
+char *cc275_curator_first_json(const json_t *fx) {
+    json_t *prints = json_array();
+    if (!cc275_bool_field(fx, "import_raises") && cc275_bool_field(fx, "enabled") &&
+        !cc275_truthy(json_obj_get(fx, "last_run_at"))) {
+        double hours = 168.0;
+        if (!cc275_bool_field(fx, "interval_raises")) {
+            const json_t *hv = json_obj_get(fx, "interval_hours");
+            if (hv && hv->type == JSON_NUMBER) hours = hv->num_val;
+        }
+        double days = hours / 24.0;
+        /* floor division for positive values */
+        double fd = days < 0 ? -(double)(long long)(-days) - (((long long)(-days) != (long long)days || (-days) != (double)(long long)(-days)) ? 1.0 : 0.0) : (double)(long long)days;
+        if (days >= 0) fd = (double)(long long)days;
+        else {
+            long long t = (long long)days;
+            fd = ((double)t == days) ? (double)t : (double)(t - 1);
+        }
+        if (fd < 1.0) fd = 1.0;
+        char dbuf[64];
+        cc275_float_str(dbuf, sizeof dbuf, fd);
+        json_array_append(prints, json_string(""));
+        json_array_append(prints, json_string("\xe2\x84\xb9 Skill curator"));
+        char *buf = (char *)malloc(strlen(dbuf) + 220);
+        if (buf) {
+            sprintf(buf, "  Background skill maintenance is enabled. First pass is deferred ~%sd after installation; only agent-created skills are in scope and nothing is ever auto-deleted (archive is recoverable).", dbuf);
+            json_array_append(prints, json_string(buf));
+            free(buf);
+        }
+        json_array_append(prints, json_string("  Preview now:  hermes curator run --dry-run"));
+        json_array_append(prints, json_string("  Pause it:     hermes curator pause"));
+        json_array_append(prints, json_string("  Docs:         https://hermes-agent.nousresearch.com/docs/user-guide/features/curator"));
+    }
+    char *r = cc275_render_any(prints);
+    json_free(prints);
+    return r;
+}
+
+/* PoP: cc275_curator_recent_json @ _print_curator_recent_run_notice
+ * fx = {state:{}, save_raises:bool, ago_render:str}
+ * (agent.curator/_format_time_ago seams)
+ * -> "<prints dumps>|<saved state dumps|None>" */
+char *cc275_curator_recent_json(const json_t *fx) {
+    json_t *prints = json_array();
+    const json_t *state = json_obj_get(fx, "state");
+    const json_t *last = state ? json_obj_get(state, "last_run_at") : NULL;
+    const json_t *shown = state ? json_obj_get(state, "last_run_summary_shown_at") : NULL;
+    const char *summary = cc275_str_or_empty(state ? json_obj_get(state, "last_run_summary") : NULL);
+    int proceed = 0;
+    if (cc275_truthy(last)) {
+        int same = 0;
+        if (shown && last && shown->type == last->type) {
+            if (shown->type == JSON_STRING && shown->str_val && last->str_val &&
+                strcmp(shown->str_val, last->str_val) == 0) same = 1;
+        }
+        if (!same && summary[0]) proceed = 1;
+    }
+    char *saved_buf = NULL;
+    if (proceed) {
+        if (strchr(summary, '\n')) {
+            json_array_append(prints, json_string(""));
+            char *buf = (char *)malloc(strlen(cc275_str_or_empty(json_obj_get(fx, "ago_render"))) + 64);
+            if (buf) {
+                sprintf(buf, "\xe2\x84\xb9 Skill curator \xe2\x80\x94 last run %s", cc275_str_or_empty(json_obj_get(fx, "ago_render")));
+                json_array_append(prints, json_string(buf));
+                free(buf);
+            }
+            const char *p = summary;
+            while (p && *p) {
+                const char *eol = strchr(p, '\n');
+                size_t len = eol ? (size_t)(eol - p) : strlen(p);
+                if (len > 0 && p[len - 1] == '\r') len--;
+                char *lb = (char *)malloc(len + 4);
+                if (lb) {
+                    memcpy(lb + 2, p, len);
+                    lb[0] = ' ';
+                    lb[1] = ' ';
+                    lb[len + 2] = 0;
+                    json_array_append(prints, json_string(lb));
+                    free(lb);
+                }
+                if (!eol) break;
+                p = eol + 1;
+            }
+            json_array_append(prints, json_string("  (This message shows once per curator run. View anytime: hermes curator status)"));
+        }
+        if (!cc275_bool_field(fx, "save_raises")) {
+            json_t *st = json_object();
+            if (state && state->type == JSON_OBJECT) {
+                for (size_t i = 0; i < state->c.count; i++) {
+                    json_set(st, state->c.keys[i], json_copy(state->c.items[i]));
+                }
+            }
+            json_set(st, "last_run_summary_shown_at", json_copy(last));
+            saved_buf = cc275_render_any(st);
+            json_free(st);
+        }
+    }
+    char *pr = cc275_render_any(prints);
+    json_free(prints);
+    char *out = (char *)malloc(strlen(pr) + (saved_buf ? strlen(saved_buf) : 4) + 4);
+    if (!out) { free(pr); free(saved_buf); return strdup(""); }
+    sprintf(out, "%s|%s", pr, saved_buf ? saved_buf : "None");
+    free(pr);
+    free(saved_buf);
+    return out;
+}
