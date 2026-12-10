@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/weixin.py"
+    PY_MODULE = "gateway/session_db_recovery.py"
     PY_FN = "get"
     C_FN = "get"
 

@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/stream_consumer.py"
+    PY_MODULE = "gateway/stream_consumer_transport.py"
     PY_FN = "_send_or_edit"
     C_FN = "sc_send_or_edit"
 

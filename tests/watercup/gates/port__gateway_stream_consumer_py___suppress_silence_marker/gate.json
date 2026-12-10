@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "sc_suppress_silence_marker",
-  "py_module": "gateway/stream_consumer.py",
+  "py_module": "gateway/stream_consumer_fallback.py",
   "py_fn": "_suppress_silence_marker",
   "inputs": [
     "hello",
@@ -26,8 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/stream_consumer.py does not expose _suppress_silence_marker (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_classification": "REAL_GAP",
-  "previous_relabel_note": "harness was still gap_sentinel(); PORTED was false"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry via PoP repoint to gateway/stream_consumer_fallback.py; wc_fast verdict NON-DISCRIMINATING - tier-4 rewiring required.",
+  "previous_classification": "DEAD_PATH",
+  "previous_relabel_note": "phantom py_fn: gateway/stream_consumer.py does not expose _suppress_silence_marker (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
+  "previous_py_module": "gateway/stream_consumer.py"
 }
