@@ -22,10 +22,10 @@ NOW=0
 # MSYS2 login shells do not inherit Windows env vars, and $HOME is the
 # MSYS home (/home/<user>), not the Windows profile. Probe real locations.
 WINHOME=""
-for cand in "${USERPROFILE:-}" "/c/Users/eman5" "$HOME"; do
+for cand in "${USERPROFILE:-}" "$HOME"; do
   if [ -n "$cand" ] && [ -d "$cand/AppData/Local" ]; then WINHOME="$cand"; break; fi
 done
-[ -n "$WINHOME" ] || WINHOME="/c/Users/eman5"
+[ -n "$WINHOME" ] || { echo "ERROR: cannot probe Windows home (set USERPROFILE or SLERMES_QUARRY)" >&2; exit 2; }
 LAPP="$WINHOME/AppData/Local"
 
 QUARRY="${SLERMES_QUARRY:-}"

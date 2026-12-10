@@ -14,7 +14,13 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
-PY=${PY:-C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe}
+PY="${PY:-${WATERCUP_PYTHON:-}}"
+if [ -z "$PY" ] || [ ! -x "$PY" ]; then
+  for cand in "$(dirname "$0")/../hermes-agent/.venv/Scripts/python.exe" "${USERPROFILE:-}/hermes-agent/.venv/Scripts/python.exe"; do
+    [ -x "$cand" ] && PY="$cand" && break
+  done
+fi
+PY="${PY:-python3}"
 MODE=${1:-}
 FAIL=0
 step() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
@@ -25,8 +31,9 @@ if [ "$MODE" = "--full" ]; then
   step "build"
   # shellcheck disable=SC1091
   source build/winlibs-env.sh
-  make -j8 slermes USERPROFILE="C:\\Users\\eman5" \
-       LOCALAPPDATA="C:\\Users\\eman5\\AppData\\Local" > .testbin/check-link.log 2>&1
+  UP="${USERPROFILE:-$(cygpath -m "$HOME" 2>/dev/null || echo "$HOME")}"
+  LA="${LOCALAPPDATA:-$UP/AppData/Local}"
+  make -j8 slermes USERPROFILE="$UP" LOCALAPPDATA="$LA" > .testbin/check-link.log 2>&1
   rc=$?
   [ $rc -eq 0 ] && ok "link rc=0" || bad "link rc=$rc (see .testbin/check-link.log)"
 fi

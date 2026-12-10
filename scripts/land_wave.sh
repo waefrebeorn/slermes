@@ -13,9 +13,9 @@ W="$1"
 [ -z "$W" ] && { echo "usage: land_wave.sh <wave-number>"; exit 2; }
 
 export PATH=/mingw64/bin:$PATH
-export USERPROFILE='C:/Users/eman5'
-export LOCALAPPDATA='C:/Users/eman5/AppData/Local'
-cd /c/Users/eman5/slermes || exit 2
+cd "$(dirname "$0")/.." || exit 2
+export USERPROFILE="${USERPROFILE:-$(cygpath -m "$HOME" 2>/dev/null || echo "$HOME")}"
+export LOCALAPPDATA="${LOCALAPPDATA:-$USERPROFILE/AppData/Local}"
 # winlibs-env.sh sets LIBRARY_PATH/CPATH and the ccache/home exports the link
 # needs; a bare `export PATH` build links with rc 2 and no diagnostic at all, so
 # this is sourced before any make.
@@ -28,7 +28,7 @@ plan="docs/wave${W}-plan.json"
 [ -f "$plan" ] || { echo "no $plan"; exit 2; }
 
 echo "=== PATHS" | tee -a "$LOG"
-C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe - "$W" <<'PY' | tee -a "$LOG"
+"${WATERCUP_PYTHON:-$USERPROFILE/hermes-agent/.venv/Scripts/python.exe}" - "$W" <<'PY' | tee -a "$LOG"
 import json, os, sys
 w = sys.argv[1]
 root = os.getcwd()
@@ -49,7 +49,7 @@ PY
 [ $? -ne 0 ] && { echo "ABORT: wave files incomplete"; exit 3; }
 
 echo "=== BUILD $(date +%H:%M:%S)" | tee -a "$LOG"
-make -j10 slermes USERPROFILE='C:\Users\eman5' LOCALAPPDATA='C:\Users\eman5\AppData\Local' >> "$LOG" 2>&1
+make -j10 slermes USERPROFILE="$USERPROFILE" LOCALAPPDATA="$LOCALAPPDATA" >> "$LOG" 2>&1
 BRC=$?
 echo "BUILD_RC=$BRC" | tee -a "$LOG"
 if [ $BRC -ne 0 ]; then
@@ -58,7 +58,7 @@ if [ $BRC -ne 0 ]; then
 fi
 
 echo "=== HEALTH $(date +%H:%M:%S)" | tee -a "$LOG"
-C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe tests/verify_build_health.py --no-link >> "$LOG" 2>&1
+"${WATERCUP_PYTHON:-$USERPROFILE/hermes-agent/.venv/Scripts/python.exe}" tests/verify_build_health.py --no-link >> "$LOG" 2>&1
 HRC=$?
 echo "HEALTH_RC=$HRC" | tee -a "$LOG"
 if [ $HRC -ne 0 ] || ! grep -q "port object gate: PASS" "$LOG"; then
@@ -66,11 +66,11 @@ if [ $HRC -ne 0 ] || ! grep -q "port object gate: PASS" "$LOG"; then
     exit 5
 fi
 
-export PATH=/c/Users/eman5/AppData/Local/hermes/tools/git-2.53.0-win32-x64/mingw64/bin:$PATH
-export GIT_EXEC_PATH='C:/Users/eman5/AppData/Local/hermes/tools/git-2.53.0-win32-x64/mingw64/libexec/git-core'
+export PATH="$LOCALAPPDATA/hermes/tools/git-2.53.0-win32-x64/mingw64/bin:$PATH"
+export GIT_EXEC_PATH="$LOCALAPPDATA/hermes/tools/git-2.53.0-win32-x64/mingw64/libexec/git-core"
 unset GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
 export GIT_TERMINAL_PROMPT=0
-export GIT_ASKPASS='C:/Users/eman5/AppData/Local/hermes/tools/askpass.exe'
+export GIT_ASKPASS="$LOCALAPPDATA/hermes/tools/askpass.exe"
 
 git add --pathspec-from-file="docs/.w${W}-paths.txt" || { echo "ABORT: git add"; exit 6; }
 echo "STAGED=$(git diff --cached --name-only | wc -l)" | tee -a "$LOG"
