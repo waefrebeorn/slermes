@@ -55,7 +55,7 @@ say "1/3 bake fixtures from live upstream Python"
 BAKE_RC=${PIPESTATUS[0]}
 
 say "2/3 record expectations from those fixtures"
-"$PY" tests/watercup/record_expected.py --jobs 8 --force 2>&1 | tail -3
+"$PY" tests/watercup/record_expected.py --all --jobs 8 --force 2>&1 | tail -3
 
 say "3/3 sweep the C against them"
 "$SWEEP" --jobs 8 > .testbin/sweep_rebaseline.txt 2>&1
