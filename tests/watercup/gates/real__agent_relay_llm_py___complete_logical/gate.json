@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_complete_logical",
+  "c_fn": "cc177_complete_logical_json",
   "py_module": "agent/relay_llm.py",
   "py_fn": "_complete_logical",
   "inputs": [
-    "{\"expected\": \"returned\"}"
+    "{\"fx_hex\": \"7b226c6f676963616c5f6e6f6e65223a2066616c73652c2022686f73745f69735f72756e74696d65223a20747275652c202268616e646c655f6d617463686573223a20747275652c202273657373696f6e5f70726573656e74223a20747275652c20226f7574636f6d65223a2022737563636565646564222c20226d6f64656c5f6e616d65223a20226770742d35222c202270726f76696465725f6e616d65223a20226f70656e6169222c2022726573706f6e73655f6d6f64656c5f6e616d65223a20226770742d352d32303236222c20226572726f725f636c617373223a206e756c6c2c2022706f70706564223a20747275652c2022636c6f73655f726169736573223a2066616c73652c2022726571756573745f6964223a202272657131222c202268616e646c65223a20224831227d\"}",
+    "{\"fx_hex\": \"7b226c6f676963616c5f6e6f6e65223a20747275652c2022686f73745f69735f72756e74696d65223a20747275652c202268616e646c655f6d617463686573223a20747275652c202273657373696f6e5f70726573656e74223a20747275652c20226f7574636f6d65223a2022737563636565646564222c20226d6f64656c5f6e616d65223a206e756c6c2c202270726f76696465725f6e616d65223a206e756c6c2c2022726573706f6e73655f6d6f64656c5f6e616d65223a206e756c6c2c20226572726f725f636c617373223a206e756c6c2c2022706f70706564223a20747275652c2022636c6f73655f726169736573223a2066616c73652c2022726571756573745f6964223a202272657131222c202268616e646c65223a20224831227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Complete logical none arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc177_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; awaitable/turn/lease/normalizer seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Complete logical none arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

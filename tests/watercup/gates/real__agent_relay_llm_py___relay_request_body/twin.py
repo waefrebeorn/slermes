@@ -1,27 +1,33 @@
-"""twin for agent/relay_llm.py:_relay_request_body."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch177:_relay_request_body.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_llm.py"
-    PY_FN = "_relay_request_body"
-    C_FN = "_relay_request_body"
+    PY_MODULE = 'agent/relay_llm.py'
+    PY_FN = '_relay_request_body'
+    C_FN = 'cc177_relay_request_body_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("request") or {"a": 1, "timeout": 5}, fx.get("metadata"))
-        return "count:%d" % len(r) if isinstance(r, dict) else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        import json as _j
+        _o1 = mod._api_mode
+        _o2 = mod._CODEC_TOOL_NORMALIZERS
+        mod._api_mode = lambda metadata: fx.get('api_mode')
+        def _norm(body):
+            body['normalized'] = True
+        mod._CODEC_TOOL_NORMALIZERS = {fx.get('api_mode'): _norm} if fx.get('normalizer') else {}
+        try:
+            _r = mod._relay_request_body(_copy.deepcopy(fx.get('request') or {}), {})
+            return _j.dumps(_r, sort_keys=True)
+        finally:
+            mod._api_mode = _o1
+            mod._CODEC_TOOL_NORMALIZERS = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

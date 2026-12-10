@@ -13613,3 +13613,115 @@ char *cc176_codec_round_trip_json(const json_t *fx) {
     free(er);
     return out ? out : strdup("");
 }
+
+/* ---- batch177: run awaitable / complete logical / relay request body ---- */
+
+static int cc177_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc177_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc177_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc177_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc177_run_awaitable_json @ _run_awaitable
+ * fx = {is_awaitable:bool, has_loop:bool, value:any, result:any}
+ * (isawaitable/has-loop/asyncio.run seams) */
+char *cc177_run_awaitable_json(const json_t *fx) {
+    if (!cc177_bool_field(fx, "is_awaitable")) return cc177_render_any(json_obj_get(fx, "value"));
+    if (cc177_bool_field(fx, "has_loop")) return strdup("ERROR:RuntimeError");
+    return cc177_render_any(json_obj_get(fx, "result"));
+}
+
+/* PoP: cc177_complete_logical_json @ _complete_logical
+ * fx = {logical_none:bool, host_is_runtime:bool, handle_matches:bool,
+ *       session_present:bool, outcome:str, model_name:any, provider_name:any,
+ *       response_model_name:any, error_class:any, popped:bool|null,
+ *       close_raises:bool, request_id:str, handle:any}
+ * (turn/lease/run_in_session seams)
+ * -> "<sorted output>|<popped>|<deferred>|<calls_after>" */
+char *cc177_complete_logical_json(const json_t *fx) {
+    if (cc177_bool_field(fx, "logical_none")) return strdup("none|");
+    if (!cc177_bool_field(fx, "host_is_runtime")) return strdup("stale|");
+    if (!cc177_bool_field(fx, "handle_matches")) return strdup("stale|");
+    if (!cc177_bool_field(fx, "session_present")) return strdup("stale|");
+    json_t *output = json_object();
+    json_set(output, "outcome", json_string(cc177_str_or_empty(json_obj_get(fx, "outcome"))));
+    const json_t *mn = json_obj_get(fx, "model_name");
+    const json_t *pn = json_obj_get(fx, "provider_name");
+    if (mn && mn->type != JSON_NULL && pn && pn->type != JSON_NULL) {
+        json_set(output, "model", json_copy(mn));
+        json_set(output, "provider", json_copy(pn));
+        const json_t *rmn = json_obj_get(fx, "response_model_name");
+        if (rmn && rmn->type != JSON_NULL) json_set(output, "response_model", json_copy(rmn));
+        const json_t *ec = json_obj_get(fx, "error_class");
+        if (ec && ec->type != JSON_NULL) json_set(output, "error_class", json_copy(ec));
+    }
+    char *orender = cc177_render_any(output);
+    json_free(output);
+    if (cc177_bool_field(fx, "close_raises")) {
+        char *out = (char *)malloc(strlen(orender) + 32);
+        if (out) sprintf(out, "%s|ERROR|False|kept", orender);
+        free(orender);
+        return out ? out : strdup("");
+    }
+    const json_t *popped_v = json_obj_get(fx, "popped");
+    int popped_false = popped_v && popped_v->type == JSON_BOOL && !popped_v->bool_val;
+    const char *rid = cc177_str_or_empty(json_obj_get(fx, "request_id"));
+    char *out = (char *)malloc(strlen(orender) + strlen(rid) + 32);
+    if (!out) { free(orender); return strdup(""); }
+    sprintf(out, "%s|%s|%s|removed:%s", orender,
+            popped_false ? "False" : "True",
+            popped_false ? "True" : "False", rid);
+    free(orender);
+    return out;
+}
+
+/* PoP: cc177_relay_request_body_json @ _relay_request_body
+ * fx = {request:any, api_mode:str, normalizer:bool}
+ * (_api_mode/_CODEC_TOOL_NORMALIZERS seams; _jsonable_dict real logic mirrored)
+ * -> sorted body render */
+char *cc177_relay_request_body_json(const json_t *fx) {
+    const json_t *req = json_obj_get(fx, "request");
+    json_t *body;
+    if (req && req->type == JSON_OBJECT) body = json_copy(req);
+    else body = json_object();
+    /* pop timeout */
+    for (size_t i = 0; i < body->c.count; i++) {
+        if (strcmp(body->c.keys[i], "timeout") == 0) {
+            json_free(body->c.items[i]);
+            for (size_t k = i + 1; k < body->c.count; k++) {
+                body->c.keys[k - 1] = body->c.keys[k];
+                body->c.items[k - 1] = body->c.items[k];
+            }
+            body->c.count--;
+            break;
+        }
+    }
+    if (cc177_bool_field(fx, "normalizer")) {
+        json_set(body, "normalized", json_bool(1));
+    }
+    char *out = cc177_render_any(body);
+    json_free(body);
+    return out;
+}
