@@ -303,3 +303,5 @@ parity/_renamed.json
 
 *.gch
 
+
+/src/plugins/*.so
