@@ -21,7 +21,14 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
-PY="C:/Users/eman5/hermes-agent/.venv/Scripts/python.exe"
+PY="${WATERCUP_PYTHON:-}"
+if [ -z "$PY" ] || [ ! -x "$PY" ]; then
+  for cand in "$(dirname "$HERE")/hermes-agent/.venv/Scripts/python.exe" \
+              "${USERPROFILE:-}/hermes-agent/.venv/Scripts/python.exe"; do
+    if [ -x "$cand" ]; then PY="$cand"; break; fi
+  done
+fi
+[ -n "$PY" ] && [ -x "$PY" ] || { echo "ERROR: no quarry venv python (set WATERCUP_PYTHON)" >&2; exit 2; }
 SWEEP="./.testbin/sweep.exe"
 
 say() { printf '\n=== %s\n' "$*"; }
