@@ -13187,3 +13187,179 @@ char *cc174_iter_project_files_json(const json_t *fx) {
     json_free(result);
     return out;
 }
+
+/* ---- batch175: relay_llm pure helpers ---- */
+
+static int cc175_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc175_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc175_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc175_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc175_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc175_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc175_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static const char *cc175_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc175_has_running_loop_json @ _has_running_event_loop
+ * fx = {has_loop:bool} (asyncio.get_running_loop seam) */
+char *cc175_has_running_loop_json(const json_t *fx) {
+    return strdup(cc175_bool_field(fx, "has_loop") ? "True" : "False");
+}
+
+/* PoP: cc175_is_cancellation_json @ _is_cancellation
+ * fx = {kind:"cancelled"|"interrupted"|"keyboard"|"other"} */
+char *cc175_is_cancellation_json(const json_t *fx) {
+    const char *kind = cc175_str_or_empty(json_obj_get(fx, "kind"));
+    int r = strcmp(kind, "cancelled") == 0 || strcmp(kind, "interrupted") == 0 ||
+            strcmp(kind, "keyboard") == 0;
+    return strdup(r ? "True" : "False");
+}
+
+static void cc175_render_ns(char *out, size_t cap, size_t *pos, const json_t *v) {
+    size_t p = *pos;
+    if (!v || v->type == JSON_NULL) {
+        if (p + 4 < cap) { memcpy(out + p, "None", 4); p += 4; }
+    } else if (v->type == JSON_OBJECT) {
+        if (p + 3 < cap) { memcpy(out + p, "NS(", 3); p += 3; }
+        /* sorted keys */
+        const char **keys = (const char **)calloc(v->c.count ? v->c.count : 1, sizeof(char *));
+        size_t nk = 0;
+        if (keys) {
+            for (size_t i = 0; i < v->c.count; i++) {
+                int dup = 0;
+                for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], v->c.keys[i]) == 0) { dup = 1; break; }
+                if (!dup) keys[nk++] = v->c.keys[i];
+            }
+            for (size_t i = 0; i < nk; i++) {
+                for (size_t k = i + 1; k < nk; k++) {
+                    if (strcmp(keys[k], keys[i]) < 0) {
+                        const char *tmp = keys[i];
+                        keys[i] = keys[k];
+                        keys[k] = tmp;
+                    }
+                }
+            }
+        }
+        for (size_t k = 0; k < nk; k++) {
+            if (k && p + 1 < cap) out[p++] = ',';
+            size_t kl = strlen(keys[k]);
+            if (p + kl + 1 < cap) { memcpy(out + p, keys[k], kl); p += kl; }
+            if (p + 1 < cap) out[p++] = '=';
+            cc175_render_ns(out, cap, &p, json_obj_get(v, keys[k]));
+        }
+        free(keys);
+        if (p + 1 < cap) out[p++] = ')';
+    } else if (v->type == JSON_ARRAY) {
+        if (p + 1 < cap) out[p++] = '[';
+        for (size_t i = 0; i < v->c.count; i++) {
+            if (i && p + 1 < cap) out[p++] = ',';
+            cc175_render_ns(out, cap, &p, v->c.items[i]);
+        }
+        if (p + 1 < cap) out[p++] = ']';
+    } else {
+        char buf[8192];
+        cc175_py_str(buf, sizeof buf, v);
+        size_t bl = strlen(buf);
+        if (p + bl < cap) { memcpy(out + p, buf, bl); p += bl; }
+    }
+    out[p] = 0;
+    *pos = p;
+}
+
+/* PoP: cc175_namespace_json @ _namespace
+ * fx = {value:any} -> NS(...) render */
+char *cc175_namespace_json(const json_t *fx) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    cc175_render_ns(out, 65536, &pos, json_obj_get(fx, "value"));
+    return out;
+}
+
+/* PoP: cc175_json_equal_json @ _json_equal
+ * fx = {canon_left:str, canon_right:str, canon_raises:bool}
+ * (_canonical_json seam) */
+char *cc175_json_equal_json(const json_t *fx) {
+    if (cc175_bool_field(fx, "canon_raises")) return strdup("False");
+    const char *l = cc175_str_or_empty(json_obj_get(fx, "canon_left"));
+    const char *r = cc175_str_or_empty(json_obj_get(fx, "canon_right"));
+    return strdup(strcmp(l, r) == 0 ? "True" : "False");
+}
+
+/* PoP: cc175_response_model_json @ _response_model_name
+ * fx = {kind:"dict"|"obj"|"none", model:any} */
+char *cc175_response_model_json(const json_t *fx) {
+    const char *kind = cc175_str_or_empty(json_obj_get(fx, "kind"));
+    if (strcmp(kind, "none") == 0) return strdup("None");
+    const json_t *mv = json_obj_get(fx, "model");
+    if (!mv || mv->type != JSON_STRING || !mv->str_val) return strdup("None");
+    char *stripped = cc175_strip_dup(mv->str_val);
+    int ok = stripped[0] != 0;
+    free(stripped);
+    if (!ok) return strdup("None");
+    return strdup(mv->str_val);
+}
+
+/* PoP: cc175_operation_name_json @ _relay_operation_name
+ * fx = {provider_name:any, api_mode:any, protocol_map:{str:[str,...]}}
+ * (_api_mode/_RELAY_PROTOCOL_BY_API_MODE seams) */
+char *cc175_operation_name_json(const json_t *fx) {
+    const json_t *pmap = json_obj_get(fx, "protocol_map");
+    const json_t *mode_v = json_obj_get(fx, "api_mode");
+    const char *mode = cc175_str_or_empty(mode_v);
+    char modebuf[8192];
+    if (mode_v && mode_v->type != JSON_STRING && mode_v->type != JSON_NULL) {
+        cc175_py_str(modebuf, sizeof modebuf, mode_v);
+        mode = modebuf;
+    }
+    const json_t *proto = (pmap && pmap->type == JSON_OBJECT) ? json_obj_get(pmap, mode) : NULL;
+    if (proto && proto->type == JSON_ARRAY && proto->c.count > 0) {
+        char buf[8192];
+        cc175_py_str(buf, sizeof buf, proto->c.items[0]);
+        return strdup(buf);
+    }
+    char buf[8192];
+    cc175_py_str(buf, sizeof buf, json_obj_get(fx, "provider_name"));
+    return strdup(buf);
+}
