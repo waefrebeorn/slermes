@@ -32555,3 +32555,69 @@ char *cc312_clear_pid_cache_json(const json_t *fx) {
     json_free(empty);
     return r;
 }
+
+/* ---- batch313: gateway status signature/identity/record ---- */
+
+static int cc313_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc313_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc313_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc313_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc313_code_identity_json @ _get_code_identity_fields
+ * fx = {identity:{sha:str|null, version:str|null}|null, raises:bool}
+ * (version_info seam) -> dumps */
+char *cc313_code_identity_json(const json_t *fx) {
+    json_t *out = json_object();
+    if (!cc313_bool_field(fx, "raises")) {
+        const json_t *id = json_obj_get(fx, "identity");
+        if (id && id->type == JSON_OBJECT) {
+            const json_t *sha = json_obj_get(id, "sha");
+            const json_t *ver = json_obj_get(id, "version");
+            json_set(out, "code_sha", sha ? json_string(cc313_str_or_empty(sha)) : json_null());
+            if (sha && sha->type == JSON_NULL) {
+                /* dict.get returns None -> json null render ok */
+            }
+            json_set(out, "code_version", ver ? json_string(cc313_str_or_empty(ver)) : json_null());
+            if (sha && sha->type == JSON_NULL) json_set(out, "code_sha", json_null());
+            if (ver && ver->type == JSON_NULL) json_set(out, "code_version", json_null());
+            if (!sha) json_set(out, "code_sha", json_null());
+            if (!ver) json_set(out, "code_version", json_null());
+        }
+    }
+    char *r = cc313_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc313_pid_record_belongs_json @ _pid_record_belongs_to_current_profile
+ * fx = {record:any, same_home:bool} (_same_hermes_home seam) */
+char *cc313_pid_record_belongs_json(const json_t *fx) {
+    const json_t *rec = json_obj_get(fx, "record");
+    if (!rec || rec->type != JSON_OBJECT) return strdup("False");
+    const json_t *rh = json_obj_get(rec, "hermes_home");
+    if (!cc313_truthy(rh)) return strdup("True");
+    return strdup(cc313_bool_field(fx, "same_home") ? "True" : "False");
+}
