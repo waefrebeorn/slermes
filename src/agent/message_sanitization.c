@@ -36574,3 +36574,39 @@ char *cc369_recency_seconds_json(const json_t *fx) {
     cc369_float_str(out, 64, r);
     return out;
 }
+
+/* ---- batch370: gateway relay pure2 ---- */
+
+static const char *cc370_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc370_utf16_len_json @ _utf16_len
+ * fx = {text:str} */
+char *cc370_utf16_len_json(const json_t *fx) {
+    const char *s = cc370_str_or_empty(json_obj_get(fx, "text"));
+    long long units = 0;
+    for (size_t i = 0; s[i]; ) {
+        unsigned char c = (unsigned char)s[i];
+        long long cp;
+        int adv;
+        if (c < 0x80) { cp = c; adv = 1; }
+        else if ((c & 0xE0) == 0xC0 && s[i + 1]) { cp = (c & 0x1F) << 6 | ((unsigned char)s[i + 1] & 0x3F); adv = 2; }
+        else if ((c & 0xF0) == 0xE0 && s[i + 1] && s[i + 2]) { cp = (c & 0x0F) << 12 | (((unsigned char)s[i + 1] & 0x3F) << 6) | ((unsigned char)s[i + 2] & 0x3F); adv = 3; }
+        else if ((c & 0xF8) == 0xF0 && s[i + 1] && s[i + 2] && s[i + 3]) { cp = (c & 0x07) << 18 | (((unsigned char)s[i + 1] & 0x3F) << 12) | (((unsigned char)s[i + 2] & 0x3F) << 6) | ((unsigned char)s[i + 3] & 0x3F); adv = 4; }
+        else { cp = 0xFFFD; adv = 1; }
+        (void)cp;
+        units += (cp > 0xFFFF) ? 2 : 1;
+        i += (size_t)adv;
+    }
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    snprintf(out, 32, "%lld", units);
+    return out;
+}
+
+/* PoP: cc370_auth_upstream_json @ RelayAdapter.authorization_is_upstream (property) */
+char *cc370_auth_upstream_json(const json_t *fx) {
+    (void)fx;
+    return strdup("True");
+}
