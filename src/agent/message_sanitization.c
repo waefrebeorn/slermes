@@ -13949,3 +13949,111 @@ char *cc178_provider_request_json(const json_t *fx) {
     json_free(final_b);
     return out;
 }
+
+/* ---- batch179: relay runtime reset/pop/get/load ---- */
+
+static int cc179_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc179_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc179_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc179_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc179_reset_tests_json @ _reset_for_tests
+ * fx = {turns:{...}, cache:{...}, shutdown_raises:bool}
+ * (SESSION_COORDINATOR/HOST_REGISTRY/plugin/cache seams)
+ * -> "<sorted turns>|<shutdown called>|<plugin reset>|<sorted cache>" */
+char *cc179_reset_tests_json(const json_t *fx) {
+    if (cc179_bool_field(fx, "shutdown_raises")) {
+        char *tr = cc179_render_any(json_obj_get(fx, "turns"));
+        char *cr = cc179_render_any(json_obj_get(fx, "cache"));
+        char *out = (char *)malloc(strlen(tr) + strlen(cr) + 24);
+        if (out) sprintf(out, "{}|ERROR:RuntimeError|False|%s", cr);
+        free(tr);
+        free(cr);
+        return out ? out : strdup("");
+    }
+    const json_t *cache = json_obj_get(fx, "cache");
+    char *cr = cc179_render_any(cache);
+    char *out = (char *)malloc(strlen(cr) + 16);
+    if (out) sprintf(out, "{}|True|True|%s", "{}");
+    free(cr);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc179_pop_scope_json @ pop_relay_scope
+ * fx = {handle:str, output:any, metadata:any, timestamp:any,
+ *       pop_params:[str], has_varkw:bool, sig_raises:bool, pop_result:any}
+ * (inspect.signature/pop seams) -> "<sorted kwargs>|<result render>" */
+char *cc179_pop_scope_json(const json_t *fx) {
+    const char *keys[3] = {"output", "metadata", "timestamp"};
+    json_t *kwargs = json_object();
+    for (int i = 0; i < 3; i++) {
+        const json_t *v = json_obj_get(fx, keys[i]);
+        if (v && v->type != JSON_NULL) json_set(kwargs, keys[i], json_copy(v));
+    }
+    int filter = 0;
+    if (!cc179_bool_field(fx, "sig_raises") && !cc179_bool_field(fx, "has_varkw")) {
+        const json_t *params = json_obj_get(fx, "pop_params");
+        if (params && params->type == JSON_ARRAY && params->c.count > 0) filter = 1;
+    }
+    json_t *kept = json_object();
+    for (size_t i = 0; i < kwargs->c.count; i++) {
+        const char *k = kwargs->c.keys[i];
+        int keep = 1;
+        if (filter) {
+            keep = 0;
+            const json_t *params = json_obj_get(fx, "pop_params");
+            for (size_t j = 0; j < params->c.count; j++) {
+                const json_t *p = params->c.items[j];
+                if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, k) == 0) keep = 1;
+            }
+        }
+        if (keep) json_set(kept, k, json_copy(kwargs->c.items[i]));
+    }
+    json_free(kwargs);
+    char *kr = cc179_render_any(kept);
+    json_free(kept);
+    char *rr = cc179_render_any(json_obj_get(fx, "pop_result"));
+    char *out = (char *)malloc(strlen(kr) + strlen(rr) + 4);
+    if (out) sprintf(out, "%s|%s", kr, rr);
+    free(kr);
+    free(rr);
+    return out ? out : strdup("");
+}
+
+/* PoP: cc179_get_runtime_json @ get_runtime
+ * fx = {host_kind:"runtime"|"other"|"none", create:bool, profile_key:any}
+ * (HOST_REGISTRY.for_profile seam; RelayRuntime isinstance) */
+char *cc179_get_runtime_json(const json_t *fx) {
+    const char *kind = cc179_str_or_empty(json_obj_get(fx, "host_kind"));
+    return strdup(strcmp(kind, "runtime") == 0 ? "runtime" : "None");
+}
+
+/* PoP: cc179_load_nemo_json @ _load_nemo_relay
+ * fx = {marker:str, raises:bool} (importlib.import_module seam) */
+char *cc179_load_nemo_json(const json_t *fx) {
+    if (cc179_bool_field(fx, "raises")) return strdup("ERROR:ModuleNotFoundError");
+    return strdup(cc179_str_or_empty(json_obj_get(fx, "marker")));
+}
