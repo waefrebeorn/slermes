@@ -34409,3 +34409,40 @@ char *cc333_resolve_ctx_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch334: agent compressor block-reason ---- */
+
+static int cc334_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc334_block_reason_json @ ContextCompressor._compression_block_reason
+ * fx = {ignore_cooldown:bool, cooldown_until:float, structural_until:float,
+ *       now_mono:float, ineffective_count:int} (time seam) */
+char *cc334_block_reason_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "cooldown_until");
+    const json_t *sv = json_obj_get(fx, "structural_until");
+    const json_t *nv = json_obj_get(fx, "now_mono");
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0;
+    double cooldown_until = cc334_bool_field(fx, "ignore_cooldown") ? 0.0
+        : ((cv && cv->type == JSON_NUMBER) ? cv->num_val : 0);
+    double structural_until = (sv && sv->type == JSON_NUMBER) ? sv->num_val : 0;
+    const char *labels[2] = {"cooldown", "structural_backoff"};
+    double untils[2] = {cooldown_until, structural_until};
+    for (int i = 0; i < 2; i++) {
+        double remaining = untils[i] - now;
+        if (remaining > 0) {
+            char *out = (char *)malloc(strlen(labels[i]) + 32);
+            if (!out) return strdup("");
+            sprintf(out, "%s:%.0f", labels[i], remaining);
+            return out;
+        }
+    }
+    const json_t *iv = json_obj_get(fx, "ineffective_count");
+    long long count = (iv && iv->type == JSON_NUMBER) ? (long long)iv->num_val : 0;
+    if (count >= 2) return strdup("ineffective");
+    return strdup("None");
+}
+
+
