@@ -2254,3 +2254,112 @@ char *auth54_minimax_post_form_json(const json_t *fx) {
              status, status == 200 ? 1L : 0L, url, data_buf, hdr_buf);
     return out;
 }
+
+/* ---- batch58: clear_provider_auth + custom-provider input resolution ---- */
+
+/* PoP: auth58_clear_provider_auth_json @ hermes_cli/auth.py:clear_provider_auth
+ * fx = {store, provider_id:str|null, load_raises:bool}
+ * Renders "<bool>|<saved store sorted json or null>". */
+char *auth58_clear_provider_auth_json(const json_t *fx) {
+    if (auth54_fx_bool(fx, "load_raises")) return strdup("ERROR:RuntimeError");
+    const json_t *storev = json_obj_get(fx, "store");
+    json_t *store = (storev && storev->type == JSON_OBJECT) ? json_copy(storev) : json_object();
+    const json_t *pidv = json_obj_get(fx, "provider_id");
+    const char *pid = (pidv && pidv->type == JSON_STRING && pidv->str_val && pidv->str_val[0] != 0) ? pidv->str_val : NULL;
+    const char *target = pid;
+    char tbuf[256];
+    if (!target) {
+        const json_t *ap = json_obj_get(store, "active_provider");
+        if (ap && ap->type == JSON_STRING && ap->str_val && ap->str_val[0] != 0) {
+            snprintf(tbuf, sizeof tbuf, "%s", ap->str_val);
+            target = tbuf;
+        }
+    }
+    if (!target) return strdup("False|null");
+    int cleared = 0;
+    static const char *const sections[] = {"providers", "credential_pool", NULL};
+    for (int s = 0; sections[s]; s++) {
+        json_t *sec = json_obj_get(store, sections[s]);
+        if (!sec || sec->type != JSON_OBJECT) {
+            sec = json_object();
+            json_set(store, sections[s], sec);
+        }
+        if (json_obj_get(sec, target)) {
+            auth54_obj_remove(sec, target);
+            cleared = 1;
+        }
+    }
+    const json_t *ap = json_obj_get(store, "active_provider");
+    if (ap && ap->type == JSON_STRING && ap->str_val && strcmp(ap->str_val, target) == 0) {
+        json_set(store, "active_provider", json_new_null());
+        cleared = 1;
+    }
+    if (!cleared) return strdup("False|null");
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("True|null");
+    size_t pos = 0;
+    int w = snprintf(out, 8192, "True|");
+    pos = (size_t)(w > 0 ? w : 0);
+    auth53_render_sorted(out, 8192, &pos, store);
+    return out;
+}
+
+static void auth58_normalize(char *out, size_t cap, const char *s) {
+    /* python: s.strip().lower().replace(" ", "-") */
+    size_t len = strlen(s);
+    size_t a = 0;
+    while (a < len && auth51_is_ws((unsigned char)s[a])) a++;
+    while (len > a && auth51_is_ws((unsigned char)s[len - 1])) len--;
+    size_t p = 0;
+    for (size_t i = a; i < len && p + 1 < cap; i++) {
+        char c = s[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        if (c == ' ') c = '-';
+        out[p++] = c;
+    }
+    out[p] = 0;
+}
+
+/* PoP: auth58_resolve_custom_provider_input_json @ hermes_cli/auth_commands.py:_resolve_custom_provider_input
+ * fx = {raw:str|null|number, entries:[{provider_key,name,pool_key}]} */
+char *auth58_resolve_custom_provider_input_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "raw");
+    if (rv && rv->type != JSON_NULL && rv->type != JSON_STRING) return strdup("ERROR:AttributeError");
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    char norm[1024];
+    auth58_normalize(norm, sizeof norm, raw);
+    if (norm[0] == 0) return strdup("None");
+    if (strncmp(norm, "custom:", 7) == 0) return strdup(norm);
+    const json_t *entries = json_obj_get(fx, "entries");
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t i = 0; i < entries->c.count; i++) {
+            const json_t *e = entries->c.items[i];
+            if (!e || e->type != JSON_OBJECT) continue;
+            const json_t *pkv = json_obj_get(e, "provider_key");
+            char pk[1024];
+            auth58_normalize(pk, sizeof pk, (pkv && pkv->type == JSON_STRING && pkv->str_val) ? pkv->str_val : "");
+            /* provider_key.lower() only (no strip/replace) in the python loop */
+            {
+                const char *src = (pkv && pkv->type == JSON_STRING && pkv->str_val) ? pkv->str_val : "";
+                size_t l = strlen(src);
+                if (l >= sizeof pk) l = sizeof pk - 1;
+                for (size_t k = 0; k < l; k++) {
+                    char c = src[k];
+                    if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+                    pk[k] = c;
+                }
+                pk[l] = 0;
+            }
+            if (pk[0] != 0 && strcmp(pk, norm) == 0) return strdup(pk);
+            const json_t *nv = json_obj_get(e, "name");
+            char en[1024];
+            auth58_normalize(en, sizeof en, (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "");
+            if (strcmp(en, norm) == 0) {
+                if (pk[0] != 0) return strdup(pk);
+                const json_t *poolk = json_obj_get(e, "pool_key");
+                return strdup((poolk && poolk->type == JSON_STRING && poolk->str_val) ? poolk->str_val : "");
+            }
+        }
+    }
+    return strdup("None");
+}

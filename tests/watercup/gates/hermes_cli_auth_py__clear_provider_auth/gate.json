@@ -3,18 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "clear_provider_auth",
+  "c_fn": "auth58_clear_provider_auth_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "clear_provider_auth",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2273746f7265223a207b2270726f766964657273223a207b226e6f7573223a207b2278223a20317d7d2c202263726564656e7469616c5f706f6f6c223a207b226e6f7573223a205b226531225d7d2c20226163746976655f70726f7669646572223a20226e6f7573227d2c202270726f76696465725f6964223a20226e6f7573227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2270726f766964657273223a207b226e6f7573223a207b2278223a20317d7d2c20226163746976655f70726f7669646572223a2022786169227d2c202270726f76696465725f6964223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2270726f766964657273223a207b226e6f7573223a207b2278223a20317d7d2c20226163746976655f70726f7669646572223a20226e6f7573227d2c202270726f76696465725f6964223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2270726f766964657273223a207b7d2c20226163746976655f70726f7669646572223a20226e6f7573227d2c202270726f76696465725f6964223a20226e6f7573227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2270726f766964657273223a207b226e6f7573223a207b2278223a20317d7d7d2c202270726f76696465725f6964223a202267686f7374227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b7d2c202270726f76696465725f6964223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b2270726f766964657273223a20226a756e6b222c202263726564656e7469616c5f706f6f6c223a207b226e6f7573223a205b226531225d7d7d2c202270726f76696465725f6964223a20226e6f7573227d\"}",
+    "{\"fx_hex\": \"7b2273746f7265223a207b7d2c202270726f76696465725f6964223a20226e6f7573222c20226c6f61645f726169736573223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +30,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth58_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches (REFUSED1 = error-spec case agreed).",
   "supersedes": [
     "port__hermes_cli_auth_py__clear_provider_auth"
   ]
