@@ -26,7 +26,11 @@
     "[{\"role\":\"assistant\",\"content\":\"plain reply\"},{\"role\":\"tool\",\"tool_call_id\":\"x\",\"content\":\"just exit_code 0\"},{\"role\":\"assistant\",\"tool_calls\":[{\"id\":\"c11\",\"function\":{\"name\":\"terminal\",\"arguments\":\"{}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"c11\",\"content\":\"exit code 130 but no interrupt word\"}]"
   ],
   "notes": "Interrupted assistant\u2192tool replay-block sanitizer. Harness carries a traced copy of the REAL src/agent/replay_cleanup.c ladder (the real file + libjson are linked via extra_src so json parsing semantics are the port's own); twin imports LIVE agent/replay_cleanup.py::strip_interrupted_tool_tails plus LIVE agent/tool_result_classification.py::tool_may_have_side_effect. Covers: empty history, clean exchanges, preserved read-only blocks, recovered side-effecting interrupted blocks (single + mixed results), stripped read-only interrupted blocks, orphan interrupted tool results, dangling unanswered calls, multi-block histories, exit_code-130/-1+interrupt markers, and near-miss marker texts.",
-  "previous_classification": null,
-  "classification": "DEAD_PATH",
-  "relabel_note": "py_module missing from the gate record (or absent from the payload); cannot be validated against python."
+  "previous_classification": "DEAD_PATH",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10, tier-1 UNMEASURED/DEAD_PATH verification): was mislabeled DEAD_PATH with py_module null; live definer agent/replay_cleanup.py strip_interrupted_tool_tails. Twin classification load repointed agent/tool_result_classification.py -> tools/results.py (tool_may_have_side_effect). Port + traced harness updated to live is_interrupted_tool_result semantics (JSON envelope output field + last-line marker regex). wc_fast MATCH, 12 fixtures.",
+  "py_module": "agent/replay_cleanup.py",
+  "py_fn": "strip_interrupted_tool_tails",
+  "previous_relabel_note": "py_module missing from the gate record (or absent from the payload); cannot be validated against python.",
+  "superseded_by": null
 }

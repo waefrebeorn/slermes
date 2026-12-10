@@ -41,6 +41,6 @@
   ],
   "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (2026-12-08): agent_runtime_owns_post_tool_hook is a phantom — hasattr(agent.agent_runtime_helpers, 'agent_runtime_owns_post_tool_hook') is False and no def exists in agent/*.py or hermes_cli/*.py. Its superseded_by pointed at a keeper directory that does not exist; removed.",
-  "previous_relabel_note": "phantom py_fn: agent/agent_runtime_helpers.py does not expose agent_runtime_owns_post_tool_hook (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "relabel_note": "DEAD_PATH verified by measurement 2026-12-10 (tier 1/2): wc_fast verdict PY TARGET GONE; grep -rn 'def <fn>(' across quarry agent/hermes_cli/tools/gateway absent. Label stands.",
+  "previous_relabel_note": "DEAD_PATH (2026-12-08): agent_runtime_owns_post_tool_hook is a phantom \u2014 hasattr(agent.agent_runtime_helpers, 'agent_runtime_owns_post_tool_hook') is False and no def exists in agent/*.py or hermes_cli/*.py. Its superseded_by pointed at a keeper directory that does not exist; removed."
 }

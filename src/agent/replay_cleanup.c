@@ -53,19 +53,82 @@ static bool rc_tool_may_have_side_effect(const char *name)
 
 /* ── Interrupted-tool detection (is_interrupted_tool_result) ── */
 /* PoP: agent_replay_cleanup_is_interrupted_tool_result @ agent/replay_cleanup.py:is_interrupted_tool_result */
+static bool rc47_marker_line(const char *line, size_t len)
+{
+    /* ^\[(?:command|execution) interrupted\b[^\n]*\]\s*$ (IGNORECASE) */
+    size_t i = 0;
+    if (len == 0 || line[0] != '[') return false;
+    i = 1;
+    /* command (7) or execution (9) */
+    if (len >= i + 7 && strncasecmp(line + i, "command", 7) == 0) i += 7;
+    else if (len >= i + 9 && strncasecmp(line + i, "execution", 9) == 0) i += 9;
+    else return false;
+    if (i >= len || line[i] != ' ') return false;
+    i++;
+    if (len < i + 11 || strncasecmp(line + i, "interrupted", 11) != 0) return false;
+    i += 11;
+    /* \b after "interrupted": next char absent or non-word */
+    if (i < len) {
+        unsigned char c = (unsigned char)line[i];
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+            (c >= '0' && c <= '9') || c == '_')
+            return false;
+    }
+    /* [^\n]*\] then optional trailing whitespace to end */
+    size_t end = len;
+    while (end > i && (line[end - 1] == ' ' || line[end - 1] == '\t' ||
+                        line[end - 1] == '\r' || line[end - 1] == '\n'))
+        end--;
+    if (end <= i || line[end - 1] != ']') return false;
+    return true;
+}
+
+static bool rc47_is_interrupted_impl(const char *content)
+{
+    /* Live semantics (agent/replay_cleanup.py:is_interrupted_tool_result):
+     * envelope JSON -> output field; marker must match the LAST line. */
+    if (!content) return false;
+    const char *p = content;
+    while (*p && isspace((unsigned char)*p)) p++;
+    const char *output = content;
+    char *owned = NULL;
+    if (*p == '{') {
+        char *err = NULL;
+        json_t *env = json_parse(content, &err);
+        free(err);
+        if (!env || env->type != JSON_OBJECT) {
+            if (env) json_free(env);
+            return false;
+        }
+        const json_t *ec = json_obj_get(env, "exit_code");
+        if (!ec || ec->type == JSON_NULL ||
+            (ec->type == JSON_NUMBER && ec->num_val == 0) ||
+            (ec->type == JSON_BOOL && !ec->bool_val)) {
+            json_free(env);
+            return false;
+        }
+        const json_t *out = json_obj_get(env, "output");
+        if (!out || out->type != JSON_STRING || !out->str_val) {
+            json_free(env);
+            return false;
+        }
+        owned = strdup(out->str_val);
+        json_free(env);
+        output = owned;
+    }
+    /* last line of rstrip(output) */
+    size_t len = strlen(output);
+    while (len > 0 && isspace((unsigned char)output[len - 1])) len--;
+    size_t start = len;
+    while (start > 0 && output[start - 1] != '\n') start--;
+    bool ok = rc47_marker_line(output + start, len - start);
+    free(owned);
+    return ok;
+}
+
 bool agent_replay_cleanup_is_interrupted_tool_result(const char *content)
 {
-    if (!content) return false;
-    char low[8192];
-    size_t n = 0;
-    for (const char *p = content; *p && n + 1 < sizeof(low); p++)
-        low[n++] = (char)tolower((unsigned char)*p);
-    low[n] = '\0';
-    if (strstr(low, "[command interrupted]")) return true;
-    if (strstr(low, "exit_code") && (strstr(low, "130") || strstr(low, "-1"))) {
-        if (strstr(low, "interrupt")) return true;
-    }
-    return false;
+    return rc47_is_interrupted_impl(content);
 }
 
 /* Read a message's content as a C string (tool results are plain strings in

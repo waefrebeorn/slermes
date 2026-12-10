@@ -28,8 +28,8 @@
     "test123",
     "NULL"
   ],
-  "previous_classification": "STUB_GATE",
+  "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/prompt_builder.py does not expose build_nous_subscription_prompt (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "relabel_note": "DEAD_PATH verified by measurement 2026-12-10 (tier 1/2): wc_fast verdict PY TARGET GONE; grep -rn 'def <fn>(' across quarry agent/hermes_cli/tools/gateway absent. Label stands.",
+  "previous_relabel_note": "phantom py_fn: agent/prompt_builder.py does not expose build_nous_subscription_prompt (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }

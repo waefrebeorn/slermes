@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "previous_classification": "DUPLICATE",
+  "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies register is absent in agent/credential_sources.py.",
-  "previous_relabel_note": "phantom py_fn: agent/credential_sources.py does not expose register (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
+  "relabel_note": "DEAD_PATH verified by measurement 2026-12-10 (tier 1/2): wc_fast verdict PY TARGET GONE; grep -rn 'def <fn>(' across quarry agent/hermes_cli/tools/gateway absent. Label stands.",
+  "previous_relabel_note": "DEAD_PATH (audited 2026-12-08): was DUPLICATE with a missing keeper target and no other gate for this py target; import+hasattr verifies register is absent in agent/credential_sources.py."
 }

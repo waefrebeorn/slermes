@@ -29,8 +29,7 @@ def _load(name, rel):
     return mod
 
 _rc = _load("wc_live_agent_replay_cleanup", "agent/replay_cleanup.py")
-_trc = _load("wc_live_agent_tool_result_classification",
-             "agent/tool_result_classification.py")
+_trc = _load("wc_live_tools_results", "tools/results.py")
 is_interrupted = _rc.is_interrupted_tool_result
 side_effect = _trc.tool_may_have_side_effect
 
