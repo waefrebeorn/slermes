@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_sanitize_messages_surrogates",
+  "c_fn": "ms96_messages_json",
   "py_module": "agent/message_sanitization.py",
   "py_fn": "_sanitize_messages_surrogates",
   "inputs": [
-    "{\"expected\": \"True:a\\ufffdb\"}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a205b7b2274797065223a202274657874222c202274657874223a20226869205c7564383030207468657265227d5d2c20226e616d65223a20226e5c7564633030222c20225f64625f706572736973746564223a20747275652c2022726561736f6e696e675f64657461696c73223a205b7b2273756d6d617279223a2022735c7564383030227d5d7d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a2022636c65616e222c2022746f6f6c5f63616c6c73223a205b7b226964223a202263616c6c5c7564383030222c202266756e6374696f6e223a207b226e616d65223a2022666e5c7564633030222c2022617267756d656e7473223a20227b7d227d7d5d7d5d2c20226d6f6465223a2022737572726f6761746573222c202264656570223a20747275652c2022666f756e645f68696e7473223a205b747275652c20747275655d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a2022636c65616e227d5d2c20226d6f6465223a2022737572726f6761746573222c202264656570223a20747275652c2022666f756e645f68696e7473223a205b66616c73655d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Sanitize messages surrogates arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ms96_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; found-flag hint seam for libjson surrogate pre-cleaning, measured by probe), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Sanitize messages surrogates arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

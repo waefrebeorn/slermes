@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_sanitize_structure_non_ascii",
+  "c_fn": "ms96_structure_json",
   "py_module": "agent/message_sanitization.py",
   "py_fn": "_sanitize_structure_non_ascii",
   "inputs": [
-    "{\"text\": \"caf\\u00e9\", \"expected\": \"True:caf\"}"
+    "{\"fx_hex\": \"7b227061796c6f6164223a207b2261223a2022685c75303065396c6c6f222c202262223a205b225c75363565355c7536373263222c207b2263223a2022656d6f6a695c75643833645c756465303079227d5d2c20226e223a20317d2c20226d6f6465223a20226e6f6e5f6173636969227d\"}",
+    "{\"fx_hex\": \"7b227061796c6f6164223a207b22706c61696e223a20226173636969227d2c20226d6f6465223a20226e6f6e5f6173636969227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Sanitize structure non ascii arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new ms96_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; found-flag hint seam for libjson surrogate pre-cleaning, measured by probe), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Sanitize structure non ascii arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
