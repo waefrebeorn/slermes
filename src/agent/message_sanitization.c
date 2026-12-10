@@ -30808,3 +30808,122 @@ char *cc291_kanban_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch292: hermes_cli cli_commands_mixin skills/memory ---- */
+
+static int cc292_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc292_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc292_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc292_tokens_after_first(const char *cmd, json_t *arr) {
+    const char *p = cmd;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+    while (*p && *p != ' ' && *p != 9 && *p != 10 && *p != 13) p++;
+    while (*p == ' ' || *p == 9) p++;
+    while (*p) {
+        const char *s = p;
+        while (*p && *p != ' ' && *p != 9 && *p != 10 && *p != 13) p++;
+        if (p > s) {
+            char *tok = (char *)malloc((size_t)(p - s) + 1);
+            memcpy(tok, s, (size_t)(p - s));
+            tok[p - s] = 0;
+            json_array_append(arr, json_string(tok));
+            free(tok);
+        }
+        while (*p == ' ' || *p == 9) p++;
+    }
+}
+
+/* PoP: cc292_skills_cmd_json @ CLICommandsMixin._handle_skills_command
+ * fx = {cmd:str, out:str|null} (review/handler seams, stdout captured) */
+char *cc292_skills_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const char *cmd = cc292_str_or_empty(json_obj_get(fx, "cmd"));
+    json_t *args = json_array();
+    cc292_tokens_after_first(cmd, args);
+    int review = 0;
+    if (args->c.count > 0) {
+        const char *a0 = cc292_str_or_empty(args->c.items[0]);
+        char low[8192];
+        snprintf(low, sizeof low, "%s", a0);
+        for (size_t i = 0; low[i]; i++) if (low[i] >= 'A' && low[i] <= 'Z') low[i] = (char)(low[i] - 'A' + 'a');
+        static const char *rw[] = {"pending", "approve", "apply", "reject", "deny", "drop", "diff", "approval", "mode"};
+        for (int i = 0; i < 9; i++) if (strcmp(low, rw[i]) == 0) review = 1;
+    }
+    const json_t *ov = json_obj_get(fx, "out");
+    int has_out = ov && ov->type == JSON_STRING && ov->str_val && ov->str_val[0];
+    if (review) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("handle_pending"));
+        json_array_append(c, json_string("SKILLS"));
+        json_array_append(c, args);
+        json_array_append(calls, c);
+        json_t *sm = json_array();
+        json_array_append(sm, json_string("save_write_approval"));
+        json_array_append(sm, json_string("skills"));
+        json_array_append(sm, json_bool(1));
+        json_array_append(calls, sm);
+        if (has_out) {
+            json_t *p = json_array();
+            json_array_append(p, json_string("print"));
+            json_array_append(p, json_string(ov->str_val));
+            json_array_append(calls, p);
+        }
+    } else {
+        json_free(args);
+        json_t *c = json_array();
+        json_array_append(c, json_string("handle_skills_slash"));
+        json_array_append(c, json_string(cmd));
+        json_array_append(calls, c);
+    }
+    char *cr = cc292_render_any(calls);
+    json_free(calls);
+    return cr;
+}
+
+/* PoP: cc292_memory_cmd_json @ CLICommandsMixin._handle_memory_command
+ * fx = {cmd:str, store_present:bool, out:str|null} seams -> calls dumps */
+char *cc292_memory_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    if (!cc292_bool_field(fx, "store_present")) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("load_on_disk_store"));
+        json_array_append(calls, c);
+    }
+    json_t *args = json_array();
+    cc292_tokens_after_first(cc292_str_or_empty(json_obj_get(fx, "cmd")), args);
+    json_t *c = json_array();
+    json_array_append(c, json_string("handle_pending"));
+    json_array_append(c, json_string("MEMORY"));
+    json_array_append(c, args);
+    json_array_append(c, json_string(cc292_bool_field(fx, "store_present") ? "STORE" : "STORE"));
+    json_array_append(calls, c);
+    json_t *sm = json_array();
+    json_array_append(sm, json_string("save_write_approval"));
+    json_array_append(sm, json_string("memory"));
+    json_array_append(sm, json_bool(1));
+    json_array_append(calls, sm);
+    const json_t *ov = json_obj_get(fx, "out");
+    json_t *p = json_array();
+    json_array_append(p, json_string("print"));
+    if (ov && ov->type == JSON_STRING && ov->str_val) json_array_append(p, json_string(ov->str_val));
+    else json_array_append(p, json_string("memory.unknown_subcommand"));
+    json_array_append(calls, p);
+    char *cr = cc292_render_any(calls);
+    json_free(calls);
+    return cr;
+}

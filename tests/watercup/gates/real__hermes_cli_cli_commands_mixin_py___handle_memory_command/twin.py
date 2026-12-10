@@ -1,71 +1,84 @@
-"""twin for hermes_cli/cli_commands_mixin.py:_handle_memory_command."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch292:_handle_memory_command.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/cli_commands_mixin.py"
-    PY_FN = "_handle_memory_command"
-    C_FN = "_handle_memory_command"
+    PY_MODULE = 'hermes_cli/cli_commands_mixin.py'
+    PY_FN = '_handle_memory_command'
+    C_FN = 'cc292_memory_cmd_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_handle_memory_command" in vars(_v):
-                owner_cls = _v
-                break
-        stub = types.ModuleType("hermes_cli.write_approval_commands")
-        calls = []
-        stub.handle_pending_subcommand = lambda *a, **kw: calls.append(a) or "handled"
-        wa_stub = types.ModuleType("tools.write_approval")
-        wa_stub.MEMORY = "memory"
-        wa_stub.USER = "user"
-        saved_wac = sys.modules.get("hermes_cli.write_approval_commands")
-        saved_wa = sys.modules.get("tools.write_approval")
-        saved_pkg = sys.modules.get("tools")
-        obj = object.__new__(owner_cls)
-        obj.agent = None
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import sys as _sys, types as _types, json as _j, io as _io, contextlib as _cl
+        _calls = []
+        _fake_wa_mod = _types.ModuleType('approval.write_approval')
+        _fake_wa_mod.SKILLS = 'SKILLS'
+        _fake_wa_mod.MEMORY = 'MEMORY'
+        _approval_pkg = _types.ModuleType('approval')
+        _approval_pkg.write_approval = _fake_wa_mod
+        _saved_approval = _sys.modules.get('approval')
+        _saved_wa = _sys.modules.get('approval.write_approval')
+        _sys.modules['approval'] = _approval_pkg
+        _sys.modules['approval.write_approval'] = _fake_wa_mod
+        _fake_wac = _types.ModuleType('hermes_cli.write_approval_commands')
+        def _handle_pending(subsys, args, memory_store='UNSET', set_mode_fn=None):
+            if memory_store == 'UNSET':
+                _calls.append(['handle_pending', subsys, list(args)])
+            else:
+                _calls.append(['handle_pending', subsys, list(args), 'STORE'])
+            if set_mode_fn is not None:
+                set_mode_fn(True)
+            return fx.get('out')
+        _fake_wac.handle_pending_subcommand = _handle_pending
+        _saved_wac = _sys.modules.get('hermes_cli.write_approval_commands')
+        _sys.modules['hermes_cli.write_approval_commands'] = _fake_wac
+        _fake_mt = _types.ModuleType('tools.memory_tool')
+        def _load_store():
+            _calls.append(['load_on_disk_store'])
+            return 'STORE'
+        _fake_mt.load_on_disk_store = _load_store
+        _saved_mt = _sys.modules.get('tools.memory_tool')
+        _sys.modules['tools.memory_tool'] = _fake_mt
+        _o_t = getattr(mod, '_t', None)
+        if _o_t is not None:
+            mod._t = lambda k, **kw: k
+        class _Self:
+            def __init__(self):
+                self.agent = _types.SimpleNamespace(_memory_store='STORE' if fx.get('store_present') else None)
+            def _save_write_approval(self, subsystem, enabled):
+                _calls.append(['save_write_approval', subsystem, enabled])
+        _buf = _io.StringIO()
         try:
-            sys.modules["hermes_cli.write_approval_commands"] = stub
-            _pkg = types.ModuleType("tools")
-            _pkg.write_approval = wa_stub
-            _pkg.__path__ = []
-            sys.modules["tools"] = _pkg
-            sys.modules["tools.write_approval"] = wa_stub
-            mt_stub = types.ModuleType("tools.memory_tool")
-            class _MS:
-                def __init__(self, *a, **kw):
-                    pass
-                def __getattr__(self, name):
-                    return lambda *a, **kw: None
-            mt_stub.MemoryStore = _MS
-            mt_stub.load_on_disk_store = lambda *a, **kw: _MS()
-            sys.modules["tools.memory_tool"] = mt_stub
-            r = obj._handle_memory_command(fx.get("cmd") or "/memory pending")
-            return "handled" if calls else "silent"
+            with _cl.redirect_stdout(_buf):
+                getattr(mod.CLICommandsMixin, '_handle_memory_command')(_Self(), fx.get('cmd') or '')
+            _out = _buf.getvalue()
+            if _out:
+                _calls.append(['print', _out[:-1] if _out.endswith('\n') else _out])
+            return _j.dumps(_calls)
         finally:
-            if saved_wac is None:
-                sys.modules.pop("hermes_cli.write_approval_commands", None)
+            if _saved_mt is None:
+                _sys.modules.pop('tools.memory_tool', None)
             else:
-                sys.modules["hermes_cli.write_approval_commands"] = saved_wac
-            if saved_wa is None:
-                sys.modules.pop("tools.write_approval", None)
+                _sys.modules['tools.memory_tool'] = _saved_mt
+            if _o_t is not None:
+                mod._t = _o_t
+            if _saved_approval is None:
+                _sys.modules.pop('approval', None)
             else:
-                sys.modules["tools.write_approval"] = saved_wa
-            if saved_pkg is None:
-                sys.modules.pop("tools", None)
+                _sys.modules['approval'] = _saved_approval
+            if _saved_wa is None:
+                _sys.modules.pop('approval.write_approval', None)
             else:
-                sys.modules["tools"] = saved_pkg
+                _sys.modules['approval.write_approval'] = _saved_wa
+            if _saved_wac is None:
+                _sys.modules.pop('hermes_cli.write_approval_commands', None)
+            else:
+                _sys.modules['hermes_cli.write_approval_commands'] = _saved_wac
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
