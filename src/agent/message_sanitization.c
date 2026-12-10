@@ -31676,3 +31676,64 @@ char *cc301_cron_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch302: hermes_cli cli_commands_mixin pet/browser ---- */
+
+static int cc302_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc302_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc302_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc302_pet_cmd_json @ CLICommandsMixin._handle_pet_command
+ * fx = {arg:str, enabled:bool, pet_name:str, err:str|null} (toggle branch) */
+char *cc302_pet_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *tog = json_array();
+    json_array_append(tog, json_string("toggle_pet_display"));
+    json_array_append(calls, tog);
+    const json_t *ev = json_obj_get(fx, "err");
+    const char *err = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : NULL;
+    const char *pet_name = cc302_str_or_empty(json_obj_get(fx, "pet_name"));
+    char msg[8192];
+    if (err && err[0]) snprintf(msg, sizeof msg, "pet.error|error=%s", err);
+    else if (cc302_bool_field(fx, "enabled")) snprintf(msg, sizeof msg, "pet.is_out|name=%s", pet_name);
+    else if (pet_name[0]) snprintf(msg, sizeof msg, "pet.put_away_named|name=%s", pet_name);
+    else snprintf(msg, sizeof msg, "pet.put_away");
+    json_t *p = json_array();
+    json_array_append(p, json_string("print"));
+    json_array_append(p, json_string(msg));
+    json_array_append(calls, p);
+    char *cr = cc302_render_any(calls);
+    json_free(calls);
+    return cr;
+}
+
+/* PoP: cc302_browser_cmd_json @ CLICommandsMixin._handle_browser_command
+ * fx = {arg:str} (unknown-word branch; _BROWSER_SUBCOMMANDS seam) */
+char *cc302_browser_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string("say_block"));
+    json_array_append(c, json_string("browser.usage"));
+    json_array_append(c, json_string(""));
+    json_array_append(c, json_string("   browser.usage_connect"));
+    json_array_append(c, json_string("   browser.usage_disconnect"));
+    json_array_append(c, json_string("   browser.usage_status"));
+    json_array_append(calls, c);
+    char *cr = cc302_render_any(calls);
+    json_free(calls);
+    return cr;
+}
