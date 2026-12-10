@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "plugins/platforms/bluebubbles/adapter.py"
     PY_FN = "send_typing"
     C_FN = "yb2_send_typing"
 

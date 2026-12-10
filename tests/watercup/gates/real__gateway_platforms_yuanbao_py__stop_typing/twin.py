@@ -50,7 +50,7 @@ def _cvt(p, v):
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/yuanbao.py"
+    PY_MODULE = "plugins/platforms/bluebubbles/adapter.py"
     PY_FN = "stop_typing"
     C_FN = "yb2_stop_typing"
 
