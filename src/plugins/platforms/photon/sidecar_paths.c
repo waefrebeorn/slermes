@@ -114,7 +114,17 @@ static int sp_list_has(const json_t *arr, const char *name) {
 }
 
 char *w23_sidecarpat_472c0c_source_default(void) {
-    return w23_sidecarpat_472c0c_path_norm(W23_SIDECARPAT_472C0C_SOURCE_SIDECAR_DIR);
+    /* No box paths: env override, else $SLERMES_QUARRY/plugins/... probe,
+     * else the repo-relative layout. (Was a hardcoded C:/Users/... literal.) */
+    const char *direct = getenv("SLERMES_PHOTON_SIDECAR_DIR");
+    if (direct && direct[0]) return w23_sidecarpat_472c0c_path_norm(direct);
+    const char *quarry = getenv("SLERMES_QUARRY");
+    if (quarry && quarry[0]) {
+        char joined[2000];
+        snprintf(joined, sizeof(joined), "%s/plugins/platforms/photon/sidecar", quarry);
+        return w23_sidecarpat_472c0c_path_norm(joined);
+    }
+    return w23_sidecarpat_472c0c_path_norm("plugins/platforms/photon/sidecar");
 }
 
 static json_t *sp_resolve(const json_t *world, int from_world);

@@ -1,6 +1,6 @@
 /* dirname_test: hermes_dirname against the cases the tree actually produces.
  *
- * The CRT dirname() faulted on "C:\Users\eman5\slermes-repo" -- a corrupted return address inside the
+ * The CRT dirname() faulted on "C:\Users\tester\repo" -- a corrupted return address inside the
  * C runtime, so the caller had no way to survive it. This is the replacement, and these are the shapes
  * it must get right on Windows.
  */
@@ -32,7 +32,7 @@ int main(void) {
     check("C:\\Users\\eman5\\slermes-repo", "C:\\Users\\eman5");
     check("name", ".");
     check("a//b", "a");
-    check("C:/Users/eman5/slermes-repo/", "C:/Users/eman5");
+    check("C:/Users/tester/repo/", "C:/Users/tester");
     printf(failures ? "FAILURES %d\n" : "ALL PASS\n", failures);
     return failures ? 1 : 0;
 }

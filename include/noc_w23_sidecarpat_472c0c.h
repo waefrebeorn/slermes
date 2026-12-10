@@ -22,9 +22,9 @@
 extern "C" {
 #endif
 
-/* SOURCE_SIDECAR_DIR: Path(__file__).parent / "sidecar" in the quarry. */
-#define W23_SIDECARPAT_472C0C_SOURCE_SIDECAR_DIR \
-    "C:/Users/eman5/hermes-agent/plugins/platforms/photon/sidecar"
+/* SOURCE_SIDECAR_DIR default is env-probed in sidecar_paths.c
+ * (SLERMES_PHOTON_SIDECAR_DIR, then SLERMES_QUARRY/plugins/...);
+ * no box path is baked in. */
 
 /* _MIRROR_FILES, in copy order; node_modules is deliberately absent. */
 size_t w23_sidecarpat_472c0c_mirror_file_count(void);
