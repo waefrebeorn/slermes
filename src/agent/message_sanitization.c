@@ -34037,3 +34037,127 @@ char *cc329_strip_handoff_json(const json_t *fx) {
     json_free(out_o);
     return r;
 }
+
+/* ---- batch330: agent compressor protected/summarize ---- */
+
+static int cc330_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc330_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc330_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc330_lower_into(char *out, size_t cap, const char *s) {
+    size_t n = 0;
+    for (size_t i = 0; s[i] && n < cap - 1; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n++] = ch;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc330_protected_skills_json @ _collect_protected_skill_names
+ * fx = {messages:[...], prune_boundary:int, window:int, sites:[[int,str]]} */
+char *cc330_protected_skills_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    size_t total = (messages && messages->type == JSON_ARRAY) ? messages->c.count : 0;
+    json_t *set_o = json_object();
+    if (total > 0) {
+        const json_t *wv = json_obj_get(fx, "window");
+        long long window = (wv && wv->type == JSON_NUMBER) ? (long long)wv->num_val : 0;
+        long long recent_start = (long long)total - window;
+        if (recent_start < 0) recent_start = 0;
+        const json_t *bv = json_obj_get(fx, "prune_boundary");
+        long long boundary = (bv && bv->type == JSON_NUMBER) ? (long long)bv->num_val : 0;
+        long long tail_start = boundary > 0 ? boundary : 0;
+        long long threshold = recent_start < tail_start ? recent_start : tail_start;
+        /* tail user texts (lowercased) */
+        char (*tail_texts)[16384] = (char (*)[16384])malloc(64 * 16384);
+        int n_tail = 0;
+        for (size_t i = (size_t)tail_start; i < total && n_tail < 64; i++) {
+            const json_t *m = messages->c.items[i];
+            if (!m || m->type != JSON_OBJECT) continue;
+            const char *role = cc330_str_or_empty(json_obj_get(m, "role"));
+            const json_t *cv = json_obj_get(m, "content");
+            if (strcmp(role, "user") == 0 && cv && cv->type == JSON_STRING && cv->str_val && cv->str_val[0]) {
+                cc330_lower_into(tail_texts[n_tail], sizeof tail_texts[n_tail], cv->str_val);
+                n_tail++;
+            }
+        }
+        const json_t *sites = json_obj_get(fx, "sites");
+        if (sites && sites->type == JSON_ARRAY) {
+            for (size_t i = 0; i < sites->c.count; i++) {
+                const json_t *site = sites->c.items[i];
+                if (!site || site->type != JSON_ARRAY || site->c.count < 2) continue;
+                long long idx = (site->c.items[0] && site->c.items[0]->type == JSON_NUMBER)
+                    ? (long long)site->c.items[0]->num_val : 0;
+                const char *skill = cc330_str_or_empty(site->c.items[1]);
+                char slow[8192];
+                cc330_lower_into(slow, sizeof slow, skill);
+                int keep = idx >= threshold;
+                if (!keep) {
+                    for (int t = 0; t < n_tail; t++) {
+                        if (slow[0] && strstr(tail_texts[t], slow)) { keep = 1; break; }
+                    }
+                }
+                if (keep) json_set(set_o, strdup(slow), json_bool(1));
+            }
+        }
+        free(tail_texts);
+    }
+    json_t *arr = json_array();
+    for (size_t i = 0; i < set_o->c.count; i++)
+        json_array_append(arr, json_string(set_o->c.keys[i]));
+    for (size_t i = 0; i + 1 < arr->c.count; i++) {
+        for (size_t j = i + 1; j < arr->c.count; j++) {
+            if (strcmp(cc330_str_or_empty(arr->c.items[i]), cc330_str_or_empty(arr->c.items[j])) > 0) {
+                json_t *tmp = arr->c.items[i];
+                arr->c.items[i] = arr->c.items[j];
+                arr->c.items[j] = tmp;
+            }
+        }
+    }
+    char *r = cc330_render_any(arr);
+    json_free(set_o);
+    json_free(arr);
+    return r;
+}
+
+/* PoP: cc330_summarize_tool_json @ _summarize_tool_result
+ * fx = {tool_name:str, tool_content:any, unguarded:str|null, raises:bool} */
+char *cc330_summarize_tool_json(const json_t *fx) {
+    if (!cc330_bool_field(fx, "raises")) {
+        const json_t *uv = json_obj_get(fx, "unguarded");
+        if (uv && uv->type == JSON_STRING && uv->str_val) return strdup(uv->str_val);
+    }
+    const json_t *cv = json_obj_get(fx, "tool_content");
+    long long len = (cv && cv->type == JSON_STRING && cv->str_val) ? (long long)strlen(cv->str_val) : 0;
+    char grouped[64];
+    {
+        char digits[32];
+        snprintf(digits, sizeof digits, "%lld", len);
+        size_t dn = strlen(digits);
+        size_t n = 0;
+        for (size_t i = 0; i < dn; i++) {
+            if (i > 0 && (dn - i) % 3 == 0) grouped[n++] = ',';
+            grouped[n++] = digits[i];
+        }
+        grouped[n] = 0;
+    }
+    char *out = (char *)malloc(strlen(cc330_str_or_empty(json_obj_get(fx, "tool_name"))) + strlen(grouped) + 32);
+    if (!out) return strdup("");
+    sprintf(out, "[%s] (%s chars result)", cc330_str_or_empty(json_obj_get(fx, "tool_name")), grouped);
+    return out;
+}

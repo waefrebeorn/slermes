@@ -1,34 +1,34 @@
-"""twin for agent/context_compressor.py:_collect_protected_skill_names."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch330:_collect_protected_skill_names.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_collect_protected_skill_names"
-    C_FN = "_collect_protected_skill_names"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_collect_protected_skill_names'
+    C_FN = 'cc330_protected_skills_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = mod._skill_view_call_sites
+        import copy as _copy, json as _j
+        _o1 = getattr(mod, '_skill_view_call_sites', None)
+        _o2 = getattr(mod, '_SKILL_PRUNE_RECENT_WINDOW', None)
+        if _o1 is not None:
+            mod._skill_view_call_sites = lambda msgs: [tuple(s) for s in _copy.deepcopy(fx.get('sites') or [])]
+        if _o2 is not None:
+            mod._SKILL_PRUNE_RECENT_WINDOW = int(fx.get('window') or 0)
         try:
-            sites = [(int(i), str(n)) for i, n in (fx.get("call_sites") or [])]
-            mod._skill_view_call_sites = lambda messages: list(sites)
-            msgs = [dict(m) for m in (fx.get("messages") or [])]
-            r = self._fn(msgs, int(fx.get("prune_boundary") or 0))
-            return ",".join(sorted(r))
+            _r = mod._collect_protected_skill_names(_copy.deepcopy(fx.get('messages') or []), int(fx.get('prune_boundary') or 0))
+            return _j.dumps(sorted(_r), sort_keys=True)
         finally:
-            mod._skill_view_call_sites = saved
+            if _o1 is not None:
+                mod._skill_view_call_sites = _o1
+            if _o2 is not None:
+                mod._SKILL_PRUNE_RECENT_WINDOW = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
