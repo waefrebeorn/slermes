@@ -35861,3 +35861,41 @@ char *cc357_record_timeout_json(const json_t *fx) {
     snprintf(out, cap, "%s|backoff:%s:strategy=%s: %s", nb, kind, tm, err);
     return out;
 }
+
+/* ---- batch358: agent compressor stamp-markers ---- */
+
+static const char *cc358_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc358_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc358_stamp_markers_json @ stamp_db_persisted_markers
+ * fx = {messages:[...], marker:str} (marker seam) -> messages dumps */
+char *cc358_stamp_markers_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    const char *marker = cc358_str_or_empty(json_obj_get(fx, "marker"));
+    if (!messages || messages->type != JSON_ARRAY) return strdup("[]");
+    json_t *out_arr = json_array();
+    for (size_t i = 0; i < messages->c.count; i++) {
+        const json_t *m = messages->c.items[i];
+        if (m && m->type == JSON_OBJECT) {
+            char *r = cc358_render_any(m);
+            json_t *copy = json_parse(r, NULL);
+            free(r);
+            if (copy) json_set(copy, marker, json_bool(1));
+            json_array_append(out_arr, copy ? copy : json_null());
+        } else {
+            json_array_append(out_arr, json_null());
+        }
+    }
+    char *r = cc358_render_any(out_arr);
+    return r;
+}
