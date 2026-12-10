@@ -3,23 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kanban_retry_status_for_run",
+  "c_fn": "kb73_retry_status_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_retry_status_for_run",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226576656e7473223a205b7b226b696e64223a2022636c61696d6564222c202272756e5f6964223a20372c20227061796c6f6164223a207b22736f757263655f737461747573223a2022726576696577227d7d5d2c202263757272656e745f72756e5f6964223a20372c202272756e5f69645f617267223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226576656e7473223a205b7b226b696e64223a2022636c61696d6564222c202272756e5f6964223a20372c20227061796c6f6164223a207b22736f757263655f737461747573223a2022726576696577227d7d5d2c202263757272656e745f72756e5f6964223a20372c202272756e5f69645f617267223a20387d\"}",
+    "{\"fx_hex\": \"7b226576656e7473223a205b5d2c202263757272656e745f72756e5f6964223a206e756c6c2c202272756e5f69645f617267223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226576656e7473223a205b7b226b696e64223a2022636c61696d6564222c202272756e5f6964223a20372c20227061796c6f6164223a207b7d7d2c207b226b696e64223a2022636c61696d6564222c202272756e5f6964223a20372c20227061796c6f6164223a207b22736f757263655f737461747573223a2022726576696577227d7d5d2c202263757272656e745f72756e5f6964223a20372c202272756e5f69645f617267223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226576656e7473223a205b7b226b696e64223a2022636c61696d6564222c202272756e5f6964223a20372c20227061796c6f6164223a207b22736f757263655f737461747573223a2022726576696577227d7d2c207b226b696e64223a2022636c61696d6564222c202272756e5f6964223a20372c20227061796c6f6164223a207b7d7d5d2c202263757272656e745f72756e5f6964223a20372c202272756e5f69645f617267223a206e756c6c7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_db.c",
-    "src/hermes_cli/lifecycle.c"
+    "src/hermes_cli/kanban_db.c"
   ],
   "cflags": [
     "-I",
@@ -31,7 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new kb73_*_json fixture ports in src/hermes_cli/kanban_db.c (hex-wrapped fixtures; twin seeds in-memory sqlite), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

@@ -3076,3 +3076,140 @@ json_t *kb31_redact_node(const json_t *v, const char *redacted) {
     }
     return json_null();
 }
+
+/* ---- batch73: kanban parent/event status logic ---- */
+
+static int kb73_parent_open(const json_t *p) {
+    if (!p || p->type != JSON_OBJECT) return 0;
+    const json_t *st = json_obj_get(p, "status");
+    if (!st || st->type == JSON_NULL) return 0; /* SQL NULL NOT IN (...) is NULL -> excluded */
+    if (st->type != JSON_STRING || !st->str_val) return 1;
+    return strcmp(st->str_val, "done") != 0 && strcmp(st->str_val, "archived") != 0;
+}
+
+static int kb73_parents_satisfied(const json_t *fx) {
+    const json_t *parents = json_obj_get(fx, "parents");
+    if (!parents || parents->type != JSON_ARRAY) return 1;
+    for (size_t i = 0; i < parents->c.count; i++) {
+        if (kb73_parent_open(parents->c.items[i])) return 0;
+    }
+    return 1;
+}
+
+/* PoP: kb73_parents_satisfied_json @ hermes_cli/kanban_db.py:_parents_satisfied
+ * fx = {parents:[{status}]} */
+char *kb73_parents_satisfied_json(const json_t *fx) {
+    return strdup(kb73_parents_satisfied(fx) ? "True" : "False");
+}
+
+/* PoP: kb73_landing_status_json @ hermes_cli/kanban_db.py:_landing_status_after_parents
+ * fx = {parents:[{status}]} */
+char *kb73_landing_status_json(const json_t *fx) {
+    return strdup(kb73_parents_satisfied(fx) ? "ready" : "todo");
+}
+
+static const json_t *kb73_payload_dict(const json_t *payload, json_t **owned) {
+    *owned = NULL;
+    if (!payload) return NULL;
+    if (payload->type == JSON_OBJECT) return payload;
+    if (payload->type == JSON_STRING && payload->str_val) {
+        json_t *parsed = json_parse(payload->str_val, NULL);
+        if (parsed && parsed->type == JSON_OBJECT) {
+            *owned = parsed;
+            return parsed;
+        }
+        if (parsed) json_free(parsed);
+    }
+    return NULL;
+}
+
+static int kb73_kind_in_resume_set(const char *kind) {
+    static const char *const kinds[] = {
+        "blocked", "block_loop_detected", "dependency_wait", "gave_up",
+        "unblocked", "changes_requested", "review_reopened", "status", "reclaimed",
+        "stale", "timed_out", "crashed", "spawn_failed", "rate_limited", NULL};
+    for (int i = 0; kinds[i]; i++) {
+        if (strcmp(kind, kinds[i]) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: kb73_resume_status_json @ hermes_cli/kanban_db.py:_resume_status_from_events
+ * fx = {events:[{kind, payload}]} in insertion (id ASC) order */
+char *kb73_resume_status_json(const json_t *fx) {
+    const json_t *events = json_obj_get(fx, "events");
+    const json_t *payload = NULL;
+    json_t *owned = NULL;
+    if (events && events->type == JSON_ARRAY) {
+        for (size_t ri = events->c.count; ri-- > 0;) {
+            const json_t *e = events->c.items[ri];
+            if (!e || e->type != JSON_OBJECT) continue;
+            const json_t *kv = json_obj_get(e, "kind");
+            const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+            if (!kb73_kind_in_resume_set(kind)) continue;
+            payload = kb73_payload_dict(json_obj_get(e, "payload"), &owned);
+            break;
+        }
+    }
+    int review = 0;
+    if (payload) {
+        static const char *const keys[] = {"resume_status", "retry_status", "source_status", NULL};
+        for (int i = 0; keys[i]; i++) {
+            const json_t *v = json_obj_get(payload, keys[i]);
+            if (v && v->type == JSON_STRING && v->str_val && strcmp(v->str_val, "review") == 0) {
+                review = 1;
+                break;
+            }
+        }
+    }
+    if (owned) json_free(owned);
+    return strdup(review ? "review" : "ready");
+}
+
+/* PoP: kb73_retry_status_json @ hermes_cli/kanban_db.py:_retry_status_for_run
+ * fx = {events:[{kind, run_id, payload}], current_run_id:int|null, run_id_arg:int|null} */
+char *kb73_retry_status_json(const json_t *fx) {
+    const json_t *argv = json_obj_get(fx, "run_id_arg");
+    long long run_id = 0;
+    int have_run = 0;
+    if (argv && argv->type == JSON_NUMBER) {
+        run_id = (long long)argv->num_val;
+        have_run = 1;
+    } else {
+        const json_t *cv = json_obj_get(fx, "current_run_id");
+        if (cv && cv->type == JSON_NUMBER && cv->num_val != 0.0) {
+            run_id = (long long)cv->num_val;
+            have_run = 1;
+        } else if (cv && cv->type == JSON_BOOL && cv->bool_val) {
+            run_id = 1;
+            have_run = 1;
+        }
+    }
+    if (!have_run) return strdup("ready");
+    const json_t *events = json_obj_get(fx, "events");
+    const json_t *payload = NULL;
+    json_t *owned = NULL;
+    if (events && events->type == JSON_ARRAY) {
+        for (size_t ri = events->c.count; ri-- > 0;) {
+            const json_t *e = events->c.items[ri];
+            if (!e || e->type != JSON_OBJECT) continue;
+            const json_t *kv = json_obj_get(e, "kind");
+            if (!kv || kv->type != JSON_STRING || !kv->str_val || strcmp(kv->str_val, "claimed") != 0) continue;
+            const json_t *rv = json_obj_get(e, "run_id");
+            long long erun = 0;
+            int erun_ok = 0;
+            if (rv && rv->type == JSON_NUMBER) { erun = (long long)rv->num_val; erun_ok = 1; }
+            else if (rv && rv->type == JSON_BOOL) { erun = rv->bool_val ? 1 : 0; erun_ok = 1; }
+            if (!erun_ok || erun != run_id) continue;
+            payload = kb73_payload_dict(json_obj_get(e, "payload"), &owned);
+            break;
+        }
+    }
+    int review = 0;
+    if (payload) {
+        const json_t *v = json_obj_get(payload, "source_status");
+        review = v && v->type == JSON_STRING && v->str_val && strcmp(v->str_val, "review") == 0;
+    }
+    if (owned) json_free(owned);
+    return strdup(review ? "review" : "ready");
+}

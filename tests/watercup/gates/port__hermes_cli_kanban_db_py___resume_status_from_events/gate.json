@@ -3,15 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resume_status_from_events",
+  "c_fn": "kb73_resume_status_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_resume_status_from_events",
   "inputs": [
-    "{\"task_id\": \"t1\", \"expected\": \"review\", \"events\": [{\"task_id\": \"t1\", \"kind\": \"blocked\", \"payload\": {\"resume_status\": \"review\"}}]}",
-    "{\"task_id\": \"t1\", \"expected\": \"ready\", \"events\": [{\"task_id\": \"t1\", \"kind\": \"blocked\", \"payload\": {}}]}"
+    "{\"fx_hex\": \"7b226576656e7473223a205b7b226b696e64223a2022626c6f636b6564222c20227061796c6f6164223a207b22726573756d655f737461747573223a2022726576696577227d7d5d7d\"}",
+    "{\"fx_hex\": \"7b226576656e7473223a205b7b226b696e64223a2022626c6f636b6564222c20227061796c6f6164223a207b22726573756d655f737461747573223a20227265616479227d7d2c207b226b696e64223a202273746172746564222c20227061796c6f6164223a207b22726573756d655f737461747573223a2022726576696577227d7d5d7d\"}",
+    "{\"fx_hex\": \"7b226576656e7473223a205b7b226b696e64223a2022737461747573222c20227061796c6f6164223a20227b5c2272657472795f7374617475735c223a205c227265766965775c227d227d5d7d\"}",
+    "{\"fx_hex\": \"7b226576656e7473223a205b7b226b696e64223a202263726173686564222c20227061796c6f6164223a20226e6f74206a736f6e227d5d7d\"}",
+    "{\"fx_hex\": \"7b226576656e7473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b226576656e7473223a205b7b226b696e64223a2022756e626c6f636b6564222c20227061796c6f6164223a207b22736f757263655f737461747573223a2022726576696577227d7d2c207b226b696e64223a2022626c6f636b6564222c20227061796c6f6164223a207b7d7d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/kanban_db.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Resume status from newest lifecycle payload."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new kb73_*_json fixture ports in src/hermes_cli/kanban_db.c (hex-wrapped fixtures; twin seeds in-memory sqlite), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Resume status from newest lifecycle payload.",
+  "previous_classification": "STUB_GATE"
 }

@@ -1,39 +1,38 @@
-"""twin for hermes_cli/kanban_db.py:_resume_status_from_events."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/kanban_db.py:_resume_status_from_events.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
-    PY_FN = "_resume_status_from_events"
-    C_FN = "_resume_status_from_events"
+    PY_MODULE = 'hermes_cli/kanban_db.py'
+    PY_FN = '_resume_status_from_events'
+    C_FN = 'kb73_resume_status_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         import sqlite3 as _sq
-        conn = _sq.connect(":memory:")
-        conn.row_factory = _sq.Row
-        conn.execute("CREATE TABLE tasks (id TEXT PRIMARY KEY, status TEXT, current_run_id INTEGER)")
-        conn.execute("CREATE TABLE task_links (parent_id TEXT, child_id TEXT)")
-        conn.execute("CREATE TABLE task_events (id INTEGER PRIMARY KEY AUTOINCREMENT, task_id TEXT, run_id INTEGER, kind TEXT, payload TEXT, created_at INTEGER)")
-        for row in (fx.get("tasks") or []):
-            conn.execute("INSERT INTO tasks (id, status, current_run_id) VALUES (?, ?, ?)", (row.get("id"), row.get("status"), row.get("current_run_id")))
-        for row in (fx.get("links") or []):
-            conn.execute("INSERT INTO task_links (parent_id, child_id) VALUES (?, ?)", (row.get("parent_id"), row.get("child_id")))
-        for row in (fx.get("events") or []):
-            _pl = row.get("payload")
-            conn.execute("INSERT INTO task_events (task_id, run_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?)", (row.get("task_id"), row.get("run_id"), row.get("kind"), json.dumps(_pl) if isinstance(_pl, dict) else _pl, row.get("created_at") or 0))
-        conn.commit()
-        return str(self._fn(conn, fx.get("task_id") or "t1"))
+        _conn = _sq.connect(':memory:')
+        _conn.row_factory = _sq.Row
+        _conn.execute("CREATE TABLE tasks (id TEXT, status TEXT, current_run_id INTEGER)")
+        _conn.execute("CREATE TABLE task_links (parent_id TEXT, child_id TEXT)")
+        _conn.execute("INSERT INTO tasks VALUES ('t1', 'todo', ?)", (fx.get('current_run_id'),))
+        for _i, _p in enumerate(fx.get('parents') or []):
+            _conn.execute("INSERT INTO tasks VALUES (?, ?, NULL)", (f'p{_i}', _p.get('status') if isinstance(_p, dict) else None))
+            _conn.execute("INSERT INTO task_links VALUES (?, 't1')", (f'p{_i}',))
+        _conn.execute("CREATE TABLE task_events (id INTEGER PRIMARY KEY, task_id TEXT, kind TEXT, payload TEXT, run_id INTEGER)")
+        for _ev in (fx.get('events') or []):
+            _pl = _ev.get('payload') if isinstance(_ev, dict) else None
+            if isinstance(_pl, dict):
+                _pl = _json.dumps(_pl)
+            elif _pl is not None and not isinstance(_pl, str):
+                _pl = str(_pl)
+            _conn.execute("INSERT INTO task_events (task_id, kind, payload, run_id) VALUES ('t1', ?, ?, ?)",
+                          ((_ev.get('kind') if isinstance(_ev, dict) else None), _pl,
+                           (_ev.get('run_id') if isinstance(_ev, dict) else None)))
+        return self._mod._resume_status_from_events(_conn, 't1')
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

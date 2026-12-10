@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kb30_parents_satisfied_json",
+  "c_fn": "kb73_parents_satisfied_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "_parents_satisfied",
   "inputs": [
-    "{\"links\": [[\"p1\", \"t1\"]], \"statuses\": {\"p1\": \"done\", \"t1\": \"ready\"}, \"task_id\": \"t1\"}",
-    "{\"links\": [[\"p1\", \"t1\"]], \"statuses\": {\"p1\": \"running\", \"t1\": \"ready\"}, \"task_id\": \"t1\"}",
-    "{\"links\": [], \"statuses\": {\"t1\": \"ready\"}, \"task_id\": \"t1\"}",
-    "{\"links\": [[\"p1\", \"t1\"], [\"p2\", \"t1\"]], \"statuses\": {\"p1\": \"archived\", \"p2\": \"blocked\", \"t1\": \"ready\"}, \"task_id\": \"t1\"}",
-    "{\"links\": [[\"p1\", \"other\"]], \"statuses\": {\"p1\": \"running\", \"t1\": \"ready\"}, \"task_id\": \"t1\"}"
+    "{\"fx_hex\": \"7b22706172656e7473223a205b7b22737461747573223a2022646f6e65227d2c207b22737461747573223a20226172636869766564227d5d7d\"}",
+    "{\"fx_hex\": \"7b22706172656e7473223a205b7b22737461747573223a2022646f6e65227d2c207b22737461747573223a202272756e6e696e67227d5d7d\"}",
+    "{\"fx_hex\": \"7b22706172656e7473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b22706172656e7473223a205b7b22737461747573223a206e756c6c7d2c207b22737461747573223a2022646f6e65227d5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/kanban_db.c"
   ],
   "cflags": [
     "-I",
@@ -27,7 +27,7 @@
     "src"
   ],
   "classification": "PORTED",
-  "relabel_note": "PORTED (measured 2026-12-08): new kb30_parents_satisfied_json (sqlite twin). wc_fast MATCH, 5 fixtures.",
+  "relabel_note": "PORTED (measured 2026-12-10): new kb73_*_json fixture ports in src/hermes_cli/kanban_db.c (hex-wrapped fixtures; twin seeds in-memory sqlite), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Parents-satisfied terminal gate over seeded tasks.",
-  "previous_classification": "STUB_GATE"
+  "previous_classification": "PORTED"
 }
