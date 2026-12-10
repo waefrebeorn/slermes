@@ -23300,3 +23300,110 @@ char *cc235_pop_cb_json(const json_t *fx) {
     free(sr);
     return res;
 }
+
+/* ---- batch236: gateway base ephemeral/pending ---- */
+
+static int cc236_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc236_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc236_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc236_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc236_unwrap_json @ _unwrap_ephemeral
+ * fx = {kind:"ephemeral"|"value", value:any, text:str, ttl:int|null,
+ *       ttl_default:int, ttl_raises:bool, overrides_delete:bool}
+ * (_get_ephemeral_system_ttl_default/delete_message seams)
+ * -> "[text, ttl]" dumps */
+char *cc236_unwrap_json(const json_t *fx) {
+    const char *kind = cc236_str_or_empty(json_obj_get(fx, "kind"));
+    json_t *pair = json_array();
+    if (strcmp(kind, "ephemeral") != 0) {
+        const json_t *v = json_obj_get(fx, "value");
+        json_array_append(pair, v ? json_copy(v) : json_null());
+        json_array_append(pair, json_number(0));
+        char *r = cc236_render_any(pair);
+        json_free(pair);
+        return r;
+    }
+    const json_t *ttl_v = json_obj_get(fx, "ttl");
+    long long ttl;
+    int ttl_is_none = !ttl_v || ttl_v->type == JSON_NULL;
+    if (ttl_is_none) {
+        if (cc236_bool_field(fx, "ttl_raises")) ttl = 0;
+        else {
+            const json_t *d = json_obj_get(fx, "ttl_default");
+            ttl = (d && d->type == JSON_NUMBER) ? (long long)d->num_val : 0;
+        }
+    } else if (ttl_v->type == JSON_NUMBER) {
+        ttl = (long long)ttl_v->num_val;
+    } else {
+        ttl = 0;
+    }
+    if (ttl > 0 && !cc236_bool_field(fx, "overrides_delete")) ttl = 0;
+    json_array_append(pair, json_string(cc236_str_or_empty(json_obj_get(fx, "text"))));
+    json_array_append(pair, json_number((double)(ttl ? ttl : 0)));
+    char *r = cc236_render_any(pair);
+    json_free(pair);
+    return r;
+}
+
+/* PoP: cc236_has_pending_json @ has_pending_interrupt
+ * fx = {session_key:str, sessions:{key:bool}} */
+char *cc236_has_pending_json(const json_t *fx) {
+    const char *key = cc236_str_or_empty(json_obj_get(fx, "session_key"));
+    const json_t *sessions = json_obj_get(fx, "sessions");
+    const json_t *ev = (sessions && sessions->type == JSON_OBJECT) ? json_obj_get(sessions, key) : NULL;
+    if (!ev) return strdup("False");
+    return strdup(cc236_truthy(ev) ? "True" : "False");
+}
+
+/* PoP: cc236_get_pending_json @ get_pending_message
+ * fx = {session_key:str, pending:{key:str-marker}}
+ * -> "<marker|None>|<remaining keys dumps>" */
+char *cc236_get_pending_json(const json_t *fx) {
+    const char *key = cc236_str_or_empty(json_obj_get(fx, "session_key"));
+    const json_t *pending = json_obj_get(fx, "pending");
+    const char *result = "None";
+    char marker_buf[1024];
+    marker_buf[0] = 0;
+    json_t *remaining = json_array();
+    if (pending && pending->type == JSON_OBJECT) {
+        for (size_t i = 0; i < pending->c.count; i++) {
+            if (strcmp(pending->c.keys[i], key) == 0) {
+                snprintf(marker_buf, sizeof marker_buf, "%s", cc236_str_or_empty(pending->c.items[i]));
+                result = marker_buf;
+            } else {
+                json_array_append(remaining, json_string(pending->c.keys[i]));
+            }
+        }
+    }
+    char *rr = cc236_render_any(remaining);
+    json_free(remaining);
+    char *out = (char *)malloc(strlen(result) + strlen(rr) + 4);
+    if (!out) { free(rr); return strdup(""); }
+    sprintf(out, "%s|%s", result, rr);
+    free(rr);
+    return out;
+}
