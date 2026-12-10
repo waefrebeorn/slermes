@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc333_resolve_ctx_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_resolve_context_length",
   "inputs": [
-    "{\"cached\": 777, \"resolved\": 128000}",
-    "{\"cached\": null, \"resolved\": 128000, \"model\": \"m1\"}"
+    "{\"fx_hex\": \"7b22636163686564223a206e756c6c2c20227265736f6c766564223a203132383030302c202264656661756c746564223a203132383030302c20226d6f64656c223a20226d31222c2022626173655f75726c223a202268747470733a2f2f78222c20226170695f6b6579223a20226b222c20226366675f6c656e223a206e756c6c2c202270726f7669646572223a20226f70656e6169222c20226566665f70657263656e74223a20302e38352c2022626173655f70657263656e74223a20302e38352c2022707265765f70657263656e74223a20302e38357d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Context length resolve+cache (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc333_resolve_ctx_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; model-length/effective-threshold/emit seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

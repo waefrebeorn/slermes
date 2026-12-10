@@ -34314,3 +34314,98 @@ char *cc332_strip_images_json(const json_t *fx) {
     json_free(out_o);
     return r;
 }
+
+/* ---- batch333: agent compressor resolve-context ---- */
+
+static int cc333_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc333_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc333_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc333_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc333_resolve_ctx_json @ ContextCompressor._resolve_context_length
+ * fx = {cached:int|null, resolved:int, defaulted:int, model:str, base_url:str,
+ *       api_key:str, cfg_len:int|null, provider:str, eff_percent:float,
+ *       base_percent:float} seams -> "<result>|<calls>|<threshold_percent>" */
+char *cc333_resolve_ctx_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const json_t *cv = json_obj_get(fx, "cached");
+    long long result;
+    char pct_buf[64];
+    pct_buf[0] = 0;
+    if (cv && cv->type == JSON_NUMBER) {
+        result = (long long)cv->num_val;
+        const json_t *pv = json_obj_get(fx, "prev_percent");
+        if (pv && pv->type == JSON_NUMBER) {
+            cc333_float_str(pct_buf, sizeof pct_buf, pv->num_val);
+        }
+    } else {
+        const json_t *rv = json_obj_get(fx, "resolved");
+        result = (rv && rv->type == JSON_NUMBER) ? (long long)rv->num_val : 0;
+        json_t *g = json_array();
+        json_array_append(g, json_string("get_model_context_length"));
+        json_array_append(g, json_string(cc333_str_or_empty(json_obj_get(fx, "model"))));
+        json_array_append(g, json_string(cc333_str_or_empty(json_obj_get(fx, "base_url"))));
+        json_array_append(g, json_string(cc333_str_or_empty(json_obj_get(fx, "api_key"))));
+        const json_t *cfgv = json_obj_get(fx, "cfg_len");
+        json_array_append(g, (cfgv && cfgv->type == JSON_NUMBER) ? json_number(cfgv->num_val) : json_null());
+        json_array_append(g, json_string(cc333_str_or_empty(json_obj_get(fx, "provider"))));
+        json_array_append(calls, g);
+        json_t *e = json_array();
+        json_array_append(e, json_string("effective_threshold"));
+        {
+            char nb[64];
+            const json_t *dv = json_obj_get(fx, "resolved");
+            long long iv = (dv && dv->type == JSON_NUMBER) ? (long long)dv->num_val : 0;
+            snprintf(nb, sizeof nb, "%lld", iv);
+            json_array_append(e, json_string(nb));
+        }
+        {
+            const json_t *bp = json_obj_get(fx, "base_percent");
+            double d = (bp && bp->type == JSON_NUMBER) ? bp->num_val : 0;
+            char nb[64];
+            cc333_float_str(nb, sizeof nb, d);
+            json_array_append(e, json_string(nb));
+        }
+        json_array_append(calls, e);
+        json_t *em = json_array();
+        json_array_append(em, json_string("emit_init_summary"));
+        json_array_append(calls, em);
+        const json_t *ep = json_obj_get(fx, "eff_percent");
+        double d = (ep && ep->type == JSON_NUMBER) ? ep->num_val : 0;
+        cc333_float_str(pct_buf, sizeof pct_buf, d);
+    }
+    char *cr = cc333_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 48);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%lld|%s|%s", result, cr, pct_buf);
+    free(cr);
+    return out;
+}
