@@ -624,3 +624,148 @@ char *cc103_ensure_user_turn_json(const json_t *fx) {
     json_free(compressed);
     return out;
 }
+
+/* ---- batch104: scoped identity helpers ---- */
+
+static int cc104_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc104_json_equal(const json_t *a, const json_t *b) {
+    int an = !a || a->type == JSON_NULL;
+    int bn = !b || b->type == JSON_NULL;
+    if (an || bn) return an && bn;
+    if (a->type == JSON_STRING && b->type == JSON_STRING) {
+        return strcmp(a->str_val ? a->str_val : "", b->str_val ? b->str_val : "") == 0;
+    }
+    if (a->type == JSON_NUMBER && b->type == JSON_NUMBER) return a->num_val == b->num_val;
+    if (a->type == JSON_BOOL && b->type == JSON_BOOL) return a->bool_val == b->bool_val;
+    if (a->type != b->type) return 0;
+    if (a->type == JSON_ARRAY) {
+        if (a->c.count != b->c.count) return 0;
+        for (size_t i = 0; i < a->c.count; i++) {
+            if (!cc104_json_equal(a->c.items[i], b->c.items[i])) return 0;
+        }
+        return 1;
+    }
+    if (a->type == JSON_OBJECT) {
+        if (a->c.count != b->c.count) return 0;
+        for (size_t i = 0; i < a->c.count; i++) {
+            const json_t *bv = json_obj_get(b, a->c.keys[i]);
+            if (!bv || !cc104_json_equal(a->c.items[i], bv)) return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+static int cc104_messages_match(const json_t *left, const json_t *right) {
+    if (!left || left->type != JSON_OBJECT || !right || right->type != JSON_OBJECT) return 0;
+    if (!cc104_json_equal(json_obj_get(left, "role"), json_obj_get(right, "role"))) return 0;
+    if (!cc104_json_equal(json_obj_get(left, "content"), json_obj_get(right, "content"))) return 0;
+    const json_t *lt = json_obj_get(left, "timestamp");
+    const json_t *rt = json_obj_get(right, "timestamp");
+    int lnull = !lt || lt->type == JSON_NULL;
+    int rnull = !rt || rt->type == JSON_NULL;
+    if (!lnull && !rnull) return cc104_json_equal(lt, rt);
+    return 1;
+}
+
+/* PoP: cc104_match_scoped_json @ _messages_match_scoped_identity
+ * fx = {left:any, right:any} */
+char *cc104_match_scoped_json(const json_t *fx) {
+    return strdup(cc104_messages_match(json_obj_get(fx, "left"), json_obj_get(fx, "right")) ? "True" : "False");
+}
+
+/* PoP: cc104_strip_marker_json @ _strip_marker_for_comparison
+ * fx = {msgs:any} -> sorted json (non-list passes through) */
+char *cc104_strip_marker_json(const json_t *fx) {
+    const json_t *msgs = json_obj_get(fx, "msgs");
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    if (!msgs || msgs->type != JSON_ARRAY) {
+        cc103_render_sorted(out, 65536, &pos, msgs);
+        return out;
+    }
+    json_t *copy = json_array();
+    for (size_t i = 0; i < msgs->c.count; i++) {
+        const json_t *m = msgs->c.items[i];
+        if (m && m->type == JSON_OBJECT) {
+            json_t *cm = json_object();
+            for (size_t k = 0; k < m->c.count; k++) {
+                if (strcmp(m->c.keys[k], "_db_persisted") == 0) continue;
+                json_set(cm, m->c.keys[k], json_copy(m->c.items[k]));
+            }
+            json_append(copy, cm);
+        } else {
+            json_append(copy, json_copy(m));
+        }
+    }
+    cc103_render_sorted(out, 65536, &pos, copy);
+    json_free(copy);
+    return out;
+}
+
+/* PoP: cc104_stamp_twins_json @ _stamp_scoped_twins
+ * fx = {targets:[...], source:{...}, exact_counts_stamped:bool}
+ * -> sorted json of targets after stamping */
+char *cc104_stamp_twins_json(const json_t *fx) {
+    json_t *targets = json_copy(json_obj_get(fx, "targets"));
+    json_t *source = json_copy(json_obj_get(fx, "source"));
+    const json_t *ev = json_obj_get(fx, "exact_counts_stamped");
+    int exact_counts = ev && ev->type == JSON_BOOL && ev->bool_val;
+    const json_t *source_ts = source ? json_obj_get(source, "timestamp") : NULL;
+    int have_ts = source_ts && source_ts->type != JSON_NULL;
+    int exact_hit = 0;
+    if (targets && targets->type == JSON_ARRAY) {
+        if (have_ts) {
+            for (size_t i = 0; i < targets->c.count; i++) {
+                json_t *target = targets->c.items[i];
+                if (!target || target->type != JSON_OBJECT) continue;
+                if (!cc104_json_equal(json_obj_get(target, "timestamp"), source_ts)) continue;
+                if (!cc104_messages_match(target, source)) continue;
+                if (cc104_truthy(json_obj_get(target, "_db_persisted"))) {
+                    if (exact_counts) exact_hit = 1;
+                    continue;
+                }
+                json_set(target, "_db_persisted", json_bool(1));
+                exact_hit = 1;
+            }
+            if (!exact_hit) {
+                for (size_t i = 0; i < targets->c.count; i++) {
+                    json_t *target = targets->c.items[i];
+                    if (!target || target->type != JSON_OBJECT) continue;
+                    if (cc104_truthy(json_obj_get(target, "_db_persisted"))) continue;
+                    if (cc104_messages_match(target, source)) {
+                        json_set(target, "_db_persisted", json_bool(1));
+                    }
+                }
+            }
+        } else {
+            for (size_t i = 0; i < targets->c.count; i++) {
+                json_t *target = targets->c.items[i];
+                if (!target || target->type != JSON_OBJECT) continue;
+                if (cc104_truthy(json_obj_get(target, "_db_persisted"))) continue;
+                if (cc104_messages_match(target, source)) {
+                    json_set(target, "_db_persisted", json_bool(1));
+                }
+            }
+        }
+    }
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[0] = 0;
+    cc103_render_sorted(out, 65536, &pos, targets);
+    json_free(targets);
+    json_free(source);
+    return out;
+}

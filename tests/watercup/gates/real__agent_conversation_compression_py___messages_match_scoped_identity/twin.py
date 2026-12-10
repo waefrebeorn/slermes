@@ -1,25 +1,20 @@
-"""twin for agent/conversation_compression.py:_messages_match_scoped_identity."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch104:_messages_match_scoped_identity.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
-    PY_FN = "_messages_match_scoped_identity"
-    C_FN = "_messages_match_scoped_identity"
+    PY_MODULE = 'agent/conversation_compression.py'
+    PY_FN = '_messages_match_scoped_identity'
+    C_FN = 'cc104_match_scoped_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("left"), fx.get("right")))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        return str(self._mod._messages_match_scoped_identity(_copy.deepcopy(fx.get('left')), _copy.deepcopy(fx.get('right'))))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

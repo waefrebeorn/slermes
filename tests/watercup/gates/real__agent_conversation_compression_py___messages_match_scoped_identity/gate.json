@@ -3,20 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ccflow_messages_match_scoped_identity",
+  "c_fn": "cc104_match_scoped_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_messages_match_scoped_identity",
   "inputs": [
-    "{\"left\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5},\"right\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5}}",
-    "{\"left\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5},\"right\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":6}}",
-    "{\"left\":{\"role\":\"user\",\"content\":\"x\"},\"right\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5}}",
-    "{\"left\":{\"role\":\"user\",\"content\":\"x\",\"timestamp\":5},\"right\":{\"role\":\"assistant\",\"content\":\"x\",\"timestamp\":5}}",
-    "{\"left\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"x\"}]},\"right\":{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"x\"}]}}",
-    "{\"left\":\"not-a-dict\",\"right\":{\"role\":\"user\",\"content\":\"x\"}}",
-    "{\"left\":{\"role\":\"user\",\"content\":\"x\"},\"right\":{\"role\":\"user\",\"content\":\"y\"}}"
+    "{\"fx_hex\": \"7b226c656674223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869222c202274696d657374616d70223a203130307d2c20227269676874223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869222c202274696d657374616d70223a203130307d7d\"}",
+    "{\"fx_hex\": \"7b226c656674223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869222c202274696d657374616d70223a203130307d2c20227269676874223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869222c202274696d657374616d70223a203230307d7d\"}",
+    "{\"fx_hex\": \"7b226c656674223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869227d2c20227269676874223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869222c202274696d657374616d70223a203230307d7d\"}",
+    "{\"fx_hex\": \"7b226c656674223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869227d2c20227269676874223a207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a20226869227d7d\"}",
+    "{\"fx_hex\": \"7b226c656674223a20226e6f7065222c20227269676874223a207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/conversation_compression.c"
   ],
   "cflags": [
     "-I",

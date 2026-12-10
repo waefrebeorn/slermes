@@ -1,31 +1,21 @@
-"""twin for agent/conversation_compression.py:_strip_marker_for_comparison."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch104:_strip_marker_for_comparison.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
-    PY_FN = "_strip_marker_for_comparison"
-    C_FN = "_strip_marker_for_comparison"
+    PY_MODULE = 'agent/conversation_compression.py'
+    PY_FN = '_strip_marker_for_comparison'
+    C_FN = 'cc104_strip_marker_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        msgs = fx.get("messages")
-        if isinstance(msgs, list):
-            msgs = [dict(m) if isinstance(m, dict) else m for m in msgs]
-        r = self._fn(msgs)
-        if isinstance(r, list):
-            return ",".join(str(m.get("_db_persisted", "-")) if isinstance(m, dict) else "raw" for m in r)
-        return str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import copy as _copy
+        import json as _j
+        return _j.dumps(self._mod._strip_marker_for_comparison(_copy.deepcopy(fx.get('msgs'))), sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
