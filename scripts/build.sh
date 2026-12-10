@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build.sh — WuBu Hermes C build helper
+# build.sh — WuBu Slermes C build helper
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

@@ -1,5 +1,5 @@
 #!/bin/bash
-# cross-compile.sh — Cross-compile Hermes C for target platforms
+# cross-compile.sh — Cross-compile Slermes C for target platforms
 # Usage: ./cross-compile.sh [target]
 # Targets: linux-x86_64 (default), linux-aarch64, linux-armv7, windows-x86_64
 #
