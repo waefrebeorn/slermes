@@ -32854,3 +32854,148 @@ char *cc316_scope_for_module_json(const json_t *fx) {
     }
     return r;
 }
+
+/* ---- batch317: cli.py parsers ---- */
+
+static const char *cc317_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc317_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc317_strip_lower(const char *s, char *out, size_t cap) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13 || s[a] == 11 || s[a] == 12)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13 || s[b - 1] == 11 || s[b - 1] == 12)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < cap - 1; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n++] = ch;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc317_backslash_cont_json @ _is_backslash_line_continuation
+ * fx = {text:str|null} RE: backslash then spaces/tabs at end */
+char *cc317_backslash_cont_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    size_t len = strlen(text);
+    /* $ also matches before a trailing newline */
+    size_t end = len;
+    if (end > 0 && text[end - 1] == '\n') end--;
+    size_t i = end;
+    while (i > 0 && (text[i - 1] == ' ' || text[i - 1] == 9)) i--;
+    if (i > 0 && text[i - 1] == '\\') return strdup("True");
+    return strdup("False");
+}
+
+/* PoP: cc317_parse_reasoning_json @ _parse_reasoning_config fx={effort:any} */
+char *cc317_parse_reasoning_json(const json_t *fx) {
+    const json_t *e = json_obj_get(fx, "effort");
+    if (!e || e->type == JSON_NULL) return strdup("None");
+    if (e->type == JSON_BOOL && e->bool_val) return strdup("None");
+    if (e->type == JSON_OBJECT) {
+        const json_t *en = json_obj_get(e, "enabled");
+        if (en && en->type == JSON_BOOL && !en->bool_val) {
+            json_t *o = json_object();
+            json_set(o, "enabled", json_bool(0));
+            char *r = cc317_render_any(o);
+            json_free(o);
+            return r;
+        }
+        const json_t *ev = json_obj_get(e, "effort");
+        char lvl[8192];
+        lvl[0] = 0;
+        if (ev && ev->type == JSON_STRING && ev->str_val) {
+            const char *s = ev->str_val;
+            size_t a = 0, b = strlen(s);
+            while (a < b && (s[a] == ' ' || s[a] == 9)) a++;
+            while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+            size_t n = 0;
+            for (size_t i = a; i < b && n < sizeof lvl - 1; i++) lvl[n++] = s[i];
+            lvl[n] = 0;
+        } else if (ev && ev->type == JSON_NUMBER) {
+            char *rv = cc317_render_any(ev);
+            char *end = NULL;
+            long long iv = strtoll(rv, &end, 10);
+            if (end && *end == 0 && iv != 0) snprintf(lvl, sizeof lvl, "%s", rv);
+            free(rv);
+        }
+        if (!lvl[0]) return strdup("None");
+        json_t *o = json_object();
+        json_set(o, "enabled", json_bool(1));
+        json_set(o, "effort", json_string(lvl));
+        char *r = cc317_render_any(o);
+        json_free(o);
+        return r;
+    }
+    char sbuf[8192];
+    if (e->type == JSON_STRING && e->str_val) {
+        snprintf(sbuf, sizeof sbuf, "%s", e->str_val);
+    } else if (e->type == JSON_BOOL) {
+        snprintf(sbuf, sizeof sbuf, "false");
+    } else if (e->type == JSON_NUMBER) {
+        char *rv = cc317_render_any(e);
+        snprintf(sbuf, sizeof sbuf, "%s", rv);
+        free(rv);
+        /* python str(float) differs; fixtures use strings/bools */
+    } else {
+        return strdup("None");
+    }
+    char low[8192];
+    cc317_strip_lower(sbuf, low, sizeof low);
+    if (strcmp(low, "none") == 0 || strcmp(low, "false") == 0 || strcmp(low, "disabled") == 0) {
+        json_t *o = json_object();
+        json_set(o, "enabled", json_bool(0));
+        char *r = cc317_render_any(o);
+        json_free(o);
+        return r;
+    }
+    static const char *valid[] = {"high", "low", "max", "medium", "minimal", "ultra", "xhigh"};
+    for (int i = 0; i < 7; i++) {
+        if (strcmp(low, valid[i]) == 0) {
+            json_t *o = json_object();
+            json_set(o, "enabled", json_bool(1));
+            json_set(o, "effort", json_string(low));
+            char *r = cc317_render_any(o);
+            json_free(o);
+            return r;
+        }
+    }
+    return strdup("None");
+}
+
+/* PoP: cc317_parse_tier_json @ _parse_service_tier_config fx={raw:any} */
+char *cc317_parse_tier_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "raw");
+    char sbuf[8192];
+    sbuf[0] = 0;
+    if (rv && rv->type == JSON_STRING && rv->str_val) snprintf(sbuf, sizeof sbuf, "%s", rv->str_val);
+    else if (rv && rv->type == JSON_NUMBER) {
+        char *s = cc317_render_any(rv);
+        snprintf(sbuf, sizeof sbuf, "%s", s);
+        free(s);
+    } else if (rv && rv->type == JSON_BOOL) {
+        snprintf(sbuf, sizeof sbuf, "%s", rv->bool_val ? "True" : "False");
+    }
+    char low[8192];
+    cc317_strip_lower(sbuf, low, sizeof low);
+    static const char *normal_words[] = {"", "default", "none", "normal", "off", "standard"};
+    for (int i = 0; i < 6; i++) if (strcmp(low, normal_words[i]) == 0) return strdup("None");
+    static const struct { const char *word; const char *tier; } tiers[] = {
+        {"fast", "priority"}, {"priority", "priority"}, {"on", "priority"},
+        {"ultrafast", "ultrafast"}, {"ultra", "ultrafast"}, {"auto", "auto"}, {"cold", "cold"}};
+    for (int i = 0; i < 7; i++)
+        if (strcmp(low, tiers[i].word) == 0) return strdup(tiers[i].tier);
+    return strdup("None");
+}

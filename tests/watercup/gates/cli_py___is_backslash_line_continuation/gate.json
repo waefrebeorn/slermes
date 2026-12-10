@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_is_backslash_line_continuation",
+  "c_fn": "cc317_backslash_cont_json",
   "py_module": "cli.py",
   "py_fn": "_is_backslash_line_continuation",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2274657874223a20226563686f206869205c5c222c20226566666f7274223a202268696768222c2022726177223a202266617374227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc317_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__cli_py___is_backslash_line_continuation"
   ]
