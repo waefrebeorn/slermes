@@ -3,14 +3,26 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "normalize_actual_base_url",
+  "c_fn": "auth51_normalize_actual_base_url_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "normalize_actual_base_url",
   "inputs": [
-    "{\"url\": \"http://localhost:11434/\", \"expected\": \"http://localhost:11434/v1\"}"
+    "{\"fx_hex\": \"7b2276616c7565223a2022227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a202268747470733a2f2f6170692e61637475616c2e696e63227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a202268747470733a2f2f6170692e61637475616c2e696e632f227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f6c6f63616c686f73743a3131343334227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f6c6f63616c686f73743a31313433342f7631227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f6c6f63616c686f73743a31313433342f76312f227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022202068747470733a2f2f6170692e61637475616c2e696e632020227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a202268747470733a2f2f6578616d706c652e636f6d227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20226578616d706c652e636f6d2f70617468227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f3132372e302e302e313a383038302f2f2f227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a202268747470733a2f2f6170692e61637475616c2e696e633f783d31227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +34,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Normalize actual base url trailing slash (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth51_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Normalize actual base url trailing slash (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

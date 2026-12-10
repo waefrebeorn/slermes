@@ -3,14 +3,26 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_actual_local_base_url",
+  "c_fn": "auth51_is_actual_local_base_url_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "is_actual_local_base_url",
   "inputs": [
-    "{\"url\": \"http://localhost:11434\", \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f6c6f63616c686f73743a3131343334227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a202268747470733a2f2f4c4f43414c484f53542e3a383038302f78227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f75736572405b3a3a315d3a38303830227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20223132372e302e302e31227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20222f2f3132372e302e302e313a39227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f302e302e302e30227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a202268747470733a2f2f6170692e61637475616c2e696e63227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f6c6f63616c686f73742e6576696c2e636f6d227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f5b3a3a31227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022687474703a2f2f6c6f63616c686f73742e227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +34,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth51_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_auth_py__is_actual_local_base_url"
   ],
-  "note": "PORTED (measured shape). Is actual local base url localhost arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Is actual local base url localhost arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

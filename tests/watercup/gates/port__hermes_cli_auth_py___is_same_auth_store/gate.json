@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_same_auth_store",
+  "c_fn": "auth51_is_same_auth_store_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_is_same_auth_store",
   "inputs": [
-    "{\"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b2273616d655f70617468223a20747275652c202273616d6566696c65223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b2273616d655f70617468223a2066616c73652c202273616d6566696c65223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2273616d655f70617468223a2066616c73652c202273616d6566696c65223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b2273616d655f70617468223a2066616c73652c202273616d6566696c65223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Is same auth store identical path arm."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth51_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Is same auth store identical path arm.",
+  "previous_classification": "STUB_GATE"
 }

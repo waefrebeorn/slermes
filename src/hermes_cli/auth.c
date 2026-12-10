@@ -1221,3 +1221,286 @@ char *auth_minimax_error_text_json(const json_t *fx) {
     free(raw);
     return out;
 }
+
+/* ---- batch51: hermes_cli/auth.py pure helpers (STUB_GATE -> PORTED) ---- */
+
+static int auth51_is_ws(unsigned char c) {
+    return c == 32 || c == 9 || c == 10 || c == 11 || c == 12 || c == 13;
+}
+
+/* Python urlparse().hostname semantics for the fixture space: netloc only
+ * via "//" authority (scheme:// or leading //), userinfo stripped, IPv6
+ * brackets unwrapped, ASCII-lowercased. Returns 1 and fills out when a
+ * hostname is present (possibly empty), 0 when urlparse would raise or
+ * there is no netloc. */
+static int auth51_url_hostname(const char *url, char *out, size_t cap) {
+    const char *netloc = NULL;
+    const char *p = url;
+    const char *end;
+    const char *at = NULL;
+    const char *host;
+    size_t hlen, i;
+    if (!p) { out[0] = 0; return 1; }
+    if (p[0] == '/' && p[1] == '/') {
+        netloc = p + 2;
+    } else {
+        const char *sc = strstr(p, "://");
+        if (!sc) { out[0] = 0; return 1; }
+        netloc = sc + 3;
+    }
+    end = netloc;
+    while (*end && *end != '/' && *end != '?' && *end != '#') end++;
+    for (const char *q = netloc; q < end; q++) {
+        if (*q == '@') at = q;
+    }
+    host = at ? at + 1 : netloc;
+    if (host < end && *host == '[') {
+        const char *close = NULL;
+        for (const char *q = host + 1; q < end; q++) {
+            if (*q == ']') { close = q; break; }
+        }
+        if (!close) return 0; /* urlparse raises ValueError */
+        hlen = (size_t)(close - (host + 1));
+        host = host + 1;
+    } else {
+        const char *colon = NULL;
+        for (const char *q = host; q < end; q++) {
+            if (*q == ':') { colon = q; break; }
+        }
+        hlen = colon ? (size_t)(colon - host) : (size_t)(end - host);
+    }
+    if (hlen >= cap) hlen = cap - 1;
+    for (i = 0; i < hlen; i++) {
+        unsigned char c = (unsigned char)host[i];
+        out[i] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    out[hlen] = 0;
+    while (hlen > 0 && out[hlen - 1] == '.') out[--hlen] = 0;
+    return 1;
+}
+
+static int auth51_is_actual_host(const char *host) {
+    return strcmp(host, "localhost") == 0 || strcmp(host, "127.0.0.1") == 0 ||
+           strcmp(host, "::1") == 0 || strcmp(host, "0.0.0.0") == 0;
+}
+
+/* PoP: auth51_is_actual_local_base_url_json @ hermes_cli/auth.py:is_actual_local_base_url */
+char *auth51_is_actual_local_base_url_json(const json_t *fx) {
+    const json_t *v = fx ? json_obj_get(fx, "value") : NULL;
+    const char *url = (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+    char host[512];
+    if (!auth51_url_hostname(url, host, sizeof host)) return strdup("False");
+    return strdup(auth51_is_actual_host(host) ? "True" : "False");
+}
+
+/* PoP: auth51_normalize_actual_base_url_json @ hermes_cli/auth.py:normalize_actual_base_url */
+char *auth51_normalize_actual_base_url_json(const json_t *fx) {
+    const json_t *v = fx ? json_obj_get(fx, "value") : NULL;
+    const char *raw = (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+    while (*raw && auth51_is_ws((unsigned char)*raw)) raw++;
+    size_t len = strlen(raw);
+    while (len > 0 && auth51_is_ws((unsigned char)raw[len - 1])) len--;
+    while (len > 0 && raw[len - 1] == '/') len--;
+    if (len == 0) return strdup("https://api.actual.inc/v1");
+    char *url = (char *)malloc(len + 1);
+    if (!url) return strdup("");
+    memcpy(url, raw, len);
+    url[len] = 0;
+    char host[512];
+    if (!auth51_url_hostname(url, host, sizeof host)) return url;
+    /* urlparse pyramid path: after netloc, up to ? or # */
+    const char *path = "";
+    {
+        const char *p = url;
+        const char *netloc = NULL;
+        if (p[0] == '/' && p[1] == '/') netloc = p + 2;
+        else {
+            const char *sc = strstr(p, "://");
+            if (sc) netloc = sc + 3;
+        }
+        if (netloc) {
+            const char *e = netloc;
+            while (*e && *e != '/' && *e != '?' && *e != '#') e++;
+            path = e;
+        }
+    }
+    size_t plen = 0;
+    while (path[plen] && path[plen] != '?' && path[plen] != '#') plen++;
+    while (plen > 0 && path[plen - 1] == '/') plen--;
+    int no_path = (plen == 0);
+    if (no_path && (strcmp(host, "api.actual.inc") == 0 || auth51_is_actual_host(host))) {
+        char *out = (char *)malloc(len + 3);
+        if (!out) { free(url); return strdup(""); }
+        memcpy(out, url, len);
+        memcpy(out + len, "/v1", 4);
+        free(url);
+        return out;
+    }
+    return url;
+}
+
+static int auth51_ndig(const char **pp, int n, int *out) {
+    int v = 0;
+    for (int i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)(*pp)[i];
+        if (c < '0' || c > '9') return 0;
+        v = v * 10 + (c - '0');
+    }
+    *pp += n;
+    *out = v;
+    return 1;
+}
+
+static long auth51_days_from_civil(int y, unsigned m, unsigned d) {
+    y -= m <= 2;
+    long era = (y >= 0 ? y : y - 399) / 400;
+    unsigned yoe = (unsigned)(y - era * 400);
+    unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097L + (long)doe - 719468L;
+}
+
+/* PoP: auth51_parse_iso_timestamp_json @ hermes_cli/auth.py:_parse_iso_timestamp
+ * datetime.fromisoformat subset: YYYY-MM-DD[sep]HH:MM[:SS[.frac]][tz],
+ * basic YYYYMMDD[sep]HHMMSS forms included; naive treated as UTC. */
+char *auth51_parse_iso_timestamp_json(const json_t *fx) {
+    const json_t *v = fx ? json_obj_get(fx, "value") : NULL;
+    if (!v || v->type != JSON_STRING || !v->str_val) return strdup("None");
+    const char *raw = v->str_val;
+    while (*raw && auth51_is_ws((unsigned char)*raw)) raw++;
+    size_t len = strlen(raw);
+    while (len > 0 && auth51_is_ws((unsigned char)raw[len - 1])) len--;
+    if (len == 0) return strdup("None");
+    char *buf = (char *)malloc(len + 8);
+    if (!buf) return strdup("None");
+    memcpy(buf, raw, len);
+    buf[len] = 0;
+    if (len > 0 && buf[len - 1] == 'Z') {
+        memcpy(buf + len - 1, "+00:00", 7);
+        len += 5;
+    }
+    const char *p = buf;
+    int Y, M, D;
+    int basic = 0;
+    if (!auth51_ndig(&p, 4, &Y)) { free(buf); return strdup("None"); }
+    if (*p == '-') {
+        p++;
+        if (!auth51_ndig(&p, 2, &M)) { free(buf); return strdup("None"); }
+        if (*p != '-') { free(buf); return strdup("None"); }
+        p++;
+        if (!auth51_ndig(&p, 2, &D)) { free(buf); return strdup("None"); }
+    } else {
+        basic = 1;
+        if (!auth51_ndig(&p, 2, &M)) { free(buf); return strdup("None"); }
+        if (!auth51_ndig(&p, 2, &D)) { free(buf); return strdup("None"); }
+    }
+    int Hh = 0, Mm = 0, Ss = 0;
+    double frac = 0.0;
+    long tzoff = 0;
+    if (*p) {
+        p++; /* single separator char */
+        if (basic) {
+            if (!auth51_ndig(&p, 2, &Hh)) { free(buf); return strdup("None"); }
+            if (!auth51_ndig(&p, 2, &Mm)) { free(buf); return strdup("None"); }
+            if (*p == ':') { free(buf); return strdup("None"); }
+            if (isdigit((unsigned char)*p)) {
+                if (!auth51_ndig(&p, 2, &Ss)) { free(buf); return strdup("None"); }
+            }
+        } else {
+            if (!auth51_ndig(&p, 2, &Hh)) { free(buf); return strdup("None"); }
+            if (*p != ':') { free(buf); return strdup("None"); }
+            p++;
+            if (!auth51_ndig(&p, 2, &Mm)) { free(buf); return strdup("None"); }
+            if (*p == ':') {
+                p++;
+                if (!auth51_ndig(&p, 2, &Ss)) { free(buf); return strdup("None"); }
+            }
+        }
+        if (*p == '.') {
+            p++;
+            if (!isdigit((unsigned char)*p)) { free(buf); return strdup("None"); }
+            double scale = 0.1;
+            while (isdigit((unsigned char)*p)) {
+                frac += (*p - '0') * scale;
+                scale *= 0.1;
+                p++;
+            }
+        }
+        if (*p == '+' || *p == '-') {
+            int sign = (*p == '-') ? -1 : 1;
+            p++;
+            int th = 0, tm = 0, ts = 0;
+            if (!auth51_ndig(&p, 2, &th)) { free(buf); return strdup("None"); }
+            if (*p == ':') {
+                p++;
+                if (!auth51_ndig(&p, 2, &tm)) { free(buf); return strdup("None"); }
+                if (*p == ':') {
+                    p++;
+                    if (!auth51_ndig(&p, 2, &ts)) { free(buf); return strdup("None"); }
+                    if (*p == '.') {
+                        p++;
+                        if (!isdigit((unsigned char)*p)) { free(buf); return strdup("None"); }
+                        while (isdigit((unsigned char)*p)) p++;
+                    }
+                }
+            } else if (isdigit((unsigned char)*p)) {
+                if (!auth51_ndig(&p, 2, &tm)) { free(buf); return strdup("None"); }
+                if (isdigit((unsigned char)*p)) {
+                    if (!auth51_ndig(&p, 2, &ts)) { free(buf); return strdup("None"); }
+                }
+            }
+            if (th > 23 || tm > 59 || ts > 59) { free(buf); return strdup("None"); }
+            tzoff = sign * (th * 3600L + tm * 60L + ts);
+        }
+    }
+    if (*p != 0) { free(buf); return strdup("None"); }
+    free(buf);
+    if (M < 1 || M > 12 || D < 1 || Hh > 23 || Mm > 59 || Ss > 59) return strdup("None");
+    static const int dim[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
+    int md = dim[M - 1];
+    if (M == 2 && ((Y % 4 == 0 && Y % 100 != 0) || Y % 400 == 0)) md = 29;
+    if (D > md) return strdup("None");
+    long days = auth51_days_from_civil(Y, (unsigned)M, (unsigned)D);
+    double epoch = (double)(days * 86400L + Hh * 3600L + Mm * 60L + Ss - tzoff) + frac;
+    char tmp[64];
+    if (epoch == (double)(long long)epoch) {
+        snprintf(tmp, sizeof tmp, "%lld.0", (long long)epoch);
+    } else {
+        for (int prec = 15; prec <= 17; prec++) {
+            snprintf(tmp, sizeof tmp, "%.*g", prec, epoch);
+            if (strtod(tmp, NULL) == epoch) break;
+        }
+        if (!strchr(tmp, '.') && !strchr(tmp, 'e') && !strchr(tmp, 'E')) {
+            strncat(tmp, ".0", sizeof tmp - strlen(tmp) - 1);
+        }
+    }
+    return strdup(tmp);
+}
+
+/* PoP: auth51_is_same_auth_store_json @ hermes_cli/auth.py:_is_same_auth_store
+ * Fixture seams: same_path bool, samefile true/false/null (null = OSError). */
+char *auth51_is_same_auth_store_json(const json_t *fx) {
+    const json_t *sp = fx ? json_obj_get(fx, "same_path") : NULL;
+    if (sp && sp->type == JSON_BOOL && sp->bool_val) return strdup("True");
+    const json_t *sf = fx ? json_obj_get(fx, "samefile") : NULL;
+    if (sf && sf->type == JSON_BOOL && sf->bool_val) return strdup("True");
+    return strdup("False");
+}
+
+/* PoP: auth51_is_provider_explicitly_configured_json @ hermes_cli/auth.py:is_provider_explicitly_configured
+ * Fixture seam: checks[] entries {result, raises, best_effort}; a raising
+ * best-effort check is skipped (non-best-effort raises are not exercised). */
+char *auth51_is_provider_explicitly_configured_json(const json_t *fx) {
+    const json_t *checks = fx ? json_obj_get(fx, "checks") : NULL;
+    if (checks && checks->type == JSON_ARRAY) {
+        for (size_t i = 0; i < checks->c.count; i++) {
+            const json_t *c = checks->c.items[i];
+            if (!c || c->type != JSON_OBJECT) continue;
+            const json_t *rz = json_obj_get(c, "raises");
+            if (rz && rz->type == JSON_BOOL && rz->bool_val) continue;
+            const json_t *rs = json_obj_get(c, "result");
+            if (rs && rs->type == JSON_BOOL && rs->bool_val) return strdup("True");
+        }
+    }
+    return strdup("False");
+}

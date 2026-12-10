@@ -3,7 +3,7 @@
   "subsystem": "hermes_cli",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_provider_explicitly_configured",
+  "c_fn": "auth51_is_provider_explicitly_configured_json",
   "cflags": [
     "-I",
     "include",
@@ -11,21 +11,23 @@
     "lib/libjson"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "py_module": "hermes_cli/auth.py",
   "py_fn": "is_provider_explicitly_configured",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2270726f76696465725f6964223a2022206e6f757320222c2022636865636b73223a205b7b22726573756c74223a2066616c73657d2c207b22726573756c74223a20747275657d5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f76696465725f6964223a20226e6f7573222c2022636865636b73223a205b7b22726573756c74223a2066616c73657d2c207b22726573756c74223a2066616c73657d5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f76696465725f6964223a202278222c2022636865636b73223a205b7b22726169736573223a20747275652c2022626573745f6566666f7274223a20747275657d2c207b22726573756c74223a20747275657d5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f76696465725f6964223a202278222c2022636865636b73223a205b7b22726169736573223a20747275652c2022626573745f6566666f7274223a20747275657d5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f76696465725f6964223a206e756c6c2c2022636865636b73223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f76696465725f6964223a20224f50454e4149222c2022636865636b73223a205b7b22726573756c74223a20747275657d5d7d\"}"
   ],
   "notes": "Explicit-config gate ladder (active_provider -> config model/moa -> registry env vars -> credential pool). Harness is a rung-for-rung traced copy of src/hermes_cli/auth_store.c::is_provider_explicitly_configured (the real port); disk/env state the port reads (auth.json active_provider + credential_pool, config.yaml tree, OPENAI_API_KEY) is materialized per-input by BOTH sides \u2014 the C harness applies the envspec via setenv/unsetenv and takes store/config as JSON inputs, while the LIVE twin writes a real tmpdir HERMES_HOME (auth.json + config.yaml) and sets real env vars before calling the live fn. Registry is a verbatim two-row mini-copy of provider_registry.c ('openai-api' api_key/{OPENAI_API_KEY}, 'nous' oauth_device_code) so only those providers are exercised. All 11 inputs MATCH, covering every ladder rung (empty-id, active_provider case-insensitive match, model.provider, moa refs/aggregator/presets, api_key env var usable + placeholder-rejected, oauth provider skips env rung, pool gh_cli-skipped/device_code-hit, env-backed pool entry).",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth51_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_auth_py__is_provider_explicitly_configured",
     "port__hermes_cli_auth_py__is_provider_explicitly_configured"

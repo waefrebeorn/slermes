@@ -3,14 +3,28 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_parse_iso_timestamp",
+  "c_fn": "auth51_parse_iso_timestamp_json",
   "py_module": "hermes_cli/auth.py",
   "py_fn": "_parse_iso_timestamp",
   "inputs": [
-    "{\"text\": \"2026-01-01T00:00:00Z\", \"expected\": \"1767225600.0\"}"
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032342d30312d30315430303a30303a30305a227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032342d30312d3031227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032342d30362d31355431323a33303a34352e3132333435362b30323a3030227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032342d30362d31352031323a33303a3435227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032342d30362d31355431323a33303a34352e352d30353a3030227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20226e6f742d612d64617465227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2031323334357d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032342d30322d33305430303a30303a30305a227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032332d30322d3239227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032342d30322d32395432333a35393a36305a227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022323032342d30312d30315430303a30303a30302b30303030227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20223230323430313031543132303030305a227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +36,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new auth51_*_json fixture port in src/hermes_cli/auth.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_auth_py___parse_iso_timestamp"
   ],
-  "note": "PORTED (measured shape). Parse iso timestamp Z arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Parse iso timestamp Z arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

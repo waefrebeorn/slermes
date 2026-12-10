@@ -1,25 +1,20 @@
-"""twin for hermes_cli/auth.py:is_actual_local_base_url."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/auth.py:is_actual_local_base_url.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/auth.py"
-    PY_FN = "is_actual_local_base_url"
-    C_FN = "is_actual_local_base_url"
+    PY_MODULE = 'hermes_cli/auth.py'
+    PY_FN = 'is_actual_local_base_url'
+    C_FN = 'auth51_is_actual_local_base_url_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("url") or "http://localhost:11434"))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        return mod.is_actual_local_base_url(fx.get('value'))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
