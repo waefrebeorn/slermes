@@ -1429,3 +1429,70 @@ char *ms98_strip_images_json(const json_t *fx) {
     json_free(messages);
     return out;
 }
+
+/* ---- batch99: close interrupted tool sequence ---- */
+
+static int ms99_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *ms99_strip_dup(const char *s) {
+    while (*s && ms99_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && ms99_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: ms99_close_interrupted_json @ close_interrupted_tool_sequence
+ * fx = {messages:[...], final_response:any, stopped:bool}
+ * (append_message seam = plain append; placeholder row shape inlined)
+ * -> "<bool>|<sorted json messages>" */
+char *ms99_close_interrupted_json(const json_t *fx) {
+    json_t *messages = json_copy(json_obj_get(fx, "messages"));
+    const char *placeholder = "[interrupt: no assistant output for this turn]";
+    int appended = 0;
+    if (messages && messages->type == JSON_ARRAY && messages->c.count > 0) {
+        json_t *last = messages->c.items[messages->c.count - 1];
+        const json_t *role = (last && last->type == JSON_OBJECT) ? json_obj_get(last, "role") : NULL;
+        if (role && role->type == JSON_STRING && role->str_val && strcmp(role->str_val, "tool") == 0) {
+            const json_t *fr = json_obj_get(fx, "final_response");
+            const char *text = (fr && fr->type == JSON_STRING && fr->str_val) ? fr->str_val : "";
+            char *stripped = ms99_strip_dup(text);
+            json_t *row = json_object();
+            if (!stripped[0] || strcmp(stripped, placeholder) == 0) {
+                json_set(row, "role", json_string("assistant"));
+                json_set(row, "content", json_string(""));
+                json_set(row, "display_kind", json_string("hidden"));
+                json_set(row, "api_content", json_string(placeholder));
+            } else {
+                json_set(row, "role", json_string("assistant"));
+                json_set(row, "content", json_string(stripped));
+            }
+            free(stripped);
+            const json_t *sv = json_obj_get(fx, "stopped");
+            if (sv && sv->type == JSON_BOOL && sv->bool_val) {
+                json_set(row, "finish_reason", json_string("interrupted"));
+                json_t *md = json_object();
+                json_set(md, "interrupted", json_bool(1));
+                json_set(row, "display_metadata", md);
+            }
+            json_append(messages, row);
+            appended = 1;
+        }
+    }
+    char *rendered = (char *)malloc(65536);
+    if (!rendered) return strdup("False|null");
+    size_t pos = 0;
+    rendered[0] = 0;
+    ms96_render_sorted(rendered, 65536, &pos, messages);
+    char *out = (char *)malloc(strlen(rendered) + 8);
+    if (!out) { free(rendered); return strdup(""); }
+    sprintf(out, "%s|%s", appended ? "True" : "False", rendered);
+    free(rendered);
+    json_free(messages);
+    return out;
+}
