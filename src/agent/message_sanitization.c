@@ -712,3 +712,367 @@ char *ms96_messages_json(const json_t *fx) {
     json_free(doc);
     return out;
 }
+
+/* ---- batch97: reasoning echo policy ---- */
+
+static int ms97_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int ms97_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *ms97_strip_dup(const char *s) {
+    while (*s && ms97_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && ms97_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *ms97_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] = (char)(out[i] + 32);
+    }
+    return out;
+}
+
+static void ms97_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+typedef struct {
+    const char *family;
+    const char *raw_providers[3];
+    const char *lowered_providers[2];
+    const char *model_subs[2];
+    const char *hosts[4];
+} ms97_rule_t;
+
+static const ms97_rule_t ms97_rules[] = {
+    {"kimi", {"kimi-coding", "kimi-coding-cn", NULL}, {NULL, NULL}, {NULL, NULL},
+     {"api.kimi.com", "moonshot.ai", "moonshot.cn", NULL}},
+    {"deepseek", {NULL, NULL, NULL}, {"deepseek", NULL}, {"deepseek", NULL},
+     {"api.deepseek.com", NULL, NULL, NULL}},
+    {"mimo", {NULL, NULL, NULL}, {"xiaomi", NULL}, {"mimo", NULL},
+     {"api.xiaomimimo.com", "xiaomimimo.com", NULL, NULL}},
+    {"missingno", {NULL, NULL, NULL}, {NULL, NULL}, {"stealth/missingno", NULL},
+     {NULL, NULL, NULL, NULL}},
+    {NULL, {NULL, NULL, NULL}, {NULL, NULL}, {NULL, NULL}, {NULL, NULL, NULL, NULL}}};
+
+/* (model or "").lower(): returns NULL with *err set on AttributeError shapes */
+static char *ms97_model_lower(const json_t *model, int *err) {
+    *err = 0;
+    if (!model || model->type == JSON_NULL) return strdup("");
+    if (model->type == JSON_STRING) return ms97_lower_dup(model->str_val ? model->str_val : "");
+    if (!ms97_truthy(model)) return strdup("");
+    *err = 1;
+    return NULL;
+}
+
+static int ms97_in_str_list(const json_t *list, const char *s) {
+    if (!list || list->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < list->c.count; i++) {
+        const json_t *e = list->c.items[i];
+        if (e && e->type == JSON_STRING && e->str_val && strcmp(e->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* returns 1 match, 0 no match, -1 AttributeError, -2 KeyError(unknown family) */
+static int ms97_matches(const char *family, const json_t *provider, const json_t *model,
+                        const json_t *matching_hosts) {
+    const ms97_rule_t *rule = NULL;
+    for (int i = 0; ms97_rules[i].family; i++) {
+        if (strcmp(ms97_rules[i].family, family) == 0) rule = &ms97_rules[i];
+    }
+    if (!rule) return -2;
+    int err = 0;
+    char *model_lower = ms97_model_lower(model, &err);
+    if (err) return -1;
+    int hit = 0;
+    if (provider && provider->type == JSON_STRING && provider->str_val) {
+        for (int i = 0; rule->raw_providers[i]; i++) {
+            if (strcmp(provider->str_val, rule->raw_providers[i]) == 0) hit = 1;
+        }
+    }
+    if (!hit) {
+        const char *plow_src = NULL;
+        char *plow = NULL;
+        if (!provider || provider->type == JSON_NULL || !ms97_truthy(provider)) {
+            plow_src = "";
+        } else if (provider->type == JSON_STRING && provider->str_val) {
+            plow = ms97_lower_dup(provider->str_val);
+            plow_src = plow;
+        } else {
+            free(model_lower);
+            return -1;
+        }
+        for (int i = 0; rule->lowered_providers[i]; i++) {
+            if (strcmp(plow_src, rule->lowered_providers[i]) == 0) hit = 1;
+        }
+        free(plow);
+    }
+    if (!hit) {
+        for (int i = 0; rule->model_subs[i]; i++) {
+            if (strstr(model_lower, rule->model_subs[i])) hit = 1;
+        }
+    }
+    if (!hit) {
+        for (int i = 0; rule->hosts[i]; i++) {
+            if (ms97_in_str_list(matching_hosts, rule->hosts[i])) hit = 1;
+        }
+    }
+    free(model_lower);
+    return hit;
+}
+
+/* PoP: ms97_matches_family_json @ matches_reasoning_echo_family
+ * fx = {family:str, provider:any, model:any, matching_hosts:[str]} */
+char *ms97_matches_family_json(const json_t *fx) {
+    const json_t *fv = json_obj_get(fx, "family");
+    const char *family = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : "";
+    int r = ms97_matches(family, json_obj_get(fx, "provider"), json_obj_get(fx, "model"),
+                         json_obj_get(fx, "matching_hosts"));
+    if (r == -2) return strdup("ERROR:KeyError");
+    if (r == -1) return strdup("ERROR:AttributeError");
+    return strdup(r ? "True" : "False");
+}
+
+static const char *ms97_echo_family(const json_t *provider, const json_t *model,
+                                    const json_t *matching_hosts, int *err) {
+    *err = 0;
+    for (int i = 0; ms97_rules[i].family; i++) {
+        int r = ms97_matches(ms97_rules[i].family, provider, model, matching_hosts);
+        if (r == -1) { *err = 1; return NULL; }
+        if (r == 1) return ms97_rules[i].family;
+    }
+    return NULL;
+}
+
+/* PoP: ms97_echo_family_json @ reasoning_echo_family
+ * fx = {provider:any, model:any, matching_hosts:[str]} */
+char *ms97_echo_family_json(const json_t *fx) {
+    int err = 0;
+    const char *fam = ms97_echo_family(json_obj_get(fx, "provider"), json_obj_get(fx, "model"),
+                                       json_obj_get(fx, "matching_hosts"), &err);
+    if (err) return strdup("ERROR:AttributeError");
+    return strdup(fam ? fam : "None");
+}
+
+/* PoP: ms97_needs_echo_json @ needs_reasoning_echo; fx as echo_family */
+char *ms97_needs_echo_json(const json_t *fx) {
+    int err = 0;
+    const char *fam = ms97_echo_family(json_obj_get(fx, "provider"), json_obj_get(fx, "model"),
+                                       json_obj_get(fx, "matching_hosts"), &err);
+    if (err) return strdup("ERROR:AttributeError");
+    return strdup(fam ? "True" : "False");
+}
+
+static const char *ms97_replayable_text(const json_t *msg) {
+    static const char *const keys[] = {"reasoning_content", "reasoning", NULL};
+    for (int i = 0; keys[i]; i++) {
+        const json_t *v = json_obj_get(msg, keys[i]);
+        if (v && v->type == JSON_STRING && v->str_val) {
+            char *st = ms97_strip_dup(v->str_val);
+            int blank = st[0] == 0;
+            free(st);
+            if (!blank) return v->str_val;
+        }
+    }
+    return NULL;
+}
+
+static int ms97_carriers_contains(const json_t *carriers, const char *key) {
+    return ms97_in_str_list(carriers, key);
+}
+
+static void ms97_apply_policy(json_t *source, json_t *api, int pad, const json_t *carriers) {
+    static const char *RC = "reasoning_content";
+    static const char *R = "reasoning";
+    static const char *RD = "reasoning_details";
+    const json_t *role = json_obj_get(source, "role");
+    if (!role || role->type != JSON_STRING || !role->str_val || strcmp(role->str_val, "assistant") != 0) {
+        return;
+    }
+    const char *text = ms97_replayable_text(source);
+    int has_carriers = carriers && carriers->type != JSON_NULL;
+    /* effective set */
+    int eff_rc, eff_r;
+    if (has_carriers) {
+        eff_rc = ms97_carriers_contains(carriers, RC);
+        eff_r = ms97_carriers_contains(carriers, R);
+    } else {
+        eff_rc = pad;
+        eff_r = 0;
+    }
+    if (!has_carriers && pad) {
+        const json_t *existing = json_obj_get(source, RC);
+        const json_t *reasoning = json_obj_get(source, R);
+        if (existing && existing->type == JSON_STRING && existing->str_val) {
+            json_set(api, RC, json_string(existing->str_val[0] ? existing->str_val : " "));
+        } else if (reasoning && reasoning->type == JSON_STRING && reasoning->str_val &&
+                   reasoning->str_val[0] && !ms97_truthy(json_obj_get(source, "tool_calls"))) {
+            json_set(api, RC, json_string(reasoning->str_val));
+        } else {
+            json_set(api, RC, json_string(" "));
+        }
+    } else if (eff_rc && (text || pad)) {
+        json_set(api, RC, json_string(text ? text : " "));
+    } else {
+        ms96_remove_key(api, RC);
+    }
+    if (eff_r && text) {
+        json_set(api, R, json_string(text));
+    } else {
+        ms96_remove_key(api, R);
+    }
+    if (has_carriers && !ms97_carriers_contains(carriers, RD)) {
+        const json_t *rd_val = json_obj_get(api, RD);
+        json_t *private_items = json_array();
+        if (rd_val && rd_val->type == JSON_ARRAY) {
+            for (size_t i = 0; i < rd_val->c.count; i++) {
+                const json_t *d = rd_val->c.items[i];
+                if (!d || d->type != JSON_OBJECT) continue;
+                const json_t *t = json_obj_get(d, "type");
+                char tbuf[1024];
+                if (!t || t->type == JSON_NULL || (t->type != JSON_STRING && !ms97_truthy(t))) {
+                    tbuf[0] = 0;
+                } else if (t->type == JSON_STRING) {
+                    snprintf(tbuf, sizeof tbuf, "%s", t->str_val ? t->str_val : "");
+                } else {
+                    ms97_py_str(tbuf, sizeof tbuf, t);
+                }
+                size_t tl = strlen(tbuf);
+                const char *suffix = ".native_assistant";
+                size_t sl = strlen(suffix);
+                if (tl >= sl && strcmp(tbuf + tl - sl, suffix) == 0) {
+                    json_append(private_items, json_copy(d));
+                }
+            }
+        }
+        ms96_remove_key(api, RD);
+        if (private_items->c.count > 0) {
+            json_set(api, RD, private_items);
+        } else {
+            json_free(private_items);
+        }
+    }
+}
+
+static int ms97_json_equal(const json_t *a, const json_t *b) {
+    int a_null = !a || a->type == JSON_NULL;
+    int b_null = !b || b->type == JSON_NULL;
+    if (a_null || b_null) return a_null && b_null;
+    if (a->type == JSON_STRING && b->type == JSON_STRING) {
+        return strcmp(a->str_val ? a->str_val : "", b->str_val ? b->str_val : "") == 0;
+    }
+    if (a->type == JSON_NUMBER && b->type == JSON_NUMBER) return a->num_val == b->num_val;
+    if (a->type == JSON_BOOL && b->type == JSON_BOOL) return a->bool_val == b->bool_val;
+    if (a->type != b->type) return 0;
+    if (a->type == JSON_ARRAY) {
+        if (a->c.count != b->c.count) return 0;
+        for (size_t i = 0; i < a->c.count; i++) {
+            if (!ms97_json_equal(a->c.items[i], b->c.items[i])) return 0;
+        }
+        return 1;
+    }
+    if (a->type == JSON_OBJECT) {
+        if (a->c.count != b->c.count) return 0;
+        for (size_t i = 0; i < a->c.count; i++) {
+            const json_t *bv = json_obj_get(b, a->c.keys[i]);
+            if (!bv || !ms97_json_equal(a->c.items[i], bv)) return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+/* PoP: ms97_apply_policy_json @ apply_reasoning_content_policy
+ * fx = {source:{...}, api:{...}, pad:bool, carriers:[..]|null} -> sorted json of api */
+char *ms97_apply_policy_json(const json_t *fx) {
+    json_t *source = json_copy(json_obj_get(fx, "source"));
+    json_t *api = json_copy(json_obj_get(fx, "api"));
+    const json_t *pv = json_obj_get(fx, "pad");
+    int pad = pv && pv->type == JSON_BOOL && pv->bool_val;
+    const json_t *carriers = json_obj_get(fx, "carriers");
+    if (carriers && carriers->type == JSON_NULL) carriers = NULL;
+    ms97_apply_policy(source, api, pad, carriers);
+    char *rendered = (char *)malloc(65536);
+    char *out;
+    if (!rendered) {
+        out = strdup("{}");
+    } else {
+        size_t pos = 0;
+        rendered[0] = 0;
+        ms96_render_sorted(rendered, 65536, &pos, api);
+        out = rendered;
+    }
+    json_free(source);
+    json_free(api);
+    return out;
+}
+
+/* PoP: ms97_reapply_echo_json @ reapply_reasoning_echo
+ * fx = {messages:[...], pad:bool, carriers:[..]|null}
+ * -> "<changed>|<sorted json messages>" */
+char *ms97_reapply_echo_json(const json_t *fx) {
+    json_t *messages = json_copy(json_obj_get(fx, "messages"));
+    const json_t *pv = json_obj_get(fx, "pad");
+    int pad = pv && pv->type == JSON_BOOL && pv->bool_val;
+    const json_t *carriers = json_obj_get(fx, "carriers");
+    if (carriers && carriers->type == JSON_NULL) carriers = NULL;
+    static const char *const carrier_keys[] = {"reasoning_content", "reasoning", "reasoning_details", NULL};
+    int changed = 0;
+    if (messages && messages->type == JSON_ARRAY) {
+        for (size_t i = 0; i < messages->c.count; i++) {
+            json_t *msg = messages->c.items[i];
+            if (!msg || msg->type != JSON_OBJECT) continue;
+            const json_t *role = json_obj_get(msg, "role");
+            if (!role || role->type != JSON_STRING || !role->str_val || strcmp(role->str_val, "assistant") != 0) continue;
+            const json_t *before_vals[3];
+            for (int k = 0; carrier_keys[k]; k++) before_vals[k] = json_obj_get(msg, carrier_keys[k]);
+            if (!carriers && pad && ms97_truthy(json_obj_get(msg, "reasoning_content"))) continue;
+            ms97_apply_policy(msg, msg, pad, carriers);
+            int same = 1;
+            for (int k = 0; carrier_keys[k]; k++) {
+                if (!ms97_json_equal(before_vals[k], json_obj_get(msg, carrier_keys[k]))) same = 0;
+            }
+            if (!same) changed++;
+        }
+    }
+    char *rendered = (char *)malloc(65536);
+    if (!rendered) return strdup("");
+    size_t pos = 0;
+    rendered[0] = 0;
+    ms96_render_sorted(rendered, 65536, &pos, messages);
+    char *out = (char *)malloc(strlen(rendered) + 16);
+    if (!out) { free(rendered); return strdup(""); }
+    sprintf(out, "%d|%s", changed, rendered);
+    free(rendered);
+    json_free(messages);
+    return out;
+}

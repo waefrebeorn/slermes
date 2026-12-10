@@ -1,27 +1,25 @@
-"""twin for agent/message_sanitization.py:needs_reasoning_echo."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch97:needs_reasoning_echo.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/message_sanitization.py"
-    PY_FN = "needs_reasoning_echo"
-    C_FN = "needs_reasoning_echo"
+    PY_MODULE = 'agent/message_sanitization.py'
+    PY_FN = 'needs_reasoning_echo'
+    C_FN = 'ms97_needs_echo_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("provider"), fx.get("model"), fx.get("base_url")))
-
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import utils as _utils
+        _oh = _utils.base_url_host_matches
+        _utils.base_url_host_matches = lambda url, host: host in (fx.get('matching_hosts') or [])
+        try:
+            return str(self._mod.needs_reasoning_echo(fx.get('provider'), fx.get('model'), fx.get('base_url')))
+        finally:
+            _utils.base_url_host_matches = _oh
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
