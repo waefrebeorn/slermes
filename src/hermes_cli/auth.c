@@ -2566,3 +2566,90 @@ char *auth60_migrate_legacy_json(const json_t *fx) {
     auth53_render_sorted(out, 16384, &pos, store);
     return out;
 }
+
+/* ---- batch61: refresh-free Nous auth status snapshot ---- */
+
+static void auth61_set_copy(json_t *obj, const char *key, const json_t *src) {
+    json_set(obj, key, src ? json_copy(src) : json_new_null());
+}
+
+/* PoP: auth61_get_nous_auth_status_local_json @ hermes_cli/auth_nous.py:get_nous_auth_status_local
+ * fx = {state:dict|null, load_raises:bool, guest_without_free_tier:bool,
+ *       snapshot:{...}, jwt_reason:str|null, last_err:{code,message}|null,
+ *       grant_expires_at:str|null, grant_expiring:bool}
+ * Renders the status dict as sorted json. */
+char *auth61_get_nous_auth_status_local_json(const json_t *fx) {
+    const json_t *rz = json_obj_get(fx, "load_raises");
+    const json_t *state = json_obj_get(fx, "state");
+    int state_absent = (!state || state->type == JSON_NULL ||
+                        (rz && rz->type == JSON_BOOL && rz->bool_val));
+    if (state_absent || (state && state->type == JSON_OBJECT && state->c.count == 0)) {
+        const json_t *snap = json_obj_get(fx, "snapshot");
+        char *out = (char *)malloc(8192);
+        if (!out) return strdup("null");
+        size_t pos = 0;
+        out[0] = 0;
+        auth53_render_sorted(out, 8192, &pos, snap);
+        return out;
+    }
+    const json_t *gv = json_obj_get(fx, "guest_without_free_tier");
+    if (gv && gv->type == JSON_BOOL && gv->bool_val) {
+        const json_t *snap = json_obj_get(fx, "snapshot");
+        char *out = (char *)malloc(8192);
+        if (!out) return strdup("null");
+        size_t pos = 0;
+        out[0] = 0;
+        auth53_render_sorted(out, 8192, &pos, snap);
+        return out;
+    }
+    const json_t *jr = json_obj_get(fx, "jwt_reason");
+    const json_t *last_err = json_obj_get(fx, "last_err");
+    int has_last_err = last_err && last_err->type == JSON_OBJECT;
+    const json_t *rt = json_obj_get(state, "refresh_token");
+    int logged_in = ((!jr || jr->type == JSON_NULL) ||
+                     (auth60_truthy(rt) && !has_last_err));
+    json_t *status = json_object();
+    json_set(status, "logged_in", json_bool(logged_in != 0));
+    auth61_set_copy(status, "portal_base_url", json_obj_get(state, "portal_base_url"));
+    auth61_set_copy(status, "inference_base_url", json_obj_get(state, "inference_base_url"));
+    auth61_set_copy(status, "access_expires_at", json_obj_get(state, "expires_at"));
+    auth61_set_copy(status, "agent_key_expires_at", json_obj_get(state, "agent_key_expires_at"));
+    json_set(status, "has_refresh_token", json_bool(auth60_truthy(rt) != 0));
+    auth61_set_copy(status, "access_token", json_obj_get(state, "access_token"));
+    int icp = auth60_truthy(json_obj_get(state, "access_token")) ||
+              auth60_truthy(json_obj_get(state, "agent_key"));
+    json_set(status, "inference_credential_present", json_bool(icp != 0));
+    json_set(status, "credential_source", json_string("auth_store"));
+    json_set(status, "source", json_string("auth_store_local"));
+    const json_t *tier = json_obj_get(state, "account_tier");
+    if (tier && tier->type == JSON_STRING) json_set(status, "account_tier", json_copy(tier));
+    else json_set(status, "account_tier", json_new_null());
+    const json_t *am = json_obj_get(state, "auth_method");
+    int is_guest = (state->type == JSON_OBJECT && am && am->type == JSON_STRING &&
+                    am->str_val && strcmp(am->str_val, "anonymous") == 0);
+    json_set(status, "free_tier", json_bool(is_guest != 0));
+    /* _apply_nous_grant_expiry with seam values */
+    const json_t *gea = json_obj_get(fx, "grant_expires_at");
+    if (gea && gea->type == JSON_STRING && gea->str_val && gea->str_val[0] != 0) {
+        const json_t *goa = json_obj_get(state, "grant_obtained_at");
+        if (auth60_truthy(goa)) json_set(status, "grant_obtained_at", json_copy(goa));
+        json_set(status, "grant_expires_at", json_copy(gea));
+        const json_t *gx = json_obj_get(fx, "grant_expiring");
+        if (gx && gx->type == JSON_BOOL && gx->bool_val) {
+            json_set(status, "grant_expiring", json_bool(1));
+        }
+    }
+    if (has_last_err) {
+        json_set(status, "relogin_required", json_bool(1));
+        auth61_set_copy(status, "error_code", json_obj_get(last_err, "code"));
+        const json_t *msg = json_obj_get(last_err, "message");
+        if (auth60_truthy(msg)) json_set(status, "error", json_copy(msg));
+        else json_set(status, "error", json_string("re-login required"));
+    }
+    char *out = (char *)malloc(16384);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    auth53_render_sorted(out, 16384, &pos, status);
+    return out;
+}
