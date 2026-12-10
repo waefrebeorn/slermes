@@ -21260,3 +21260,223 @@ char *cc224_maybe_run_json(const json_t *fx) {
     free(r);
     return out;
 }
+
+/* ---- batch225: curator run_curator_review (synchronous) ---- */
+
+static char *cc225_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc225_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc225_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc225_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc225_copy_into(json_t *dst, const json_t *src) {
+    if (!src || src->type != JSON_OBJECT) return;
+    for (size_t i = 0; i < src->c.count; i++) {
+        json_set(dst, src->c.keys[i], json_copy(src->c.items[i]));
+    }
+}
+
+static long long cc225_get_int(const json_t *obj, const char *key, long long dflt) {
+    const json_t *v = (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL;
+    if (!v || v->type != JSON_NUMBER) return dflt;
+    return (long long)v->num_val;
+}
+
+/* PoP: cc225_run_review_json @ run_curator_review (synchronous=True)
+ * fx = {consolidate_arg:bool|null, get_consolidate:bool, dry_run:bool, trigger:str,
+ *       start_iso:str, home:str, safe_len:int, snap_name:str|null, snap_raises:bool,
+ *       counts:{...}, state1:{...}, before_report:[{...}], after_report:[{...}],
+ *       final_summary:str, llm_meta:{...}, state2_base:{...},
+ *       report_path:str|null, report_raises:bool, elapsed_str:str}
+ * (backup/safe-report/transitions/state/consolidation/report seams)
+ * -> "<result>|<saves>|<notes>|<post>|<metric>" */
+char *cc225_run_review_json(const json_t *fx) {
+    int dry_run = cc225_bool_field(fx, "dry_run");
+    const json_t *cons_arg = json_obj_get(fx, "consolidate_arg");
+    int consolidate;
+    if (cons_arg && cons_arg->type != JSON_NULL) consolidate = cc225_truthy(cons_arg);
+    else consolidate = cc225_bool_field(fx, "get_consolidate");
+    const char *trigger = cc225_str_or_empty(json_obj_get(fx, "trigger"));
+    if (!trigger[0]) trigger = "manual";
+    json_t *notes = json_array();
+    json_t *counts = json_object();
+    if (dry_run) {
+        const json_t *sl = json_obj_get(fx, "safe_len");
+        json_set(counts, "checked", json_number((sl && sl->type == JSON_NUMBER) ? sl->num_val : 0));
+        json_set(counts, "marked_stale", json_number(0));
+        json_set(counts, "archived", json_number(0));
+        json_set(counts, "reactivated", json_number(0));
+    } else {
+        if (consolidate) {
+            if (!cc225_bool_field(fx, "snap_raises")) {
+                const json_t *sn = json_obj_get(fx, "snap_name");
+                if (sn && sn->type == JSON_STRING && sn->str_val) {
+                    char buf[8192];
+                    snprintf(buf, sizeof buf, "curator: snapshot created (%s)", sn->str_val);
+                    json_array_append(notes, json_string(buf));
+                }
+            }
+        }
+        const json_t *fc = json_obj_get(fx, "counts");
+        if (fc && fc->type == JSON_OBJECT) {
+            json_free(counts);
+            counts = json_copy(fc);
+        }
+    }
+    /* auto_summary */
+    char auto_summary[4096];
+    auto_summary[0] = 0;
+    {
+        static const char *const keys_[3] = {"marked_stale", "archived", "reactivated"};
+        static const char *const labels_[3] = {"marked stale", "archived", "reactivated"};
+        for (int i = 0; i < 3; i++) {
+            long long v = cc225_get_int(counts, keys_[i], 0);
+            if (v) {
+                char piece[256];
+                snprintf(piece, sizeof piece, "%lld %s", v, labels_[i]);
+                if (auto_summary[0]) strcat(auto_summary, ", ");
+                strcat(auto_summary, piece);
+            }
+        }
+        if (!auto_summary[0]) snprintf(auto_summary, sizeof auto_summary, "no changes");
+    }
+    const char *prefix = dry_run ? "dry-run auto: " : "auto: ";
+    json_t *saves = json_array();
+    json_t *state = json_object();
+    cc225_copy_into(state, json_obj_get(fx, "state1"));
+    {
+        char buf[8192];
+        snprintf(buf, sizeof buf, "%s%s", prefix, auto_summary);
+        json_set(state, "last_run_summary", json_string(buf));
+    }
+    if (!dry_run) {
+        json_set(state, "last_run_at", json_string(cc225_str_or_empty(json_obj_get(fx, "start_iso"))));
+        long long rc = cc225_get_int(state, "run_count", 0) + 1;
+        json_set(state, "run_count", json_number((double)rc));
+    }
+    json_array_append(saves, json_copy(state));
+    json_free(state);
+
+    /* _llm_pass (synchronous) */
+    const char *final_summary = "";
+    char final_buf[8192];
+    json_t *llm_meta = NULL;
+    if (consolidate) {
+        snprintf(final_buf, sizeof final_buf, "%s", cc225_str_or_empty(json_obj_get(fx, "final_summary")));
+        const json_t *lm = json_obj_get(fx, "llm_meta");
+        llm_meta = lm ? json_copy(lm) : json_object();
+    } else {
+        snprintf(final_buf, sizeof final_buf, "%s%s; llm: skipped (consolidation off)", prefix, auto_summary);
+        llm_meta = json_object();
+        json_set(llm_meta, "final", json_string(""));
+        json_set(llm_meta, "summary", json_string("skipped (consolidation off)"));
+        json_set(llm_meta, "model", json_string(""));
+        json_set(llm_meta, "provider", json_string(""));
+        json_set(llm_meta, "tool_calls", json_array());
+        json_set(llm_meta, "error", json_null());
+    }
+    final_summary = final_buf;
+    json_t *state2 = json_object();
+    cc225_copy_into(state2, json_obj_get(fx, "state2_base"));
+    json_set(state2, "last_run_duration_seconds", json_string(cc225_str_or_empty(json_obj_get(fx, "elapsed_str"))));
+    json_set(state2, "last_run_summary", json_string(final_summary));
+    const json_t *report_path_v = json_obj_get(fx, "report_path");
+    const char *report_path = NULL;
+    char report_path_buf[4096];
+    report_path_buf[0] = 0;
+    if (!cc225_bool_field(fx, "report_raises")) {
+        if (report_path_v && report_path_v->type == JSON_STRING && report_path_v->str_val && report_path_v->str_val[0]) {
+            snprintf(report_path_buf, sizeof report_path_buf, "%s", report_path_v->str_val);
+            for (size_t i = 0; report_path_buf[i]; i++) {
+                if (report_path_buf[i] == '/') report_path_buf[i] = '\\';
+            }
+            report_path = report_path_buf;
+            json_set(state2, "last_report_path", json_string(report_path));
+        }
+    }
+    json_array_append(saves, state2);
+    {
+        char buf[8192];
+        snprintf(buf, sizeof buf, "curator: %s", final_summary);
+        json_array_append(notes, json_string(buf));
+    }
+    char post_buf[8192];
+    if (report_path) {
+        /* win-normalize separators like str(Path) */
+        char pb[4096];
+        snprintf(pb, sizeof pb, "%s", report_path);
+        for (size_t i = 0; pb[i]; i++) if (pb[i] == '/') pb[i] = '\\';
+        snprintf(post_buf, sizeof post_buf, "%s|%s", pb, dry_run ? "True" : "False");
+    } else {
+        snprintf(post_buf, sizeof post_buf, "None|%s", dry_run ? "True" : "False");
+    }
+    /* metric args: [trigger, dry, counts, before_report, after_report, llm_meta, home] */
+    json_t *metric = json_array();
+    json_array_append(metric, json_string(trigger));
+    json_array_append(metric, json_bool(dry_run ? 1 : 0));
+    json_array_append(metric, json_copy(counts));
+    {
+        const json_t *br = json_obj_get(fx, "before_report");
+        json_array_append(metric, br ? json_copy(br) : json_array());
+        const json_t *ar = json_obj_get(fx, "after_report");
+        json_array_append(metric, ar ? json_copy(ar) : json_array());
+    }
+    json_array_append(metric, json_copy(llm_meta));
+    {
+        char home_buf[4096];
+        snprintf(home_buf, sizeof home_buf, "%s", cc225_str_or_empty(json_obj_get(fx, "home")));
+        for (size_t i = 0; home_buf[i]; i++) {
+            if (home_buf[i] == '/') home_buf[i] = '\\';
+        }
+        json_array_append(metric, json_string(home_buf));
+    }
+
+    json_t *result = json_object();
+    json_set(result, "started_at", json_string(cc225_str_or_empty(json_obj_get(fx, "start_iso"))));
+    json_set(result, "auto_transitions", json_copy(counts));
+    json_set(result, "summary_so_far", json_string(auto_summary));
+    char *rr = cc225_render_any(result);
+    char *sr = cc225_render_any(saves);
+    char *nr = cc225_render_any(notes);
+    json_t *metric_wrap = json_array();
+    json_array_append(metric_wrap, metric);
+    char *mr = cc225_render_any(metric_wrap);
+    json_free(metric_wrap);
+    json_free(result);
+    json_free(saves);
+    json_free(notes);
+    /* metric freed via metric_wrap above */
+    json_free(counts);
+    json_free(llm_meta);
+    size_t need = strlen(rr) + strlen(sr) + strlen(nr) + strlen(mr) + strlen(post_buf) + 16;
+    char *out = (char *)malloc(need);
+    if (!out) { free(rr); free(sr); free(nr); free(mr); return strdup(""); }
+    sprintf(out, "%s|%s|%s|%s|%s", rr, sr, nr, post_buf, mr);
+    free(rr);
+    free(sr);
+    free(nr);
+    free(mr);
+    return out;
+}

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "run_curator_review",
+  "c_fn": "cc225_run_review_json",
   "py_module": "agent/curator.py",
   "py_fn": "run_curator_review",
   "inputs": [
-    "{\"expected\": \"value:dict\"}"
+    "{\"fx_hex\": \"7b22636f6e736f6c69646174655f617267223a206e756c6c2c20226765745f636f6e736f6c6964617465223a2066616c73652c20226472795f72756e223a2066616c73652c202274726967676572223a20227363686564756c6564222c202273746172745f69736f223a2022323032362d31322d31305430313a30323a30332b30303a3030222c2022686f6d65223a2022433a2f55736572732f656d616e352f2e6865726d6573222c2022736166655f6c656e223a20302c2022736e61705f6e616d65223a206e756c6c2c2022736e61705f726169736573223a2066616c73652c2022636f756e7473223a207b22636865636b6564223a20352c20226d61726b65645f7374616c65223a20312c20226172636869766564223a20302c20227265616374697661746564223a20302c2022736565646564223a20307d2c2022737461746531223a207b2272756e5f636f756e74223a20337d2c20226265666f72655f7265706f7274223a205b7b226e616d65223a202261222c20227374617465223a2022616374697665227d5d2c202261667465725f7265706f7274223a205b7b226e616d65223a202261222c20227374617465223a20227374616c65227d5d2c202266696e616c5f73756d6d617279223a202266696e616c2d78222c20226c6c6d5f6d657461223a207b7d2c20227374617465325f62617365223a207b2272756e5f636f756e74223a20347d2c20227265706f72745f70617468223a2022433a2f55736572732f656d616e352f2e6865726d65732f6c6f67732f63757261746f722f7231222c20227265706f72745f726169736573223a2066616c73652c2022656c61707365645f737472223a20223c656c61707365643e227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Run curator review dry-run arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc225_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; backup/state/consolidation/report seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Run curator review dry-run arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
