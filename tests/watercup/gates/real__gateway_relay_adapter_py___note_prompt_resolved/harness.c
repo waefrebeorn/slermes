@@ -1,50 +1,54 @@
-/* gate: _note_prompt_resolved */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <strings.h>
-#include <ctype.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);
+#include "hermes_json.h"
+
+
+extern char *cc264_note_resolved_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc264_note_resolved_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc264_note_resolved_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_note_prompt_resolved");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char pack[1024];
-        pack[0] = '\0';
-        {
-            json_t *resolved = json_obj_get(fx, "resolved");
-            long long cap = (long long)(json_obj_get(fx, "cap") && json_obj_get(fx, "cap")->type == JSON_NUMBER ? json_obj_get(fx, "cap")->num_val : 0.0);
-            const char *pid = (json_obj_get(fx, "prompt_id") && json_obj_get(fx, "prompt_id")->type == JSON_STRING ? json_obj_get(fx, "prompt_id")->str_val : NULL);
-            const char *keys[64];
-            int n = 0;
-            if (resolved && resolved->type == JSON_OBJECT)
-                for (size_t i = 0; i < resolved->c.count && n < 64; i++) keys[n++] = resolved->c.keys[i];
-            int exists = 0;
-            for (int i = 0; i < n; i++) if (pid && strcmp(keys[i], pid) == 0) exists = 1;
-            if (!exists && n < 64) keys[n++] = pid ? pid : "";
-            while (n > cap && n > 0) {
-                for (int i = 1; i < n; i++) keys[i - 1] = keys[i];
-                n--;
-            }
-            for (int i = 0; i < n; i++) {
-                if (*pack) strncat(pack, ",", sizeof(pack) - strlen(pack) - 1);
-                strncat(pack, keys[i], sizeof(pack) - strlen(pack) - 1);
-            }
-            if (!*pack) snprintf(pack, sizeof(pack), "none");
-        }
-        WCUP_VALSTR(pack);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_note_prompt_resolved");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

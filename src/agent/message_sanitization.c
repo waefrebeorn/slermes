@@ -27192,3 +27192,159 @@ char *cc263_pop_prompt_json(const json_t *fx) {
     free(rr);
     return out;
 }
+
+/* ---- batch264: relay prompt mint/metadata/note ---- */
+
+static int cc264_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc264_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc264_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc264_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc264_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc264_mint_prompt_json @ _mint_prompt
+ * fx = {kind:str, state:{}, timeout_s:float, nonce:str, hex:str, now:float,
+ *       seed_pending:{id:{expires_at:float,...}}}
+ * (secrets/time seams) -> "<prompt_id>|<pending dumps after sweep>" */
+char *cc264_mint_prompt_json(const json_t *fx) {
+    const char *nonce = cc264_str_or_empty(json_obj_get(fx, "nonce"));
+    const char *hex = cc264_str_or_empty(json_obj_get(fx, "hex"));
+    const json_t *now_v = json_obj_get(fx, "now");
+    const json_t *to_v = json_obj_get(fx, "timeout_s");
+    double now_d = (now_v && now_v->type == JSON_NUMBER) ? now_v->num_val : 0.0;
+    double to_d = (to_v && to_v->type == JSON_NUMBER) ? to_v->num_val : 3600.0;
+    char pid[8192];
+    snprintf(pid, sizeof pid, "%s.%s", nonce, hex);
+    json_t *pending = json_object();
+    const json_t *seed = json_obj_get(fx, "seed_pending");
+    if (seed && seed->type == JSON_OBJECT) {
+        for (size_t i = 0; i < seed->c.count; i++) {
+            json_set(pending, seed->c.keys[i], json_copy(seed->c.items[i]));
+        }
+    }
+    json_t *entry = json_object();
+    const json_t *state = json_obj_get(fx, "state");
+    if (state && state->type == JSON_OBJECT) {
+        for (size_t i = 0; i < state->c.count; i++) {
+            json_set(entry, state->c.keys[i], json_copy(state->c.items[i]));
+        }
+    }
+    json_set(entry, "kind", json_string(cc264_str_or_empty(json_obj_get(fx, "kind"))));
+    {
+        char fbuf[64];
+        cc264_float_str(fbuf, sizeof fbuf, now_d + to_d);
+        json_set(entry, "expires_at", json_number(strtod(fbuf, NULL)));
+    }
+    json_set(pending, pid, entry);
+    /* sweep expired (insertion order preserved by json lib object array) */
+    for (size_t i = 0; i < pending->c.count;) {
+        const json_t *v = pending->c.items[i];
+        double exp_d = 0.0;
+        if (v && v->type == JSON_OBJECT) {
+            const json_t *e = json_obj_get(v, "expires_at");
+            if (e && e->type == JSON_NUMBER) exp_d = e->num_val;
+        }
+        if (exp_d < now_d) {
+            json_object_del(pending, pending->c.keys[i]);
+        } else {
+            i++;
+        }
+    }
+    char *pr = cc264_render_any(pending);
+    json_free(pending);
+    char *out = (char *)malloc(strlen(pid) + strlen(pr) + 4);
+    if (!out) { free(pr); return strdup(""); }
+    sprintf(out, "%s|%s", pid, pr);
+    free(pr);
+    return out;
+}
+
+/* PoP: cc264_prompt_meta_json @ _prompt_reply_metadata fx={thread_id:any} */
+char *cc264_prompt_meta_json(const json_t *fx) {
+    json_t *meta = json_object();
+    json_set(meta, "_interim_send", json_bool(1));
+    const json_t *tid = json_obj_get(fx, "thread_id");
+    if (cc264_truthy(tid)) {
+        char buf[8192];
+        if (tid->type == JSON_STRING) snprintf(buf, sizeof buf, "%s", tid->str_val ? tid->str_val : "");
+        else if (tid->type == JSON_NUMBER) {
+            long long iv = (long long)tid->num_val;
+            if ((double)iv == tid->num_val) snprintf(buf, sizeof buf, "%lld", iv);
+            else snprintf(buf, sizeof buf, "%.17g", tid->num_val);
+        } else if (tid->type == JSON_BOOL) snprintf(buf, sizeof buf, "%s", tid->bool_val ? "True" : "False");
+        else snprintf(buf, sizeof buf, "None");
+        json_set(meta, "thread_id", json_string(buf));
+    }
+    char *r = cc264_render_any(meta);
+    json_free(meta);
+    return r;
+}
+
+/* PoP: cc264_note_resolved_json @ _note_prompt_resolved
+ * fx = {prompt_id:any, now:float, seed_keys:[str]} (cap 256)
+ * -> remaining keys dumps */
+char *cc264_note_resolved_json(const json_t *fx) {
+    json_t *keys = json_array();
+    const json_t *seed = json_obj_get(fx, "seed_keys");
+    if (seed && seed->type == JSON_ARRAY) {
+        for (size_t i = 0; i < seed->c.count; i++) json_array_append(keys, json_copy(seed->c.items[i]));
+    }
+    char pid_buf[8192];
+    {
+        const json_t *pv = json_obj_get(fx, "prompt_id");
+        if (pv && pv->type == JSON_STRING) snprintf(pid_buf, sizeof pid_buf, "%s", pv->str_val ? pv->str_val : "");
+        else if (pv && pv->type == JSON_NUMBER) {
+            long long iv = (long long)pv->num_val;
+            if ((double)iv == pv->num_val) snprintf(pid_buf, sizeof pid_buf, "%lld", iv);
+            else snprintf(pid_buf, sizeof pid_buf, "%.17g", pv->num_val);
+        } else snprintf(pid_buf, sizeof pid_buf, "None");
+    }
+    int exists = 0;
+    for (size_t i = 0; i < keys->c.count; i++) {
+        if (keys->c.items[i]->str_val && strcmp(keys->c.items[i]->str_val, pid_buf) == 0) { exists = 1; break; }
+    }
+    if (!exists) json_array_append(keys, json_string(pid_buf));
+    while (keys->c.count > 256) {
+        json_free(keys->c.items[0]);
+        memmove(&keys->c.items[0], &keys->c.items[1], (keys->c.count - 1) * sizeof(json_t *));
+        keys->c.count--;
+    }
+    char *r = cc264_render_any(keys);
+    json_free(keys);
+    return r;
+}

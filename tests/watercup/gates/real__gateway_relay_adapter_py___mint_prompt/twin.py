@@ -1,43 +1,35 @@
-"""twin for gateway/relay/adapter.py:_mint_prompt."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch264:RelayAdapter._mint_prompt.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "_mint_prompt"
-    C_FN = "_mint_prompt"
+    PY_MODULE = 'gateway/relay/adapter.py'
+    PY_FN = 'RelayAdapter._mint_prompt'
+    C_FN = 'cc264_mint_prompt_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import time as _time
-        import secrets as _secrets
-        R = object.__new__(_Sub)
-        R._prompt_owner_nonce = fx.get("nonce")
-        R._pending_prompts = {k: dict(v) for k, v in (fx.get("pending") or {}).items()}
-        saved_time = _time.time
-        saved_hex = _secrets.token_hex
+        import types as _types, copy as _copy
+        _Sub = type('Sub', (mod.RelayAdapter,), {})
+        _obj = _Sub.__new__(_Sub)
+        import secrets as _secrets, time as _time, json as _j
+        _obj._prompt_owner_nonce = fx.get('nonce') or ''
+        _obj._pending_prompts = _copy.deepcopy(fx.get('seed_pending') or {})
+        _o1 = _secrets.token_hex
+        _secrets.token_hex = lambda n=4: fx.get('hex') or ''
+        _o2 = _time.time
+        _time.time = lambda: float(fx.get('now') or 0)
         try:
-            _time.time = lambda: float(fx.get("now") or 0)
-            _secrets.token_hex = lambda n: fx.get("token_hex") or "deadbeef"
-            pid = R._mint_prompt(fx.get("kind") or "approval", dict(fx.get("state") or {}), float(fx.get("timeout_s") or 3600.0))
-            st = R._pending_prompts.get(pid) or {}
-            return "%s|%s|%d" % (pid, st.get("expires_at"), len(R._pending_prompts))
+            _pid = _obj._mint_prompt(fx.get('kind') or '', _copy.deepcopy(fx.get('state') or {}), float(fx.get('timeout_s') or 3600.0))
+            return f"{_pid}|{_j.dumps(_obj._pending_prompts, sort_keys=True)}"
         finally:
-            _time.time = saved_time
-            _secrets.token_hex = saved_hex
+            _secrets.token_hex = _o1
+            _time.time = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

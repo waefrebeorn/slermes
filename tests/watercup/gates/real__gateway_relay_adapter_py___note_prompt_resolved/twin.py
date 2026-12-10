@@ -1,42 +1,31 @@
-"""twin for gateway/relay/adapter.py:_note_prompt_resolved."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch264:RelayAdapter._note_prompt_resolved.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/adapter.py"
-    PY_FN = "_note_prompt_resolved"
-    C_FN = "_note_prompt_resolved"
+    PY_MODULE = 'gateway/relay/adapter.py'
+    PY_FN = 'RelayAdapter._note_prompt_resolved'
+    C_FN = 'cc264_note_resolved_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.RelayAdapter):
-            pass
-        import time as _time
-        R = object.__new__(_Sub)
-        R._resolved_prompts = dict(fx.get("resolved") or {})
-        saved_cap = getattr(mod, "_RESOLVED_PROMPT_MEMORY", None)
-        saved_time = _time.time
+        import types as _types, copy as _copy
+        _Sub = type('Sub', (mod.RelayAdapter,), {})
+        _obj = _Sub.__new__(_Sub)
+        import time as _time, json as _j
+        _obj._resolved_prompts = {k: 0.0 for k in (fx.get('seed_keys') or [])}
+        _o1 = _time.time
+        _time.time = lambda: float(fx.get('now') or 0)
         try:
-            if saved_cap is not None:
-                mod._RESOLVED_PROMPT_MEMORY = int(fx.get("cap") or 2)
-            _time.time = lambda: 1000.0
-            R._note_prompt_resolved(fx.get("prompt_id") or "")
-            return ",".join(R._resolved_prompts.keys()) or "none"
+            _obj._note_prompt_resolved(fx.get('prompt_id'))
+            return _j.dumps(list(_obj._resolved_prompts.keys()), sort_keys=True)
         finally:
-            _time.time = saved_time
-            if saved_cap is not None:
-                mod._RESOLVED_PROMPT_MEMORY = saved_cap
+            _time.time = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
