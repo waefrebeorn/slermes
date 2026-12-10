@@ -1,36 +1,33 @@
-"""twin for gateway/status.py:_utc_now_iso."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch309:_utc_now_iso.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_utc_now_iso"
-    C_FN = "_utc_now_iso"
+    PY_MODULE = 'gateway/status.py'
+    PY_FN = '_utc_now_iso'
+    C_FN = 'cc309_utc_now_iso_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        from datetime import datetime as _dt, timezone as _tz
-        saved_dt = mod.datetime
-        class _FakeDt:
+        import datetime as _dt
+        _real = _dt.datetime
+        class _FakeDT(_real):
             @classmethod
             def now(cls, tz=None):
-                return _dt(2026, 1, 2, 3, 4, 5, tzinfo=_tz.utc)
+                return _real.fromisoformat(fx.get('iso') or '')
+        _o1 = getattr(mod, 'datetime', None)
+        if _o1 is not None:
+            mod.datetime = _FakeDT
         try:
-            mod.datetime = _FakeDt
-            return self._fn()
+            return mod._utc_now_iso()
         finally:
-            mod.datetime = saved_dt
+            if _o1 is not None:
+                mod.datetime = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -32120,3 +32120,109 @@ char *cc308_bundled_dir_json(const json_t *fx) {
     sprintf(out, "%s\\plugins", root_buf);
     return out;
 }
+
+/* ---- batch309: gateway status paths ---- */
+
+static const char *cc309_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc309_win(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+}
+
+static void cc309_win_trim(char *out, size_t cap, const char *s) {
+    cc309_win(out, cap, s);
+    size_t n = strlen(out);
+    while (n > 0 && out[n - 1] == '\\') out[--n] = 0;
+}
+
+/* PoP: cc309_pid_path_json @ _get_pid_path fx={home:str} (process-home seam) */
+char *cc309_pid_path_json(const json_t *fx) {
+    char home_buf[8192];
+    cc309_win_trim(home_buf, sizeof home_buf, cc309_str_or_empty(json_obj_get(fx, "home")));
+    char *out = (char *)malloc(strlen(home_buf) + 16);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\gateway.pid", home_buf);
+    return out;
+}
+
+/* PoP: cc309_gateway_lock_path_json @ _get_gateway_lock_path
+ * fx = {home:str, pid_path:str|null} */
+char *cc309_gateway_lock_path_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "pid_path");
+    char base[8192];
+    if (pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0]) {
+        cc309_win(base, sizeof base, pv->str_val);
+    } else {
+        char *pp = cc309_pid_path_json(fx);
+        snprintf(base, sizeof base, "%s", pp);
+        free(pp);
+    }
+    char *out = strdup(base);
+    if (!out) return strdup("");
+    char *sep = strrchr(out, '\\');
+    if (sep) strcpy(sep + 1, "gateway.lock");
+    return out;
+}
+
+/* PoP: cc309_runtime_status_path_json @ _get_runtime_status_path fx={home:str} */
+char *cc309_runtime_status_path_json(const json_t *fx) {
+    char home_buf[8192];
+    cc309_win_trim(home_buf, sizeof home_buf, cc309_str_or_empty(json_obj_get(fx, "home")));
+    char *out = (char *)malloc(strlen(home_buf) + 32);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\gateway_state.json", home_buf);
+    return out;
+}
+
+/* PoP: cc309_lock_dir_json @ _get_lock_dir
+ * fx = {override:str|null, xdg_state:str|null, home_dir:str} (env/home seams) */
+char *cc309_lock_dir_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "override");
+    const char *override_v = (ov && ov->type == JSON_STRING && ov->str_val) ? ov->str_val : NULL;
+    char buf[8192];
+    if (override_v && override_v[0]) {
+        cc309_win(buf, sizeof buf, override_v);
+        return strdup(buf);
+    }
+    const json_t *xv = json_obj_get(fx, "xdg_state");
+    const char *xdg = (xv && xv->type == JSON_STRING && xv->str_val) ? xv->str_val : "";
+    int is_abs = xdg[0] && ((xdg[0] >= 'A' && xdg[0] <= 'Z') || (xdg[0] >= 'a' && xdg[0] <= 'z')) && xdg[1] == ':';
+    if (xdg[0] == '\\' || xdg[0] == '/') is_abs = 1;
+    if (is_abs) {
+        char xb[8192];
+        cc309_win_trim(xb, sizeof xb, xdg);
+        char *out = (char *)malloc(strlen(xb) + 32);
+        if (!out) return strdup("");
+        sprintf(out, "%s\\hermes\\gateway-locks", xb);
+        return out;
+    }
+    char hb[8192];
+    cc309_win_trim(hb, sizeof hb, cc309_str_or_empty(json_obj_get(fx, "home_dir")));
+    char *out = (char *)malloc(strlen(hb) + 48);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\.local\\state\\hermes\\gateway-locks", hb);
+    return out;
+}
+
+/* PoP: cc309_profile_name_json @ _profile_name_for_home fx={profile_home:str} */
+char *cc309_profile_name_json(const json_t *fx) {
+    char buf[8192];
+    cc309_win(buf, sizeof buf, cc309_str_or_empty(json_obj_get(fx, "profile_home")));
+    size_t n = strlen(buf);
+    while (n > 0 && buf[n - 1] == '\\') buf[--n] = 0;
+    char *last_sep = strrchr(buf, '\\');
+    if (!last_sep) return strdup("None");
+    *last_sep = 0;
+    char *parent_sep = strrchr(buf, '\\');
+    const char *parent_name = parent_sep ? parent_sep + 1 : buf;
+    if (strcmp(parent_name, "profiles") != 0) return strdup("None");
+    return strdup(last_sep + 1);
+}
+
+/* PoP: cc309_utc_now_iso_json @ _utc_now_iso fx={iso:str} (datetime seam) */
+char *cc309_utc_now_iso_json(const json_t *fx) {
+    return strdup(cc309_str_or_empty(json_obj_get(fx, "iso")));
+}

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_runtime_status_path",
+  "c_fn": "cc309_runtime_status_path_json",
   "py_module": "gateway/status.py",
   "py_fn": "_get_runtime_status_path",
   "inputs": [
-    "{\"home\": \"/home/u/.hermes\"}"
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f55736572732f752f2e6865726d6573222c20227069645f70617468223a206e756c6c2c20226f76657272696465223a206e756c6c2c20227864675f7374617465223a2022433a2f7374617465222c2022686f6d655f646972223a2022433a2f55736572732f75222c202270726f66696c655f686f6d65223a2022433a2f55736572732f752f2e6865726d65732f70726f66696c65732f776f726b222c202269736f223a2022323032362d31322d31305431323a30303a30302b30303a3030227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Runtime status path under process home.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc309_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/env/datetime seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

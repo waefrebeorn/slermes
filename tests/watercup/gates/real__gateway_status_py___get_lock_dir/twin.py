@@ -1,44 +1,43 @@
-"""twin for gateway/status.py:_get_lock_dir."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch309:_get_lock_dir.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_get_lock_dir"
-    C_FN = "_get_lock_dir"
+    PY_MODULE = 'gateway/status.py'
+    PY_FN = '_get_lock_dir'
+    C_FN = 'cc309_lock_dir_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import os as _os
-        saved = {k: _os.environ.get(k) for k in ("HERMES_GATEWAY_LOCK_DIR", "XDG_STATE_HOME", "HOME", "USERPROFILE")}
+        import os as _os, pathlib as _pl
+        _saved_env = {}
+        for _k in ('HERMES_GATEWAY_LOCK_DIR', 'XDG_STATE_HOME'):
+            _saved_env[_k] = _os.environ.get(_k)
+        if fx.get('override') is None:
+            _os.environ.pop('HERMES_GATEWAY_LOCK_DIR', None)
+        else:
+            _os.environ['HERMES_GATEWAY_LOCK_DIR'] = fx.get('override')
+        if fx.get('xdg_state') is None:
+            _os.environ.pop('XDG_STATE_HOME', None)
+        else:
+            _os.environ['XDG_STATE_HOME'] = fx.get('xdg_state')
+        _o1 = getattr(_pl.Path, 'home', None)
+        _pl.Path.home = classmethod(lambda cls: _pl.Path(fx.get('home_dir') or ''))
         try:
-            for k in saved:
-                _os.environ.pop(k, None)
-            if fx.get("override"):
-                _os.environ["HERMES_GATEWAY_LOCK_DIR"] = fx.get("override")
-            if fx.get("xdg_state_home") is not None:
-                _os.environ["XDG_STATE_HOME"] = fx.get("xdg_state_home")
-            _os.environ["HOME"] = fx.get("home") or "/home/u"
-            _os.environ["USERPROFILE"] = fx.get("home") or "/home/u"
-            r = self._fn()
-            return str(r).replace("\\", "/")
+            return str(mod._get_lock_dir())
         finally:
-            for k in saved:
-                _os.environ.pop(k, None)
-            for k, v in saved.items():
-                if v is not None:
-                    _os.environ[k] = v
+            if _o1 is not None:
+                _pl.Path.home = _o1
+            for _k, _v in _saved_env.items():
+                if _v is None:
+                    _os.environ.pop(_k, None)
+                else:
+                    _os.environ[_k] = _v
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

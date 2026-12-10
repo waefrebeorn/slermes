@@ -1,27 +1,22 @@
-"""twin for gateway/status.py:_profile_name_for_home."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch309:_profile_name_for_home.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_profile_name_for_home"
-    C_FN = "_profile_name_for_home"
+    PY_MODULE = 'gateway/status.py'
+    PY_FN = '_profile_name_for_home'
+    C_FN = 'cc309_profile_name_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        from pathlib import Path as _P
-        r = self._fn(_P("/x/" + (fx.get("path") or "")))
-        return r if r else "none"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import pathlib as _pl
+        _r = mod._profile_name_for_home(_pl.Path(fx.get('profile_home') or ''))
+        return str(_r) if _r is not None else 'None'
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
