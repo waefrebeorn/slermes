@@ -1,33 +1,26 @@
-"""twin for agent/models_dev.py:_default_override_context."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch114:_default_override_context.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_default_override_context"
-    C_FN = "_default_override_context"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_default_override_context'
+    C_FN = 'cc114_default_override_context_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_def = getattr(mod, "_default_model_override", None)
+        import copy as _copy
+        _o1 = mod._default_model_override
+        mod._default_model_override = lambda provider, config=None, override_provider=None: _copy.deepcopy(fx.get('default'))
         try:
-            if saved_def is not None:
-                mod._default_model_override = lambda provider: fx.get("default") or {"context_window": 999}
-            return str(self._fn(fx.get("provider") or "p1"))
+            return str(mod._default_override_context('p'))
         finally:
-            if saved_def is not None:
-                mod._default_model_override = saved_def
+            mod._default_model_override = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

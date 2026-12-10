@@ -3,14 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_provider_override_section",
+  "c_fn": "cc114_provider_section_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_provider_override_section",
   "inputs": [
-    "{\"provider\": \"p1\", \"overrides\": {\"p1\": {\"m1\": {}}}, \"expected\": \"count:1\"}"
+    "{\"fx_hex\": \"7b2270726f7669646572223a2022206f70656e616920222c20226f7665727269646573223a207b226f70656e6169223a207b226770742d35223a207b2278223a20317d7d7d2c20226d6465765f6964223a206e756c6c2c20226865726d65735f696473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a2022636f646578222c20226f7665727269646573223a207b226f70656e6169223a207b226770742d35223a207b2278223a20327d7d7d2c20226d6465765f6964223a20226f70656e6169222c20226865726d65735f696473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226f70656e6169222c20226f7665727269646573223a207b22636f646578223a207b2279223a20317d7d2c20226d6465765f6964223a206e756c6c2c20226865726d65735f696473223a205b22636f646578222c20226f74686572225d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226e6f7065222c20226f7665727269646573223a207b226f70656e6169223a207b7d7d2c20226d6465765f6964223a206e756c6c2c20226865726d65735f696473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a2022222c20226f7665727269646573223a207b226f70656e6169223a207b7d7d2c20226d6465765f6964223a206e756c6c2c20226865726d65735f696473223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226f70656e6169222c20226f7665727269646573223a207b7d2c20226d6465765f6964223a206e756c6c2c20226865726d65735f696473223a205b5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Provider override section primed-overrides arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc114_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; load/alias/explicit seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Provider override section primed-overrides arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

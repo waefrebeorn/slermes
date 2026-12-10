@@ -3591,3 +3591,74 @@ char *cc113_override_for_json(const json_t *fx) {
     if (dflt && dflt->type == JSON_OBJECT) return cc113_render_or_none(dflt);
     return strdup("None");
 }
+
+/* ---- batch114: provider section + override context ---- */
+
+/* PoP: cc114_provider_section_json @ _provider_override_section
+ * fx = {provider:any, overrides:{...}, mdev_id:str|null, hermes_ids:[...]} (seams) */
+char *cc114_provider_section_json(const json_t *fx) {
+    const json_t *overrides = json_obj_get(fx, "overrides");
+    const json_t *pv = json_obj_get(fx, "provider");
+    char *provider_key = cc113_strip_dup((pv && pv->type == JSON_STRING) ? pv->str_val : "");
+    int overrides_empty = !overrides || overrides->type == JSON_NULL ||
+        (overrides->type == JSON_OBJECT && overrides->c.count == 0) ||
+        (overrides->type == JSON_STRING && (!overrides->str_val || !overrides->str_val[0])) ||
+        (overrides->type == JSON_ARRAY && overrides->c.count == 0);
+    const json_t *result = NULL;
+    if (!overrides_empty && provider_key[0] && overrides->type == JSON_OBJECT) {
+        /* candidate 0: provider_key */
+        const json_t *sec = json_obj_get(overrides, provider_key);
+        if (sec && sec->type == JSON_OBJECT) result = sec;
+        /* candidate 1: models_dev_id_for(provider_key) */
+        if (!result) {
+            const json_t *mv = json_obj_get(fx, "mdev_id");
+            if (mv && mv->type == JSON_STRING && mv->str_val && mv->str_val[0]) {
+                sec = json_obj_get(overrides, mv->str_val);
+                if (sec && sec->type == JSON_OBJECT) result = sec;
+            }
+        }
+        /* candidates 2..: _models_dev_to_hermes_ids(provider_key) */
+        if (!result) {
+            const json_t *ids = json_obj_get(fx, "hermes_ids");
+            if (ids && ids->type == JSON_ARRAY) {
+                for (size_t i = 0; i < ids->c.count; i++) {
+                    const json_t *iv = ids->c.items[i];
+                    if (!iv || iv->type != JSON_STRING || !iv->str_val || !iv->str_val[0]) continue;
+                    sec = json_obj_get(overrides, iv->str_val);
+                    if (sec && sec->type == JSON_OBJECT) { result = sec; break; }
+                }
+            }
+        }
+    }
+    free(provider_key);
+    if (!result) return strdup("None");
+    return cc113_render_or_none(result);
+}
+
+/* PoP: cc114_override_context_json @ _override_context_window
+ * fx = {explicit:{...}|null} (_explicit_model_override seam) */
+char *cc114_override_context_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "explicit");
+    if (!ov || ov->type == JSON_NULL) return strdup("None");
+    long long val = 0;
+    if (cc112_override_int_val(ov, "context_window", &val)) {
+        char buf[32];
+        snprintf(buf, sizeof buf, "%lld", val);
+        return strdup(buf);
+    }
+    return strdup("None");
+}
+
+/* PoP: cc114_default_override_context_json @ _default_override_context
+ * fx = {default:{...}|null} (_default_model_override seam) */
+char *cc114_default_override_context_json(const json_t *fx) {
+    const json_t *dflt = json_obj_get(fx, "default");
+    if (!dflt || dflt->type == JSON_NULL) return strdup("None");
+    long long val = 0;
+    if (cc112_override_int_val(dflt, "context_window", &val)) {
+        char buf[32];
+        snprintf(buf, sizeof buf, "%lld", val);
+        return strdup(buf);
+    }
+    return strdup("None");
+}

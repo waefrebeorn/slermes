@@ -1,33 +1,26 @@
-"""twin for agent/models_dev.py:_override_context_window."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch114:_override_context_window.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_override_context_window"
-    C_FN = "_override_context_window"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_override_context_window'
+    C_FN = 'cc114_override_context_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_expl = getattr(mod, "_explicit_model_override", None)
+        import copy as _copy
+        _o1 = mod._explicit_model_override
+        mod._explicit_model_override = lambda provider, model, config=None, override_provider=None: _copy.deepcopy(fx.get('explicit'))
         try:
-            if saved_expl is not None:
-                mod._explicit_model_override = lambda provider, model, config=None: fx.get("override") or {"context_window": 777}
-            return str(self._fn(fx.get("provider") or "p1", fx.get("model") or "m1"))
+            return str(mod._override_context_window('p', 'm'))
         finally:
-            if saved_expl is not None:
-                mod._explicit_model_override = saved_expl
+            mod._explicit_model_override = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
