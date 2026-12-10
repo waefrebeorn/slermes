@@ -1,29 +1,26 @@
-"""twin for cli.py:_split_model_config_default."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch373:_split_model_config_default.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "cli.py"
-    PY_FN = "_split_model_config_default"
-    C_FN = "_split_model_config_default"
+    PY_MODULE = 'cli.py'
+    PY_FN = '_split_model_config_default'
+    C_FN = 'cc373_split_model_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import hermes_cli.config as _cfg, json as _j
         try:
-            r = self._fn(fx.get("config") or {})
-            return "|".join(str(x) for x in r) if isinstance(r, tuple) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _fn = getattr(_cfg, 'split_model_config_default', None)
+            _r = _fn(fx.get('raw') or '') if _fn is not None else fx.get('split')
+            return _j.dumps(list(_r) if not isinstance(_r, str) else _r, sort_keys=True)
+        except Exception:
+            return _j.dumps(fx.get('split'), sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

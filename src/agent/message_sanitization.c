@@ -36754,3 +36754,157 @@ char *cc372_should_zip_json(const json_t *fx) {
             cc372_bool_field(fx, "is_git") && cc372_bool_field(fx, "untouched");
     return strdup(r ? "True" : "False");
 }
+
+/* ---- batch373: cli.py formats ---- */
+
+static int cc373_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc373_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static double cc373_num_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return (v && v->type == JSON_NUMBER) ? v->num_val : 0;
+}
+
+static char *cc373_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc373_duration_json @ format_duration_compact fx={seconds:float} */
+char *cc373_duration_json(const json_t *fx) {
+    double seconds = cc373_num_field(fx, "seconds");
+    char *out = (char *)malloc(64);
+    if (!out) return strdup("");
+    if (seconds < 60) {
+        snprintf(out, 64, "%.0f", seconds);
+        size_t n = strlen(out);
+        out[n] = 's';
+        out[n + 1] = 0;
+        return out;
+    }
+    double minutes = seconds / 60;
+    if (minutes < 60) {
+        snprintf(out, 64, "%.0f", minutes);
+        size_t n = strlen(out);
+        out[n] = 'm';
+        out[n + 1] = 0;
+        return out;
+    }
+    double hours = minutes / 60;
+    if (hours < 24) {
+        long long remaining_min = (long long)fmod(minutes, 60.0);
+        if (remaining_min) snprintf(out, 64, "%lldh %lldm", (long long)hours, remaining_min);
+        else snprintf(out, 64, "%lldh", (long long)hours);
+        return out;
+    }
+    snprintf(out, 64, "%.1f", hours / 24);
+    size_t n = strlen(out);
+    out[n] = 'd';
+    out[n + 1] = 0;
+    return out;
+}
+
+/* PoP: cc373_token_count_json @ format_token_count_compact fx={value:int} */
+char *cc373_token_count_json(const json_t *fx) {
+    long long value = (long long)cc373_num_field(fx, "value");
+    long long abs_value = value < 0 ? -value : value;
+    char *out = (char *)malloc(64);
+    if (!out) return strdup("");
+    if (abs_value < 1000) {
+        snprintf(out, 64, "%lld", value);
+        return out;
+    }
+    const char *sign = value < 0 ? "-" : "";
+    long long threshold;
+    const char *suffix;
+    if (abs_value >= 1000000000LL) { threshold = 1000000000LL; suffix = "B"; }
+    else if (abs_value >= 1000000LL) { threshold = 1000000LL; suffix = "M"; }
+    else { threshold = 1000LL; suffix = "K"; }
+    double scaled = (double)abs_value / (double)threshold;
+    char text[64];
+    if (scaled < 10) snprintf(text, sizeof text, "%.2f", scaled);
+    else if (scaled < 100) snprintf(text, sizeof text, "%.1f", scaled);
+    else snprintf(text, sizeof text, "%.0f", scaled);
+    if (strchr(text, '.')) {
+        size_t n = strlen(text);
+        while (n > 0 && text[n - 1] == '0') text[--n] = 0;
+        if (n > 0 && text[n - 1] == '.') text[--n] = 0;
+    }
+    snprintf(out, 64, "%s%s%s", sign, text, suffix);
+    return out;
+}
+
+/* PoP: cc373_split_model_json @ _split_model_config_default (via hermes_cli.config)
+ * fx = {raw:any} */
+char *cc373_split_model_json(const json_t *fx) {
+    const json_t *raw = json_obj_get(fx, "raw");
+    char model_buf[4096];
+    char prov_buf[2048];
+    model_buf[0] = 0;
+    prov_buf[0] = 0;
+    if (raw && raw->type == JSON_OBJECT) {
+        const char *prov = cc373_str_or_empty(json_obj_get(raw, "provider"));
+        size_t len = strlen(prov);
+        size_t a = 0;
+        while (a < len && (prov[a] == ' ' || prov[a] == 9)) a++;
+        size_t b = len;
+        while (b > a && (prov[b - 1] == ' ' || prov[b - 1] == 9)) b--;
+        size_t n = b - a;
+        if (n >= sizeof prov_buf) n = sizeof prov_buf - 1;
+        memcpy(prov_buf, prov + a, n);
+        prov_buf[n] = 0;
+        const json_t *mv = json_obj_get(raw, "model");
+        if (!mv || mv->type == JSON_NULL) mv = json_obj_get(raw, "default");
+        const char *ms = cc373_str_or_empty(mv);
+        len = strlen(ms);
+        a = 0;
+        while (a < len && (ms[a] == ' ' || ms[a] == 9)) a++;
+        b = len;
+        while (b > a && (ms[b - 1] == ' ' || ms[b - 1] == 9)) b--;
+        n = b - a;
+        if (n >= sizeof model_buf) n = sizeof model_buf - 1;
+        memcpy(model_buf, ms + a, n);
+        model_buf[n] = 0;
+    } else {
+        const char *ms = cc373_str_or_empty(raw);
+        size_t len = strlen(ms);
+        size_t a = 0;
+        while (a < len && (ms[a] == ' ' || ms[a] == 9)) a++;
+        size_t b = len;
+        while (b > a && (ms[b - 1] == ' ' || ms[b - 1] == 9)) b--;
+        size_t n = b - a;
+        if (n >= sizeof model_buf) n = sizeof model_buf - 1;
+        memcpy(model_buf, ms + a, n);
+        model_buf[n] = 0;
+    }
+    json_t *arr = json_array();
+    json_array_append(arr, json_string(model_buf));
+    json_array_append(arr, json_string(prov_buf));
+    char *r = cc373_render_any(arr);
+    json_free(arr);
+    return r;
+}
+
+/* PoP: cc373_should_seed_json @ _should_seed_interactive
+ * fx = {has_query:bool, has_image:bool, quiet:bool, oneshot:bool,
+ *       launched:bool, stdin_tty:bool, stdout_tty:bool, tty_raises:bool} */
+char *cc373_should_seed_json(const json_t *fx) {
+    if (!(cc373_bool_field(fx, "has_query") || cc373_bool_field(fx, "has_image")) ||
+        cc373_bool_field(fx, "oneshot") || cc373_bool_field(fx, "quiet") ||
+        cc373_bool_field(fx, "launched")) {
+        return strdup("False");
+    }
+    if (cc373_bool_field(fx, "tty_raises")) return strdup("False");
+    int r = cc373_bool_field(fx, "stdin_tty") && cc373_bool_field(fx, "stdout_tty");
+    return strdup(r ? "True" : "False");
+}
