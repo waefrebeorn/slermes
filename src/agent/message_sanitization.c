@@ -26390,3 +26390,203 @@ char *cc258_get_current_board_json(const json_t *fx) {
     }
     return strdup("default");
 }
+
+/* ---- batch259: kanban_db board-path resolver ---- */
+
+static int cc259_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc259_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc259_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc259_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc259_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc259_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc259_win(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+}
+
+/* normalize: strip+lower+validate; returns NULL if None(empty), *invalid on ValueError */
+static char *cc259_normalize(const char *s, int *invalid) {
+    *invalid = 0;
+    char *st = cc259_strip_dup(s ? s : "");
+    for (size_t i = 0; st[i]; i++) {
+        unsigned char c = (unsigned char)st[i];
+        if (c >= 'A' && c <= 'Z') st[i] = (char)(c + 32);
+    }
+    if (!st[0]) { free(st); return NULL; }
+    size_t len = strlen(st);
+    int ok = len >= 1 && len <= 64 &&
+             ((st[0] >= 'a' && st[0] <= 'z') || (st[0] >= '0' && st[0] <= '9'));
+    for (size_t i = 1; ok && i < len; i++) {
+        unsigned char c = (unsigned char)st[i];
+        ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+    }
+    if (!ok) { *invalid = 1; free(st); return NULL; }
+    return st;
+}
+
+/* explicit slug: board arg (invalid -> *invalid), else ctx override strip+normalize (invalid -> none) */
+static char *cc259_explicit_slug(const json_t *fx, int *invalid, int *present) {
+    *invalid = 0;
+    *present = 0;
+    const json_t *bv = json_obj_get(fx, "board");
+    if (bv && bv->type != JSON_NULL) {
+        *present = 1;
+        return cc259_normalize(cc259_str_or_empty(bv), invalid);
+    }
+    const json_t *cv = json_obj_get(fx, "override_ctx");
+    char *ctx = cc259_strip_dup(cc259_str_or_empty(cv));
+    if (ctx[0]) {
+        int inv = 0;
+        char *n = cc259_normalize(ctx, &inv);
+        free(ctx);
+        if (!inv && n) { *present = 1; return n; }
+        if (n) free(n);
+        return NULL;
+    }
+    free(ctx);
+    return NULL;
+}
+
+/* PoP: cc259_explicit_slug_json @ _explicit_board_slug fx={board:any, override_ctx:str|null} */
+char *cc259_explicit_slug_json(const json_t *fx) {
+    int invalid = 0, present = 0;
+    char *slug = cc259_explicit_slug(fx, &invalid, &present);
+    if (invalid) return strdup("ERROR:ValueError");
+    if (!slug) return strdup("None");
+    return slug;
+}
+
+/* PoP: cc259_intent_pinned_json @ _explicit_board_intent_pinned fx={pin_first:bool, intent_pinned:bool} */
+char *cc259_intent_pinned_json(const json_t *fx) {
+    int r = cc259_bool_field(fx, "pin_first") || cc259_bool_field(fx, "intent_pinned");
+    return strdup(r ? "True" : "False");
+}
+
+static char *cc259_board_path(const json_t *fx, const char *env_key_kind) {
+    /* env_key_kind unused: fx.env_pin carries the resolved env value */
+    int invalid = 0, present = 0;
+    char *slug = cc259_explicit_slug(fx, &invalid, &present);
+    if (invalid) return strdup("ERROR:ValueError");
+    const json_t *pin_v = json_obj_get(fx, "env_pin");
+    char *pin = cc259_strip_dup(cc259_str_or_empty(pin_v));
+    int pinned = cc259_bool_field(fx, "pin_first") || cc259_bool_field(fx, "intent_pinned");
+    char home_buf[8192];
+    cc259_win(home_buf, sizeof home_buf, cc259_str_or_empty(json_obj_get(fx, "home")));
+    size_t hl = strlen(home_buf);
+    while (hl > 0 && home_buf[hl - 1] == '\\') home_buf[--hl] = 0;
+    if (pin[0] && (!present || pinned)) {
+        char *out = strdup(pin);
+        free(pin);
+        free(slug);
+        for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+        return out;
+    }
+    free(pin);
+    const char *cur = cc259_str_or_empty(json_obj_get(fx, "current_board"));
+    const char *eff_slug = slug ? slug : cur;
+    char *out;
+    if (strcmp(eff_slug, "default") == 0) {
+        const char *parts = cc259_str_or_empty(json_obj_get(fx, "_parts"));
+        out = (char *)malloc(strlen(home_buf) + strlen(parts) + 4);
+        if (!out) { free(slug); return strdup(""); }
+        sprintf(out, "%s\\%s", home_buf, parts);
+        for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+        free(slug);
+        return out;
+    }
+    const char *leaf = cc259_str_or_empty(json_obj_get(fx, "_leaf"));
+    out = (char *)malloc(strlen(home_buf) + strlen(eff_slug) + strlen(leaf) + 32);
+    if (!out) { free(slug); return strdup(""); }
+    sprintf(out, "%s\\kanban\\boards\\%s\\%s", home_buf, eff_slug, leaf);
+    free(slug);
+    return out;
+}
+
+/* PoP: cc259_attachments_root_json @ attachments_root fx={board, env_pin, ...} */
+char *cc259_attachments_root_json(const json_t *fx) {
+    json_t *copy = json_copy(fx);
+    json_set(copy, "_parts", json_string("kanban\\attachments"));
+    json_set(copy, "_leaf", json_string("attachments"));
+    char *r = cc259_board_path(copy, "pin");
+    json_free(copy);
+    return r;
+}
+
+/* PoP: cc259_kanban_db_path_json @ kanban_db_path */
+char *cc259_kanban_db_path_json(const json_t *fx) {
+    json_t *copy = json_copy(fx);
+    json_set(copy, "_parts", json_string("kanban.db"));
+    json_set(copy, "_leaf", json_string("kanban.db"));
+    char *r = cc259_board_path(copy, "pin");
+    json_free(copy);
+    return r;
+}
+
+/* PoP: cc259_workspaces_root_json @ workspaces_root */
+char *cc259_workspaces_root_json(const json_t *fx) {
+    json_t *copy = json_copy(fx);
+    json_set(copy, "_parts", json_string("kanban\\workspaces"));
+    json_set(copy, "_leaf", json_string("workspaces"));
+    char *r = cc259_board_path(copy, "pin");
+    json_free(copy);
+    return r;
+}
+
+/* PoP: cc259_worker_logs_dir_json @ worker_logs_dir */
+char *cc259_worker_logs_dir_json(const json_t *fx) {
+    json_t *copy = json_copy(fx);
+    json_set(copy, "_parts", json_string("kanban\\logs"));
+    json_set(copy, "_leaf", json_string("logs"));
+    json_set(copy, "env_pin", json_null());
+    char *r = cc259_board_path(copy, "pin");
+    json_free(copy);
+    return r;
+}
+
+/* PoP: cc259_task_attachments_dir_json @ task_attachments_dir fx={..., task_id:str} */
+char *cc259_task_attachments_dir_json(const json_t *fx) {
+    char *base = cc259_attachments_root_json(fx);
+    if (strncmp(base, "ERROR:", 6) == 0) return base;
+    const char *tid = cc259_str_or_empty(json_obj_get(fx, "task_id"));
+    char *out = (char *)malloc(strlen(base) + strlen(tid) + 4);
+    if (!out) { free(base); return strdup(""); }
+    sprintf(out, "%s\\%s", base, tid);
+    free(base);
+    return out;
+}
+
+/* PoP: cc259_board_dir_json @ board_dir fx={board:any, home:str} */
+char *cc259_board_dir_json(const json_t *fx) {
+    const json_t *bv = json_obj_get(fx, "board");
+    int invalid = 0;
+    char *slug = cc259_normalize(cc259_str_or_empty(bv), &invalid);
+    if (invalid) return strdup("ERROR:ValueError");
+    const char *eff = slug ? slug : "default";
+    char home_buf[8192];
+    cc259_win(home_buf, sizeof home_buf, cc259_str_or_empty(json_obj_get(fx, "home")));
+    size_t hl = strlen(home_buf);
+    while (hl > 0 && home_buf[hl - 1] == '\\') home_buf[--hl] = 0;
+    char *out = (char *)malloc(strlen(home_buf) + strlen(eff) + 32);
+    if (!out) { free(slug); return strdup(""); }
+    sprintf(out, "%s\\kanban\\boards\\%s", home_buf, eff);
+    free(slug);
+    return out;
+}

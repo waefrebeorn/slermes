@@ -1,31 +1,31 @@
-'''twin for hermes_cli/kanban_db.py:board_dir.'''
+'''twin for batch259:board_dir.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/kanban_db.py"
-    PY_FN = "board_dir"
-    C_FN = "kb30_board_dir_json"
+    PY_MODULE = 'hermes_cli/kanban_db.py'
+    PY_FN = 'board_dir'
+    C_FN = 'cc259_board_dir_json'
 
     def call(self, inp, inputs, idx=0):
         import json as _json
-        import sys as _sys
-        fx = _json.loads(inp)
-        from pathlib import Path as _P
-        mod = _sys.modules.get("hermes_cli.kanban_db")
-        _orig_home = getattr(mod, "kanban_home", None)
-        if _orig_home is not None:
-            mod.kanban_home = lambda: _P(fx.get("home") or "")
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import pathlib as _pl
+        _o1 = getattr(mod, 'kanban_home', None)
+        if _o1 is not None:
+            mod.kanban_home = lambda: _pl.Path(fx.get('home') or '')
         try:
-            return str(mod.board_dir(fx.get("board")))
-        except Exception as e:
-            return "exc:%s:%s" % (type(e).__name__, e)
+            try:
+                return str(mod.board_dir(fx.get('board')))
+            except Exception as e:
+                return f"ERROR:{type(e).__name__}"
         finally:
-            if _orig_home is not None:
-                mod.kanban_home = _orig_home
+            if _o1 is not None:
+                mod.kanban_home = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
