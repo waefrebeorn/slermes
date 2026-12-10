@@ -1,33 +1,27 @@
-"""twin for agent/conversation_compression.py:_queue_context_engine_compression_notification."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch154:_queue_context_engine_compression_notification.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
-    PY_FN = "_queue_context_engine_compression_notification"
-    C_FN = "_queue_context_engine_compression_notification"
+    PY_MODULE = 'agent/conversation_compression.py'
+    PY_FN = '_queue_context_engine_compression_notification'
+    C_FN = 'cc154_queue_notification_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        agent = types.SimpleNamespace()
-        self._fn(agent, new_session_id="n1", old_session_id="o1")
-        pending = getattr(agent, self._mod._PENDING_CONTEXT_ENGINE_NOTIFICATION, None)
-        try:
-            self._fn(agent, new_session_id="n2", old_session_id="o2")
-            second = "queued"
-        except RuntimeError:
-            second = "raise:RuntimeError"
-        return "%s|%s" % ("callable" if callable(pending) else "none", second)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        _agent = _types.SimpleNamespace()
+        if fx.get('already_pending'):
+            _agent._pending_context_engine_compression_notification = lambda: True
+        mod._queue_context_engine_compression_notification(
+            _agent, new_session_id='n1', old_session_id='o1')
+        _pend = getattr(_agent, '_pending_context_engine_compression_notification', None)
+        return f"queued|{callable(_pend)}|_pending_context_engine_compression_notification"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

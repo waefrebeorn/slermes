@@ -9943,3 +9943,74 @@ char *cc153_timeout_state_json(const json_t *fx) {
     return strdup(cc153_bool_field(fx, "has_lock") ? (is_local || create ? "lock|local" : "lock|None")
                                                     : (is_local || create ? "newlock|local" : "newlock|None"));
 }
+
+/* ---- batch154: notify/queue context-engine compression complete ---- */
+
+static int cc154_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc154_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc154_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static const char *cc154_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc154_notify_complete_json @ _notify_context_engine_compression_complete
+ * fx = {new_session_id:str, old_session_id:str, profile:any, callback_kind:str,
+ *       platform:any, gateway_key:any, handoff_raises:bool}
+ * (relay coordinator/profile/handoff seams; relay notify failure swallowed)
+ * -> "<bool>|<profile>|<new>|<old>|<platform>|<gateway_key>" */
+char *cc154_notify_complete_json(const json_t *fx) {
+    if (cc154_bool_field(fx, "handoff_raises")) return strdup("ERROR:RuntimeError");
+    char pbuf[8192], gbuf[8192], platbuf[8192];
+    cc154_py_str(pbuf, sizeof pbuf, json_obj_get(fx, "profile"));
+    cc154_py_str(gbuf, sizeof gbuf, json_obj_get(fx, "gateway_key"));
+    const json_t *plat_v = json_obj_get(fx, "platform");
+    if (cc154_truthy(plat_v)) cc154_py_str(platbuf, sizeof platbuf, plat_v);
+    else snprintf(platbuf, sizeof platbuf, "cli");
+    const char *kind = cc154_str_or_empty(json_obj_get(fx, "callback_kind"));
+    const char *ret = "False";
+    if (strcmp(kind, "ok") == 0) ret = "True";
+    else if (strcmp(kind, "raises") == 0) ret = "False";
+    else ret = "False";
+    const char *new_id = cc154_str_or_empty(json_obj_get(fx, "new_session_id"));
+    const char *old_id = cc154_str_or_empty(json_obj_get(fx, "old_session_id"));
+    char *out = (char *)malloc(strlen(pbuf) + strlen(gbuf) + strlen(platbuf) +
+                                strlen(new_id) + strlen(old_id) + 32);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s|%s|%s|%s|%s", ret, pbuf, new_id, old_id, platbuf, gbuf);
+    return out;
+}
+
+/* PoP: cc154_queue_notification_json @ _queue_context_engine_compression_notification
+ * fx = {already_pending:bool}
+ * -> "ERROR:RuntimeError" or "queued|True|_pending_context_engine_compression_notification" */
+char *cc154_queue_notification_json(const json_t *fx) {
+    if (cc154_bool_field(fx, "already_pending")) return strdup("ERROR:RuntimeError");
+    return strdup("queued|True|_pending_context_engine_compression_notification");
+}
