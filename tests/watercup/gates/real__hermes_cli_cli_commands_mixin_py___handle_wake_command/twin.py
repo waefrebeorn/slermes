@@ -1,48 +1,55 @@
-"""twin for hermes_cli/cli_commands_mixin.py:_handle_wake_command."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch304:_handle_wake_command.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/cli_commands_mixin.py"
-    PY_FN = "_handle_wake_command"
-    C_FN = "_handle_wake_command"
+    PY_MODULE = 'hermes_cli/cli_commands_mixin.py'
+    PY_FN = '_handle_wake_command'
+    C_FN = 'cc304_wake_cmd_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_handle_wake_command" in vars(_v):
-                owner_cls = _v
-                break
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        calls = []
-        saved_cp = getattr(mod, "_cp", None)
-        import io as _io, contextlib as _cl
-        _buf = _io.StringIO()
-        obj = object.__new__(owner_cls)
-        obj._wake_word_active = False
-        obj._start_wake_word_listener = lambda announce=False: calls.append("start") or True
-        obj._stop_wake_word_listener = lambda announce=False: calls.append("stop")
-        obj._persist_wake_word_enabled = lambda enabled: calls.append("persist")
+        import json as _j
+        _calls = []
+        def _tk(k, **kw):
+            if kw:
+                return k + '|' + ','.join(f"{a}={b}" for a, b in kw.items())
+            return k
+        _o = {}
+        _o['t'] = getattr(mod, '_t', None)
+        if _o['t'] is not None:
+            mod._t = _tk
+        _o['cp'] = getattr(mod, '_cp', None)
+        if _o['cp'] is not None:
+            mod._cp = lambda *a: _calls.append(['cp'] + list(a))
+        _o['cmd_arg'] = getattr(mod, '_command_arg', None)
+        if _o['cmd_arg'] is not None:
+            mod._command_arg = lambda cmd, lower=False: (fx.get('arg') or '').lower() if lower else (fx.get('arg') or '')
+        class _Self(mod.CLICommandsMixin):
+            def _start_wake_word_listener(self, announce=False):
+                _calls.append(['start_listener', announce])
+                return bool(fx.get('start_ok'))
+            def _stop_wake_word_listener(self, announce=False):
+                _calls.append(['stop_listener', announce])
+            def _persist_wake_word_enabled(self, enabled):
+                _calls.append(['persist_enabled', enabled])
+        _self = _Self.__new__(_Self)
+        _self._wake_word_active = bool(fx.get('wake_active'))
         try:
-            if saved_cp is not None:
-                mod._cp = lambda *a, **kw: calls.append(a)
-            with _cl.redirect_stdout(_buf):
-                obj._handle_wake_command(fx.get("command") or "/wake bogus")
-            return "printed" if (calls or _buf.getvalue().strip()) else "silent"
+            getattr(mod.CLICommandsMixin, '_handle_wake_command')(_self, fx.get('cmd') or '')
+            return _j.dumps(_calls)
         finally:
-            if saved_cp is not None:
-                mod._cp = saved_cp
+            if _o.get('t') is not None:
+                mod._t = _o['t']
+            if _o.get('cp') is not None:
+                mod._cp = _o['cp']
+            if _o.get('cmd_arg') is not None:
+                mod._command_arg = _o['cmd_arg']
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

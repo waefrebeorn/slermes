@@ -31803,3 +31803,85 @@ char *cc303_goal_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch304: hermes_cli cli_commands_mixin voice/wake ---- */
+
+static int cc304_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc304_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc304_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc304_voice_cmd_json @ CLICommandsMixin._handle_voice_command
+ * fx = {arg:str, voice_mode:bool} (action seams) -> calls dumps */
+char *cc304_voice_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const char *arg = cc304_str_or_empty(json_obj_get(fx, "arg"));
+    const char *sub = arg[0] ? arg : (cc304_bool_field(fx, "voice_mode") ? "off" : "on");
+    const char *action = NULL;
+    if (strcmp(sub, "on") == 0) action = "enable_voice";
+    else if (strcmp(sub, "off") == 0) action = "disable_voice";
+    else if (strcmp(sub, "tts") == 0) action = "toggle_tts";
+    else if (strcmp(sub, "status") == 0) action = "show_status";
+    if (action) {
+        json_t *c = json_array();
+        json_array_append(c, json_string(action));
+        json_array_append(calls, c);
+    } else {
+        json_t *c = json_array();
+        char m1[8192];
+        snprintf(m1, sizeof m1, "voice.unknown_subcommand|subcommand=%s", sub);
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(m1));
+        json_array_append(c, json_string("voice.usage"));
+        json_array_append(calls, c);
+    }
+    char *cr = cc304_render_any(calls);
+    json_free(calls);
+    return cr;
+}
+
+/* PoP: cc304_wake_cmd_json @ CLICommandsMixin._handle_wake_command
+ * fx = {arg:str, wake_active:bool, start_ok:bool} (on branch) -> calls dumps */
+char *cc304_wake_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const char *arg = cc304_str_or_empty(json_obj_get(fx, "arg"));
+    const char *sub = arg[0] ? arg : (cc304_bool_field(fx, "wake_active") ? "off" : "on");
+    if (strcmp(sub, "on") == 0) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("start_listener"));
+        json_array_append(c, json_bool(1));
+        json_array_append(calls, c);
+        if (cc304_bool_field(fx, "start_ok")) {
+            json_t *p = json_array();
+            json_array_append(p, json_string("persist_enabled"));
+            json_array_append(p, json_bool(1));
+            json_array_append(calls, p);
+        }
+    } else if (strcmp(sub, "off") == 0) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("stop_listener"));
+        json_array_append(c, json_bool(1));
+        json_array_append(calls, c);
+    } else {
+        json_t *n = json_array();
+        json_array_append(n, json_string("other"));
+        json_array_append(n, json_string(sub));
+        json_array_append(calls, n);
+    }
+    char *cr = cc304_render_any(calls);
+    json_free(calls);
+    return cr;
+}
