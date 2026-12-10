@@ -12312,3 +12312,139 @@ char *cc169_matches_platform_json(const json_t *fx) {
     json_free(sub);
     return out;
 }
+
+/* ---- batch170: excluded/external/trusted/ownership path gates ---- */
+
+static int cc170_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc170_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc170_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int cc170_in_str_array(const json_t *arr, const char *s, size_t len) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val &&
+            strlen(p->str_val) == len && strncmp(p->str_val, s, len) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc170_excluded_path_json @ is_excluded_skill_path
+ * fx = {path:any, excluded:[str], support:bool}
+ * (EXCLUDED_SKILL_DIRS/is_skill_support_path seams; PurePath parts split) */
+char *cc170_excluded_path_json(const json_t *fx) {
+    char pbuf[8192];
+    cc170_py_str(pbuf, sizeof pbuf, json_obj_get(fx, "path"));
+    const json_t *excluded = json_obj_get(fx, "excluded");
+    const char *s = pbuf;
+    const char *part = s;
+    int hit = 0;
+    for (;;) {
+        const char *slash = strpbrk(part, "/\\");
+        size_t plen = slash ? (size_t)(slash - part) : strlen(part);
+        if (plen > 0 && cc170_in_str_array(excluded, part, plen)) hit = 1;
+        if (!slash) break;
+        part = slash + 1;
+    }
+    if (hit) return strdup("True");
+    return strdup(cc170_bool_field(fx, "support") ? "True" : "False");
+}
+
+static int cc170_is_relative(const char *path, const char *root) {
+    size_t rl = strlen(root);
+    if (strncmp(path, root, rl) != 0) return 0;
+    if (path[rl] == 0) return 1;
+    return path[rl] == '/' || path[rl] == 92;
+}
+
+/* PoP: cc170_external_path_json @ is_external_skill_path
+ * fx = {path:any, resolve_map:{str:str}, external_roots:[str],
+ *       project_roots:[str], project_raises:bool}
+ * (_resolve_for_skill_ownership/get_*_dirs seams) */
+char *cc170_external_path_json(const json_t *fx) {
+    char pbuf[8192];
+    cc170_py_str(pbuf, sizeof pbuf, json_obj_get(fx, "path"));
+    const json_t *rmap = json_obj_get(fx, "resolve_map");
+    const char *cand = pbuf;
+    char candbuf[8192];
+    if (rmap && rmap->type == JSON_OBJECT) {
+        const json_t *rv = json_obj_get(rmap, pbuf);
+        if (rv && rv->type == JSON_STRING && rv->str_val) {
+            snprintf(candbuf, sizeof candbuf, "%s", rv->str_val);
+            cand = candbuf;
+        }
+    }
+    const char *lists[2] = {"external_roots", "project_roots"};
+    for (int li = 0; li < 2; li++) {
+        if (li == 1 && cc170_bool_field(fx, "project_raises")) continue;
+        const json_t *roots = json_obj_get(fx, lists[li]);
+        if (!roots || roots->type != JSON_ARRAY) continue;
+        for (size_t i = 0; i < roots->c.count; i++) {
+            const json_t *root_v = roots->c.items[i];
+            if (!root_v || root_v->type != JSON_STRING || !root_v->str_val) continue;
+            char rbuf[8192];
+            const char *resolved_root = root_v->str_val;
+            if (rmap && rmap->type == JSON_OBJECT) {
+                const json_t *rv = json_obj_get(rmap, root_v->str_val);
+                if (rv && rv->type == JSON_STRING && rv->str_val) {
+                    snprintf(rbuf, sizeof rbuf, "%s", rv->str_val);
+                    resolved_root = rbuf;
+                }
+            }
+            if (cc170_is_relative(cand, resolved_root)) return strdup("True");
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc170_root_trusted_json @ is_project_root_trusted
+ * fx = {root:any, resolved:str, trusted:[str], resolve_raises:bool}
+ * (_project_trusted_dirs_from_config/Path seams) */
+char *cc170_root_trusted_json(const json_t *fx) {
+    if (cc170_bool_field(fx, "resolve_raises")) return strdup("False");
+    char rbuf[8192];
+    const json_t *rv = json_obj_get(fx, "resolved");
+    if (rv && rv->type == JSON_STRING && rv->str_val) snprintf(rbuf, sizeof rbuf, "%s", rv->str_val);
+    else rbuf[0] = 0;
+    const json_t *trusted = json_obj_get(fx, "trusted");
+    int hit = cc170_in_str_array(trusted, rbuf, strlen(rbuf));
+    return strdup(hit ? "True" : "False");
+}
+
+/* PoP: cc170_resolve_ownership_json @ _resolve_for_skill_ownership
+ * fx = {path:any, resolved:str, abs_result:str, resolve_raises:bool} (Path seam)
+ * -> str(result) */
+char *cc170_resolve_ownership_json(const json_t *fx) {
+    const char *key = cc170_bool_field(fx, "resolve_raises") ? "abs_result" : "resolved";
+    const json_t *rv = json_obj_get(fx, key);
+    if (rv && rv->type == JSON_STRING && rv->str_val) return strdup(rv->str_val);
+    char buf[8192];
+    cc170_py_str(buf, sizeof buf, json_obj_get(fx, "path"));
+    return strdup(buf);
+}

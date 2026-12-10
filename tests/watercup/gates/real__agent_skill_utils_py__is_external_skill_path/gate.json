@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_external_skill_path",
+  "c_fn": "cc170_external_path_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "is_external_skill_path",
   "inputs": [
-    "{\"expected\": \"False\"}"
+    "{\"fx_hex\": \"7b2270617468223a20222f6578742f736b696c6c732f666f6f222c20227265736f6c76655f6d6170223a207b222f6578742f736b696c6c73223a20222f6578742f736b696c6c73222c20222f6578742f736b696c6c732f666f6f223a20222f6578742f736b696c6c732f666f6f227d2c202265787465726e616c5f726f6f7473223a205b222f6578742f736b696c6c73225d2c202270726f6a6563745f726f6f7473223a205b5d2c202270726f6a6563745f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b2270617468223a20222f6d696e652f666f6f222c20227265736f6c76655f6d6170223a207b222f6d696e652f666f6f223a20222f6d696e652f666f6f227d2c202265787465726e616c5f726f6f7473223a205b222f6578742f736b696c6c73225d2c202270726f6a6563745f726f6f7473223a205b222f70726f6a225d2c202270726f6a6563745f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc170_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; excluded-set/support/resolve/trusted seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_skill_utils_py__is_external_skill_path"
   ],
-  "note": "PORTED (measured shape). Is external skill path outside-roots arm (seams primed, probe-adjusted)."
+  "note": "PORTED (measured shape). Is external skill path outside-roots arm (seams primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
