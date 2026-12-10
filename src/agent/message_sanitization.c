@@ -37348,3 +37348,76 @@ char *cc378_fallback_phrase_json(const json_t *fx) {
     return strdup("No backup provider is configured \xe2\x80\x94 add one with `hermes fallback add`, "
                   "or set a cron-wide default via `cron.model` + `cron.model_provider` in config.yaml.");
 }
+
+/* ---- batch379: gateway status pure2 ---- */
+
+static int cc379_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc379_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc379_normalize_updated_json @ normalize_updated_at
+ * fx = {value:any, parse_ok:bool, parsed_iso:str, epoch_min:float,
+ *       now_ts:float, epoch_iso:str|null, epoch_raises:bool}
+ * (datetime seams) -> iso | None */
+char *cc379_normalize_updated_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "value");
+    if (v && v->type == JSON_STRING) {
+        if (!cc379_bool_field(fx, "parse_ok")) return strdup("None");
+        return strdup(cc379_str_or_empty(json_obj_get(fx, "parsed_iso")));
+    }
+    if (v && (v->type == JSON_NUMBER)) {
+        double seconds = v->num_val;
+        const json_t *mv = json_obj_get(fx, "epoch_min");
+        const json_t *nv = json_obj_get(fx, "now_ts");
+        double epoch_min = (mv && mv->type == JSON_NUMBER) ? mv->num_val : 0;
+        double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0;
+        if (!(seconds == seconds) || seconds == 1.0 / 0.0 || seconds == -1.0 / 0.0 ||
+            seconds < epoch_min || seconds > now + 86400) {
+            return strdup("None");
+        }
+        if (cc379_bool_field(fx, "epoch_raises")) return strdup("None");
+        const json_t *ei = json_obj_get(fx, "epoch_iso");
+        if (!ei || ei->type == JSON_NULL) return strdup("None");
+        return strdup(cc379_str_or_empty(ei));
+    }
+    return strdup("None");
+}
+
+/* PoP: cc379_derive_drainable_json @ derive_gateway_drainable
+ * fx = {gateway_running:bool, gateway_state:str|null, states:[str]}
+ * (states seam) */
+char *cc379_derive_drainable_json(const json_t *fx) {
+    if (!cc379_bool_field(fx, "gateway_running")) return strdup("False");
+    const char *state = cc379_str_or_empty(json_obj_get(fx, "gateway_state"));
+    const json_t *states = json_obj_get(fx, "states");
+    if (states && states->type == JSON_ARRAY) {
+        for (size_t i = 0; i < states->c.count; i++) {
+            if (strcmp(cc379_str_or_empty(states->c.items[i]), state) == 0) return strdup("True");
+        }
+    }
+    return strdup("False");
+}
+
+/* PoP: cc379_derive_busy_json @ derive_gateway_busy
+ * fx = {gateway_running:bool, gateway_state:str|null, states:[str],
+ *       parsed_agents:int} (states/parse seams) */
+char *cc379_derive_busy_json(const json_t *fx) {
+    if (!cc379_bool_field(fx, "gateway_running")) return strdup("False");
+    const char *state = cc379_str_or_empty(json_obj_get(fx, "gateway_state"));
+    const json_t *states = json_obj_get(fx, "states");
+    int drainable = 0;
+    if (states && states->type == JSON_ARRAY) {
+        for (size_t i = 0; i < states->c.count; i++) {
+            if (strcmp(cc379_str_or_empty(states->c.items[i]), state) == 0) drainable = 1;
+        }
+    }
+    if (!drainable) return strdup("False");
+    const json_t *pv = json_obj_get(fx, "parsed_agents");
+    long long parsed = (pv && pv->type == JSON_NUMBER) ? (long long)pv->num_val : 0;
+    return strdup(parsed > 0 ? "True" : "False");
+}
