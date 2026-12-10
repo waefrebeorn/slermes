@@ -11,6 +11,7 @@
  * the JSON boundary as decimal STRINGS (numbers are double in this JSON lib).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
@@ -18,12 +19,7 @@
 #include <string.h>
 #include "noc_w15_methodsses_0a2164.h"
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int is_falsy(const json_t *v) {
     if (!v || v->type == JSON_NULL) return 1;

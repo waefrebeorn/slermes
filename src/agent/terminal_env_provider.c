@@ -16,6 +16,7 @@
  */
 
 #include "terminal_env_provider.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <stdio.h>
@@ -63,9 +64,7 @@ bool tep_default_check_requirements(terminal_env_provider_t *self,
 }
 
 static char *tep_xstrdup(const char *s)
-{
-    return s ? strdup(s) : NULL;
-}
+{ return slermes_strdup(s); }
 
 void tep_default_probe(terminal_env_provider_t *self, tep_probe_t *out)
 {

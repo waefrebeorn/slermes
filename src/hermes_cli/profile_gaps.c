@@ -18,6 +18,7 @@
 #define _DEFAULT_SOURCE
 #define _BSD_SOURCE
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -78,13 +79,7 @@ static bool path_exists(const char *p) {
     return (stat(p, &st) == 0);
 }
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *r = malloc(n);
-    if (r) memcpy(r, s, n);
-    return r;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* ── profile_create_profile ────────────────────────────────────── */
 /*

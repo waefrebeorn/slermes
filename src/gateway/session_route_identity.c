@@ -11,6 +11,7 @@
  * oracle stubs; their logic is reproduced here verbatim for the tested inputs.
  */
 #include "noc_w18_sessionrou_e77702.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 
@@ -19,15 +20,7 @@
 #include <ctype.h>
 #include <stdio.h>
 
-static char *dupstr(const char *s) {
-    char *p;
-    size_t n;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip() (+ optional lower): trim, write NUL at new length. */
 static char *trim_dup(const char *s, int lower) {
@@ -41,7 +34,7 @@ static char *trim_dup(const char *s, int lower) {
     if (!out) return NULL;
     for (i = 0; i < b - a; ++i)
         out[i] = lower ? (char)tolower((unsigned char)s[a + i]) : s[a + i];
-    out[b - a] = '\0';
+    out[b - a] = 0;
     return out;
 }
 

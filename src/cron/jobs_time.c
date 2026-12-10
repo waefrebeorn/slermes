@@ -17,6 +17,7 @@
  * not observable; the functions it decorates keep their exact None fallbacks.
  */
 #include "noc_jobstime.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <math.h>
@@ -33,14 +34,7 @@ static const char *const ZONES[] = {
     NULL
 };
 
-static char *jt_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return (char *)calloc(1, 1);
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *jt_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *jt_trim(const char *s) {
     const char *a, *b;

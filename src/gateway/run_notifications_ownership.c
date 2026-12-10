@@ -8,6 +8,7 @@
  * PoP: w19_runnotific_f48e0a_closed_local_target @ gateway/run_notifications_ownership.py:GatewayNotificationOwnershipMixin._closed_local_target
  */
 #include "noc_w19_runnotific_f48e0a.h"
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -17,16 +18,7 @@
 static const char *const USER_BOUNDARY_END_REASONS[] = {
     "session_reset", "user_exit", "session_switch", "new_session"};
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (!p) return NULL;
-    memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int py_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

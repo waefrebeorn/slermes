@@ -8,18 +8,13 @@
  * side-effecting and intentionally excluded.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w14_updatetak_ce4155.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n; char *p;
-    if (!s) return NULL;
-    n = strlen(s) + 1; p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 int w14_updatetak_ce4155_sha_valid(const char *s) {
     size_t n, i;

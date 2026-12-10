@@ -22,6 +22,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "provider_profile.h"
+#include "slermes_py_helpers.h"
 #include "slermes_identity.h"
 #include "hermes_portal_tags.h"
 #include "port_models_pure.h"
@@ -61,7 +62,7 @@ static char **strv(const char **in)
 #define STRVS(...) strv((const char *[]){ __VA_ARGS__, NULL })
 
 /* Owned string dup used for profile string fields (profile_free frees them). */
-static char *xstrdup_(const char *s) { return s ? strdup(s) : NULL; }
+static char *xstrdup_(const char *s) { return slermes_strdup(s); }
 #define xstrdup2(s) xstrdup_(s)
 
 extern bool g_builtin_done;

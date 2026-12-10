@@ -20,13 +20,7 @@
 /* DESKTOP_BUILD_OWED @ hermes_cli/update_completion.py:DESKTOP_BUILD_OWED */
 static const char *const DESKTOP_BUILD_OWED = "Desktop app build owed:";
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int json_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

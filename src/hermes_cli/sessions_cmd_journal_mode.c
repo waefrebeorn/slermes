@@ -13,6 +13,7 @@
  * glyphs are written as UTF-8 byte escapes).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_sessionscm_34a9f9.h"
 
 #include <math.h>
@@ -26,14 +27,7 @@
 #define SJM_ARROW "\xE2\x86\x92"     /* U+2192 */
 #define SJM_DASH  "\xE2\x80\x94"     /* U+2014 */
 
-static char *sjm_dup(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (n) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *sjm_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int sjm_is_int(const json_t *v) {
     double d;

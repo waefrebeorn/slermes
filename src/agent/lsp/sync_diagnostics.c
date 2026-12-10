@@ -37,12 +37,7 @@ static const char *const SD_COMMANDS[W25_SYNCDIAGNO_87BD05_COMMANDS] = {
 
 static int sd_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-static char *sd_dup(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *out = (char *)malloc(n);
-    if (out) memcpy(out, s ? s : "", n);
-    return out;
-}
+static char *sd_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str() over the shapes a tsserver field holds. */
 static char *sd_py_str(const json_t *v) {

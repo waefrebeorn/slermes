@@ -22,14 +22,7 @@
     "warning: no --thread-id given and none to infer; the completion ping will " \
     "go to the chat's DM root, not a topic"
 
-static char *kb_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (n) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *kb_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *kb_lower(const char *s) {
     size_t n, i;

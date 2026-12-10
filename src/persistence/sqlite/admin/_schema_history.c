@@ -9,19 +9,11 @@
  * PoP: w19_schemahist_ddcbcb_schema_history @ persistence/sqlite/admin/_schema_history.py:SCHEMA_HISTORY
  */
 #include "noc_w19_schemahist_ddcbcb.h"
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 
-static char *sh_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *sh_dup(const char *s) { return slermes_strdup(s); }
 
 typedef struct { const char *op; const char *col; const char *after; } sh_edit;
 typedef struct { const char *label; const sh_edit *edits; size_t nedits; } sh_event;

@@ -47,6 +47,7 @@
  * what status the pane shows and what chore stop() performs.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
@@ -109,16 +110,7 @@ static char *rt_dup_range(const char *b, const char *e) {
     return s;
 }
 
-static char *rt_strdup(const char *s) {
-    size_t n;
-    char *o;
-    if (!s) s = "";
-    n = strlen(s);
-    o = (char *)malloc(n + 1);
-    if (!o) return NULL;
-    memcpy(o, s, n + 1);
-    return o;
-}
+static char *rt_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip() in place (ASCII whitespace is what a pid/env file holds). */
 static void rt_strip_inplace(char *s) {

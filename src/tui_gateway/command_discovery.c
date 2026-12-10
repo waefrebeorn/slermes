@@ -9,6 +9,7 @@
  * they only shape slash-catalog rows and the /details completion table.
  */
 #include "noc_w18_commanddis_8a156e.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,15 +22,7 @@ static const char *const DETAILS_MODES[] = {"hidden", "collapsed", "expanded"};
 #define N_SECTIONS 4
 #define N_MODES 3
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *d;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    d = (char *)malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int in_list(const char *c, const char *const *list, size_t n) {
     size_t i;

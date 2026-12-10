@@ -13,15 +13,13 @@
  * helpers and the three engines' decision logic are ported verbatim.
  */
 #include "noc_w10_wakeworde_ebd387.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 static const char *jstr(const json_t *v) { return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : ""; }
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1; char *o = (char *)malloc(n);
-    if (o) strcpy(o, s ? s : ""); return o;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 json_t *w10_wakeworde_ebd387_sub(const json_t *cfg, const char *key) {
     if (!cfg || cfg->type != JSON_OBJECT) {

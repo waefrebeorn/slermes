@@ -14,6 +14,7 @@
 #define PCRE2_CODE_UNIT_WIDTH 8
 
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <pcre2.h>
@@ -21,7 +22,7 @@
 
 /* ---------- small helpers ---------- */
 
-static char *xstrdup_or_empty(const char *s) { return strdup(s ? s : ""); }
+static char *xstrdup_or_empty(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* UTF-16 code-unit length of the first n bytes of s (matches Python
  * len(s.encode("utf-16-le"))//2 for the prefix). */

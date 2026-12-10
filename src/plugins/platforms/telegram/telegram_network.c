@@ -47,6 +47,7 @@
  * httpx.Proxy identity checks (booleans).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w33_telegramne_429779_p1.h"
 #include "noc_w33_telegramne_429779_p2.h"
 

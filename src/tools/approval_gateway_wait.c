@@ -11,6 +11,7 @@
  * exported helpers below are the pure decision functions of the module.
  */
 #include "noc_w15_approvalga_206913.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <stdint.h>
@@ -18,13 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* ---------- minimal SHA-256 ---------- */
 typedef struct {

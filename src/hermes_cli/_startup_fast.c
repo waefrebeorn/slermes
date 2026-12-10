@@ -9,6 +9,7 @@
  * PoP: w10_startupfa_f8d1b3_read_install_method @ hermes_cli/_startup_fast.py:read_install_method
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w10_startupfa_f8d1b3.h"
 #include <ctype.h>
 #include <stdio.h>

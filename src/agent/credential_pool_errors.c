@@ -13,6 +13,7 @@
  * epoch-seconds / epoch-ms rule as credential_pool_timestamps.
  */
 #include "noc_w16_credential_c298e3.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -21,12 +22,7 @@
 
 #define MIN_KNOWN_SECRET_LEN 8
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *strip_dup(const char *s) {
     char *t = dupstr(s ? s : "");

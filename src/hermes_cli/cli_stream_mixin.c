@@ -21,12 +21,7 @@
 #define THINKING_PREFIX "  cli.stream.thinking_label "
 #define THINKING_PREFIX_LEN ((int)(sizeof(THINKING_PREFIX) - 1))
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Copy s[start:end_exclusive] into a fresh NUL-terminated string. */
 static char *substr_dup(const char *s, size_t start, size_t end) {

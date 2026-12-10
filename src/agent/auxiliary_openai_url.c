@@ -9,6 +9,7 @@
  * base-url helpers in utils/urls.py (bare host -> "//host" prefix).
  */
 #include "noc_w13_auxiliaryo_c4a08d.h"
+#include "slermes_py_helpers.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -28,10 +29,7 @@ static void au_addn(au_sb_t *b, const char *s, size_t n) {
 }
 static void au_adds(au_sb_t *b, const char *s) { if (s) au_addn(b, s, strlen(s)); }
 static char *au_done(au_sb_t *b) { if (!b->p) return (char *)calloc(1, 1); b->p[b->len] = '\0'; return b->p; }
-static char *au_dup(const char *s) {
-    if (!s) s = ""; size_t n = strlen(s); char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; } return p;
-}
+static char *au_dup(const char *s) { return slermes_strdup_or_empty(s); }
 static int au_is_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
 }

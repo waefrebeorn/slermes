@@ -18,6 +18,7 @@
 #define _GNU_SOURCE
 #endif
 #include "moa_loop_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>

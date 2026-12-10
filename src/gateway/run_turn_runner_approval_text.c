@@ -12,6 +12,7 @@
  * and the shortening arithmetic are the ported code.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_runturnrun_9ce529.h"
 
 #include <stdio.h>
@@ -70,13 +71,7 @@ static const char *at529_str_or(const json_t *obj, const char *key, const char *
     return s ? s : def;
 }
 
-static char *at529_dup(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s ? s : "", n + 1);
-    return out;
-}
+static char *at529_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str.format-style substitution for the one placeholder the live code passes. */
 static char *at529_subst(const char *tpl, const char *key, const char *value) {

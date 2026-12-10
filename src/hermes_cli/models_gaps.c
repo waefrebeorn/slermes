@@ -10,6 +10,7 @@
 #define _GNU_SOURCE
 
 #include "libjson/json.h"
+#include "slermes_py_helpers.h"
 #include "models_gaps.h"
 #include "port_config_py_helpers.h"
 #include "port_auth_store.h"
@@ -36,7 +37,7 @@ extern const char *silent_default_for_provider(const char *provider);
 
 /* ── small string helpers ──────────────────────────────────────────────── */
 
-static char *mg_strdup(const char *s) { return s ? strdup(s) : NULL; }
+static char *mg_strdup(const char *s) { return slermes_strdup(s); }
 
 /* str.strip() into a malloc'd string ("" for NULL). */
 static char *mg_strip_dup(const char *s) {

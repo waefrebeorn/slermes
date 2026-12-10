@@ -44,6 +44,7 @@
  * pass before it is imported.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -83,15 +84,7 @@ static const char *dash_str(const json_t *v, const char *def) {
     return (v && v->type == JSON_STRING) ? v->str_val : def;
 }
 
-static char *dash_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dash_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip() over the ASCII whitespace set (fixtures are ASCII here). */
 static char *dash_strip(const char *s) {

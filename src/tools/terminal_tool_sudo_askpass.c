@@ -18,6 +18,7 @@
  * seams: this file owns the shell text decisions, not the process.
  */
 #include <errno.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -157,16 +158,7 @@ static char *sa_take(sa_buf *b) {
     return s;
 }
 
-static char *sa_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *sa_dup(const char *s) { return slermes_strdup(s); }
 
 /* Python str.replace(needle, rep) over the whole string. */
 static int sa_replace_all(sa_buf *out, const char *src, const char *needle, const char *rep) {

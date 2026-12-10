@@ -13,6 +13,7 @@
  * PoP: w19_basechunki_b0f787_table_header_to_repeat @ gateway/platforms/helpers.py:table_header_to_repeat
  */
 #include "noc_w19_basechunki_b0f787.h"
+#include "slermes_py_helpers.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,16 +27,7 @@
 
 typedef struct { uint32_t *cp; size_t n; } bc_text;
 
-static char *bc_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *bc_dup(const char *s) { return slermes_strdup(s); }
 
 static size_t bc_encode(uint32_t cp, char *out) {
     if (cp < 0x80) { out[0] = (char)cp; return 1; }

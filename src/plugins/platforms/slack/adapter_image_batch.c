@@ -19,16 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *ai_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ai_dup(const char *s) { return slermes_strdup(s); }
 
 static int ai_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

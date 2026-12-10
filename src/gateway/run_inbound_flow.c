@@ -173,13 +173,7 @@ static json_t *ri_make_exc(const json_t *spec) {
 }
 
 /* ── string helpers (Python str semantics on the ASCII fixture corpus) ── */
-static char *ri_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *ri_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str.strip(): ASCII whitespace both ends. */
 static char *ri_strip(const char *s) {

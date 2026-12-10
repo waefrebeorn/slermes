@@ -5,6 +5,7 @@
  */
 
 #include "hermes_logger.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include "hermes_skills_hub.h"
 #include "libhttp/http.h"
@@ -794,13 +795,7 @@ hub_skill_meta_t skills_hub_parse_skill_item(json_node_t *item)
 #include "hermes_json.h"
 #include "hermes_logger.h"
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* ── _validate_skill_name (L226) ── */
 /* PoP: skills_hub_validate_skill_name @ tools/skills_hub_models.py:_validate_skill_name */

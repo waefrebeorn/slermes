@@ -10,6 +10,7 @@
  * throttle. Lock/process/job execution is not reproducible in a pure harness.
  */
 #include "noc_schedtick.h"
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -43,14 +44,7 @@ json_t *schedtick_advance_or_drop_recurring(int raise_error, json_t *due_jobs) {
     return out;
 }
 
-static char *schedtick_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return (char *)calloc(1, 1);
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *schedtick_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Module state: _last_yield_log = {"reason": ..., "at": ...}. */
 static char *last_reason = NULL;

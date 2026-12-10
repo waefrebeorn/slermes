@@ -8,6 +8,7 @@
  * PoP: w14_hostedroom_818b6c_utf8_len @ gateway/hosted_rooms_common.py:utf8_len
  */
 #include "noc_w14_hostedroom_818b6c.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -32,13 +33,7 @@ static json_t *res_err(const char *msg) {
 }
 
 /* POSIX dupstr (never name a helper `dup`: collision). */
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *p = (char *)malloc(n + 1);
-    memcpy(p, s ? s : "", n);
-    p[n] = '\0';
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* ASCII whitespace strip, mirroring str.strip() for the ASCII fixtures.
  * Always returns a fresh buffer; caller frees. */

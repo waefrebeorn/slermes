@@ -8,6 +8,7 @@
  * PoP: w18_filetools_b76f5d_stale_write_refusal @ tools/file_tools_write_guards.py:_stale_write_refusal
  */
 #include "noc_w18_filetools_b76f5d.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <stdio.h>
@@ -20,13 +21,7 @@ static const char FTWG_MSG[] =
     "the earlier read_file result in this conversation is "
     "still current \xe2\x80\x94 refer to that instead of re-reading.";
 
-static char *ftwg_dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *ftwg_dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Python len(str): count Unicode code points (UTF-8 lead bytes), not bytes. */
 static size_t ftwg_utf8_len(const char *s) {

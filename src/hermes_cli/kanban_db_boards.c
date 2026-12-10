@@ -10,17 +10,13 @@
  * Fixtures use ASCII slugs so C toupper/tolower match Python exactly.
  */
 #include "noc_w15_kanbandbb_576f01.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 struct json_t *w15_kanbandbb_576f01_default_board_display_name(const char *slug_in) {
     const char *slug = slug_in ? slug_in : "";

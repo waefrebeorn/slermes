@@ -26,16 +26,7 @@
 
 /* --- shared helpers ------------------------------------------------------- */
 
-static char *pr7_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *pr7_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int pr7_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

@@ -114,15 +114,7 @@ static const char *const LV_CREDENTIAL_SUFFIXES[] = { "key", "token", "secret", 
 /* ------------------------------------------------------------------ */
 
 static char *lv_dup(const char *s)
-{
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+{ return slermes_strdup(s); }
 
 static int lv_is_space(unsigned char c)
 {

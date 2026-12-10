@@ -14,6 +14,7 @@
  * PoP: w19_openaiclie_7f783c_append_processed @ plugins/google_meet/realtime/openai_client.py:RealtimeSpeaker._append_processed
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_openaiclie_7f783c.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,16 +26,7 @@ static const char *const REALTIME_URL = "wss://api.openai.com/v1/realtime";
 /* PoP: w19_openaiclie_7f783c_realtime_url @ plugins/google_meet/realtime/openai_client.py:REALTIME_URL */
 const char *w19_openaiclie_7f783c_realtime_url(void) { return REALTIME_URL; }
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* -- base64 (binascii.a2b_base64, the lenient half b64decode uses) ------------ */
 

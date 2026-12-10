@@ -10,6 +10,7 @@
  * Linux glibc packing (kernel exports major:minor as hex).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_lockowners_a9d36b.h"
 
 #include <ctype.h>
@@ -33,16 +34,7 @@ static unsigned long long lk08013_makedev(long long major, long long minor) {
            ((ma & ~0xfffULL) << 32);
 }
 
-static char *lk08013_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *lk08013_dup(const char *s) { return slermes_strdup(s); }
 
 static char *lk08013_dup_printf(const char *fmt, long long a, long long b) {
     int need = snprintf(NULL, 0, fmt, a, b);

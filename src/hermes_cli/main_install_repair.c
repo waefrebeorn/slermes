@@ -7,6 +7,7 @@
  * PoP: maininstal_filter_pending_shim_renames @ hermes_cli/main_install_repair.py:_filter_pending_shim_renames
  */
 #include "noc_w18_maininstal_b04279.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 
@@ -16,12 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (out) { if (n) memcpy(out, s, n); out[n] = '\0'; }
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *dupn(const char *s, size_t n) {
     char *out = (char *)malloc(n + 1);

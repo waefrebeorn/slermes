@@ -13,6 +13,7 @@
 #define _DEFAULT_SOURCE
 
 #include "process_identity.h"
+#include "slermes_py_helpers.h"
 #include "hermes_crypto.h"
 #include <stdio.h>
 #include <stdarg.h>
@@ -44,13 +45,7 @@ const char *const PROCESS_IDENTITY_REAPABLE_PURPOSES[] = {
 };
 
 static char *pi_strdup(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *out = malloc(n);
-    if (out) memcpy(out, s, n);
-    return out;
-}
+{ return slermes_strdup(s); }
 
 static char *pi_fmt(const char *fmt, ...)
 {

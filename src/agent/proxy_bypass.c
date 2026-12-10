@@ -20,13 +20,7 @@
 typedef struct { int v6; unsigned char b[16]; } pb_ip;
 typedef struct { char *host; int has_port; long long port; } pb_hp;
 
-static char *pb_dup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *pb_dup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *pb_ndup(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 static const char *pb_strip(const char *s) {
     if (!s) return "";

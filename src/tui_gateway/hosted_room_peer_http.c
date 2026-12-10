@@ -57,6 +57,7 @@
  *   w31_hostedroom_50fa41_p2_refreshed_grant     @ hosted_room_peer_http.py:PeerRunsHTTPClient.refresh_grant
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -71,16 +72,7 @@
 /* ====================================================================== */
 
 static char *hrp_dup(const char *s)
-{
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+{ return slermes_strdup_or_empty(s); }
 
 /* Python truthiness of a JSON value. */
 static int hrp_truthy(const json_t *v)

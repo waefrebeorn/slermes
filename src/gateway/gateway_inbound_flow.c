@@ -225,13 +225,7 @@ static json_t *gif_make_exc(const json_t *spec) {
     return gif_err(type, msg);
 }
 /* ── string helpers (Python str semantics on the fixture corpus) ── */
-static char *gif_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *gif_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str.strip(): ASCII whitespace both ends (fixtures are ASCII here). */
 static char *gif_strip(const char *s) {

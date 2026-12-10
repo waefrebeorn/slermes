@@ -9,18 +9,13 @@
  * the already-read command string and hello facts (see header).
  */
 #include "noc_w15_hostsuperv_6cf43d.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 int w15_hostsuperv_6cf43d_is_compute_host_identity(const char *command) {
     return command && strstr(command, "tui_gateway.compute_host") ? 1 : 0;

@@ -6,6 +6,7 @@
  * PoP: w6_contextpin_633375_context_window_suffix @ agent/context_pin.py:context_window_suffix
  */
 #include "noc_w6_contextpin_633375.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdlib.h>
 #include <string.h>

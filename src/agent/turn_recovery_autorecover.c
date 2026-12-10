@@ -19,6 +19,7 @@
  * ASCII source: no non-ASCII bytes below.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_turnrecove_8c1d4a.h"
 
 #include <ctype.h>
@@ -36,16 +37,7 @@
 #define TR_HOURGLASS "\xE2\x8F\xB3"
 #define TR_EMDASH    "\xE2\x80\x94"
 
-static char *tr_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *tr_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* int(value or 0): truncation toward zero, strings through the int grammar. */
 static long long tr_int_or_zero(const json_t *v) {

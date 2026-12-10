@@ -14,6 +14,7 @@
  * identifier, ranking and payload-shape helpers used by search/inspect/fetch.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>

@@ -10,6 +10,7 @@
  * normalize_activity_provenance: strip + enum lookup, UNKNOWN on miss.
  */
 #include "noc_sract.h"
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 

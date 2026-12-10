@@ -89,16 +89,7 @@ static const char *jd_get_text(const json_t *o, const char *k) {
     return jd_text(jd_get(o, k));
 }
 
-static char *jd_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *jd_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *jd_fmt(const char *fmt, ...) {
     va_list ap, ap2;

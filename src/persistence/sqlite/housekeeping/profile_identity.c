@@ -8,20 +8,12 @@
  * PoP: w19_profileide_35a8d2_rekey_allowed @ persistence/sqlite/housekeeping/profile_identity.py:rekey_profile
  */
 #include "noc_w19_profileide_35a8d2.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (!p) return NULL;
-    memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int is_py_space(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

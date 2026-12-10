@@ -23,14 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *fw_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (n) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *fw_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int fw_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

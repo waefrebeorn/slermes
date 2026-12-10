@@ -3,6 +3,7 @@
  */
 
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <limits.h>
 #include "hermes_logger.h"
 #include <stdio.h>

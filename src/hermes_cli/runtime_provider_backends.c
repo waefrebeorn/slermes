@@ -19,6 +19,7 @@
  * Bedrock's triple-path routing -- are implemented here.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w23_runtimepro_54c1e6.h"
 
 #include <ctype.h>
@@ -48,16 +49,7 @@
 
 /* -- Python scalar/str helpers ------------------------------------------- */
 
-static char *rpb54_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *rpb54_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int rpb54_space(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';

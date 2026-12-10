@@ -115,6 +115,7 @@
  *     @ plugins/kanban/dashboard/plugin_api.py:list_profile_roster
  */
 #include <stdarg.h>
+#include "slermes_py_helpers.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>

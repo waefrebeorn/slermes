@@ -45,16 +45,7 @@
 
 /* ------------------------------------------------------------------ helpers */
 
-static char *st_strdup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *st_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness of a JSON value (missing == None == falsy). */
 static int st_truthy(const json_t *v) {

@@ -13,6 +13,7 @@
  * from the fixture (attributes are read at call time in the Python source).
  */
 #include "noc_w8_microcompac_666e99.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>

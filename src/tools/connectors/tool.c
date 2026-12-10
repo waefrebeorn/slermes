@@ -8,6 +8,7 @@
  * PoP: w19_tool_6f4666_manage_connections @ tools/connectors/tool.py:manage_connections
  */
 #include "noc_w19_tool_6f4666.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,16 +21,7 @@ static const char *const ALL_ACTIONS[] = {"display", "status", "connect", "recon
 static const char *const ALIAS_FORMAT =
     "1-32 lowercase letters, digits or '-', starting with a letter or digit";
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (!p) return NULL;
-    memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int py_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
@@ -64,32 +56,7 @@ static char *py_lower_dup(const char *s) {
 }
 
 /* Python repr() of a str: single quotes unless the text has a ' and no ". */
-static char *py_repr_dup(const char *s) {
-    const char *src = s ? s : "";
-    char quote = '\'';
-    size_t i, need = 2, pos = 0;
-    char *out;
-    if (strchr(src, '\'') && !strchr(src, '"')) quote = '"';
-    for (i = 0; src[i]; i++) {
-        unsigned char c = (unsigned char)src[i];
-        need += (c == '\\' || c == (unsigned char)quote || c == '\n' || c == '\t' || c == '\r')
-                ? 2 : 1;
-    }
-    out = (char *)malloc(need + 1);
-    if (!out) return dupstr("");
-    out[pos++] = quote;
-    for (i = 0; src[i]; i++) {
-        unsigned char c = (unsigned char)src[i];
-        if (c == '\\' || c == (unsigned char)quote) { out[pos++] = '\\'; out[pos++] = (char)c; }
-        else if (c == '\n') { out[pos++] = '\\'; out[pos++] = 'n'; }
-        else if (c == '\t') { out[pos++] = '\\'; out[pos++] = 't'; }
-        else if (c == '\r') { out[pos++] = '\\'; out[pos++] = 'r'; }
-        else out[pos++] = (char)c;
-    }
-    out[pos++] = quote;
-    out[pos] = '\0';
-    return out;
-}
+static char *py_repr_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str.join over a const list */
 static char *join_list(const char *const *items, size_t n) {

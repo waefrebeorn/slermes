@@ -131,6 +131,7 @@
  * PoP: plugins_platforms_discord_adapter_get_no_thread_channels @ plugins/platforms/discord/adapter.py:_get_no_thread_channels
  */
 #include <stddef.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -144,14 +145,7 @@
 typedef struct { char *buf; size_t len, cap; } w27a1f_sb;
 
 static char *w27a1f_strdup(const char *s)
-{
-    size_t n = s ? strlen(s) : 0;
-    char *r = (char *)malloc(n + 1);
-    if (!r) return NULL;
-    if (n) memcpy(r, s, n);
-    r[n] = '\0';
-    return r;
-}
+{ return slermes_strdup_or_empty(s); }
 
 static void w27a1f_sb_init(w27a1f_sb *b)
 {

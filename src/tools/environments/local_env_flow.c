@@ -19,13 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *lef_xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *d = malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *lef_xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* ── trace recorder ── */
 void lef_trace_add(lef_trace_t *t, json_t *ev) {

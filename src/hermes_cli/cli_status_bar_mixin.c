@@ -43,16 +43,7 @@
 #define GLYPH_EMPTY     "\xE2\x96\x91"
 #define GLYPH_RULE      "\xE2\x94\x80"
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *o;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    o = (char *)malloc(n);
-    if (!o) return NULL;
-    memcpy(o, s, n);
-    return o;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static char *format_dup(const char *fmt, ...) {
     va_list ap;

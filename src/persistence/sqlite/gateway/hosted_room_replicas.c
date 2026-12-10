@@ -14,6 +14,7 @@
  * PoP: w19_hostedroom_beaf1a_demote_plan @ persistence/sqlite/gateway/hosted_room_replicas.py:SQLiteHostedRoomReplicaRepository.demote_room
  */
 #include "noc_w19_hostedroom_beaf1a.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,13 +25,7 @@
 #define MAX_ACTOR_JSON_BYTES 4096LL
 #define MAX_EVENT_JSON_BYTES (256LL * 1024LL)
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* ---- growable string buffer --------------------------------------------- */
 typedef struct { char *p; size_t len, cap; int oom; } sbuf;

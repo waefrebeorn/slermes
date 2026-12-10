@@ -11,20 +11,14 @@
  *     to the function's return contract and is not reproduced).
  */
 #include <stdbool.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "noc_w17_updatewind_e677b5.h"
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Copy a JSON string out of a node BEFORE the input tree is ever touched. */
 static char *json_str_copy(const json_t *n) {

@@ -7,6 +7,7 @@
  * _display_raw() reads server globals, so it is an explicit fixture seam.
  */
 #include "noc_w14_methodscon_14c7d9.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -19,7 +20,7 @@ static char *dupn(const char *s, size_t n) {
     if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
     return p;
 }
-static char *dupstr(const char *s) { return dupn(s ? s : "", s ? strlen(s) : 0); }
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static int truthy(const struct json_t *v) {
     if (!v || v->type == JSON_NULL) return 0;
     if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;

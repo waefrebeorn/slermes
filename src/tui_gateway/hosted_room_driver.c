@@ -76,14 +76,7 @@ static const char *const HD_SETTLED_FAILED[] = {"settled", "failed"};
 
 /* ------------------------------------------------------------------ helpers */
 
-static char *hd_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (n) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *hd_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *hd_concat(const char *a, const char *b) {
     size_t na = a ? strlen(a) : 0, nb = b ? strlen(b) : 0;

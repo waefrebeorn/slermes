@@ -18,6 +18,7 @@
 #define _GNU_SOURCE
 #endif
 #include "browser_launcher_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdint.h>

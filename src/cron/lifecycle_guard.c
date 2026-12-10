@@ -3,6 +3,7 @@
 #define PCRE2_CODE_UNIT_WIDTH 8
 
 #include <stdbool.h>
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -925,12 +926,7 @@ char *lifecycle_expand_candidate_path(const char *candidate) {
  * ══════════════════════════════════════════════════════════════════ */
 
 /* ── local string helpers (file-local, mirrors other cron/*.c TUs) ──── */
-static char *lg_xstrdup(const char *s) {
-    size_t n = s ? strlen(s) + 1 : 1;
-    char *out = malloc(n);
-    if (out) memcpy(out, s ? s : "", n);
-    return out;
-}
+static char *lg_xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *str_strip_dup(const char *s) {
     if (!s) return lg_xstrdup("");
     while (*s && isspace((unsigned char)*s)) s++;

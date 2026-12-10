@@ -42,16 +42,7 @@
 
 /* ------------------------------------------------------------------ helpers */
 
-static char *sh_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *sh_dup(const char *s) { return slermes_strdup(s); }
 
 /* The ASCII whitespace CPython's str.strip()/lstrip() consume here. */
 static int sh_is_space(char c) {

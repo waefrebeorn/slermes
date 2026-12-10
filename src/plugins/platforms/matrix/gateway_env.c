@@ -13,21 +13,13 @@
  * environment injected instead of read from the process.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_gatewayenv_6bc7a3.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-static char *ge6bc7a3_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ge6bc7a3_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* `getenv(name)` of the injected mapping: NULL when unset (Python's ""). */
 static const char *ge6bc7a3_get(const json_t *env, const char *name) {

@@ -1,4 +1,5 @@
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 /*
  * port_agent_relay_runtime.c — C11 port of agent/relay_runtime.py.
  *
@@ -32,13 +33,7 @@
 /* ── small helpers ────────────────────────────────────────────────────── */
 
 static char *rr_strdup(const char *s)
-{
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+{ return slermes_strdup_or_empty(s); }
 
 /* Python coerces missing/None ids with `str(event.get(k) or "")`. */
 static const char *rr_or_empty(const char *s) { return s ? s : ""; }

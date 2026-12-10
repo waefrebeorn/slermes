@@ -9,6 +9,7 @@
  */
 
 #include "image_routing.h"
+#include "slermes_py_helpers.h"
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 #include "provider_metadata.h"

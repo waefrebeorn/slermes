@@ -18,13 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 static char *dupnstr(const char *s, size_t n) { return slermes_strndup_n(s, n); }
 
 typedef struct { char *p; size_t n, cap; } lbuf_t;

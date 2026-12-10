@@ -8,6 +8,7 @@
  * imports beyond libtoml (the tomllib analog).
  */
 #include "install_repair.h"
+#include "slermes_py_helpers.h"
 #include "path.h"
 #include "hermes_json.h"
 
@@ -28,7 +29,7 @@ install_repair_find_uv_fn install_repair_find_uv_hook = NULL;
 install_repair_run_cmd_fn install_repair_run_cmd_hook = NULL;
 const char *install_repair_sys_executable = NULL;
 
-static char *xstrdup(const char *s) { return s ? strdup(s) : NULL; }
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 bool install_repair_is_windows(void) {
 #if defined(_WIN32)

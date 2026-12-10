@@ -16,6 +16,7 @@
  * UTC `...Z` wire spelling, which is all to_dict ever emits for one.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_models_59cc22.h"
 
 #include <ctype.h>
@@ -24,16 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *tm_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *tm_dup(const char *s) { return slermes_strdup(s); }
 
 /* Python truthiness; absent (NULL) reads as None. */
 static int tm_truthy(const json_t *v) {

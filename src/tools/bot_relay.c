@@ -9,6 +9,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include "bot_relay.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -33,9 +34,7 @@ static const double BR_ROSTER_FRESH_SECONDS = 600.0;
 /* ── small string helpers ────────────────────────────────────────────────── */
 
 static char *br_strdup(const char *s)
-{
-    return s ? strdup(s) : NULL;
-}
+{ return slermes_strdup(s); }
 
 /* Python str.strip() on ASCII whitespace. */
 static char *br_strip(const char *s)

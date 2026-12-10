@@ -153,13 +153,7 @@ static bool sd2_exc_is(const char *k, ...) {
 }
 
 /* ── generic value helpers ─────────────────────────────────────────────────── */
-static char *sd2_strdup(const char *s) {
-    const char *p = s ? s : "";
-    size_t n = strlen(p);
-    char *o = (char *)malloc(n + 1);
-    if (o) memcpy(o, p, n + 1);
-    return o;
-}
+static char *sd2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static bool sd2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 static const char *sd2_get_str(const json_t *o, const char *k, const char *d) {
     return json_get_str(o, k, d);

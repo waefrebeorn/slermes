@@ -12,6 +12,7 @@
  * Env values are injected per case; no process environment is mutated.
  */
 #include "noc_w5_hermesstart_a84a61.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>

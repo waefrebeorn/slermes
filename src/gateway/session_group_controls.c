@@ -20,6 +20,7 @@
  * filesystem inode clock, so those stay upstream.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w18_sessiongro_0639e1.h"
 
 #include <math.h>
@@ -28,16 +29,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
-static char *sg0639_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *sg0639_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness for a decoded JSON value; absent (NULL) reads as None. */
 static int sg0639_truthy(const json_t *v) {

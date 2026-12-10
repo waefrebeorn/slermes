@@ -8,6 +8,7 @@
  * is pure and reproduced here over a scripted answer list.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_setup_424f2e.h"
 
 #include <stdio.h>
@@ -29,16 +30,7 @@ typedef struct {
     size_t yes_i;
 } st08013_script;
 
-static char *st08013_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *st08013_dup(const char *s) { return slermes_strdup(s); }
 
 /* Python str.strip(): ASCII whitespace on both ends. */
 static char *st08013_strip_dup(const char *s) {

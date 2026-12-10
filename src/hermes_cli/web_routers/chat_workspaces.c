@@ -18,15 +18,7 @@
 #include <string.h>
 #include "noc_w25_chatworksp_6d19f3.h"
 
-static char *cw_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    out = (char *)malloc(n);
-    if (out) memcpy(out, s, n);
-    return out;
-}
+static char *cw_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness of a JSON value. */
 static int cw_truthy(const json_t *v) { return slermes_json_truthy(v); }

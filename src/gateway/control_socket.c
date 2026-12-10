@@ -10,6 +10,7 @@
 #define _DEFAULT_SOURCE
 
 #include "control_socket.h"
+#include "slermes_py_helpers.h"
 extern void hermes_temp_dir(char *buf, size_t sz);
 static const char *slermes_tmp_fallback(void) { static char buf[1024]; hermes_temp_dir(buf, sizeof buf); return buf; }
 #include "gateway_status.h"
@@ -38,13 +39,7 @@ static const char *hermes_temp_dir_cached(void) {
 #define CONTROL_SOCKET_POINTER_FILENAME "gateway.sock.path"
 
 static char *cs_strdup(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *out = malloc(n);
-    if (out) memcpy(out, s, n);
-    return out;
-}
+{ return slermes_strdup(s); }
 
 static char *cs_fmt(const char *fmt, ...)
 {

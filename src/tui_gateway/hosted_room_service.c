@@ -37,6 +37,7 @@
  *     insertion order; `sorted(rows)` on status signatures is a tuple sort.
  */
 #include <stdarg.h>
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,15 +48,7 @@
 
 /* ------------------------------------------------------------------ utils */
 
-static char *hrs_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *hrs_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness of a JSON value. */
 static int hrs_truthy(const json_t *v) {

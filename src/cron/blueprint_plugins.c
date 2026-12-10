@@ -12,6 +12,7 @@
  * validators and are not exercised by this gate.
  */
 #include "noc_w8_blueprintpl_9d3e14.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdarg.h>
@@ -19,12 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *xstrdup(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *xfmt(const char *fmt, ...) {
     va_list ap; va_start(ap, fmt);
     int n = vsnprintf(NULL, 0, fmt, ap); va_end(ap);

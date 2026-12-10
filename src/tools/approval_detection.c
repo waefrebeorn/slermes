@@ -14,6 +14,7 @@
  * exactly; the pattern/variant machinery is out of scope for a C harness.
  */
 #include "noc_appdetect.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +26,7 @@ static char *ad_dup_n(const char *s, size_t n) {
     p[n] = '\0';
     return p;
 }
-static char *ad_dup(const char *s) { return ad_dup_n(s ? s : "", s ? strlen(s) : 0); }
+static char *ad_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /*
  * PoP: appdetect_lower_preserving_flags @ tools/approval_detection.py:_lower_preserving_flags

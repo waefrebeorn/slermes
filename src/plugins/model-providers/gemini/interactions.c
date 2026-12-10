@@ -81,15 +81,7 @@ static int gt_truthy(const json_t *v) {
     return 0;
 }
 
-static char *gt_strdup(const char *s) {
-    size_t n;
-    char *o;
-    if (!s) s = "";
-    n = strlen(s);
-    o = (char *)malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *gt_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str() over the scalar shapes a wire value can hold. */
 static char *gt_pystr(const json_t *v) {

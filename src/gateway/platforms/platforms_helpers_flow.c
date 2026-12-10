@@ -170,13 +170,7 @@ static json_t *phf_call(phf_ctx_t *ctx, const char *name, json_t *args) {
 }
 
 /* ── string helpers (Python str semantics on the fixture corpus) ── */
-static char *phf_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *phf_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static bool phf_is_ascii_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

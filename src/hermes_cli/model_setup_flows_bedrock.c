@@ -7,6 +7,7 @@
  * PoP: w19_modelsetup_405db7_text_model_ids @ hermes_cli/model_setup_flows_bedrock.py:_bedrock_text_model_ids
  */
 #include "noc_w19_modelsetup_405db7.h"
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -36,16 +37,7 @@ static const char *const RECOMMENDED_BASES[] = {
 };
 
 /* static dupstr - no strdup (not C11) anywhere in this port. */
-static char *dupstr(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (!p) return NULL;
-    memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Python str.lower() over ASCII, which is all AWS region ids and model ids use. */
 static char *lower_dup(const char *s) {

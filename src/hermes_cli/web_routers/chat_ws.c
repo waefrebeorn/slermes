@@ -53,13 +53,7 @@ static int cw_truthy(const json_t *v) {
     return 0;
 }
 
-static char *cw_dup(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s ? s : "", n + 1);
-    return out;
-}
+static char *cw_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str() over the scalar shapes a frame field holds.  Containers are
  * never stringified here: the fixtures keep frame fields scalar. */

@@ -36,10 +36,7 @@ static char *ac_dup_n(const char *s, size_t n) {
     return out;
 }
 
-static char *ac_dup(const char *s) {
-    if (!s) s = "";
-    return ac_dup_n(s, strlen(s));
-}
+static char *ac_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int ac_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

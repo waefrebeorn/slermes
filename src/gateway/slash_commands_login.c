@@ -11,18 +11,14 @@
  * The blocked set is read from the live _LOGIN_BLOCKED_PLATFORMS by the oracle.
  */
 #include "noc_w16_slashcomma_6b9c63.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* getattr(src.platform, "value", src.platform), then str() in the fixture domain. */
 static char *platform_str(const json_t *platform) {

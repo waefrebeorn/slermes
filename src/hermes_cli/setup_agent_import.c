@@ -10,19 +10,13 @@
  * computations embedded in the otherwise side-effecting child-process paths.
  */
 #include <stdbool.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 
 #include "noc_w17_setupagent_0fd570.h"
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* --- tiny string buffer (never a helper named `dup`) --- */
 typedef struct { char *s; size_t len, cap; } sbuf;

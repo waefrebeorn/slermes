@@ -10,6 +10,7 @@
  * PoP: w6_usagegauges_1dd126_binding_gauge @ agent/usage_gauges.py:binding_gauge
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,7 +21,7 @@
 #define BP_FULL 10000
 #define RESET_MAX_AHEAD_MS (366LL * 86400000LL)
 
-static char *dupstr(const char *s) { return s ? strdup(s) : NULL; }
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Python str.strip() (ASCII whitespace is enough for the wire data). */
 static char *strip_ws(const char *s) {

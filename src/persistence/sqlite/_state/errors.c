@@ -11,6 +11,7 @@
  * PoP: w19_errors_45219f_is_fts_scoped @ storage_errors.py:is_fts_scoped_corruption_error
  */
 #include "noc_w19_errors_45219f.h"
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -24,16 +25,7 @@
 #define STORAGE_RECOVERY_DOCS_URL \
     "https://hermes-agent.nousresearch.com/docs/user-guide/session-storage-recovery"
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (!p) return NULL;
-    memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* ASCII-lowering copy; Python str.lower() is unicode-aware but every marker is ASCII. */
 static char *lower_dup(const char *s) {

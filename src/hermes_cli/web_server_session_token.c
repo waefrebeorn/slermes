@@ -10,18 +10,12 @@
  * the exact branch structure of resolve_session_token().
  */
 #include "noc_wsstoken.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *wss_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (!p) return (char *)calloc(1, 1);
-    if (n) memcpy(p, s, n);
-    p[n] = '\0';
-    return p;
-}
+static char *wss_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip() whitespace set (ASCII portion). */
 static int wss_ws(unsigned char c) {

@@ -199,16 +199,7 @@ static char *kw_buf_take(kw_buf *b) {
     return out;
 }
 
-static char *kw_dup(const char *s) {
-    size_t n;
-    char *o;
-    if (!s) s = "";
-    n = strlen(s);
-    o = (char *)malloc(n + 1);
-    if (!o) return NULL;
-    memcpy(o, s, n + 1);
-    return o;
-}
+static char *kw_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *kw_concat(const char *a, const char *b) {
     kw_buf buf;

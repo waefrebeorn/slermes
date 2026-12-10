@@ -10,6 +10,7 @@
  */
 #define _GNU_SOURCE
 #include "noc_w9_datacleanup_07fe4b.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -32,7 +33,7 @@ typedef struct {
     json_t *remove;
 } Ctx;
 
-static char *xstrdup(const char *s) { return s ? strdup(s) : NULL; }
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* posixpath.normpath over virtual (forward-slash) paths. */
 static char *norm(const char *p) {

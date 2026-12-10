@@ -9,6 +9,7 @@
  * unset and patches _passthrough to identity), so transmit strings pass verbatim.
  */
 #include "noc_w16_cliinline_fa1b6a.h"
+#include "slermes_py_helpers.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,13 +17,7 @@
 
 #define INDENT "  "
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 typedef struct { char *p; size_t len, cap; } sbuf;
 static void sb_init(sbuf *b) { b->cap = 128; b->len = 0; b->p = (char *)malloc(b->cap); if (b->p) b->p[0] = 0; }

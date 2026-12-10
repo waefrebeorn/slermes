@@ -8,16 +8,12 @@
  * LISTING_BATCH from the live module is 256; batches are the caller's concern.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w16_sessionliv_6d3242.h"
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int has_status(const json_t *pending, const char *want) {
     size_t n = json_len(pending);

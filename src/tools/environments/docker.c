@@ -244,13 +244,7 @@ static char *def_sb_take(def_sb_t *sb) {
     return r;
 }
 
-static char *def_xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *d = malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *def_xstrdup(const char *s) { return slermes_strdup(s); }
 static bool def_starts_with(const char *s, const char *prefix) {
     if (!s || !prefix) return false;
     return strncmp(s, prefix, strlen(prefix)) == 0;

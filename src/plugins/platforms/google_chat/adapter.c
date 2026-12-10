@@ -67,6 +67,7 @@
  * PoP: w27_gchat_p4_loop_accepts            @ plugins/platforms/google_chat/adapter.py:GoogleChatAdapter._loop_accepts_callbacks
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
@@ -94,16 +95,7 @@ typedef struct {
     size_t n, cap;
 } sb_t;
 
-static char *xstrdup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void sb_init(sb_t *b) {
     b->cap = 128;

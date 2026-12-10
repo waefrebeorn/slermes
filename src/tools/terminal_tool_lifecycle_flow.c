@@ -18,6 +18,7 @@
 #define _GNU_SOURCE
 #endif
 #include "terminal_tool_lifecycle_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -94,13 +95,7 @@ static const char TTLF_TOOL_ERROR_TRUNCATION_MARKER[] = "\xe2\x80\xa6 [truncated
 
 /* ── internal helpers (no Python counterpart; semantics documented inline) ── */
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *d = malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 static char *xprintf(const char *fmt, ...) {
     va_list ap, ap2;

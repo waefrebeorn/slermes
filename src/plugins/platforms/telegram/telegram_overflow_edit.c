@@ -12,6 +12,7 @@
  * strings; they are operator output, not part of the returned record.
  */
 #include "noc_w20_telegramov_43149b.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -21,16 +22,7 @@
 #define TG_MAX_CHUNKS 64
 #define TG_NAME 128
 
-static char *tg_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *tg_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static const char *tg_str(const json_t *obj, const char *key, const char *def) {
     if (!obj || obj->type != JSON_OBJECT) return def;

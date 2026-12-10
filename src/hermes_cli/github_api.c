@@ -10,6 +10,7 @@
  * w8_githubapi_45460f_ prefixed.
  */
 #include "noc_w8_githubapi_45460f.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -18,12 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *ga_strdup(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *o = (char *)malloc(n + 1);
-    if (o) { if (n) memcpy(o, s ? s : "", n); o[n] = '\0'; }
-    return o;
-}
+static char *ga_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 /* strdup of exactly n bytes */
 static char *ga_strdup_n_local(const char *s, size_t n) {
     char *o = (char *)malloc(n + 1);

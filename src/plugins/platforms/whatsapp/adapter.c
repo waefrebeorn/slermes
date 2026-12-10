@@ -37,6 +37,7 @@
  * the keys named after its parameters; a NULL json_t* is None.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <math.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -84,16 +85,7 @@ static const char *const WA_TEXT_INJECT_EXTS[] = {
 
 static int jd_is_none(const json_t *v) { return !v || v->type == JSON_NULL; }
 
-static char *jd_strdup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *jd_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *jd_fmt(const char *fmt, ...) {
     va_list ap, ap2;

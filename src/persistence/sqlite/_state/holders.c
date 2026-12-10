@@ -26,6 +26,7 @@
  * (#92401) and the operator-facing refusal block.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -52,15 +53,7 @@ static const char *const HS_STATE_DB_NAMES[] = {"state.db", "state.db-wal", "sta
 
 /* ---------------------------------------------------------------- strings */
 
-static char *hs_dup(const char *s) {
-    size_t n;
-    char *o;
-    if (!s) return NULL;
-    n = strlen(s);
-    o = (char *)malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *hs_dup(const char *s) { return slermes_strdup(s); }
 
 static int hs_starts(const char *s, const char *prefix) {
     return strncmp(s, prefix, strlen(prefix)) == 0;

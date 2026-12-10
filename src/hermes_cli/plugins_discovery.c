@@ -9,6 +9,7 @@
  * resolution with the bundled-impostor guard. Filesystem scanning stays Python.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,12 +24,7 @@ static const char *const FOREIGN_HARNESS_DIRS[] = {
 };
 #define NFOREIGN (sizeof(FOREIGN_HARNESS_DIRS) / sizeof(FOREIGN_HARNESS_DIRS[0]))
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 struct json_t *w16_pluginsdis_42aa3c_is_skipped_plugin_dir(const char *name) {
     if (!name) return json_bool(0);

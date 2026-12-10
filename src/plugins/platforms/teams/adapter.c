@@ -42,15 +42,7 @@ static const char *const TA_ALLOWED_HOSTS[TA_ALLOWED_HOSTS_N] = {
 
 /* ------------------------------------------------------------------ utils */
 
-static char *ta_dup(const char *s) {
-    size_t n;
-    char *d;
-    if (!s) s = "";
-    n = strlen(s);
-    d = (char *)malloc(n + 1);
-    if (d) memcpy(d, s, n + 1);
-    return d;
-}
+static char *ta_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *ta_dup_range(const char *s, const char *end) {
     size_t n = (size_t)(end - s);

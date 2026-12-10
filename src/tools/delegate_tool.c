@@ -11,6 +11,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -1186,9 +1187,7 @@ static void dlg_rec_free(dlg_subagent_rec_t *r)
 }
 
 static char *dlg_strdup_or_null(const char *s)
-{
-    return s ? strdup(s) : NULL;
-}
+{ return slermes_strdup(s); }
 
 /* _register_subagent: insert/replace into the live registry. */
 void dlg_register_subagent(dlg_subagent_rec_t *rec_in)

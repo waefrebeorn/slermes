@@ -10,6 +10,7 @@
  * PoP: pluginscmd_pin_label @ hermes_cli/plugins_cmd_catalog.py:pin_label
  */
 #include "noc_w18_pluginscmd_9aa05e.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 
@@ -18,12 +19,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (out) { if (n) memcpy(out, s, n); out[n] = '\0'; }
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static char *dupn(const char *s, size_t n) {
     char *out = (char *)malloc(n + 1);
     if (out) { if (n) memcpy(out, s, n); out[n] = '\0'; }

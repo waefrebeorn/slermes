@@ -8,21 +8,13 @@
  * PoP: w16_profilepro_1706f1_refusal_from @ hermes_cli/profile_provision.py:refusal_from
  */
 #include "noc_w16_profilepro_1706f1.h"
+#include "slermes_py_helpers.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* dupstr: never shadow POSIX dup(2). */
-static char *dupstr(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* ERROR_DATA_TEXT * ERROR_DATA_ITEMS from hermes_cli.gateway_client (200 * 16). */
 #define ERROR_DATA_TEXT 200

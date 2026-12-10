@@ -11,6 +11,7 @@
 #define _GNU_SOURCE
 #endif
 #include "session_policy_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 

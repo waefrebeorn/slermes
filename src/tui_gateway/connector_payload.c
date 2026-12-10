@@ -11,6 +11,7 @@
  * Non-matching strings pass through byte-identically, as upstream does.
  */
 #include "noc_conpayload.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdlib.h>

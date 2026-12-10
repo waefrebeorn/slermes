@@ -104,13 +104,7 @@ static void sg_arena_free(sg_arena *a) {
     while (b) { sg_block *n = b->next; free(b); b = n; }
     a->head = NULL;
 }
-static char *sg_strdup(sg_arena *a, const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *r = (char *)sg_arena_alloc(a, n);
-    if (r) memcpy(r, s, n);
-    return r;
-}
+static char *sg_strdup(sg_arena *a, const char *s) { return slermes_strdup_or_empty(s); }
 
 /* ── seam environment ─────────────────────────────────────────────────────── */
 typedef struct sg_env {

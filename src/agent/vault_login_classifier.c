@@ -1,4 +1,5 @@
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 /*
  * vault_login_classifier.c — faithful C11 port of agent/vault_login_classifier.py
@@ -22,12 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 typedef struct {
     char *autocomplete;

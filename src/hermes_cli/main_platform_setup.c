@@ -6,6 +6,7 @@
  * PoP: mainplatfo_has_paired_identity @ hermes_cli/main_platform_setup.py:_whatsapp_has_paired_identity
  */
 #include "noc_w18_mainplatfo_97fb7b.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 
@@ -14,12 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (out) { if (n) memcpy(out, s, n); out[n] = '\0'; }
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *py_strip_lower(const char *s) {
     static const char *WS = " \t\n\r\v\f";

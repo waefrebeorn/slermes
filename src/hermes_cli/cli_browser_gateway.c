@@ -9,6 +9,7 @@
  * gateway URL arrives as an explicit seam argument rather than the process env.
  */
 #include "noc_w18_clibrowser_296fc7.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -18,12 +19,7 @@
 #include <string.h>
 
 /* ---------- small helpers (NEVER name a helper `dup`) ---------- */
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static char *substrdup(const char *s, size_t n) {
     char *p = (char *)malloc(n + 1);
     if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }

@@ -8,6 +8,7 @@
  */
 
 #include "port_hermes_constants_reasoning.h"
+#include "slermes_py_helpers.h"
 #include "port_slash_commands.h"   /* reasoning_parse_effort */
 
 #include <stdlib.h>
@@ -16,13 +17,7 @@
 
 /* ── small string helpers ─────────────────────────────────────────── */
 
-static char *xstrdup2(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *o = malloc(n);
-    if (o) memcpy(o, s, n);
-    return o;
-}
+static char *xstrdup2(const char *s) { return slermes_strdup(s); }
 
 /* replace every occurrence of character `from` with `to` (malloc'd copy). */
 static char *replace_char(const char *s, char from, char to) {

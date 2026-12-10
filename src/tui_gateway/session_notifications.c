@@ -22,6 +22,7 @@
  * What remains is exactly what those values decide.
  */
 #include "noc_w29_sessionnot_c045cd_p1.h"
+#include "slermes_py_helpers.h"
 #include "noc_w29_sessionnot_c045cd_p2.h"
 
 #include <stdio.h>
@@ -39,15 +40,7 @@
 
 /* ---------------------------------------------------------------- helpers */
 
-static char *sn_dup(const char *s) {
-    size_t n;
-    char *d;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    d = (char *)malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *sn_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *sn_sub(const char *s, size_t n) {
     char *d = (char *)malloc(n + 1);

@@ -23,16 +23,7 @@
 /* The loader-lens identity separator (the oracle's stub joins with U+001F). */
 #define IDENTITY_SEP '\x1f'
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int obj_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

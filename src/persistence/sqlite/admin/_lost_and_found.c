@@ -113,16 +113,7 @@ static char *laf_pystr_or_empty(const json_t *v) {
     return laf_truthy(v) ? laf_pystr(v) : laf_dup("");
 }
 
-static char *laf_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *laf_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str() over the shapes a PRAGMA cell can hold. */
 static char *laf_pystr(const json_t *v) {

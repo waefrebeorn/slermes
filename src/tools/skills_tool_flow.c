@@ -324,7 +324,7 @@ static void skt_buf_add(skt_buf *b, const char *s) {
     memcpy(b->s + b->len, s, n); b->len += n; b->s[b->len] = '\0';
 }
 static char *skt_buf_take(skt_buf *b) { char *r = b->s; b->s = NULL; return r; }
-static char *skt_strdup(const char *s) { return strdup(s ? s : ""); }
+static char *skt_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *skt_concat3(const char *a, const char *b, const char *c) {
     skt_buf buf; skt_buf_init(&buf); skt_buf_add(&buf, a); skt_buf_add(&buf, b); skt_buf_add(&buf, c);
     return skt_buf_take(&buf);

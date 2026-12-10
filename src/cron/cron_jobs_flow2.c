@@ -66,13 +66,7 @@ static bool cj2_raised(const json_t *r) {
 static const char *cj2_exc_kind(const json_t *e) {
     return json_get_str(e, "__raise__", "");
 }
-static char *cj2_strdup(const char *s) {
-    const char *p = s ? s : "";
-    size_t n = strlen(p);
-    char *o = (char *)malloc(n + 1);
-    if (o) memcpy(o, p, n + 1);
-    return o;
-}
+static char *cj2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static bool cj2_truthy(const json_t *v) { return slermes_json_truthy(v); }
 /* Full hierarchy: these are NOT subclasses of Exception in Python. */
 static bool cj2_base_only(const char *k) {

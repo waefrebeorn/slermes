@@ -19,6 +19,7 @@
  * still guarded below for C callers that build json_t by hand.
  */
 #include <math.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -67,14 +68,7 @@ static const char *const VW_NON_SECRET_PATHS[W24_VALUES_5F77EA_NON_SECRET_PATHS]
 };
 static const size_t VW_NON_SECRET_PATH_LEN[W24_VALUES_5F77EA_NON_SECRET_PATHS] = { 2, 2, 3 };
 
-static char *vw_strdup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (s) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *vw_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* paths.encode: each segment escapes \ as \\ and . as \., joined with ".". */
 static char *vw_encode(const char *const *seg, size_t n) {

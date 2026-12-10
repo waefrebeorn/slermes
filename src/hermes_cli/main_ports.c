@@ -6,6 +6,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <sys/stat.h>
 #include "verify_cmd.h"
 #include <stdlib.h>

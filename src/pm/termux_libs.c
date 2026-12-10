@@ -10,6 +10,7 @@
  * No network here: index()/repair() are I/O shells over the pure parsers below.
  */
 #include "noc_w5_termuxlibs_3b3b3b.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -22,7 +23,7 @@
 #define TL_POOL_PATH_PREFIX "/apt/termux-main/pool/main/"
 #define TL_TABLE_NAME "termux_runtime_libs.json"
 
-static char *tl_dup(const char *s) { return strdup(s ? s : ""); }
+static char *tl_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *tl_strip(const char *s) {
     const char *a = s ? s : "";

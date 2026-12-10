@@ -14,6 +14,7 @@
  * endpoint profile / probe helpers) are injected from the fixture.
  */
 #include "noc_w8_reasoningpa_062303.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>

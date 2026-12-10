@@ -13,6 +13,7 @@
  * out.  What is ported is exactly what those values decide.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,14 +34,7 @@ static const char *const TX_MODEL_FILES[TX_MODEL_COUNT][TX_MODEL_FIELDS] = {
      "2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987"},
 };
 
-static char *tx_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (n) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *tx_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Path(p).as_posix(): backslashes become separators, '' and '.' segments
  * vanish, '..' and the leading '/' are kept. */

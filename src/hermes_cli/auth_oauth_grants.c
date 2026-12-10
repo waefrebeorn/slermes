@@ -9,19 +9,14 @@
  * PoP: w16_authoauth_89a540_constants @ hermes_cli/auth_oauth_grants.py:SINGLE_USE_REFRESH_POOL_PROVIDERS/_DEVICE_CODE_BLOCK_PROVIDERS/_OAUTH_TOKEN_FIELDS/SINGLE_USE_OAUTH_SINGLETON_FILES
  */
 #include "noc_w16_authoauth_89a540.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* never name a helper `dup` (POSIX collision) */
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static bool py_truthy(const json_t *v) {
     if (!v || v->type == JSON_NULL) return false;

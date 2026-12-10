@@ -17,6 +17,7 @@
  * so a non-string ref is not modelled.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,12 +26,7 @@
 
 /* ---- Python str() over the shapes a chat_id / anchor can hold ---------- */
 
-static char *tid_strdup(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *tid_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *tid_pystr(const json_t *v) {
     char buf[64];

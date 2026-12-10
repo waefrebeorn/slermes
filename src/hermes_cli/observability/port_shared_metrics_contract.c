@@ -24,6 +24,7 @@
  */
 
 #include "port_shared_metrics_contract.h"
+#include "slermes_py_helpers.h"
 
 #include "libjson/json.h"
 

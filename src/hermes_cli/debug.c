@@ -3,6 +3,7 @@
  */
 
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "hermes_logger.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -299,13 +300,7 @@ static const char *DBG_PRIVACY_NOTICE =
     "Use --local to view the report without uploading.\n";
 
 static char *dbg_strdup(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *out = malloc(n);
-    if (out) memcpy(out, s, n);
-    return out;
-}
+{ return slermes_strdup(s); }
 
 static char *dbg_hermes_home(void)
 {

@@ -25,6 +25,7 @@
  * with the lg2_ prefix.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
 

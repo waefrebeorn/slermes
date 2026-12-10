@@ -9,6 +9,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "update_inventory.h"
+#include "slermes_py_helpers.h"
 #include "update_receipt.h"
 #include "control_socket.h"
 #include "profile_store.h"
@@ -22,13 +23,7 @@
 #include <sys/stat.h>
 
 static char *ui_strdup(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *out = malloc(n);
-    if (out) memcpy(out, s, n);
-    return out;
-}
+{ return slermes_strdup(s); }
 
 void upd_runtime_record_free(upd_runtime_record_t *rec)
 {

@@ -9,6 +9,7 @@
  * defaults and minima mirror the Python constants exactly.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,12 +21,7 @@ static long long hermes_cli_kanban_worker_log_CONST_DEFAULT_LOG_BACKUP_COUNT = 1
 #define DEFAULT_LOG_ROTATE_BYTES 2097152LL   /* 2 * 1024 * 1024 */
 #define DEFAULT_LOG_BACKUP_COUNT 1LL
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python int(value) emulation. Returns 1 and writes *out on success; 0 on
  * TypeError/ValueError. Accepts JSON numbers (truncate toward zero), bools and

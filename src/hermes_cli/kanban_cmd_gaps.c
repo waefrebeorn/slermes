@@ -12,6 +12,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <sqlite3.h>
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include "kanban_db.h"
 #include <stdio.h>
@@ -42,7 +43,7 @@ extern long kanban_parse_duration(const char *value);
 extern int set_current_board(const char *board);
 extern int clear_current_board(void);
 
-static char *kx_strdup(const char *s) { return s ? strdup(s) : NULL; }
+static char *kx_strdup(const char *s) { return slermes_strdup(s); }
 
 /* ── generic parsed-args store (argparse.Namespace analog) ───────────── */
 typedef struct {

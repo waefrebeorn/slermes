@@ -17,6 +17,7 @@
 #define _GNU_SOURCE
 #endif
 #include "api_server_flow.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,13 +29,7 @@
 
 /* ── internal helpers (no Python counterpart; semantics documented inline) ── */
 
-static char *xstrdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness for a JSON value (NULL pointer == Python None). */
 static bool jtruth(const json_t *v) {

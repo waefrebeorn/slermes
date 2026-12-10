@@ -9,6 +9,7 @@
  */
 
 #include "port_models_net.h"
+#include "slermes_py_helpers.h"
 #include "port_models_pure.h"
 #include "port_models_helpers.h"
 #include "model_catalog.h"

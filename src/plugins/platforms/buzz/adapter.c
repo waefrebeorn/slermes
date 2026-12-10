@@ -49,16 +49,7 @@
 
 /* ── small string helpers ─────────────────────────────────────────────── */
 
-static char *w_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *w_dup(const char *s) { return slermes_strdup(s); }
 
 static char *w_ndup(const char *s, size_t n) {
     char *p = (char *)malloc(n + 1);

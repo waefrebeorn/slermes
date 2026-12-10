@@ -42,13 +42,7 @@ void sdu_set_delivery_platform_sets(const char *const *known, size_t n_known,
 }
 
 /* ── plumbing ─────────────────────────────────────────────────────────────── */
-static char *sdu_strdup(const char *s) {
-    const char *p = s ? s : "";
-    size_t n = strlen(p);
-    char *o = (char *)malloc(n + 1);
-    if (o) memcpy(o, p, n + 1);
-    return o;
-}
+static char *sdu_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static const char *sdu_sval(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
 }

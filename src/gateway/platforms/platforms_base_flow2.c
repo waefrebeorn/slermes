@@ -270,13 +270,7 @@ static char *pb2_sb_take(pb2_sb_t *sb) {
     sb->buf = NULL; sb->len = 0; sb->cap = 0;
     return r;
 }
-static char *pb2_xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *d = malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *pb2_xstrdup(const char *s) { return slermes_strdup(s); }
 static bool pb2_starts_with(const char *s, const char *prefix) {
     if (!s || !prefix) return false;
     return strncmp(s, prefix, strlen(prefix)) == 0;

@@ -130,16 +130,7 @@ static char *fc_sb_take(fc_sb *b) {
     return r;
 }
 
-static char *fc_dup(const char *s) {
-    size_t n;
-    char *r;
-    if (!s) s = "";
-    n = strlen(s);
-    r = (char *)malloc(n + 1);
-    if (!r) return NULL;
-    memcpy(r, s, n + 1);
-    return r;
-}
+static char *fc_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Append one line to a newline-joined block. */
 static void fc_line(fc_sb *b, const char *s, int *first) {

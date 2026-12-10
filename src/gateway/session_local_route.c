@@ -11,6 +11,7 @@
  * the identical result assembly.
  */
 #include "noc_localroute.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 

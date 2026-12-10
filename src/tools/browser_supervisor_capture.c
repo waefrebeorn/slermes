@@ -11,22 +11,14 @@
  * PoP: w19_browsersup_1c8a2d_capture_error @ tools/browser_supervisor_capture.py:capture
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_browsersup_1c8a2d.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *o;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    o = (char *)malloc(n);
-    if (!o) return NULL;
-    memcpy(o, s, n);
-    return o;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Python repr() of a str: single quotes unless the text itself carries one. */
 static char *repr_str(const char *s) {

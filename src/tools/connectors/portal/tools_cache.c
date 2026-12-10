@@ -12,6 +12,7 @@
  * are pure. SHA-256 is implemented here so the port stays dependency-free.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_toolscache_8cdd07.h"
 
 #include <stdint.h>
@@ -129,16 +130,7 @@ static void tc08013_sha_hex(const char *text, char out[65]) {
     out[64] = '\0';
 }
 
-static char *tc08013_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *tc08013_dup(const char *s) { return slermes_strdup(s); }
 
 static char *tc08013_printf(const char *fmt, const char *a, const char *b, const char *c) {
     int need = snprintf(NULL, 0, fmt, a, b, c);

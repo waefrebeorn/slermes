@@ -29,14 +29,7 @@
 #define T_TITLE_PREFIX   "Meeting "
 #define T_TITLE_FALLBACK "(untitled)"
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* --- Python semantics helpers ------------------------------------------- */
 

@@ -16,13 +16,7 @@
 #include <string.h>
 
 static int py_truthy(const json_t *v) { return slermes_json_truthy(v); }
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static char *py_str(const json_t *v) {
     if (!v || v->type == JSON_NULL) return dupstr("None");
     if (v->type == JSON_STRING) return dupstr(v->str_val ? v->str_val : "");

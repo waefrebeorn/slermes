@@ -31,6 +31,7 @@
  * the schema the store installs.
  */
 #include <stdarg.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -102,15 +103,7 @@ static char *hw_sb_take(hw_sb *b) {
     return p;
 }
 
-static char *hw_strdup(const char *s) {
-    size_t l;
-    char *p;
-    if (!s) return NULL;
-    l = strlen(s);
-    p = (char *)malloc(l + 1);
-    if (p) memcpy(p, s, l + 1);
-    return p;
-}
+static char *hw_strdup(const char *s) { return slermes_strdup(s); }
 
 /* ── small JSON helpers ──────────────────────────────────────────────────── */
 

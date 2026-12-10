@@ -6,21 +6,14 @@
  * PoP: w18_sessionpol_e8bda4_server_name @ gateway/session_policy_refresh.py:_server_name
  */
 #include "noc_w18_sessionpol_e8bda4.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    char *p;
-    size_t n;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 struct json_t *w18_sessionpol_e8bda4_follow(
     const struct json_t *target, const struct json_t *live, const char *key) {

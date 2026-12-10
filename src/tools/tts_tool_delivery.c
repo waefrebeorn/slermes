@@ -16,6 +16,7 @@
  * helpers above are ported verbatim, including literal provider caps.
  */
 #include "noc_w10_ttstoolde_5650bd.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -25,10 +26,7 @@
 #define FALLBACK_MAX_TEXT_LENGTH 4000
 #define DEFAULT_COMMAND_TTS_MAX_TEXT_LENGTH 5000
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1; char *o = (char *)malloc(n);
-    if (o) strcpy(o, s ? s : ""); return o;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static const char *jstr(const json_t *v) { return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : ""; }
 static int truthy(const json_t *v) {
     if (!v || v->type == JSON_NULL) return 0;

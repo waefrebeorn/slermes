@@ -12,6 +12,7 @@
  * and '\\', so `_score_path` does the same.
  */
 #include "noc_w18_commandsco_af81e3.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -19,12 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static char *substrdup(const char *s, size_t n) {
     char *p = (char *)malloc(n + 1);
     if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }

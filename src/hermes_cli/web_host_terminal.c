@@ -20,13 +20,7 @@
 static const char *const hermes_cli_web_host_terminal_CONST_META_PREFIX =
     "\0HERMES_TERMINAL_META:";
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int json_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

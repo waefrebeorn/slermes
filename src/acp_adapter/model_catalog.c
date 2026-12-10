@@ -10,6 +10,7 @@
  * the Hermes config, network and acp.schema objects and are not ported here.
  */
 #include "noc_w11_modelcatal_563c9e.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -24,7 +25,7 @@ static char *str_dup_n(const char *s, size_t n) {
     return o;
 }
 
-static char *str_dup(const char *s) { return str_dup_n(s ? s : "", strlen(s ? s : "")); }
+static char *str_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int py_isspace(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

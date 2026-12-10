@@ -281,7 +281,7 @@ static char *ws2_lower(const char *s) {
     return r;
 }
 
-static char *ws2_strdup(const char *s) { return strdup(s ? s : ""); }
+static char *ws2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Append helper for building strings. */
 static void ws2_sappend(char **buf, size_t *len, size_t *cap, const char *s) {

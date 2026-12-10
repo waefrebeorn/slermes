@@ -10,6 +10,7 @@
  * client-or-none, model choice) exactly and deterministically.
  */
 #include "noc_w15_auxiliaryp_293888.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -17,12 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static int truthy(const char *s) { return s && s[0] ? 1 : 0; }
 
 static char *py_strip(const char *s) {

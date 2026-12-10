@@ -22,16 +22,7 @@
 #define UC2C_DASH   " \xe2\x80\x94 "
 #define UC2C_ARROW  "  \xe2\x86\x92 "
 
-static char *uc2c_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *uc2c_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static const char *uc2c_type_name(const json_t *v) {
     if (!v) return "NoneType";

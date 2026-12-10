@@ -6,18 +6,13 @@
  * PROMPT_TEMPLATES registry is injected by the caller as a fixture seam.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w14_sessionllm_2068e9.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n; char *p;
-    if (!s) return NULL;
-    n = strlen(s) + 1; p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int py_truthy(const json_t *v) {
     if (!v) return 0;

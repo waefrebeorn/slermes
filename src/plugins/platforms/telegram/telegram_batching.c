@@ -14,19 +14,13 @@
  * adapter and the caption join are seams; only the values are ported.
  */
 #include <stddef.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w26_telegramba_f62536.h"
 
-static char *tb_strdup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (n) memcpy(out, s, n);
-    out[n] = 0;
-    return out;
-}
+static char *tb_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int tb_ws(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

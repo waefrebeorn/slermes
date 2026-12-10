@@ -36,6 +36,7 @@
  * fetchone/fetchall/rowcount read fields of the SAME single scripted result.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -71,13 +72,7 @@ static bool ci2_is_raise(const json_t *r) {
 static const char *ci2_exc_kind(const json_t *e) {
     return json_get_str(e, "__raise__", "");
 }
-static char *ci2_strdup(const char *s) {
-    const char *p = s ? s : "";
-    size_t n = strlen(p);
-    char *o = (char *)malloc(n + 1);
-    if (o) memcpy(o, p, n + 1);
-    return o;
-}
+static char *ci2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *ci2_exc_msg(const json_t *e) {
     const char *msg = json_get_str(e, "message", "");
     /* str(KeyError(k)) == repr(k): quote the raw key. */

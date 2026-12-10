@@ -74,6 +74,7 @@
  *    forms in the fixtures (date, T/space separator, Z/±HH:MM, 1-6 frac digits).
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -89,16 +90,7 @@
 
 /* ------------------------------------------------------------------ helpers */
 
-static char *a_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *a_dup(const char *s) { return slermes_strdup(s); }
 
 static bool a_isspace(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

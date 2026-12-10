@@ -10,6 +10,7 @@
  * (update_custody.run_git). Everything the function decides is local.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_updatecmdf_df3d7d.h"
 
 #include <math.h>
@@ -17,14 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *upd_dup(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (n) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *upd_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness for a decoded JSON value; absent (NULL) reads as None. */
 static int upd_truthy(const json_t *v) {

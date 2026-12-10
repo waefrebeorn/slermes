@@ -5,6 +5,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "setup_mcp_tool.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include "hermes_tool_result.h"
 

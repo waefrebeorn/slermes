@@ -13,6 +13,7 @@
  * the copy outside the source profile).
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

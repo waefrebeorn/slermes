@@ -12,6 +12,7 @@
  * PoP: w19_pruning_c083bd_enforce_size @ agent/checkpoints/pruning.py:Pruner.enforce_size
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_pruning_c083bd.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,16 +20,7 @@
 
 #define MAX_ROUNDS 20
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *o;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    o = (char *)malloc(n);
-    if (!o) return NULL;
-    memcpy(o, s, n);
-    return o;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static char *format_dup(const char *fmt, const char *a) {
     int n = snprintf(NULL, 0, fmt, a);

@@ -4,21 +4,14 @@
  * than the arithmetic here, because each branch is a different reason a service would restart-loop.
  */
 #include "gateway_launcher_viability.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 static char *glv_dup(const char *s)
-{
-    if (!s)
-        return NULL;
-    size_t n = strlen(s) + 1;
-    char *out = malloc(n);
-    if (out)
-        memcpy(out, s, n);
-    return out;
-}
+{ return slermes_strdup(s); }
 
 /* "%s/.hermes/bin/hermes" -- root / '.hermes' / 'bin' / 'hermes' as pathlib composes it. */
 static char *glv_launcher_path(const char *root)

@@ -12,6 +12,7 @@
  * verbatim.
  */
 #include "noc_w6_catalog_c1c3fb.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -20,13 +21,7 @@
 #include <string.h>
 #include <time.h>
 
-static char *acpcat_dup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *out = (char *)malloc(n + 1);
-    if (out) memcpy(out, s, n + 1);
-    return out;
-}
+static char *acpcat_dup(const char *s) { return slermes_strdup(s); }
 
 static char *acpcat_trim(const char *s) {
     if (!s) return acpcat_dup("");

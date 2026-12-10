@@ -12,22 +12,14 @@
  * have read. The prompt loop stays upstream (it owns cprint/input).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_sandboxima_0498db.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *sb0498_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *sb0498_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *sb0498_dup_n(const char *s, size_t n) {
     char *out = (char *)malloc(n + 1);

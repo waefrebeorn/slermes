@@ -69,6 +69,7 @@
  */
 
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w27_apiservero_1a4ac2_p1.h"
 #include "noc_w27_apiservero_1a4ac2_p2.h"
 #include "noc_w27_apiservero_1a4ac2_p3.h"
@@ -83,14 +84,7 @@
 /* small allocation / string helpers                                    */
 /* ------------------------------------------------------------------ */
 
-static char *oar_dup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *oar_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *oar_dupn(const char *s, size_t n) {
     char *p = (char *)malloc(n + 1);

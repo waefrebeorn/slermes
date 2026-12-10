@@ -24,16 +24,7 @@
 #define CAM_O_SKIP "Orphan compression finalize skipped: %s"
 #define CAM_SKIPPED "state.db auto-maintenance skipped: %s"
 
-static char *cam_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *cam_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *cam_cat3(const char *a, const char *b, const char *c) {
     size_t na, nb, nc;

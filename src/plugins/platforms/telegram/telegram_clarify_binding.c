@@ -13,18 +13,12 @@
  * cl:<id>:<idx> tap came from the prompt's own message, and the audit text.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w25_telegramcl_80d613.h"
 
-static char *tg_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (n) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *tg_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str() of the scalar shapes a Telegram id can hold; None -> "None". */
 static char *tg_str(const json_t *v) {

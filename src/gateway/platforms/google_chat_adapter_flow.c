@@ -214,13 +214,7 @@ static json_t *gca_call(gca_ctx_t *ctx, const char *name, json_t *args) {
 }
 
 /* -- string helpers (Python str semantics on the ASCII fixture corpus) -- */
-static char *gca_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *gca_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str.strip() whitespace (ASCII scope): 0x09-0x0d, 0x1c-0x1f, 0x20. */
 static bool gca_is_ws(unsigned char c) {

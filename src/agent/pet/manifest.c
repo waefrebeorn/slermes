@@ -10,6 +10,7 @@
  * PoP: w23_manifest_27beb4_consts @ agent/pet/manifest.py:<module constants>
  */
 #include <stddef.h>
+#include "slermes_py_helpers.h"
 
 /* Module-level literal constants mirrored from the Python source. */
 static const char *const agent_pet_manifest_CONST_MANIFEST_URL = "https://petdex.dev/api/manifest";
@@ -24,13 +25,7 @@ void agent_pet_manifest_port_pending(void) { (void)0; }
 
 /* ---- Python str()/repr() of a fixture value ------------------------------ */
 
-static char *mn_dup(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s ? s : "", n + 1);
-    return out;
-}
+static char *mn_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *mn_join(const char *a, const char *b) {
     size_t na = strlen(a ? a : ""), nb = strlen(b ? b : "");

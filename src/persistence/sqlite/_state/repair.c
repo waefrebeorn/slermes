@@ -80,12 +80,7 @@
 
 /* --------------------------------------------------------------- utilities */
 
-static char *rp_dup(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *rp_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *rp_fmt(const char *fmt, ...) {
     va_list ap, ap2;

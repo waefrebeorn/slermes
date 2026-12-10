@@ -52,6 +52,7 @@
  * PoP: w32_tools_f39c80_p2_provider_capability @ hermes_cli/web_routers/tools.py:select_toolset_provider._run
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w32_tools_f39c80_p1.h"
 #include "noc_w32_tools_f39c80_p2.h"
 
@@ -62,13 +63,7 @@
 
 /* ── shared value helpers ───────────────────────────────────────────────── */
 
-static char *tt_dup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *out = (char *)malloc(n);
-    if (out) memcpy(out, s, n);
-    return out;
-}
+static char *tt_dup(const char *s) { return slermes_strdup(s); }
 
 /* Python truthiness over the JSON subset. */
 static bool tt_truthy(const json_t *v) {

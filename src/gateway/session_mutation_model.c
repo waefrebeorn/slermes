@@ -6,6 +6,7 @@
  * PoP: w18_sessionmut_44a137_is_model_reset @ gateway/session_mutation_model.py:is_model_reset
  */
 #include "noc_w18_sessionmut_44a137.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 

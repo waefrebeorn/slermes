@@ -12,6 +12,7 @@
  * PoP: w13_usermessag_547811_resume_failed_message @ tui_gateway/user_messages.py:resume_failed_message
  */
 #include "noc_w13_usermessag_547811.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -63,13 +64,7 @@ static char *um_done(um_sb_t *b) {
     b->p[b->len] = '\0';   /* NUL at (possibly shortened) length */
     return b->p;
 }
-static char *um_dup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *um_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* ---- Python-ish scalar coercion ----------------------------------------- */
 /* str(x or "") — falsy JSON becomes "". */

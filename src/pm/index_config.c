@@ -13,6 +13,7 @@
  * Exported symbols are w5_indexconfig_5a61c5_ prefixed.
  */
 #include "noc_w5_indexconfig_5a61c5.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>

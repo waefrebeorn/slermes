@@ -15,6 +15,7 @@
  * case folding, ASCII (plus bytes >= 0x80 counting as word characters).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_queryrewri_d659a2.h"
 
 #include <stdio.h>
@@ -28,16 +29,7 @@
 
 /* ---------- small string helpers ---------- */
 
-static char *qr_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *qr_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int qr_is_space(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v' ||

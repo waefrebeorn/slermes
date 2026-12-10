@@ -10,6 +10,7 @@
  * reimplemented locally so this object links with json.o alone.
  */
 #include "noc_secdisplay.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -23,7 +24,7 @@ static char *dup_n(const char *s, size_t n) {
     p[n] = '\0';
     return p;
 }
-static char *sd_strdup(const char *s) { return dup_n(s ? s : "", s ? strlen(s) : 0); }
+static char *sd_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *num_py_str(double v) {
     char buf[64];

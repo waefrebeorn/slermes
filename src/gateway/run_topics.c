@@ -12,6 +12,7 @@
  * PoP: w6_runtopics_d5aa88_topic_restore_steps @ gateway/run_topics.py:_topic_restore_steps
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,7 +21,7 @@
 
 #define DEFAULT_TITLE "DEFAULT_TITLE"
 
-static char *dupstr(const char *s) { return s ? strdup(s) : NULL; }
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 static int nonempty(const char *s) { return s && s[0]; }
 
 /* One UTF-8 code point; returns its byte length (1..4), 0 at end. */

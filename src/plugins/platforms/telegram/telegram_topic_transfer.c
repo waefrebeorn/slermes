@@ -21,16 +21,7 @@
 #include <string.h>
 #include "noc_w25_telegramto_67ae35.h"
 
-static char *tg_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (!p) return NULL;
-    memcpy(p, s, n);
-    return p;
-}
+static char *tg_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int tg_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

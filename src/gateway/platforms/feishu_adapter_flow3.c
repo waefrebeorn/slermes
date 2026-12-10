@@ -166,13 +166,7 @@ static json_t *fa3_log(fa3_ctx_t *ctx, const char *name, const char *fmt) {
 }
 
 /* ── string / set helpers ── */
-static char *fa3_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *fa3_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 /* Python str.strip() for the ASCII fixture domain. */
 static char *fa3_strip(const char *s) {
     if (!s) return fa3_strdup("");

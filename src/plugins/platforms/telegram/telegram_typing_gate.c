@@ -18,6 +18,7 @@
  * ASCII source: this module carries no literal text.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_telegramty_a78c8c.h"
 
 #include <math.h>
@@ -32,16 +33,7 @@
 #define TTY_AI_WINDOW_B  30.0  /* _WINDOWS[1] */
 #define TTY_AI_LIMIT_B   40
 
-static char *tty_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *tty_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python repr of a float for str(): shortest round-tripping decimal. */
 static void tty_fmt_double(double d, char *buf, size_t cap) {

@@ -18,6 +18,7 @@
  * registry, the secret/scope predicates, the resolver) arrives as a value.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,12 +26,7 @@
 
 /* ---- text helpers ---------------------------------------------------- */
 
-static char *rc_dup(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s ? s : "", n);
-    return p;
-}
+static char *rc_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* shlex's _find_unsafe: [^\w@%+=:,./-] with re.ASCII. */
 static int rc_shlex_safe(const char *s) {

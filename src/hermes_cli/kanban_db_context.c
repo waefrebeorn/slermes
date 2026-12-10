@@ -10,6 +10,7 @@
  * Epoch seconds are passed as decimal STRINGS (numbers are doubles in the harness).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -21,13 +22,7 @@
 
 #define CTX_MAX_FIELD_BYTES 4096
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *strip_cstr(const char *s) {
     size_t n = strlen(s), a = 0, b = n;

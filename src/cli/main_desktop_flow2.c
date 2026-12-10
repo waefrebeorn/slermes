@@ -370,7 +370,7 @@ static char *md2_dupn(const char *s, size_t n) {
     o[n] = '\0';
     return o;
 }
-static char *md2_dup(const char *s) { return md2_dupn(s ? s : "", strlen(s ? s : "")); }
+static char *md2_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* ── ASCII str helpers (fixture scope: ASCII; see header) ──────────────── */
 

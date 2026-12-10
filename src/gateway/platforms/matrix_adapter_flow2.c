@@ -238,13 +238,7 @@ static json_t *ma2_call(ma2_ctx_t *ctx, const char *name, json_t *args) {
 }
 
 /* -- string helpers (ASCII corpus) -- */
-static char *ma2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *ma2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *ma2_strndup(const char *s, size_t n) {
     char *o = malloc(n + 1);

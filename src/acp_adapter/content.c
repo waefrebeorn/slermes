@@ -18,6 +18,7 @@
  * branch, and embedded blob/text resources are handled entirely in memory.
  */
 #include "noc_w6_content_cc45ae.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -26,13 +27,7 @@
 
 #define MAX_RESOURCE_BYTES (512 * 1024)
 
-static char *acpcont_dup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *out = (char *)malloc(n + 1);
-    if (out) memcpy(out, s, n + 1);
-    return out;
-}
+static char *acpcont_dup(const char *s) { return slermes_strdup(s); }
 
 static char *acpcont_trim(const char *s) {
     if (!s) return acpcont_dup("");

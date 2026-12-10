@@ -8,6 +8,7 @@
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
 #include "hermes_agent.h"
+#include "slermes_py_helpers.h"
 #include "hermes_core_types.h"
 #include "hermes_json.h"
 #include "hermes_agent.h"
@@ -60,14 +61,7 @@ llm_response_t *try_recover_primary_transport(llm_config_t *cfg,
  *  Internal helpers
  * ================================================================ */
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *d = (char *)malloc(n + 1);
-    if (!d) return NULL;
-    memcpy(d, s, n + 1);
-    return d;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* Port of Python setup_save_env: update a KEY=VALUE in .env file.
  * Reads existing .env, removes any line starting with KEY=, appends KEY=VALUE.

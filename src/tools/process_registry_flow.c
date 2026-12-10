@@ -17,13 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *xstrdup_flow(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *d = malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *xstrdup_flow(const char *s) { return slermes_strdup(s); }
 
 /* Python repr() of a string, used for KeyError(sid) messages. */
 static char *prf_py_repr(const char *s) {

@@ -16,6 +16,7 @@
  * only the deterministic leaves used by the JSON-RPC protocol layer are.
  */
 #include "noc_w6_server_8d971d.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdlib.h>

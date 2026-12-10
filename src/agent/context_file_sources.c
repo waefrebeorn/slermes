@@ -11,6 +11,7 @@
  * codepoints ~1 token each, everything else ceil(utf8 bytes / 4)).
  */
 #include "noc_w13_contextfil_b3890c.h"
+#include "slermes_py_helpers.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -36,10 +37,7 @@ static void cf_addf(cf_sb_t *b, const char *fmt, ...) {
     va_end(ap2);
 }
 static char *cf_done(cf_sb_t *b) { if (!b->p) return (char *)calloc(1, 1); b->p[b->len] = '\0'; return b->p; }
-static char *cf_dup(const char *s) {
-    if (!s) s = ""; size_t n = strlen(s); char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; } return p;
-}
+static char *cf_dup(const char *s) { return slermes_strdup_or_empty(s); }
 /* Decode one UTF-8 codepoint; returns byte length and writes cp. */
 static size_t cf_next_cp(const unsigned char *p, unsigned int *cp) {
     if (p[0] < 0x80) { *cp = p[0]; return 1; }

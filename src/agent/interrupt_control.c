@@ -11,6 +11,7 @@
  * PoP: w9_interruptco_7c8a77_steer @ agent/interrupt_control.py:InterruptControlMixin.steer
  */
 #include "noc_w9_interruptco_7c8a77.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>

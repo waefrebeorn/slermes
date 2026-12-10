@@ -11,6 +11,7 @@
  * PoP: w9_customentry_7786fd_recorded_address @ agent/custom_entry_pool.py:recorded_address
  */
 #include "noc_w9_customentry_7786fd.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>

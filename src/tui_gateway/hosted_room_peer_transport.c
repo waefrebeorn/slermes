@@ -23,16 +23,7 @@
 #define HR_PROTOCOL_VERSION 2
 #define HR_ROOM_SESSION_SOURCE "bot_room"
 
-static char *hr_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *hr_dup(const char *s) { return slermes_strdup(s); }
 
 static int hr_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

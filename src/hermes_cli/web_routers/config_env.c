@@ -41,6 +41,7 @@
  * PoP: w28_configenv_e9e22f_p2_no_models_message    @ hermes_cli/web_routers/config_env.py:_no_models_probe_message
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w28_configenv_e9e22f_p1.h"
 #include "noc_w28_configenv_e9e22f_p2.h"
 
@@ -51,13 +52,7 @@
 
 /* ── shared value helpers ───────────────────────────────────────────────── */
 
-static char *ce_dup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *out = (char *)malloc(n);
-    if (out) memcpy(out, s, n);
-    return out;
-}
+static char *ce_dup(const char *s) { return slermes_strdup(s); }
 
 /* Python truthiness over the JSON subset. */
 static bool ce_truthy(const json_t *v) {

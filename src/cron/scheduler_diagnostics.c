@@ -11,6 +11,7 @@
  * (URL userinfo + credential-named query params) so it stays self-contained.
  */
 #include "noc_scheddiag.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,9 +39,7 @@ static void bput(Buf *b, const char *s, size_t n) {
 }
 static void bputs(Buf *b, const char *s) { bput(b, s, strlen(s)); }
 static char *bdone(Buf *b) { return b->p ? b->p : (char *)calloc(1, 1); }
-static char *sd_dup(const char *s) {
-    Buf b; binit(&b); bputs(&b, s ? s : ""); return bdone(&b);
-}
+static char *sd_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static bool is_py_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';

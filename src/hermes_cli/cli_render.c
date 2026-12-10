@@ -26,9 +26,7 @@ static char *cr_strdup_n(const char *s, size_t n) {
     if (o) { if (n) memcpy(o, s, n); o[n] = '\0'; }
     return o;
 }
-static char *cr_strdup(const char *s) {
-    return cr_strdup_n(s ? s : "", strlen(s ? s : ""));
-}
+static char *cr_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static int cr_hexval(char c) { return slermes_hexval(c); }
 /* strip leading/trailing ASCII whitespace, then lstrip('#'), then expand #RGB */
 static int cr_hex_digits(const char *hex_str, char out[6]) {

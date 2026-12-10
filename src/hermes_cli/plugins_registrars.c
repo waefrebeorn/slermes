@@ -11,19 +11,14 @@
  * normalize mode and article). All symbols are prefixed with the gate key.
  */
 #include "noc_w17_pluginsreg_e9d267.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 struct json_t *w17_pluginsreg_e9d267_normalize(const char *name, const char *mode) {
     if (!name) return json_null();

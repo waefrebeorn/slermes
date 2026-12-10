@@ -11,6 +11,7 @@
  */
 
 #include "port_slash_commands.h"
+#include "slermes_py_helpers.h"
 
 #include <stdlib.h>
 #include <string.h>

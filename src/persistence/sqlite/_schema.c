@@ -40,6 +40,7 @@
  * (whitespace included): the SQL trace harness compares them verbatim.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -99,14 +100,7 @@ static char *ws_sb_take(ws_sb *b) {
     return p;
 }
 
-static char *ws_dup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (!p) { fputs("w27_schema: OOM\n", stderr); exit(1); }
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *ws_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* ASCII uppercase copy: str.upper() over the range the pinned SQL uses. */
 static char *ws_dup_upper(const char *s) {

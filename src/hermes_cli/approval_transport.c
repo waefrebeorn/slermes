@@ -6,6 +6,7 @@
 #define _DEFAULT_SOURCE
 
 #include "approval_transport.h"
+#include "slermes_py_helpers.h"
 
 #include <pthread.h>
 #include <stdio.h>
@@ -19,12 +20,7 @@
 /* ── small helpers ─────────────────────────────────────────────────────── */
 
 static char *xstrdup(const char *s)
-{
-    if (!s) s = "";
-    char *d = malloc(strlen(s) + 1);
-    if (d) strcpy(d, s);
-    return d;
-}
+{ return slermes_strdup_or_empty(s); }
 
 static double monotonic_now(void)
 {

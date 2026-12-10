@@ -9,6 +9,7 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include "update_receipt.h"
+#include "slermes_py_helpers.h"
 #include "control_socket.h"
 #include "profile_store.h"
 #include "gateway_status.h"
@@ -30,13 +31,7 @@ struct update_receipt {
 };
 
 static char *ur_strdup(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *out = malloc(n);
-    if (out) memcpy(out, s, n);
-    return out;
-}
+{ return slermes_strdup(s); }
 
 /* PoP: _utc_now_iso @hermes_cli/update_receipt.py:_utc_now_iso */
  char *ur_utc_now_iso(void)

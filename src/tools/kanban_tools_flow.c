@@ -123,12 +123,7 @@ static bool ktf_is_none(const json_t *v) {
 
 static bool ktf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-static char *ktf_xstrdup(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *out = malloc(n + 1);
-    if (out) memcpy(out, s ? s : "", n + 1);
-    return out;
-}
+static char *ktf_xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* UTF-8 decode one code point at *p; advances *p. */
 static unsigned long ktf_next_cp(const unsigned char **p) {

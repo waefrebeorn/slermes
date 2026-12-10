@@ -26,16 +26,7 @@ static const char *const ACC_DECLARED_KEYS[W25_AUXILIARYC_9372F1_DECLARED_KEYS] 
     "api_key", "key_env", "api_key_env", "key_cmd",
 };
 
-static char *acc_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (!p) return NULL;
-    memcpy(p, s, n);
-    return p;
-}
+static char *acc_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int acc_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

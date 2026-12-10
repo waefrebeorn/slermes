@@ -14,6 +14,7 @@
  * PoP: w19_cuabackend_0e9d63_daemon_init @ tools/computer_use/cua_backend_daemon.py:_EmbeddedCuaDaemon.__init__
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_cuabackend_0e9d63.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,16 +28,7 @@ static const char *const TEAM_IDS_REPR = "('4YEC26S9KF', 'YCK386LBJ7')";
 static const char *const APP_MARKER = ".app/Contents/MacOS/";
 static const char *const EXE_SUFFIX = "Contents/MacOS/cua-driver";
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int is_ascii_space(int c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 /*
  * verification_stop.c - C home for upstream Hermes agent/verification_stop.py.

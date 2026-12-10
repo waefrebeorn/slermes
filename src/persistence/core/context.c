@@ -17,6 +17,7 @@
  * the same two-phase answer CPython's Windows `realpath` gives.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_context_1bf504.h"
 
 #include <ctype.h>
@@ -26,16 +27,7 @@
 
 #define CTX1504_PATH_MAX 32768
 
-static char *ctx1504_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ctx1504_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int ctx1504_is_sep(char c) { return c == '/' || c == '\\'; }
 

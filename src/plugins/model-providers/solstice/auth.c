@@ -34,16 +34,7 @@ static const char *const AUTH_BODY_FIELDS[W25_AUTH_B05AD0_GRANT_BODY_FIELDS] = {
     "code", "code_verifier", "redirect_uri", "refresh_token",
 };
 
-static char *auth_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (!p) return NULL;
-    memcpy(p, s, n);
-    return p;
-}
+static char *auth_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness. */
 static int auth_truthy(const json_t *v) { return slermes_json_truthy(v); }

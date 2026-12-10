@@ -10,6 +10,7 @@
  * prefixed.
  */
 #include "noc_w8_environments_29900b.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -17,12 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *ea_strdup(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *o = (char *)malloc(n + 1);
-    if (o) { if (n) memcpy(o, s ? s : "", n); o[n] = '\0'; }
-    return o;
-}
+static char *ea_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 /* strtok_r-equivalent that PRESERVES empty fields, like Python str.split(sep). */
 static char *ea_tok(char *s, char delim, char **ctx) {
     char *p;

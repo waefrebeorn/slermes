@@ -6,20 +6,13 @@
  * PoP: w14_profilesre_2c9e41_rmtree_retry_actions @ hermes_cli/profiles_remove.py:_rmtree_with_retry
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 /* local strdup (POSIX strdup name collision avoided). */
-static char *dupstr(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n + 1); }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* POSIX dirname semantics used by os.path.dirname on POSIX paths. */
 static char *py_dirname(const char *p) {

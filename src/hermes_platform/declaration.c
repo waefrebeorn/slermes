@@ -11,6 +11,7 @@
  * tree owned by the caller. No input node is mutated.
  */
 #include "noc_w15_declaration_cc05e2.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>

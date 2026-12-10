@@ -20,7 +20,7 @@
 #include <string.h>
 
 static char *dupn(const char *s, size_t n) { return slermes_strndup_n(s, n); }
-static char *dupstr(const char *s) { return dupn(s ? s : "", strlen(s ? s : "")); }
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static int truthy(const json_t *v) {
     if (!v || v->type == JSON_NULL) return 0;
     if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;

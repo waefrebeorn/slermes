@@ -259,13 +259,7 @@ static void pa2_set_copy(json_t *a, const char *k, const json_t *v) {
 }
 
 /* ── string helpers (ASCII fixtures) ── */
-static char *pa2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = (char *)malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *pa2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static bool pa2_is_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
 }

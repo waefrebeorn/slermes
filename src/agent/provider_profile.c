@@ -16,6 +16,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "provider_profile.h"
+#include "slermes_py_helpers.h"
 #include "slermes_identity.h"
 #include "noc_w6_init_cd8903.h"   /* init_host_claims: _host_claims */
 #include "noc_w5_init_7d1849.h"    /* base_url_hostname */
@@ -32,13 +33,7 @@
 #endif
 
 static char *xstrdup_pp(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+{ return slermes_strdup(s); }
 
 /* ── registry ─────────────────────────────────────────────────────────── */
 

@@ -4,6 +4,7 @@
  */
 
 #include "projects_db.h"
+#include "slermes_py_helpers.h"
 #include <sqlite3.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,7 +62,7 @@ static bool valid_slug_chars(const char *s) {
     return true;
 }
 
-static char *xstrdup(const char *s) { return s ? strdup(s) : NULL; }
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* forward: defined later, used by add_folder/set_primary */
 static void set_primary_locked(projects_db_t *db, const char *pid, const char *path);

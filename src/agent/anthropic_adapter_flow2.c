@@ -23,6 +23,7 @@
 #define ANTHROPIC_ADAPTER_FLOW2_H
 
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>   /* snprintf */
 #include <stdlib.h>  /* malloc/realloc/free */
 #include <string.h>  /* strcmp/strncmp/strlen */

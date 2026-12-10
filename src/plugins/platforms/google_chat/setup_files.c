@@ -11,6 +11,7 @@
  * slot and the one exception the command can leak (start with empty output).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_setupfiles_7eb3bd.h"
 
 #include <ctype.h>
@@ -20,16 +21,7 @@
 
 #define SF_K "platform.google_chat.setup_files."
 
-static char *sf_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *sf_dup(const char *s) { return slermes_strdup(s); }
 
 static int sf_isspace(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';

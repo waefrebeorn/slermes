@@ -156,13 +156,7 @@ static json_t *sa_call(sa_ctx_t *ctx, const char *name, json_t *args) {
 }
 
 /* -- string helpers (Python str semantics on the ASCII fixture corpus) -- */
-static char *sa_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *sa_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static bool sa_is_ws(unsigned char c) {
     return (c >= 0x09 && c <= 0x0d) || (c >= 0x1c && c <= 0x1f) || c == ' ';

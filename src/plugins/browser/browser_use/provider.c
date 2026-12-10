@@ -19,6 +19,7 @@
  * so the caller hands in the scripted response instead.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_provider_2f6167.h"
 
 #include <stdio.h>
@@ -31,16 +32,7 @@
 #define PR6167_KEY_PREFIX "browser-use-session-create:"
 #define PR6167_MAP_SLOTS 32
 
-static char *pr6167_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *pr6167_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int pr6167_truthy_str(const char *s) { return s && s[0]; }
 

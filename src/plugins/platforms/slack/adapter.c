@@ -112,6 +112,7 @@
  * PoP: w27_p11_model_picker_notice      @ plugins/platforms/slack/adapter.py:_model_picker_expired_notice
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
@@ -136,16 +137,7 @@ typedef struct {
     size_t n, cap;
 } sb_t;
 
-static char *xstrdup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void sb_init(sb_t *b) {
     b->cap = 256;

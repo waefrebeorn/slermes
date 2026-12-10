@@ -9,6 +9,7 @@
  * The one DB-touching helper is expressed as an injected seam (tip + db_present).
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -17,13 +18,7 @@
 
 #include "noc_w16_clisession_f92c0b.h"
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.split() with no args on ASCII text: split on runs of whitespace,
  * dropping empty tokens. Unicode whitespace is treated as non-separating here;

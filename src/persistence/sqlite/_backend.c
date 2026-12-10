@@ -10,6 +10,7 @@
  * PoP: w19_backend_308e86_usable @ persistence/sqlite/_backend.py:SQLiteBackend._usable
  */
 #include "noc_w19_backend_308e86.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>

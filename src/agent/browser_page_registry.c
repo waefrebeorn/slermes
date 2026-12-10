@@ -9,16 +9,12 @@
  * throws, which the live loop swallows as "no page here".
  */
 #include "noc_w14_browserpag_ace071.h"
+#include "slermes_py_helpers.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 char *w14_browserpag_ace071_backend_for_task(const char *task_id, const json_t *providers) {
     if (!providers || providers->type != JSON_ARRAY) return NULL;

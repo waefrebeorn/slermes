@@ -9,15 +9,14 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "model_data_policy_guard.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 static char *xstrdup0(const char *s)
-{
-    return strdup(s ? s : "");
-}
+{ return slermes_strdup_or_empty(s); }
 
 /* Strip ASCII whitespace in place (Python .strip()). */
 static char *str_strip(char *s)

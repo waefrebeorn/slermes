@@ -8,18 +8,13 @@
  * control bind the live gateway registry and stay in the live Python owner.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w15_cliprocess_4e06fe.h"
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *r = (char *)malloc(n + 1);
-    if (r) memcpy(r, s, n + 1);
-    return r;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static char *normalize_ws(const char *s) {
     size_t n = s ? strlen(s) : 0;
     char *r = (char *)malloc(n + 2);

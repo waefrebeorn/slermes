@@ -11,6 +11,7 @@
  * the HMAC proof pair and the reply gate are pure and ported here.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_sharedsess_a7d92d.h"
 
 #include <ctype.h>
@@ -30,16 +31,7 @@ static const char *const SS_ERR_AMBIGUOUS =
 static const char *const SS_ERR_DIFFERENT =
     "Shared runtime handshake returned a different endpoint.";
 
-static char *ss_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ss_dup(const char *s) { return slermes_strdup(s); }
 
 /* Python truthiness of a decoded JSON value; absent (NULL) reads as None. */
 static int ss_truthy(const json_t *v) {

@@ -4,6 +4,7 @@
  * submit/cancel, exit summary, TUI prompt text / layout children, stash panel.
  */
 #include "cli_hermes_cli.h"
+#include "slermes_py_helpers.h"
 #include "profile_store.h"
 #include "hermes_state_db.h"
 
@@ -34,9 +35,7 @@ static double b4_now_wall(void)
 }
 
 static char *b4_strdup(const char *s)
-{
-    return s ? strdup(s) : NULL;
-}
+{ return slermes_strdup(s); }
 
 /* Fill buf with n box-drawing dashes ('─' is 3 UTF-8 bytes). */
 static void b4_fill_dashes(char *buf, int n, size_t bufsz)

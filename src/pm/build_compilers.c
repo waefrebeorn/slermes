@@ -5,6 +5,7 @@
  * PoP: w6_buildcompil_8eb661_pinned_build_defaults @ pm/build_compilers.py:pinned_build_defaults
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,7 +13,7 @@
 
 #define REMEDY_TAIL ": install a C/C++ compiler (Debian/Ubuntu/WSL: `sudo apt install build-essential`; Fedora: `sudo dnf install gcc gcc-c++`; macOS: `xcode-select --install`) or point CC/CXX at one, then retry"
 
-static char *dupstr(const char *s) { return s ? strdup(s) : NULL; }
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 static char *remedy(const char *what) {
     size_t n = strlen(what) + strlen(REMEDY_TAIL) + 1;
     char *r = (char *)malloc(n);

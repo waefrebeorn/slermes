@@ -15,6 +15,7 @@
  * PoP: w19_media_dc1e86_warn_foreign_rehost @ gateway/relay/media.py:RelayMediaClient._warn_foreign_rehost
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_media_dc1e86.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,16 +26,7 @@
 
 /* -- small string helpers (C11 has no strdup) --------------------------------- */
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *dup_range(const char *s, size_t n) {
     char *p = (char *)malloc(n + 1);

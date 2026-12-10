@@ -8,6 +8,7 @@
  * No filesystem, registry or network access — inputs arrive as JSON.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>

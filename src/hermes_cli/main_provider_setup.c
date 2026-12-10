@@ -11,6 +11,7 @@
  * PoP: mainprovid_infer_stepfun_region @ hermes_cli/main_provider_setup.py:_infer_stepfun_region
  */
 #include "noc_w18_mainprovid_56bced.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 
@@ -19,12 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (out) { if (n) memcpy(out, s, n); out[n] = '\0'; }
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 typedef struct { char *p; size_t n, cap; } sb_t;
 static void sb_add(sb_t *b, const char *s, size_t len) {

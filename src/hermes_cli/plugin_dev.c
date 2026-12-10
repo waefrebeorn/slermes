@@ -6,6 +6,7 @@
  * "hermes plugins doctor"). See plugin_dev.h for the PoP mapping.
  */
 #include "plugin_dev.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -46,7 +47,7 @@ static const char *const PD_CONFIG_SCHEMA_TYPES[] = {
     "bool", "boolean", "list", "array", "dict", "object",
 };
 
-static char *xstrdup(const char *s) { return s ? strdup(s) : NULL; }
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* ------------------------------------------------------------------ */
 /* DoctorReport / DoctorFinding                                        */

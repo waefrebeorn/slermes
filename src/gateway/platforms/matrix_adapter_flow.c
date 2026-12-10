@@ -155,13 +155,7 @@ static json_t *ma_call(ma_ctx_t *ctx, const char *name, json_t *args) {
 }
 
 /* -- string helpers (Python str semantics on the ASCII fixture corpus) -- */
-static char *ma_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *ma_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static bool ma_is_ascii_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

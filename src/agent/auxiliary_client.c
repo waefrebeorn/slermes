@@ -56,6 +56,7 @@
  */
 
 #include "auxiliary_client.h"
+#include "slermes_py_helpers.h"
 #include "port_agent_secret_scope.h"
 #include "hermes_logger.h"
 #include "hermes_url_safety.h"
@@ -3347,13 +3348,7 @@ static int auxc_py_truthy(const json_t *v) {
     }
 }
 
-static char *auxc_xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *r = (char *)malloc(n);
-    if (r) memcpy(r, s, n);
-    return r;
-}
+static char *auxc_xstrdup(const char *s) { return slermes_strdup(s); }
 
 static char *auxc_strip_dup(const char *s) {
     if (!s) return NULL;

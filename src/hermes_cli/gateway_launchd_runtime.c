@@ -15,6 +15,7 @@
  * and `gateway_launchd.launchd_program_arguments`.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_gatewaylau_1a86bf.h"
 
 #include <math.h>
@@ -22,16 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *glr_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *glr_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 json_t *w21_gatewaylau_1a86bf_budget(const json_t *deadline, double now, double cap) {
     json_t *out = json_object();

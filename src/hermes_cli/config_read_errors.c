@@ -10,20 +10,13 @@
  * spelling is injected verbatim (Windows Path str() emits backslashes).
  */
 #include "noc_w17_configread_1d9212.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *d;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    d = (char *)malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 json_t *w17_configread_1d9212_yaml_error_location(const json_t *exc) {
     json_t *mark = json_obj_get(exc, "problem_mark");

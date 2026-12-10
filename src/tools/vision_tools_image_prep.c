@@ -16,13 +16,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-static char *vis_dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *vis_dupstr(const char *s) { return slermes_strdup(s); }
 static int vis_is_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
 }

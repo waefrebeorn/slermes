@@ -30,12 +30,7 @@
 
 /* ---------------------------------------------------------------- helpers */
 
-static char *ax_dup(const char *s) {
-    size_t n = strlen(s ? s : "");
-    char *d = (char *)malloc(n + 1);
-    if (d) memcpy(d, s ? s : "", n + 1);
-    return d;
-}
+static char *ax_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int ax_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

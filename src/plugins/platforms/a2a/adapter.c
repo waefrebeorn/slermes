@@ -58,16 +58,7 @@
 
 /* --- small utilities ---------------------------------------------------- */
 
-static char *a2a_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *a2a_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness of a JSON value. */
 static int a2a_truthy(const json_t *v) { return slermes_json_truthy(v); }

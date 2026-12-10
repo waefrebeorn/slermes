@@ -31,16 +31,7 @@
 
 #define AD_INVALID_MSG " is not an API-key provider."
 
-static char *ad_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ad_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* str.strip() */
 static char *ad_strip(const char *s) {

@@ -10,6 +10,7 @@
  * the Python module; admission state is passed in so the gate is deterministic.
  */
 #include "noc_w18_notificatio_e552e1.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,15 +18,7 @@
 #define MAX_PARKED 16
 #define MAX_PARKED_PER_KEY 4
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *d;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    d = (char *)malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Python truthiness for the JSON values the harness can carry. */
 static int py_truthy(const json_t *v) {

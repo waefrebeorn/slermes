@@ -12,6 +12,7 @@
  * Side effects route through injectable hooks; defaults do the real work.
  */
 #include "skillevaluator_scan.h"
+#include "slermes_py_helpers.h"
 #include "port_config_py_helpers.h"
 
 #include <dirent.h>
@@ -71,7 +72,7 @@ char *skillevaluator_scan_finding_location(const skillevaluator_scan_finding_t *
     return strdup("?");
 }
 
-static char *xstrdup(const char *s) { return s ? strdup(s) : NULL; }
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* Python str[:200]: truncate by codepoints, not bytes. */
 static char *str_truncate_200(const char *s) {

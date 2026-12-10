@@ -27,6 +27,7 @@
  * str.isdigit() on ids no Bot API caller sends.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

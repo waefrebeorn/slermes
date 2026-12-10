@@ -45,6 +45,7 @@
  *     NUL-terminated, where the upstream str can carry U+0000.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -65,7 +66,7 @@ static char *ea_ndup(const char *s, size_t n) {
     return p;
 }
 
-static char *ea_dup(const char *s) { return ea_ndup(s ? s : "", s ? strlen(s) : 0); }
+static char *ea_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int ea_py_space(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

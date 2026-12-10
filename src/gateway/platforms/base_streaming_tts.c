@@ -13,6 +13,7 @@
  * clock, so the whole module is ported rather than a subset.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_basestream_dce4b8.h"
 
 #include <math.h>
@@ -20,16 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *bst_dce4b8_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *bst_dce4b8_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness for a decoded JSON value; absent (NULL) reads as None. */
 static int bst_dce4b8_truthy(const json_t *v) {

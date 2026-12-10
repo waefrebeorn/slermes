@@ -11,6 +11,7 @@
  * PoP: w13_gatewayser_dc3e2a_slash_command @ acp_adapter/gateway_server.py:_slash_command
  */
 #include "noc_w13_gatewayser_dc3e2a.h"
+#include "slermes_py_helpers.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -49,12 +50,7 @@ static char *gs_done(gs_sb_t *b) {
     b->p[b->len] = '\0';
     return b->p;
 }
-static char *gs_dup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s); char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *gs_dup(const char *s) { return slermes_strdup_or_empty(s); }
 static int gs_is_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
 }

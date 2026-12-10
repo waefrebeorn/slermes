@@ -17,21 +17,14 @@
  * custom_endpoint_key_env is mirrored from config.py.
  */
 #include "noc_w17_configsecr_80ebc4.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *d;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    d = (char *)malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* ---------------- SHA-256 (FIPS 180-4) ---------------- */
 typedef struct { uint32_t h[8]; unsigned char buf[64]; size_t len; uint64_t total; } sha_ctx;

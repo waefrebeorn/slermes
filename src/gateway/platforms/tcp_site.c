@@ -10,22 +10,14 @@
  * reproduced here against a scripted site.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_tcpsite_d7fd64.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *ts_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *ts_dup(const char *s) { return slermes_strdup(s); }
 
 int w20_tcpsite_d7fd64_has_live_listener(const char *probe) {
     if (probe && !strcmp(probe, "refused")) return 0;   /* ConnectionRefusedError */

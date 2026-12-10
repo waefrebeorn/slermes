@@ -6,15 +6,10 @@
  * PoP: w18_streamcons_75ce67_ensure_closed_code_fences @ gateway/stream_consumer_fences.py:ensure_closed_code_fences
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w18_streamcons_75ce67.h"
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Number of non-overlapping "```" occurrences in [lo,hi) (Python str.count). */
 static size_t count_triples(const char *s, size_t lo, size_t hi) {

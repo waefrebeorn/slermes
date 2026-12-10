@@ -14,6 +14,7 @@
  * only deterministic helpers used by ACP session listing are ported.
  */
 #include "noc_w6_session_5810af.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -22,13 +23,7 @@
 #include <string.h>
 #include <time.h>
 
-static char *acpsess_dup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *out = (char *)malloc(n + 1);
-    if (out) memcpy(out, s, n + 1);
-    return out;
-}
+static char *acpsess_dup(const char *s) { return slermes_strdup(s); }
 
 /* Python str(value).strip() for the JSON scalar types used by session metadata. */
 static char *acpsess_py_str(const json_t *v) {

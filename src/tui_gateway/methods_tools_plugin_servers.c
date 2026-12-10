@@ -34,10 +34,7 @@ static char *ms_dup_n(const char *s, size_t n) {
     return out;
 }
 
-static char *ms_dup(const char *s) {
-    if (!s) s = "";
-    return ms_dup_n(s, strlen(s));
-}
+static char *ms_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 typedef struct {
     char *p;

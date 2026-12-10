@@ -56,16 +56,7 @@
 
 /* ── string helpers ───────────────────────────────────────────────────── */
 
-static char *rt_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *rt_dup(const char *s) { return slermes_strdup(s); }
 
 static char *rt_ndup(const char *s, size_t n) {
     char *p = (char *)malloc(n + 1);

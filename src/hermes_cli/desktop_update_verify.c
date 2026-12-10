@@ -18,6 +18,7 @@
  * hermes_cli/main_desktop.py and are reproduced in the scanner below.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w21_desktopupd_4b3eb1.h"
 
 #include <ctype.h>
@@ -25,16 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dsk4b1_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *dsk4b1_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *dsk4b1_join(const char *a, const char *b) {
     size_t al = a ? strlen(a) : 0, bl = b ? strlen(b) : 0;

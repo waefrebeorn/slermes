@@ -11,18 +11,13 @@
  * is reproduced for final_response / pending_steer.
  */
 #include "noc_w10_sessioncli_1d2f43.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
 
-static char *xstrdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *py_strip(const char *s) {
     if (!s) return xstrdup("");
     const char *b = s, *e = s + strlen(s);

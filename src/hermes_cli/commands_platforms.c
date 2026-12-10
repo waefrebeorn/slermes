@@ -13,6 +13,7 @@
  * registry lookups are not needed by these helpers.
  */
 #include "noc_w17_commandspl_3e5241.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,15 +21,7 @@
 
 #define CMD_NAME_LIMIT 32
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *d;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    d = (char *)malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Advance one UTF-8 code point from byte offset i (start only at lead bytes). */
 static size_t u8_next(const char *s, size_t i, size_t n) {

@@ -12,18 +12,13 @@
  * PoP: w19_pluginisol_f4e6f5_report @ hermes_cli/plugin_isolation_audit.py:IsolationReport
  */
 #include "noc_w19_pluginisol_f4e6f5.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static const char *const HERMES_PACKAGES[] = {
     "agent", "tools", "hermes_cli", "gateway", "cron", "providers", "plugins", "tui_gateway",

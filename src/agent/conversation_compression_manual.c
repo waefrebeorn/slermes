@@ -24,16 +24,7 @@
     "--aggressive is not supported; use '/compress here [N]' to keep only recent exchanges, " \
     "or /undo to drop turns."
 
-static char *cc_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *cc_dup(const char *s) { return slermes_strdup(s); }
 
 static int cc_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

@@ -27,6 +27,7 @@
  * repr.  Scalar str() (str, int, float, bool, None) is exact.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w34_coverage_56490e.h"
@@ -43,15 +44,7 @@ static const char *const COV_IMAGE_PART_TYPES[] = {"image_url", "input_image", "
 
 /* ---------------------------------------------------------------- helpers */
 
-static char *cov_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *cov_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness. */
 static int cov_truthy(const json_t *v) {

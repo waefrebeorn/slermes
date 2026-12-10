@@ -27,16 +27,7 @@
 /* Longest window armed by one refusal (module constant). */
 #define TF6_MAX_WINDOW_SECONDS 300.0
 
-static char *tf6_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *tf6_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str()/repr() of a float: shortest round-tripping digits, positional
  * inside (-4, 16] decimal points, scientific outside it, always with a float

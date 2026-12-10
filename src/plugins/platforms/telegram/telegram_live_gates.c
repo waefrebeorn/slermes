@@ -14,6 +14,7 @@
  * stay upstream because they need a connected gateway process.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_telegramli_e4312e.h"
 
 #include <stdlib.h>

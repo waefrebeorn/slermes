@@ -8,6 +8,7 @@
  * (str(path), kind) and a missing file (NULL signature) is never cached.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w12_profilesca_d12947.h"
 
 #include <math.h>
@@ -47,15 +48,7 @@ void w12_profilesca_d12947_cache_free(void)
 }
 
 static char *pc_strdup(const char *s)
-{
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+{ return slermes_strdup_or_empty(s); }
 
 static void pc_cache_add(const char *path, const char *kind,
                          const json_t *sig, const json_t *val)

@@ -18,6 +18,7 @@
  * dataclasses that wrap I/O results are out of scope for a pure harness.
  */
 #include "noc_fileopscommon.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,7 +34,7 @@ static char *foc_dup_n(const char *s, size_t n) {
     p[n] = '\0';
     return p;
 }
-static char *foc_dup(const char *s) { return foc_dup_n(s ? s : "", s ? strlen(s) : 0); }
+static char *foc_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /*
  * PoP: fileopscommon_count_conflict_blocks @ tools/file_operations_common.py:count_conflict_blocks

@@ -235,12 +235,7 @@ static json_t *ma7_resolve_store_dir(ma7_ctx_t *ctx, const json_t *args) {
     return r;
 }
 
-static char *ma7_xstrdup(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *o = (char *)malloc(n);
-    if (o) memcpy(o, s ? s : "", n);
-    return o;
-}
+static char *ma7_xstrdup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *ma7_path_parent(const json_t *p);
 
 /* str(PurePosixPath(path).parent) -- the reference judged named_profile_home() on the PARENT path. */

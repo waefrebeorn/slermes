@@ -24,17 +24,12 @@
  * PoP: w15_oldupdater_cc42de_stop_process_trees @ hermes_cli/old_updater_deps.py:_stop_process_trees
  */
 #include "noc_w15_oldupdater_cc42de.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static char *w15_oldupdater_cc42de_compose(const char *err, const char *hook) {
     size_t n = strlen(err) + strlen(hook) + 2;

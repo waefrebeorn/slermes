@@ -9,6 +9,7 @@
  * a turn's assistant messages to the last words addressed to the sender.
  */
 #include "noc_w14_sessionbot_859d7d.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>
@@ -44,7 +45,7 @@ static char *py_str(const json_t *v) {
     }
     return dupstr_l("");
 }
-static char *dupstr_l(const char *s) { return _strdup(s ? s : ""); }
+static char *dupstr_l(const char *s) { return slermes_strdup_or_empty(s); }
 /* strip() then lstrip('@') then lower(); result is a fresh NUL-terminated buffer. */
 static char *norm_target(const char *s) {
     size_t n = strlen(s), a = 0, b = n;

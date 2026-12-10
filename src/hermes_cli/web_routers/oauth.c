@@ -56,15 +56,7 @@
 /* Python value semantics helpers                                      */
 /* ------------------------------------------------------------------ */
 
-static char *oa_strdup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *oa_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness. */
 static int oa_truthy(const json_t *v) { return slermes_json_truthy(v); }

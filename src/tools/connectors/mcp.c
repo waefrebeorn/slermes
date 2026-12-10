@@ -91,14 +91,7 @@ static char *mcp_sb_take(mcp_sb *b) {
     return out;
 }
 
-static char *mcp_dup(const char *s) {
-    size_t len = s ? strlen(s) : 0;
-    char *out = (char *)malloc(len + 1);
-    if (!out) return NULL;
-    if (len) memcpy(out, s, len);
-    out[len] = '\0';
-    return out;
-}
+static char *mcp_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python truthiness of a JSON value. */
 static int mcp_truthy(const json_t *v) { return slermes_json_truthy(v); }

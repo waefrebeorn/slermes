@@ -4,6 +4,7 @@
  * busy slash-command state, and inline paste expansion.
  */
 #include "cli_hermes_cli.h"
+#include "slermes_py_helpers.h"
 #include "model_normalize.h"
 #include "model_catalog.h"
 #include "port_models_helpers.h"   /* normalize_opencode_model_id / opencode_model_api_mode */
@@ -34,13 +35,7 @@ __attribute__((weak)) char **codex_models_get_ids(const char *api_key)
 #define B3_YELLOW "\x1b[33m"
 
 static char *b3_strdup(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *d = malloc(n + 1);
-    if (d) memcpy(d, s, n + 1);
-    return d;
-}
+{ return slermes_strdup(s); }
 
 static char *b3_strndup_safe(const char *s, size_t n)
 {

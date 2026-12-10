@@ -4,6 +4,7 @@
  */
 
 #include "debug_cli.h"
+#include "slermes_py_helpers.h"
 #include "hermes_redact.h"
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +18,7 @@
 #define AUTO_DELETE_SECONDS 21600
 #define GRACE_SECONDS 86400
 
-static char *xstrdup(const char *s) { return s ? strdup(s) : NULL; }
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* PoP: debug_extract_paste_id @ hermes_cli/debug.py:_extract_paste_id */
 char *debug_extract_paste_id(const char *url) {

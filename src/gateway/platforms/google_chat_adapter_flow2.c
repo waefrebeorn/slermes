@@ -432,13 +432,7 @@ static json_t *gca2_mkdir_under_hermes_home(void *ctx, const char *parent) {
 
 
 /* -- string helpers (Python str semantics on the ASCII fixture corpus) -- */
-static char *gca2_strdup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *gca2_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 static bool gca2_is_ws(unsigned char c) {
     return (c >= 0x09 && c <= 0x0d) || (c >= 0x1c && c <= 0x1f) || c == ' ';
 }

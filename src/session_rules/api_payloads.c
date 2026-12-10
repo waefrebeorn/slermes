@@ -8,6 +8,7 @@
  * SHA-256 are implemented here so the gate is self-contained (no libcrypto link).
  */
 #include "noc_w14_apipayload_e70b8f.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdint.h>
@@ -17,13 +18,7 @@
 
 #define RETAINED "hermes-retained:"
 
-static char *ap_dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) { memcpy(p, s, n + 1); }
-    return p;
-}
+static char *ap_dupstr(const char *s) { return slermes_strdup(s); }
 static const char *ap_jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
 }

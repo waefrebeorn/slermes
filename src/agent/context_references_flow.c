@@ -349,13 +349,7 @@ static int cr_setattr(json_t *v, const char *name, json_t *val)
 
 /* -- string helpers (ASCII domain) -- */
 static char *cr_strdup(const char *s)
-{
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+{ return slermes_strdup(s); }
 
 static int cr_ends_with(const char *s, const char *suf)
 {

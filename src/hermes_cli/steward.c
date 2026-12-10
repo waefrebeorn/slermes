@@ -8,6 +8,7 @@
  * PoP: w6_steward_ec934f_classify_install @ hermes_cli/steward.py:classify_install
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,7 +23,7 @@
 #define DATA_CLI "run:\n$ hermes uninstall --data\n"
 #define DATA_DESKTOP "Open Hermes Desktop, go to Settings -> About, and delete your data from there.\n"
 
-static char *dupstr(const char *s) { return s ? strdup(s) : NULL; }
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* malloc'd a+b+c (all non-NULL); caller frees. */
 static char *cat3(const char *a, const char *b, const char *c) {

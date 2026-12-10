@@ -144,7 +144,7 @@ static const char *rdf2_scalar_str(const json_t *v) {
     if (v && v->type == JSON_STRING) return v->str_val ? v->str_val : "";
     return "";
 }
-static char *rdf2_dup(const char *s) { return strdup(s ? s : ""); }
+static char *rdf2_dup(const char *s) { return slermes_strdup_or_empty(s); }
 static bool rdf2_isalpha(char c) { return isalpha((unsigned char)c) != 0; }
 static bool rdf2_isdigit(char c) { return isdigit((unsigned char)c) != 0; }
 static bool rdf2_isupperc(char c) { return isupper((unsigned char)c) != 0; }

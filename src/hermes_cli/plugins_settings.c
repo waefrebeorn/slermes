@@ -8,6 +8,7 @@
  * JSON inputs, so nothing here touches the process environment or the filesystem.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

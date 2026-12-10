@@ -17,6 +17,7 @@
  * PoP: w19_streamcons_39b4a2_ensure_closed_code_fences @ gateway/stream_consumer_fences.py:ensure_closed_code_fences
  */
 #include "noc_w19_streamcons_39b4a2.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>

@@ -84,7 +84,7 @@ static double cr3_nval(const json_t *v) {
     return (v && v->type == JSON_NUMBER) ? v->num_val : 0.0;
 }
 static char *cr3_xsf(const char *fmt, ...) { va_list ap; char *r; va_start(ap, fmt); r = slermes_xsfv(fmt, ap); va_end(ap); return r; }
-static char *cr3_dup(const char *s) { return strdup(s ? s : ""); }
+static char *cr3_dup(const char *s) { return slermes_strdup_or_empty(s); }
 static void cr3_set_str(json_t *o, const char *k, const char *v) {
     json_set(o, k, json_string(v ? v : ""));
 }

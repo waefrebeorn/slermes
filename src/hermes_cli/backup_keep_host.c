@@ -11,6 +11,7 @@
  * live Python owner.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,13 +19,7 @@
 #include "noc_w15_backupkeep_a55382.h"
 
 /* POSIX dup() collision avoided: this helper is named dupstr. */
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *r = (char *)malloc(n + 1);
-    if (r) memcpy(r, s, n + 1);
-    return r;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static char *py_strip(const char *s) {
     if (!s) return dupstr("");
     const char *a = s;

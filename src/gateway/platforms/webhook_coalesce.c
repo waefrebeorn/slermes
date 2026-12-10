@@ -14,6 +14,7 @@
  * group key is built from, so the rendered string is an argument here.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w20_webhookcoa_e2fcee.h"
 
 #include <math.h>
@@ -24,16 +25,7 @@
 #define WCEE_DEFAULT_WINDOW_SECONDS 30.0
 #define WCEE_DEFAULT_MAX_WAIT_SECONDS 300.0
 
-static char *wcee_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *wcee_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *wcee_dupn(const char *s, size_t n) {
     char *out = (char *)malloc(n + 1);

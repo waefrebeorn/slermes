@@ -16,6 +16,7 @@
  * argument so the oracle can drive it without touching the process config.
  */
 #include "noc_w15_browserses_71b99f.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -26,13 +27,7 @@
 
 #define DEFAULT_COMMAND_TIMEOUT 30
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static const char *jstr(const json_t *v) {
     return (v && v->type == JSON_STRING) ? v->str_val : NULL;

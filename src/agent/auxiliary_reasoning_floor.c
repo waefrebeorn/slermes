@@ -15,6 +15,7 @@
  * lift-to-floor rewrite and the effort vocabulary.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,15 +25,7 @@
 static const char *const AUX_DISABLED_EFFORTS[] = {"0", "disabled", "false", "none", "off"};
 #define AUX_DISABLED_EFFORT_COUNT (sizeof(AUX_DISABLED_EFFORTS) / sizeof(AUX_DISABLED_EFFORTS[0]))
 
-static char *aux_strdup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *aux_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python ``str(x).strip().lower()`` for the shapes a flag can hold. */
 static void aux_str_lower_strip(const json_t *v, char *buf, size_t cap) {

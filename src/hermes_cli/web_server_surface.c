@@ -9,20 +9,14 @@
  * predicates. The webapp row's gateway_connections=True (all other rows False).
  */
 #include <stdbool.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 
 #include "noc_w17_webserver_7f8b25.h"
 
 /* dupstr — never name a helper `dup` (critical C bug class). */
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 typedef struct {
     const char *name;

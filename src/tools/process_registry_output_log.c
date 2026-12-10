@@ -16,20 +16,12 @@
  * are seams and stay in the caller.
  */
 #include <stdio.h>
+#include "slermes_py_helpers.h"
 #include <stdlib.h>
 #include <string.h>
 #include "noc_w26_processreg_5c33c6.h"
 
-static char *pr_xstrdup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) return NULL;
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *pr_xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* A JSON string's bytes, or NULL when the value is not a string. */
 static const char *pr_str(const json_t *v) {

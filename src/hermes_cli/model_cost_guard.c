@@ -12,6 +12,7 @@
  * mirror that shape so the helper slots into the existing resolution path.
  */
 #include "hermes_core_types.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <stdio.h>
 #include <string.h>

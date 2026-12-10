@@ -37,15 +37,7 @@
 
 /* ---------------------------------------------------------------- helpers */
 
-static char *sa_dup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *sa_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int sa_is_obj(const json_t *v) { return v && v->type == JSON_OBJECT; }
 static int sa_is_str(const json_t *v) { return v && v->type == JSON_STRING; }

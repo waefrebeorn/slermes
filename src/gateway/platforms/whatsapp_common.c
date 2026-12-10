@@ -34,14 +34,7 @@ static const int MAX_MESSAGE_LENGTH = 4096;
 static const char DEFAULT_REPLY_PREFIX[] =
     "\xE2\x98\xA4 *Hermes Agent*\n" BOX BOX BOX BOX BOX BOX BOX BOX BOX BOX BOX BOX "\n";
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (!p) return NULL;
-    memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int is_ws(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

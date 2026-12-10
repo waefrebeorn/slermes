@@ -62,7 +62,7 @@ static char *pl_dup_n(const char *s, size_t n) {
     return o;
 }
 
-static char *pl_dup(const char *s) { return pl_dup_n(s ? s : "", s ? strlen(s) : 0); }
+static char *pl_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int pl_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

@@ -11,6 +11,7 @@
 #define _POSIX_C_SOURCE 200809L
 #define _GNU_SOURCE
 #include <sqlite3.h>
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include "hermes_state_internal.h"
 #include <stdio.h>
@@ -58,7 +59,7 @@ static const char *const HS_BARE_BILLING_PROVIDERS[] = { "auto", "custom", NULL 
 
 /* ── shared helpers ───────────────────────────────────────────────────── */
 
-static char *hs_strdup(const char *s) { return s ? strdup(s) : NULL; }
+static char *hs_strdup(const char *s) { return slermes_strdup(s); }
 
 static int hs_exec(sqlite3 *db, const char *sql) {
     if (!db || !sql) return SQLITE_MISUSE;

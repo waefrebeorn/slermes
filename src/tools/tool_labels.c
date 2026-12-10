@@ -10,6 +10,7 @@
  * are reproduced here; verb/emoji/preview come from the injected stubs.
  */
 #include "noc_toollabels.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 #include <ctype.h>
 #include <stdio.h>

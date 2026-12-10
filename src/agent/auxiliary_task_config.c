@@ -15,12 +15,7 @@
 #include <string.h>
 
 /* dupstr — never `dup` (POSIX collision). */
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *p = (char *)malloc(n + 1);
-    if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; }
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static bool py_truthy(const json_t *v) { return slermes_json_truthy(v); }
 

@@ -15,22 +15,14 @@
  * PoP: w22_paths_5ce33e_current_globs @ hermes_agent/compat/paths.py:current_globs
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_paths_5ce33e.h"
 
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *pm_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s);
-    out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    memcpy(out, s, n + 1);
-    return out;
-}
+static char *pm_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *pm_cat2(const char *a, const char *b) {
     size_t na = strlen(a), nb = strlen(b);

@@ -7,19 +7,13 @@
  * PoP: w14_setupmigra_bd703d_get_section_summary @ hermes_cli/setup_migration.py:_get_section_config_summary
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    size_t n; char *p;
-    if (!s) return NULL;
-    n = strlen(s);
-    p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 /* Python str.strip() of ASCII whitespace (fixtures are ASCII). */
 static char *py_strip(const char *s) {

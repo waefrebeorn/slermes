@@ -202,15 +202,7 @@ static const char *const W33_UNTRUSTED_SAFE[] = {
 
 /* ---- value helpers ---------------------------------------------------- */
 
-static char *w33_dup(const char *s) {
-    size_t n;
-    char *out;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    out = (char *)malloc(n);
-    if (out) memcpy(out, s, n);
-    return out;
-}
+static char *w33_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *w33_lower_dup(const char *s) {
     char *out = w33_dup(s);

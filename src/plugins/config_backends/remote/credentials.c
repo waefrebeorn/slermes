@@ -14,6 +14,7 @@
  * response's expiry is allowed to live in the cache.
  */
 #include <ctype.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,15 +35,7 @@ static const char *const CRED_PLANE_CLOUD_ENV[] = {
 #define CRED_PLANE_CONFIG_ENV_COUNT (sizeof(CRED_PLANE_CONFIG_ENV) / sizeof(CRED_PLANE_CONFIG_ENV[0]))
 #define CRED_PLANE_CLOUD_ENV_COUNT (sizeof(CRED_PLANE_CLOUD_ENV) / sizeof(CRED_PLANE_CLOUD_ENV[0]))
 
-static char *cred_strdup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *cred_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.strip(): ASCII whitespace from both ends. */
 static char *cred_strip_copy(const char *s) {

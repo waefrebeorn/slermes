@@ -52,15 +52,7 @@
 /* shared Python-value helpers                                         */
 /* ------------------------------------------------------------------ */
 
-static char *dt_strdup(const char *s) {
-    size_t n;
-    char *p;
-    if (!s) s = "";
-    n = strlen(s) + 1;
-    p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *dt_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *dt_strndup(const char *s, size_t n) {
     char *p = (char *)malloc(n + 1);

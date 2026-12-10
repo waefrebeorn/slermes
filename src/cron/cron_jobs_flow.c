@@ -129,13 +129,7 @@ static bool cjf_oserror_kind(const char *k) {
 /* ── Python-faithful value helpers ─────────────────────────────────────── */
 static bool cjf_truthy(const json_t *v) { return slermes_json_truthy(v); }
 
-static char *cjf_strdup(const char *s) {
-    const char *p = s ? s : "";
-    size_t n = strlen(p);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, p, n + 1);
-    return o;
-}
+static char *cjf_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int cjf_is_ws(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

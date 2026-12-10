@@ -5,6 +5,7 @@
  * PoP: leftcorem_delegation_backend_routes @ hermes_cli/left_core_migration.py:_delegation_backend_routes
  */
 #include "noc_w18_leftcorem_324dab.h"
+#include "slermes_py_helpers.h"
 
 #include "hermes_json.h"
 
@@ -29,12 +30,7 @@ static char *py_strip(const char *s) {
     return out;
 }
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (out) { if (n) memcpy(out, s, n); out[n] = '\0'; }
-    return out;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* Python str.rstrip(". ") */
 static char *py_rstrip_dot_space(char *s) {

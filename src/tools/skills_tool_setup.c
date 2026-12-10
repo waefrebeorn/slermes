@@ -14,6 +14,7 @@
  * env values come from the fixture rather than the process environment.
  */
 #include "noc_w10_skillstool_3abc40.h"
+#include "slermes_py_helpers.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -31,10 +32,7 @@ static int truthy(const json_t *v) {
 static const char *jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
 }
-static char *dupstr(const char *s) {
-    size_t n = strlen(s ? s : "") + 1;
-    char *o = (char *)malloc(n); if (o) strcpy(o, s ? s : ""); return o;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 static char *py_str(const json_t *v) {
     char buf[64];
     if (!v) return dupstr("");

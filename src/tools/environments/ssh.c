@@ -12,18 +12,13 @@
  * PoP: w19_ssh_5f7591_ensure_ssh_available @ tools/environments/ssh.py:_ensure_ssh_available
  */
 #include "noc_w19_ssh_5f7591.h"
+#include "slermes_py_helpers.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *d = (char *)malloc(n);
-    if (d) memcpy(d, s, n);
-    return d;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 /* === SHA-256 (FIPS 180-4), enough for the ControlMaster name digests === */
 static const uint32_t SHA_K[64] = {

@@ -10,6 +10,7 @@
  * is process-bound and intentionally not ported.
  */
 #include "noc_w11_accountusa_57bd53.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -23,7 +24,7 @@ static char *str_dup_n(const char *s, size_t n) {
     o[n] = '\0';
     return o;
 }
-static char *str_dup(const char *s) { return str_dup_n(s ? s : "", strlen(s ? s : "")); }
+static char *str_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int py_isspace(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

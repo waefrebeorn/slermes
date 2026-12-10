@@ -53,7 +53,7 @@ static const char *CC_FLOW_TERMINAL_FLAGS[][2] = {
 #define CC_FLOW_TERMINAL_COUNT 5
 
 /* ── small string helpers ──────────────────────────────────────────────── */
-static char *cf_dup(const char *s) { return strdup(s ? s : ""); }
+static char *cf_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *cf_lower(const char *s) {
     const char *p = s ? s : "";

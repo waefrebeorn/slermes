@@ -11,18 +11,13 @@
  * decorator, and reads back the names carrying functools.wraps' __wrapped__.
  */
 #include "noc_w17_pluginsloa_4e6576.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *p = (char *)malloc(n + 1);
-    if (p) memcpy(p, s, n + 1);
-    return p;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int wanted(const char *n) {
     if (!n || !*n) return 0;

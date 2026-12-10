@@ -9,6 +9,7 @@
  * PoP: w19_client_ead47a_continues @ plugins/model-providers/gemini/client.py:GeminiClient._continues
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w19_client_ead47a.h"
 
 #define API_INTERACTIONS      "interactions"
@@ -16,14 +17,7 @@
 #define API_AUTO              "auto"
 #define INTERACTIONS_HOST     "generativelanguage.googleapis.com"
 
-static char *dupstr(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *d = (char *)malloc(n + 1);
-    if (!d) return NULL;
-    if (n) memcpy(d, s, n);
-    d[n] = '\0';
-    return d;
-}
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int py_space(char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
@@ -110,14 +104,7 @@ static void gemini_version(const char *model, int *major, int *minor) {
     free(b);
 }
 
-static char *ring_dup(const char *s) {
-    static char *slots[4];
-    static unsigned idx;
-    unsigned i = idx++ % 4u;
-    free(slots[i]);
-    slots[i] = dupstr(s ? s : "");
-    return slots[i];
-}
+static char *ring_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 const char *w19_client_ead47a_bare_model_id(const char *model) {
     char *b = bare_alloc(model);

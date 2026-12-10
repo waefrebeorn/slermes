@@ -10,6 +10,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "review_engine.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,9 +22,7 @@
 /* _MESSAGE_CHAR_CAP — per-message excerpt cap. */
 #define REVIEW_ENGINE_MESSAGE_CHAR_CAP 12000
 
-static char *rev_strdup(const char *s) {
-    return s ? strdup(s) : NULL;
-}
+static char *rev_strdup(const char *s) { return slermes_strdup(s); }
 
 /* _message_text: extract display text from a conversation message dict.
  * Handles plain-string content and OpenAI-style multimodal content lists

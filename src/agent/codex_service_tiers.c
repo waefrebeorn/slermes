@@ -10,6 +10,7 @@
  *   {"fast": "priority"}  -- additional_speed_tiers alias map
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,7 +36,7 @@ static json_t *w11cs_strset_to_arr(char **vals, size_t n) {
     free(uniq);
     return arr;
 }
-static char *w11cs_dup(const char *s){ return strdup(s ? s : ""); }
+static char *w11cs_dup(const char *s){ return slermes_strdup_or_empty(s); }
 
 json_t *w11_codexservi_5c6a93_advertised_tiers(json_t *entry) {
     json_t *null_out = json_null();

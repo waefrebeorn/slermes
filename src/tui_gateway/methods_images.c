@@ -9,6 +9,7 @@
  * Image bytes are never fetched in a gate, so image_data is always omitted.
  */
 #include "noc_w14_methodsima_f49896.h"
+#include "slermes_py_helpers.h"
 #include "hermes_json.h"
 
 #include <ctype.h>
@@ -16,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static char *dupstr(const char *s) { size_t n = s ? strlen(s) : 0; char *p = (char *)malloc(n + 1); if (p) { if (n) memcpy(p, s, n); p[n] = '\0'; } return p; }
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static int py_truthy(const struct json_t *v) {
     if (!v || v->type == JSON_NULL) return 0;

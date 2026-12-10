@@ -8,6 +8,7 @@
  */
 #define _POSIX_C_SOURCE 200809L
 #include "model_selection_guards.h"
+#include "slermes_py_helpers.h"
 #include "model_data_policy_guard.h"
 #include "hermes_json.h"
 

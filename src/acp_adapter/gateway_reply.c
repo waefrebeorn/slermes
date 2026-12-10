@@ -11,6 +11,7 @@
  * objects and is intentionally not ported.
  */
 #include "noc_w11_gatewayrep_9b4876.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,7 +32,7 @@ static char *str_dup_n(const char *s, size_t n) {
     return o;
 }
 
-static char *str_dup(const char *s) { return str_dup_n(s ? s : "", strlen(s ? s : "")); }
+static char *str_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *py_strip(const char *s) {
     const char *p = s ? s : "";

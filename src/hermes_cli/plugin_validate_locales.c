@@ -14,6 +14,7 @@
  * `hermes plugins validate` command stay upstream.
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w22_pluginvali_a951b0.h"
 
 #include <math.h>

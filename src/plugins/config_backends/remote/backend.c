@@ -47,6 +47,7 @@
  * decimal point.
  */
 #include <math.h>
+#include "slermes_py_helpers.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -67,14 +68,7 @@
 
 /* ------------------------------------------------------------------ strings */
 
-static char *bk_strdup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (s) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *bk_strdup(const char *s) { return slermes_strdup_or_empty(s); }
 
 typedef struct {
     char *p;

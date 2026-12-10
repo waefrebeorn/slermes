@@ -17,6 +17,7 @@
  * _GNU_SOURCE to declare them; glibc exposes them by default. */
 #define _GNU_SOURCE
 #include "gateway_run_pure2.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -35,13 +36,7 @@
 
 /* ───────────────────────────── helpers ───────────────────────────── */
 
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *o = malloc(n + 1);
-    if (o) memcpy(o, s, n + 1);
-    return o;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 static bool file_exists(const char *path) {
     return access(path, F_OK) == 0;

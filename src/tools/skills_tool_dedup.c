@@ -10,6 +10,7 @@
  * lives for the life of the process, matching the module-level Python dict.
  */
 #include "noc_w10_skillstool_52fa6b.h"
+#include "slermes_py_helpers.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -98,7 +99,7 @@ static int truthy(const json_t *v) {
 static const char *jstr(const json_t *v) {
     return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
 }
-static char *dupstr(const char *s) { size_t n = strlen(s ? s : "") + 1; char *o = (char *)malloc(n); if (o) strcpy(o, s ? s : ""); return o; }
+static char *dupstr(const char *s) { return slermes_strdup_or_empty(s); }
 
 static void ent_free(ent_t *e) { free(e->task); free(e->resolved); free(e->path); free(e->digest); }
 static void ent_set(ent_t *e, const char *t, const char *r, const char *p, const char *d) {

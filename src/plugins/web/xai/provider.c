@@ -25,16 +25,7 @@
 
 #define MAX_DOMAIN_FILTERS 5
 
-static char *dupstr(const char *s) {
-    size_t n;
-    char *o;
-    if (!s) return NULL;
-    n = strlen(s) + 1;
-    o = (char *)malloc(n);
-    if (!o) return NULL;
-    memcpy(o, s, n);
-    return o;
-}
+static char *dupstr(const char *s) { return slermes_strdup(s); }
 
 static int py_isspace(unsigned char c) {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';

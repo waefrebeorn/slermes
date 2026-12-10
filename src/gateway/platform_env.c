@@ -10,6 +10,7 @@
  * PoP: w7_platformenv_955637_env_first @ gateway/platform_env.py:env_first
  */
 #include "hermes_json.h"
+#include "slermes_py_helpers.h"
 #include "noc_w7_platformenv_955637.h"
 #include <ctype.h>
 #include <errno.h>

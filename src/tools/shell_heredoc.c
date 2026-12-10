@@ -5,6 +5,7 @@
  */
 
 #include "shell_heredoc.h"
+#include "slermes_py_helpers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -70,14 +71,7 @@ static bool inert_consumer_match(const char *s) {
 }
 
 /* local strdup (avoids feature-macro ordering issues) */
-static char *xstrdup(const char *s) {
-    if (!s) return NULL;
-    size_t n = strlen(s);
-    char *d = malloc(n + 1);
-    if (!d) return NULL;
-    memcpy(d, s, n + 1);
-    return d;
-}
+static char *xstrdup(const char *s) { return slermes_strdup(s); }
 
 /* ---- helpers ---- */
 

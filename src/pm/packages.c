@@ -14,6 +14,7 @@
  * environment sanitiser. Network/filesystem/process work is out of scope.
  */
 #include "noc_w5_packages_6d8d5a.h"
+#include "slermes_py_helpers.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -23,13 +24,7 @@
 
 #define W5PK_BUF 8192
 
-static char *w5pk_dup(const char *s) {
-    if (!s) s = "";
-    size_t n = strlen(s) + 1;
-    char *p = (char *)malloc(n);
-    if (p) memcpy(p, s, n);
-    return p;
-}
+static char *w5pk_dup(const char *s) { return slermes_strdup_or_empty(s); }
 static char *w5pk_fmt(const char *fmt, ...) {
     char buf[W5PK_BUF];
     va_list ap;

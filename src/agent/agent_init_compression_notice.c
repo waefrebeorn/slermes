@@ -14,6 +14,7 @@
  * and the printed line as fixed inputs / outputs).
  */
 #include <math.h>
+#include "slermes_py_helpers.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -84,14 +85,7 @@ static const char *aic_str_of(const json_t *v, char *buf, size_t cap) {
     return "";
 }
 
-static char *aic_dup(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    char *out = (char *)malloc(n + 1);
-    if (!out) return NULL;
-    if (n) memcpy(out, s, n);
-    out[n] = '\0';
-    return out;
-}
+static char *aic_dup(const char *s) { return slermes_strdup_or_empty(s); }
 
 static char *aic_concat(const char *a, const char *b) {
     size_t na = strlen(a), nb = strlen(b);
