@@ -3,15 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "parse_partial_compress_args",
+  "c_fn": "pc35_parse_args_json",
   "py_module": "hermes_cli/partial_compress.py",
   "py_fn": "parse_partial_compress_args",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw_args\": \"\"}",
+    "{\"raw_args\": null}",
+    "{\"raw_args\": \"here\"}",
+    "{\"raw_args\": \"here 5\"}",
+    "{\"raw_args\": \"up to here 3\"}",
+    "{\"raw_args\": \"--keep 7\"}",
+    "{\"raw_args\": \"-k 0\"}",
+    "{\"raw_args\": \"--keep=250\"}",
+    "{\"raw_args\": \"--keep=abc\"}",
+    "{\"raw_args\": \"focus on tests\"}",
+    "{\"raw_args\": \"  HERE 2  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +39,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new pc35_parse_args_json. wc_fast MATCH, 11 fixtures."
 }

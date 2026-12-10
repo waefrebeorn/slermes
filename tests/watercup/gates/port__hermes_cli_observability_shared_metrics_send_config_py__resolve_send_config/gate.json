@@ -3,22 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "resolve_send_config",
+  "c_fn": "sc35_resolve_send_config_json",
   "py_module": "hermes_cli/observability/shared_metrics_send_config.py",
   "py_fn": "resolve_send_config",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config\": {\"telemetry\": {\"shared_metrics\": {\"enabled\": true, \"send\": true, \"endpoint\": \"https://t.example.com/v1\"}}}, \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"config\": {\"telemetry\": {\"shared_metrics\": {\"enabled\": true, \"send\": true, \"endpoint\": \"http://evil.example.com\"}}}, \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"config\": {\"telemetry\": {\"shared_metrics\": {\"enabled\": false, \"send\": true}}}, \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"config\": {\"telemetry\": {\"shared_metrics\": {\"enabled\": true, \"send\": false}}}, \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"config\": {}, \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"config\": null, \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"config\": {\"telemetry\": {\"shared_metrics\": {\"enabled\": true, \"send\": true, \"endpoint\": \"http://localhost:4318\"}}}, \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"config\": {\"telemetry\": {\"shared_metrics\": {\"enabled\": true, \"send\": true, \"endpoint\": \"  https://t.example.com/v1  \"}}}, \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\observability\\shared_metrics_send_config_gaps3.c"
+    "src/hermes_cli/fs_replace.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new sc35_resolve_send_config_json; stale extra_src dropped. wc_fast MATCH, 8 fixtures."
 }

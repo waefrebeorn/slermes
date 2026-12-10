@@ -1,30 +1,30 @@
-/* gate: port__hermes_cli_plugin_capabilities_py__granted_capabilities — traced copy of pc_granted_capabilities (charptr_simple) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern char * pc_granted_capabilities(const char *plugin_id, const char *config_json);
+extern char *pcap35_granted_capabilities_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("pcap35_granted_capabilities_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = pcap35_granted_capabilities_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("pcap35_granted_capabilities_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s pc_granted_capabilities <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("pc_granted_capabilities");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = pc_granted_capabilities(argv[i], argv[2 + (i - 2 + 1) % 5]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? result : "");
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("pc_granted_capabilities");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

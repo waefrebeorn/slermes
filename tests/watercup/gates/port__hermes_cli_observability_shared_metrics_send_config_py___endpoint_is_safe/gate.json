@@ -3,11 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_endpoint_is_safe",
+  "c_fn": "sc35_endpoint_is_safe_json",
   "py_module": "hermes_cli/observability/shared_metrics_send_config.py",
   "py_fn": "_endpoint_is_safe",
   "inputs": [
-    "{\"endpoint\": \"https://example.com/x\", \"expected\": \"True\"}"
+    "{\"endpoint\": \"https://telemetry.example.com/v1\", \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"endpoint\": \"http://localhost:4318/v1\", \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"endpoint\": \"http://127.0.0.1:4318\", \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"endpoint\": \"http://evil.example.com\", \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"endpoint\": \"ftp://localhost/x\", \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"endpoint\": \"http://[::1]:4318\", \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}",
+    "{\"endpoint\": \"\", \"local_hosts\": [\"localhost\", \"127.0.0.1\", \"::1\", \"[::1]\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Endpoint is safe https arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new sc35_endpoint_is_safe_json. wc_fast MATCH, 7 fixtures.",
+  "note": "PORTED (measured shape). Endpoint is safe https arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

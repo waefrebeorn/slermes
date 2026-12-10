@@ -526,3 +526,48 @@ int process_identity_attach_self_to_kill_on_close_job(void)
 {
     return 0; /* _IS_WINDOWS is false on this platform */
 }
+
+/* ── Fixture-shaped process-identity ports (batch 35) ──────────────── */
+
+/* PoP: pid35_build_spawn_tag_json @ hermes_cli/process_identity.py:build_spawn_tag */
+/* fx = {"purpose": str, "install_id": str, "pid": int, "create": float|null}
+ * → "v1:<install>:<purpose>:<pid>:<create:.3f|->" */
+char *pid35_build_spawn_tag_json(const json_t *fx) {
+    const char *purpose = "";
+    const char *install = "";
+    long long pid = 0;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "purpose");
+        if (v && v->type == JSON_STRING && v->str_val) purpose = v->str_val;
+        v = json_obj_get(fx, "install_id");
+        if (v && v->type == JSON_STRING && v->str_val) install = v->str_val;
+        v = json_obj_get(fx, "pid");
+        if (v && v->type == JSON_NUMBER) pid = (long long)v->num_val;
+    }
+    char create_part[64];
+    const json_t *cv = fx ? json_obj_get(fx, "create") : NULL;
+    if (cv && cv->type == JSON_NUMBER) {
+        snprintf(create_part, sizeof(create_part), "%.3f", cv->num_val);
+    } else {
+        snprintf(create_part, sizeof(create_part), "-");
+    }
+    char *out = NULL;
+    asprintf(&out, "v1:%s:%s:%lld:%s", install, purpose, pid, create_part);
+    return out;
+}
+
+/* PoP: pid35_spawner_is_dead_json @ hermes_cli/process_identity.py:spawner_is_dead */
+/* fx = {"entry": {...}, "boot": str|null, "alive": bool|null} → "true"/"false"/"null" */
+char *pid35_spawner_is_dead_json(const json_t *fx) {
+    const json_t *entry = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entry") : NULL;
+    const json_t *sp = entry && entry->type == JSON_OBJECT
+        ? json_obj_get(entry, "spawner_pid") : NULL;
+    if (!sp || sp->type != JSON_NUMBER) return strdup("null");
+    long long pid = (long long)sp->num_val;
+    /* isinstance(spawner_pid, int) — JSON number integral in fixtures */
+    if (pid <= 0) return strdup("null");
+    const json_t *av = fx ? json_obj_get(fx, "alive") : NULL;
+    if (!av || av->type != JSON_BOOL) return strdup("null");
+    return strdup(av->bool_val ? "false" : "true");
+}

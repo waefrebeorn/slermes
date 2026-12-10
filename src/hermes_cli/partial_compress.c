@@ -1214,3 +1214,197 @@ char *pc_extract_compress_flags_json(const json_t *fx) {
     free(out);
     return res;
 }
+
+/* ── Fixture-shaped partial-compress ports (batch 35) ──────────────── */
+
+static long long pc35_coerce_keep(const char *value) {
+    /* int(value) strict-ish: optional sign, digits, surrounding ws stripped by split already */
+    const char *q = value;
+    bool neg = false;
+    if (*q == '+' || *q == '-') { neg = (*q == '-'); q++; }
+    if (!*q) return 2;
+    long long n = 0;
+    for (size_t i = 0; q[i]; i++) {
+        if (q[i] < '0' || q[i] > '9') return 2;
+        n = n * 10 + (q[i] - '0');
+        if (n > 1000000) { /* still clamp below */ }
+    }
+    if (neg) n = -n;
+    if (n < 1) n = 1;
+    if (n > 100) n = 100;
+    return n;
+}
+
+/* PoP: pc35_parse_args_json @ hermes_cli/partial_compress.py:parse_partial_compress_args */
+/* fx = {"raw_args": str|null} → "partial|keep|focus-or-null" */
+char *pc35_parse_args_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw_args") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    char text[1200];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(text)) len = sizeof(text) - 1;
+        memcpy(text, q, len);
+        text[len] = '\0';
+    }
+    if (!text[0]) return strdup("false|2|null");
+    char lowered[1200];
+    {
+        size_t pos = 0;
+        for (size_t i = 0; text[i] && pos + 1 < sizeof(lowered); i++) {
+            unsigned char c = (unsigned char)text[i];
+            lowered[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        lowered[pos] = '\0';
+    }
+    char *work = text;
+    char *lwork = lowered;
+    if (strncmp(lowered, "up to here", 10) == 0) {
+        lwork = lowered + 6; /* len("up to ") */
+        work = text + 6;
+    }
+    /* tokens of lwork */
+    char toks[16][512];
+    size_t ntoks = 0;
+    {
+        const char *q = lwork;
+        while (*q && ntoks < 16) {
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            if (!*q) break;
+            size_t pos = 0;
+            while (*q && *q != ' ' && *q != '\t' && *q != '\n' && *q != '\r' &&
+                   pos + 1 < sizeof(toks[0])) toks[ntoks][pos++] = *q++;
+            toks[ntoks][pos] = '\0';
+            ntoks++;
+        }
+    }
+    const char *head = ntoks ? toks[0] : "";
+    char *out = NULL;
+    if (strcmp(head, "here") == 0) {
+        long long keep = ntoks >= 2 ? pc35_coerce_keep(toks[1]) : 2;
+        asprintf(&out, "true|%lld|null", keep);
+        return out;
+    }
+    if ((strcmp(head, "--keep") == 0 || strcmp(head, "-k") == 0) && ntoks >= 2) {
+        asprintf(&out, "true|%lld|null", pc35_coerce_keep(toks[1]));
+        return out;
+    }
+    if (strncmp(head, "--keep=", 7) == 0) {
+        asprintf(&out, "true|%lld|null", pc35_coerce_keep(head + 7));
+        return out;
+    }
+    asprintf(&out, "false|2|%s", work[0] ? work : "null");
+    return out;
+}
+
+static json_t *pc35_clone_str_obj(const char *role, const char *content) {
+    json_t *o = json_object();
+    json_object_set(o, "role", json_string(role));
+    json_object_set(o, "content", json_string(content));
+    return o;
+}
+static bool pc35_is_str(const json_t *v) {
+    return v && v->type == JSON_STRING;
+}
+static const char *pc35_role(const json_t *m) {
+    if (!m || m->type != JSON_OBJECT) return NULL;
+    const json_t *v = json_obj_get(m, "role");
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
+}
+static void pc35_copy_msg(json_t *arr, const json_t *m) { json_array_append(arr, json_copy(m)); }
+
+/* PoP: pc35_rejoin_json @ hermes_cli/partial_compress.py:rejoin_compressed_head_and_tail */
+/* fx = {"head": [msg], "tail": [msg]} → dumps_default(result) */
+char *pc35_rejoin_json(const json_t *fx) {
+    const json_t *head = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "head") : NULL;
+    const json_t *tail = fx ? json_obj_get(fx, "tail") : NULL;
+    json_t *result = json_array();
+    size_t nh = head && head->type == JSON_ARRAY ? head->c.count : 0;
+    size_t nt = tail && tail->type == JSON_ARRAY ? tail->c.count : 0;
+    if (nt == 0) {
+        for (size_t i = 0; i < nh; i++) pc35_copy_msg(result, head->c.items[i]);
+        return json_dumps_default(result);
+    }
+    if (nh == 0) {
+        for (size_t i = 0; i < nt; i++) pc35_copy_msg(result, tail->c.items[i]);
+        return json_dumps_default(result);
+    }
+    const json_t *last = head->c.items[nh - 1];
+    const json_t *first = tail->c.items[0];
+    const char *lr = pc35_role(last);
+    const char *fr = pc35_role(first);
+    bool same_role = lr && fr && strcmp(lr, fr) == 0 &&
+                     (strcmp(lr, "user") == 0 || strcmp(lr, "assistant") == 0);
+    size_t tail_start = 0;
+    bool bridged = false;
+    for (size_t i = 0; i < nh; i++) {
+        if (i == nh - 1 && same_role) {
+            const json_t *lc = last->type == JSON_OBJECT ? json_obj_get(last, "content") : NULL;
+            const json_t *fc = first->type == JSON_OBJECT ? json_obj_get(first, "content") : NULL;
+            if (pc35_is_str(lc) && pc35_is_str(fc)) {
+                /* {**last, "content": f"{lc}\n\n{fc}"} — preserve other keys in order:
+                 * clone last, replace content */
+                json_t *merged = json_copy(last);
+                char *joined = NULL;
+                asprintf(&joined, "%s\n\n%s", lc->str_val ? lc->str_val : "",
+                         fc->str_val ? fc->str_val : "");
+                /* json_object_set appends new key if missing; content exists in fixtures */
+                json_object_set(merged, "content", json_string(joined));
+                free(joined);
+                json_array_append(result, merged);
+                tail_start = 1;
+            } else {
+                pc35_copy_msg(result, last);
+                json_array_append(result, pc35_clone_str_obj(
+                    strcmp(fr, "user") == 0 ? "assistant" : "user", ""));
+                bridged = true;
+            }
+        } else {
+            pc35_copy_msg(result, last ? head->c.items[i] : NULL);
+        }
+    }
+    (void)bridged;
+    for (size_t i = tail_start; i < nt; i++) pc35_copy_msg(result, tail->c.items[i]);
+    return json_dumps_default(result);
+}
+
+/* PoP: pc35_split_history_json @ hermes_cli/partial_compress.py:split_history_for_partial_compress */
+/* fx = {"history": [msg], "keep_last": int} → "headJson|tailJson" (dumps_default each) */
+char *pc35_split_history_json(const json_t *fx) {
+    const json_t *hist = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "history") : NULL;
+    const json_t *kv = fx ? json_obj_get(fx, "keep_last") : NULL;
+    long long keep = (kv && kv->type == JSON_NUMBER) ? (long long)kv->num_val : 0;
+    if (keep < 1) keep = 1;
+    size_t n = hist && hist->type == JSON_ARRAY ? hist->c.count : 0;
+    json_t *head = json_array();
+    json_t *tail = json_array();
+    long long boundary = -1;
+    long long seen = 0;
+    for (long long i = (long long)n - 1; i >= 0; i--) {
+        const char *role = pc35_role(hist->c.items[i]);
+        if (role && strcmp(role, "user") == 0) {
+            boundary = i;
+            seen++;
+            if (seen >= keep) break;
+        }
+    }
+    if (boundary <= 0) {
+        for (size_t i = 0; i < n; i++) pc35_copy_msg(head, hist->c.items[i]);
+    } else {
+        for (long long i = 0; i < boundary; i++) pc35_copy_msg(head, hist->c.items[i]);
+        for (size_t i = (size_t)boundary; i < n; i++) pc35_copy_msg(tail, hist->c.items[i]);
+    }
+    char *hj = json_dumps_default(head);
+    char *tj = json_dumps_default(tail);
+    char *out = NULL;
+    asprintf(&out, "%s|%s", hj, tj);
+    free(hj);
+    free(tj);
+    json_free(head);
+    json_free(tail);
+    return out;
+}

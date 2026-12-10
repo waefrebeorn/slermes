@@ -160,3 +160,33 @@ char *plugin_pack_validate_config_seed(const char *plugin_id, const char *seed_j
     json_free(seed);
     return serialized;
 }
+
+/* ── Fixture-shaped pack label port (batch 35) ─────────────────────── */
+
+/* PoP: pp35_entry_label_json @ hermes_cli/plugin_packs.py:_entry_label */
+/* fx = {"item": any, "index": int} */
+char *pp35_entry_label_json(const json_t *fx) {
+    const json_t *item = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "item") : NULL;
+    const json_t *iv = fx ? json_obj_get(fx, "index") : NULL;
+    long long index = (iv && iv->type == JSON_NUMBER) ? (long long)iv->num_val : 0;
+    if (item && item->type == JSON_OBJECT) {
+        const json_t *label = json_obj_get(item, "name");
+        if (!label || label->type != JSON_STRING || !label->str_val || !label->str_val[0])
+            label = json_obj_get(item, "repo");
+        if (label && label->type == JSON_STRING && label->str_val) {
+            const char *q = label->str_val;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t len = strlen(q);
+            while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                                q[len-1] == '\n' || q[len-1] == '\r')) len--;
+            if (len) {
+                char *out = NULL;
+                asprintf(&out, "'%.*s'", (int)len, q);
+                return out;
+            }
+        }
+    }
+    char *out = NULL;
+    asprintf(&out, "#%lld", index + 1);
+    return out;
+}

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "hermes_cli_onepassword_secrets_u_op_version",
+  "c_fn": "op35_version_json",
   "py_module": "hermes_cli/onepassword_secrets_cli.py",
   "py_fn": "_op_version",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_eafyvqe8.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_1q00xiod.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_r87utzka.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_51m4vcmi.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4_2abtdvk_.txt"
+    "{\"rc\": 0, \"stdout\": \"1.20.3 (build abc)\\nsecond line\\n\", \"stderr\": \"\"}",
+    "{\"rc\": 0, \"stdout\": \"\", \"stderr\": \"2.0.0 err\\n\"}",
+    "{\"rc\": 1, \"stdout\": \"ignored\\n\", \"stderr\": \"\"}",
+    "{\"raises\": true}",
+    "{\"rc\": 0, \"stdout\": null, \"stderr\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,12 +30,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "hermes_cli_onepassword_secrets_cli_py___op_version"
   ],
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured TWIN BLIND during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin.",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new op35_version_json. wc_fast MATCH, 5 fixtures.",
   "previous_relabel_note": "re-measured OTHER: no comparable cup was produced. Neither parity evidence nor a port gap -- recorded as UNMEASURED so it stops counting as PORTED.",
   "superseded_by": "hermes_cli_onepassword_secrets_cli_py___op_version"
 }

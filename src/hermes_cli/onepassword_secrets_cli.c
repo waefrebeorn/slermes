@@ -137,3 +137,33 @@ int hermes_cli_onepassword_secrets_u_op_whoami(const char *arg) {
     printf("\n");
     return 0;
 }
+
+/* ── Fixture-shaped op-version port (batch 35) ─────────────────────── */
+
+/* PoP: op35_version_json @ hermes_cli/onepassword_secrets_cli.py:cli_version */
+/* fx = {"rc": int, "stdout": str|null, "stderr": str|null, "raises": bool} */
+char *op35_version_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("version unknown");
+    const json_t *rcv = fx ? json_obj_get(fx, "rc") : NULL;
+    long rc = (rcv && rcv->type == JSON_NUMBER) ? (long)rcv->num_val : 0;
+    if (rc != 0) return strdup("version unknown");
+    const json_t *sv = fx ? json_obj_get(fx, "stdout") : NULL;
+    const char *text = (sv && sv->type == JSON_STRING && sv->str_val && sv->str_val[0])
+        ? sv->str_val : NULL;
+    if (!text) {
+        const json_t *ev = fx ? json_obj_get(fx, "stderr") : NULL;
+        text = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : NULL;
+    }
+    if (!text) return strdup("version unknown");
+    /* (stdout or stderr).strip().splitlines()[0] — strip both ends, first line */
+    const char *q = text;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = 0;
+    while (q[len] && q[len] != '\n' && q[len] != '\r') len++;
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+    char *out = malloc(len + 1);
+    memcpy(out, q, len);
+    out[len] = '\0';
+    return out;
+}

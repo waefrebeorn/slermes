@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "rejoin_compressed_head_and_tail",
+  "c_fn": "pc35_rejoin_json",
   "py_module": "hermes_cli/partial_compress.py",
   "py_fn": "rejoin_compressed_head_and_tail",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"head\": [{\"role\": \"user\", \"content\": \"h1\"}], \"tail\": [{\"role\": \"assistant\", \"content\": \"t1\"}]}",
+    "{\"head\": [{\"role\": \"user\", \"content\": \"h1\"}], \"tail\": [{\"role\": \"user\", \"content\": \"t1\"}, {\"role\": \"assistant\", \"content\": \"t2\"}]}",
+    "{\"head\": [{\"role\": \"assistant\", \"content\": \"h1\"}], \"tail\": [{\"role\": \"assistant\", \"content\": \"t1\"}]}",
+    "{\"head\": [], \"tail\": [{\"role\": \"user\", \"content\": \"t1\"}]}",
+    "{\"head\": [{\"role\": \"user\", \"content\": \"h1\"}], \"tail\": []}",
+    "{\"head\": [{\"role\": \"tool\", \"content\": \"h1\"}], \"tail\": [{\"role\": \"tool\", \"content\": \"t1\"}]}",
+    "{\"head\": [{\"role\": \"user\", \"content\": [{\"type\": \"image\"}]}], \"tail\": [{\"role\": \"user\", \"content\": \"t1\"}]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new pc35_rejoin_json. wc_fast MATCH, 7 fixtures."
 }

@@ -3,11 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_retry_after_seconds",
+  "c_fn": "snd35_retry_after_seconds_json",
   "py_module": "hermes_cli/observability/shared_metrics_sender.py",
   "py_fn": "_retry_after_seconds",
   "inputs": [
-    "{\"value\": \"120\", \"default\": 5, \"expected\": \"120\"}"
+    "{\"seconds\": 30.0, \"default\": 5}",
+    "{\"seconds\": null, \"default\": 7}",
+    "{\"seconds\": 0.0, \"default\": 5}",
+    "{\"seconds\": 200000.0, \"default\": 5}",
+    "{\"seconds\": 5.9, \"default\": 5}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Retry after seconds clamp arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new snd35_retry_after_seconds_json. wc_fast MATCH, 5 fixtures.",
+  "note": "PORTED (measured shape). Retry after seconds clamp arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

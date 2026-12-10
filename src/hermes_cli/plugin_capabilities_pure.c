@@ -510,3 +510,190 @@ bool pcap_legacy_gate_json(const json_t *fx) {
     default: return false;
     }
 }
+
+/* ── Fixture-shaped plugin-capability ports (batch 35) ─────────────── */
+
+static bool pcap35_in_set(const json_t *fx, const char *key, const char *val) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, key) : NULL;
+    if (!arr || arr->type != JSON_ARRAY) return false;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *t = arr->c.items[i];
+        if (t && t->type == JSON_STRING && t->str_val && strcmp(t->str_val, val) == 0)
+            return true;
+    }
+    return false;
+}
+static int pcap35_cmp_str(const void *a, const void *b) {
+    return strcmp(*(const char *const *)a, *(const char *const *)b);
+}
+
+/* PoP: pcap35_capability_set_hash_json @ hermes_cli/plugin_capabilities.py:capability_set_hash */
+/* fx = {"capabilities": [str]} → sha256 hex of "\n".join(sorted(set)) */
+char *pcap35_capability_set_hash_json(const json_t *fx) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "capabilities") : NULL;
+    const char *items[256];
+    size_t n = 0;
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count && n < 256; i++) {
+            const json_t *t = arr->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val) items[n++] = t->str_val;
+        }
+    }
+    qsort(items, n, sizeof(items[0]), pcap35_cmp_str);
+    size_t cap = 4096, len = 0;
+    char *buf = malloc(cap);
+    buf[0] = '\0';
+    const char *prev = NULL;
+    for (size_t i = 0; i < n; i++) {
+        if (prev && strcmp(prev, items[i]) == 0) continue;
+        prev = items[i];
+        size_t l = strlen(items[i]);
+        if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; buf = (char *)realloc(buf, cap); }
+        if (len) buf[len++] = '\n';
+        memcpy(buf + len, items[i], l);
+        len += l;
+        buf[len] = '\0';
+    }
+    unsigned char hash[32];
+    crypto_sha256((const unsigned char *)buf, len, hash);
+    free(buf);
+    char *out = malloc(65);
+    for (int i = 0; i < 32; i++) snprintf(out + i * 2, 3, "%02x", hash[i]);
+    out[64] = '\0';
+    return out;
+}
+
+/* known-filtered canonical string (mirrors capability_set_hash over _known(declared)) */
+static char *pcap35_known_hash(const json_t *fx, const json_t *declared) {
+    const char *items[256];
+    size_t n = 0;
+    if (declared && declared->type == JSON_ARRAY) {
+        for (size_t i = 0; i < declared->c.count && n < 256; i++) {
+            const json_t *t = declared->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val &&
+                pcap35_in_set(fx, "known", t->str_val))
+                items[n++] = t->str_val;
+        }
+    }
+    qsort(items, n, sizeof(items[0]), pcap35_cmp_str);
+    size_t cap = 4096, len = 0;
+    char *buf = malloc(cap);
+    buf[0] = '\0';
+    const char *prev = NULL;
+    for (size_t i = 0; i < n; i++) {
+        if (prev && strcmp(prev, items[i]) == 0) continue;
+        prev = items[i];
+        size_t l = strlen(items[i]);
+        if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; buf = (char *)realloc(buf, cap); }
+        if (len) buf[len++] = '\n';
+        memcpy(buf + len, items[i], l);
+        len += l;
+        buf[len] = '\0';
+    }
+    unsigned char hash[32];
+    crypto_sha256((const unsigned char *)buf, len, hash);
+    free(buf);
+    char *out = malloc(65);
+    for (int i = 0; i < 32; i++) snprintf(out + i * 2, 3, "%02x", hash[i]);
+    out[64] = '\0';
+    return out;
+}
+
+/* PoP: pcap35_declared_set_changed_json @ hermes_cli/plugin_capabilities.py:declared_set_changed */
+/* fx = {"stored": str|null, "declared": [str], "known": [str]} */
+bool pcap35_declared_set_changed_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "stored") : NULL;
+    if (!sv || sv->type != JSON_STRING || !sv->str_val) return true;
+    const json_t *declared = fx ? json_obj_get(fx, "declared") : NULL;
+    char *h = pcap35_known_hash(fx, declared);
+    bool changed = strcmp(sv->str_val, h) != 0;
+    free(h);
+    return changed;
+}
+
+/* PoP: pcap35_granted_capabilities_json @ hermes_cli/plugin_capabilities.py:granted_capabilities */
+/* fx = {"entry": {...}, "known": [str]} → sorted csv of known-filtered stripped grants */
+char *pcap35_granted_capabilities_json(const json_t *fx) {
+    const json_t *entry = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entry") : NULL;
+    const json_t *raw = entry && entry->type == JSON_OBJECT
+        ? json_obj_get(entry, "granted_capabilities") : NULL;
+    const char *items[256];
+    char storage[256][512];
+    size_t n = 0;
+    if (raw && raw->type == JSON_ARRAY) {
+        for (size_t i = 0; i < raw->c.count && n < 256; i++) {
+            const json_t *t = raw->c.items[i];
+            if (!t || t->type != JSON_STRING || !t->str_val) continue;
+            /* c.strip() then _known */
+            const char *q = t->str_val;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t len = strlen(q);
+            while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                                q[len-1] == '\n' || q[len-1] == '\r')) len--;
+            if (len >= sizeof(storage[0])) len = sizeof(storage[0]) - 1;
+            memcpy(storage[n], q, len);
+            storage[n][len] = '\0';
+            if (pcap35_in_set(fx, "known", storage[n])) { items[n] = storage[n]; n++; }
+        }
+    }
+    qsort(items, n, sizeof(items[0]), pcap35_cmp_str);
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    const char *prev = NULL;
+    for (size_t i = 0; i < n; i++) {
+        if (prev && strcmp(prev, items[i]) == 0) continue;
+        prev = items[i];
+        size_t l = strlen(items[i]);
+        if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (len) out[len++] = ',';
+        memcpy(out + len, items[i], l);
+        len += l;
+        out[len] = '\0';
+    }
+    return out;
+}
+
+/* PoP: pcap35_parse_declared_json @ hermes_cli/plugin_capabilities.py:parse_declared_capabilities */
+/* fx = {"raw": any, "valid": [str]} → csv of accepted (deduped, order-preserved) */
+char *pcap35_parse_declared_json(const json_t *fx) {
+    const json_t *raw = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    bool falsy = !raw || raw->type == JSON_NULL ||
+                 (raw->type == JSON_STRING && raw->str_val && !raw->str_val[0]) ||
+                 (raw->type == JSON_BOOL && !raw->bool_val) ||
+                 (raw->type == JSON_NUMBER && raw->num_val == 0) ||
+                 (raw->type == JSON_ARRAY && raw->c.count == 0) ||
+                 (raw->type == JSON_OBJECT && raw->c.count == 0);
+    if (falsy || raw->type != JSON_ARRAY) return out;
+    char seen[256][512];
+    size_t nseen = 0;
+    for (size_t i = 0; i < raw->c.count; i++) {
+        const json_t *t = raw->c.items[i];
+        if (!t || t->type != JSON_STRING || !t->str_val) continue;
+        const char *q = t->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t sl = strlen(q);
+        while (sl > 0 && (q[sl-1] == ' ' || q[sl-1] == '\t' ||
+                           q[sl-1] == '\n' || q[sl-1] == '\r')) sl--;
+        if (sl >= sizeof(seen[0])) sl = sizeof(seen[0]) - 1;
+        char cap_s[512];
+        memcpy(cap_s, q, sl);
+        cap_s[sl] = '\0';
+        if (!pcap35_in_set(fx, "valid", cap_s)) continue;
+        bool dup = false;
+        for (size_t j = 0; j < nseen; j++)
+            if (strcmp(seen[j], cap_s) == 0) dup = true;
+        if (dup) continue;
+        if (nseen < 256) snprintf(seen[nseen++], sizeof(seen[0]), "%s", cap_s);
+        size_t l = strlen(cap_s);
+        if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (len) out[len++] = ',';
+        memcpy(out + len, cap_s, l);
+        len += l;
+        out[len] = '\0';
+    }
+    return out;
+}

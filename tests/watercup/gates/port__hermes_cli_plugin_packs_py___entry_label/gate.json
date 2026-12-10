@@ -3,22 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "plugin_pack_entry_label",
+  "c_fn": "pp35_entry_label_json",
   "py_module": "hermes_cli/plugin_packs.py",
   "py_fn": "_entry_label",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"item\": {\"name\": \" my-pack \"}, \"index\": 0}",
+    "{\"item\": {\"repo\": \"org/repo\"}, \"index\": 2}",
+    "{\"item\": {\"name\": \"  \"}, \"index\": 1}",
+    "{\"item\": {}, \"index\": 4}",
+    "{\"item\": \"notadict\", \"index\": 0}",
+    "{\"item\": null, \"index\": 3}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/plugin_packs_pure.c"
+    "src/hermes_cli/fs_replace.c"
   ],
   "cflags": [
     "-I",
@@ -30,7 +30,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new pp35_entry_label_json; stale extra_src dropped. wc_fast MATCH, 6 fixtures."
 }

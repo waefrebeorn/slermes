@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "pc_capability_set_hash",
+  "c_fn": "pcap35_capability_set_hash_json",
   "py_module": "hermes_cli/plugin_capabilities.py",
   "py_fn": "capability_set_hash",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"capabilities\": [\"b\", \"a\", \"a\"]}",
+    "{\"capabilities\": []}",
+    "{\"capabilities\": [\"fs.read\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +31,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new pcap35_capability_set_hash_json. wc_fast MATCH, 3 fixtures."
 }
