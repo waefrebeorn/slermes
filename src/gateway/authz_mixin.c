@@ -494,3 +494,44 @@ char *gateway_authz_mixin_auth_env(const char *name, const char *dflt) {
     out[n] = '\0';
     return out;
 }
+
+/* ---- batch57: authz mixin profile/store resolution ---- */
+
+/* PoP: gz57_pairing_store_for_json @ gateway/authz_mixin.py:_pairing_store_for
+ * fx = {pairing_stores:{profile:marker}, global_store:marker|null, source_profile}
+ * Renders the selected store marker, or "None". */
+char *gz57_pairing_store_for_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "source_profile");
+    const char *profile = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *stores = json_obj_get(fx, "pairing_stores");
+    if (profile[0] != 0 && stores && stores->type == JSON_OBJECT) {
+        const json_t *hit = json_obj_get(stores, profile);
+        if (hit && hit->type == JSON_STRING && hit->str_val) return strdup(hit->str_val);
+    }
+    const json_t *gs = json_obj_get(fx, "global_store");
+    if (gs && gs->type == JSON_STRING && gs->str_val) return strdup(gs->str_val);
+    return strdup("None");
+}
+
+/* PoP: gz57_adapter_profile_for_source_json @ gateway/authz_mixin.py:_adapter_profile_for_source
+ * fx = {owner_profile:str|null (null = no transport owner),
+ *       identity:{multiplexed:bool, transport_profile:str}|null,
+ *       source_profile:str|null}
+ * Renders the resolved profile, or "None". */
+char *gz57_adapter_profile_for_source_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "owner_profile");
+    if (ov && ov->type == JSON_STRING && ov->str_val) return strdup(ov->str_val);
+    const json_t *id = json_obj_get(fx, "identity");
+    if (id && id->type == JSON_OBJECT) {
+        const json_t *mv = json_obj_get(id, "multiplexed");
+        if (mv && mv->type == JSON_BOOL && mv->bool_val) {
+            const json_t *tv = json_obj_get(id, "transport_profile");
+            const char *tp = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+            if (strcmp(tp, "default") == 0) return strdup("None");
+            return strdup(tp);
+        }
+    }
+    const json_t *sp = json_obj_get(fx, "source_profile");
+    if (sp && sp->type == JSON_STRING && sp->str_val) return strdup(sp->str_val);
+    return strdup("None");
+}

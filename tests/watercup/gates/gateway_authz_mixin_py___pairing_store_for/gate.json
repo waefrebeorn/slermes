@@ -3,18 +3,19 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gateway_authz_mixin_u_pairing_store_for",
+  "c_fn": "gz57_pairing_store_for_json",
   "py_module": "gateway/authz_mixin.py",
   "py_fn": "GatewayAuthorizationMixin._pairing_store_for",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2270616972696e675f73746f726573223a207b22776f726b223a202273746f72652d776f726b227d2c2022676c6f62616c5f73746f7265223a202273746f72652d676c6f62616c222c2022736f757263655f70726f66696c65223a2022776f726b227d\"}",
+    "{\"fx_hex\": \"7b2270616972696e675f73746f726573223a207b22776f726b223a202273746f72652d776f726b227d2c2022676c6f62616c5f73746f7265223a202273746f72652d676c6f62616c222c2022736f757263655f70726f66696c65223a2022706572736f6e616c227d\"}",
+    "{\"fx_hex\": \"7b2270616972696e675f73746f726573223a207b7d2c2022676c6f62616c5f73746f7265223a202273746f72652d676c6f62616c222c2022736f757263655f70726f66696c65223a2022776f726b227d\"}",
+    "{\"fx_hex\": \"7b2270616972696e675f73746f726573223a207b22776f726b223a202273746f72652d776f726b227d2c2022676c6f62616c5f73746f7265223a206e756c6c2c2022736f757263655f70726f66696c65223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2270616972696e675f73746f726573223a207b22776f726b223a202273746f72652d776f726b227d2c2022676c6f62616c5f73746f7265223a202273746f72652d676c6f62616c222c2022736f757263655f70726f66696c65223a2022227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/authz_mixin.c"
   ],
   "cflags": [
     "-I",
@@ -27,9 +28,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_pairing_store_for",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new gz57_*_json fixture port in src/gateway/authz_mixin.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_authz_mixin_py___pairing_store_for"
   ]
