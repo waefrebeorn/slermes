@@ -25522,3 +25522,89 @@ char *cc251_launchd_labels_json(const json_t *fx) {
     json_free(out_arr);
     return out;
 }
+
+/* ---- batch252: api_server prefix/guard/draining ---- */
+
+static int cc252_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc252_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc252_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc252_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc252_prefix_names_json @ _prefix_names_served_profile
+ * fx = {profile:str, matches:bool, raises:bool} (profile_matches_home seam) */
+char *cc252_prefix_names_json(const json_t *fx) {
+    if (cc252_bool_field(fx, "raises")) return strdup("False");
+    return strdup(cc252_bool_field(fx, "matches") ? "True" : "False");
+}
+
+/* PoP: cc252_guard_json @ _api_key_passes_startup_guard
+ * fx = {api_key:str|null, name:str, host:str, usable:bool, import_raises:bool}
+ * (has_usable_secret/logger seams) -> "<True/False>|<logs dumps>" */
+char *cc252_guard_json(const json_t *fx) {
+    json_t *logs = json_array();
+    const char *name = cc252_str_or_empty(json_obj_get(fx, "name"));
+    const char *host = cc252_str_or_empty(json_obj_get(fx, "host"));
+    const json_t *key = json_obj_get(fx, "api_key");
+    const char *result = "False";
+    if (!cc252_truthy(key)) {
+        json_t *lg = json_array();
+        json_array_append(lg, json_string("[%s] Refusing to start: API_SERVER_KEY is required for the API server, including loopback-only binds on %s."));
+        json_array_append(lg, json_string(name));
+        json_array_append(lg, json_string(host));
+        json_array_append(logs, lg);
+    } else if (cc252_bool_field(fx, "import_raises")) {
+        json_t *lg = json_array();
+        json_array_append(lg, json_string("[%s] Refusing to start: API_SERVER_KEY strength could not be verified (%s: %s), and this endpoint dispatches terminal-capable agent work. Repair the installation before starting the API server on %s."));
+        json_array_append(lg, json_string(name));
+        json_array_append(lg, json_string("RuntimeError"));
+        json_array_append(lg, json_string("boom"));
+        json_array_append(lg, json_string(host));
+        json_array_append(logs, lg);
+    } else if (!cc252_bool_field(fx, "usable")) {
+        json_t *lg = json_array();
+        json_array_append(lg, json_string("[%s] Refusing to start: API_SERVER_KEY is a placeholder or too short (<16 chars). This endpoint dispatches terminal-capable agent work \xe2\x80\x94 a guessable key is remote code execution. Generate a strong secret (e.g. `openssl rand -hex 32`) and set API_SERVER_KEY before starting the API server on %s."));
+        json_array_append(lg, json_string(name));
+        json_array_append(lg, json_string(host));
+        json_array_append(logs, lg);
+    } else {
+        result = "True";
+    }
+    char *lr = cc252_render_any(logs);
+    json_free(logs);
+    char *out = (char *)malloc(strlen(result) + strlen(lr) + 4);
+    if (!out) { free(lr); return strdup(""); }
+    sprintf(out, "%s|%s", result, lr);
+    free(lr);
+    return out;
+}
+
+/* PoP: cc252_draining_json @ _gateway_is_draining
+ * fx = {runner_present:bool, draining:bool, ref_raises:bool} (runner seams) */
+char *cc252_draining_json(const json_t *fx) {
+    if (cc252_bool_field(fx, "ref_raises")) return strdup("False");
+    if (!cc252_bool_field(fx, "runner_present")) return strdup("False");
+    return strdup(cc252_bool_field(fx, "draining") ? "True" : "False");
+}

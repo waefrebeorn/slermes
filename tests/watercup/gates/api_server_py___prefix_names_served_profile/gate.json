@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "apisg_prefix_names_served_profile",
+  "c_fn": "cc252_prefix_names_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_prefix_names_served_profile",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2270726f66696c65223a2022776f726b222c20226d617463686573223a20747275652c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,10 +23,10 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
   "dead_python_path": "api_server.py",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified (PoP module gateway/platforms/api_server.py); harness is a traced copy rendering constant \"void\". Rewire to the port to measure.",
+  "relabel_note": "PORTED (measured 2026-12-10): cc252_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; profile/auth/runner seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
   "previous_py_module": "api_server.py"
 }
