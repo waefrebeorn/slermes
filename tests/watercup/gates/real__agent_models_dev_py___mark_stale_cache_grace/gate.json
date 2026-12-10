@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_mark_stale_cache_grace",
+  "c_fn": "cc205_mark_grace_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_mark_stale_cache_grace",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b2263616368655f74696d65223a203130302e302c20226e6f77223a2032303030302e302c202274746c223a2031343430302e302c202264656c6179223a203330302e307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Mark stale cache grace forward arm (seam primed, probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc205_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cache-state/time seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

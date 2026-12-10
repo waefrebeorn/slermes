@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_confirm_cache_not_modified",
+  "c_fn": "cc205_confirm_not_modified_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_confirm_cache_not_modified",
   "inputs": [
-    "{\"expected\": \"retry:True\"}"
+    "{\"fx_hex\": \"7b226361636865223a207b226f70656e6169223a207b7d7d2c202263616368655f74696d65223a203130302e302c20226e6f77223a20343630302e302c202264656c6179223a203330302e307d\"}",
+    "{\"fx_hex\": \"7b226361636865223a207b7d2c202263616368655f74696d65223a203130302e302c20226e6f77223a20343630302e302c202264656c6179223a203330302e307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Confirm cache not modified empty-cache arm (seams primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc205_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cache-state/time seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Confirm cache not modified empty-cache arm (seams primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

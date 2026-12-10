@@ -1,34 +1,36 @@
-"""twin for agent/models_dev.py:_mark_stale_cache_grace."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch205:_mark_stale_cache_grace.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_mark_stale_cache_grace"
-    C_FN = "_mark_stale_cache_grace"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_mark_stale_cache_grace'
+    C_FN = 'cc205_mark_grace_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_t = getattr(mod, "_models_dev_cache_time", None)
+        import time as _time
+        _o1 = _time.time
+        _o2 = mod._models_dev_cache_time
+        _o3 = mod._MODELS_DEV_CACHE_TTL
+        _o4 = mod._MODELS_DEV_RETRY_DELAY
+        mod._MODELS_DEV_CACHE_TTL = fx.get('ttl') or 14400
+        mod._MODELS_DEV_RETRY_DELAY = fx.get('delay') or 300
+        mod._models_dev_cache_time = float(fx.get('cache_time') or 0)
+        _time.time = lambda: float(fx.get('now') or 0)
         try:
-            if hasattr(mod, "_models_dev_cache_time"):
-                mod._models_dev_cache_time = 0
-            self._fn()
-            return "forward" if getattr(mod, "_models_dev_cache_time", 0) > 0 else "stuck"
+            mod._mark_stale_cache_grace()
+            return repr(mod._models_dev_cache_time)
         finally:
-            if hasattr(mod, "_models_dev_cache_time"):
-                mod._models_dev_cache_time = saved_t
+            _time.time = _o1
+            mod._models_dev_cache_time = _o2
+            mod._MODELS_DEV_CACHE_TTL = _o3
+            mod._MODELS_DEV_RETRY_DELAY = _o4
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

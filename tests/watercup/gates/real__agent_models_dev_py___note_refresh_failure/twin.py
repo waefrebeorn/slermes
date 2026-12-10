@@ -1,34 +1,33 @@
-"""twin for agent/models_dev.py:_note_refresh_failure."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch205:_note_refresh_failure.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_note_refresh_failure"
-    C_FN = "_note_refresh_failure"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_note_refresh_failure'
+    C_FN = 'cc205_note_failure_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_retry = getattr(mod, "_models_dev_retry_after", None)
+        import time as _time
+        _o1 = _time.time
+        _o2 = mod._models_dev_retry_after
+        _o3 = mod._MODELS_DEV_RETRY_DELAY
+        mod._MODELS_DEV_RETRY_DELAY = fx.get('delay') or 300
+        mod._models_dev_retry_after = float(fx.get('retry_before') or 0)
+        _time.time = lambda: float(fx.get('now') or 0)
         try:
-            if hasattr(mod, "_models_dev_retry_after"):
-                mod._models_dev_retry_after = 0
-            self._fn(RuntimeError("boom"), where="test")
-            return "armed" if getattr(mod, "_models_dev_retry_after", 0) > 0 else "stuck"
+            mod._note_refresh_failure(Exception(fx.get('exc_str') or ''), where='test')
+            return repr(mod._models_dev_retry_after)
         finally:
-            if hasattr(mod, "_models_dev_retry_after"):
-                mod._models_dev_retry_after = saved_retry
+            _time.time = _o1
+            mod._models_dev_retry_after = _o2
+            mod._MODELS_DEV_RETRY_DELAY = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

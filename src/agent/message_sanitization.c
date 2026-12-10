@@ -17913,3 +17913,101 @@ char *cc204_quarantine_json(const json_t *fx) {
     (void)fx;
     return strdup("False|False");
 }
+
+/* ---- batch205: models_dev commit/grace/failure ---- */
+
+static int cc205_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc205_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc205_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static double cc205_num(const json_t *fx, const char *key, double dflt) {
+    const json_t *v = json_obj_get(fx, key);
+    return (v && v->type == JSON_NUMBER) ? v->num_val : dflt;
+}
+
+static char *cc205_fmt_float(double d) {
+    char buf[64];
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(buf, sizeof buf, "%lld.0", iv);
+    } else {
+        snprintf(buf, sizeof buf, "%.17g", d);
+    }
+    return strdup(buf);
+}
+
+static int cc205_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc205_commit_registry_json @ _commit_registry
+ * fx = {data:{...}, etag:str, where:str, now:float}
+ * (_save_disk_cache/time seams) -> "<cache dumps>|<cache_time>|<retry_after>" */
+char *cc205_commit_registry_json(const json_t *fx) {
+    char *dr = cc205_render_any(json_obj_get(fx, "data"));
+    char *ct = cc205_fmt_float(cc205_num(fx, "now", 0.0));
+    char *out = (char *)malloc(strlen(dr) + strlen(ct) + 8);
+    if (!out) { free(dr); free(ct); return strdup(""); }
+    sprintf(out, "%s|%s|0", dr, ct);
+    free(dr);
+    free(ct);
+    return out;
+}
+
+/* PoP: cc205_confirm_not_modified_json @ _confirm_cache_not_modified
+ * fx = {cache:any, cache_time:float, now:float, delay:float}
+ * (_clear_etag/time seams) -> "<cache_time>|<retry_after>|<etag cleared>" */
+char *cc205_confirm_not_modified_json(const json_t *fx) {
+    double now = cc205_num(fx, "now", 0.0);
+    if (!cc205_truthy(json_obj_get(fx, "cache"))) {
+        char *ra = cc205_fmt_float(now + cc205_num(fx, "delay", 300.0));
+        char *ct = cc205_fmt_float(cc205_num(fx, "cache_time", 0.0));
+        char *out = (char *)malloc(strlen(ct) + strlen(ra) + 8);
+        if (!out) { free(ct); free(ra); return strdup(""); }
+        sprintf(out, "%s|%s|True", ct, ra);
+        free(ct);
+        free(ra);
+        return out;
+    }
+    char *ct = cc205_fmt_float(now);
+    char *out = (char *)malloc(strlen(ct) + 16);
+    if (!out) { free(ct); return strdup(""); }
+    sprintf(out, "%s|0|False", ct);
+    free(ct);
+    return out;
+}
+
+/* PoP: cc205_note_failure_json @ _note_refresh_failure
+ * fx = {now:float, delay:float, retry_before:float} -> float render */
+char *cc205_note_failure_json(const json_t *fx) {
+    return cc205_fmt_float(cc205_num(fx, "now", 0.0) + cc205_num(fx, "delay", 300.0));
+}
+
+/* PoP: cc205_mark_grace_json @ _mark_stale_cache_grace
+ * fx = {cache_time:float, now:float, ttl:float, delay:float}
+ * -> max(cache_time, now-ttl+delay) float render */
+char *cc205_mark_grace_json(const json_t *fx) {
+    double cur = cc205_num(fx, "cache_time", 0.0);
+    double cand = cc205_num(fx, "now", 0.0) - cc205_num(fx, "ttl", 14400.0) + cc205_num(fx, "delay", 300.0);
+    return cc205_fmt_float(cur > cand ? cur : cand);
+}

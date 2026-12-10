@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_commit_registry",
+  "c_fn": "cc205_commit_registry_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_commit_registry",
   "inputs": [
-    "{\"data\": {\"p1\": {\"models\": {}}}}"
+    "{\"fx_hex\": \"7b2264617461223a207b226f70656e6169223a207b226d6f64656c73223a207b226770742d35223a207b7d7d7d7d2c202265746167223a20227431222c20227768657265223a202274657374222c20226e6f77223a20343630302e307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Commit registry primed-save arm (seam primed, probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc205_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cache-state/time seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

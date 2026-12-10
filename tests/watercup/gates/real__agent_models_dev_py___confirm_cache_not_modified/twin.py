@@ -1,42 +1,39 @@
-"""twin for agent/models_dev.py:_confirm_cache_not_modified."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch205:_confirm_cache_not_modified.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_confirm_cache_not_modified"
-    C_FN = "_confirm_cache_not_modified"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_confirm_cache_not_modified'
+    C_FN = 'cc205_confirm_not_modified_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_cache = getattr(mod, "_models_dev_cache", None)
-        saved_retry = getattr(mod, "_models_dev_retry_after", None)
-        saved_time = getattr(mod, "_models_dev_cache_time", None)
+        import copy as _copy, time as _time
+        _o1 = mod._clear_etag
+        _o2 = _time.time
+        _o3 = (mod._models_dev_cache, mod._models_dev_cache_time, mod._models_dev_retry_after)
+        _o4 = mod._MODELS_DEV_RETRY_DELAY
+        _cleared = []
+        mod._clear_etag = lambda: _cleared.append(True)
+        mod._MODELS_DEV_RETRY_DELAY = fx.get('delay') or 300
+        mod._models_dev_cache = _copy.deepcopy(fx.get('cache'))
+        mod._models_dev_cache_time = float(fx.get('cache_time') or 0)
+        mod._models_dev_retry_after = 0
+        _time.time = lambda: float(fx.get('now') or 0)
         try:
-            if hasattr(mod, "_models_dev_cache"):
-                mod._models_dev_cache = {}
-            if hasattr(mod, "_models_dev_retry_after"):
-                mod._models_dev_retry_after = 0
-            r = self._fn(where="test")
-            return "retry:%s" % bool(getattr(mod, "_models_dev_retry_after", 0))
+            mod._confirm_cache_not_modified(where='test')
+            return f"{repr(mod._models_dev_cache_time)}|{repr(mod._models_dev_retry_after)}|{bool(_cleared)}"
         finally:
-            if hasattr(mod, "_models_dev_cache"):
-                mod._models_dev_cache = saved_cache
-            if hasattr(mod, "_models_dev_retry_after"):
-                mod._models_dev_retry_after = saved_retry
-            if hasattr(mod, "_models_dev_cache_time"):
-                mod._models_dev_cache_time = saved_time
+            mod._clear_etag = _o1
+            _time.time = _o2
+            mod._models_dev_cache, mod._models_dev_cache_time, mod._models_dev_retry_after = _o3
+            mod._MODELS_DEV_RETRY_DELAY = _o4
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
