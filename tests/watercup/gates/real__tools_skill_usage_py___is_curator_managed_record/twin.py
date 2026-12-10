@@ -1,25 +1,21 @@
-"""twin for tools/skill_usage.py:_is_curator_managed_record."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch383:_is_curator_managed_record.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_usage.py"
-    PY_FN = "_is_curator_managed_record"
-    C_FN = "_is_curator_managed_record"
+    PY_MODULE = 'tools/skill_usage.py'
+    PY_FN = '_is_curator_managed_record'
+    C_FN = 'cc383_is_curator_managed_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("record") or {"created_by": "agent"}))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        return str(mod._is_curator_managed_record(_copy.deepcopy(fx.get('record'))))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

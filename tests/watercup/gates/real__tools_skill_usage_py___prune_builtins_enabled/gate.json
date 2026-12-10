@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_prune_builtins_enabled",
+  "c_fn": "cc383_prune_builtins_json",
   "py_module": "tools/skill_usage.py",
   "py_fn": "_prune_builtins_enabled",
   "inputs": [
-    "{\"config\": {\"curator\": {\"prune_builtins\": true}}, \"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b226e6f775f69736f223a2022323032362d31322d31305431383a30303a30305a222c202273746174655f616374697665223a2022616374697665222c20227265636f7264223a207b22637265617465645f6279223a20226167656e74227d2c2022736b696c6c5f6e616d65223a20226d792d736b696c6c222c202263757261746f72223a207b227072756e655f6275696c74696e73223a20747275657d2c2022726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Prune builtins enabled config arm (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc383_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; now/state/config seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Prune builtins enabled config arm (seam primed).",
+  "previous_classification": "STUB_GATE"
 }

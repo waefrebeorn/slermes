@@ -37642,3 +37642,84 @@ char *cc382_replan_json(const json_t *fx) {
     free(pr);
     return out;
 }
+
+/* ---- batch383: tools skill_usage pure ---- */
+
+static int cc383_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc383_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc383_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc383_empty_record_json @ _empty_record
+ * fx = {now_iso:str, state_active:str} (now/state seams) */
+char *cc383_empty_record_json(const json_t *fx) {
+    json_t *o = json_object();
+    json_set(o, "created_by", json_null());
+    json_set(o, "use_count", json_number(0));
+    json_set(o, "view_count", json_number(0));
+    json_set(o, "last_used_at", json_null());
+    json_set(o, "last_viewed_at", json_null());
+    json_set(o, "patch_count", json_number(0));
+    json_set(o, "patch_generation", json_number(0));
+    json_set(o, "last_reused_patch_generation", json_number(0));
+    json_set(o, "last_patched_at", json_null());
+    json_set(o, "created_at", json_string(cc383_str_or_empty(json_obj_get(fx, "now_iso"))));
+    json_set(o, "state", json_string(cc383_str_or_empty(json_obj_get(fx, "state_active"))));
+    json_set(o, "pinned", json_bool(0));
+    json_set(o, "archived_at", json_null());
+    json_set(o, "first_seen_at", json_null());
+    char *r = cc383_render_any(o);
+    json_free(o);
+    return r;
+}
+
+/* PoP: cc383_is_curator_managed_json @ _is_curator_managed_record fx={record:any} */
+char *cc383_is_curator_managed_json(const json_t *fx) {
+    const json_t *rec = json_obj_get(fx, "record");
+    if (!rec || rec->type != JSON_OBJECT) return strdup("False");
+    const char *cb = cc383_str_or_empty(json_obj_get(rec, "created_by"));
+    const json_t *ac = json_obj_get(rec, "agent_created");
+    int r = strcmp(cb, "agent") == 0 ||
+            (ac && ac->type == JSON_BOOL && ac->bool_val);
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc383_external_msg_json @ _external_read_only_message fx={skill_name:str} */
+char *cc383_external_msg_json(const json_t *fx) {
+    const char *name = cc383_str_or_empty(json_obj_get(fx, "skill_name"));
+    size_t cap = strlen(name) + 96;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    snprintf(out, cap, "skill '%s' lives in skills.external_dirs; external skills are read-only to the curator", name);
+    return out;
+}
+
+/* PoP: cc383_prune_builtins_json @ _prune_builtins_enabled
+ * fx = {curator:any, raises:bool} (config seam) */
+char *cc383_prune_builtins_json(const json_t *fx) {
+    if (cc383_bool_field(fx, "raises")) return strdup("False");
+    const json_t *cur = json_obj_get(fx, "curator");
+    if (!cur || cur->type != JSON_OBJECT) return strdup("False");
+    const json_t *v = json_obj_get(cur, "prune_builtins");
+    int r = 0;
+    if (v) {
+        if (v->type == JSON_BOOL) r = v->bool_val;
+        else if (v->type == JSON_NUMBER) r = v->num_val != 0;
+        else if (v->type == JSON_STRING) r = v->str_val && v->str_val[0];
+        else r = 1;
+    }
+    return strdup(r ? "True" : "False");
+}

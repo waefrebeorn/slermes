@@ -1,25 +1,20 @@
-"""twin for tools/skill_usage.py:_external_read_only_message."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch383:_external_read_only_message.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "tools/skill_usage.py"
-    PY_FN = "_external_read_only_message"
-    C_FN = "_external_read_only_message"
+    PY_MODULE = 'tools/skill_usage.py'
+    PY_FN = '_external_read_only_message'
+    C_FN = 'cc383_external_msg_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("skill_name") or "myskill"))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        return mod._external_read_only_message(fx.get('skill_name') or '')
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
