@@ -10218,3 +10218,211 @@ char *cc155_capture_cooldown_json(const json_t *fx) {
     (void)prefix;
     return out ? out : strdup("");
 }
+
+/* ---- batch156: adopt live child / rollback durable cooldown / active watermark ---- */
+
+static int cc156_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc156_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc156_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc156_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc156_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc156_adopt_child_json @ _adopt_live_compression_child
+ * fx = {store_present:bool, has_resolver:bool, has_row:bool, has_loader:bool,
+ *       tip:any, tip2:any, child:any, recovered:any, matches:bool}
+ * (rebind/handoff/matches seams; store lineage seam)
+ * -> "<sorted recovered|None>|<session_id>|<cached>|<flushed_idx>|<flushed_sid>|<flushed_count>" */
+char *cc156_adopt_child_json(const json_t *fx) {
+    const char *session_id = "parent1";
+    char cached_buf[8192];
+    snprintf(cached_buf, sizeof cached_buf, "OLD");
+    long long flushed_idx = -1;
+    const char *flushed_sid = "None";
+    long long flushed_count = 0;
+    const json_t *result = NULL;
+    int failed = 0;
+    if (!cc156_bool_field(fx, "store_present")) {
+        if (!cc156_bool_field(fx, "has_resolver") || !cc156_bool_field(fx, "has_row") ||
+            !cc156_bool_field(fx, "has_loader")) {
+            failed = 1;
+        }
+    }
+    char tip_buf[8192];
+    const json_t *tip_v = json_obj_get(fx, "tip");
+    if (!failed) {
+        if (!cc156_truthy(tip_v)) failed = 1;
+        else {
+            cc156_py_str(tip_buf, sizeof tip_buf, tip_v);
+            if (strcmp(tip_buf, "parent1") == 0) failed = 1;
+        }
+    }
+    const json_t *child = json_obj_get(fx, "child");
+    if (!failed) {
+        if (!child || child->type != JSON_OBJECT) failed = 1;
+        else {
+            const json_t *ended = json_obj_get(child, "ended_at");
+            if (ended && ended->type != JSON_NULL) failed = 1;
+        }
+    }
+    const json_t *recovered = json_obj_get(fx, "recovered");
+    if (!failed) {
+        if (!recovered || recovered->type != JSON_ARRAY || recovered->c.count == 0) failed = 1;
+    }
+    char tip2_buf[8192];
+    if (!failed) {
+        const json_t *tip2_v = json_obj_get(fx, "tip2");
+        if (!cc156_truthy(tip2_v)) failed = 1;
+        else {
+            cc156_py_str(tip2_buf, sizeof tip2_buf, tip2_v);
+            if (strcmp(tip2_buf, tip_buf) != 0) failed = 1;
+        }
+    }
+    if (!failed) {
+        result = recovered;
+        session_id = tip_buf;
+        const json_t *child_prompt = json_obj_get(child, "system_prompt");
+        if (cc156_truthy(child_prompt) && cc156_bool_field(fx, "matches")) {
+            cc156_py_str(cached_buf, sizeof cached_buf, child_prompt);
+        } else {
+            snprintf(cached_buf, sizeof cached_buf, "None");
+        }
+        flushed_idx = (long long)recovered->c.count;
+        flushed_sid = tip_buf;
+        long long cnt = 0;
+        for (size_t i = 0; i < recovered->c.count; i++) {
+            if (recovered->c.items[i] && recovered->c.items[i]->type == JSON_OBJECT) cnt++;
+        }
+        flushed_count = cnt;
+    }
+    char *r_out = result ? cc156_render_any(result) : strdup("null");
+    char *out = (char *)malloc(strlen(r_out) + strlen(session_id) + strlen(cached_buf) +
+                                strlen(flushed_sid) + 64);
+    if (!out) { free(r_out); return strdup(""); }
+    sprintf(out, "%s|%s|%s|%lld|%s|%lld", r_out, session_id, cached_buf, flushed_idx, flushed_sid, flushed_count);
+    free(r_out);
+    return out;
+}
+
+/* PoP: cc156_rollback_cooldown_json @ _rollback_durable_cooldown
+ * (agent/conversation_compression_store.py)
+ * fx = {has_db:bool, has_session:bool, store_present:bool, authoritative:any,
+ *       durable_state:any, deadline:any, monotonic:number, now:number,
+ *       last_error:any, db_restorer:bool, db_recorder:bool, db_clearer:bool}
+ * (interface/time seams) -> call render */
+char *cc156_rollback_cooldown_json(const json_t *fx) {
+    if (!cc156_bool_field(fx, "has_db") || !cc156_bool_field(fx, "has_session")) return strdup("ok|none");
+    const json_t *auth = json_obj_get(fx, "authoritative");
+    int auth_true = auth && auth->type == JSON_BOOL && auth->bool_val;
+    const json_t *durable_v = json_obj_get(fx, "durable_state");
+    int has_durable = durable_v && durable_v->type != JSON_NULL;
+    if (auth_true && cc156_bool_field(fx, "store_present")) {
+        if (!has_durable) return strdup("ERROR:RuntimeError");
+        char *dr = cc156_render_any(durable_v);
+        char *out = (char *)malloc(strlen(dr) + 16);
+        if (out) sprintf(out, "restore|%s", dr);
+        free(dr);
+        return out ? out : strdup("");
+    }
+    if (auth_true) {
+        if (!cc156_bool_field(fx, "db_restorer") || !has_durable) return strdup("ERROR:RuntimeError");
+        char *dr = cc156_render_any(durable_v);
+        char *out = (char *)malloc(strlen(dr) + 16);
+        if (out) sprintf(out, "db_restore|%s", dr);
+        free(dr);
+        return out ? out : strdup("");
+    }
+    /* legacy swallowed path */
+    const json_t *deadline_v = json_obj_get(fx, "deadline");
+    double deadline = 0.0;
+    if (cc156_truthy(deadline_v)) {
+        if (deadline_v->type == JSON_NUMBER) deadline = deadline_v->num_val;
+        else if (deadline_v->type == JSON_BOOL) deadline = deadline_v->bool_val ? 1.0 : 0.0;
+        else if (deadline_v->type == JSON_STRING && deadline_v->str_val) {
+            char *endp = NULL;
+            deadline = strtod(deadline_v->str_val, &endp);
+            const char *s = deadline_v->str_val;
+            while (*s == ' ' || *s == 9 || *s == 10 || *s == 13) s++;
+            if (endp == s || (endp && *endp)) return strdup("ok|swallowed");
+        } else {
+            return strdup("ok|swallowed");
+        }
+    }
+    const json_t *mono_v = json_obj_get(fx, "monotonic");
+    const json_t *now_v = json_obj_get(fx, "now");
+    double monotonic = (mono_v && mono_v->type == JSON_NUMBER) ? mono_v->num_val : 0.0;
+    double now = (now_v && now_v->type == JSON_NUMBER) ? now_v->num_val : 0.0;
+    double remaining = deadline - monotonic;
+    if (remaining < 0.0) remaining = 0.0;
+    char errbuf[8192];
+    cc156_py_str(errbuf, sizeof errbuf, json_obj_get(fx, "last_error"));
+    if (remaining > 0.0) {
+        char expbuf[64];
+        cc151_float_render(expbuf, sizeof expbuf, now + remaining);
+        const char *verb;
+        if (cc156_bool_field(fx, "store_present")) verb = "record";
+        else if (cc156_bool_field(fx, "db_recorder")) verb = "db_record";
+        else return strdup("ok|none");
+        char *out = (char *)malloc(strlen(expbuf) + strlen(errbuf) + 32);
+        if (!out) return strdup("");
+        sprintf(out, "%s|%s|%s", verb, expbuf, errbuf);
+        return out;
+    }
+    if (cc156_bool_field(fx, "store_present")) return strdup("clear|none");
+    if (cc156_bool_field(fx, "db_clearer")) return strdup("db_clear|none");
+    return strdup("ok|none");
+}
+
+/* PoP: cc156_active_watermark_json @ _active_watermark
+ * (agent/conversation_compression_store.py)
+ * fx = {store_present:bool, watermark:any, db_value:any} */
+char *cc156_active_watermark_json(const json_t *fx) {
+    if (cc156_bool_field(fx, "store_present")) {
+        const json_t *wm = json_obj_get(fx, "watermark");
+        const json_t *eff = cc156_truthy(wm) ? wm : NULL;
+        long long v = 0;
+        if (eff && !cc136_to_ll(eff, &v)) return strdup("ERROR:ValueError");
+        char buf[32];
+        snprintf(buf, sizeof buf, "%lld", v);
+        return strdup(buf);
+    }
+    char buf[8192];
+    cc156_py_str(buf, sizeof buf, json_obj_get(fx, "db_value"));
+    return strdup(buf);
+}
