@@ -23,7 +23,7 @@
  *
  * Build (winlibs):
  *   /c/msys64/usr/bin/bash -lc 'export PATH=/c/winlibs/mingw64/bin:/usr/bin:/bin;
- *     export LIBRARY_PATH=C:/winlibs/extra-libs; cd /c/Users/eman5/slermes &&
+ *     export LIBRARY_PATH=C:/winlibs/extra-libs; cd <slermes-repo> &&
  *     gcc -std=c11 -O2 -I tools -o tests/watercup/build/wc_links.exe tools/wc_links.c'
  */
 #include <stdio.h>

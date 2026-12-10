@@ -28,8 +28,8 @@ int main(void) {
     check("/", "/");
     check("C:/x/y", "C:/x");
     check("C:/x", "C:/");
-    check("C:\\Users\\eman5", "C:\\Users");
-    check("C:\\Users\\eman5\\slermes-repo", "C:\\Users\\eman5");
+    check("C:\\Users\\tester", "C:\\Users");
+    check("C:\\Users\\tester\\repo", "C:\\Users\\tester");
     check("name", ".");
     check("a//b", "a");
     check("C:/Users/tester/repo/", "C:/Users/tester");
