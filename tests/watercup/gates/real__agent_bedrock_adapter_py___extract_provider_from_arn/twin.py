@@ -1,25 +1,20 @@
-"""twin for agent/bedrock_adapter.py:_extract_provider_from_arn."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch198:_extract_provider_from_arn.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/bedrock_adapter.py"
-    PY_FN = "_extract_provider_from_arn"
-    C_FN = "_extract_provider_from_arn"
+    PY_MODULE = 'agent/bedrock_adapter.py'
+    PY_FN = '_extract_provider_from_arn'
+    C_FN = 'cc198_extract_provider_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("arn") or "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-v2"))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        return mod._extract_provider_from_arn(fx.get('arn'))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

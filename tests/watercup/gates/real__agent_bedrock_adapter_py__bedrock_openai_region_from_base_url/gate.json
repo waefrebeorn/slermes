@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "bedrock_openai_region_from_base_url",
+  "c_fn": "cc198_region_from_url_json",
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "bedrock_openai_region_from_base_url",
   "inputs": [
-    "{\"base_url\": \"https://bedrock-mantle.us-east-1.api.aws/openai/v1\", \"expected\": \"us-east-1\"}"
+    "{\"fx_hex\": \"7b22626173655f75726c223a202268747470733a2f2f626564726f636b2d6d616e746c652e65752d776573742d312e6170692e6177732f6f70656e61692f7631227d\"}",
+    "{\"fx_hex\": \"7b22626173655f75726c223a202268747470733a2f2f6170692e6f70656e61692e636f6d2f7631227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Bedrock openai region from base url mantle arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc198_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; pattern/region seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Bedrock openai region from base url mantle arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

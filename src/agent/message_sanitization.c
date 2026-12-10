@@ -16822,3 +16822,168 @@ char *cc197_ensure_audit_json(const json_t *fx) {
     if (cc197_bool_field(fx, "open_raises")) return strdup("ERROR:RuntimeError");
     return strdup("ok");
 }
+
+/* ---- batch198: bedrock pure helpers ---- */
+
+static int cc198_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc198_lower_dup(const char *s) {
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[n] = 0;
+    return out;
+}
+
+static char *cc198_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc198_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc198_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static const char *cc198_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc198_any_substr(const char *hay, const json_t *patterns) {
+    if (!patterns || patterns->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < patterns->c.count; i++) {
+        const json_t *p = patterns->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strstr(hay, p->str_val)) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc198_extract_provider_json @ _extract_provider_from_arn
+ * fx = {arn:any} (re.search seam mirrored) */
+char *cc198_extract_provider_json(const json_t *fx) {
+    const json_t *av = json_obj_get(fx, "arn");
+    if (!av || av->type != JSON_STRING || !av->str_val) return strdup("ERROR:TypeError");
+    const char *hit = strstr(av->str_val, "foundation-model/");
+    if (!hit) return strdup("");
+    const char *val = hit + strlen("foundation-model/");
+    const char *end = val;
+    while (*end && *end != '.') end++;
+    char *out = (char *)malloc((size_t)(end - val) + 1);
+    if (!out) return strdup("");
+    memcpy(out, val, (size_t)(end - val));
+    out[end - val] = 0;
+    return out;
+}
+
+/* PoP: cc198_supports_tool_use_json @ _model_supports_tool_use
+ * fx = {model_id:any, patterns:[str]} (_NON_TOOL_CALLING_PATTERNS seam) */
+char *cc198_supports_tool_use_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "model_id");
+    if (!mv || mv->type != JSON_STRING || !mv->str_val) return strdup("ERROR:AttributeError");
+    char *low = cc198_lower_dup(mv->str_val);
+    int deny = cc198_any_substr(low, json_obj_get(fx, "patterns"));
+    free(low);
+    return strdup(deny ? "False" : "True");
+}
+
+/* PoP: cc198_supports_prompt_cache_json @ _model_supports_prompt_cache
+ * fx = {model_id:any, patterns:[str], resolved_model:str}
+ * (_APPLICATION_PROFILE_ARN_RE/_resolve_inference_profile_model_id seams) */
+char *cc198_supports_prompt_cache_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "model_id");
+    if (!mv || mv->type != JSON_STRING || !mv->str_val) return strdup("ERROR:AttributeError");
+    const char *mid = mv->str_val;
+    if (strstr(mid, ":application-inference-profile/")) {
+        mid = cc198_str_or_empty(json_obj_get(fx, "resolved_model"));
+    }
+    char *low = cc198_lower_dup(mid);
+    int hit = cc198_any_substr(low, json_obj_get(fx, "patterns"));
+    free(low);
+    return strdup(hit ? "True" : "False");
+}
+
+/* PoP: cc198_openai_base_url_json @ bedrock_openai_base_url
+ * fx = {region:any, resolved_region:str} (resolve_bedrock_runtime_region seam) */
+char *cc198_openai_base_url_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "region");
+    const char *rstr = "";
+    if (rv && rv->type != JSON_NULL) {
+        if (rv->type != JSON_STRING) return strdup("ERROR:AttributeError");
+        rstr = rv->str_val ? rv->str_val : "";
+    }
+    char *stripped = cc198_strip_dup(rstr);
+    const char *resolved = stripped[0] ? stripped : cc198_str_or_empty(json_obj_get(fx, "resolved_region"));
+    char *out = (char *)malloc(strlen(resolved) + 48);
+    if (!out) { free(stripped); return strdup(""); }
+    sprintf(out, "https://bedrock-mantle.%s.api.aws/openai/v1", resolved);
+    free(stripped);
+    return out;
+}
+
+/* PoP: cc198_region_from_url_json @ bedrock_openai_region_from_base_url
+ * fx = {base_url:any} (urlparse/host-regex mirrored) */
+char *cc198_region_from_url_json(const json_t *fx) {
+    const json_t *bv = json_obj_get(fx, "base_url");
+    const char *s = "";
+    if (bv && bv->type == JSON_STRING && bv->str_val) s = bv->str_val;
+    else if (bv && bv->type != JSON_NULL && bv->type != JSON_STRING) {
+        char kb[64];
+        if (bv->type == JSON_NUMBER) snprintf(kb, sizeof kb, "%.17g", bv->num_val);
+        else if (bv->type == JSON_BOOL) snprintf(kb, sizeof kb, "%s", bv->bool_val ? "True" : "False");
+        else kb[0] = 0;
+        /* str() of number/bool: host parse will not match */
+        (void)kb;
+        return strdup("None");
+    }
+    /* urlparse hostname: strip scheme://, take authority up to /?#, drop userinfo/port */
+    const char *auth = s;
+    const char *scheme_end = strstr(s, "://");
+    if (scheme_end) auth = scheme_end + 3;
+    else if (s[0] == '/' && s[1] == '/') auth = s + 2;
+    char host[4096];
+    size_t hi = 0;
+    for (size_t i = 0; auth[i] && auth[i] != '/' && auth[i] != '?' && auth[i] != '#' && hi < sizeof host - 1; i++) {
+        host[hi++] = auth[i];
+    }
+    host[hi] = 0;
+    char *at = strrchr(host, '@');
+    char *hstart = at ? at + 1 : host;
+    if (hstart[0] == '[') return strdup("None");
+    char *colon = strchr(hstart, ':');
+    if (colon) *colon = 0;
+    char *lowhost = cc198_lower_dup(hstart);
+    const char *prefix = "bedrock-mantle.";
+    const char *suffix = ".api.aws";
+    size_t plen = strlen(prefix);
+    size_t slen = strlen(suffix);
+    size_t hlen = strlen(lowhost);
+    char *result = strdup("None");
+    if (hlen > plen + slen && strncmp(lowhost, prefix, plen) == 0 &&
+        strcmp(lowhost + hlen - slen, suffix) == 0) {
+        size_t rlen = hlen - plen - slen;
+        int ok = rlen > 0;
+        for (size_t i = 0; i < rlen; i++) {
+            char c = lowhost[plen + i];
+            if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')) ok = 0;
+        }
+        if (ok) {
+            free(result);
+            result = (char *)malloc(rlen + 1);
+            if (result) {
+                memcpy(result, lowhost + plen, rlen);
+                result[rlen] = 0;
+            } else {
+                result = strdup("None");
+            }
+        }
+    }
+    free(lowhost);
+    return result;
+}

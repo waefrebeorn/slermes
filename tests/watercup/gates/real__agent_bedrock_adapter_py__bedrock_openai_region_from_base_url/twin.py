@@ -1,26 +1,21 @@
-"""twin for agent/bedrock_adapter.py:bedrock_openai_region_from_base_url."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch198:bedrock_openai_region_from_base_url.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/bedrock_adapter.py"
-    PY_FN = "bedrock_openai_region_from_base_url"
-    C_FN = "bedrock_openai_region_from_base_url"
+    PY_MODULE = 'agent/bedrock_adapter.py'
+    PY_FN = 'bedrock_openai_region_from_base_url'
+    C_FN = 'cc198_region_from_url_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("base_url") or "https://bedrock-mantle.us-east-1.api.aws/openai/v1")
-        return str(r) if r else "None"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _r = mod.bedrock_openai_region_from_base_url(fx.get('base_url'))
+        return 'None' if _r is None else str(_r)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
