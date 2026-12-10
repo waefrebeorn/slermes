@@ -9756,3 +9756,125 @@ char *cc151_stall_backoff_json(const json_t *fx) {
             cc151_bool_field(fx, "record_raises") ? "False" : "True", fp);
     return out;
 }
+
+/* ---- batch152: checkpoint blocked / claim / clear-if-owner / record codex failure ---- */
+
+static int cc152_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc152_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc152_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int cc152_py_equal(const json_t *a, const json_t *b) {
+    int an = !a || a->type == JSON_NULL;
+    int bn = !b || b->type == JSON_NULL;
+    if (an || bn) return an && bn;
+    int a_num = a->type == JSON_NUMBER || a->type == JSON_BOOL;
+    int b_num = b->type == JSON_NUMBER || b->type == JSON_BOOL;
+    if (a_num && b_num) {
+        double av = a->type == JSON_BOOL ? (a->bool_val ? 1.0 : 0.0) : a->num_val;
+        double bv = b->type == JSON_BOOL ? (b->bool_val ? 1.0 : 0.0) : b->num_val;
+        return av == bv;
+    }
+    if (a->type == JSON_STRING && b->type == JSON_STRING) {
+        return strcmp(a->str_val ? a->str_val : "", b->str_val ? b->str_val : "") == 0;
+    }
+    return 0;
+}
+
+/* PoP: cc152_checkpoint_blocked_json @ _checkpoint_blocked
+ * (agent/conversation_compression_checkpoint.py) fx = {reason:any} */
+char *cc152_checkpoint_blocked_json(const json_t *fx) {
+    char rbuf[8192];
+    cc152_py_str(rbuf, sizeof rbuf, json_obj_get(fx, "reason"));
+    char *out = (char *)malloc(strlen(rbuf) + 256);
+    if (!out) return strdup("");
+    sprintf(out, "CompressionCheckpointUnavailable|BLOCKED_MISSING_PREREQUISITE: required pre-compress checkpoint unavailable: %s", rbuf);
+    return out;
+}
+
+/* PoP: cc152_claim_attempt_json @ _claim_compressor_attempt
+ * fx = {current:any, frozen:bool} -> "<generation>|<new attr>" */
+char *cc152_claim_attempt_json(const json_t *fx) {
+    const json_t *cur_v = json_obj_get(fx, "current");
+    const json_t *eff = cc152_truthy(cur_v) ? cur_v : NULL;
+    long long cur = 0;
+    if (eff && !cc136_to_ll(eff, &cur)) return strdup("ERROR:ValueError");
+    if (cc152_bool_field(fx, "frozen")) {
+        char buf[8192];
+        cc152_py_str(buf, sizeof buf, cur_v);
+        char *out = (char *)malloc(strlen(buf) + 8);
+        if (!out) return strdup("");
+        sprintf(out, "0|%s", buf);
+        return out;
+    }
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    sprintf(out, "%lld|%lld", cur + 1, cur + 1);
+    return out;
+}
+
+/* PoP: cc152_clear_if_owner_json @ _clear_compression_cancelled_check_if_owner
+ * fx = {owner:any, generation:any, frozen:bool}
+ * -> "<bool>|<check>|<owner>" */
+char *cc152_clear_if_owner_json(const json_t *fx) {
+    const json_t *owner = json_obj_get(fx, "owner");
+    const json_t *gen_v = json_obj_get(fx, "generation");
+    int has_owner = owner && owner->type != JSON_NULL;
+    if (has_owner && cc152_truthy(gen_v) && !cc152_py_equal(owner, gen_v)) {
+        char obuf[8192];
+        cc152_py_str(obuf, sizeof obuf, owner);
+        char *out = (char *)malloc(strlen(obuf) + 16);
+        if (!out) return strdup("");
+        sprintf(out, "False|CB|%s", obuf);
+        return out;
+    }
+    if (cc152_bool_field(fx, "frozen")) {
+        char obuf[8192];
+        cc152_py_str(obuf, sizeof obuf, owner);
+        char *out = (char *)malloc(strlen(obuf) + 16);
+        if (!out) return strdup("");
+        sprintf(out, "True|CB|%s", obuf);
+        return out;
+    }
+    return strdup("True|None|None");
+}
+
+/* PoP: cc152_record_codex_failure_json @ _record_codex_compaction_failure
+ * (agent/conversation_compression_codex.py)
+ * fx = {has_recorder:bool, recorder_raises:bool, error:str}
+ * -> "<called>|600|<error>" */
+char *cc152_record_codex_failure_json(const json_t *fx) {
+    const char *err = "";
+    const json_t *ev = json_obj_get(fx, "error");
+    if (ev && ev->type == JSON_STRING && ev->str_val) err = ev->str_val;
+    int called = cc152_bool_field(fx, "has_recorder") ? 1 : 0;
+    char *out = (char *)malloc(strlen(err) + 16);
+    if (!out) return strdup("");
+    sprintf(out, "%s|600|%s", called ? "True" : "False", err);
+    return out;
+}
