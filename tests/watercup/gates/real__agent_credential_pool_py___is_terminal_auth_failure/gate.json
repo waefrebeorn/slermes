@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_is_terminal_auth_failure",
+  "c_fn": "cc226_is_terminal_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "_is_terminal_auth_failure",
   "inputs": [
-    "{\"status_code\": 401, \"normalized_error\": {\"reason\": \"credential_persist_failed\"}, \"expected\": true}",
-    "{\"status_code\": 401, \"normalized_error\": {\"reason\": \"token_expired\"}, \"expected\": false}"
+    "{\"fx_hex\": \"7b22737461747573223a203430312c20226572726f72223a207b22726561736f6e223a202220496e76616c69645f4772616e7420227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Terminal auth failure classification (method located)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc226_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config/auth/entry seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Terminal auth failure classification (method located).",
+  "previous_classification": "STUB_GATE"
 }

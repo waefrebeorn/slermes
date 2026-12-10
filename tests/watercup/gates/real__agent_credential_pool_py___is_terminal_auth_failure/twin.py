@@ -1,32 +1,27 @@
-"""twin for agent/credential_pool.py:_is_terminal_auth_failure."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch226:_is_terminal_auth_failure.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "_is_terminal_auth_failure"
-    C_FN = "_is_terminal_auth_failure"
+    PY_MODULE = 'agent/credential_pool.py'
+    PY_FN = '_is_terminal_auth_failure'
+    C_FN = 'cc226_is_terminal_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        owner_cls = None
+        import copy as _copy
+        _cls = None
         for _v in vars(mod).values():
-            if isinstance(_v, type) and "_is_terminal_auth_failure" in vars(_v):
-                owner_cls = _v
+            if isinstance(_v, type) and '_is_terminal_auth_failure' in vars(_v):
+                _cls = _v
                 break
-        obj = object.__new__(owner_cls)
-        return str(obj._is_terminal_auth_failure(fx.get("status_code"), fx.get("normalized_error") or {}))
+        return _cls._is_terminal_auth_failure(object(), fx.get('status'),
+                                             _copy.deepcopy(fx.get('error') or {}))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

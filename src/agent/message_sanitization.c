@@ -21480,3 +21480,184 @@ char *cc225_run_review_json(const json_t *fx) {
     free(mr);
     return out;
 }
+
+/* ---- batch226: credential_pool strategy/terminal/keys/owns ---- */
+
+static int cc226_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc226_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc226_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc226_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc226_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] = (char)(out[i] + 32);
+    }
+    return out;
+}
+
+static char *cc226_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc226_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    if (v->type == JSON_ARRAY) { snprintf(out, cap, "[...]"); return; }
+    if (v->type == JSON_OBJECT) {
+        /* py dict str approx via sorted render would differ; fixtures avoid */
+        snprintf(out, cap, "{...}");
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc226_get_strategy_json @ get_pool_strategy
+ * fx = {provider:str, config:any} (_load_config_safe seam) */
+char *cc226_get_strategy_json(const json_t *fx) {
+    const json_t *config = json_obj_get(fx, "config");
+    const char *provider = cc226_str_or_empty(json_obj_get(fx, "provider"));
+    const json_t *strategies = NULL;
+    if (config && config->type == JSON_OBJECT && cc226_truthy(config)) {
+        strategies = json_obj_get(config, "credential_pool_strategies");
+    }
+    if (!strategies || strategies->type != JSON_OBJECT) return strdup("fill_first");
+    const json_t *sv = json_obj_get(strategies, provider);
+    char sbuf[4096];
+    if (cc226_truthy(sv)) cc226_py_str(sbuf, sizeof sbuf, sv);
+    else sbuf[0] = 0;
+    char *stripped = cc226_strip_dup(sbuf);
+    char *low = cc226_lower_dup(stripped);
+    free(stripped);
+    static const char *const supported[4] = {"round_robin", "least_used", "fill_first", "random"};
+    for (int i = 0; i < 4; i++) {
+        if (strcmp(low, supported[i]) == 0) {
+            char *out = strdup(low);
+            free(low);
+            return out;
+        }
+    }
+    free(low);
+    return strdup("fill_first");
+}
+
+/* PoP: cc226_is_terminal_json @ CredentialPool._is_terminal_auth_failure
+ * fx = {status:int|null, error:{...}} */
+char *cc226_is_terminal_json(const json_t *fx) {
+    const json_t *err = json_obj_get(fx, "error");
+    const json_t *rv = (err && err->type == JSON_OBJECT) ? json_obj_get(err, "reason") : NULL;
+    char reason[4096];
+    reason[0] = 0;
+    if (rv && rv->type == JSON_STRING && rv->str_val) {
+        char *st = cc226_strip_dup(rv->str_val);
+        char *low = cc226_lower_dup(st);
+        free(st);
+        snprintf(reason, sizeof reason, "%s", low);
+        free(low);
+    }
+    if (strcmp(reason, "credential_persist_failed") == 0) return strdup("True");
+    const json_t *sv = json_obj_get(fx, "status");
+    long long status = (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : -99999;
+    static const char *const terminal[6] = {"invalid_grant", "invalid_token", "refresh_token_reused",
+                                            "token_invalidated", "token_revoked", "unauthorized_client"};
+    int in_set = 0;
+    for (int i = 0; i < 6; i++) if (strcmp(reason, terminal[i]) == 0) in_set = 1;
+    return strdup(status == 401 && in_set ? "True" : "False");
+}
+
+/* PoP: cc226_key_candidates_json @ custom_provider_pool_key_candidates
+ * fx = {match:[norm_name, entry]|null} (custom_entry_for_endpoint seam) */
+char *cc226_key_candidates_json(const json_t *fx) {
+    const json_t *match = json_obj_get(fx, "match");
+    json_t *out = json_array();
+    if (!match || match->type == JSON_NULL) return cc226_render_any(out);
+    if (match->type != JSON_ARRAY || match->c.count < 2) return cc226_render_any(out);
+    const char *norm_name = cc226_str_or_empty(match->c.items[0]);
+    const json_t *entry = match->c.items[1];
+    char pk_raw[4096];
+    pk_raw[0] = 0;
+    if (entry && entry->type == JSON_OBJECT) {
+        const json_t *pv = json_obj_get(entry, "provider_key");
+        if (cc226_truthy(pv)) cc226_py_str(pk_raw, sizeof pk_raw, pv);
+    }
+    /* _normalize_custom_pool_name(str(x or "")): strip.lower.replace(' ','-') */
+    char *st1 = cc226_strip_dup(pk_raw);
+    char *low1 = cc226_lower_dup(st1);
+    free(st1);
+    for (size_t i = 0; low1[i]; i++) if (low1[i] == ' ') low1[i] = '-';
+    char cand2[8192];
+    if (norm_name[0]) snprintf(cand2, sizeof cand2, "custom:%s", norm_name);
+    else cand2[0] = 0;
+    const char *cands[2];
+    cands[0] = low1;
+    cands[1] = cand2;
+    for (int i = 0; i < 2; i++) {
+        char *st = cc226_strip_dup(cands[i]);
+        char *low = cc226_lower_dup(st);
+        free(st);
+        if (low[0]) {
+            int dup = 0;
+            for (size_t j = 0; j < out->c.count; j++) {
+                if (strcmp(cc226_str_or_empty(out->c.items[j]), low) == 0) dup = 1;
+            }
+            if (!dup) json_array_append(out, json_string(low));
+        }
+        free(low);
+    }
+    free(low1);
+    char *r = cc226_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc226_profile_owns_json @ _profile_owns_pool_provider
+ * fx = {provider:str, global_none:bool, load_raises:bool, store:{...}} */
+char *cc226_profile_owns_json(const json_t *fx) {
+    if (cc226_bool_field(fx, "global_none")) return strdup("True");
+    if (cc226_bool_field(fx, "load_raises")) return strdup("True");
+    const char *provider = cc226_str_or_empty(json_obj_get(fx, "provider"));
+    const json_t *store = json_obj_get(fx, "store");
+    const json_t *pool = (store && store->type == JSON_OBJECT) ? json_obj_get(store, "credential_pool") : NULL;
+    const json_t *entries = (pool && pool->type == JSON_OBJECT) ? json_obj_get(pool, provider) : NULL;
+    return strdup(entries && entries->type == JSON_ARRAY && entries->c.count > 0 ? "True" : "False");
+}

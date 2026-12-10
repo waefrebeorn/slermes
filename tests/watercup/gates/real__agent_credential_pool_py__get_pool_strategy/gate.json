@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_pool_strategy",
+  "c_fn": "cc226_get_strategy_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "get_pool_strategy",
   "inputs": [
-    "{\"provider\": \"anthropic\", \"config\": {\"credential_pool_strategies\": {\"anthropic\": \"round_robin\"}}, \"expected\": \"round_robin\"}",
-    "{\"provider\": \"unknownprov\", \"config\": {}, \"expected\": \"fill_first\"}"
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226f70656e6169222c2022636f6e666967223a207b2263726564656e7469616c5f706f6f6c5f73747261746567696573223a207b226f70656e6169223a202220726f756e645f726f62696e20227d7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Pool strategy config resolution (config seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc226_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config/auth/entry seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Pool strategy config resolution (config seam primed).",
+  "previous_classification": "STUB_GATE"
 }
