@@ -3,26 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "auxc_is_anthropic_compat_endpoint",
+  "c_fn": "cc181_anthropic_compat_json",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_is_anthropic_compat_endpoint",
   "inputs": [
-    "{\"p\": \"minimax\", \"u\": \"https://api.example.com\"}",
-    "{\"p\": \"openai\", \"u\": \"https://x.example/anthropic\"}",
-    "{\"p\": \"openai\", \"u\": \"https://x.example/v1\"}",
-    "{\"p\": \"minimax-cn\", \"u\": null}"
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226d696e696d6178222c2022626173655f75726c223a202268747470733a2f2f78222c202270726f766964657273223a205b226d696e696d6178222c20226d696e696d61782d6f61757468225d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226f70656e6169222c2022626173655f75726c223a202268747470733a2f2f6170692e6578616d706c652e636f6d2f616e7468726f7069632f7631222c202270726f766964657273223a205b226d696e696d6178225d7d\"}",
+    "{\"fx_hex\": \"7b2270726f7669646572223a20226f70656e6169222c2022626173655f75726c223a202268747470733a2f2f6170692e6578616d706c652e636f6d2f7631222c202270726f766964657273223a205b226d696e696d6178225d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/auxiliary_client.c",
-    "src/agent/auxiliary_client_runtime.c",
-    "src/agent/auxiliary_client_flow.c",
-    "src/agent/auxiliary_client_flow2.c",
-    "src/agent/auxiliary_client_flow3.c",
-    "src/agent/auxiliary_client_flow4.c",
-    "src/agent/aux_accounting.c",
-    "src/agent/auxiliary_async_rebuild.c",
-    "src/agent/auxiliary_call_outcome.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

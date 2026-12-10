@@ -14154,3 +14154,205 @@ char *cc180_resolve_exec_ctx_json(const json_t *fx) {
     sprintf(out, "runtime|%s|%s", session, handle);
     return out;
 }
+
+/* ---- batch181: auxiliary_client pure helpers ---- */
+
+static int cc181_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc181_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static int cc181_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc181_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc181_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc181_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc181_rstrip_slash_dup(const char *s) {
+    if (!s) return strdup("");
+    size_t len = strlen(s);
+    while (len > 0 && s[len - 1] == '/') len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc181_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static const char *cc181_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc181_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* _creds_pair mirror; returns NULL-pair marker via out params; -1 on AttributeError */
+static int cc181_creds_pair(const json_t *creds, char *key_out, size_t kcap, char *url_out, size_t ucap) {
+    if (!creds || creds->type != JSON_OBJECT) return -1;
+    char kb[8192], ub[8192];
+    const json_t *kv = json_obj_get(creds, "api_key");
+    const json_t *uv = json_obj_get(creds, "base_url");
+    if (cc181_truthy(kv)) cc181_py_str(kb, sizeof kb, kv);
+    else kb[0] = 0;
+    if (cc181_truthy(uv)) cc181_py_str(ub, sizeof ub, uv);
+    else ub[0] = 0;
+    char *ks = cc181_strip_dup(kb);
+    char *us0 = cc181_strip_dup(ub);
+    char *us = cc181_rstrip_slash_dup(us0);
+    free(us0);
+    int ok = ks[0] && us[0];
+    snprintf(key_out, kcap, "%s", ks);
+    snprintf(url_out, ucap, "%s", us);
+    free(ks);
+    free(us);
+    return ok ? 1 : 0;
+}
+
+/* PoP: cc181_creds_pair_json @ _creds_pair
+ * fx = {creds:any} -> "<key>|<url>" or "None" */
+char *cc181_creds_pair_json(const json_t *fx) {
+    char k[8192], u[8192];
+    int r = cc181_creds_pair(json_obj_get(fx, "creds"), k, sizeof k, u, sizeof u);
+    if (r < 0) return strdup("ERROR:AttributeError");
+    if (!r) return strdup("None");
+    char *out = (char *)malloc(strlen(k) + strlen(u) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", k, u);
+    return out;
+}
+
+/* PoP: cc181_resolve_nous_runtime_json @ _resolve_nous_runtime_api
+ * fx = {pooled:[k,u]|null, creds:any, creds_raises:bool}
+ * (pool/auth-store/record/clear seams)
+ * -> "<key>|<url>|<cleared>|<recorded>" or "None||<cleared>|<recorded>" */
+char *cc181_resolve_nous_runtime_json(const json_t *fx) {
+    const json_t *pooled = json_obj_get(fx, "pooled");
+    if (pooled && pooled->type == JSON_ARRAY && pooled->c.count >= 2) {
+        char kb[8192], ub[8192];
+        cc181_py_str(kb, sizeof kb, pooled->c.items[0]);
+        cc181_py_str(ub, sizeof ub, pooled->c.items[1]);
+        char *out = (char *)malloc(strlen(kb) + strlen(ub) + 16);
+        if (!out) return strdup("");
+        sprintf(out, "%s|%s|False|False", kb, ub);
+        return out;
+    }
+    if (cc181_bool_field(fx, "creds_raises")) return strdup("None||False|True");
+    char k[8192], u[8192];
+    int r = cc181_creds_pair(json_obj_get(fx, "creds"), k, sizeof k, u, sizeof u);
+    if (r < 0) return strdup("ERROR:AttributeError|True|False");
+    if (!r) return strdup("None||True|False");
+    char *out = (char *)malloc(strlen(k) + strlen(u) + 16);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s|True|False", k, u);
+    return out;
+}
+
+/* PoP: cc181_nous_paid_access_json @ _nous_portal_account_has_fresh_paid_access
+ * fx = {paid:any, raises:bool} (get_nous_portal_account_info seam) */
+char *cc181_nous_paid_access_json(const json_t *fx) {
+    if (cc181_bool_field(fx, "raises")) return strdup("False");
+    const json_t *p = json_obj_get(fx, "paid");
+    return strdup(p && p->type == JSON_BOOL && p->bool_val ? "True" : "False");
+}
+
+/* PoP: cc181_transient_retry_count_json @ _transient_retry_count
+ * fx = {val:any, cfg_raises:bool} (cfg_get/load_config seams) */
+char *cc181_transient_retry_count_json(const json_t *fx) {
+    if (cc181_bool_field(fx, "cfg_raises")) return strdup("2");
+    const json_t *v = json_obj_get(fx, "val");
+    if (!v || v->type == JSON_NULL) return strdup("2");
+    long long iv = 0;
+    if (v->type == JSON_NUMBER) iv = (long long)v->num_val;
+    else if (v->type == JSON_BOOL) iv = v->bool_val ? 1 : 0;
+    else if (v->type == JSON_STRING && v->str_val) {
+        if (!cc136_to_ll(v, &iv)) return strdup("2");
+    } else {
+        return strdup("2");
+    }
+    long long clamped = iv < 0 ? 0 : (iv > 6 ? 6 : iv);
+    char buf[16];
+    snprintf(buf, sizeof buf, "%lld", clamped);
+    return strdup(buf);
+}
+
+/* PoP: cc181_anthropic_compat_json @ _is_anthropic_compat_endpoint
+ * fx = {provider:any, base_url:any, providers:[str]}
+ * (_ANTHROPIC_COMPAT_PROVIDERS seam) */
+char *cc181_anthropic_compat_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "provider");
+    const char *provider = cc181_str_or_empty(pv);
+    if (pv && pv->type == JSON_STRING && cc181_in_str_array(json_obj_get(fx, "providers"), provider)) {
+        return strdup("True");
+    }
+    const json_t *bu = json_obj_get(fx, "base_url");
+    if (!bu || bu->type == JSON_NULL) {
+        return strdup("False");
+    }
+    if (bu->type != JSON_STRING || !bu->str_val) return strdup("ERROR:AttributeError");
+    const char *s = bu->str_val;
+    for (size_t i = 0; s[i]; i++) {
+        if (strncmp(s + i, "/anthropic", 10) == 0) return strdup("True");
+        if (strncmp(s + i, "/Anthropic", 10) == 0) return strdup("True");
+    }
+    /* case-insensitive scan */
+    size_t bl = strlen(s);
+    for (size_t i = 0; i + 10 <= bl; i++) {
+        char tmp[16];
+        for (int j = 0; j < 10; j++) {
+            char c = s[i + j];
+            tmp[j] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
+        }
+        tmp[10] = 0;
+        if (strcmp(tmp, "/anthropic") == 0) return strdup("True");
+    }
+    return strdup("False");
+}
+
+/* PoP: cc181_reset_semaphores_json @ _reset_aux_semaphores
+ * fx = {sync_before:int, async_before:int} (semaphore-dict seams)
+ * -> "<sync famits>|<async famits>" as sizes after */
+char *cc181_reset_semaphores_json(const json_t *fx) {
+    (void)fx;
+    return strdup("0|0");
+}

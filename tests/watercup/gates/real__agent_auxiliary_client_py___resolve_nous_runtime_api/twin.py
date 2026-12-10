@@ -1,42 +1,44 @@
-"""twin for agent/auxiliary_client.py:_resolve_nous_runtime_api."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch181:_resolve_nous_runtime_api.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_resolve_nous_runtime_api"
-    C_FN = "_resolve_nous_runtime_api"
+    PY_MODULE = 'agent/auxiliary_client.py'
+    PY_FN = '_resolve_nous_runtime_api'
+    C_FN = 'cc181_resolve_nous_runtime_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_pool = getattr(mod, "_resolve_nous_pool_runtime_api", None)
-        stub = types.ModuleType("hermes_cli.auth")
-        stub.resolve_nous_runtime_credentials = lambda timeout_seconds=None, force_refresh=False, stale_access_token=None: {"api_key": fx.get("api_key") or "nk", "base_url": fx.get("base_url") or "https://nous.example"}
-        saved_auth = sys.modules.get("hermes_cli.auth")
+        import copy as _copy
+        _o1 = mod._resolve_nous_pool_runtime_api
+        _o2 = mod.record_nous_credential_failure
+        _o3 = mod.clear_nous_credential_failure
+        _cap = {'recorded': False, 'cleared': False}
+        mod._resolve_nous_pool_runtime_api = lambda force_refresh=False: (_copy.deepcopy(fx.get('pooled')) if fx.get('pooled') is not None else None)
+        mod.record_nous_credential_failure = lambda exc: _cap.update(recorded=True)
+        mod.clear_nous_credential_failure = lambda: _cap.update(cleared=True)
+        import hermes_cli.auth as _auth
+        _o4 = _auth.resolve_nous_runtime_credentials
+        def _creds(timeout_seconds=15, force_refresh=False, stale_access_token=None):
+            if fx.get('creds_raises'):
+                raise RuntimeError('boom')
+            return _copy.deepcopy(fx.get('creds'))
+        _auth.resolve_nous_runtime_credentials = _creds
         try:
-            if saved_pool is not None:
-                mod._resolve_nous_pool_runtime_api = lambda force_refresh=False: None
-            sys.modules["hermes_cli.auth"] = stub
-            r = self._fn()
-            return "None" if r is None else "%s|%s" % (r[0], r[1])
+            _r = mod._resolve_nous_runtime_api()
+            if _r is None:
+                return f"None||{_cap['cleared']}|{_cap['recorded']}"
+            return f"{_r[0]}|{_r[1]}|{_cap['cleared']}|{_cap['recorded']}"
         finally:
-            if saved_pool is not None:
-                mod._resolve_nous_pool_runtime_api = saved_pool
-            if saved_auth is None:
-                sys.modules.pop("hermes_cli.auth", None)
-            else:
-                sys.modules["hermes_cli.auth"] = saved_auth
+            mod._resolve_nous_pool_runtime_api = _o1
+            mod.record_nous_credential_failure = _o2
+            mod.clear_nous_credential_failure = _o3
+            _auth.resolve_nous_runtime_credentials = _o4
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -1,25 +1,25 @@
-"""twin for agent/auxiliary_client.py:_is_anthropic_compat_endpoint."""
-import json
-import sys
-import tempfile
-import time as _time_mod
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch181:_is_anthropic_compat_endpoint.'''
 from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/auxiliary_client.py"
-    PY_FN = "_is_anthropic_compat_endpoint"
-    C_FN = "auxc_is_anthropic_compat_endpoint"
+    PY_MODULE = 'agent/auxiliary_client.py'
+    PY_FN = '_is_anthropic_compat_endpoint'
+    C_FN = 'cc181_anthropic_compat_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return "1" if self._fn(fx.get("p"), fx.get("u")) else "0"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _o1 = mod._ANTHROPIC_COMPAT_PROVIDERS
+        mod._ANTHROPIC_COMPAT_PROVIDERS = frozenset(fx.get('providers') or [])
+        try:
+            return str(mod._is_anthropic_compat_endpoint(fx.get('provider'), fx.get('base_url')))
+        finally:
+            mod._ANTHROPIC_COMPAT_PROVIDERS = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

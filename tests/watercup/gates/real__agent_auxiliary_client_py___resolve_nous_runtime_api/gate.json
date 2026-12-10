@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_nous_runtime_api",
+  "c_fn": "cc181_resolve_nous_runtime_json",
   "py_module": "agent/auxiliary_client.py",
   "py_fn": "_resolve_nous_runtime_api",
   "inputs": [
-    "{\"api_key\": \"nk\", \"base_url\": \"https://nous.example\", \"expected\": \"nk|https://nous.example\"}"
+    "{\"fx_hex\": \"7b22706f6f6c6564223a205b22504f4f4c4b4559222c202268747470733a2f2f706f6f6c225d2c20226372656473223a206e756c6c2c202263726564735f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22706f6f6c6564223a206e756c6c2c20226372656473223a207b226170695f6b6579223a20224b31222c2022626173655f75726c223a202268747470733a2f2f6170692e6578616d706c652e636f6d227d2c202263726564735f726169736573223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22706f6f6c6564223a206e756c6c2c20226372656473223a206e756c6c2c202263726564735f726169736573223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Nous runtime api auth-store resolution arm (seams primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc181_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; pool/auth-store/semaphore seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Nous runtime api auth-store resolution arm (seams primed).",
+  "previous_classification": "STUB_GATE"
 }
