@@ -33592,3 +33592,66 @@ char *cc323_install_choice_json(const json_t *fx) {
     for (int i = 0; i < 5; i++) if (strcmp(low, falses[i]) == 0) return strdup("False");
     return strdup("None");
 }
+
+/* ---- batch324: hermes_cli gateway_windows access/profile/assert ---- */
+
+static const char *cc324_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc324_contains_ci(const char *hay, const char *needle) {
+    size_t nl = strlen(needle);
+    if (nl == 0) return 1;
+    for (size_t i = 0; hay[i]; i++) {
+        size_t j = 0;
+        while (j < nl && hay[i + j]) {
+            char a = hay[i + j], b = needle[j];
+            if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+            if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+            if (a != b) break;
+            j++;
+        }
+        if (j == nl) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc324_access_denied_json @ _is_access_denied fx={detail:str|null} */
+char *cc324_access_denied_json(const json_t *fx) {
+    const json_t *dv = json_obj_get(fx, "detail");
+    const char *detail = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+    static const char *alts[] = {
+        "access is denied", "acceso denegado",
+        "p\xC5\x99\xC3\xADstup byl odep\xC5\x99en",
+        "\xE6\x8B\x92\xE7\xBB\x9D\xE8\xAE\xBF\xE9\x97\xAE",
+        "\xE6\x8B\x92\xE7\xB5\x95\xE5\xAD\x98\xE5\x8F\x96",
+        "\xE3\x82\xA2\xE3\x82\xAF\xE3\x82\xBB\xE3\x82\xB9\xE3\x81\x8C\xE6\x8B\x92\xE5\x90\xA6\xE3\x81\x95\xE3\x82\x8C\xE3\x81\xBE\xE3\x81\x97\xE3\x81\x9F",
+        "\xEC\x95\xA1\xEC\x84\xB8\xEC\x8A\xA4\xEA\xB0\x80 \xEA\xB1\xB0\xEB\xB6\x80\xEB\x90\x98\xEC\x97\x88\xEC\x8A\xB5\xEB\x8B\x88\xEB\x8B\xA4"};
+    for (int i = 0; i < 7; i++) {
+        if (cc324_contains_ci(detail, alts[i])) return strdup("True");
+    }
+    return strdup("False");
+}
+
+/* PoP: cc324_profile_cli_args_json @ _current_profile_cli_args
+ * fx = {profile_arg:str|null, tokens:[str]} (gateway _profile_arg seam;
+ * tokens = shlex.split of profile_arg, precomputed by fixture/twin patch) */
+char *cc324_profile_cli_args_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "profile_arg");
+    const char *pa = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : NULL;
+    if (!pa || !pa[0]) return strdup("[]");
+    const json_t *toks = json_obj_get(fx, "tokens");
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, toks ? toks : json_null());
+    return out;
+}
+
+/* PoP: cc324_assert_windows_json @ _assert_windows fx={platform:str} (sys seam) */
+char *cc324_assert_windows_json(const json_t *fx) {
+    const char *plat = cc324_str_or_empty(json_obj_get(fx, "platform"));
+    if (strcmp(plat, "win32") == 0) return strdup("ok");
+    return strdup("ERROR:RuntimeError");
+}
