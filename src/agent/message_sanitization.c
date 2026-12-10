@@ -26891,3 +26891,160 @@ char *cc261_reply_in_thread_json(const json_t *fx) {
 char *cc261_dm_threads_json(const json_t *fx) {
     return strdup(cc261_slack_flag(fx, "dm_top_level_threads_as_sessions") ? "True" : "False");
 }
+
+/* ---- batch262: relay match/reply/descriptor ---- */
+
+static int cc262_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc262_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc262_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc262_md_get_str(const json_t *md, const char *key) {
+    if (!md || md->type != JSON_OBJECT) return NULL;
+    const json_t *v = json_obj_get(md, key);
+    if (!cc262_truthy(v)) return NULL;
+    if (v->type == JSON_STRING) return strdup(v->str_val ? v->str_val : "");
+    char buf[8192];
+    if (v->type == JSON_BOOL) snprintf(buf, sizeof buf, "%s", v->bool_val ? "True" : "False");
+    else if (v->type == JSON_NUMBER) {
+        long long iv = (long long)v->num_val;
+        if ((double)iv == v->num_val) snprintf(buf, sizeof buf, "%lld", iv);
+        else snprintf(buf, sizeof buf, "%.17g", v->num_val);
+    } else snprintf(buf, sizeof buf, "None");
+    return strdup(buf);
+}
+
+static const char *cc262_map_get_str(const json_t *map, const char *key) {
+    if (!map || map->type != JSON_OBJECT) return NULL;
+    const json_t *v = json_obj_get(map, key);
+    if (!v || v->type == JSON_NULL) return NULL;
+    if (v->type == JSON_STRING) return v->str_val ? v->str_val : "";
+    return NULL;
+}
+
+/* PoP: cc262_match_draft_json @ _match_open_draft
+ * fx = {chat_id:str, metadata:any, open_keys:[str]}
+ * -> "<key|None>|<logs dumps>" */
+char *cc262_match_draft_json(const json_t *fx) {
+    const char *chat_id = cc262_str_or_empty(json_obj_get(fx, "chat_id"));
+    const json_t *md = json_obj_get(fx, "metadata");
+    /* draft key (cc261 mirror) */
+    char *turn = cc262_md_get_str(md, "message_id");
+    if (!turn) turn = cc262_md_get_str(md, "reply_to_message_id");
+    char key_buf[8192];
+    if (turn) {
+        snprintf(key_buf, sizeof key_buf, "%s:turn:%s", chat_id, turn);
+        free(turn);
+    } else {
+        char *anchor = cc262_md_get_str(md, "thread_ts");
+        if (!anchor) anchor = cc262_md_get_str(md, "thread_id");
+        snprintf(key_buf, sizeof key_buf, "%s:%s", chat_id, anchor ? anchor : "");
+        free(anchor);
+    }
+    const json_t *open_keys = json_obj_get(fx, "open_keys");
+    json_t *logs = json_array();
+    const char *result = NULL;
+    char *result_buf = NULL;
+    int exact = 0;
+    size_t total = (open_keys && open_keys->type == JSON_ARRAY) ? open_keys->c.count : 0;
+    for (size_t i = 0; i < total; i++) {
+        const char *k = open_keys->c.items[i]->str_val;
+        if (k && strcmp(k, key_buf) == 0) { exact = 1; break; }
+    }
+    if (exact) {
+        result_buf = strdup(key_buf);
+        result = result_buf;
+    } else {
+        int has_turn = cc262_md_get_str(md, "message_id") || cc262_md_get_str(md, "reply_to_message_id");
+        /* leak-free enough: recompute truthiness directly */
+        has_turn = 0;
+        if (md && md->type == JSON_OBJECT) {
+            has_turn = cc262_truthy(json_obj_get(md, "message_id")) ||
+                       cc262_truthy(json_obj_get(md, "reply_to_message_id"));
+        }
+        if (!has_turn) {
+            char prefix[8192];
+            snprintf(prefix, sizeof prefix, "%s:", chat_id);
+            size_t plen = strlen(prefix);
+            const char *single = NULL;
+            size_t count = 0;
+            for (size_t i = 0; i < total; i++) {
+                const char *k = open_keys->c.items[i]->str_val;
+                if (k && strncmp(k, prefix, plen) == 0) { count++; single = k; }
+            }
+            if (count == 1) {
+                json_t *lg = json_array();
+                json_array_append(lg, json_string("relay: absorbing identity-less send into the single open stream %s (single-open-stream fallback)"));
+                json_array_append(lg, json_string(single));
+                json_array_append(logs, lg);
+                result_buf = strdup(single);
+                result = result_buf;
+            }
+        }
+    }
+    char *lr = (char *)malloc(65536);
+    lr[0] = 0;
+    if (lr) {
+        size_t pos = 0;
+        ms96_render_sorted(lr, 65536, &pos, logs);
+    }
+    json_free(logs);
+    char *out = (char *)malloc(strlen(result ? result : "None") + (lr ? strlen(lr) : 2) + 4);
+    if (!out) { free(result_buf); free(lr); return strdup(""); }
+    sprintf(out, "%s|%s", result ? result : "None", lr ? lr : "[]");
+    free(result_buf);
+    free(lr);
+    return out;
+}
+
+/* PoP: cc262_resolve_reply_json @ _resolve_reply_to_for_send
+ * fx = {chat_id:str, reply_to:str|null, metadata:any, platform_by_chat:{},
+ *       chat_type_by_chat:{}, reply_in_thread:bool} */
+char *cc262_resolve_reply_json(const json_t *fx) {
+    const json_t *rt = json_obj_get(fx, "reply_to");
+    if (!rt || rt->type == JSON_NULL) return strdup("None");
+    const char *reply_to = cc262_str_or_empty(rt);
+    const char *chat_id = cc262_str_or_empty(json_obj_get(fx, "chat_id"));
+    const char *plat = cc262_map_get_str(json_obj_get(fx, "platform_by_chat"), chat_id);
+    const char *ctype = cc262_map_get_str(json_obj_get(fx, "chat_type_by_chat"), chat_id);
+    const json_t *md = json_obj_get(fx, "metadata");
+    int has_thread = 0;
+    if (md && md->type == JSON_OBJECT) {
+        has_thread = cc262_truthy(json_obj_get(md, "thread_id")) ||
+                     cc262_truthy(json_obj_get(md, "thread_ts"));
+    }
+    if (!plat || strcmp(plat, "slack") != 0 || !ctype || strcmp(ctype, "dm") != 0 || has_thread) {
+        return strdup(reply_to);
+    }
+    return strdup(cc262_bool_field(fx, "reply_in_thread") ? reply_to : "None");
+}
+
+/* PoP: cc262_descriptor_for_chat_json @ _descriptor_for_chat
+ * fx = {chat_id:str, platform:str|null, has_negotiated:bool, negotiated:str,
+ *       scalar:str, platform_by_chat:{}} */
+char *cc262_descriptor_for_chat_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "platform");
+    const char *plat = NULL;
+    if (pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0]) plat = pv->str_val;
+    else plat = cc262_map_get_str(json_obj_get(fx, "platform_by_chat"),
+                                  cc262_str_or_empty(json_obj_get(fx, "chat_id")));
+    (void)plat;
+    if (cc262_bool_field(fx, "has_negotiated")) {
+        return strdup(cc262_str_or_empty(json_obj_get(fx, "negotiated")));
+    }
+    return strdup(cc262_str_or_empty(json_obj_get(fx, "scalar")));
+}
