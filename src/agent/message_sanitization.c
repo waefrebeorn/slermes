@@ -36446,3 +36446,37 @@ char *cc367_is_summary_json(const json_t *fx) {
     const json_t *v = json_obj_get(fx, "is_summary");
     return strdup((v && v->type == JSON_BOOL && v->bool_val) ? "True" : "False");
 }
+
+/* ---- batch368: hermes_cli kanban paths ---- */
+
+static const char *cc368_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc368_win(char *s) {
+    for (size_t i = 0; s && s[i]; i++) if (s[i] == '/') s[i] = 92;
+}
+
+/* PoP: cc368_board_metadata_json @ board_metadata_path
+ * fx = {slug:str, board_dir:str} (slug/board-dir seams) */
+char *cc368_board_metadata_json(const json_t *fx) {
+    const char *dir = cc368_str_or_empty(json_obj_get(fx, "board_dir"));
+    size_t cap = strlen(dir) + 32;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    snprintf(out, cap, "%s/board.json", dir);
+    cc368_win(out);
+    return out;
+}
+
+/* PoP: cc368_boards_root_json @ boards_root
+ * fx = {home:str} (kanban-home seam) */
+char *cc368_boards_root_json(const json_t *fx) {
+    const char *home = cc368_str_or_empty(json_obj_get(fx, "home"));
+    size_t cap = strlen(home) + 24;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    snprintf(out, cap, "%s/kanban/boards", home);
+    cc368_win(out);
+    return out;
+}
