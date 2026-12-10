@@ -32226,3 +32226,111 @@ char *cc309_profile_name_json(const json_t *fx) {
 char *cc309_utc_now_iso_json(const json_t *fx) {
     return strdup(cc309_str_or_empty(json_obj_get(fx, "iso")));
 }
+
+/* ---- batch310: gateway status markers/scope-lock ---- */
+
+static int cc310_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc310_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc310_win_trim(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    size_t n = strlen(out);
+    while (n > 0 && out[n - 1] == '\\') out[--n] = 0;
+}
+
+static char *cc310_join(const char *home, const char *leaf) {
+    char hb[8192];
+    cc310_win_trim(hb, sizeof hb, home);
+    char *out = (char *)malloc(strlen(hb) + strlen(leaf) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\%s", hb, leaf);
+    return out;
+}
+
+/* PoP: cc310_planned_stop_path_json @ _get_planned_stop_marker_path fx={home:str} */
+char *cc310_planned_stop_path_json(const json_t *fx) {
+    return cc310_join(cc310_str_or_empty(json_obj_get(fx, "home")), ".gateway-planned-stop.json");
+}
+
+/* PoP: cc310_takeover_path_json @ _get_takeover_marker_path
+ * fx = {home:str, arg_home:str|null} (canonical seam: absolute fixture wins) */
+char *cc310_takeover_path_json(const json_t *fx) {
+    const json_t *av = json_obj_get(fx, "arg_home");
+    const char *home = (av && av->type == JSON_STRING && av->str_val && av->str_val[0])
+        ? av->str_val : cc310_str_or_empty(json_obj_get(fx, "home"));
+    return cc310_join(home, ".gateway-takeover.json");
+}
+
+/* PoP: cc310_scope_lock_path_json @ _get_scope_lock_path
+ * fx = {lock_dir:str, scope:str, hash16:str} (_scope_hash seam) */
+char *cc310_scope_lock_path_json(const json_t *fx) {
+    char db[8192];
+    cc310_win_trim(db, sizeof db, cc310_str_or_empty(json_obj_get(fx, "lock_dir")));
+    char *out = (char *)malloc(strlen(db) + strlen(cc310_str_or_empty(json_obj_get(fx, "scope"))) + 40);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\%s-%s.lock", db, cc310_str_or_empty(json_obj_get(fx, "scope")),
+            cc310_str_or_empty(json_obj_get(fx, "hash16")));
+    return out;
+}
+
+static long long cc310_days_from_civil(long long y, unsigned m, unsigned d) {
+    y -= m <= 2;
+    const long long era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned yoe = (unsigned)(y - era * 400);
+    const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + (long long)doe - 719468;
+}
+
+static int cc310_parse_iso_epoch(const char *s, long long *epoch_out) {
+    int Y = 0, Mo = 0, D = 0, H = 0, Mi = 0;
+    double Sec = 0;
+    /* YYYY-MM-DDTHH:MM:SS[.fff][offset] */
+    if (sscanf(s, "%4d-%2d-%2dT%2d:%2d:%lf", &Y, &Mo, &D, &H, &Mi, &Sec) != 6) {
+        if (sscanf(s, "%4d-%2d-%2d", &Y, &Mo, &D) != 3) return 0;
+        H = Mi = 0; Sec = 0;
+    }
+    long long epoch = cc310_days_from_civil(Y, (unsigned)Mo, (unsigned)D) * 86400LL +
+                      H * 3600LL + Mi * 60LL + (long long)Sec;
+    /* offset: find +HH:MM or -HH:MM or Z after seconds */
+    const char *p = strchr(s, 'T');
+    if (p) {
+        const char *tz = strrchr(p, '+');
+        const char *tz2 = NULL;
+        /* minus signs inside date part excluded since p is after T */
+        const char *mstart = strchr(p, '-');
+        if (mstart && (!tz || mstart < tz)) tz2 = mstart;
+        const char *signp = tz ? tz : tz2;
+        if (signp && !(signp > p && signp[-1] == 'T')) {
+            int oh = 0, om = 0;
+            if (sscanf(signp + 1, "%2d:%2d", &oh, &om) >= 1) {
+                long long off = (long long)oh * 3600 + om * 60;
+                epoch += (*signp == '+') ? -off : off;
+            }
+        }
+    }
+    *epoch_out = epoch;
+    return 1;
+}
+
+/* PoP: cc310_marker_stale_json @ _marker_is_stale
+ * fx = {written_at:str, ttl_s:int, now_iso:str} (datetime seam) */
+char *cc310_marker_stale_json(const json_t *fx) {
+    long long w_epoch = 0, n_epoch = 0;
+    const char *w = cc310_str_or_empty(json_obj_get(fx, "written_at"));
+    const char *n = cc310_str_or_empty(json_obj_get(fx, "now_iso"));
+    if (!cc310_parse_iso_epoch(w, &w_epoch) || !cc310_parse_iso_epoch(n, &n_epoch)) {
+        return strdup("True");
+    }
+    const json_t *tv = json_obj_get(fx, "ttl_s");
+    long long ttl = (tv && tv->type == JSON_NUMBER) ? (long long)tv->num_val : 0;
+    int stale = (n_epoch - w_epoch) > ttl;
+    return strdup(stale ? "True" : "False");
+}

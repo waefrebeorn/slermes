@@ -1,35 +1,33 @@
-"""twin for gateway/status.py:_get_scope_lock_path."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch310:_get_scope_lock_path.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_get_scope_lock_path"
-    C_FN = "_get_scope_lock_path"
+    PY_MODULE = 'gateway/status.py'
+    PY_FN = '_get_scope_lock_path'
+    C_FN = 'cc310_scope_lock_path_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_dir = mod._get_lock_dir
-        saved_hash = mod._scope_hash
+        import pathlib as _pl
+        _o1 = getattr(mod, '_get_lock_dir', None)
+        _o2 = getattr(mod, '_scope_hash', None)
+        if _o1 is not None:
+            mod._get_lock_dir = lambda: _pl.Path(fx.get('lock_dir') or '')
+        if _o2 is not None:
+            mod._scope_hash = lambda identity: fx.get('hash16') or ''
         try:
-            mod._get_lock_dir = lambda: Path(fx.get("lock_dir") or "/locks")
-            mod._scope_hash = lambda identity: fx.get("scope_hash")
-            r = self._fn(fx.get("scope") or "discord", fx.get("identity") or "id1")
-            return str(r).replace("\\", "/")
+            return str(mod._get_scope_lock_path(fx.get('scope') or '', 'identity'))
         finally:
-            mod._get_lock_dir = saved_dir
-            mod._scope_hash = saved_hash
+            if _o1 is not None:
+                mod._get_lock_dir = _o1
+            if _o2 is not None:
+                mod._scope_hash = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
