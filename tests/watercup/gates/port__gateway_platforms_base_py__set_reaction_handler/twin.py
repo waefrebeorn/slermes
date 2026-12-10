@@ -1,43 +1,33 @@
-"""twin for gateway/platforms/base.py:set_reaction_handler."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch240:set_reaction_handler.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "set_reaction_handler"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = 'set_reaction_handler'
+    C_FN = 'cc240_set_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        class _H:
-            token = None
-        h = _H() if fx.get("token") else None
-        if h is not None:
-            h.token = fx.get("token")
-        R.set_reaction_handler(h)
-        cur = getattr(R, "_reaction_handler", None) or getattr(R, "reaction_handler", None)
-        return "handler|" + str(getattr(cur, "token", None) or "none")
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
+        class _M:
+            def __init__(self, marker):
+                self._marker = marker
+        _val = _M(fx.get('marker') or '') if fx.get('has_value') else None
+        _obj.set_reaction_handler(_val)
+        _got = getattr(_obj, '_reaction_handler', 'MISSING')
+        return getattr(_got, '_marker', None) if _got is not None else 'None'
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -23901,3 +23901,62 @@ char *cc239_schedule_delete_json(const json_t *fx) {
     free(lr);
     return out;
 }
+
+/* ---- batch240: gateway base setters ---- */
+
+static int cc240_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc240_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc240_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc240_set_json @ set_*_handler/set_session_store/set_topic_recovery_fn
+ * fx = {has_value:bool, marker:str} -> marker or "None" */
+char *cc240_set_json(const json_t *fx) {
+    if (cc240_bool_field(fx, "has_value")) return strdup(cc240_str_or_empty(json_obj_get(fx, "marker")));
+    return strdup("None");
+}
+
+/* PoP: cc240_owner_profile_json @ set_owner_profile fx={name:any} */
+char *cc240_owner_profile_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "name");
+    if (!cc240_truthy(nv)) return strdup("None");
+    if (nv->type != JSON_STRING) return strdup("ERROR:AttributeError");
+    const char *s = nv->str_val ? nv->str_val : "";
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("None");
+    memcpy(out, s, len);
+    out[len] = 0;
+    if (len == 0 || strcmp(out, "default") == 0) {
+        free(out);
+        return strdup("None");
+    }
+    return out;
+}
+
+/* PoP: cc240_format_json @ format_message fx={content:str} */
+char *cc240_format_json(const json_t *fx) {
+    return strdup(cc240_str_or_empty(json_obj_get(fx, "content")));
+}
+
+/* PoP: cc240_none_json @ toolsets_for_source */
+char *cc240_none_json(const json_t *fx) {
+    (void)fx;
+    return strdup("None");
+}

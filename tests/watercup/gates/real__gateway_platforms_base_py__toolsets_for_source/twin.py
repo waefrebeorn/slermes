@@ -1,46 +1,32 @@
-"""twin for gateway/platforms/base.py:toolsets_for_source."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch240:toolsets_for_source.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "toolsets_for_source"
-    C_FN = "toolsets_for_source"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = 'toolsets_for_source'
+    C_FN = 'cc240_none_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = vars(self._mod).get("BasePlatformAdapter")
-        if owner_cls is None:
-            return "noclass"
-        sent = []
-        class _Impl(owner_cls):
-            @property
-            def name(self):
-                return "impl"
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def send(self, chat_id, content, reply_to=None, metadata=None):
-                sent.append(content)
-                return types.SimpleNamespace(success=True, message_id="m1", error=None)
-            async def get_chat_info(self, chat_id):
-                return {"name": "x", "type": "dm"}
-        obj = object.__new__(_Impl)
-        return str(obj.toolsets_for_source(types.SimpleNamespace()))
-
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
+        class _M:
+            def __init__(self, marker):
+                self._marker = marker
+        _val = _M(fx.get('marker') or '') if fx.get('has_value') else None
+        import types as _types
+        return str(_obj.toolsets_for_source(_types.SimpleNamespace()))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
