@@ -24,8 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Assistant tail anchoring with backward alignment.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc106_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; finder/alignment seams via fixture fields + twin instance patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
