@@ -3,14 +3,24 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_env_disconnect_budget_s",
+  "c_fn": "wt80_env_budget_json",
   "py_module": "gateway/relay/ws_transport.py",
   "py_fn": "_env_disconnect_budget_s",
   "inputs": [
-    "{\"expected\": \"5.0\"}"
+    "{\"fx_hex\": \"7b22726177223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20223330227d\"}",
+    "{\"fx_hex\": \"7b22726177223a202220322e3520227d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022616263227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20222d31227d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022316532227d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022315f30227d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022696e66227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20226e616e227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/relay/relay_ws_transport_ports.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +32,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Env disconnect budget default arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new wt80_*_json fixture ports in src/gateway/relay/relay_ws_transport_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Env disconnect budget default arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

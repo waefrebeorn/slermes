@@ -3,14 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_ws_dial_url",
+  "c_fn": "wt80_ws_dial_url_json",
   "py_module": "gateway/relay/ws_transport.py",
   "py_fn": "_ws_dial_url",
   "inputs": [
-    "{\"url\": \"http://h/relay\", \"expected\": \"ws://h/relay\"}"
+    "{\"fx_hex\": \"7b2275726c223a202268747470733a2f2f636f6e6e6563746f722e6578616d706c652e636f6d227d\"}",
+    "{\"fx_hex\": \"7b2275726c223a2022687474703a2f2f6c6f63616c686f73743a383038302f72656c6179227d\"}",
+    "{\"fx_hex\": \"7b2275726c223a20227773733a2f2f782e6578616d706c652f72656c61792f227d\"}",
+    "{\"fx_hex\": \"7b2275726c223a202268747470733a2f2f782e6578616d706c652f72656c6179227d\"}",
+    "{\"fx_hex\": \"7b2275726c223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2275726c223a2022227d\"}",
+    "{\"fx_hex\": \"7b2275726c223a2022202068747470733a2f2f782e6578616d706c652f626173652f2020227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/relay/relay_ws_transport_ports.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +29,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Ws dial url http arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new wt80_*_json fixture ports in src/gateway/relay/relay_ws_transport_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Ws dial url http arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
