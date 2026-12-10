@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "gw_base__is_command",
-  "py_module": "gateway/platforms/base.py",
+  "py_module": "gateway/platforms/event.py",
   "py_fn": "is_command",
   "inputs": [
     "hello",
@@ -26,11 +26,12 @@
     "-I",
     "src"
   ],
-  "previous_classification": "STUB_GATE",
-  "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: gateway/platforms/base.py does not expose is_command (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "UNMEASURED",
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-10): PoP-verified repoint gateway/platforms/base.py -> gateway/platforms/event.py (def is_command live there in v1.0.0); wc_fast still GATE DEFECT after repoint - twin/fixture defect, tier-4 rewiring.",
+  "previous_relabel_note": "UNMEASURED (tier-2 repoint 2026-12-10): def is_command absent from labeled gateway/platforms/base.py in v1.0.0; PoP provenance for gw_base__is_command verifies gateway/platforms/event.py. wc_fast was GATE DEFECT against wrong module; re-measure after repoint.",
   "supersedes": [
     "port__gateway_platforms_base_py__is_command"
-  ]
+  ],
+  "previous_py_module": "gateway/platforms/base.py"
 }

@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
+    PY_MODULE = "gateway/platforms/event.py"
     PY_FN = "is_command"
     C_FN = "gw_base__is_command"
 

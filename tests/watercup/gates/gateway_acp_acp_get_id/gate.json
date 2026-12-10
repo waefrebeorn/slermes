@@ -25,8 +25,8 @@
     "NULL"
   ],
   "notes": "acp_get_id \u2014 C src/acp/server.c::acp_get_id vs LIVE agent/copilot_acp_client.py::ACPServer.get_id. Both return a server ID string.",
-  "previous_classification": "STUB_GATE",
+  "previous_classification": "DEAD_PATH",
   "classification": "DEAD_PATH",
-  "relabel_note": "phantom py_fn: agent/copilot_acp_client.py does not expose ACPServer.get_id (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it",
-  "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "relabel_note": "DEAD_PATH verified 2026-12-10 (tier 1/2): wc_fast NO HARNESS; def absent from labeled module in v1.0.0 quarry and PoP-provenance hunt found no verified definer. Label stands.",
+  "previous_relabel_note": "phantom py_fn: agent/copilot_acp_client.py does not expose ACPServer.get_id (checked by import + hasattr, not by reading the AST: a re-export still counts), so no verdict on this gate can measure parity against it"
 }
