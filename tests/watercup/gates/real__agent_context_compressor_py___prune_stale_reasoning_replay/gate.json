@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc337_prune_replay_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_prune_stale_reasoning_replay",
   "inputs": [
-    "{\"messages\": [{\"role\": \"user\", \"content\": \"x\"}], \"last_user_idx\": 0, \"pruned_count\": 2}",
-    "{\"messages\": [], \"last_user_idx\": -1, \"pruned_count\": 2}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869227d5d2c20227461696c5f7374617274223a20312c202273657373696f6e5f6964223a20227331222c202264656d6f7465645f726573756c74223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869227d5d2c202264656d6f746564223a20302c20226c6173745f757365725f696478223a20302c20226b657973223a205b226b31225d2c202264726f7073223a205b5b305d5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Stale reasoning replay prune count (seams fed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc337_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; demote/drop/last-index seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

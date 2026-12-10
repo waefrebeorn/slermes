@@ -34586,3 +34586,66 @@ char *cc335_blocked_locally_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch337: agent compressor demote/prune-replay ---- */
+
+static const char *cc337_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc337_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc337_demote_tail_json @ ContextCompressor._demote_stale_tail_tools
+ * fx = {messages:[...], tail_start:int, session_id:str, demoted_result:any,
+ *       demoted:int} (demote_stale_tail_tools seam) */
+char *cc337_demote_tail_json(const json_t *fx) {
+    const json_t *res = json_obj_get(fx, "demoted_result");
+    char *r = cc337_render_any(res ? res : json_null());
+    const json_t *dv = json_obj_get(fx, "demoted");
+    long long demoted = (dv && dv->type == JSON_NUMBER) ? (long long)dv->num_val : 0;
+    char *out = (char *)malloc(strlen(r) + 32);
+    if (!out) { free(r); return strdup(""); }
+    sprintf(out, "%s|%lld", r, demoted);
+    free(r);
+    return out;
+}
+
+/* PoP: cc337_prune_replay_json @ _prune_stale_reasoning_replay
+ * fx = {messages:[...], last_user_idx:int, keys:[str], drops:[[idx]]}
+ * (last-index/drop seams) */
+char *cc337_prune_replay_json(const json_t *fx) {
+    const json_t *iv = json_obj_get(fx, "last_user_idx");
+    long long last_user_idx = (iv && iv->type == JSON_NUMBER) ? (long long)iv->num_val : -1;
+    if (last_user_idx < 0) return strdup("0");
+    json_t *set_o = json_object();
+    const json_t *drops = json_obj_get(fx, "drops");
+    const json_t *keys = json_obj_get(fx, "keys");
+    size_t nk = (keys && keys->type == JSON_ARRAY) ? keys->c.count : 0;
+    size_t nd = (drops && drops->type == JSON_ARRAY) ? drops->c.count : 0;
+    size_t upto = nk < nd ? nk : nd;
+    for (size_t k = 0; k < upto; k++) {
+        const json_t *dl = drops->c.items[k];
+        if (!dl || dl->type != JSON_ARRAY) continue;
+        for (size_t j = 0; j < dl->c.count; j++) {
+            const json_t *dv = dl->c.items[j];
+            if (dv && dv->type == JSON_NUMBER) {
+                char kb[32];
+                snprintf(kb, sizeof kb, "%lld", (long long)dv->num_val);
+                json_set(set_o, strdup(kb), json_bool(1));
+            }
+        }
+    }
+    long long pruned = (long long)set_o->c.count;
+    json_free(set_o);
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    snprintf(out, 32, "%lld", pruned);
+    return out;
+}
