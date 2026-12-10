@@ -21218,3 +21218,45 @@ char *cc223_run_llm_review_json(const json_t *fx) {
     json_free(kwargs);
     return out ? out : strdup("");
 }
+
+/* ---- batch224: curator maybe_run_curator ---- */
+
+static int cc224_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc224_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc224_maybe_run_json @ maybe_run_curator
+ * fx = {should_run:bool, idle_null:bool, idle_seconds:float, min_hours:float,
+ *       claim:bool, review:any, review_raises:bool}
+ * (should_run/get_min_idle/_claim_run/run_curator_review/_release seams)
+ * -> "<result dumps>|<release called>" */
+char *cc224_maybe_run_json(const json_t *fx) {
+    if (!cc224_bool_field(fx, "should_run")) return strdup("None|False");
+    if (!cc224_bool_field(fx, "idle_null")) {
+        const json_t *iv = json_obj_get(fx, "idle_seconds");
+        const json_t *mh = json_obj_get(fx, "min_hours");
+        double idle = (iv && iv->type == JSON_NUMBER) ? iv->num_val : 0.0;
+        double mins = (mh && mh->type == JSON_NUMBER) ? mh->num_val : 0.0;
+        if (idle < mins * 3600.0) return strdup("None|False");
+    }
+    if (!cc224_bool_field(fx, "claim")) return strdup("None|False");
+    if (cc224_bool_field(fx, "review_raises")) return strdup("None|True");
+    const json_t *review = json_obj_get(fx, "review");
+    if (!review || review->type == JSON_NULL) return strdup("None|True");
+    char *r = cc224_render_any(review);
+    char *out = (char *)malloc(strlen(r) + 8);
+    if (!out) { free(r); return strdup(""); }
+    sprintf(out, "%s|True", r);
+    free(r);
+    return out;
+}
