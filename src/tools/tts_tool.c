@@ -674,3 +674,110 @@ bool tts46_check_piper_available_json(const json_t *fx) {
     const json_t *iv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "installed") : NULL;
     return iv && iv->type == JSON_BOOL && iv->bool_val;
 }
+
+/* ── Fixture-shaped tts length port (batch 47) ─────────────────────── */
+
+/* PoP: tts47_resolve_max_text_length_json @ tools/tts_tool.py:_resolve_max_text_length */
+/* fx = {"provider": str|null, "prov_cfg": {"max_text_length": any, "model_id": str|null}|null,
+ *       "model_table": {str:int}, "default_model": str, "provider_table": {str:int},
+ *       "builtin": [str], "named_kind": "command"|"other"|"none", "named_max": any,
+ *       "default_command": int, "fallback": int} */
+static long long tts47_positive_int(const json_t *v, bool *ok) {
+    *ok = false;
+    if (!v || v->type != JSON_NUMBER) return 0;
+    double d = v->num_val;
+    long long iv = (long long)d;
+    if ((double)iv != d) return 0; /* float fixture values are not PY ints */
+    if (iv <= 0) return 0;
+    *ok = true;
+    return iv;
+}
+
+long long tts47_resolve_max_text_length_json(const json_t *fx) {
+    long long fallback = 0, default_command = 0;
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "provider") : NULL;
+    const json_t *prov_raw = (pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0])
+        ? pv : NULL;
+    {
+        const json_t *v = fx ? json_obj_get(fx, "fallback") : NULL;
+        if (v && v->type == JSON_NUMBER) fallback = (long long)v->num_val;
+        v = fx ? json_obj_get(fx, "default_command") : NULL;
+        if (v && v->type == JSON_NUMBER) default_command = (long long)v->num_val;
+    }
+    if (!prov_raw) return fallback;
+    char key[256];
+    {
+        const char *q = pv->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(key); i++) {
+            unsigned char c = (unsigned char)q[i];
+            key[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        key[pos] = '\0';
+    }
+    const json_t *prov_cfg = json_obj_get(fx, "prov_cfg");
+    bool pok;
+    long long override_v = 0;
+    if (prov_cfg && prov_cfg->type == JSON_OBJECT)
+        override_v = tts47_positive_int(json_obj_get(prov_cfg, "max_text_length"), &pok);
+    else
+        pok = false;
+    if (pok) return override_v;
+    if (strcmp(key, "elevenlabs") == 0) {
+        const char *model_id = NULL;
+        char model_buf[256];
+        model_buf[0] = '\0';
+        if (prov_cfg && prov_cfg->type == JSON_OBJECT) {
+            const json_t *mv = json_obj_get(prov_cfg, "model_id");
+            if (mv && mv->type == JSON_STRING && mv->str_val && mv->str_val[0]) {
+                /* str(model_id).strip() */
+                const char *q = mv->str_val;
+                while (*q == ' ' || *q == '\t') q++;
+                size_t len = strlen(q);
+                while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+                if (len >= sizeof(model_buf)) len = sizeof(model_buf) - 1;
+                memcpy(model_buf, q, len);
+                model_buf[len] = '\0';
+                model_id = model_buf;
+            }
+        }
+        if (!model_id) {
+            const json_t *dv = json_obj_get(fx, "default_model");
+            model_id = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+        }
+        const json_t *table = json_obj_get(fx, "model_table");
+        if (table && table->type == JSON_OBJECT) {
+            const json_t *mv = json_obj_get(table, model_id);
+            if (mv && mv->type == JSON_NUMBER && (long long)mv->num_val != 0)
+                return (long long)mv->num_val;
+        }
+    }
+    const json_t *ptable = json_obj_get(fx, "provider_table");
+    if (ptable && ptable->type == JSON_OBJECT) {
+        const json_t *mv = json_obj_get(ptable, key);
+        if (mv && mv->type == JSON_NUMBER) return (long long)mv->num_val;
+    }
+    const json_t *builtin = json_obj_get(fx, "builtin");
+    bool is_builtin = false;
+    if (builtin && builtin->type == JSON_ARRAY) {
+        for (size_t i = 0; i < builtin->c.count; i++) {
+            const json_t *t = builtin->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val && strcmp(t->str_val, key) == 0)
+                is_builtin = true;
+        }
+    }
+    if (!is_builtin) {
+        const json_t *kv = json_obj_get(fx, "named_kind");
+        const char *kind = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "none";
+        if (strcmp(kind, "command") == 0) {
+            bool nok;
+            long long nv = tts47_positive_int(json_obj_get(fx, "named_max"), &nok);
+            return nok ? nv : default_command;
+        }
+    }
+    return fallback;
+}

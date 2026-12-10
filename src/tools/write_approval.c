@@ -286,3 +286,56 @@ char *skill_pending_diff(const char *record_json)
     json_free(record);
     return result ? result : strdup("(no diff available)");
 }
+
+/* ── Fixture-shaped write-approval ports (batch 47) ────────────────── */
+
+/* PoP: wa47_current_origin_json @ tools/write_approval.py:current_origin */
+/* fx = {"origin": str|null, "raises": bool} */
+char *wa47_current_origin_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("foreground");
+    const json_t *ov = fx ? json_obj_get(fx, "origin") : NULL;
+    if (ov && ov->type == JSON_STRING && ov->str_val) return strdup(ov->str_val);
+    return strdup("foreground");
+}
+
+/* PoP: wa47_pending_count_json @ tools/write_approval.py:pending_count */
+/* fx = {"exists": bool, "count": int} — _pending_path/glob seam */
+long long wa47_pending_count_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "exists") : NULL;
+    if (!ev || ev->type != JSON_BOOL || !ev->bool_val) return 0;
+    const json_t *cv = json_obj_get(fx, "count");
+    if (cv && cv->type == JSON_NUMBER) return (long long)cv->num_val;
+    return 0;
+}
+
+/* PoP: wa47_write_approval_enabled_json @ tools/write_approval.py:write_approval_enabled */
+/* fx = {"in_subsystems": bool, "cfg_value": any, "raises": bool} */
+bool wa47_write_approval_enabled_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "in_subsystems") : NULL;
+    if (!sv || sv->type != JSON_BOOL || !sv->bool_val) return false;
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return false;
+    const json_t *cv = json_obj_get(fx, "cfg_value");
+    if (!cv) return false;
+    if (cv->type == JSON_BOOL) return cv->bool_val;
+    if (cv->type == JSON_STRING && cv->str_val) {
+        const char *q = cv->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char low[128];
+        if (len >= sizeof(low)) len = sizeof(low) - 1;
+        for (size_t i = 0; i < len; i++) {
+            unsigned char c = (unsigned char)q[i];
+            low[i] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        low[len] = '\0';
+        static const char *const TRUTHY[] = {"on", "true", "yes", "1", "approve", "enabled", NULL};
+        for (int i = 0; TRUTHY[i]; i++)
+            if (strcmp(low, TRUTHY[i]) == 0) return true;
+        return false;
+    }
+    return false;
+}

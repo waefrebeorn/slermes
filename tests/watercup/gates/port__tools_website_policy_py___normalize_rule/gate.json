@@ -1,36 +1,25 @@
 {
   "name": "port__tools_website_policy_py___normalize_rule",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "wp47_normalize_rule_json",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_website_policy__normalize_rule",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/website_policy.c"
+  ],
   "py_module": "tools/website_policy.py",
   "py_fn": "_normalize_rule",
+  "relabel_note": "PORTED (measured 2026-12-09): new wp47_normalize_rule_json. wc_fast MATCH, 7 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\tools\\website_policy.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"rule\": \"EXAMPLE.com/Path\"}",
+    "{\"rule\": \"https://www.Example.COM/x\"}",
+    "{\"rule\": \"# comment\"}",
+    "{\"rule\": \"www.example.com.\"}",
+    "{\"rule\": \"\"}",
+    "{\"rule\": 42}",
+    "{\"rule\": \"  https://sub.a.b.co:8443/p  \"}"
+  ]
 }

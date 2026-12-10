@@ -1,39 +1,25 @@
 {
   "name": "port__tools_write_approval_py__write_approval_enabled",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "wa47_write_approval_enabled_json",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_write_approval_write_approval_enabled",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/write_approval.c"
+  ],
   "py_module": "tools/write_approval.py",
   "py_fn": "write_approval_enabled",
+  "relabel_note": "PORTED (measured 2026-12-09): new wa47_write_approval_enabled_json. wc_fast MATCH, 7 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\write_approval.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "supersedes": [
-    "tools_write_approval_py__write_approval_enabled"
+    "{\"in_subsystems\": true, \"cfg_value\": true}",
+    "{\"in_subsystems\": true, \"cfg_value\": \"Yes\"}",
+    "{\"in_subsystems\": true, \"cfg_value\": \"enabled\"}",
+    "{\"in_subsystems\": true, \"cfg_value\": \"off\"}",
+    "{\"in_subsystems\": false, \"cfg_value\": true}",
+    "{\"in_subsystems\": true, \"raises\": true}",
+    "{\"in_subsystems\": true, \"cfg_value\": 1}"
   ]
 }

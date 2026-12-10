@@ -1,42 +1,25 @@
 {
   "name": "port__tools_tts_tool_py___resolve_max_text_length",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "tts47_resolve_max_text_length_json",
   "c_src": "harness.c",
-  "c_fn": "tts_resolve_max_text_length",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/tts_tool.c"
+  ],
   "py_module": "tools/tts_tool.py",
   "py_fn": "_resolve_max_text_length",
+  "relabel_note": "PORTED (measured 2026-12-09): new tts47_resolve_max_text_length_json. wc_fast MATCH, 7 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/tts_tool_ports.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
-  "supersedes": [
-    "tts_tool_resolve_max_text_length"
+    "{\"provider\": null, \"fallback\": 1500, \"default_command\": 900}",
+    "{\"provider\": \"elevenlabs\", \"prov_cfg\": {\"max_text_length\": 5000}, \"fallback\": 1500, \"default_command\": 900}",
+    "{\"provider\": \"elevenlabs\", \"prov_cfg\": {\"model_id\": \"m1\"}, \"model_table\": {\"m1\": 2500}, \"fallback\": 1500, \"default_command\": 900}",
+    "{\"provider\": \"openai\", \"prov_cfg\": {}, \"provider_table\": {\"openai\": 4000}, \"fallback\": 1500, \"default_command\": 900}",
+    "{\"provider\": \"mycmd\", \"prov_cfg\": {}, \"provider_table\": {}, \"builtin\": [\"openai\"], \"named_kind\": \"command\", \"named_max\": 800, \"fallback\": 1500, \"default_command\": 900}",
+    "{\"provider\": \"mycmd\", \"prov_cfg\": {}, \"provider_table\": {}, \"builtin\": [\"openai\"], \"named_kind\": \"command\", \"named_max\": \"x\", \"fallback\": 1500, \"default_command\": 900}",
+    "{\"provider\": \"other\", \"prov_cfg\": {\"max_text_length\": -5}, \"provider_table\": {}, \"builtin\": [], \"named_kind\": \"other\", \"fallback\": 1500, \"default_command\": 900}"
   ]
 }

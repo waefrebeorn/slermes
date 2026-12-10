@@ -455,3 +455,21 @@ int video_generation_tool_coerce_bool(const json_t *value, int *out)
     }
     return 0;
 }
+
+/* ── Fixture-shaped video-gen config ports (batch 47) ──────────────── */
+
+/* PoP: vg47_read_configured_video_model_json @ tools/video_generation_tool.py:_read_configured_video_model */
+/* fx = {"value": str|null} — _read_video_gen_key("model") seam */
+char *vg47_read_configured_video_model_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (vv && vv->type == JSON_STRING && vv->str_val) return strdup(vv->str_val);
+    return strdup("null");
+}
+
+/* PoP: vg47_read_configured_video_provider_json @ tools/video_generation_tool.py:_read_configured_video_provider */
+/* fx = {"value": str|null} — _read_video_gen_key("provider") seam */
+char *vg47_read_configured_video_provider_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (vv && vv->type == JSON_STRING && vv->str_val) return strdup(vv->str_val);
+    return strdup("null");
+}

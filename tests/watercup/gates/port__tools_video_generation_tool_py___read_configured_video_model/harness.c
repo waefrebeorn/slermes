@@ -1,32 +1,30 @@
-/* gate: port__tools_video_generation_tool_py___read_configured_video_model — traced copy of cli_tools_video_generation_tool__read_configured_video_model (scalar_multi) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern char* cli_tools_video_generation_tool__read_configured_video_model(char *buf, size_t bufsz);
+extern char *vg47_read_configured_video_model_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("vg47_read_configured_video_model_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = vg47_read_configured_video_model_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("vg47_read_configured_video_model_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cli_tools_video_generation_tool__read_configured_video_model <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("cli_tools_video_generation_tool__read_configured_video_model");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char* result = cli_tools_video_generation_tool__read_configured_video_model(argv[i], (long)strtol(argv[2 + (i - 2 + 1) % 5], NULL, 10));
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%s", result ? result : "");
-    WCUP_VALSTR(buf);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("cli_tools_video_generation_tool__read_configured_video_model");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

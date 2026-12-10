@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * port_tools_website_policy.c — C port of tools/website_policy.py
  */
@@ -213,4 +215,163 @@ int tools_website_policy_check_website_access(const char *arg) {
     if (!state || !blocked) { printf("\n"); return 0; }
     printf("blocked: %s\n", t2 ? t2 + 1 : "");
     return 0;
+}
+
+/* ── Fixture-shaped website-policy ports (batch 47) ────────────────── */
+
+static void wp47_norm_host_into(const char *host, char *out, size_t outsz) {
+    const char *q = host ? host : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    char low[1200];
+    if (len >= sizeof(low)) len = sizeof(low) - 1;
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)q[i];
+        low[i] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[len] = '\0';
+    while (len > 0 && low[len - 1] == '.') low[--len] = '\0';
+    snprintf(out, outsz, "%s", low);
+}
+
+/* hostname of a netloc: strip userinfo@, port, brackets */
+static void wp47_netloc_host(const char *netloc, char *out, size_t outsz) {
+    const char *at = strrchr(netloc, '@');
+    const char *h = at ? at + 1 : netloc;
+    char buf[1200];
+    snprintf(buf, sizeof(buf), "%s", h);
+    if (buf[0] == '[') {
+        char *close = strchr(buf, ']');
+        if (close) *close = '\0';
+        snprintf(out, outsz, "%s", buf + 1);
+        return;
+    }
+    char *colon = strchr(buf, ':');
+    if (colon) *colon = '\0';
+    snprintf(out, outsz, "%s", buf);
+}
+
+/* PoP: wp47_extract_host_from_urlish_json @ tools/website_policy.py:_extract_host_from_urlish */
+/* fx = {"url": str} */
+char *wp47_extract_host_from_urlish_json(const json_t *fx) {
+    const json_t *uv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "url") : NULL;
+    const char *url = (uv && uv->type == JSON_STRING && uv->str_val) ? uv->str_val : "";
+    char host_raw[1200];
+    host_raw[0] = '\0';
+    const char *scheme = strstr(url, "://");
+    if (scheme) {
+        const char *netloc_start = scheme + 3;
+        size_t i = 0;
+        while (netloc_start[i] && netloc_start[i] != '/' && netloc_start[i] != '?' &&
+               netloc_start[i] != '#' && i + 1 < sizeof(host_raw)) {
+            host_raw[i] = netloc_start[i];
+            i++;
+        }
+        host_raw[i] = '\0';
+    }
+    char normalized[1200];
+    {
+        char honly[1200];
+        wp47_netloc_host(host_raw, honly, sizeof(honly));
+        /* urlparse .hostname is None when netloc empty → falls back to netloc; both normalize same here */
+        wp47_norm_host_into(honly, normalized, sizeof(normalized));
+    }
+    if (!normalized[0] && !scheme) {
+        /* retry as //url */
+        size_t i = 0;
+        while (url[i] && url[i] != '/' && url[i] != '?' && url[i] != '#' &&
+               i + 1 < sizeof(host_raw)) {
+            host_raw[i] = url[i];
+            i++;
+        }
+        host_raw[i] = '\0';
+        char honly[1200];
+        wp47_netloc_host(host_raw, honly, sizeof(honly));
+        wp47_norm_host_into(honly, normalized, sizeof(normalized));
+    }
+    return strdup(normalized);
+}
+
+/* PoP: wp47_normalize_rule_json @ tools/website_policy.py:_normalize_rule */
+/* fx = {"rule": any} */
+char *wp47_normalize_rule_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "rule") : NULL;
+    if (!rv || rv->type != JSON_STRING || !rv->str_val) return strdup("null");
+    char value[1400];
+    {
+        const char *q = rv->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(value); i++) {
+            unsigned char c = (unsigned char)q[i];
+            value[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        value[pos] = '\0';
+    }
+    if (!value[0] || value[0] == '#') return strdup("null");
+    char *scheme = strstr(value, "://");
+    if (scheme) {
+        /* urlparse(value).netloc or .path */
+        const char *rest = scheme + 3;
+        size_t i = 0;
+        while (rest[i] && rest[i] != '/' && rest[i] != '?' && rest[i] != '#' &&
+               i + 1 < sizeof(value)) {
+            value[i] = rest[i];
+            i++;
+        }
+        value[i] = '\0';
+        if (!value[0]) {
+            /* path fallback: rest up to ? or # (whole rest when netloc empty impossible post-://) */
+            snprintf(value, sizeof(value), "%s", rest);
+            char *cut = value;
+            while (*cut && *cut != '?' && *cut != '#') cut++;
+            *cut = '\0';
+        }
+    }
+    char *slash = strchr(value, '/');
+    if (slash) *slash = '\0';
+    /* strip() then rstrip(".") then removeprefix("www.") */
+    {
+        char *q = value;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        while (len > 0 && q[len - 1] == '.') len--;
+        char tmp[1400];
+        if (len >= sizeof(tmp)) len = sizeof(tmp) - 1;
+        memcpy(tmp, q, len);
+        tmp[len] = '\0';
+        const char *start = tmp;
+        if (strncmp(start, "www.", 4) == 0) start += 4;
+        if (!start[0]) return strdup("null");
+        return strdup(start);
+    }
+}
+
+/* PoP: wp47_match_host_against_rule_json @ tools/website_policy.py:_match_host_against_rule */
+/* fx = {"host": str, "pattern": str, "fnmatch": bool} */
+bool wp47_match_host_against_rule_json(const json_t *fx) {
+    const char *host = "", *pattern = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "host");
+        if (v && v->type == JSON_STRING && v->str_val) host = v->str_val;
+        v = json_obj_get(fx, "pattern");
+        if (v && v->type == JSON_STRING && v->str_val) pattern = v->str_val;
+    }
+    if (!host[0] || !pattern[0]) return false;
+    if (strncmp(pattern, "*.", 2) == 0) {
+        const json_t *fv = json_obj_get(fx, "fnmatch");
+        return fv && fv->type == JSON_BOOL && fv->bool_val;
+    }
+    if (strcmp(host, pattern) == 0) return true;
+    size_t hl = strlen(host), pl = strlen(pattern);
+    return hl > pl + 1 && host[hl - pl - 1] == '.' &&
+           strcmp(host + hl - pl, pattern) == 0;
 }
