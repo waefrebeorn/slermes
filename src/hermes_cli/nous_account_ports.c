@@ -422,3 +422,209 @@ char *nf65_topup_url_json(const json_t *fx) {
     snprintf(out, 2048, "%s/billing?topup=open", billing);
     return out;
 }
+
+/* ---- batch66: nous_account pure helpers ---- */
+
+extern char *auth51_parse_iso_timestamp_json(const json_t *fx);
+
+static void nf66_strip_lower(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0;
+    while (a < len && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13 || s[a] == 11 || s[a] == 12)) a++;
+    while (len > a && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13 ||
+                       s[len - 1] == 11 || s[len - 1] == 12)) len--;
+    size_t p = 0;
+    for (size_t i = a; i < len && p + 1 < cap; i++) {
+        char c = s[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        out[p++] = c;
+    }
+    out[p] = 0;
+}
+
+static double nf66_epoch_or0(const json_t *v) {
+    json_t *wrap = json_object();
+    if (v) json_set(wrap, "value", json_copy(v));
+    char *r = auth51_parse_iso_timestamp_json(wrap);
+    json_free(wrap);
+    if (!r || strcmp(r, "None") == 0) { free(r); return 0.0; }
+    double d = strtod(r, NULL);
+    free(r);
+    return d;
+}
+
+/* PoP: nf66_coerce_str_json @ hermes_cli/nous_account.py:_coerce_str
+ * fx = {value:any} -> the string itself when a nonempty str, else "None" */
+char *nf66_coerce_str_json(const json_t *fx) {
+    const json_t *v = fx ? json_obj_get(fx, "value") : NULL;
+    if (v && v->type == JSON_STRING && v->str_val && v->str_val[0] != 0) {
+        return strdup(v->str_val);
+    }
+    return strdup("None");
+}
+
+/* PoP: nf66_parse_iso_json @ hermes_cli/nous_account.py:_parse_iso_timestamp
+ * fx = {value:any} -> epoch float string or "None". The python fn uses
+ * datetime.fromisoformat(text).timestamp(): NAIVE datetimes (no offset/Z)
+ * are interpreted in LOCAL time, unlike the auth51 UTC-crude port. Recompute
+ * the local offset for naive inputs and re-render through auth51. */
+static int nf66_is_naive_iso(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    if (len == 0) return 0;
+    if (s[len - 1] == 'Z' || s[len - 1] == 'z') return 0;
+    for (size_t i = 10; i + 1 < len; i++) {
+        if ((s[i] == '+' || s[i] == '-') && s[i + 1] >= '0' && s[i + 1] <= '9') return 0;
+    }
+    return 1;
+}
+
+char *nf66_parse_iso_json(const json_t *fx) {
+    char *r = auth51_parse_iso_timestamp_json(fx);
+    if (!r || strcmp(r, "None") == 0) return r ? r : strdup("None");
+    const json_t *vv = fx ? json_obj_get(fx, "value") : NULL;
+    const char *raw = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : NULL;
+    if (!raw || !nf66_is_naive_iso(raw)) return r;
+    int Y = 0, Mo = 0, D = 0, H = 0, Mi = 0, S = 0;
+    const char *p = raw;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13) p++;
+    if (sscanf(p, "%d-%d-%d", &Y, &Mo, &D) != 3) { free(r); return strdup("None"); }
+    const char *tp = strchr(p, 'T');
+    if (tp) sscanf(tp + 1, "%d:%d:%d", &H, &Mi, &S);
+    struct tm tmv;
+    memset(&tmv, 0, sizeof tmv);
+    tmv.tm_year = Y - 1900;
+    tmv.tm_mon = Mo - 1;
+    tmv.tm_mday = D;
+    tmv.tm_hour = H;
+    tmv.tm_min = Mi;
+    tmv.tm_sec = S;
+    tmv.tm_isdst = -1;
+    struct tm tm_utc = tmv;
+    time_t local_t = mktime(&tmv);
+    time_t utc_t = timegm(&tm_utc);
+    if (local_t == (time_t)-1 || utc_t == (time_t)-1) { free(r); return strdup("None"); }
+    double delta = difftime(local_t, utc_t);
+    double utc_epoch = strtod(r, NULL);
+    double local_epoch = utc_epoch + delta;
+    free(r);
+    time_t lt = (time_t)local_epoch;
+    double frac = local_epoch - (double)lt;
+    long long us = (long long)(frac * 1000000.0 + 0.5);
+    if (us >= 1000000) { us = 0; lt += 1; }
+    struct tm *gm = gmtime(&lt);
+    if (!gm) return strdup("None");
+    char iso[64];
+    if (us > 0) {
+        snprintf(iso, sizeof iso, "%04d-%02d-%02dT%02d:%02d:%02d.%06lld+00:00",
+                 gm->tm_year + 1900, gm->tm_mon + 1, gm->tm_mday,
+                 gm->tm_hour, gm->tm_min, gm->tm_sec, us);
+    } else {
+        snprintf(iso, sizeof iso, "%04d-%02d-%02dT%02d:%02d:%02d+00:00",
+                 gm->tm_year + 1900, gm->tm_mon + 1, gm->tm_mday,
+                 gm->tm_hour, gm->tm_min, gm->tm_sec);
+    }
+    json_t *wrap = json_object();
+    json_set(wrap, "value", json_string(iso));
+    char *out = auth51_parse_iso_timestamp_json(wrap);
+    json_free(wrap);
+    return out ? out : strdup("None");
+}
+
+/* PoP: nf66_portal_base_url_json @ hermes_cli/nous_account.py:_portal_base_url
+ * fx = {state:{portal_base_url}, env_override:str|null} */
+char *nf66_portal_base_url_json(const json_t *fx) {
+    const char *env = nf64_str(fx, "env_override");
+    const char *value = NULL;
+    const json_t *state = json_obj_get(fx, "state");
+    const char *from_state = state ? nf64_str(state, "portal_base_url") : NULL;
+    value = (env && env[0] != 0) ? env : from_state;
+    if (!nf65_nonblank_str(value)) return strdup("None");
+    /* value.strip().rstrip("/") */
+    const char *p = value;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13 || *p == 11 || *p == 12) p++;
+    size_t len = strlen(p);
+    while (len > 0 && (p[len - 1] == ' ' || p[len - 1] == 9 || p[len - 1] == 10 || p[len - 1] == 13 ||
+                       p[len - 1] == 11 || p[len - 1] == 12)) len--;
+    while (len > 0 && p[len - 1] == '/') len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("None");
+    memcpy(out, p, len);
+    out[len] = 0;
+    return out;
+}
+
+static void nf66_str_or_empty(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) return;
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { if (v->bool_val) snprintf(out, cap, "True"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d == 0.0) return;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -9.0e15 && d < 9.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+}
+
+/* PoP: nf66_pool_entry_oauth_json @ hermes_cli/nous_account.py:_pool_entry_is_portal_oauth
+ * fx = {entry:{access_token, auth_type, refresh_token}} */
+char *nf66_pool_entry_oauth_json(const json_t *fx) {
+    const json_t *e = json_obj_get(fx, "entry");
+    const char *at = nf64_str(e, "access_token");
+    if (!nf65_nonblank_str(at)) return strdup("False");
+    char buf[256];
+    nf66_str_or_empty(buf, sizeof buf, e ? json_obj_get(e, "auth_type") : NULL);
+    char low[256];
+    nf66_strip_lower(low, sizeof low, buf);
+    const json_t *rt = e ? json_obj_get(e, "refresh_token") : NULL;
+    int rt_truthy = 0;
+    if (rt) {
+        if (rt->type == JSON_STRING && rt->str_val && rt->str_val[0] != 0) rt_truthy = 1;
+        else if (rt->type == JSON_BOOL && rt->bool_val) rt_truthy = 1;
+        else if (rt->type == JSON_NUMBER && rt->num_val != 0.0) rt_truthy = 1;
+    }
+    if (strncmp(low, "oauth", 5) == 0 || rt_truthy) return strdup("True");
+    return strdup("False");
+}
+
+/* PoP: nf66_select_pool_entry_json @ hermes_cli/nous_account.py:_select_nous_pool_entry
+ * fx = {pool_present:bool, has_credentials:bool, load_raises:bool, entries:[{id,...}]}
+ * Renders the winning entry id, or "None". */
+char *nf66_select_pool_entry_json(const json_t *fx) {
+    const json_t *rz = json_obj_get(fx, "load_raises");
+    if (rz && rz->type == JSON_BOOL && rz->bool_val) return strdup("None");
+    const json_t *pp = json_obj_get(fx, "pool_present");
+    const json_t *hc = json_obj_get(fx, "has_credentials");
+    if (!(pp && pp->type == JSON_BOOL && pp->bool_val)) return strdup("None");
+    if (!(hc && hc->type == JSON_BOOL && hc->bool_val)) return strdup("None");
+    const json_t *entries = json_obj_get(fx, "entries");
+    if (!entries || entries->type != JSON_ARRAY || entries->c.count == 0) return strdup("None");
+    const json_t *best = NULL;
+    double best_a = 0, best_e = 0;
+    long long best_negp = 0;
+    int have = 0;
+    for (size_t i = 0; i < entries->c.count; i++) {
+        const json_t *e = entries->c.items[i];
+        if (!e || e->type != JSON_OBJECT) continue;
+        double a = nf66_epoch_or0(json_obj_get(e, "agent_key_expires_at"));
+        double ex = nf66_epoch_or0(json_obj_get(e, "expires_at"));
+        const json_t *pr = json_obj_get(e, "priority");
+        long long piv = 0;
+        if (pr && pr->type == JSON_NUMBER) piv = (long long)pr->num_val;
+        else if (pr && pr->type == JSON_BOOL) piv = pr->bool_val ? 1 : 0;
+        long long negp = -piv;
+        if (!have || a > best_a || (a == best_a && (ex > best_e || (ex == best_e && negp > best_negp)))) {
+            best = e;
+            best_a = a;
+            best_e = ex;
+            best_negp = negp;
+            have = 1;
+        }
+    }
+    if (!best) return strdup("None");
+    const char *id = nf64_str(best, "id");
+    return strdup(id ? id : "None");
+}

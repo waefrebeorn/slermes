@@ -3,14 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_coerce_str",
+  "c_fn": "nf66_coerce_str_json",
   "py_module": "hermes_cli/nous_account.py",
   "py_fn": "_coerce_str",
   "inputs": [
-    "{\"value\": \"x\", \"expected\": \"x\"}"
+    "{\"fx_hex\": \"7b2276616c7565223a202268656c6c6f227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a203132337d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20222020227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/nous_account_ports.c",
+    "src/hermes_cli/auth.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +29,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new nf66_*_json fixture ports in src/hermes_cli/nous_account_ports.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_nous_account_py___coerce_str"
   ],
-  "note": "PORTED (measured shape). Coerce str present arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Coerce str present arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
