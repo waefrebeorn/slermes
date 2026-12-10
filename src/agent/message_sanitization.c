@@ -25706,3 +25706,171 @@ char *cc253_profile_scope_json(const json_t *fx) {
     sprintf(out, "scope:%s", cc253_str_or_empty(json_obj_get(fx, "profile_dir")));
     return out;
 }
+
+/* ---- batch254: api_server run-auth/declared-conversation ---- */
+
+static int cc254_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc254_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc254_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc254_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static char *cc254_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc254_join2(const char *a, const char *b) {
+    char *out = (char *)malloc(strlen(a) + strlen(b) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", a, b);
+    return out;
+}
+
+/* PoP: cc254_check_run_auth_json @ _check_run_auth
+ * fx = {permission:str, result:str|null} (_api_runs seam) -> "<calls>|<result>" */
+char *cc254_check_run_auth_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string(cc254_str_or_empty(json_obj_get(fx, "permission"))));
+    json_array_append(calls, c);
+    char *cr = cc254_render_any(calls);
+    json_free(calls);
+    const json_t *rv = json_obj_get(fx, "result");
+    const char *res = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "None";
+    char *out = cc254_join2(cr, res);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc254_declared_session_json @ _declared_conversation_session
+ * fx = {key:str|null, store_present:bool, authority:bool, beside_none:bool,
+ *       found_session_id:str|null, lookup_raises:bool, declared_result:str|null,
+ *       name:str} (_ensure_store/_store_beside/routing seams) -> "<result>|<logs>" */
+char *cc254_declared_session_json(const json_t *fx) {
+    json_t *logs = json_array();
+    const json_t *kv = json_obj_get(fx, "key");
+    char *key_st = cc254_strip_dup(cc254_str_or_empty(kv));
+    const char *result = "None";
+    char *result_buf = NULL;
+    if (key_st[0]) {
+        if (cc254_bool_field(fx, "store_present")) {
+            if (cc254_bool_field(fx, "authority")) {
+                const json_t *dr = json_obj_get(fx, "declared_result");
+                if (dr && dr->type == JSON_STRING && dr->str_val) result = dr->str_val;
+            } else if (!cc254_bool_field(fx, "beside_none")) {
+                if (cc254_bool_field(fx, "lookup_raises")) {
+                    json_t *lg = json_array();
+                    json_array_append(lg, json_string("[%s] declared-conversation lookup failed"));
+                    json_array_append(lg, json_string(cc254_str_or_empty(json_obj_get(fx, "name"))));
+                    json_array_append(logs, lg);
+                } else {
+                    const json_t *fs = json_obj_get(fx, "found_session_id");
+                    if (fs && fs->type == JSON_STRING && fs->str_val && fs->str_val[0]) {
+                        result_buf = strdup(fs->str_val);
+                        result = result_buf;
+                    }
+                }
+            }
+        }
+    }
+    free(key_st);
+    char *lr = cc254_render_any(logs);
+    json_free(logs);
+    char *out = cc254_join2(result, lr);
+    free(result_buf);
+    free(lr);
+    return out;
+}
+
+/* PoP: cc254_bind_declared_json @ _bind_declared_conversation
+ * fx = {session_id:str|null, key:str|null, beside_none:bool,
+ *       existing_row:bool, existing_key:str|null, get_raises:bool,
+ *       record_raises:bool, name:str} (store seams) -> "<calls>|<logs>" */
+char *cc254_bind_declared_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *logs = json_array();
+    const char *name = cc254_str_or_empty(json_obj_get(fx, "name"));
+    char *key_st = cc254_strip_dup(cc254_str_or_empty(json_obj_get(fx, "key")));
+    char *sid_st = cc254_strip_dup(cc254_str_or_empty(json_obj_get(fx, "session_id")));
+    if (key_st[0] && sid_st[0] && !cc254_bool_field(fx, "beside_none")) {
+        int failed = 0;
+        if (cc254_bool_field(fx, "get_raises")) {
+            failed = 1;
+        } else {
+            json_t *gc = json_array();
+            json_array_append(gc, json_string("get"));
+            json_array_append(gc, json_string(sid_st));
+            json_array_append(calls, gc);
+            char *current = strdup("");
+            if (cc254_bool_field(fx, "existing_row")) {
+                const json_t *ek = json_obj_get(fx, "existing_key");
+                free(current);
+                current = cc254_strip_dup(cc254_str_or_empty(ek));
+            }
+            if (current[0] && strcmp(current, key_st) != 0) {
+                json_t *lg = json_array();
+                json_array_append(lg, json_string("[%s] refusing to rebind session %s from a different declared conversation"));
+                json_array_append(lg, json_string(name));
+                json_array_append(lg, json_string(sid_st));
+                json_array_append(logs, lg);
+            } else if (cc254_bool_field(fx, "record_raises")) {
+                failed = 1;
+            } else {
+                json_t *rc = json_array();
+                json_array_append(rc, json_string("record"));
+                json_array_append(rc, json_string(sid_st));
+                json_array_append(rc, json_string("api_server"));
+                json_array_append(rc, json_string(key_st));
+                json_array_append(rc, json_bool(1));
+                json_array_append(calls, rc);
+            }
+            free(current);
+        }
+        if (failed) {
+            json_t *lg = json_array();
+            json_array_append(lg, json_string("[%s] declared-conversation bind failed for %s"));
+            json_array_append(lg, json_string(name));
+            json_array_append(lg, json_string(sid_st));
+            json_array_append(logs, lg);
+        }
+    }
+    free(key_st);
+    free(sid_st);
+    char *cr = cc254_render_any(calls);
+    char *lr = cc254_render_any(logs);
+    json_free(calls);
+    json_free(logs);
+    char *out = cc254_join2(cr, lr);
+    free(cr);
+    free(lr);
+    return out;
+}
