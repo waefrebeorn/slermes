@@ -27348,3 +27348,195 @@ char *cc264_note_resolved_json(const json_t *fx) {
     json_free(keys);
     return r;
 }
+
+/* ---- batch265: relay consume-prompt-response/notify-expired ---- */
+
+static int cc265_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc265_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc265_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc265_render_any(const json_t *v) {
+    char *out = (char *)malloc(262144);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 262144, &pos, v);
+    return out;
+}
+
+static void cc265_meta_json(const json_t *fx, json_t *meta) {
+    json_set(meta, "_interim_send", json_bool(1));
+    const json_t *tid = json_obj_get(fx, "thread_id");
+    if (cc265_truthy(tid)) {
+        char buf[8192];
+        if (tid->type == JSON_STRING) snprintf(buf, sizeof buf, "%s", tid->str_val ? tid->str_val : "");
+        else if (tid->type == JSON_NUMBER) {
+            long long iv = (long long)tid->num_val;
+            if ((double)iv == tid->num_val) snprintf(buf, sizeof buf, "%lld", iv);
+            else snprintf(buf, sizeof buf, "%.17g", tid->num_val);
+        } else if (tid->type == JSON_BOOL) snprintf(buf, sizeof buf, "%s", tid->bool_val ? "True" : "False");
+        else snprintf(buf, sizeof buf, "None");
+        json_set(meta, "thread_id", json_string(buf));
+    }
+}
+
+static char *cc265_join5(const char *a, const char *b, const char *c, const char *d, const char *e) {
+    char *out = (char *)malloc(strlen(a) + strlen(b) + strlen(c) + strlen(d) + strlen(e) + 8);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s|%s|%s|%s", a, b, c, d, e);
+    return out;
+}
+
+/* PoP: cc265_consume_prompt_json @ _consume_prompt_response
+ * fx = {pr:any, nonce:str, resolved:bool, pending_kind:str|null, actor:str|null,
+ *       refusal:str|null, state_expired:bool, handler_present:bool,
+ *       handler_raises:bool, pending_chat_id:str, source_chat_id:str, thread_id:any,
+ *       prompt_id:str, option_id:str}
+ * (actor/refusal/resolver/pop/note/ack seams) -> "<bool>|<logs>|<acks>|<handler>|<noted>" */
+char *cc265_consume_prompt_json(const json_t *fx) {
+    json_t *logs = json_array();
+    json_t *acks = json_array();
+    json_t *handler_calls = json_array();
+    json_t *noted = json_array();
+    const json_t *pr = json_obj_get(fx, "pr");
+    const char *result = "False";
+    if (pr && pr->type == JSON_OBJECT) {
+        const char *pid = cc265_str_or_empty(json_obj_get(pr, "prompt_id"));
+        const char *oid = cc265_str_or_empty(json_obj_get(pr, "option_id"));
+        if (pid[0] && oid[0]) {
+            const char *dot = strchr(pid, '.');
+            int minted = !dot || (strlen(cc265_str_or_empty(json_obj_get(fx, "nonce"))) == (size_t)(dot - pid) &&
+                                   strncmp(pid, cc265_str_or_empty(json_obj_get(fx, "nonce")), (size_t)(dot - pid)) == 0);
+            if (!minted) {
+                json_t *lg = json_array();
+                json_array_append(lg, json_string("relay prompt_response %s (option=%s) belongs to another gateway instance \xe2\x80\x94 ignoring"));
+                json_array_append(lg, json_string(pid));
+                json_array_append(lg, json_string(oid));
+                json_array_append(logs, lg);
+                result = "True";
+            } else if (cc265_bool_field(fx, "resolved")) {
+                json_t *lg = json_array();
+                json_array_append(lg, json_string("relay prompt_response %s (option=%s) already resolved \xe2\x80\x94 ignoring repeat"));
+                json_array_append(lg, json_string(pid));
+                json_array_append(lg, json_string(oid));
+                json_array_append(logs, lg);
+                result = "True";
+            } else {
+                const char *kind = cc265_str_or_empty(json_obj_get(fx, "pending_kind"));
+                const json_t *actor_v = json_obj_get(fx, "actor");
+                int actor_present = actor_v && actor_v->type != JSON_NULL &&
+                    (strcmp(kind, "exec_approval") == 0 || strcmp(kind, "slash_confirm") == 0 || strcmp(kind, "clarify") == 0);
+                const char *refusal = cc265_str_or_empty(json_obj_get(fx, "refusal"));
+                if (actor_present && refusal[0]) {
+                    json_t *ack = json_array();
+                    const char *pchat = cc265_str_or_empty(json_obj_get(fx, "pending_chat_id"));
+                    json_array_append(ack, json_string(pchat[0] ? pchat : cc265_str_or_empty(json_obj_get(fx, "source_chat_id"))));
+                    json_array_append(ack, json_string(refusal));
+                    json_t *meta = json_object();
+                    cc265_meta_json(fx, meta);
+                    json_array_append(ack, meta);
+                    json_array_append(acks, ack);
+                    result = "True";
+                } else if (cc265_bool_field(fx, "state_expired")) {
+                    json_t *lg = json_array();
+                    json_array_append(lg, json_string("relay prompt_response for unknown/expired prompt %s (option=%s)"));
+                    json_array_append(lg, json_string(pid));
+                    json_array_append(lg, json_string(oid));
+                    json_array_append(logs, lg);
+                    /* _notify_prompt_expired ack */
+                    const char *schat = cc265_str_or_empty(json_obj_get(fx, "source_chat_id"));
+                    if (schat[0]) {
+                        json_t *ack = json_array();
+                        json_array_append(ack, json_string(schat));
+                        json_array_append(ack, json_string(cc265_str_or_empty(json_obj_get(fx, "translated"))));
+                        json_t *meta = json_object();
+                        cc265_meta_json(fx, meta);
+                        json_array_append(ack, meta);
+                        json_array_append(acks, ack);
+                    }
+                    result = "True";
+                } else {
+                    json_array_append(noted, json_string(pid));
+                    if (!cc265_bool_field(fx, "handler_present")) {
+                        json_t *lg = json_array();
+                        json_array_append(lg, json_string("relay prompt_response with unknown kind %r"));
+                        json_array_append(lg, json_string(kind));
+                        json_array_append(logs, lg);
+                    } else if (cc265_bool_field(fx, "handler_raises")) {
+                        json_t *lg = json_array();
+                        json_array_append(lg, json_string("relay prompt_response resolution failed"));
+                        json_array_append(logs, lg);
+                    } else {
+                        json_t *hc = json_array();
+                        json_array_append(hc, json_string(kind));
+                        json_t *state = json_object();
+                        json_set(state, "kind", json_string(kind));
+                        const char *pchat = cc265_str_or_empty(json_obj_get(fx, "pending_chat_id"));
+                        if (pchat[0]) json_set(state, "chat_id", json_string(pchat));
+                        if (actor_present && actor_v && actor_v->type == JSON_STRING) {
+                            json_set(state, "actor", json_string(actor_v->str_val ? actor_v->str_val : ""));
+                        } else {
+                            json_set(state, "actor", json_null());
+                        }
+                        json_array_append(hc, state);
+                        json_array_append(hc, json_string(oid));
+                        json_array_append(hc, json_string(pchat[0] ? pchat : cc265_str_or_empty(json_obj_get(fx, "source_chat_id"))));
+                        json_t *meta = json_object();
+                        cc265_meta_json(fx, meta);
+                        json_array_append(hc, meta);
+                        json_array_append(handler_calls, hc);
+                    }
+                    result = "True";
+                }
+            }
+        }
+    }
+    char *lr = cc265_render_any(logs);
+    char *ar = cc265_render_any(acks);
+    char *hr = cc265_render_any(handler_calls);
+    char *nr = cc265_render_any(noted);
+    json_free(logs);
+    json_free(acks);
+    json_free(handler_calls);
+    json_free(noted);
+    char *out = cc265_join5(result, lr, ar, hr, nr);
+    free(lr);
+    free(ar);
+    free(hr);
+    free(nr);
+    return out;
+}
+
+/* PoP: cc265_notify_expired_json @ _notify_prompt_expired
+ * fx = {source_chat_id:str, thread_id:any, translated:str} (ack/t seams) -> acks dumps */
+char *cc265_notify_expired_json(const json_t *fx) {
+    json_t *acks = json_array();
+    const char *schat = cc265_str_or_empty(json_obj_get(fx, "source_chat_id"));
+    if (schat[0]) {
+        json_t *ack = json_array();
+        json_array_append(ack, json_string(schat));
+        json_array_append(ack, json_string(cc265_str_or_empty(json_obj_get(fx, "translated"))));
+        json_t *meta = json_object();
+        cc265_meta_json(fx, meta);
+        json_array_append(ack, meta);
+        json_array_append(acks, ack);
+    }
+    char *r = cc265_render_any(acks);
+    json_free(acks);
+    return r;
+}
