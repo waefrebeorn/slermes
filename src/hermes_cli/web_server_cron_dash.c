@@ -393,3 +393,116 @@ json_t *ws_cron_annotate_job(const json_t *job, const char *profile,
              json_bool(strcmp(profile, "default") == 0));
     return annotated;
 }
+
+/* ── Fixture-shaped cron-form ports (batch 39) ─────────────────────── */
+
+/* PoP: wscr39_cron_optional_text_json @ hermes_cli/web_server_cron.py:_cron_optional_text */
+/* fx = {"value": any, "strip_trailing_slash": bool} → text or "null" */
+char *wscr39_cron_optional_text_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!vv || vv->type == JSON_NULL) return strdup("null");
+    char buf[2048];
+    if (vv->type == JSON_STRING) snprintf(buf, sizeof(buf), "%s", vv->str_val ? vv->str_val : "");
+    else if (vv->type == JSON_NUMBER) {
+        if (vv->num_val == (double)(long long)vv->num_val)
+            snprintf(buf, sizeof(buf), "%lld", (long long)vv->num_val);
+        else
+            snprintf(buf, sizeof(buf), "%.17g", vv->num_val);
+    }
+    else if (vv->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", vv->bool_val ? "True" : "False");
+    else return strdup("null");
+    /* str(value).strip() */
+    char text[2048];
+    {
+        const char *q = buf;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(text)) len = sizeof(text) - 1;
+        memcpy(text, q, len);
+        text[len] = '\0';
+    }
+    const json_t *sv = fx ? json_obj_get(fx, "strip_trailing_slash") : NULL;
+    bool strip_slash = sv && sv->type == JSON_BOOL && sv->bool_val;
+    if (strip_slash) {
+        size_t len = strlen(text);
+        while (len > 0 && text[len-1] == '/') text[--len] = '\0';
+    }
+    if (!text[0]) return strdup("null");
+    return strdup(text);
+}
+
+/* PoP: wscr39_cron_string_list_json @ hermes_cli/web_server_cron.py:_cron_string_list */
+/* fx = {"value": any, "keep_empty": bool} → csv or "null" */
+char *wscr39_cron_string_list_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const json_t *kv = fx ? json_obj_get(fx, "keep_empty") : NULL;
+    bool keep_empty = kv && kv->type == JSON_BOOL && kv->bool_val;
+    char items[256][1024];
+    size_t n = 0;
+    if (vv && vv->type == JSON_STRING && vv->str_val) {
+        /* re.split(r"[\n,]", value) then strip-filter */
+        const char *s = vv->str_val;
+        size_t start = 0;
+        for (size_t i = 0; ; i++) {
+            if (s[i] == '\n' || s[i] == ',' || s[i] == '\0') {
+                /* token s[start..i) */
+                const char *q = s + start;
+                size_t len = i - start;
+                while (len > 0 && (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r')) { q++; len--; }
+                while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                                    q[len-1] == '\n' || q[len-1] == '\r')) len--;
+                if (len && n < 256) {
+                    if (len >= sizeof(items[0])) len = sizeof(items[0]) - 1;
+                    memcpy(items[n], q, len);
+                    items[n][len] = '\0';
+                    n++;
+                }
+                if (s[i] == '\0') break;
+                start = i + 1;
+            }
+        }
+    } else if (vv && vv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < vv->c.count && n < 256; i++) {
+            const json_t *t = vv->c.items[i];
+            char buf[1024];
+            bool is_null = !t || t->type == JSON_NULL;
+            if (is_null) snprintf(buf, sizeof(buf), "None");
+            else if (t->type == JSON_STRING) snprintf(buf, sizeof(buf), "%s", t->str_val ? t->str_val : "");
+            else if (t->type == JSON_NUMBER) {
+                if (t->num_val == (double)(long long)t->num_val)
+                    snprintf(buf, sizeof(buf), "%lld", (long long)t->num_val);
+                else
+                    snprintf(buf, sizeof(buf), "%.17g", t->num_val);
+            }
+            else if (t->type == JSON_BOOL) snprintf(buf, sizeof(buf), "%s", t->bool_val ? "True" : "False");
+            else continue;
+            const char *q = buf;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t len = strlen(q);
+            while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                                q[len-1] == '\n' || q[len-1] == '\r')) len--;
+            if (!len) continue;
+            if (len >= sizeof(items[0])) len = sizeof(items[0]) - 1;
+            memcpy(items[n], q, len);
+            items[n][len] = '\0';
+            n++;
+        }
+    } else {
+        return strdup("null");
+    }
+    if (!n && !keep_empty) return strdup("null");
+    size_t cap = 8192, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    for (size_t i = 0; i < n; i++) {
+        size_t l = strlen(items[i]);
+        if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (len) out[len++] = ',';
+        memcpy(out + len, items[i], l);
+        len += l;
+        out[len] = '\0';
+    }
+    return out;
+}

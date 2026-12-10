@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "web_parse_expiry_ts",
+  "c_fn": "ws39_parse_expiry_ts_json",
   "py_module": "hermes_cli/web_routers/messaging.py",
   "py_fn": "_parse_expiry_ts",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"2023-11-14T22:13:20+00:00\", \"now\": 1700000000.0, \"valid\": true}",
+    "{\"value\": \"2023-11-14T22:13:20\", \"now\": 1700000000.0, \"valid\": true}",
+    "{\"value\": \"garbage\", \"now\": 1700000000.0, \"valid\": false}",
+    "{\"value\": \"\", \"now\": 1700000000.0, \"valid\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new ws39_parse_expiry_ts_json. wc_fast MATCH, 4 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

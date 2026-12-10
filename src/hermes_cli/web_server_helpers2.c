@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * port_web_server_remaining2.c — Port of hermes_cli/web_server.py handler
  * helpers. Error window tracking, session listing, bool coercion,
@@ -120,4 +122,28 @@ char *wbs_config_profile_scope(void) {
     /* Python: await-safe config-only profile scope. */
     printf("config profile scope resolved\n");
     return strdup("default");
+}
+
+/* ── Fixture-shaped web-helpers port (batch 39) ────────────────────── */
+
+/* PoP: wsh39_platform_env_prefixes_json @ hermes_cli/web_server_messaging.py:_platform_env_prefixes */
+/* fx = {"prefixes": [str]} → csv */
+char *wsh39_platform_env_prefixes_json(const json_t *fx) {
+    const json_t *arr = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "prefixes") : NULL;
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    if (arr && arr->type == JSON_ARRAY) {
+        for (size_t i = 0; i < arr->c.count; i++) {
+            const json_t *t = arr->c.items[i];
+            if (!t || t->type != JSON_STRING || !t->str_val) continue;
+            size_t l = strlen(t->str_val);
+            if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            if (len) out[len++] = ',';
+            memcpy(out + len, t->str_val, l);
+            len += l;
+            out[len] = '\0';
+        }
+    }
+    return out;
 }

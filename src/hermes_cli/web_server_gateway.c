@@ -264,3 +264,80 @@ json_t *w17_webserver_4c1444_strip_session_list_rows(json_t *sessions) {
     }
     return out;
 }
+
+/* ── Fixture-shaped web-gateway ports (batch 39) ───────────────────── */
+
+/* PoP: wsg39_gateway_subcommand_json @ hermes_cli/web_server_gateway.py:_gateway_subcommand */
+/* fx = {"profile": str|null, "verb": str, "selector": str|null,
+ *       "cli_args": [str], "refusal": str|null} → dumps_default(list) */
+char *wsg39_gateway_subcommand_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "selector") : NULL;
+    const char *selector = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : NULL;
+    bool has_selector = selector && selector[0];
+    const char *verb = "";
+    const json_t *vv = fx ? json_obj_get(fx, "verb") : NULL;
+    if (vv && vv->type == JSON_STRING && vv->str_val) verb = vv->str_val;
+    json_t *args = json_array();
+    bool multiplexed = false;
+    if (has_selector && strcmp(verb, "restart") == 0) {
+        const json_t *rf = fx ? json_obj_get(fx, "refusal") : NULL;
+        multiplexed = rf && rf->type == JSON_STRING && rf->str_val && rf->str_val[0];
+        if (rf && rf->type != JSON_NULL && rf->type != JSON_STRING) multiplexed = true;
+    }
+    if (multiplexed) {
+        json_array_append(args, json_string("-p"));
+        json_array_append(args, json_string("default"));
+    } else {
+        const json_t *ca = fx ? json_obj_get(fx, "cli_args") : NULL;
+        if (ca && ca->type == JSON_ARRAY) {
+            for (size_t i = 0; i < ca->c.count; i++) {
+                const json_t *t = ca->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val)
+                    json_array_append(args, json_string(t->str_val));
+            }
+        }
+    }
+    json_array_append(args, json_string("gateway"));
+    json_array_append(args, json_string(verb));
+    return json_dumps_default(args);
+}
+
+/* PoP: wsg39_display_system_platform_json @ hermes_cli/web_server_gateway.py:_display_system_platform */
+/* fx = {"system","release","version","platform_label","build": int|null,"min_build": int}
+ * → "os|release|version|platform" */
+char *wsg39_display_system_platform_json(const json_t *fx) {
+    const char *system = "";
+    const char *release = "";
+    const char *version = "";
+    const char *label = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "system");
+        if (v && v->type == JSON_STRING && v->str_val) system = v->str_val;
+        v = json_obj_get(fx, "release");
+        if (v && v->type == JSON_STRING && v->str_val) release = v->str_val;
+        v = json_obj_get(fx, "version");
+        if (v && v->type == JSON_STRING && v->str_val) version = v->str_val;
+        v = json_obj_get(fx, "platform_label");
+        if (v && v->type == JSON_STRING && v->str_val) label = v->str_val;
+    }
+    char release_buf[256];
+    snprintf(release_buf, sizeof(release_buf), "%s", release);
+    char label_buf[1200];
+    snprintf(label_buf, sizeof(label_buf), "%s", label);
+    if (strcmp(system, "Windows") == 0 && strcmp(release, "10") == 0) {
+        const json_t *bv = fx ? json_obj_get(fx, "build") : NULL;
+        const json_t *mv = fx ? json_obj_get(fx, "min_build") : NULL;
+        long long min_build = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val : 22000;
+        if (bv && bv->type == JSON_NUMBER && (long long)bv->num_val >= min_build) {
+            if (strncmp(label_buf, "Windows-10-", 11) == 0) {
+                label_buf[8] = '1';
+                label_buf[9] = '1';
+            }
+            snprintf(release_buf, sizeof(release_buf), "11");
+        }
+    }
+    char *out = NULL;
+    asprintf(&out, "%s|%s|%s|%s", system, release_buf, version, label_buf);
+    return out;
+}

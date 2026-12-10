@@ -2135,3 +2135,197 @@ bool ws_has_valid_token_json(const json_t *fx) {
     snprintf(bearer, sizeof(bearer), "Bearer %s", token);
     return strcmp(auth_val, bearer) == 0;
 }
+
+/* ── Fixture-shaped web-server ports (batch 39) ────────────────────── */
+
+/* PoP: ws39_audio_extension_for_mime_json @ hermes_cli/web_routers/audio.py:_audio_extension_for_mime */
+/* fx = {"mime_type": str|null, "ext_map": {mime: ext}} → ext or ".webm" */
+char *ws39_audio_extension_for_mime_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "mime_type") : NULL;
+    const char *raw = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    char norm[512];
+    {
+        const char *semi = strchr(raw, ';');
+        size_t len = semi ? (size_t)(semi - raw) : strlen(raw);
+        const char *q = raw;
+        const char *end = raw + len;
+        while (q < end && (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r')) q++;
+        while (end > q && (end[-1] == ' ' || end[-1] == '\t' ||
+                            end[-1] == '\n' || end[-1] == '\r')) end--;
+        size_t pos = 0;
+        for (const char *p = q; p < end && pos + 1 < sizeof(norm); p++) {
+            unsigned char c = (unsigned char)*p;
+            norm[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        norm[pos] = '\0';
+    }
+    const json_t *map = fx ? json_obj_get(fx, "ext_map") : NULL;
+    if (map && map->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(map, norm);
+        if (v && v->type == JSON_STRING && v->str_val) return strdup(v->str_val);
+    }
+    return strdup(".webm");
+}
+
+/* PoP: ws39_elevenlabs_voice_label_json @ hermes_cli/web_routers/audio.py:_elevenlabs_voice_label */
+/* fx = {"voice": {...}} */
+char *ws39_elevenlabs_voice_label_json(const json_t *fx) {
+    const json_t *voice = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "voice") : NULL;
+    char name[1024];
+    const json_t *nv = voice && voice->type == JSON_OBJECT ? json_obj_get(voice, "name") : NULL;
+    const json_t *vv = voice && voice->type == JSON_OBJECT ? json_obj_get(voice, "voice_id") : NULL;
+    const char *raw_name = NULL;
+    if (nv && ((nv->type == JSON_STRING && nv->str_val && nv->str_val[0]) ||
+               nv->type == JSON_NUMBER || nv->type == JSON_BOOL)) {
+        if (nv->type == JSON_STRING) { snprintf(name, sizeof(name), "%s", nv->str_val); raw_name = name; }
+        else if (nv->type == JSON_NUMBER) { snprintf(name, sizeof(name), "%lld", (long long)nv->num_val); raw_name = name; }
+        else { snprintf(name, sizeof(name), "%s", nv->bool_val ? "True" : "False"); raw_name = name; }
+    }
+    if (!raw_name && vv && vv->type == JSON_STRING && vv->str_val) {
+        snprintf(name, sizeof(name), "%s", vv->str_val);
+        raw_name = name;
+    }
+    if (!raw_name) snprintf(name, sizeof(name), "Voice");
+    /* str(...).strip() */
+    char name_s[1024];
+    {
+        const char *q = name;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(name_s)) len = sizeof(name_s) - 1;
+        memcpy(name_s, q, len);
+        name_s[len] = '\0';
+    }
+    char cat_s[512];
+    cat_s[0] = '\0';
+    const json_t *cv = voice && voice->type == JSON_OBJECT ? json_obj_get(voice, "category") : NULL;
+    if (cv && cv->type == JSON_STRING && cv->str_val) {
+        const char *q = cv->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(cat_s)) len = sizeof(cat_s) - 1;
+        memcpy(cat_s, q, len);
+        cat_s[len] = '\0';
+    }
+    char *out = NULL;
+    if (cat_s[0]) asprintf(&out, "%s (%s)", name_s, cat_s);
+    else asprintf(&out, "%s", name_s);
+    return out;
+}
+
+static long long ws39_days_from_civil(long long y, unsigned int m, unsigned int d) {
+    y -= m <= 2;
+    const long long era = (y >= 0 ? y : y - 399) / 400;
+    const unsigned int yoe = (unsigned int)(y - era * 400);
+    const unsigned int doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    const unsigned int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    return era * 146097 + (long long)doe - 719468;
+}
+
+/* PoP: ws39_parse_expiry_ts_json @ hermes_cli/web_routers/messaging.py:_parse_expiry_ts */
+/* fx = {"value": str, "now": float, "valid": bool} → repr(float) */
+char *ws39_parse_expiry_ts_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "valid") : NULL;
+    bool valid = vv && vv->type == JSON_BOOL && vv->bool_val;
+    double result;
+    if (!valid) {
+        const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+        double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+        result = now + 600.0;
+    } else {
+        const json_t *sv = fx ? json_obj_get(fx, "value") : NULL;
+        const char *s = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+        long long y = 0, mo = 0, d = 0, hh = 0, mi = 0;
+        double ss = 0;
+        const char *p = s;
+        char *ep = NULL;
+        y = strtoll(p, &ep, 10);
+        if (ep == p || *ep != '-') { const json_t *nv = fx ? json_obj_get(fx, "now") : NULL; double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0; result = now + 600.0; goto done; }
+        p = ep + 1;
+        mo = strtoll(p, &ep, 10);
+        if (ep == p || *ep != '-') { const json_t *nv = fx ? json_obj_get(fx, "now") : NULL; double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0; result = now + 600.0; goto done; }
+        p = ep + 1;
+        d = strtoll(p, &ep, 10);
+        if (ep == p || !(*ep == 'T' || *ep == ' ')) { const json_t *nv = fx ? json_obj_get(fx, "now") : NULL; double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0; result = now + 600.0; goto done; }
+        p = ep + 1;
+        hh = strtoll(p, &ep, 10);
+        if (ep == p || *ep != ':') { const json_t *nv = fx ? json_obj_get(fx, "now") : NULL; double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0; result = now + 600.0; goto done; }
+        p = ep + 1;
+        mi = strtoll(p, &ep, 10);
+        if (ep == p || *ep != ':') { const json_t *nv = fx ? json_obj_get(fx, "now") : NULL; double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0; result = now + 600.0; goto done; }
+        p = ep + 1;
+        ss = strtod(p, &ep);
+        if (ep == p) { const json_t *nv = fx ? json_obj_get(fx, "now") : NULL; double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0; result = now + 600.0; goto done; }
+        p = ep;
+        long long offset_sec = 0;
+        if (*p == 'Z' || *p == 'z') p++;
+        else if (*p == '+' || *p == '-') {
+            int sign = (*p == '-') ? -1 : 1;
+            p++;
+            long long oh = strtoll(p, &ep, 10);
+            if (ep == p) { const json_t *nv = fx ? json_obj_get(fx, "now") : NULL; double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0; result = now + 600.0; goto done; }
+            long long om = 0;
+            if (*ep == ':') {
+                p = ep + 1;
+                om = strtoll(p, &ep, 10);
+                if (ep == p) { const json_t *nv = fx ? json_obj_get(fx, "now") : NULL; double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0; result = now + 600.0; goto done; }
+            }
+            p = ep;
+            offset_sec = sign * (oh * 3600 + om * 60);
+        }
+        if (*p != '\0') { const json_t *nv = fx ? json_obj_get(fx, "now") : NULL; double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0; result = now + 600.0; goto done; }
+        {
+            long long days = ws39_days_from_civil(y, (unsigned int)mo, (unsigned int)d);
+            result = (double)(days * 86400 + hh * 3600 + mi * 60) + ss - (double)offset_sec;
+        }
+    }
+done:;
+    char out[64];
+    if (result == (double)(long long)result && result < 1e15 && result > -1e15) {
+        snprintf(out, sizeof(out), "%lld.0", (long long)result);
+    } else {
+        snprintf(out, sizeof(out), "%.17g", result);
+        {
+            char cand[64];
+            for (int prec = 1; prec <= 17; prec++) {
+                snprintf(cand, sizeof(cand), "%.*g", prec, result);
+                if (strtod(cand, NULL) == result) break;
+            }
+            snprintf(out, sizeof(out), "%s", cand);
+        }
+        if (!strchr(out, '.') && !strchr(out, 'e') && !strchr(out, 'E')) {
+            size_t l = strlen(out);
+            if (l + 2 < sizeof(out)) { out[l] = '.'; out[l+1] = '0'; out[l+2] = '\0'; }
+        }
+    }
+    return strdup(out);
+}
+
+/* PoP: ws39_has_valid_query_token_json @ hermes_cli/web_server.py:_has_valid_query_token */
+/* fx = {"redeemed": bool, "path": str, "api_paths": [str], "token": str, "session_token": str} */
+bool ws39_has_valid_query_token_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "redeemed") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return true;
+    const char *path = "";
+    const json_t *pv = fx ? json_obj_get(fx, "path") : NULL;
+    if (pv && pv->type == JSON_STRING && pv->str_val) path = pv->str_val;
+    const json_t *api = fx ? json_obj_get(fx, "api_paths") : NULL;
+    bool in_api = false;
+    if (api && api->type == JSON_ARRAY) {
+        for (size_t i = 0; i < api->c.count; i++) {
+            const json_t *t = api->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val &&
+                strcmp(t->str_val, path) == 0) in_api = true;
+        }
+    }
+    if (!in_api) return false;
+    const json_t *tv = fx ? json_obj_get(fx, "token") : NULL;
+    const char *token = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    const json_t *sv = fx ? json_obj_get(fx, "session_token") : NULL;
+    const char *session = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    return token[0] != '\0' && strcmp(token, session) == 0;
+}

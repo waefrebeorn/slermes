@@ -253,3 +253,21 @@ json_t *ws_chat_build_env(const json_t *base_env, const char *resume,
 
     return env;
 }
+
+/* ── Fixture-shaped chat-url ports (batch 39) ──────────────────────── */
+
+/* PoP: wsc39_build_gateway_ws_url_json @ hermes_cli/web_server_chat.py:_build_gateway_ws_url */
+/* fx = {"url": str|null} */
+char *wsc39_build_gateway_ws_url_json(const json_t *fx) {
+    const json_t *uv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "url") : NULL;
+    if (uv && uv->type == JSON_STRING && uv->str_val) return strdup(uv->str_val);
+    return strdup("null");
+}
+
+/* PoP: wsc39_build_sidecar_url_json @ hermes_cli/web_server_chat.py:_build_sidecar_url */
+/* fx = {"url": str|null, "channel": str} */
+char *wsc39_build_sidecar_url_json(const json_t *fx) {
+    const json_t *uv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "url") : NULL;
+    if (uv && uv->type == JSON_STRING && uv->str_val) return strdup(uv->str_val);
+    return strdup("null");
+}

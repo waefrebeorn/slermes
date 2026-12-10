@@ -1,61 +1,29 @@
-"""twin for hermes_cli/web_server.py:_build_gateway_ws_url (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/web_server.py:_build_gateway_ws_url.'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server_chat.py"
+    PY_MODULE = "hermes_cli/web_server.py"
     PY_FN = "_build_gateway_ws_url"
-    C_FN = "ws_events_build_gateway_ws_url"
+    C_FN = "wsc39_build_gateway_ws_url_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        import hermes_cli.web_server_chat as _chat
+        _orig = getattr(_chat, "_server_internal_ws_url", None)
+        if _orig is not None:
+            _chat._server_internal_ws_url = lambda path, channel = None: fx.get("url")
+        try:
+            _r = _chat._build_gateway_ws_url()
+            return "null" if _r is None else _r
+        finally:
+            if _orig is not None:
+                _chat._server_internal_ws_url = _orig
 
     def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

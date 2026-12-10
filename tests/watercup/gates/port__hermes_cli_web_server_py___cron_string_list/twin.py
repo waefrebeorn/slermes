@@ -1,15 +1,22 @@
-"""twin for hermes_cli/web_server.py:_cron_string_list (thin: shared runtime, cross-OS)."""
+'''twin for hermes_cli/web_server.py:_cron_string_list.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/web_server_cron.py"
+    PY_MODULE = "hermes_cli/web_server.py"
     PY_FN = "_cron_string_list"
-    C_FN = "web_cron_string_list"
+    C_FN = "wscr39_cron_string_list_json"
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        import hermes_cli.web_server_cron as _cron
+        _r = _cron._cron_string_list(fx.get("value"), keep_empty=bool(fx.get("keep_empty")))
+        return "null" if _r is None else ",".join(_r)
 
     def norm(self, c, result):
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result)
 
 
 _t = _Twin()

@@ -103,3 +103,24 @@ int w15_webserver_995db6_path_is_under(const char *root, const char *target) {
     parts_free(&t);
     return result;
 }
+
+/* ── Fixture-shaped web-files port (batch 39) ──────────────────────── */
+
+/* PoP: wsf39_path_text_json @ hermes_cli/web_server_files.py:_path_text */
+/* fx = {"raw_path": str|null} → stripped text or exc marker */
+char *wsf39_path_text_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw_path") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    const char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    /* NUL byte check: libjson keeps embedded \u0000 in str_len beyond the C string */
+    bool has_nul = false;
+    if (rv && rv->type == JSON_STRING && rv->str_val) {
+        if (rv->str_len > strlen(rv->str_val)) has_nul = true;
+    }
+    if (has_nul) return strdup("exc:HTTPException:400:Invalid path");
+    return strndup(q, len);
+}

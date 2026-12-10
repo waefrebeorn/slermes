@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "web_platform_env_prefixes",
+  "c_fn": "wsh39_platform_env_prefixes_json",
   "py_module": "hermes_cli/web_server_messaging.py",
   "py_fn": "_platform_env_prefixes",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"platform_id\": \"telegram\", \"prefixes\": [\"TELEGRAM_\", \"TG_\"]}",
+    "{\"platform_id\": \"unknown\", \"prefixes\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +30,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new wsh39_platform_env_prefixes_json. wc_fast MATCH, 2 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

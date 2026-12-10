@@ -162,3 +162,45 @@ bool w16_webserver_33d5d4_endpoint_known_to_config(const json_t *cfg, const char
     free(want);
     return found ? true : false;
 }
+
+/* ── Fixture-shaped web-config ports (batch 39) ────────────────────── */
+
+/* PoP: wscfg39_field_is_set_json @ hermes_cli/web_server_memory.py:_field_is_set */
+/* fx = {"field": {"kind": str, "key": str, "_env_key": str}, "data": {...},
+ *       "env_val": any, "field_value": any} */
+bool wscfg39_field_is_set_json(const json_t *fx) {
+    const json_t *field = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "field") : NULL;
+    const json_t *kindv = field && field->type == JSON_OBJECT ? json_obj_get(field, "kind") : NULL;
+    const char *kind = (kindv && kindv->type == JSON_STRING && kindv->str_val) ? kindv->str_val : "";
+    if (strcmp(kind, "secret") == 0) {
+        const json_t *ev = fx ? json_obj_get(fx, "env_val") : NULL;
+        bool env_set = ev && ((ev->type == JSON_STRING && ev->str_val && ev->str_val[0]) ||
+                              ev->type == JSON_NUMBER || ev->type == JSON_BOOL);
+        if (ev && ev->type == JSON_STRING && ev->str_val && !ev->str_val[0]) env_set = false;
+        if (env_set) return true;
+        const json_t *data = fx ? json_obj_get(fx, "data") : NULL;
+        const json_t *keyv = field ? json_obj_get(field, "key") : NULL;
+        const char *key = (keyv && keyv->type == JSON_STRING && keyv->str_val) ? keyv->str_val : "";
+        const json_t *dv = data && data->type == JSON_OBJECT ? json_obj_get(data, key) : NULL;
+        return dv && ((dv->type == JSON_STRING && dv->str_val && dv->str_val[0]) ||
+                      dv->type == JSON_NUMBER || dv->type == JSON_BOOL);
+    }
+    const json_t *fv = fx ? json_obj_get(fx, "field_value") : NULL;
+    if (!fv || fv->type == JSON_NULL) return false;
+    if (fv->type == JSON_STRING && fv->str_val && !fv->str_val[0]) return false;
+    return true;
+}
+
+/* PoP: wscfg39_infer_type_json @ hermes_cli/web_server_config.py:_infer_type */
+/* fx = {"value": any} — bool before int (isinstance(True,int) is True but bool listed first) */
+char *wscfg39_infer_type_json(const json_t *fx) {
+    const json_t *v = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!v) return strdup("string");
+    switch (v->type) {
+        case JSON_BOOL: return strdup("boolean");
+        case JSON_NUMBER: return strdup("number");
+        case JSON_ARRAY: return strdup("list");
+        case JSON_OBJECT: return strdup("object");
+        default: return strdup("string");
+    }
+}

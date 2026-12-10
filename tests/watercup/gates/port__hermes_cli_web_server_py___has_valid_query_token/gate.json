@@ -3,11 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_has_valid_query_token",
+  "c_fn": "ws39_has_valid_query_token_json",
   "py_module": "hermes_cli/web_server.py",
   "py_fn": "_has_valid_query_token",
   "inputs": [
-    "{\"path\": \"/api/files/download\", \"expected\": \"False\"}"
+    "{\"redeemed\": true, \"path\": \"/api/x\", \"api_paths\": [], \"token\": \"\", \"session_token\": \"sekret\"}",
+    "{\"redeemed\": false, \"path\": \"/api/files\", \"api_paths\": [\"/api/files\"], \"token\": \"sekret\", \"session_token\": \"sekret\"}",
+    "{\"redeemed\": false, \"path\": \"/api/files\", \"api_paths\": [\"/api/files\"], \"token\": \"wrong\", \"session_token\": \"sekret\"}",
+    "{\"redeemed\": false, \"path\": \"/other\", \"api_paths\": [\"/api/files\"], \"token\": \"sekret\", \"session_token\": \"sekret\"}",
+    "{\"redeemed\": false, \"path\": \"/api/files\", \"api_paths\": [\"/api/files\"], \"token\": \"\", \"session_token\": \"sekret\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Has valid query token bad arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new ws39_has_valid_query_token_json. wc_fast MATCH, 5 fixtures.",
+  "note": "PORTED (measured shape). Has valid query token bad arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

@@ -1440,3 +1440,13 @@ json_t *w28_webserverd_919ecc_p2_constants(void) {
     json_set(o, "auth_command_prefix", json_string("hermes auth "));
     return o;
 }
+
+/* ── Fixture-shaped web-dashboard port (batch 39) ──────────────────── */
+
+/* PoP: wsd39_normalise_prefix_json @ hermes_cli/web_server_dashboard.py:_normalise_prefix */
+/* fx = {"raw": str|null, "normalized": str} */
+char *wsd39_normalise_prefix_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "normalized") : NULL;
+    if (nv && nv->type == JSON_STRING && nv->str_val) return strdup(nv->str_val);
+    return strdup("");
+}

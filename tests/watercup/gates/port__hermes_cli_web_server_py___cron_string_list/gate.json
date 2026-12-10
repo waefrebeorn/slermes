@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "web_cron_string_list",
+  "c_fn": "wscr39_cron_string_list_json",
   "py_module": "hermes_cli/web_server_cron.py",
   "py_fn": "_cron_string_list",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"a, b\\nc\", \"keep_empty\": false}",
+    "{\"value\": [\" x \", \"\", \"y\"], \"keep_empty\": false}",
+    "{\"value\": \"\", \"keep_empty\": false}",
+    "{\"value\": \"\", \"keep_empty\": true}",
+    "{\"value\": 42, \"keep_empty\": false}",
+    "{\"value\": null, \"keep_empty\": true}",
+    "{\"value\": [1, true, null], \"keep_empty\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +35,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new wscr39_cron_string_list_json. wc_fast MATCH, 7 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

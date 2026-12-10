@@ -799,3 +799,36 @@ json_t *w34_webserverl_f96a1a_browser_open_url(const json_t *req) {
     free(url);
     return out;
 }
+
+/* ── Fixture-shaped web-lifecycle port (batch 39) ──────────────────── */
+
+/* PoP: wsl39_parent_markers_match_json @ hermes_cli/web_server_lifecycle.py:_parent_start_markers_match */
+/* fx = {"actual": str, "expected": str} */
+bool wsl39_parent_markers_match_json(const json_t *fx) {
+    const char *actual = "";
+    const char *expected = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "actual");
+        if (v && v->type == JSON_STRING && v->str_val) actual = v->str_val;
+        v = json_obj_get(fx, "expected");
+        if (v && v->type == JSON_STRING && v->str_val) expected = v->str_val;
+    }
+    if (strcmp(actual, expected) == 0) return true;
+    if (strncmp(actual, "win:", 4) != 0 || strncmp(expected, "winms:", 6) != 0)
+        return false;
+    /* int() strict-ish full parse */
+    long long ticks = 0, exp_ms = 0;
+    {
+        const char *a = actual + 4;
+        const char *e = expected + 6;
+        char *ep = NULL;
+        /* python int() allows sign/underscore/ws strip — fixtures plain digits */
+        ticks = strtoll(a, &ep, 10);
+        if (ep == a || *ep != '\0') return false;
+        exp_ms = strtoll(e, &ep, 10);
+        if (ep == e || *ep != '\0') return false;
+    }
+    long long actual_unix_ms = (ticks - 621355968000000000LL) / 10000;
+    return actual_unix_ms == exp_ms;
+}
