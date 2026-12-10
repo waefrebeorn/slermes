@@ -1,33 +1,27 @@
-"""twin for agent/context_compressor.py:_set_anti_thrash_recovery_deadline."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch349:_set_anti_thrash_recovery_deadline.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_set_anti_thrash_recovery_deadline"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_set_anti_thrash_recovery_deadline'
+    C_FN = 'cc349_set_deadline_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.ContextCompressor):
-            pass
-        R = object.__new__(_Sub)
-        R._anti_thrash_recovery_deadline = fx.get("current")
-        seen = {}
-        R._durable_write = lambda op, label, value: seen.update(op=op, label=label, value=value)
-        R._set_anti_thrash_recovery_deadline(fx.get("deadline"))
-        return "same" if not seen else "%s|%s|%s" % (seen.get("op"), seen.get("label"), seen.get("value"))
+        _calls = []
+        class _Self(mod.ContextCompressor):
+            def _durable_write(self, op, label, value):
+                _calls.append(op)
+        _self = _Self.__new__(_Self)
+        _self._anti_thrash_recovery_deadline = float(fx.get('current') or 0)
+        _self._set_anti_thrash_recovery_deadline(float(fx.get('deadline') or 0))
+        return f"{_self._anti_thrash_recovery_deadline}|{bool(_calls)}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -35243,3 +35243,48 @@ char *cc348_pin_route_json(const json_t *fx) {
     free(after);
     return out;
 }
+
+/* ---- batch349: agent compressor anti-thrash deadline ---- */
+
+static void cc349_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc349_set_deadline_json @ _set_anti_thrash_recovery_deadline
+ * fx = {current:float, deadline:float} (durable-write seam)
+ * -> "<after>|<wrote:bool>" */
+char *cc349_set_deadline_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "current");
+    const json_t *dv = json_obj_get(fx, "deadline");
+    double cur = (cv && cv->type == JSON_NUMBER) ? cv->num_val : 0;
+    double dl = (dv && dv->type == JSON_NUMBER) ? dv->num_val : 0;
+    int wrote = !(dl == cur);
+    double after = wrote ? dl : cur;
+    char nb[64];
+    cc349_float_str(nb, sizeof nb, after);
+    char *out = (char *)malloc(strlen(nb) + 10);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", nb, wrote ? "True" : "False");
+    return out;
+}
+
+/* PoP: cc349_load_deadline_json @ _load_anti_thrash_recovery_deadline
+ * fx = {stored:float} (_load_durable seam) -> "<after>" */
+char *cc349_load_deadline_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "stored");
+    double v = (sv && sv->type == JSON_NUMBER) ? sv->num_val : 0.0;
+    char *out = (char *)malloc(64);
+    if (!out) return strdup("");
+    cc349_float_str(out, 64, v);
+    return out;
+}
