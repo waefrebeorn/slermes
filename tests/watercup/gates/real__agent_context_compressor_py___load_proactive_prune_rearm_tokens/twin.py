@@ -1,32 +1,26 @@
-"""twin for agent/context_compressor.py:_load_proactive_prune_rearm_tokens."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch350:_load_proactive_prune_rearm_tokens.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_load_proactive_prune_rearm_tokens"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_load_proactive_prune_rearm_tokens'
+    C_FN = 'cc350_load_rearm_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.ContextCompressor):
-            pass
-        R = object.__new__(_Sub)
-        calls = []
-        R._load_durable = lambda attr, op, label, *a, **kw: calls.append(attr)
-        R._load_proactive_prune_rearm_tokens()
-        return ",".join(calls)
+        class _Self(mod.ContextCompressor):
+            def _load_durable(self, attr, op, label, conv, default, *a, **kw):
+                _stored = fx.get('stored_map') or {}
+                setattr(self, attr, conv(_stored[attr]) if attr in _stored else default)
+        _self = _Self.__new__(_Self)
+        _self._load_proactive_prune_rearm_tokens()
+        return '|'.join(f"{k}={getattr(_self, k, 0)}" for k in (fx.get('keys') or []))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

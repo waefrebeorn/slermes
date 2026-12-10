@@ -35288,3 +35288,54 @@ char *cc349_load_deadline_json(const json_t *fx) {
     cc349_float_str(out, 64, v);
     return out;
 }
+
+/* ---- batch350: agent compressor ineffective persist/load ---- */
+
+static const char *cc350_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc350_load_ineffective_json @ _load_ineffective_compression_count
+ * fx = {stored:int} (_load_durable seam) */
+char *cc350_load_ineffective_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "stored");
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    snprintf(out, 32, "%lld", (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : 0);
+    return out;
+}
+
+/* PoP: cc350_persist_ineffective_json @ _persist_ineffective_compression_count
+ * fx = {count:int} (durable-write seam) -> "<count>|True" */
+char *cc350_persist_ineffective_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "count");
+    long long v = (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : 0;
+    char *out = (char *)malloc(48);
+    if (!out) return strdup("");
+    snprintf(out, 48, "%lld|True", v);
+    return out;
+}
+
+/* PoP: cc350_load_rearm_json @ _load_proactive_prune_rearm_tokens
+ * fx = {keys:[str], stored:{key:int}} (_load_durable seam)
+ * -> key dumps joined */
+char *cc350_load_rearm_json(const json_t *fx) {
+    const json_t *keys = json_obj_get(fx, "keys");
+    const json_t *stored = json_obj_get(fx, "stored");
+    size_t cap = 4096;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    out[0] = 0;
+    size_t pos = 0;
+    if (keys && keys->type == JSON_ARRAY) {
+        for (size_t i = 0; i < keys->c.count; i++) {
+            const char *k = cc350_str_or_empty(keys->c.items[i]);
+            const json_t *v = stored ? json_obj_get(stored, k) : NULL;
+            long long iv = (v && v->type == JSON_NUMBER) ? (long long)v->num_val : 0;
+            int n = snprintf(out + pos, cap - pos, "%s%s=%lld", i ? "|" : "", k, iv);
+            if (n > 0) pos += (size_t)n;
+            if (pos >= cap - 1) break;
+        }
+    }
+    return out;
+}
