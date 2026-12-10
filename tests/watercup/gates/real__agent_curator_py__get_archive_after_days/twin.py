@@ -1,31 +1,31 @@
-"""twin for agent/curator.py:get_archive_after_days."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch217:get_archive_after_days.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/curator.py"
-    PY_FN = "get_archive_after_days"
-    C_FN = "get_archive_after_days"
+    PY_MODULE = 'agent/curator.py'
+    PY_FN = 'get_archive_after_days'
+    C_FN = 'cc217_archive_after_days_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j
+        _o1 = mod._load_config
+        _o2 = mod._warned_bad_values
+        mod._load_config = lambda: _copy.deepcopy(fx.get('config') or {})
+        mod._warned_bad_values = set(tuple(x) for x in (fx.get('warned') or []))
         try:
-            r = self._fn()
-            return str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
+            _r = mod.get_archive_after_days()
+            return f"{_r}|{_j.dumps(sorted([list(x) for x in mod._warned_bad_values]), sort_keys=True)}"
 
+        finally:
+            mod._load_config = _o1
+            mod._warned_bad_values = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

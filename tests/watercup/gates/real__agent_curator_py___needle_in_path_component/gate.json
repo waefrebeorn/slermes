@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_needle_in_path_component",
+  "c_fn": "cc217_needle_in_path_json",
   "py_module": "agent/curator.py",
   "py_fn": "_needle_in_path_component",
   "inputs": [
-    "{\"needle\": \"api\", \"path\": \"references/api-design.md\", \"expected\": \"False\"}"
+    "{\"fx_hex\": \"7b226e6565646c65223a20226f70656e2d77656275692d7365747570222c202270617468223a2022736b696c6c732f6f70656e5f77656275695f73657475702e6d64227d\"}",
+    "{\"fx_hex\": \"7b226e6565646c65223a2022617069222c202270617468223a20227265666572656e6365732f6170692d64657369676e2e6d64227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc217_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config/state-file seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_curator_py___needle_in_path_component"
   ],
-  "note": "PORTED (measured shape). Needle in path component arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Needle in path component arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

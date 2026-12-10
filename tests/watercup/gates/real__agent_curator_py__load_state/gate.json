@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "load_state",
+  "c_fn": "cc217_load_state_json",
   "py_module": "agent/curator.py",
   "py_fn": "load_state",
   "inputs": [
-    "{\"expected\": \"count:7\"}"
+    "{\"fx_hex\": \"7b22657869737473223a20747275652c202273746174655f74657874223a20227b5c227061757365645c223a20747275652c205c2272756e5f636f756e745c223a20332c205c22626f6775735c223a20312c205c225f65787472615c223a20397d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Load state missing-file arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc217_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config/state-file seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Load state missing-file arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

@@ -19465,3 +19465,242 @@ char *cc216_re_register_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch217: curator getters/state/needle ---- */
+
+static int cc217_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc217_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc217_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc217_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* int(str) mirror: optional ws/sign/digits/underscores; returns 0 on failure */
+static int cc217_py_int(const json_t *v, long long *out) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1 : 0; return 1; }
+    if (v->type == JSON_NUMBER) { *out = (long long)v->num_val; return 1; }
+    if (v->type != JSON_STRING || !v->str_val) return 0;
+    const char *s = v->str_val;
+    while (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+    size_t len = strlen(s);
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 ||
+                       s[len - 1] == 13 || s[len - 1] == 11 || s[len - 1] == 12)) len--;
+    char buf[256];
+    if (len >= sizeof buf || len == 0) return 0;
+    memcpy(buf, s, len);
+    buf[len] = 0;
+    size_t i = 0;
+    int neg = 0;
+    if (buf[i] == '+' || buf[i] == '-') { neg = buf[i] == '-'; i++; }
+    if (!buf[i]) return 0;
+    long long val = 0;
+    int digits = 0;
+    int prev_digit = 0;
+    for (; buf[i]; i++) {
+        if (buf[i] >= '0' && buf[i] <= '9') {
+            val = val * 10 + (buf[i] - '0');
+            digits++;
+            prev_digit = 1;
+        } else if (buf[i] == '_') {
+            if (!prev_digit) return 0;
+            if (!buf[i + 1] || buf[i + 1] < '0' || buf[i + 1] > '9') return 0;
+            prev_digit = 0;
+        } else {
+            return 0;
+        }
+    }
+    if (!digits) return 0;
+    *out = neg ? -val : val;
+    return 1;
+}
+
+static int cc217_py_float(const json_t *v, double *out) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
+    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
+    if (v->type != JSON_STRING || !v->str_val) return 0;
+    char *end = NULL;
+    double d = strtod(v->str_val, &end);
+    if (end == v->str_val) return 0;
+    while (*end == ' ' || *end == 9 || *end == 10 || *end == 13) end++;
+    if (*end != 0) return 0;
+    *out = d;
+    return 1;
+}
+
+static char *cc217_bounded(const json_t *fx, const char *key, long long dflt) {
+    const json_t *cfg = json_obj_get(fx, "config");
+    const json_t *v = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, key) : NULL;
+    long long value = dflt;
+    int ok = v ? cc217_py_int(v, &value) : cc217_py_int(json_number((double)dflt), &value);
+    if (!ok) value = dflt;
+    /* warned set render: fx.warned [[key, value], ...] tuples */
+    json_t *warned = json_array();
+    const json_t *w = json_obj_get(fx, "warned");
+    if (w && w->type == JSON_ARRAY) {
+        for (size_t i = 0; i < w->c.count; i++) json_array_append(warned, json_copy(w->c.items[i]));
+    }
+    long long result = value;
+    if (value < 1) {
+        int seen = 0;
+        for (size_t i = 0; i < warned->c.count; i++) {
+            const json_t *pair = warned->c.items[i];
+            if (pair && pair->type == JSON_ARRAY && pair->c.count >= 2 &&
+                strcmp(cc217_str_or_empty(pair->c.items[0]), key) == 0 &&
+                pair->c.items[1]->type == JSON_NUMBER &&
+                (long long)pair->c.items[1]->num_val == value) seen = 1;
+        }
+        if (!seen) {
+            json_t *pair = json_array();
+            json_array_append(pair, json_string(key));
+            json_array_append(pair, json_number((double)value));
+            json_array_append(warned, pair);
+        }
+        result = dflt;
+    }
+    char *wr = cc217_render_any(warned);
+    json_free(warned);
+    char *out = (char *)malloc(strlen(wr) + 32);
+    if (!out) { free(wr); return strdup(""); }
+    sprintf(out, "%lld|%s", result, wr);
+    free(wr);
+    return out;
+}
+
+/* PoP: cc217_interval_hours_json @ get_interval_hours fx={config:{}, warned:[[]]} */
+char *cc217_interval_hours_json(const json_t *fx) {
+    return cc217_bounded(fx, "interval_hours", 168);
+}
+
+/* PoP: cc217_stale_after_days_json @ get_stale_after_days */
+char *cc217_stale_after_days_json(const json_t *fx) {
+    return cc217_bounded(fx, "stale_after_days", 14);
+}
+
+/* PoP: cc217_archive_after_days_json @ get_archive_after_days */
+char *cc217_archive_after_days_json(const json_t *fx) {
+    return cc217_bounded(fx, "archive_after_days", 30);
+}
+
+/* PoP: cc217_min_idle_hours_json @ get_min_idle_hours
+ * fx = {config:{}} -> float render */
+char *cc217_min_idle_hours_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "config");
+    const json_t *v = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, "min_idle_hours") : NULL;
+    double d = 2.0;
+    if (v) {
+        double got;
+        if (cc217_py_float(v, &got)) d = got;
+    }
+    char buf[64];
+    long long iv = (long long)d;
+    if (d == (double)iv && d > -1.0e15 && d < 1.0e15) {
+        snprintf(buf, sizeof buf, "%lld.0", iv);
+    } else {
+        snprintf(buf, sizeof buf, "%.17g", d);
+    }
+    return strdup(buf);
+}
+
+/* PoP: cc217_get_consolidate_json @ get_consolidate fx={config:{}} */
+char *cc217_get_consolidate_json(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "config");
+    const json_t *v = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, "consolidate") : NULL;
+    int val = v ? cc217_truthy(v) : 0;
+    return strdup(val ? "True" : "False");
+}
+
+/* PoP: cc217_needle_in_path_json @ _needle_in_path_component
+ * fx = {needle:any, path:str} */
+char *cc217_needle_in_path_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "needle");
+    if (!nv || nv->type != JSON_STRING || !nv->str_val) return strdup("ERROR:AttributeError");
+    const char *path = cc217_str_or_empty(json_obj_get(fx, "path"));
+    char norm_n[4096];
+    size_t nn = strlen(nv->str_val);
+    if (nn >= sizeof norm_n) nn = sizeof norm_n - 1;
+    for (size_t i = 0; i < nn; i++) norm_n[i] = nv->str_val[i] == '-' ? '_' : nv->str_val[i];
+    norm_n[nn] = 0;
+    char pbuf[8192];
+    size_t pl = strlen(path);
+    if (pl >= sizeof pbuf) pl = sizeof pbuf - 1;
+    for (size_t i = 0; i < pl; i++) pbuf[i] = path[i] == '\\' ? '/' : path[i];
+    pbuf[pl] = 0;
+    char *save = NULL;
+    char *tok = strtok_r(pbuf, "/", &save);
+    while (tok) {
+        if (tok[0]) {
+            char stem[4096];
+            const char *dot = strrchr(tok, '.');
+            size_t sl = dot ? (size_t)(dot - tok) : strlen(tok);
+            if (sl >= sizeof stem) sl = sizeof stem - 1;
+            for (size_t i = 0; i < sl; i++) stem[i] = tok[i] == '-' ? '_' : tok[i];
+            stem[sl] = 0;
+            if (strcmp(stem, norm_n) == 0) return strdup("True");
+        }
+        tok = strtok_r(NULL, "/", &save);
+    }
+    return strdup("False");
+}
+
+/* PoP: cc217_load_state_json @ load_state
+ * fx = {exists:bool, state_text:str} (_state_file seam) */
+char *cc217_load_state_json(const json_t *fx) {
+    json_t *base = json_object();
+    json_set(base, "last_run_at", json_null());
+    json_set(base, "last_run_duration_seconds", json_null());
+    json_set(base, "last_run_summary", json_null());
+    json_set(base, "last_run_summary_shown_at", json_null());
+    json_set(base, "last_report_path", json_null());
+    json_set(base, "paused", json_bool(0));
+    json_set(base, "run_count", json_number(0));
+    if (!cc217_bool_field(fx, "exists")) return cc217_render_any(base);
+    json_t *data = json_parse(cc217_str_or_empty(json_obj_get(fx, "state_text")), NULL);
+    if (!data || data->type != JSON_OBJECT) {
+        if (data) json_free(data);
+        return cc217_render_any(base);
+    }
+    for (size_t i = 0; i < data->c.count; i++) {
+        const char *k = data->c.keys[i];
+        if (json_obj_get(base, k) || k[0] == '_') {
+            json_set(base, k, json_copy(data->c.items[i]));
+        }
+    }
+    json_free(data);
+    char *r = cc217_render_any(base);
+    json_free(base);
+    return r;
+}
+
+/* PoP: cc217_set_paused_json @ set_paused
+ * fx = {paused:bool, state:{...}} (load_state/save_state seams) -> saved dumps */
+char *cc217_set_paused_json(const json_t *fx) {
+    json_t *out = json_copy(json_obj_get(fx, "state"));
+    if (!out) out = json_object();
+    json_set(out, "paused", json_bool(cc217_bool_field(fx, "paused") ? 1 : 0));
+    char *r = cc217_render_any(out);
+    json_free(out);
+    return r;
+}
