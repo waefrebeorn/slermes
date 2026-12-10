@@ -2363,3 +2363,124 @@ char *auth58_resolve_custom_provider_input_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch59: zai endpoint probe + provider picking ---- */
+
+/* python str(v or "") for one error-code fixture value */
+static void auth59_code_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) return;
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { if (v->bool_val) snprintf(out, cap, "True"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d == 0.0) return;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -9.0e15 && d < 9.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+}
+
+/* PoP: auth59_probe_single_zai_json @ hermes_cli/auth_zai_kimi.py:_probe_single_zai_endpoint
+ * fx = {api_key, ep_id, base_url, label, models:[str],
+ *       responses:[{status_code, error_code, not_json, raise}]} */
+char *auth59_probe_single_zai_json(const json_t *fx) {
+    const char *ep_id = auth54_fx_str(fx, "ep_id");
+    const char *base = auth54_fx_str(fx, "base_url");
+    const char *label = auth54_fx_str(fx, "label");
+    const json_t *models = json_obj_get(fx, "models");
+    const json_t *resps = json_obj_get(fx, "responses");
+    int transient = 0;
+    if (models && models->type == JSON_ARRAY) {
+        for (size_t i = 0; i < models->c.count; i++) {
+            const json_t *mv = models->c.items[i];
+            const char *model = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+            const json_t *resp = (resps && resps->type == JSON_ARRAY && i < resps->c.count) ? resps->c.items[i] : NULL;
+            const json_t *rv = resp ? json_obj_get(resp, "raise") : NULL;
+            if (rv && rv->type == JSON_BOOL && rv->bool_val) { transient = 1; continue; }
+            const json_t *sv = resp ? json_obj_get(resp, "status_code") : NULL;
+            long status = (sv && sv->type == JSON_NUMBER) ? (long)sv->num_val : 0;
+            if (status == 200) {
+                size_t need = strlen(ep_id) + strlen(base) + strlen(model) + strlen(label) + 16;
+                char *out = (char *)malloc(need);
+                if (!out) return strdup("");
+                snprintf(out, need, "%s|%s|%s|%s|False", ep_id, base, model, label);
+                return out;
+            }
+            if (status >= 500 || status == 408) transient = 1;
+            else if (status == 429) {
+                const json_t *nj = resp ? json_obj_get(resp, "not_json") : NULL;
+                char code[128];
+                if (nj && nj->type == JSON_BOOL && nj->bool_val) code[0] = 0;
+                else auth59_code_str(code, sizeof code, resp ? json_obj_get(resp, "error_code") : NULL);
+                if (strcmp(code, "1113") != 0) transient = 1;
+            }
+        }
+    }
+    return strdup(transient ? "None|True" : "None|False");
+}
+
+static void auth59_strip_lower(char *out, size_t cap, const char *s) {
+    size_t len = strlen(s);
+    size_t a = 0;
+    while (a < len && auth51_is_ws((unsigned char)s[a])) a++;
+    while (len > a && auth51_is_ws((unsigned char)s[len - 1])) len--;
+    size_t p = 0;
+    for (size_t i = a; i < len && p + 1 < cap; i++) {
+        char c = s[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        out[p++] = c;
+    }
+    out[p] = 0;
+}
+
+static const char *auth59_map_get_str(const json_t *m, const char *k) {
+    const json_t *v = (m && m->type == JSON_OBJECT) ? json_obj_get(m, k) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
+}
+
+static char *auth59_normalize_provider(const json_t *fx, const char *input) {
+    char norm[1024];
+    auth59_strip_lower(norm, sizeof norm, input);
+    const char *b = auth59_map_get_str(json_obj_get(fx, "builtin_map"), norm);
+    if (b && b[0] != 0) return strdup(b);
+    json_t *wrap = json_object();
+    json_set(wrap, "raw", json_string(norm));
+    const json_t *en = json_obj_get(fx, "entries");
+    if (en) json_set(wrap, "entries", json_copy(en));
+    char *cust = auth58_resolve_custom_provider_input_json(wrap);
+    json_free(wrap);
+    if (cust && strcmp(cust, "None") != 0 && cust[0] != 0) return cust;
+    free(cust);
+    const char *al = auth59_map_get_str(json_obj_get(fx, "aliases"), norm);
+    if (al && al[0] != 0) return strdup(al);
+    return strdup(norm);
+}
+
+/* PoP: auth59_pick_provider_json @ hermes_cli/auth_commands.py:_pick_provider
+ * fx = {raw:str|null, prefer_stored_pool:bool, builtin_map:{}, aliases:{},
+ *       entries:[...], stored_keys:[str]} */
+char *auth59_pick_provider_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "raw");
+    if (!rv || rv->type == JSON_NULL || rv->type != JSON_STRING || !rv->str_val) {
+        return strdup("ERROR:SystemExit");
+    }
+    const char *raw = rv->str_val;
+    const json_t *pv = json_obj_get(fx, "prefer_stored_pool");
+    if (pv && pv->type == JSON_BOOL && pv->bool_val) {
+        char wanted[1024];
+        auth59_strip_lower(wanted, sizeof wanted, raw);
+        const json_t *keys = json_obj_get(fx, "stored_keys");
+        if (keys && keys->type == JSON_ARRAY) {
+            for (size_t i = 0; i < keys->c.count; i++) {
+                const json_t *kv = keys->c.items[i];
+                if (!kv || kv->type != JSON_STRING || !kv->str_val) continue;
+                char cand[1024];
+                auth59_strip_lower(cand, sizeof cand, kv->str_val);
+                if (strcmp(cand, wanted) == 0) return strdup(kv->str_val);
+            }
+        }
+    }
+    return auth59_normalize_provider(fx, raw);
+}

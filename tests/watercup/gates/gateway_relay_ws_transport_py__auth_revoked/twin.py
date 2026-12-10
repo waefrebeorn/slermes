@@ -1,15 +1,22 @@
-"""twin for gateway/relay/ws_transport.py:auth_revoked (thin: shared runtime, cross-OS)."""
+'''twin for batch59:WebSocketRelayTransport.auth_revoked.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/relay/ws_transport.py"
-    PY_FN = "auth_revoked"
-    C_FN = "gateway_relay_ws_transport_auth_revoked"
+    PY_MODULE = 'gateway/relay/ws_transport.py'
+    PY_FN = 'WebSocketRelayTransport.auth_revoked'
+    C_FN = 'gz59_auth_revoked_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        obj = mod.WebSocketRelayTransport.__new__(mod.WebSocketRelayTransport)
+        obj._auth_revoked = bool(fx.get('revoked'))
+        return obj.auth_revoked
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

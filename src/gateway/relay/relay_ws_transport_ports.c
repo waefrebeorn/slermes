@@ -11,6 +11,7 @@
 #include <stdbool.h>
 #include <ctype.h>
 #include <unistd.h>
+#include "hermes_json.h"
 
 /* Real relay WebSocket transport (port_gateway_relay_ws_transport.c). */
 typedef struct ws_transport ws_transport_t;
@@ -210,4 +211,13 @@ double wst_env_disconnect_budget_s(void) {
         if (end != raw && val >= 0) budget = val;
     }
     return budget;
+}
+
+/* ---- batch59: relay transport auth_revoked ---- */
+
+/* PoP: gz59_auth_revoked_json @ gateway/relay/ws_transport.py:WebSocketRelayTransport.auth_revoked
+ * fx = {revoked: bool} */
+char *gz59_auth_revoked_json(const json_t *fx) {
+    const json_t *v = fx ? json_obj_get(fx, "revoked") : NULL;
+    return strdup(v && v->type == JSON_BOOL && v->bool_val ? "True" : "False");
 }
