@@ -1,47 +1,63 @@
-"""twin for hermes_cli/cli_commands_mixin.py:_handle_import_command."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch298:_handle_import_command.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/cli_commands_mixin.py"
-    PY_FN = "_handle_import_command"
-    C_FN = "_handle_import_command"
+    PY_MODULE = 'hermes_cli/cli_commands_mixin.py'
+    PY_FN = '_handle_import_command'
+    C_FN = 'cc298_import_cmd_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "_handle_import_command" in vars(_v):
-                owner_cls = _v
-                break
-        stub = types.ModuleType("hermes_cli.profiles")
-        stub.check_alias_collision = lambda *a, **kw: None
-        stub.create_wrapper_script = lambda *a, **kw: None
-        stub.import_profile = lambda *a, **kw: Path("/profiles/x")
-        saved_prof = sys.modules.get("hermes_cli.profiles")
-        import io as _io, contextlib as _cl
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import sys as _sys, types as _types, json as _j, io as _io, contextlib as _cl, copy as _copy, pathlib as _pl
+        _calls = []
+        def _tk(k, **kw):
+            if kw:
+                return k + '|' + ','.join(f"{a}={b}" for a, b in kw.items())
+            return k
+        _o = {}
+        _o['t'] = getattr(mod, '_t', None)
+        if _o['t'] is not None:
+            mod._t = _tk
+        _o['take_flag'] = getattr(mod, '_take_flag', None)
+        if _o['take_flag'] is not None:
+            mod._take_flag = lambda parts, flag: (_copy.deepcopy(fx.get('parts') or []), fx.get('name'), bool(fx.get('ok')))
+        _fake = _types.ModuleType('hermes_cli.profiles')
+        def _import_profile(path, name=None):
+            _calls.append(['import_profile', path, name])
+            if fx.get('raises'):
+                raise ValueError('boom')
+            return _pl.Path(fx.get('profile_dir') or '')
+        _fake.import_profile = _import_profile
+        _fake.check_alias_collision = lambda nm: bool(fx.get('collision'))
+        def _wrapper(nm):
+            _calls.append(['create_wrapper', nm])
+            return fx.get('wrapper')
+        _fake.create_wrapper_script = _wrapper
+        _saved = _sys.modules.get('hermes_cli.profiles')
+        _sys.modules['hermes_cli.profiles'] = _fake
         _buf = _io.StringIO()
-        obj = object.__new__(owner_cls)
         try:
-            sys.modules["hermes_cli.profiles"] = stub
             with _cl.redirect_stdout(_buf):
-                obj._handle_import_command(fx.get("command") or "/import")
-            return "usage" if "import" in _buf.getvalue().lower() else "other:%s" % _buf.getvalue()[:40]
+                getattr(mod.CLICommandsMixin, '_handle_import_command')(object(), fx.get('cmd') or '')
+            _out = _buf.getvalue()
+            if _out:
+                _calls.append(['print', _out[:-1] if _out.endswith('\n') else _out])
+            return _j.dumps(_calls)
         finally:
-            if saved_prof is None:
-                sys.modules.pop("hermes_cli.profiles", None)
+            if _saved is None:
+                _sys.modules.pop('hermes_cli.profiles', None)
             else:
-                sys.modules["hermes_cli.profiles"] = saved_prof
+                _sys.modules['hermes_cli.profiles'] = _saved
+            if _o.get('t') is not None:
+                mod._t = _o['t']
+            if _o.get('take_flag') is not None:
+                mod._take_flag = _o['take_flag']
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

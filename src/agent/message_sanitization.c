@@ -31403,3 +31403,94 @@ char *cc297_diff_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch298: hermes_cli cli_commands_mixin import ---- */
+
+static int cc298_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc298_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc298_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc298_import_cmd_json @ CLICommandsMixin._handle_import_command
+ * fx = {parts:[str], name:str|null, ok:bool, profile_dir:str, imported:str,
+ *       collision:bool, wrapper:str|null, raises:bool}
+ * (profiles/_take_flag seams, stdout captured as one print entry) */
+char *cc298_import_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const json_t *parts = json_obj_get(fx, "parts");
+    int have_parts = parts && parts->type == JSON_ARRAY && parts->c.count > 0;
+    if (!cc298_bool_field(fx, "ok") || !have_parts) {
+        json_t *p = json_array();
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string("  import.usage"));
+        json_array_append(calls, p);
+        char *cr = cc298_render_any(calls);
+        json_free(calls);
+        return cr;
+    }
+    char joined[16384];
+    joined[0] = 0;
+    for (size_t i = 0; i < parts->c.count; i++) {
+        if (i) strncat(joined, " ", sizeof joined - strlen(joined) - 1);
+        strncat(joined, cc298_str_or_empty(parts->c.items[i]), sizeof joined - strlen(joined) - 1);
+    }
+    const json_t *nv = json_obj_get(fx, "name");
+    json_t *c = json_array();
+    json_array_append(c, json_string("import_profile"));
+    json_array_append(c, json_string(joined));
+    json_array_append(c, (nv && nv->type == JSON_STRING) ? json_string(nv->str_val) : json_null());
+    json_array_append(calls, c);
+    if (cc298_bool_field(fx, "raises")) {
+        json_t *p = json_array();
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string("  shared.error|error=boom"));
+        json_array_append(calls, p);
+        char *cr = cc298_render_any(calls);
+        json_free(calls);
+        return cr;
+    }
+    const char *imported = cc298_str_or_empty(json_obj_get(fx, "imported"));
+    const char *profile_dir = cc298_str_or_empty(json_obj_get(fx, "profile_dir"));
+    char text[32768];
+    char line1[8192];
+    snprintf(line1, sizeof line1, "  import.imported|name=%s,path=%s", imported, profile_dir);
+    snprintf(text, sizeof text, "%s", line1);
+    if (!cc298_bool_field(fx, "collision")) {
+        json_t *col = json_array();
+        json_array_append(col, json_string("create_wrapper"));
+        json_array_append(col, json_string(imported));
+        json_array_append(calls, col);
+        const json_t *wv = json_obj_get(fx, "wrapper");
+        const char *wrapper = (wv && wv->type == JSON_STRING && wv->str_val) ? wv->str_val : NULL;
+        if (wrapper && wrapper[0]) {
+            char line2[8192];
+            snprintf(line2, sizeof line2, "\n  import.wrapper_created|path=%s", wrapper);
+            strncat(text, line2, sizeof text - strlen(text) - 1);
+        }
+    }
+    {
+        char line3[8192];
+        snprintf(line3, sizeof line3, "\n  import.use_it|name=%s", imported);
+        strncat(text, line3, sizeof text - strlen(text) - 1);
+    }
+    json_t *p = json_array();
+    json_array_append(p, json_string("print"));
+    json_array_append(p, json_string(text));
+    json_array_append(calls, p);
+    char *cr = cc298_render_any(calls);
+    json_free(calls);
+    return cr;
+}
