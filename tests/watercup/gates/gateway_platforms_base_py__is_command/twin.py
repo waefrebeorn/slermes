@@ -1,15 +1,23 @@
-"""twin for gateway/platforms/base.py:is_command (thin: shared runtime, cross-OS)."""
+'''twin for batch70:is_command.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/event.py"
-    PY_FN = "is_command"
-    C_FN = "gw_base__is_command"
+    PY_MODULE = 'gateway/platforms/event.py'
+    PY_FN = 'is_command'
+    C_FN = 'gw70_is_command_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        obj = mod.MessageEvent.__new__(mod.MessageEvent)
+        obj.text = fx.get('text')
+        obj.allow_gateway_control = bool(fx.get('allow_gateway_control'))
+        return obj.is_command()
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

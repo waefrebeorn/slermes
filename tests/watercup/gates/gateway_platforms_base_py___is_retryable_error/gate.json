@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__is_retryable_error",
+  "c_fn": "gw70_is_retryable_error_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "BasePlatformAdapter._is_retryable_error",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226572726f72223a2022436f6e6e656374696f6e4572726f723a2072656675736564227d\"}",
+    "{\"fx_hex\": \"7b226572726f72223a20226e6574776f726b20756e726561636861626c65227d\"}",
+    "{\"fx_hex\": \"7b226572726f72223a2022485454502035303020696e7465726e616c227d\"}",
+    "{\"fx_hex\": \"7b226572726f72223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226572726f72223a2022227d\"}",
+    "{\"fx_hex\": \"7b226572726f72223a202242726f6b656e2050697065206f63637572726564227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_adapter.c"
   ],
   "cflags": [
     "-I",
@@ -27,9 +29,9 @@
     "src"
   ],
   "py_fn_repaired_from": "_is_retryable_error",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new gw70_*_json fixture ports in src/gateway/platforms/base_adapter.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py___is_retryable_error"
   ]

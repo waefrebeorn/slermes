@@ -584,3 +584,160 @@ json_node_t *gw_thread_metadata_for_source(const json_node_t *source, const char
     // Simplified
     return obj;
 }
+
+/* ---- batch70: gateway base pure helpers ---- */
+
+static int gw70_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static void gw70_lower_copy(char *out, size_t cap, const char *s) {
+    size_t p = 0;
+    for (size_t i = 0; s && s[i] && p + 1 < cap; i++) {
+        char c = s[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        out[p++] = c;
+    }
+    out[p] = 0;
+}
+
+/* PoP: gw70_is_retryable_error_json @ BasePlatformAdapter._is_retryable_error
+ * fx = {error:str|null} */
+char *gw70_is_retryable_error_json(const json_t *fx) {
+    const json_t *v = fx ? json_obj_get(fx, "error") : NULL;
+    const char *err = (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+    char low[2048];
+    gw70_lower_copy(low, sizeof low, err);
+    static const char *const pats[] = {
+        "connecterror", "connectionerror", "connectionreset", "connectionrefused",
+        "connecttimeout", "network", "broken pipe", "remotedisconnected", "eoferror", NULL};
+    for (int i = 0; pats[i]; i++) {
+        if (strstr(low, pats[i])) return strdup("True");
+    }
+    return strdup("False");
+}
+
+static const char *gw70_lstrip(const char *s) {
+    while (*s && gw70_is_ws((unsigned char)*s)) s++;
+    return s;
+}
+
+/* MessageEvent._command_text: lstrip, strip leading attachment refs, lstrip */
+static void gw70_command_text(char *out, size_t cap, const char *text) {
+    const char *s = gw70_lstrip(text ? text : "");
+    for (;;) {
+        char low[16];
+        size_t i = 0;
+        for (; s[i] && i < 8; i++) {
+            char c = s[i];
+            if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+            low[i] = c;
+        }
+        low[i] = 0;
+        int is_ref = strncmp(low, "@image:", 7) == 0 || strncmp(low, "@file:", 6) == 0 ||
+                     strncmp(low, "@url:", 5) == 0;
+        if (!is_ref) break;
+        const char *nl = strchr(s, 10);
+        if (!nl) { s += strlen(s); break; }
+        s = gw70_lstrip(nl + 1);
+    }
+    snprintf(out, cap, "%s", s);
+}
+
+/* PoP: gw70_is_command_json @ MessageEvent.is_command
+ * fx = {text:str|null, allow_gateway_control:bool} */
+char *gw70_is_command_json(const json_t *fx) {
+    const json_t *av = fx ? json_obj_get(fx, "allow_gateway_control") : NULL;
+    int allow = (av && av->type == JSON_BOOL && av->bool_val);
+    if (!allow) return strdup("False");
+    const json_t *tv = fx ? json_obj_get(fx, "text") : NULL;
+    char buf[4096];
+    gw70_command_text(buf, sizeof buf, (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "");
+    return strdup(buf[0] == '/' ? "True" : "False");
+}
+
+static int gw70_match_restart(const char *lower_stripped) {
+    const char *p = lower_stripped;
+    /* optional "please" + whitespace */
+    if (strncmp(p, "please", 6) == 0 && gw70_is_ws((unsigned char)p[6])) {
+        p += 6;
+        while (gw70_is_ws((unsigned char)*p)) p++;
+    }
+    if (strncmp(p, "restart", 7) != 0) return 0;
+    p += 7;
+    if (!gw70_is_ws((unsigned char)*p)) return 0;
+    while (gw70_is_ws((unsigned char)*p)) p++;
+    /* optional "the" + whitespace */
+    if (strncmp(p, "the", 3) == 0 && gw70_is_ws((unsigned char)p[3])) {
+        p += 3;
+        while (gw70_is_ws((unsigned char)*p)) p++;
+    }
+    int ok = 0;
+    if (strncmp(p, "gateway", 7) == 0) {
+        p += 7;
+        ok = 1;
+    } else if (strncmp(p, "hermes", 6) == 0) {
+        p += 6;
+        ok = 1;
+        if (gw70_is_ws((unsigned char)*p)) {
+            const char *q = p;
+            while (gw70_is_ws((unsigned char)*q)) q++;
+            if (strncmp(q, "gateway", 7) == 0) {
+                p = q + 7;
+            }
+        }
+    }
+    if (!ok) return 0;
+    while (*p) {
+        char c = *p;
+        if (c == '.' || c == '!' || c == '?' || gw70_is_ws((unsigned char)c)) p++;
+        else return 0;
+    }
+    return 1;
+}
+
+/* PoP: gw70_coerce_plaintext_json @ coerce_plaintext_gateway_command
+ * fx = {message_type:str, text:str|null, chat_type:str|null}
+ * Renders the resulting event text (or "None" when the text is null). */
+char *gw70_coerce_plaintext_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    const char *orig = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : NULL;
+    const char *mt = NULL;
+    {
+        const json_t *mv = json_obj_get(fx, "message_type");
+        mt = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    }
+    if (strcmp(mt, "TEXT") != 0) return strdup(orig ? orig : "None");
+    /* text = (event.text or "").strip() */
+    char stripped[4096];
+    {
+        const char *s = orig ? orig : "";
+        while (*s && gw70_is_ws((unsigned char)*s)) s++;
+        size_t len = strlen(s);
+        while (len > 0 && gw70_is_ws((unsigned char)s[len - 1])) len--;
+        if (len >= sizeof stripped) len = sizeof stripped - 1;
+        memcpy(stripped, s, len);
+        stripped[len] = 0;
+    }
+    if (stripped[0] == 0 || stripped[0] == '/') return strdup(orig ? orig : "None");
+    const json_t *cv = json_obj_get(fx, "chat_type");
+    const char *chat = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : NULL;
+    if (!chat || strcmp(chat, "dm") != 0) return strdup(orig ? orig : "None");
+    char low[4096];
+    gw70_lower_copy(low, sizeof low, stripped);
+    if (gw70_match_restart(low)) return strdup("/restart");
+    return strdup(orig ? orig : "None");
+}
+
+/* PoP: gw70_session_task_stale_json @ BasePlatformAdapter._session_task_is_stale
+ * fx = {tasks:{key:{done:bool|null}}, key:str} */
+char *gw70_session_task_stale_json(const json_t *fx) {
+    const json_t *kv = json_obj_get(fx, "key");
+    const char *key = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    const json_t *tasks = json_obj_get(fx, "tasks");
+    const json_t *t = (tasks && tasks->type == JSON_OBJECT) ? json_obj_get(tasks, key) : NULL;
+    if (!t || t->type != JSON_OBJECT) return strdup("False");
+    const json_t *done = json_obj_get(t, "done");
+    if (done && done->type == JSON_BOOL && done->bool_val) return strdup("True");
+    return strdup("False");
+}

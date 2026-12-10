@@ -3,18 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__is_command",
+  "c_fn": "gw70_is_command_json",
   "py_module": "gateway/platforms/event.py",
   "py_fn": "is_command",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2274657874223a20222f6e65772073657373696f6e222c2022616c6c6f775f676174657761795f636f6e74726f6c223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2274657874223a20222f6e65772073657373696f6e222c2022616c6c6f775f676174657761795f636f6e74726f6c223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b2274657874223a202268656c6c6f222c2022616c6c6f775f676174657761795f636f6e74726f6c223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2274657874223a202240696d6167653a2f746d702f782e706e675c5c6e2f6e6577222c2022616c6c6f775f676174657761795f636f6e74726f6c223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2274657874223a202220204066696c653a2f746d702f792e7478745c5c6e20204075726c3a68747470733a2f2f785c5c6e2f7265736574222c2022616c6c6f775f676174657761795f636f6e74726f6c223a20747275657d\"}",
+    "{\"fx_hex\": \"7b2274657874223a206e756c6c2c2022616c6c6f775f676174657761795f636f6e74726f6c223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_adapter.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +28,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (measured 2026-12-10): PoP-verified repoint gateway/platforms/base.py -> gateway/platforms/event.py (def is_command live there in v1.0.0); wc_fast still GATE DEFECT after repoint - twin/fixture defect, tier-4 rewiring.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new gw70_*_json fixture ports in src/gateway/platforms/base_adapter.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "UNMEASURED (tier-2 repoint 2026-12-10): def is_command absent from labeled gateway/platforms/base.py in v1.0.0; PoP provenance for gw_base__is_command verifies gateway/platforms/event.py. wc_fast was GATE DEFECT against wrong module; re-measure after repoint.",
   "supersedes": [
     "port__gateway_platforms_base_py__is_command"

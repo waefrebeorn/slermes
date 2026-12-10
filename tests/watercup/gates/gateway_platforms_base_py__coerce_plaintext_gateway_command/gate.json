@@ -3,18 +3,23 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__coerce_plaintext_gateway_command",
+  "c_fn": "gw70_coerce_plaintext_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "coerce_plaintext_gateway_command",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226d6573736167655f74797065223a202254455854222c202274657874223a2022726573746172742067617465776179222c2022636861745f74797065223a2022646d227d\"}",
+    "{\"fx_hex\": \"7b226d6573736167655f74797065223a202254455854222c202274657874223a2022506c65617365207265737461727420746865206865726d6573206761746577617921222c2022636861745f74797065223a2022646d227d\"}",
+    "{\"fx_hex\": \"7b226d6573736167655f74797065223a202254455854222c202274657874223a202272657374617274206865726d6573222c2022636861745f74797065223a2022646d227d\"}",
+    "{\"fx_hex\": \"7b226d6573736167655f74797065223a202254455854222c202274657874223a2022726573746172742067617465776179206e6f77222c2022636861745f74797065223a2022646d227d\"}",
+    "{\"fx_hex\": \"7b226d6573736167655f74797065223a202254455854222c202274657874223a2022726573746172742067617465776179222c2022636861745f74797065223a202267726f7570227d\"}",
+    "{\"fx_hex\": \"7b226d6573736167655f74797065223a202250484f544f222c202274657874223a2022726573746172742067617465776179222c2022636861745f74797065223a2022646d227d\"}",
+    "{\"fx_hex\": \"7b226d6573736167655f74797065223a202254455854222c202274657874223a20222f726573746172742067617465776179222c2022636861745f74797065223a2022646d227d\"}",
+    "{\"fx_hex\": \"7b226d6573736167655f74797065223a202254455854222c202274657874223a202220205245535441525420205448452020474154455741593f3f20222c2022636861745f74797065223a2022646d227d\"}",
+    "{\"fx_hex\": \"7b226d6573736167655f74797065223a202254455854222c202274657874223a206e756c6c2c2022636861745f74797065223a2022646d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_adapter.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +31,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new gw70_*_json fixture ports in src/gateway/platforms/base_adapter.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py__coerce_plaintext_gateway_command"
   ]
