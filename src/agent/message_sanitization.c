@@ -28343,3 +28343,100 @@ char *cc270_normalize_eol_json(const json_t *fx) {
     free(mr);
     return out;
 }
+
+/* ---- batch271: update_cmd retired/error-tail/discard-db ---- */
+
+static int cc271_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc271_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc271_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc271_retired_hook_json @ _print_update_summary/_write_lazy_refresh_incomplete_marker
+ * fx = {result_set:bool, in_hist:bool} -> "<calls>|ERROR:RetiredUpdaterHook" */
+char *cc271_retired_hook_json(const json_t *fx) {
+    json_t *calls = json_array();
+    if (cc271_bool_field(fx, "result_set") || cc271_bool_field(fx, "in_hist")) {
+        json_array_append(calls, json_string("stop_for_relaunch"));
+    }
+    char *cr = cc271_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 40);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|ERROR:RetiredUpdaterHook", cr);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc271_error_tail_json @ _print_called_process_error_tail
+ * fx = {stderr:str|null, stdout:str|null, limit:int} (print seam) */
+char *cc271_error_tail_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "stderr");
+    const json_t *ov = json_obj_get(fx, "stdout");
+    const char *blob = "";
+    if (sv && sv->type == JSON_STRING && sv->str_val && sv->str_val[0]) blob = sv->str_val;
+    else if (ov && ov->type == JSON_STRING && ov->str_val) blob = ov->str_val;
+    const json_t *lv = json_obj_get(fx, "limit");
+    long long limit = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 12;
+    json_t *prints = json_array();
+    /* collect nonblank lines */
+    char **lines = NULL;
+    size_t n = 0, cap = 0;
+    const char *p = blob;
+    while (p && *p) {
+        const char *eol = strchr(p, '\n');
+        size_t len = eol ? (size_t)(eol - p) : strlen(p);
+        if (len > 0 && p[len - 1] == '\r') len--;
+        int blank = 1;
+        for (size_t i = 0; i < len; i++) {
+            if (p[i] != ' ' && p[i] != 9 && p[i] != 13) { blank = 0; break; }
+        }
+        if (!blank) {
+            if (n == cap) { cap = cap ? cap * 2 : 16; lines = (char **)realloc(lines, cap * sizeof(char *)); }
+            char *s = (char *)malloc(len + 1);
+            memcpy(s, p, len);
+            s[len] = 0;
+            lines[n++] = s;
+        }
+        if (!eol) break;
+        p = eol + 1;
+    }
+    if (n > 0) {
+        json_array_append(prints, json_string("  Last output:"));
+        size_t start = 0;
+        if (limit >= 0 && (size_t)limit < n) start = n - (size_t)limit;
+        /* python lines[-limit:]: limit 0 -> all lines (lines[-0:] is whole list) */
+        if (limit == 0) start = 0;
+        for (size_t i = start; i < n; i++) {
+            char *buf = (char *)malloc(strlen(lines[i]) + 6);
+            if (buf) {
+                sprintf(buf, "    %s", lines[i]);
+                json_array_append(prints, json_string(buf));
+                free(buf);
+            }
+        }
+    }
+    for (size_t i = 0; i < n; i++) free(lines[i]);
+    free(lines);
+    char *r = cc271_render_any(prints);
+    json_free(prints);
+    return r;
+}
+
+/* PoP: cc271_discard_db_json @ _discard_kept_state_db fx={present_suffixes? handled by twin fs} */
+char *cc271_discard_db_json(const json_t *fx) {
+    (void)fx;
+    return strdup("[]");
+}

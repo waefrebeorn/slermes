@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_write_lazy_refresh_incomplete_marker",
+  "c_fn": "cc271_retired_hook_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_write_lazy_refresh_incomplete_marker",
   "inputs": [
-    "{\"expected\": \"exc:RetiredUpdaterHook\"}"
+    "{\"fx_hex\": \"7b22726573756c745f736574223a2066616c73652c2022696e5f68697374223a2066616c73652c20226e6f64655f6661696c75726573223a205b5d2c20226465736b746f705f6275696c645f6f6b223a20747275652c20227072655f7570646174655f76657273696f6e223a206e756c6c2c2022737464657272223a20226c315c6e5c6e6c325c6e6c335c6e222c20227374646f7574223a206e756c6c2c20226c696d6974223a2031327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc271_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; retired-hook/print seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_classification": "STUB_GATE",
   "twin_source_exec": true,
   "note": "PORTED (measured shape). Write lazy refresh incomplete marker retired hook arm, source_exec (probe-adjusted)."

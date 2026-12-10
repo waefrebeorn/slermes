@@ -1,106 +1,42 @@
-"""source_exec twin (never imports hermes_cli/update_cmd.py)."""
-import ast
-import contextlib
-import io
-import json
-import logging as _logging
-import os
-import re
-import shlex
-import subprocess
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch271:_write_lazy_refresh_incomplete_marker.'''
 from watercup_twin_runtime import TwinBase
 
-def _load_fn():
-        import ast as _ast
-        from watercup_paths import quarry_root as _qr
-        _src = (_qr() / 'hermes_cli/update_cmd.py').read_text(encoding="utf-8")
-        _tree = _ast.parse(_src)
-        _defs = {}
-        _assigns = []
-        for _n in _tree.body:
-            if isinstance(_n, (_ast.FunctionDef, _ast.AsyncFunctionDef)):
-                _defs[_n.name] = _n
-            elif isinstance(_n, _ast.Assign):
-                _assigns.append(_n)
-            elif isinstance(_n, _ast.AnnAssign) and isinstance(_n.target, _ast.Name):
-                _assigns.append(_n)
-        _want_defs = set()
-        _want_names = set()
-        _stack = ['_write_lazy_refresh_incomplete_marker']
-        while _stack:
-            _nm = _stack.pop()
-            if _nm in _want_defs or _nm not in _defs:
-                continue
-            _want_defs.add(_nm)
-            for _x in _ast.walk(_defs[_nm]):
-                if isinstance(_x, _ast.Name):
-                    _want_names.add(_x.id)
-                    if _x.id in _defs:
-                        _stack.append(_x.id)
-        for _a in _assigns:
-            _tnames = [_t.id for _t in (_a.targets if isinstance(_a, _ast.Assign) else [_a.target]) if isinstance(_t, _ast.Name)]
-            if any(_tn in _want_names for _tn in _tnames):
-                for _x in _ast.walk(_a):
-                    if isinstance(_x, _ast.Name):
-                        _want_names.add(_x.id)
-                        if _x.id in _defs and _x.id not in _want_defs:
-                            _stack.append(_x.id)
-        while _stack:
-            _nm = _stack.pop()
-            if _nm in _want_defs or _nm not in _defs:
-                continue
-            _want_defs.add(_nm)
-            for _x in _ast.walk(_defs[_nm]):
-                if isinstance(_x, _ast.Name):
-                    _want_names.add(_x.id)
-                    if _x.id in _defs:
-                        _stack.append(_x.id)
-        _ns = {"__name__": "source_exec", "os": os, "re": re, "shlex": shlex, "subprocess": subprocess, "json": json, "sys": sys, "Path": Path, "suppress": contextlib.suppress, "logger": _logging.getLogger("source_exec")}
-        try:
-            _ns["stop_historical_updater"] = __import__("hermes_cli._old_updater", fromlist=["stop_historical_updater"]).stop_historical_updater
-        except Exception:
-            pass
-        _mod_code = _ast.Module(body=[_a for _a in _assigns if any(isinstance(_x, _ast.Name) and _x.id in _want_names for _x in _ast.walk(_a))], type_ignores=[])
-        try:
-            exec(compile(_mod_code, 'hermes_cli/update_cmd.py', "exec"), _ns)
-        except Exception:
-            for _a in _mod_code.body:
-                try:
-                    exec(compile(_ast.Module(body=[_a], type_ignores=[]), 'hermes_cli/update_cmd.py', "exec"), _ns)
-                except Exception:
-                    pass
-        _def_code = _ast.Module(body=[_defs[_nm] for _nm in _defs if _nm in _want_defs], type_ignores=[])
-        exec(compile(_def_code, 'hermes_cli/update_cmd.py', "exec"), _ns)
-        return _ns['_write_lazy_refresh_incomplete_marker']
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
-    PY_FN = "_write_lazy_refresh_incomplete_marker"
-    C_FN = "_write_lazy_refresh_incomplete_marker"
-
-    def __init__(self):
-        self._mod = types.SimpleNamespace()
-        self._fn = _load_fn()
-        self.last_case_errors = []
-        self.last_value_type = None
+    PY_MODULE = 'hermes_cli/update_cmd.py'
+    PY_FN = '_write_lazy_refresh_incomplete_marker'
+    C_FN = 'cc271_retired_hook_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import hermes_cli.old_updater_main as _ou, json as _j
+        _calls = []
+        _o1 = getattr(_ou, '_result', None)
+        _o2 = getattr(_ou, 'in_historical_update', None)
+        _o3 = getattr(_ou, 'stop_for_relaunch', None)
+        _ou._result = 'x' if fx.get('result_set') else None
+        if _o2 is not None:
+            _ou.in_historical_update = lambda: bool(fx.get('in_hist'))
+        if _o3 is not None:
+            _ou.stop_for_relaunch = lambda: _calls.append('stop_for_relaunch')
         try:
-            r = self._fn()
-            return str(r)
-        except BaseException as exc:
-            return "exc:%s" % type(exc).__name__
+            try:
+                mod._write_lazy_refresh_incomplete_marker()
+                _err = 'None'
+            except Exception as e:
+                _err = f"ERROR:{type(e).__name__}"
+            return f"{_j.dumps(_calls)}|{_err}"
+        finally:
+            _ou._result = _o1
+            if _o2 is not None:
+                _ou.in_historical_update = _o2
+            if _o3 is not None:
+                _ou.stop_for_relaunch = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
