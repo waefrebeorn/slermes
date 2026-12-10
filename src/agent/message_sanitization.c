@@ -17141,3 +17141,229 @@ char *cc199_rejection_placement_json(const json_t *fx) {
     free(plow);
     return strdup(result);
 }
+
+/* ---- batch200: bedrock merge/region/is/bearer ---- */
+
+static int cc200_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc200_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc200_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc200_lower_dup(const char *s) {
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[n] = 0;
+    return out;
+}
+
+static char *cc200_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc200_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static int cc200_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc200_merge_model_ids_json @ merge_bedrock_openai_model_ids
+ * fx = {model_ids:any, extra_ids:[str]} (BEDROCK_OPENAI_RESPONSES_MODEL_IDS seam) */
+char *cc200_merge_model_ids_json(const json_t *fx) {
+    const json_t *ids = json_obj_get(fx, "model_ids");
+    json_t *out = json_array();
+    if (ids && ids->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ids->c.count; i++) json_array_append(out, json_copy(ids->c.items[i]));
+    }
+    const json_t *extra = json_obj_get(fx, "extra_ids");
+    if (extra && extra->type == JSON_ARRAY) {
+        for (size_t i = 0; i < extra->c.count; i++) {
+            const json_t *m = extra->c.items[i];
+            char mb[8192];
+            cc200_py_str(mb, sizeof mb, m);
+            char *ml = cc200_lower_dup(mb);
+            int seen = 0;
+            for (size_t j = 0; j < out->c.count; j++) {
+                char ob[8192];
+                /* seen holds str(m).lower() of merged entries (strings in practice) */
+                const json_t *e = out->c.items[j];
+                if (e && e->type == JSON_STRING && e->str_val) {
+                    char *el = cc200_lower_dup(e->str_val);
+                    if (strcmp(el, ml) == 0) seen = 1;
+                    free(el);
+                }
+            }
+            free(ml);
+            if (!seen) json_array_append(out, json_copy(m));
+        }
+    }
+    char *r = cc200_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc200_resolve_region_json @ resolve_bedrock_runtime_region
+ * fx = {config:any|null, disk_config:any, disk_raises:bool, fallback_region:str}
+ * (load_config_readonly/resolve_bedrock_region seams) */
+char *cc200_resolve_region_json(const json_t *fx) {
+    const json_t *config = json_obj_get(fx, "config");
+    int cfg_none = !config || config->type == JSON_NULL;
+    if (cfg_none) {
+        if (cc200_bool_field(fx, "disk_raises")) {
+            config = NULL;
+        } else {
+            config = json_obj_get(fx, "disk_config");
+        }
+    }
+    const json_t *bedrock = NULL;
+    if (config && config->type != JSON_NULL) {
+        if (config->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+        bedrock = json_obj_get(config, "bedrock");
+    }
+    const json_t *rv = NULL;
+    if (bedrock && cc200_truthy(bedrock)) {
+        if (bedrock->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+        rv = json_obj_get(bedrock, "region");
+    }
+    char rb[8192];
+    if (cc200_truthy(rv)) cc200_py_str(rb, sizeof rb, rv);
+    else rb[0] = 0;
+    char *stripped = cc200_strip_dup(rb);
+    if (stripped[0]) {
+        char *out = stripped;
+        return out;
+    }
+    free(stripped);
+    return strdup(cc200_str_or_empty(json_obj_get(fx, "fallback_region")));
+}
+
+/* host region extract shared with cc198 logic */
+static int cc200_mantle_region(const char *s, char *region_out, size_t cap) {
+    const char *auth = NULL;
+    if (strstr(s, "://")) auth = strstr(s, "://") + 3;
+    else if (s[0] == '/' && s[1] == '/') auth = s + 2;
+    else return 0;
+    char host[4096];
+    size_t hi = 0;
+    for (size_t i = 0; auth[i] && auth[i] != '/' && auth[i] != '?' && auth[i] != '#' && hi < sizeof host - 1; i++) {
+        host[hi++] = auth[i];
+    }
+    host[hi] = 0;
+    char *at = strrchr(host, '@');
+    char *hstart = at ? at + 1 : host;
+    if (hstart[0] == '[') return 0;
+    char *colon = strchr(hstart, ':');
+    if (colon) *colon = 0;
+    char *lowhost = cc200_lower_dup(hstart);
+    const char *prefix = "bedrock-mantle.";
+    const char *suffix = ".api.aws";
+    size_t plen = strlen(prefix);
+    size_t slen = strlen(suffix);
+    size_t hlen = strlen(lowhost);
+    int ok = 0;
+    if (hlen > plen + slen && strncmp(lowhost, prefix, plen) == 0 &&
+        strcmp(lowhost + hlen - slen, suffix) == 0) {
+        size_t rlen = hlen - plen - slen;
+        ok = rlen > 0;
+        for (size_t i = 0; i < rlen; i++) {
+            char c = lowhost[plen + i];
+            if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-')) ok = 0;
+        }
+        if (ok && rlen < cap) {
+            memcpy(region_out, lowhost + plen, rlen);
+            region_out[rlen] = 0;
+        }
+    }
+    free(lowhost);
+    return ok;
+}
+
+/* PoP: cc200_is_bedrock_url_json @ is_bedrock_openai_base_url
+ * fx = {base_url:any} (_mantle_url_parts mirrored) */
+char *cc200_is_bedrock_url_json(const json_t *fx) {
+    const json_t *bv = json_obj_get(fx, "base_url");
+    char sbuf[8192];
+    if (!bv || bv->type == JSON_NULL) sbuf[0] = 0;
+    else if (bv->type == JSON_STRING) snprintf(sbuf, sizeof sbuf, "%s", bv->str_val ? bv->str_val : "");
+    else {
+        cc200_py_str(sbuf, sizeof sbuf, bv);
+    }
+    char region[512];
+    if (!cc200_mantle_region(sbuf, region, sizeof region)) return strdup("False");
+    /* path: after authority, up to ? or #, rstrip / and lower */
+    const char *auth = strstr(sbuf, "://");
+    auth = auth ? auth + 3 : sbuf + 2;
+    const char *slash = strchr(auth, '/');
+    char path[4096];
+    path[0] = 0;
+    if (slash) {
+        size_t n = 0;
+        while (slash[n] && slash[n] != '?' && slash[n] != '#' && n < sizeof path - 1) {
+            path[n] = slash[n];
+            n++;
+        }
+        path[n] = 0;
+        while (n > 0 && path[n - 1] == '/') path[--n] = 0;
+    }
+    char *plow = cc200_lower_dup(path);
+    int ok = strcmp(plow, "") == 0 || strcmp(plow, "/openai") == 0 || strcmp(plow, "/openai/v1") == 0;
+    free(plow);
+    return strdup(ok ? "True" : "False");
+}
+
+/* PoP: cc200_bearer_token_json @ resolve_bedrock_bearer_token (env-dict path)
+ * fx = {env:{...}} -> stripped token */
+char *cc200_bearer_token_json(const json_t *fx) {
+    const json_t *env = json_obj_get(fx, "env");
+    const json_t *v = (env && env->type == JSON_OBJECT) ? json_obj_get(env, "AWS_BEARER_TOKEN_BEDROCK") : NULL;
+    char vb[8192];
+    vb[0] = 0;
+    if (cc200_truthy(v)) {
+        if (v->type == JSON_STRING) snprintf(vb, sizeof vb, "%s", v->str_val ? v->str_val : "");
+        else cc200_py_str(vb, sizeof vb, v);
+    }
+    return cc200_strip_dup(vb);
+}

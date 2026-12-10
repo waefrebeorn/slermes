@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "merge_bedrock_openai_model_ids",
+  "c_fn": "cc200_merge_model_ids_json",
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "merge_bedrock_openai_model_ids",
   "inputs": [
-    "{\"model_ids\": [], \"expected\": \"count:10\"}"
+    "{\"fx_hex\": \"7b226d6f64656c5f696473223a205b226770742d35225d2c202265787472615f696473223a205b226770742d35222c2022636c617564652d78225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Merge bedrock openai model ids empty arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc200_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config/region/env seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Merge bedrock openai model ids empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

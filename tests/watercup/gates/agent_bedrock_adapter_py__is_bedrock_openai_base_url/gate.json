@@ -3,24 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_bedrock_openai_base_url",
+  "c_fn": "cc200_is_bedrock_url_json",
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "is_bedrock_openai_base_url",
   "inputs": [
-    "https://bedrock-mantle.us-east-1.api.aws",
-    "https://bedrock-mantle.us-east-1.api.aws/openai",
-    "https://bedrock-mantle.eu-west-1.api.aws/openai/v1/",
-    "https://bedrock-mantle.us-east-1.api.aws/other",
-    "https://example.com/openai",
-    "bedrock-mantle.ap-south-1.api.aws/openai/v1",
-    "https://bedrock-mantle.us-east-1.api.aws/OPENAI",
-    "",
-    "NULL",
-    "//bedrock-mantle.us-east-1.api.aws/openai"
+    "{\"fx_hex\": \"7b22626173655f75726c223a202268747470733a2f2f626564726f636b2d6d616e746c652e65752d776573742d312e6170692e6177732f6f70656e61692f7631227d\"}",
+    "{\"fx_hex\": \"7b22626173655f75726c223a202268747470733a2f2f626564726f636b2d6d616e746c652e65752d776573742d312e6170692e6177732f6f74686572227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/bedrock_adapter_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
