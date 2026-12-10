@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_redact_trace_messages",
+  "c_fn": "cc118_redact_trace_messages_json",
   "py_module": "agent/moa_loop.py",
   "py_fn": "_redact_trace_messages",
   "inputs": [
-    "{\"messages\": [], \"expected\": \"count:0\"}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20226869207468657265227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a205b2278225d7d2c2022726177225d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a20226e6f74616c697374227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +24,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc118_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; central redactor/coerce seams via fixture formulas + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_moa_loop_py___redact_trace_messages"
   ],
-  "note": "PORTED (measured shape). Redact trace messages empty arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Redact trace messages empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

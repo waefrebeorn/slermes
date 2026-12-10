@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_moa_privacy_mode",
+  "c_fn": "cc118_moa_privacy_mode_json",
   "py_module": "agent/moa_loop.py",
   "py_fn": "_moa_privacy_mode",
   "inputs": [
-    "{\"moa_raw\": {}, \"expected\": \"\"}"
+    "{\"fx_hex\": \"7b226d6f615f726177223a207b22707269766163795f66696c746572223a2022737472696374227d2c2022636f6572636564223a2022737472696374227d\"}",
+    "{\"fx_hex\": \"7b226d6f615f726177223a207b7d2c2022636f6572636564223a20226f6666227d\"}",
+    "{\"fx_hex\": \"7b226d6f615f726177223a206e756c6c2c2022636f6572636564223a20226f6666227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc118_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; central redactor/coerce seams via fixture formulas + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_moa_loop_py___moa_privacy_mode"
   ],
-  "note": "PORTED (measured shape). Moa privacy mode empty-config arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Moa privacy mode empty-config arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

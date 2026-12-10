@@ -1,25 +1,25 @@
-"""twin for agent/moa_loop.py:_redact_reference_text."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch118:_redact_reference_text.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/moa_loop.py"
-    PY_FN = "_redact_reference_text"
-    C_FN = "_redact_reference_text"
+    PY_MODULE = 'agent/moa_loop.py'
+    PY_FN = '_redact_reference_text'
+    C_FN = 'cc118_redact_reference_text_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        return str(self._fn(fx.get("text") or "hello"))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        import agent.redact as _red
+        _o1 = _red.redact_sensitive_text
+        _red.redact_sensitive_text = lambda t, force=False, code_file=False: f'S<{t}>'
+        try:
+            return self._mod._redact_reference_text(fx.get('text'))
+        finally:
+            _red.redact_sensitive_text = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

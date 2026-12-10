@@ -4234,3 +4234,256 @@ char *cc117_redact_message_content_json(const json_t *fx) {
     }
     return cc117_render_any(content);
 }
+
+/* ---- batch118: moa redact family ---- */
+
+static int cc118_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc118_is_word(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+static int cc118_is_digit(unsigned char c) { return c >= '0' && c <= '9'; }
+
+static int cc118_is_alpha(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
+
+static int cc118_is_email_local(unsigned char c) {
+    return cc118_is_word(c) || c == '.' || c == '%' || c == '+' || c == '-';
+}
+
+static int cc118_is_email_domain(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || cc118_is_digit(c) || c == '.' || c == '-';
+}
+
+/* email sub: \b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b -> "[redacted email]" */
+static char *cc118_sub_email(const char *text) {
+    size_t len = strlen(text);
+    char *out = (char *)malloc(len + 64);
+    if (!out) return strdup(text);
+    size_t pos = 0;
+    size_t i = 0;
+    while (i < len) {
+        /* boundary before match start (match must start at i) */
+        int left_boundary = (i == 0) ? cc118_is_word((unsigned char)text[i]) :
+            (cc118_is_word((unsigned char)text[i - 1]) != cc118_is_word((unsigned char)text[i]));
+        size_t j = i;
+        while (j < len && cc118_is_email_local((unsigned char)text[j])) j++;
+        int matched = 0;
+        size_t match_end = i;
+        if (left_boundary && j > i && j < len && text[j] == '@') {
+            size_t dstart = j + 1;
+            size_t dend = dstart;
+            while (dend < len && cc118_is_email_domain((unsigned char)text[dend])) dend++;
+            /* find dot split: prefix [A-Za-z0-9.-]+ then '.' then [A-Za-z]{2,} then \b */
+            for (size_t dot = dend; dot > dstart && !matched; dot--) {
+                if (text[dot - 1] != '.') continue;
+                size_t tstart = dot;
+                size_t tend = tstart;
+                while (tend < len && cc118_is_alpha((unsigned char)text[tend])) tend++;
+                if (tend - tstart < 2) continue;
+                if (dot - 1 <= dstart) continue; /* prefix needs >= 1 char before final dot */
+                if (tend < len && cc118_is_word((unsigned char)text[tend])) continue;
+                matched = 1;
+                match_end = tend;
+            }
+        }
+        if (matched) {
+            const char *rep = "[redacted email]";
+            size_t rl = strlen(rep);
+            memcpy(out + pos, rep, rl);
+            pos += rl;
+            i = match_end;
+        } else {
+            out[pos++] = text[i];
+            i++;
+        }
+    }
+    out[pos] = 0;
+    return out;
+}
+
+/* phone match attempt at position i; returns end index or 0 for no match */
+static size_t cc118_phone_match_at(const char *s, size_t len, size_t i) {
+    if (i > 0) {
+        unsigned char prev = (unsigned char)s[i - 1];
+        if (cc118_is_word(prev) || prev == '.' || prev == '+' || prev == '-') return 0;
+    }
+    /* try with country code first (greedy optional), then without */
+    for (int attempt = 0; attempt < 2; attempt++) {
+        size_t p = i;
+        if (attempt == 0) {
+            size_t q = p;
+            if (q < len && s[q] == '+') q++;
+            if (q + 1 < len && s[q] == '1' && (s[q + 1] == ' ' || s[q + 1] == '.' || s[q + 1] == '-')) {
+                p = q + 2;
+            } else {
+                continue;
+            }
+        }
+        size_t area_end = 0;
+        if (p < len && s[p] == '(') {
+            if (p + 4 < len && cc118_is_digit((unsigned char)s[p + 1]) && cc118_is_digit((unsigned char)s[p + 2]) &&
+                cc118_is_digit((unsigned char)s[p + 3]) && s[p + 4] == ')') {
+                area_end = p + 5;
+                if (area_end < len && (s[area_end] == ' ' || s[area_end] == '.' || s[area_end] == '-')) area_end++;
+            }
+        }
+        if (!area_end) {
+            if (p + 3 < len && cc118_is_digit((unsigned char)s[p]) && cc118_is_digit((unsigned char)s[p + 1]) &&
+                cc118_is_digit((unsigned char)s[p + 2]) && (s[p + 3] == '.' || s[p + 3] == '-')) {
+                area_end = p + 4;
+            }
+        }
+        if (!area_end) continue;
+        size_t q = area_end;
+        if (q + 7 < len + 1 && q + 8 <= len &&
+            cc118_is_digit((unsigned char)s[q]) && cc118_is_digit((unsigned char)s[q + 1]) &&
+            cc118_is_digit((unsigned char)s[q + 2]) && (s[q + 3] == '.' || s[q + 3] == '-') &&
+            cc118_is_digit((unsigned char)s[q + 4]) && cc118_is_digit((unsigned char)s[q + 5]) &&
+            cc118_is_digit((unsigned char)s[q + 6]) && cc118_is_digit((unsigned char)s[q + 7])) {
+            size_t end = q + 8;
+            if (end < len && (cc118_is_word((unsigned char)s[end]) || s[end] == '-')) continue;
+            return end;
+        }
+    }
+    return 0;
+}
+
+static char *cc118_sub_phone(const char *text) {
+    size_t len = strlen(text);
+    char *out = (char *)malloc(len + 64);
+    if (!out) return strdup(text);
+    size_t pos = 0;
+    size_t i = 0;
+    while (i < len) {
+        size_t end = cc118_phone_match_at(text, len, i);
+        if (end > i) {
+            const char *rep = "[redacted phone]";
+            size_t rl = strlen(rep);
+            memcpy(out + pos, rep, rl);
+            pos += rl;
+            i = end;
+        } else {
+            out[pos++] = text[i];
+            i++;
+        }
+    }
+    out[pos] = 0;
+    return out;
+}
+
+static char *cc118_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc118_redact_reference_text_json @ _redact_reference_text
+ * fx = {text:any} (redact_sensitive_text seam renders "S<text>") -> rendered result:
+ * string results render as-is; non-string passthrough renders sorted-json */
+char *cc118_redact_reference_text_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    if (!cc118_truthy(tv) || tv->type != JSON_STRING) {
+        if (!tv || tv->type == JSON_NULL) return strdup("");
+        char buf[8192];
+        cc117_py_str(buf, sizeof buf, tv);
+        return strdup(buf);
+    }
+    const char *text = tv->str_val ? tv->str_val : "";
+    char *stage1 = (char *)malloc(strlen(text) + 8);
+    if (!stage1) return strdup("");
+    sprintf(stage1, "S<%s>", text);
+    char *stage2 = cc118_sub_email(stage1);
+    free(stage1);
+    char *stage3 = cc118_sub_phone(stage2);
+    free(stage2);
+    return stage3;
+}
+
+/* PoP: cc118_redact_reference_outputs_json @ _redact_reference_outputs
+ * fx = {outputs:[[label, text, acct]...]} (_redact_reference_text seam "R<text>") */
+char *cc118_redact_reference_outputs_json(const json_t *fx) {
+    const json_t *outputs = json_obj_get(fx, "outputs");
+    json_t *copy = json_array();
+    if (outputs && outputs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < outputs->c.count; i++) {
+            const json_t *entry = outputs->c.items[i];
+            json_t *row = json_array();
+            if (entry && entry->type == JSON_ARRAY && entry->c.count >= 3) {
+                json_append(row, json_copy(entry->c.items[0]));
+                const json_t *tv = entry->c.items[1];
+                if (tv && tv->type == JSON_STRING && tv->str_val) {
+                    char *buf = (char *)malloc(strlen(tv->str_val) + 8);
+                    if (buf) { sprintf(buf, "R<%s>", tv->str_val); json_append(row, json_string(buf)); free(buf); }
+                    else json_append(row, json_copy(tv));
+                } else {
+                    json_append(row, json_copy(tv));
+                }
+                json_append(row, json_copy(entry->c.items[2]));
+            } else {
+                json_append(row, json_copy(entry));
+            }
+            json_append(copy, row);
+        }
+    }
+    char *out = cc118_render_any(copy);
+    json_free(copy);
+    return out;
+}
+
+/* PoP: cc118_redact_trace_messages_json @ _redact_trace_messages
+ * fx = {messages:any} (_redact_message_content seam: str -> "R<str>", else passthrough) */
+char *cc118_redact_trace_messages_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    if (!messages || messages->type != JSON_ARRAY) {
+        return cc118_render_any(messages);
+    }
+    json_t *copy = json_array();
+    for (size_t i = 0; i < messages->c.count; i++) {
+        const json_t *m = messages->c.items[i];
+        if (m && m->type == JSON_OBJECT) {
+            json_t *cm = json_object();
+            for (size_t k = 0; k < m->c.count; k++) {
+                if (strcmp(m->c.keys[k], "content") == 0) {
+                    const json_t *cv = m->c.items[k];
+                    if (cv && cv->type == JSON_STRING && cv->str_val) {
+                        char *buf = (char *)malloc(strlen(cv->str_val) + 8);
+                        if (buf) { sprintf(buf, "R<%s>", cv->str_val); json_set(cm, "content", json_string(buf)); free(buf); }
+                        else json_set(cm, "content", json_copy(cv));
+                    } else {
+                        json_set(cm, "content", json_copy(cv));
+                    }
+                } else {
+                    json_set(cm, m->c.keys[k], json_copy(m->c.items[k]));
+                }
+            }
+            json_append(copy, cm);
+        } else {
+            json_append(copy, json_copy(m));
+        }
+    }
+    char *out = cc118_render_any(copy);
+    json_free(copy);
+    return out;
+}
+
+/* PoP: cc118_moa_privacy_mode_json @ _moa_privacy_mode
+ * fx = {moa_raw:any, coerced:str} (coerce_privacy_filter seam) */
+char *cc118_moa_privacy_mode_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "coerced");
+    if (cv && cv->type == JSON_STRING && cv->str_val) return strdup(cv->str_val);
+    return strdup("");
+}

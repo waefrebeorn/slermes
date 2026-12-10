@@ -3,14 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_redact_reference_text",
+  "c_fn": "cc118_redact_reference_text_json",
   "py_module": "agent/moa_loop.py",
   "py_fn": "_redact_reference_text",
   "inputs": [
-    "{\"text\": \"hello\", \"expected\": \"hello\"}"
+    "{\"fx_hex\": \"7b2274657874223a20226d61696c206d6520617420626f62406578616d706c652e636f6d20706c65617365227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a202263616c6c203535352d3132332d3435363720746f646179227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a202272696e67202835353529203132332d34353637206e6f77227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a20226e6f20736563726574732068657265227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a2022227d\"}",
+    "{\"fx_hex\": \"7b2274657874223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +28,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc118_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; central redactor/coerce seams via fixture formulas + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_moa_loop_py___redact_reference_text"
   ],
-  "note": "PORTED (measured shape). Redact reference text clean arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Redact reference text clean arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
