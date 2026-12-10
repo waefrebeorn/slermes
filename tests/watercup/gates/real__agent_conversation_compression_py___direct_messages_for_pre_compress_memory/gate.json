@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_direct_messages_for_pre_compress_memory",
+  "c_fn": "cc105_direct_messages_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_direct_messages_for_pre_compress_memory",
   "inputs": [
-    "{\"expected\": \"user,assistant\", \"messages\": [{\"role\": \"user\", \"content\": \"q\"}, {\"role\": \"tool\", \"content\": \"t\"}, {\"role\": \"system\", \"content\": \"s\"}, {\"role\": \"assistant\", \"content\": \"a\", \"tool_calls\": [{\"id\": \"1\"}]}, {\"role\": \"assistant\", \"content\": \"\", \"tool_calls\": [{\"id\": \"2\"}]}]}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202261736b227d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a2022726573227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202270726f7365222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231227d5d7d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a2022222c2022746f6f6c5f63616c6c73223a205b7b226964223a202232227d5d7d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202273756d6d6172792074657874222c20225f636f6d707265737365645f73756d6d617279223a20747275657d2c207b22726f6c65223a202273797374656d222c2022636f6e74656e74223a2022737973227d2c20226a756e6b225d7d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/conversation_compression.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Direct memory-evidence message filtering."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc105_*_json fixture ports in src/agent/conversation_compression.c (hex-wrapped fixtures; todo header/footer seams are literal module constants), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Direct memory-evidence message filtering.",
+  "previous_classification": "STUB_GATE"
 }

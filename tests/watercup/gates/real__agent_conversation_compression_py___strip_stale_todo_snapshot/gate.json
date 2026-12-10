@@ -3,18 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_strip_stale_todo_snapshot",
+  "c_fn": "cc105_strip_stale_todo_json",
   "py_module": "agent/conversation_compression_scaffolding.py",
   "py_fn": "_strip_stale_todo_snapshot",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22636f6e74656e74223a20226265666f72655c5c6e5c5c6e5b596f757220616374697665207461736b206c6973742077617320707265736572766564206163726f737320636f6e7465787420636f6d7072657373696f6e5d5c5c6e7461736b2073747566665c5c6e5b456e64206f6620707265736572766564207461736b206c6973745d5c5c6e61667465722074657874227d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a20226b656570206d655c5c6e5c5c6e5b596f757220616374697665207461736b206c6973742077617320707265736572766564206163726f737320636f6e7465787420636f6d7072657373696f6e5d5c5c6e6f6c64207374756666227d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a205b7b2274797065223a202274657874222c202274657874223a20226869205b596f757220616374697665207461736b206c6973742077617320707265736572766564206163726f737320636f6e7465787420636f6d7072657373696f6e5d5c5c6e73747566665c5c6e5b456e64206f6620707265736572766564207461736b206c6973745d20627965227d2c207b2274797065223a2022696d616765222c202275726c223a202278227d2c207b2274797065223a202274657874222c202274657874223a2022706c61696e227d5d7d\"}",
+    "{\"fx_hex\": \"7b22636f6e74656e74223a2034327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/conversation_compression.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +26,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "py_module re-pointed to agent/conversation_compression_scaffolding.py: the gate named a module that does not def _strip_stale_todo_snapshot (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/conversation_compression_scaffolding.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "PORTED (measured 2026-12-10): new cc105_*_json fixture ports in src/agent/conversation_compression.c (hex-wrapped fixtures; todo header/footer seams are literal module constants), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

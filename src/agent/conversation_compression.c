@@ -769,3 +769,202 @@ char *cc104_stamp_twins_json(const json_t *fx) {
     json_free(source);
     return out;
 }
+
+/* ---- batch105: todo snapshot strip + direct messages ---- */
+
+static int cc105_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int cc105_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc105_rstrip_dup(const char *s, size_t len) {
+    while (len > 0 && cc105_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc105_join_kept(const char *head_in, size_t head_len, const char *tail) {
+    /* removesuffix "\n\n" on head; removeprefix "\n\n" on tail */
+    if (head_len >= 2 && head_in[head_len - 2] == 10 && head_in[head_len - 1] == 10) head_len -= 2;
+    if (tail[0] == 10 && tail[1] == 10) tail += 2;
+    size_t tail_len = strlen(tail);
+    if (head_len > 0 && tail_len > 0) {
+        char *out = (char *)malloc(head_len + 2 + tail_len + 1);
+        if (!out) return strdup("");
+        memcpy(out, head_in, head_len);
+        out[head_len] = 10;
+        out[head_len + 1] = 10;
+        memcpy(out + head_len + 2, tail, tail_len + 1);
+        return out;
+    }
+    if (head_len > 0) {
+        char *out = (char *)malloc(head_len + 1);
+        if (!out) return strdup("");
+        memcpy(out, head_in, head_len);
+        out[head_len] = 0;
+        return out;
+    }
+    return strdup(tail);
+}
+
+/* _strip_snapshot_text mirror; returns malloc'd */
+static char *cc105_strip_snapshot_text(const char *text) {
+    static const char *HEADER = "[Your active task list was preserved across context compression]";
+    static const char *FOOTER = "[End of preserved task list]";
+    const char *found = strstr(text, HEADER);
+    if (!found) return strdup(text);
+    size_t start = (size_t)(found - text);
+    /* footer-line search from start: line consists solely of FOOTER */
+    const char *cursor = text + start;
+    const char *footer_end = NULL;
+    size_t flen = strlen(FOOTER);
+    while (cursor && *cursor) {
+        const char *hit = strstr(cursor, FOOTER);
+        if (!hit) break;
+        int line_start = (hit == text) || (hit > text && hit[-1] == 10);
+        const char *after = hit + flen;
+        int line_end = (*after == 0) || (*after == 10);
+        if (line_start && line_end) { footer_end = after; break; }
+        cursor = hit + 1;
+    }
+    if (!footer_end) {
+        return cc105_rstrip_dup(text, start);
+    }
+    return cc105_join_kept(text, start, footer_end);
+}
+
+static void cc105_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc105_strip_stale_todo_json @ _strip_stale_todo_snapshot; fx = {content:any} */
+char *cc105_strip_stale_todo_json(const json_t *fx) {
+    static const char *HEADER = "[Your active task list was preserved across context compression]";
+    const json_t *content = json_obj_get(fx, "content");
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[0] = 0;
+    if (content && content->type == JSON_STRING && content->str_val) {
+        char *stripped = cc105_strip_snapshot_text(content->str_val);
+        json_t *sv = json_string(stripped);
+        free(stripped);
+        cc103_render_sorted(out, 65536, &pos, sv);
+        json_free(sv);
+        return out;
+    }
+    if (content && content->type == JSON_ARRAY) {
+        json_t *cleaned = json_array();
+        for (size_t i = 0; i < content->c.count; i++) {
+            const json_t *part = content->c.items[i];
+            char textbuf[16384];
+            textbuf[0] = 0;
+            if (part && part->type == JSON_OBJECT) {
+                const json_t *pt = json_obj_get(part, "type");
+                if (pt && pt->type == JSON_STRING && pt->str_val && strcmp(pt->str_val, "text") == 0) {
+                    const json_t *tv = json_obj_get(part, "text");
+                    if (cc105_truthy(tv)) cc105_py_str(textbuf, sizeof textbuf, tv);
+                }
+            }
+            if (!strstr(textbuf, HEADER)) {
+                json_append(cleaned, json_copy(part));
+            } else {
+                char *stripped = cc105_strip_snapshot_text(textbuf);
+                if (stripped[0]) {
+                    json_t *np = json_copy(part);
+                    json_set(np, "text", json_string(stripped));
+                    json_append(cleaned, np);
+                }
+                free(stripped);
+            }
+        }
+        cc103_render_sorted(out, 65536, &pos, cleaned);
+        json_free(cleaned);
+        return out;
+    }
+    cc103_render_sorted(out, 65536, &pos, content);
+    return out;
+}
+
+/* PoP: cc105_todo_only_json @ _todo_snapshot_is_only_content
+ * fx = {content:any, stripped:any} */
+char *cc105_todo_only_json(const json_t *fx) {
+    const json_t *content = json_obj_get(fx, "content");
+    const json_t *stripped = json_obj_get(fx, "stripped");
+    int r = 0;
+    if (content && content->type == JSON_STRING && stripped && stripped->type == JSON_STRING) {
+        const char *s = stripped->str_val ? stripped->str_val : "";
+        while (*s && cc105_is_ws((unsigned char)*s)) s++;
+        r = (*s == 0);
+    } else if (content && content->type == JSON_ARRAY && stripped && stripped->type == JSON_ARRAY) {
+        r = stripped->c.count == 0;
+    }
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc105_direct_messages_json @ _direct_messages_for_pre_compress_memory
+ * fx = {messages:any} -> sorted json list */
+char *cc105_direct_messages_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    json_t *out_list = json_array();
+    if (messages && messages->type == JSON_ARRAY) {
+        for (size_t i = 0; i < messages->c.count; i++) {
+            const json_t *message = messages->c.items[i];
+            if (!message || message->type != JSON_OBJECT) continue;
+            const json_t *role = json_obj_get(message, "role");
+            const char *rs = (role && role->type == JSON_STRING) ? role->str_val : NULL;
+            if (!rs || (strcmp(rs, "user") != 0 && strcmp(rs, "assistant") != 0)) continue;
+            if (cc105_truthy(json_obj_get(message, "_compressed_summary"))) continue;
+            if (strcmp(rs, "assistant") == 0 && cc105_truthy(json_obj_get(message, "tool_calls"))) {
+                const json_t *content = json_obj_get(message, "content");
+                int has_prose;
+                if (content && content->type == JSON_STRING && content->str_val) {
+                    const char *s = content->str_val;
+                    while (*s && cc105_is_ws((unsigned char)*s)) s++;
+                    has_prose = (*s != 0);
+                } else {
+                    has_prose = cc105_truthy(content);
+                }
+                if (!has_prose) continue;
+                json_t *cm = json_object();
+                for (size_t k = 0; k < message->c.count; k++) {
+                    if (strcmp(message->c.keys[k], "tool_calls") == 0) continue;
+                    json_set(cm, message->c.keys[k], json_copy(message->c.items[k]));
+                }
+                json_append(out_list, cm);
+            } else {
+                json_append(out_list, json_copy(message));
+            }
+        }
+    }
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[0] = 0;
+    cc103_render_sorted(out, 65536, &pos, out_list);
+    json_free(out_list);
+    return out;
+}
