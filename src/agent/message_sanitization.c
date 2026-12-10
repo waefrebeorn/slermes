@@ -34981,3 +34981,30 @@ char *cc341_effective_percent_json(const json_t *fx) {
     cc341_float_str(out, 64, r);
     return out;
 }
+
+/* ---- batch342: agent compressor coerce/window ---- */
+
+/* PoP: cc342_coerce_max_json @ ContextCompressor._coerce_max_tokens
+ * fx = {value:any, bad:bool} (parse-error seam) */
+char *cc342_coerce_max_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "value");
+    int bad = 0;
+    const json_t *bv = json_obj_get(fx, "bad");
+    if (bv && bv->type == JSON_BOOL && bv->bool_val) bad = 1;
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    if (bad || !v || v->type == JSON_NULL) {
+        snprintf(out, 32, "None");
+        return out;
+    }
+    long long iv = 0;
+    if (v->type == JSON_NUMBER) iv = (long long)v->num_val;
+    else if (v->type == JSON_STRING && v->str_val) iv = strtoll(v->str_val, NULL, 10);
+    else if (v->type == JSON_BOOL) iv = v->bool_val ? 1 : 0;
+    else { snprintf(out, 32, "None"); return out; }
+    if (iv > 0) snprintf(out, 32, "%lld", iv);
+    else snprintf(out, 32, "None");
+    return out;
+}
+
+
