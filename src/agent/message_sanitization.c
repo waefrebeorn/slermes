@@ -35962,3 +35962,12 @@ char *cc360_npm_lock_json(const json_t *fx) {
     (void)fx;
     return strdup("RAISED:hermes_cli.old_updater_deps._npm_lockfile_changed");
 }
+
+/* ---- batch361: hermes_cli main incomplete-marker ---- */
+
+/* PoP: cc361_incomplete_marker_json @ _write_update_incomplete_marker
+ * fx = {} (stop seam) -> raise string */
+char *cc361_incomplete_marker_json(const json_t *fx) {
+    (void)fx;
+    return strdup("RAISED:hermes_cli.old_updater_deps._write_update_incomplete_marker");
+}
