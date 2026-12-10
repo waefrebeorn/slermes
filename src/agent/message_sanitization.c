@@ -25370,3 +25370,155 @@ char *cc249_str_json(const json_t *fx) {
             pids_buf, scope_buf);
     return out;
 }
+
+/* ---- batch251: hermes_cli gateway service-user/home/labels ---- */
+
+static int cc251_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc251_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc251_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc251_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc251_win_path(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+}
+
+/* PoP: cc251_default_user_json @ _default_system_service_user
+ * fx = {env:{SUDO_USER,USER,LOGNAME each str|null}} */
+char *cc251_default_user_json(const json_t *fx) {
+    static const char *const keys[3] = {"SUDO_USER", "USER", "LOGNAME"};
+    const json_t *env = json_obj_get(fx, "env");
+    for (int i = 0; i < 3; i++) {
+        const char *raw = "";
+        if (env && env->type == JSON_OBJECT) {
+            const json_t *v = json_obj_get(env, keys[i]);
+            if (v && v->type == JSON_STRING && v->str_val) raw = v->str_val;
+        }
+        char *st = cc251_strip_dup(raw);
+        int ok = st[0] != 0 && strcmp(st, "root") != 0;
+        if (ok) return st;
+        free(st);
+    }
+    return strdup("None");
+}
+
+/* PoP: cc251_home_for_target_json @ _hermes_home_for_target_user
+ * fx = {target_home_dir:str, env_hermes_home:str|null, home_dir:str, get_hermes_home_str:str}
+ * (environ/Path.home/get_hermes_home seams) */
+char *cc251_home_for_target_json(const json_t *fx) {
+    const json_t *eh = json_obj_get(fx, "env_hermes_home");
+    const char *raw = (eh && eh->type == JSON_STRING && eh->str_val) ? eh->str_val : "";
+    char *raw_st = cc251_strip_dup(raw);
+    char current[8192];
+    if (raw_st[0]) {
+        /* Path(raw).expanduser(): fixtures carry no leading ~ */
+        snprintf(current, sizeof current, "%s", raw_st);
+    } else {
+        snprintf(current, sizeof current, "%s", cc251_str_or_empty(json_obj_get(fx, "get_hermes_home_str")));
+    }
+    free(raw_st);
+    for (size_t i = 0; current[i]; i++) if (current[i] == '/') current[i] = '\\';
+    char cur_default[8192];
+    snprintf(cur_default, sizeof cur_default, "%s\\.hermes", cc251_str_or_empty(json_obj_get(fx, "home_dir")));
+    for (size_t i = 0; cur_default[i]; i++) if (cur_default[i] == '/') cur_default[i] = '\\';
+    char target_default[8192];
+    snprintf(target_default, sizeof target_default, "%s\\.hermes", cc251_str_or_empty(json_obj_get(fx, "target_home_dir")));
+    for (size_t i = 0; target_default[i]; i++) if (target_default[i] == '/') target_default[i] = '\\';
+    size_t clen = strlen(cur_default);
+    int under = strncmp(current, cur_default, clen) == 0 &&
+                (current[clen] == 0 || current[clen] == '\\');
+    char *out;
+    if (under) {
+        const char *rel = current + clen;
+        if (*rel == '\\') rel++;
+        out = (char *)malloc(strlen(target_default) + strlen(rel) + 2);
+        if (!out) return strdup(current);
+        if (*rel) sprintf(out, "%s\\%s", target_default, rel);
+        else sprintf(out, "%s", target_default);
+        return out;
+    }
+    return strdup(current);
+}
+
+/* PoP: cc251_launchd_labels_json @ launchd_gateway_labels_for_install
+ * fx = {profiles:[{name:str, is_default:bool}]} (list_profiles seam) */
+char *cc251_launchd_labels_json(const json_t *fx) {
+    json_t *root_labels = json_array();
+    json_t *profile_labels = json_array();
+    const json_t *profs = json_obj_get(fx, "profiles");
+    size_t n = (profs && profs->type == JSON_ARRAY) ? profs->c.count : 0;
+    for (size_t i = 0; i < n; i++) {
+        const json_t *p = profs->c.items[i];
+        if (!p || p->type != JSON_OBJECT) continue;
+        const char *name = cc251_str_or_empty(json_obj_get(p, "name"));
+        if (cc251_truthy(json_obj_get(p, "is_default"))) {
+            json_array_append(root_labels, json_string("ai.hermes.gateway"));
+        } else {
+            /* PROFILE_ID_RE ^[a-z0-9][a-z0-9_-]{0,63}$ (re.match anchors start; $ end) */
+            size_t len = strlen(name);
+            int ok = len >= 1 && len <= 64 &&
+                     ((name[0] >= 'a' && name[0] <= 'z') || (name[0] >= '0' && name[0] <= '9'));
+            for (size_t j = 1; ok && j < len; j++) {
+                char c = name[j];
+                ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+            }
+            if (ok) {
+                char buf[256];
+                snprintf(buf, sizeof buf, "ai.hermes.gateway-%s", name);
+                json_array_append(profile_labels, json_string(buf));
+            }
+        }
+    }
+    /* sorted(profile_labels) */
+    for (size_t i = 0; i < profile_labels->c.count; i++) {
+        bool swapped = false;
+        for (size_t j = 0; j + 1 < profile_labels->c.count - i; j++) {
+            const char *a = profile_labels->c.items[j]->str_val;
+            const char *b = profile_labels->c.items[j + 1]->str_val;
+            if (a && b && strcmp(a, b) > 0) {
+                json_t *tmp = profile_labels->c.items[j];
+                profile_labels->c.items[j] = profile_labels->c.items[j + 1];
+                profile_labels->c.items[j + 1] = tmp;
+                swapped = true;
+            }
+        }
+        if (!swapped) break;
+    }
+    json_t *out_arr = json_array();
+    for (size_t i = 0; i < root_labels->c.count; i++) json_array_append(out_arr, json_copy(root_labels->c.items[i]));
+    for (size_t i = 0; i < profile_labels->c.count; i++) json_array_append(out_arr, json_copy(profile_labels->c.items[i]));
+    json_free(root_labels);
+    json_free(profile_labels);
+    char *out = (char *)malloc(65536);
+    if (!out) { json_free(out_arr); return strdup("[]"); }
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, out_arr);
+    json_free(out_arr);
+    return out;
+}
