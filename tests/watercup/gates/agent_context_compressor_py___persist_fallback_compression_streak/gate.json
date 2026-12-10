@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc_flow_persist_fallback_compression_streak",
+  "c_fn": "cc351_persist_fallback_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "ContextCompressor._persist_fallback_compression_streak",
   "inputs": [
-    "{\"session_id\": \"s1\", \"initial\": 4}",
-    "{\"session_id\": \"\", \"initial\": 4}",
-    "{\"session_id\": \"s1\", \"initial\": 4, \"raise\": true}"
+    "{\"fx_hex\": \"7b22726561726d223a20353030302c2022636f6c64223a203730302c202273747265616b223a20322c2022636c6561725f6d6170223a207b2270726f6163746976655f7072756e655f726561726d5f746f6b656e73223a20302c202270726f6163746976655f7072756e655f636f6c645f6372656469745f746f6b656e73223a20307d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

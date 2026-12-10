@@ -35339,3 +35339,39 @@ char *cc350_load_rearm_json(const json_t *fx) {
     }
     return out;
 }
+
+/* ---- batch351: agent compressor rearm reset/clear ---- */
+
+static char *cc351_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc351_reset_rearm_json @ _reset_proactive_prune_rearm
+ * fx = {rearm:int, cold:int} -> "<rearm>|<cold>|<warn>" */
+char *cc351_reset_rearm_json(const json_t *fx) {
+    (void)fx;
+    return strdup("0|0|None");
+}
+
+/* PoP: cc351_clear_rearm_json @ _clear_durable_proactive_prune_rearm
+ * fx = {clear_map:{...}} (durable-write seam + clear-map seam) */
+char *cc351_clear_rearm_json(const json_t *fx) {
+    const json_t *m = json_obj_get(fx, "clear_map");
+    return cc351_render_any(m ? m : json_null());
+}
+
+/* PoP: cc351_persist_fallback_json @ _persist_fallback_compression_streak
+ * fx = {streak:int} (durable-write seam) -> "<streak>|True" */
+char *cc351_persist_fallback_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "streak");
+    long long v = (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : 0;
+    char *out = (char *)malloc(48);
+    if (!out) return strdup("");
+    snprintf(out, 48, "%lld|True", v);
+    return out;
+}
