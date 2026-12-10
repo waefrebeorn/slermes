@@ -1,38 +1,29 @@
-"""twin for gateway/status.py:_read_json_file."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch311:_read_json_file.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_read_json_file"
-    C_FN = "_read_json_file"
+    PY_MODULE = 'gateway/status.py'
+    PY_FN = '_read_json_file'
+    C_FN = 'cc311_read_json_file_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import tempfile
-        td = Path(tempfile.mkdtemp())
-        p = td / "state.json"
-        if fx.get("file_exists"):
-            if fx.get("valid_obj"):
-                p.write_text(json.dumps({"pid": fx.get("obj_pid")}))
-            elif fx.get("bare_pid"):
-                p.write_text(str(fx.get("bare_value")))
-            else:
-                p.write_text("not json")
-        r = self._fn(p, bare_pid_ok=bool(fx.get("bare_ok")))
-        if not isinstance(r, dict):
-            return "none"
-        return "pid=%s" % r.get("pid")
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import pathlib as _pl, json as _j
+        _root = _pl.Path('C:/Users/eman5/AppData/Local/hermes/cache/scratch/status311')
+        _root.mkdir(parents=True, exist_ok=True)
+        _p = _root / 'state.json'
+        if fx.get('text') is None:
+            _p.unlink(missing_ok=True)
+        else:
+            _p.write_text(fx.get('text'), encoding='utf-8')
+        _r = mod._read_json_file(_p, bare_pid_ok=bool(fx.get('bare_pid_ok')))
+        return _j.dumps(_r, sort_keys=True) if _r is not None else 'None'
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

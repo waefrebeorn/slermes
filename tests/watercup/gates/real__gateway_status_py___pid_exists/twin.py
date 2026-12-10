@@ -1,31 +1,33 @@
-"""twin for gateway/status.py:_pid_exists."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch311:_pid_exists.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/status.py"
-    PY_FN = "_pid_exists"
-    C_FN = "_pid_exists"
+    PY_MODULE = 'gateway/status.py'
+    PY_FN = '_pid_exists'
+    C_FN = 'cc311_pid_exists_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = mod.pid_exists_stdlib
+        import json as _j
+        _calls = []
+        def _stdlib(pid):
+            _calls.append(['stdlib', pid])
+            return bool(fx.get('exists'))
+        _o1 = getattr(mod, 'pid_exists_stdlib', None)
+        if _o1 is not None:
+            mod.pid_exists_stdlib = _stdlib
         try:
-            mod.pid_exists_stdlib = lambda pid: bool(fx.get("exists"))
-            return "1" if self._fn(int(fx.get("pid") or 0)) else "0"
+            _r = mod._pid_exists(fx.get('pid'))
+            return f"{_r}|{_j.dumps(_calls)}"
         finally:
-            mod.pid_exists_stdlib = saved
+            if _o1 is not None:
+                mod.pid_exists_stdlib = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

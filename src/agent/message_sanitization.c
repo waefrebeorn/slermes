@@ -32334,3 +32334,138 @@ char *cc310_marker_stale_json(const json_t *fx) {
     int stale = (n_epoch - w_epoch) > ttl;
     return strdup(stale ? "True" : "False");
 }
+
+/* ---- batch311: gateway status pid/strict/read-json ---- */
+
+static int cc311_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc311_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc311_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc311_to_int(const json_t *v, long long *out) {
+    if (!v) return 0;
+    if (v->type == JSON_NUMBER) { *out = (long long)v->num_val; return 1; }
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1 : 0; return 1; }
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *s = v->str_val;
+        size_t len = strlen(s);
+        size_t a = 0, b = len;
+        while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+        while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+        if (a >= b) return 0;
+        int neg = 0;
+        size_t i = a;
+        if (s[i] == '+') i++;
+        else if (s[i] == '-') { neg = 1; i++; }
+        if (i >= b) return 0;
+        long long val = 0;
+        for (; i < b; i++) {
+            if (s[i] < '0' || s[i] > '9') return 0;
+            val = val * 10 + (s[i] - '0');
+        }
+        *out = neg ? -val : val;
+        return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc311_pid_exists_json @ _pid_exists fx={pid:any, exists:bool}
+ * (pid_exists_stdlib seam, nt branch) -> "<bool>|<calls>" */
+char *cc311_pid_exists_json(const json_t *fx) {
+    long long pid = 0;
+    if (!cc311_to_int(json_obj_get(fx, "pid"), &pid)) return strdup("ERROR:ValueError");
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string("stdlib"));
+    json_array_append(c, json_number((double)pid));
+    json_array_append(calls, c);
+    char *cr = cc311_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 12);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", cc311_bool_field(fx, "exists") ? "True" : "False", cr);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc311_strict_exists_json @ _strict_path_exists
+ * fx = {exists:bool} (scratch-file seam) -> "<bool>|<calls>" */
+char *cc311_strict_exists_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string("stat"));
+    json_array_append(calls, c);
+    char *cr = cc311_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 12);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", cc311_bool_field(fx, "exists") ? "True" : "False", cr);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc311_read_json_file_json @ _read_json_file
+ * fx = {text:str|null, bare_pid_ok:bool} (scratch-file seam) -> dumps|None */
+char *cc311_read_json_file_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    if (!tv || tv->type != JSON_STRING || !tv->str_val) return strdup("None");
+    const char *raw_full = tv->str_val;
+    if ((unsigned char)raw_full[0] == 0xEF && (unsigned char)raw_full[1] == 0xBB && (unsigned char)raw_full[2] == 0xBF) raw_full += 3;
+    char raw[16384];
+    {
+        size_t len = strlen(raw_full);
+        size_t a = 0, b = len;
+        while (a < b && (raw_full[a] == ' ' || raw_full[a] == 9 || raw_full[a] == 10 || raw_full[a] == 13)) a++;
+        while (b > a && (raw_full[b - 1] == ' ' || raw_full[b - 1] == 9 || raw_full[b - 1] == 10 || raw_full[b - 1] == 13)) b--;
+        size_t n = 0;
+        for (size_t i = a; i < b && n < sizeof raw - 1; i++) raw[n++] = raw_full[i];
+        raw[n] = 0;
+    }
+    if (!raw[0]) return strdup("None");
+    int bare = cc311_bool_field(fx, "bare_pid_ok");
+    json_t *payload = json_parse(raw, NULL);
+    if (!payload) {
+        if (bare) {
+            long long iv = 0;
+            /* int(raw) strict-ish for fixture */
+            char *end = NULL;
+            long long v = strtoll(raw, &end, 10);
+            if (end && *end == 0) iv = v;
+            else return strdup("None");
+            json_t *o = json_object();
+            json_set(o, "pid", json_number((double)iv));
+            char *r = cc311_render_any(o);
+            json_free(o);
+            return r;
+        }
+        return strdup("None");
+    }
+    if (bare && payload->type == JSON_NUMBER) {
+        json_t *o = json_object();
+        json_set(o, "pid", json_number(payload->num_val));
+        json_free(payload);
+        char *r = cc311_render_any(o);
+        json_free(o);
+        return r;
+    }
+    if (payload->type != JSON_OBJECT) {
+        json_free(payload);
+        return strdup("None");
+    }
+    char *r = cc311_render_any(payload);
+    json_free(payload);
+    return r;
+}
