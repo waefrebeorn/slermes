@@ -129,7 +129,7 @@ def python_real_work(py_src, fn_name):
     return best
 
 def main():
-    root = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/hermes-agent-dev/slermes')
+    root = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     min_work = 3
     for a in sys.argv[2:]:
         if a.startswith('--min-work='):
