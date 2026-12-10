@@ -36663,3 +36663,94 @@ char *cc371_resolve_block_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch372: hermes_cli update pure ---- */
+
+static int cc372_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc372_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc372_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc372_backup_mode_json @ _resolve_pre_update_backup_mode
+ * fx = {no_backup:bool, backup:bool, cfg_raw:any, cfg_raises:bool,
+ *       aliases:{}} (config/aliases seams) */
+char *cc372_backup_mode_json(const json_t *fx) {
+    if (cc372_bool_field(fx, "no_backup")) return strdup("off");
+    if (cc372_bool_field(fx, "backup")) return strdup("full");
+    if (cc372_bool_field(fx, "cfg_raises")) return strdup("quick");
+    const json_t *raw = json_obj_get(fx, "cfg_raw");
+    if (raw && raw->type == JSON_BOOL) return strdup(raw->bool_val ? "full" : "off");
+    char key[1024];
+    const char *s = cc372_str_or_empty(raw);
+    if (raw && raw->type == JSON_NUMBER) {
+        double d = raw->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1e15 && d < 1e15) snprintf(key, sizeof key, "%lld", iv);
+        else snprintf(key, sizeof key, "%.17g", d);
+    } else if (raw && raw->type == JSON_NULL) {
+        snprintf(key, sizeof key, "%s", "None");
+    } else {
+        size_t len = strlen(s);
+        size_t a = 0;
+        while (a < len && (s[a] == ' ' || s[a] == 9)) a++;
+        size_t b = len;
+        while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9)) b--;
+        size_t n = 0;
+        for (size_t i = a; i < b && n < sizeof key - 1; i++) {
+            char ch = s[i];
+            if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+            key[n++] = ch;
+        }
+        key[n] = 0;
+    }
+    const json_t *aliases = json_obj_get(fx, "aliases");
+    const json_t *hit = aliases ? json_obj_get(aliases, key) : NULL;
+    if (hit && hit->type == JSON_STRING) return strdup(hit->str_val);
+    return strdup("quick");
+}
+
+/* PoP: cc372_no_prompt_kwargs_json @ no_prompt_git_kwargs
+ * fx = {env:{}, devnull:int, hide_flags:int} (env/hide seams) */
+char *cc372_no_prompt_kwargs_json(const json_t *fx) {
+    json_t *env = json_object();
+    const json_t *src = json_obj_get(fx, "env");
+    if (src && src->type == JSON_OBJECT) {
+        for (size_t i = 0; i < src->c.count; i++) {
+            const json_t *v = src->c.items[i];
+            json_set(env, src->c.keys[i],
+                     (v && v->type == JSON_STRING) ? json_string(v->str_val) : json_null());
+        }
+    }
+    json_set(env, "GIT_TERMINAL_PROMPT", json_string("0"));
+    json_set(env, "GCM_INTERACTIVE", json_string("Never"));
+    json_t *root = json_object();
+    const json_t *dv = json_obj_get(fx, "devnull");
+    const json_t *hf = json_obj_get(fx, "hide_flags");
+    json_set(root, "stdin", json_number((dv && dv->type == JSON_NUMBER) ? dv->num_val : 0));
+    json_set(root, "env", env);
+    json_set(root, "creationflags", json_number((hf && hf->type == JSON_NUMBER) ? hf->num_val : 0));
+    char *r = cc372_render_any(root);
+    return r;
+}
+
+/* PoP: cc372_should_zip_json @ _should_zip_fallback_on_update_error
+ * fx = {is_cpe:bool, is_windows:bool, is_git:bool, untouched:bool}
+ * (is-windows/git/untouched seams) */
+char *cc372_should_zip_json(const json_t *fx) {
+    int r = cc372_bool_field(fx, "is_cpe") && cc372_bool_field(fx, "is_windows") &&
+            cc372_bool_field(fx, "is_git") && cc372_bool_field(fx, "untouched");
+    return strdup(r ? "True" : "False");
+}

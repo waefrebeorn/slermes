@@ -1,65 +1,41 @@
-"""twin for hermes_cli/update_cmd.py:_should_zip_fallback_on_update_error (thin: shared runtime, cross-OS)."""
+'''twin for batch372:_should_zip_fallback_on_update_error.'''
 from watercup_twin_runtime import TwinBase
-def _strtol(s):
-    m = __import__('re').match('[+-]?[0-9]+', str(s))
-    return int(m.group()) if m else 0
-
-
-def _strtod(s):
-    m = __import__('re').match(
-        '[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?',
-        str(s))
-    return float(m.group()) if m else 0.0
-
-
-def _cvt(p, v):
-    a = str(p.annotation) if p.annotation is not p.empty else ''
-    al = a.lower()
-    if 'path' in al:
-        from pathlib import Path
-        return Path(v) if isinstance(v, str) else v
-    if 'bytes' in al and 'str' not in al:
-        return (v.encode('utf-8', 'surrogateescape')
-                if isinstance(v, str) else v)
-    if 'bool' in al and 'str' not in al:
-        # A fixture bool arrives as a real bool (JSON true/false), and
-        # str(True) == "True" does not match _strtol's number pattern, so this
-        # returned 0: EVERY boolean parameter was False. The C side was told
-        # "True" and the twin answered False, and for gates where the C also
-        # mis-read the text both sides agreed on "false" -- agreement for the
-        # wrong reason, which no cup can detect.
-        if isinstance(v, bool):
-            return v
-        _t = str(v).strip().lower()
-        if _t in ('true', 'false'):
-            return _t == 'true'
-        return _strtol(v) != 0
-    if ('int' in al and 'point' not in al and 'print' not in al
-            and 'interface' not in al):
-        return _strtol(v)
-    if 'float' in al or 'double' in al:
-        return _strtod(v)
-    if ('dict' in al or 'list' in al or 'map' in al or 'seq' in al
-            or 'tuple' in al or 'set' in al or 'json' in al):
-        try:
-            import json as _j
-            return _j.loads(v)
-        except Exception:
-            return None
-    return v
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/update_cmd.py"
-    PY_FN = "_should_zip_fallback_on_update_error"
-    C_FN = "uc_should_zip_fallback_on_update_error"
+    PY_MODULE = 'hermes_cli/update_cmd.py'
+    PY_FN = '_should_zip_fallback_on_update_error'
+    C_FN = 'cc372_should_zip_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import subprocess as _sp, types as _types
+        _exc = _sp.CalledProcessError(1, 'git') if fx.get('is_cpe') else ValueError('x')
+        _o1 = getattr(mod, '_called_process_error_is_git', None)
+        if _o1 is not None:
+            mod._called_process_error_is_git = lambda exc: bool(fx.get('is_git'))
+        _fake_m = _types.SimpleNamespace(_is_windows=lambda: bool(fx.get('is_windows')), PROJECT_ROOT='root')
+        _o2 = getattr(mod, '_m', None)
+        if _o2 is not None:
+            mod._m = lambda: _fake_m
+        _commit = getattr(mod, '_commit', None)
+        _o3 = getattr(_commit, 'run_checkout_untouched', None) if _commit is not None else None
+        if _commit is not None and _o3 is not None:
+            _commit.run_checkout_untouched = lambda root: bool(fx.get('untouched'))
+        try:
+            return str(mod._should_zip_fallback_on_update_error(_exc))
+        finally:
+            if _o1 is not None:
+                mod._called_process_error_is_git = _o1
+            if _o2 is not None:
+                mod._m = _o2
+            if _commit is not None and _o3 is not None:
+                _commit.run_checkout_untouched = _o3
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr("true" if result else "false")
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
