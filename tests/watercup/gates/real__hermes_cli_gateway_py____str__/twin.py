@@ -1,27 +1,26 @@
-"""twin for hermes_cli/gateway.py:__str__."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch250:__str__.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "__str__"
-    C_FN = "__str__"
+    PY_MODULE = 'hermes_cli/gateway.py'
+    PY_FN = '__str__'
+    C_FN = 'cc249_str_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        e = mod.SystemScopeRequiresRootError(fx.get("message") or "", fx.get("action") or "")
-        return str(e)
+        _snap = mod.GatewayRuntimeSnapshot(
+            manager=fx.get('manager') or '',
+            service_installed=bool(fx.get('service_installed')),
+            service_running=bool(fx.get('service_running')),
+            gateway_pids=tuple(fx.get('pids') or ()),
+            service_scope=fx.get('service_scope'))
+        return str(_snap)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

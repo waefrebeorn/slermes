@@ -25332,3 +25332,41 @@ char *cc249_runtime_ours_json(const json_t *fx) {
     int r = cc249_bool_field(fx, "exists") && uid == 0;
     return strdup(r ? "True" : "False");
 }
+static const char *cc249_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+
+/* PoP: cc249_str_json @ GatewayRuntimeSnapshot.__str__ (dataclass repr fallback)
+ * fx = {manager:str, service_installed:bool, service_running:bool, pids:[int], service_scope:str|null} */
+char *cc249_str_json(const json_t *fx) {
+    const json_t *scope = json_obj_get(fx, "service_scope");
+    char scope_buf[8192];
+    if (!scope || scope->type == JSON_NULL) snprintf(scope_buf, sizeof scope_buf, "None");
+    else if (scope->type == JSON_STRING) snprintf(scope_buf, sizeof scope_buf, "'%s'", scope->str_val ? scope->str_val : "");
+    else snprintf(scope_buf, sizeof scope_buf, "None");
+    char pids_buf[4096];
+    pids_buf[0] = 0;
+    size_t pos = 0;
+    const json_t *pids = json_obj_get(fx, "pids");
+    size_t n = (pids && pids->type == JSON_ARRAY) ? pids->c.count : 0;
+    snprintf(pids_buf, sizeof pids_buf, "(");
+    pos = 1;
+    for (size_t i = 0; i < n; i++) {
+        const json_t *pv = pids->c.items[i];
+        long long v = (pv && pv->type == JSON_NUMBER) ? (long long)pv->num_val : 0;
+        pos += (size_t)snprintf(pids_buf + pos, sizeof pids_buf - pos, "%lld", v);
+        if (i + 1 < n) pos += (size_t)snprintf(pids_buf + pos, sizeof pids_buf - pos, ", ");
+        else if (n == 1) pos += (size_t)snprintf(pids_buf + pos, sizeof pids_buf - pos, ",");
+    }
+    snprintf(pids_buf + pos, sizeof pids_buf - pos, ")");
+    char *out = (char *)malloc(strlen(pids_buf) + strlen(scope_buf) + 512);
+    if (!out) return strdup("");
+    sprintf(out,
+            "GatewayRuntimeSnapshot(manager='%s', service_installed=%s, service_running=%s, gateway_pids=%s, service_scope=%s)",
+            cc249_str_or_empty(json_obj_get(fx, "manager")),
+            cc249_bool_field(fx, "service_installed") ? "True" : "False",
+            cc249_bool_field(fx, "service_running") ? "True" : "False",
+            pids_buf, scope_buf);
+    return out;
+}

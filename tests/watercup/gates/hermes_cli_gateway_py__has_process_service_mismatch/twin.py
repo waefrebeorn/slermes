@@ -1,15 +1,26 @@
-"""twin for hermes_cli/gateway.py:has_process_service_mismatch (thin: shared runtime, cross-OS)."""
+'''twin for batch250:GatewayRuntimeSnapshot.has_process_service_mismatch.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/gateway.py"
-    PY_FN = "has_process_service_mismatch"
-    C_FN = "cgw_has_process_service_mismatch"
+    PY_MODULE = 'hermes_cli/gateway.py'
+    PY_FN = 'GatewayRuntimeSnapshot.has_process_service_mismatch'
+    C_FN = 'cc249_mismatch_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _snap = mod.GatewayRuntimeSnapshot(
+            manager=fx.get('manager') or '',
+            service_installed=bool(fx.get('service_installed')),
+            service_running=bool(fx.get('service_running')),
+            gateway_pids=tuple(fx.get('pids') or ()),
+            service_scope=fx.get('service_scope'))
+        return str(_snap.has_process_service_mismatch)
 
     def norm(self, c, result):
-        c.valstr(str(int(result)) if isinstance(result, (int, bool)) and not isinstance(result, str) else ("0" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
