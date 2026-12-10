@@ -25056,3 +25056,230 @@ char *cc247_mark_synced_json(const json_t *fx) {
     /* render as literal backslash-n marker pair handled by twin transform below */
     return out;
 }
+
+/* ---- batch248: hermes_cli gateway drain timeouts ---- */
+
+static int cc248_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc248_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc248_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc248_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static void cc248_float_str(char *out, size_t cap, double d) {
+    if (d != d) { snprintf(out, cap, "nan"); return; }
+    if (d == 1.0 / 0.0) { snprintf(out, cap, "inf"); return; }
+    if (d == -1.0 / 0.0) { snprintf(out, cap, "-inf"); return; }
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    /* shortest roundtrip */
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+static int cc248_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc248_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc248_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc248_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* float(raw) for fixture kinds; 1 ok */
+static int cc248_py_float(const json_t *v, double *out) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1.0 : 0.0; return 1; }
+    if (v->type == JSON_NUMBER) { *out = v->num_val; return 1; }
+    if (v->type == JSON_STRING && v->str_val) {
+        char *st = cc248_strip_dup(v->str_val);
+        if (!st[0]) { free(st); return 0; }
+        char *end = NULL;
+        double d = strtod(st, &end);
+        int ok = end && *end == 0;
+        /* strtod also accepts hex/inf/nan spellings python float() accepts many of */
+        free(st);
+        if (ok) *out = d;
+        return ok;
+    }
+    return 0;
+}
+
+
+static int cc248_is_null(const json_t *v) { return !v || v->type == JSON_NULL; }
+
+/* _parse_timeout_keeping_zero(raw, default) finite=False */
+static double cc248_parse_timeout(const json_t *raw, double dflt) {
+    if (cc248_is_null(raw)) return dflt;
+    if (raw->type == JSON_STRING) {
+        char *st = cc248_strip_dup(raw->str_val ? raw->str_val : "");
+        int blank = st[0] == 0;
+        free(st);
+        if (blank) return dflt;
+    }
+    double v;
+    if (!cc248_py_float(raw, &v)) return dflt;
+    return v < 0.0 ? 0.0 : v;
+}
+
+/* parse_restart_drain_timeout: _parse...(raw or None, 0.0) */
+static double cc248_parse_drain(const json_t *raw) {
+    if (!cc248_truthy(raw)) return cc248_parse_timeout(NULL, 0.0);
+    return cc248_parse_timeout(raw, 0.0);
+}
+
+static const json_t *cc248_agent_cfg(const json_t *fx) {
+    const json_t *cfg = json_obj_get(fx, "config");
+    if (!cfg || cfg->type != JSON_OBJECT) return NULL;
+    const json_t *ag = json_obj_get(cfg, "agent");
+    if (!ag || ag->type != JSON_OBJECT) return NULL;
+    return ag;
+}
+
+static const json_t *cc248_env_get(const json_t *fx, const char *key) {
+    const json_t *env = json_obj_get(fx, "env");
+    if (!env || env->type != JSON_OBJECT) return NULL;
+    return json_obj_get(env, key);
+}
+
+/* _agent_timeout_setting(env_var, key, kind) kind: 0 cron / 1 after_turn */
+static double cc248_agent_timeout(const json_t *fx, const char *env_key, const char *cfg_key, int kind) {
+    const json_t *env_raw = cc248_env_get(fx, env_key);
+    char ebuf[8192];
+    ebuf[0] = 0;
+    if (env_raw && env_raw->type != JSON_NULL) cc248_py_str(ebuf, sizeof ebuf, env_raw);
+    int has_env = env_raw != NULL;
+    char *est = cc248_strip_dup(ebuf);
+    int env_nonempty = has_env && est[0] != 0;
+    /* json string env values: py_str above already yields the string */
+    free(est);
+    if (env_nonempty) {
+        return kind == 0 ? cc248_parse_timeout(env_raw, 30.0) : cc248_parse_timeout(env_raw, 1800.0);
+    }
+    const json_t *ag = cc248_agent_cfg(fx);
+    if (ag) {
+        const json_t *v = json_obj_get(ag, cfg_key);
+        if (v) return kind == 0 ? cc248_parse_timeout(v, 30.0) : cc248_parse_timeout(v, 1800.0);
+    }
+    return kind == 0 ? cc248_parse_timeout(NULL, 30.0) : cc248_parse_timeout(NULL, 1800.0);
+}
+
+static char *cc248_render_float(double d) {
+    char buf[64];
+    cc248_float_str(buf, sizeof buf, d);
+    return strdup(buf);
+}
+
+/* PoP: cc248_cron_timeout_json @ _get_cron_drain_timeout */
+char *cc248_cron_timeout_json(const json_t *fx) {
+    return cc248_render_float(cc248_agent_timeout(fx, "HERMES_CRON_DRAIN_TIMEOUT", "cron_drain_timeout", 0));
+}
+
+/* PoP: cc248_restart_drain_json @ _get_restart_drain_timeout */
+char *cc248_restart_drain_json(const json_t *fx) {
+    const json_t *env_raw = cc248_env_get(fx, "HERMES_RESTART_DRAIN_TIMEOUT");
+    char buf[8192];
+    buf[0] = 0;
+    if (env_raw && env_raw->type != JSON_NULL) cc248_py_str(buf, sizeof buf, env_raw);
+    char *st = cc248_strip_dup(buf);
+    int nonempty = st[0] != 0;
+    free(st);
+    if (nonempty) return cc248_render_float(cc248_parse_drain(env_raw));
+    const json_t *ag = cc248_agent_cfg(fx);
+    const json_t *v = ag ? json_obj_get(ag, "restart_drain_timeout") : NULL;
+    char vbuf[8192];
+    if (v) cc248_py_str(vbuf, sizeof vbuf, v);
+    else snprintf(vbuf, sizeof vbuf, "0.0");
+    /* str(value) then parse via a synthetic json string */
+    json_t *sv = json_string(vbuf);
+    double d = cc248_parse_drain(sv);
+    json_free(sv);
+    return cc248_render_float(d);
+}
+
+static double cc248_seconds(double v) {
+    return v < 0.0 ? 0.0 : v;
+}
+
+/* PoP: cc248_exit_budget_json @ _get_restart_exit_wait_budget */
+char *cc248_exit_budget_json(const json_t *fx) {
+    double drain;
+    {
+        char *r = cc248_restart_drain_json(fx);
+        drain = strtod(r, NULL);
+        free(r);
+    }
+    double after = cc248_agent_timeout(fx, "HERMES_RESTART_AFTER_TURN_TIMEOUT", "restart_after_turn_timeout", 1);
+    double cron = cc248_agent_timeout(fx, "HERMES_CRON_DRAIN_TIMEOUT", "cron_drain_timeout", 0);
+    if (!(drain < 1.0 / 0.0) || !(after < 1.0 / 0.0) || !(cron < 1.0 / 0.0)) {
+        /* any non-finite (drain/cron via _seconds check in resolve): mirror via isnan/inf test */
+        double vals[3];
+        vals[0] = drain; vals[1] = after; vals[2] = cron;
+        for (int i = 0; i < 3; i++) {
+            double x = vals[i];
+            if (x != x || x == 1.0 / 0.0 || x == -1.0 / 0.0) return strdup("inf");
+        }
+    }
+    double d_s = cc248_seconds(drain);
+    double c_s = cc248_seconds(cron);
+    double cron_budget = c_s > 0.0 ? c_s + 10.0 : 0.0;
+    double inner = (d_s > cron_budget ? d_s : cron_budget) + 30.0;
+    long long stop_sec = (long long)(inner > 60.0 ? inner : 60.0);
+    double total = cc248_seconds(after) + (double)stop_sec + 15.0;
+    return cc248_render_float(total);
+}
+
+/* PoP: cc248_legacy_paths_json @ _legacy_unit_search_paths
+ * fx = {user_unit_dir:str, system_unit_dir:str}
+ * -> "false:<user>;true:<system>" with win path rendering */
+char *cc248_legacy_paths_json(const json_t *fx) {
+    char ubuf[8192], sbuf[8192];
+    snprintf(ubuf, sizeof ubuf, "%s", cc248_str_or_empty(json_obj_get(fx, "user_unit_dir")));
+    snprintf(sbuf, sizeof sbuf, "%s", cc248_str_or_empty(json_obj_get(fx, "system_unit_dir")));
+    for (size_t i = 0; ubuf[i]; i++) if (ubuf[i] == '/') ubuf[i] = '\\';
+    for (size_t i = 0; sbuf[i]; i++) if (sbuf[i] == '/') sbuf[i] = '\\';
+    char *out = (char *)malloc(strlen(ubuf) + strlen(sbuf) + 24);
+    if (!out) return strdup("");
+    sprintf(out, "false:%s;true:%s", ubuf, sbuf);
+    return out;
+}
