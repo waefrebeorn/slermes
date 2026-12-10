@@ -18320,3 +18320,197 @@ char *cc207_mark_rotation_json(const json_t *fx) {
     free(kr);
     return out;
 }
+
+/* ---- batch208: anthropic creds sidecar/oauth-file ---- */
+
+static int cc208_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc208_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc208_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc208_sort_str_array(json_t *arr) {
+    if (!arr || arr->type != JSON_ARRAY) return;
+    for (size_t a = 0; a < arr->c.count; a++) {
+        for (size_t b = a + 1; b < arr->c.count; b++) {
+            if (strcmp(cc208_str_or_empty(arr->c.items[a]), cc208_str_or_empty(arr->c.items[b])) > 0) {
+                json_t *tmp = arr->c.items[a];
+                arr->c.items[a] = arr->c.items[b];
+                arr->c.items[b] = tmp;
+            }
+        }
+    }
+}
+
+static int cc208_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+static char *cc208_win_dup(const char *s) {
+    char *out = strdup(s);
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] == '/') out[i] = '\\';
+    }
+    return out;
+}
+
+/* PoP: cc208_read_sidecar_json @ _read_spent_rotation_sidecar
+ * fx = {has_source:bool, exists:bool, sidecar_text:str}
+ * (sidecar file seam via twin-written tmp file) -> sorted fps dumps */
+char *cc208_read_sidecar_json(const json_t *fx) {
+    if (!cc208_bool_field(fx, "has_source") || !cc208_bool_field(fx, "exists")) return strdup("[]");
+    json_t *raw = json_parse(cc208_str_or_empty(json_obj_get(fx, "sidecar_text")), NULL);
+    if (!raw) return strdup("[]");
+    json_t *out = json_array();
+    if (raw->type == JSON_OBJECT) {
+        const json_t *fps = json_obj_get(raw, "fingerprints");
+        if (fps && fps->type == JSON_ARRAY) {
+            for (size_t i = 0; i < fps->c.count; i++) {
+                const json_t *p = fps->c.items[i];
+                if (p && p->type == JSON_STRING && p->str_val && p->str_val[0] &&
+                    !cc208_in_str_array(out, p->str_val)) {
+                    json_array_append(out, json_copy(p));
+                }
+            }
+        }
+    }
+    json_free(raw);
+    cc208_sort_str_array(out);
+    char *r = cc208_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc208_append_sidecar_json @ _append_spent_rotation_sidecar
+ * fx = {existing_text:str|null, new_fps:[str], max_tracked:int, comment:str}
+ * (sidecar file/max/comment seams) -> payload dumps after append */
+char *cc208_append_sidecar_json(const json_t *fx) {
+    json_t *merged = json_array();
+    const json_t *existing = json_obj_get(fx, "existing_text");
+    if (existing && existing->type == JSON_STRING && existing->str_val) {
+        json_t *raw = json_parse(existing->str_val, NULL);
+        if (raw && raw->type == JSON_OBJECT) {
+            const json_t *fps = json_obj_get(raw, "fingerprints");
+            if (fps && fps->type == JSON_ARRAY) {
+                for (size_t i = 0; i < fps->c.count; i++) {
+                    const json_t *p = fps->c.items[i];
+                    if (p && p->type == JSON_STRING && p->str_val && p->str_val[0] &&
+                        !cc208_in_str_array(merged, p->str_val)) {
+                        json_array_append(merged, json_copy(p));
+                    }
+                }
+            }
+        }
+        if (raw) json_free(raw);
+    }
+    const json_t *new_fps = json_obj_get(fx, "new_fps");
+    if (new_fps && new_fps->type == JSON_ARRAY) {
+        for (size_t i = 0; i < new_fps->c.count; i++) {
+            const json_t *p = new_fps->c.items[i];
+            if (p && p->type == JSON_STRING && p->str_val && !cc208_in_str_array(merged, p->str_val)) {
+                json_array_append(merged, json_copy(p));
+            }
+        }
+    }
+    cc208_sort_str_array(merged);
+    const json_t *mv = json_obj_get(fx, "max_tracked");
+    long long keep = (mv && mv->type == JSON_NUMBER) ? (long long)mv->num_val * 4 : 0;
+    json_t *trimmed = json_array();
+    size_t start = keep >= 0 && (size_t)keep < merged->c.count ? merged->c.count - (size_t)keep : 0;
+    if (keep == 0) start = merged->c.count;
+    for (size_t i = start; i < merged->c.count; i++) {
+        json_array_append(trimmed, json_copy(merged->c.items[i]));
+    }
+    json_free(merged);
+    json_t *payload = json_object();
+    json_set(payload, "version", json_number(1));
+    json_set(payload, "comment", json_string(cc208_str_or_empty(json_obj_get(fx, "comment"))));
+    json_set(payload, "fingerprints", trimmed);
+    char *r = cc208_render_any(payload);
+    json_free(payload);
+    return r;
+}
+
+/* PoP: cc208_root_oauth_file_json @ _root_hermes_oauth_file
+ * fx = {root:str, home:str, raises:bool} (default-root/home seams) */
+char *cc208_root_oauth_file_json(const json_t *fx) {
+    if (cc208_bool_field(fx, "raises")) return strdup("None");
+    char *root = cc208_win_dup(cc208_str_or_empty(json_obj_get(fx, "root")));
+    char *home = cc208_win_dup(cc208_str_or_empty(json_obj_get(fx, "home")));
+    /* strip trailing separators for resolve-equality */
+    size_t rl = strlen(root);
+    while (rl > 1 && root[rl - 1] == '\\') root[--rl] = 0;
+    size_t hl = strlen(home);
+    while (hl > 1 && home[hl - 1] == '\\') home[--hl] = 0;
+    if (strcmp(root, home) == 0) {
+        free(root);
+        free(home);
+        return strdup("None");
+    }
+    free(root);
+    free(home);
+    return strdup("FILE:.anthropic_oauth.json");
+}
+
+/* PoP: cc208_get_oauth_file_json @ _get_hermes_oauth_file fx={home:str} */
+char *cc208_get_oauth_file_json(const json_t *fx) {
+    char *home = cc208_win_dup(cc208_str_or_empty(json_obj_get(fx, "home")));
+    size_t hl = strlen(home);
+    const char *sep = hl > 0 && home[hl - 1] == '\\' ? "" : "\\";
+    char *out = (char *)malloc(strlen(home) + strlen(sep) + strlen(".anthropic_oauth.json") + 1);
+    if (!out) { free(home); return strdup(""); }
+    sprintf(out, "%s%s.anthropic_oauth.json", home, sep);
+    free(home);
+    return out;
+}
+
+/* PoP: cc208_fingerprint_json @ _fingerprint
+ * fx = {secret:any, fp_result:any} (fingerprint_secret_value seam) */
+char *cc208_fingerprint_json(const json_t *fx) {
+    const json_t *sv = json_obj_get(fx, "secret");
+    char sb[8192];
+    sb[0] = 0;
+    if (sv && sv->type == JSON_STRING && sv->str_val) snprintf(sb, sizeof sb, "%s", sv->str_val);
+    else if (sv && sv->type == JSON_NUMBER) snprintf(sb, sizeof sb, "%.17g", sv->num_val);
+    else if (sv && sv->type == JSON_BOOL) snprintf(sb, sizeof sb, "%s", sv->bool_val ? "True" : "False");
+    /* str(secret or ""): falsy -> "" ; then strip */
+    int truthy = 0;
+    if (sv) {
+        if (sv->type == JSON_STRING) truthy = sv->str_val && sv->str_val[0] != 0;
+        else if (sv->type == JSON_NUMBER) truthy = sv->num_val != 0;
+        else if (sv->type == JSON_BOOL) truthy = sv->bool_val;
+        else if (sv->type == JSON_ARRAY) truthy = sv->c.count > 0;
+        else if (sv->type == JSON_OBJECT) truthy = sv->c.count > 0;
+    }
+    if (!truthy) sb[0] = 0;
+    size_t len = strlen(sb);
+    while (len > 0 && (sb[0] == ' ' || sb[0] == 9 || sb[0] == 10 || sb[0] == 13)) {
+        memmove(sb, sb + 1, len);
+        len--;
+    }
+    while (len > 0 && (sb[len - 1] == ' ' || sb[len - 1] == 9 || sb[len - 1] == 10 || sb[len - 1] == 13)) {
+        sb[--len] = 0;
+    }
+    if (!sb[0]) return strdup("None");
+    const json_t *r = json_obj_get(fx, "fp_result");
+    if (!r || r->type == JSON_NULL) return strdup("None");
+    return strdup((r->type == JSON_STRING && r->str_val) ? r->str_val : "None");
+}

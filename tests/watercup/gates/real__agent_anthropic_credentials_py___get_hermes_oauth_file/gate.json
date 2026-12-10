@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_hermes_oauth_file",
+  "c_fn": "cc208_get_oauth_file_json",
   "py_module": "agent/anthropic_credentials.py",
   "py_fn": "_get_hermes_oauth_file",
   "inputs": [
-    "{\"expected\": \".anthropic_oauth.json\"}"
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f55736572732f656d616e352f2e6865726d6573227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc208_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; sidecar-file/home seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Get hermes oauth file name arm (probe-adjusted).",
   "supersedes": [
     "agent_anthropic_adapter_py___get_hermes_oauth_file"
-  ]
+  ],
+  "previous_classification": "STUB_GATE"
 }
