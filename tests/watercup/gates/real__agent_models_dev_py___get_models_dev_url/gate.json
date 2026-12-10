@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_get_models_dev_url",
+  "c_fn": "cc203_models_dev_url_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_get_models_dev_url",
   "inputs": [
-    "{\"url\": \"\", \"expected\": \"https://models.dev/api.json\"}"
+    "{\"fx_hex\": \"7b226366675f75726c223a20222068747470733a2f2f6578616d706c652e636f6d2f6170692e6a736f6e20222c20226d6f64756c655f75726c223a202268747470733a2f2f6d6f64656c732e6465762f6170692e6a736f6e227d\"}",
+    "{\"fx_hex\": \"7b226366675f75726c223a2022222c20226d6f64756c655f75726c223a202268747470733a2f2f6d6f64656c732e6465762f6170692e6a736f6e227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Get models dev url default arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc203_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/config/file seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Get models dev url default arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

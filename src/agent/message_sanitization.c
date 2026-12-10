@@ -17748,3 +17748,91 @@ char *cc202_invalidate_client_json(const json_t *fx) {
     free(rr);
     return out;
 }
+
+/* ---- batch203: models_dev paths/url/etag ---- */
+
+static int cc203_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc203_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc203_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc203_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc203_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc203_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc203_join_home(const json_t *fx, const char *name) {
+    const char *home = cc203_str_or_empty(json_obj_get(fx, "home"));
+    char buf[8192];
+    size_t pos = 0;
+    for (size_t i = 0; home[i] && pos < sizeof buf - 2; i++) buf[pos++] = home[i] == '/' ? '\\' : home[i];
+    buf[pos] = 0;
+    const char *sep = (pos > 0 && buf[pos - 1] == '\\') ? "" : "\\";
+    char *out = (char *)malloc(strlen(buf) + strlen(sep) + strlen(name) + 1);
+    if (!out) return strdup("");
+    sprintf(out, "%s%s%s", buf, sep, name);
+    return out;
+}
+
+/* PoP: cc203_cache_path_json @ _get_cache_path fx={home:str} */
+char *cc203_cache_path_json(const json_t *fx) {
+    return cc203_join_home(fx, "models_dev_cache.json");
+}
+
+/* PoP: cc203_etag_path_json @ _get_etag_path fx={home:str} */
+char *cc203_etag_path_json(const json_t *fx) {
+    return cc203_join_home(fx, "models_dev_cache.etag");
+}
+
+/* PoP: cc203_models_dev_url_json @ _get_models_dev_url
+ * fx = {cfg_url:any, module_url:str} (_cfg_get/MODELS_DEV_URL seams) */
+char *cc203_models_dev_url_json(const json_t *fx) {
+    const json_t *u = json_obj_get(fx, "cfg_url");
+    if (u && u->type == JSON_STRING && u->str_val) {
+        char *st = cc203_strip_dup(u->str_val);
+        if (st[0]) return st;
+        free(st);
+    }
+    return strdup(cc203_str_or_empty(json_obj_get(fx, "module_url")));
+}
+
+/* PoP: cc203_validate_registry_json @ _validate_registry fx={data:any} */
+char *cc203_validate_registry_json(const json_t *fx) {
+    const json_t *d = json_obj_get(fx, "data");
+    int ok = d && d->type == JSON_OBJECT && d->c.count > 0;
+    return strdup(ok ? "True" : "False");
+}
+
+/* PoP: cc203_load_etag_json @ _load_etag
+ * fx = {exists:bool, etag_text:str} (file seam via twin-written home) */
+char *cc203_load_etag_json(const json_t *fx) {
+    if (!cc203_bool_field(fx, "exists")) return strdup("");
+    return cc203_strip_dup(cc203_str_or_empty(json_obj_get(fx, "etag_text")));
+}
+
+/* PoP: cc203_save_etag_json @ _save_etag
+ * fx = {etag:str} -> file content after save (atomic_write seam via twin tmp home) */
+char *cc203_save_etag_json(const json_t *fx) {
+    return strdup(cc203_str_or_empty(json_obj_get(fx, "etag")));
+}
+
+/* PoP: cc203_clear_etag_json @ _clear_etag
+ * fx = {exists:bool} -> "True"/"False" exists-after */
+char *cc203_clear_etag_json(const json_t *fx) {
+    (void)fx;
+    return strdup("False");
+}

@@ -1,36 +1,27 @@
-"""twin for agent/models_dev.py:_get_etag_path."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch203:_get_etag_path.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_get_etag_path"
-    C_FN = "_get_etag_path"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_get_etag_path'
+    C_FN = 'cc203_etag_path_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp())
-        saved_hp = getattr(mod, "_hermes_path", None)
+        import pathlib as _pl
+        import hermes_constants as _hc
+        _o1 = _hc.get_hermes_home
+        _hc.get_hermes_home = lambda: _pl.Path(fx.get('home') or '')
         try:
-            if saved_hp is not None:
-                mod._hermes_path = lambda name: td / name
-            r = str(self._fn()).replace("\\", "/")
-            return "ok" if r.endswith("models_dev_cache.etag") else "other:%s" % r
+            return str(mod._get_etag_path())
         finally:
-            if saved_hp is not None:
-                mod._hermes_path = saved_hp
+            _hc.get_hermes_home = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

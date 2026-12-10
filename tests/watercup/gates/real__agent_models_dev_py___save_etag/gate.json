@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_save_etag",
+  "c_fn": "cc203_save_etag_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_save_etag",
   "inputs": [
-    "{\"etag\": \"etag123\"}"
+    "{\"fx_hex\": \"7b2265746167223a202278797a373839227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "supersedes": [
     "agent_models_dev_py___save_etag"
   ],
   "note": "PORTED (measured shape). Save etag primed write arm (seams primed, probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc203_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/config/file seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

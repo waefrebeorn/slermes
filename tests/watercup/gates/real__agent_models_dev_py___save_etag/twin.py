@@ -1,55 +1,30 @@
-"""twin for agent/models_dev.py:_save_etag."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch203:_save_etag.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_save_etag"
-    C_FN = "_save_etag"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_save_etag'
+    C_FN = 'cc203_save_etag_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        import tempfile as _tf
-        td = Path(_tf.mkdtemp()) / "etag.txt"
-        calls = []
-        const_stub = types.ModuleType("hermes_constants")
-        const_stub.mkdir_under_hermes_home = lambda p: None
-        saved_const = sys.modules.get("hermes_constants")
-        had_mkdir = saved_const is not None and hasattr(saved_const, "mkdir_under_hermes_home")
-        saved_mkdir = getattr(saved_const, "mkdir_under_hermes_home", None) if had_mkdir else None
-        saved_ep = getattr(mod, "_get_etag_path", None)
-        saved_aw = getattr(mod, "atomic_write_text", None)
+        import pathlib as _pl, tempfile
+        import hermes_constants as _hc
+        _root = _pl.Path(tempfile.mkdtemp(prefix='mdhome-'))
+        _o1 = _hc.get_hermes_home
+        _hc.get_hermes_home = lambda: _root
         try:
-            if saved_const is None:
-                sys.modules["hermes_constants"] = const_stub
-            elif had_mkdir:
-                saved_const.mkdir_under_hermes_home = const_stub.mkdir_under_hermes_home
-            if saved_ep is not None:
-                mod._get_etag_path = lambda: td
-            if saved_aw is not None:
-                mod.atomic_write_text = lambda path, text: calls.append(str(text))
-            self._fn(fx.get("etag") or "etag123")
-            return "saved" if calls and calls[0] == "etag123" else "other:%s" % calls
+            mod._save_etag(fx.get('etag') or '')
+            _f = _root / 'models_dev_cache.etag'
+            return _f.read_text(encoding='utf-8') if _f.exists() else ''
         finally:
-            if saved_const is None:
-                sys.modules.pop("hermes_constants", None)
-            elif had_mkdir:
-                saved_const.mkdir_under_hermes_home = saved_mkdir
-            if saved_ep is not None:
-                mod._get_etag_path = saved_ep
-            if saved_aw is not None:
-                mod.atomic_write_text = saved_aw
+            _hc.get_hermes_home = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
