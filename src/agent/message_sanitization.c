@@ -3662,3 +3662,265 @@ char *cc114_default_override_context_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch115: moa_loop pure helpers ---- */
+
+static int cc115_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int cc115_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc115_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc115_float_render(double d) {
+    char buf[64];
+    if (d != d) return strdup("nan");
+    if (d > 1.0e308) return strdup("inf");
+    if (d < -1.0e308) return strdup("-inf");
+    int done = 0;
+    for (int prec = 15; prec <= 17 && !done; prec++) {
+        snprintf(buf, sizeof buf, "%.*g", prec, d);
+        if (strtod(buf, NULL) == d) done = 1;
+    }
+    if (!done) snprintf(buf, sizeof buf, "%.17g", d);
+    /* python repr(float) keeps a decimal point for integral values */
+    char *epos = strchr(buf, 'e');
+    if (!strchr(buf, '.') && !epos) {
+        size_t len = strlen(buf);
+        if (len + 2 < sizeof buf) { buf[len] = '.'; buf[len + 1] = '0'; buf[len + 2] = 0; }
+    } else if (epos && !strchr(buf, '.')) {
+        /* python: 1e+16 -> '1e+16' has no dot; 1e-05 style kept; %g gives e+16/e-05 similar */
+    }
+    return strdup(buf);
+}
+
+/* PoP: cc115_preset_temperature_json @ _preset_temperature
+ * fx = {preset:{...}, key:str} -> float render or "None" */
+char *cc115_preset_temperature_json(const json_t *fx) {
+    const json_t *preset = json_obj_get(fx, "preset");
+    const json_t *kv = json_obj_get(fx, "key");
+    const char *key = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    const json_t *value = (preset && preset->type == JSON_OBJECT) ? json_obj_get(preset, key) : NULL;
+    if (!value || value->type == JSON_NULL) return strdup("None");
+    if (value->type == JSON_STRING) {
+        const char *s = value->str_val ? value->str_val : "";
+        const char *p = s;
+        while (*p && cc115_is_ws((unsigned char)*p)) p++;
+        if (!*p) return strdup("None");
+        char *endp = NULL;
+        double d = strtod(s, &endp);
+        if (endp == s) return strdup("None");
+        while (*endp && cc115_is_ws((unsigned char)*endp)) endp++;
+        if (*endp) return strdup("None");
+        return cc115_float_render(d);
+    }
+    if (value->type == JSON_NUMBER) return cc115_float_render(value->num_val);
+    if (value->type == JSON_BOOL) return cc115_float_render(value->bool_val ? 1.0 : 0.0);
+    return strdup("None");
+}
+
+/* PoP: cc115_is_failed_reference_json @ _is_failed_reference; fx = {text:any} */
+char *cc115_is_failed_reference_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    if (!tv || tv->type != JSON_STRING || !tv->str_val) return strdup("ERROR:AttributeError");
+    const char *s = tv->str_val;
+    while (*s && cc115_is_ws((unsigned char)*s)) s++;
+    char lower[16];
+    size_t i = 0;
+    for (; i < 15 && s[i]; i++) {
+        char c = s[i];
+        if (c >= 'A' && c <= 'Z') c += 32;
+        lower[i] = c;
+    }
+    lower[i] = 0;
+    int r = strncmp(lower, "[failed:", 8) == 0 || strncmp(lower, "[skipped:", 9) == 0;
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc115_join_reference_json @ _join_reference_outputs
+ * fx = {outputs:[[label, text, acct]...], degraded:str} */
+char *cc115_join_reference_json(const json_t *fx) {
+    const json_t *outputs = json_obj_get(fx, "outputs");
+    const json_t *dv = json_obj_get(fx, "degraded");
+    const char *degraded = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+    char *joined = (char *)malloc(65536);
+    if (!joined) return strdup("");
+    size_t pos = 0;
+    joined[0] = 0;
+    if (outputs && outputs->type == JSON_ARRAY) {
+        for (size_t idx = 0; idx < outputs->c.count; idx++) {
+            const json_t *entry = outputs->c.items[idx];
+            char labelbuf[8192], textbuf[32768];
+            labelbuf[0] = 0;
+            textbuf[0] = 0;
+            if (entry && entry->type == JSON_ARRAY && entry->c.count >= 2) {
+                cc115_py_str(labelbuf, sizeof labelbuf, entry->c.items[0]);
+                cc115_py_str(textbuf, sizeof textbuf, entry->c.items[1]);
+            }
+            if (idx > 0) { memcpy(joined + pos, "\n\n", 2); pos += 2; }
+            int w = snprintf(joined + pos, 65536 - pos, "Reference %zu \xe2\x80\x94 %s:\n%s", idx + 1, labelbuf, textbuf);
+            if (w > 0) pos += (size_t)w;
+        }
+    }
+    if (degraded[0]) {
+        if (pos > 0) { memcpy(joined + pos, "\n\n", 2); pos += 2; }
+        size_t dl = strlen(degraded);
+        if (pos + dl < 65536) { memcpy(joined + pos, degraded, dl); pos += dl; }
+        joined[pos] = 0;
+    }
+    return joined;
+}
+
+/* --- self-contained SHA-256 (FIPS 180-4) for _hash_messages --- */
+
+typedef struct {
+    unsigned int state[8];
+    unsigned long long bitlen;
+    unsigned char data[64];
+    unsigned int datalen;
+} cc115_sha256_ctx;
+
+#define CC115_ROTR(x, y) (((x) >> (y)) | ((x) << (32 - (y))))
+
+static const unsigned int cc115_k256[64] = {
+    0x428a2f98u, 0x71374491u, 0xb5c0fbcfu, 0xe9b5dba5u, 0x3956c25bu, 0x59f111f1u, 0x923f82a4u, 0xab1c5ed5u,
+    0xd807aa98u, 0x12835b01u, 0x243185beu, 0x550c7dc3u, 0x72be5d74u, 0x80deb1feu, 0x9bdc06a7u, 0xc19bf174u,
+    0xe49b69c1u, 0xefbe4786u, 0x0fc19dc6u, 0x240ca1ccu, 0x2de92c6fu, 0x4a7484aau, 0x5cb0a9dcu, 0x76f988dau,
+    0x983e5152u, 0xa831c66du, 0xb00327c8u, 0xbf597fc7u, 0xc6e00bf3u, 0xd5a79147u, 0x06ca6351u, 0x14292967u,
+    0x27b70a85u, 0x2e1b2138u, 0x4d2c6dfcu, 0x53380d13u, 0x650a7354u, 0x766a0abbu, 0x81c2c92eu, 0x92722c85u,
+    0xa2bfe8a1u, 0xa81a664bu, 0xc24b8b70u, 0xc76c51a3u, 0xd192e819u, 0xd6990624u, 0xf40e3585u, 0x106aa070u,
+    0x19a4c116u, 0x1e376c08u, 0x2748774cu, 0x34b0bcb5u, 0x391c0cb3u, 0x4ed8aa4au, 0x5b9cca4fu, 0x682e6ff3u,
+    0x748f82eeu, 0x78a5636fu, 0x84c87814u, 0x8cc70208u, 0x90befffau, 0xa4506cebu, 0xbef9a3f7u, 0xc67178f2u
+};
+
+static void cc115_sha256_transform(cc115_sha256_ctx *ctx, const unsigned char data[]) {
+    unsigned int m[64];
+    for (int i = 0, j = 0; i < 16; i++, j += 4) {
+        m[i] = ((unsigned int)data[j] << 24) | ((unsigned int)data[j + 1] << 16) |
+               ((unsigned int)data[j + 2] << 8) | ((unsigned int)data[j + 3]);
+    }
+    for (int i = 16; i < 64; i++) {
+        unsigned int s0 = CC115_ROTR(m[i - 15], 7) ^ CC115_ROTR(m[i - 15], 18) ^ (m[i - 15] >> 3);
+        unsigned int s1 = CC115_ROTR(m[i - 2], 17) ^ CC115_ROTR(m[i - 2], 19) ^ (m[i - 2] >> 10);
+        m[i] = m[i - 16] + s0 + m[i - 7] + s1;
+    }
+    unsigned int a = ctx->state[0], b = ctx->state[1], c = ctx->state[2], d = ctx->state[3];
+    unsigned int e = ctx->state[4], f = ctx->state[5], g = ctx->state[6], h = ctx->state[7];
+    for (int i = 0; i < 64; i++) {
+        unsigned int S1 = CC115_ROTR(e, 6) ^ CC115_ROTR(e, 11) ^ CC115_ROTR(e, 25);
+        unsigned int ch = (e & f) ^ ((~e) & g);
+        unsigned int t1 = h + S1 + ch + cc115_k256[i] + m[i];
+        unsigned int S0 = CC115_ROTR(a, 2) ^ CC115_ROTR(a, 13) ^ CC115_ROTR(a, 22);
+        unsigned int maj = (a & b) ^ (a & c) ^ (b & c);
+        unsigned int t2 = S0 + maj;
+        h = g; g = f; f = e; e = d + t1; d = c; c = b; b = a; a = t1 + t2;
+    }
+    ctx->state[0] += a; ctx->state[1] += b; ctx->state[2] += c; ctx->state[3] += d;
+    ctx->state[4] += e; ctx->state[5] += f; ctx->state[6] += g; ctx->state[7] += h;
+}
+
+static void cc115_sha256_init(cc115_sha256_ctx *ctx) {
+    ctx->datalen = 0;
+    ctx->bitlen = 0;
+    ctx->state[0] = 0x6a09e667u; ctx->state[1] = 0xbb67ae85u;
+    ctx->state[2] = 0x3c6ef372u; ctx->state[3] = 0xa54ff53au;
+    ctx->state[4] = 0x510e527fu; ctx->state[5] = 0x9b05688cu;
+    ctx->state[6] = 0x1f83d9abu; ctx->state[7] = 0x5be0cd19u;
+}
+
+static void cc115_sha256_update(cc115_sha256_ctx *ctx, const unsigned char data[], size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        ctx->data[ctx->datalen] = data[i];
+        ctx->datalen++;
+        if (ctx->datalen == 64) {
+            cc115_sha256_transform(ctx, ctx->data);
+            ctx->bitlen += 512;
+            ctx->datalen = 0;
+        }
+    }
+}
+
+static void cc115_sha256_final(cc115_sha256_ctx *ctx, unsigned char hash[]) {
+    unsigned int i = ctx->datalen;
+    if (ctx->datalen < 56) {
+        ctx->data[i++] = 0x80;
+        while (i < 56) ctx->data[i++] = 0x00;
+    } else {
+        ctx->data[i++] = 0x80;
+        while (i < 64) ctx->data[i++] = 0x00;
+        cc115_sha256_transform(ctx, ctx->data);
+        memset(ctx->data, 0, 56);
+    }
+    ctx->bitlen += (unsigned long long)ctx->datalen * 8ULL;
+    ctx->data[63] = (unsigned char)(ctx->bitlen);
+    ctx->data[62] = (unsigned char)(ctx->bitlen >> 8);
+    ctx->data[61] = (unsigned char)(ctx->bitlen >> 16);
+    ctx->data[60] = (unsigned char)(ctx->bitlen >> 24);
+    ctx->data[59] = (unsigned char)(ctx->bitlen >> 32);
+    ctx->data[58] = (unsigned char)(ctx->bitlen >> 40);
+    ctx->data[57] = (unsigned char)(ctx->bitlen >> 48);
+    ctx->data[56] = (unsigned char)(ctx->bitlen >> 56);
+    cc115_sha256_transform(ctx, ctx->data);
+    for (i = 0; i < 4; i++) {
+        for (unsigned int j = 0; j < 8; j++) {
+            hash[i + (j * 4)] = (unsigned char)((ctx->state[j] >> (24 - i * 8)) & 0x000000ffu);
+        }
+    }
+}
+
+/* PoP: cc115_hash_messages_json @ _hash_messages; fx = {msgs:[...]} */
+char *cc115_hash_messages_json(const json_t *fx) {
+    const json_t *msgs = json_obj_get(fx, "msgs");
+    char *joined = (char *)malloc(262144);
+    if (!joined) return strdup("");
+    size_t pos = 0;
+    joined[0] = 0;
+    if (msgs && msgs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < msgs->c.count; i++) {
+            const json_t *m = msgs->c.items[i];
+            char rolebuf[8192], contentbuf[65536];
+            cc115_py_str(rolebuf, sizeof rolebuf, (m && m->type == JSON_OBJECT) ? json_obj_get(m, "role") : NULL);
+            cc115_py_str(contentbuf, sizeof contentbuf, (m && m->type == JSON_OBJECT) ? json_obj_get(m, "content") : NULL);
+            if (i > 0) joined[pos++] = 0;
+            int w = snprintf(joined + pos, 262144 - pos, "%s:%s", rolebuf, contentbuf);
+            if (w > 0) pos += (size_t)w;
+        }
+    }
+    cc115_sha256_ctx ctx;
+    cc115_sha256_init(&ctx);
+    cc115_sha256_update(&ctx, (const unsigned char *)joined, pos);
+    unsigned char hash[32];
+    cc115_sha256_final(&ctx, hash);
+    free(joined);
+    char *out = (char *)malloc(65);
+    if (!out) return strdup("");
+    static const char *hexd = "0123456789abcdef";
+    for (int i = 0; i < 32; i++) {
+        out[i * 2] = hexd[(hash[i] >> 4) & 0xF];
+        out[i * 2 + 1] = hexd[hash[i] & 0xF];
+    }
+    out[64] = 0;
+    return out;
+}

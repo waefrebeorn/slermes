@@ -3,14 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_preset_temperature",
+  "c_fn": "cc115_preset_temperature_json",
   "py_module": "agent/moa_loop.py",
   "py_fn": "_preset_temperature",
   "inputs": [
-    "{\"preset\": {}, \"key\": \"temperature\", \"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b22707265736574223a207b2274656d7065726174757265223a20302e377d2c20226b6579223a202274656d7065726174757265227d\"}",
+    "{\"fx_hex\": \"7b22707265736574223a207b2274656d7065726174757265223a2022302e33227d2c20226b6579223a202274656d7065726174757265227d\"}",
+    "{\"fx_hex\": \"7b22707265736574223a207b2274656d7065726174757265223a20317d2c20226b6579223a202274656d7065726174757265227d\"}",
+    "{\"fx_hex\": \"7b22707265736574223a207b2274656d7065726174757265223a20222020227d2c20226b6579223a202274656d7065726174757265227d\"}",
+    "{\"fx_hex\": \"7b22707265736574223a207b2274656d7065726174757265223a2022616263227d2c20226b6579223a202274656d7065726174757265227d\"}",
+    "{\"fx_hex\": \"7b22707265736574223a207b7d2c20226b6579223a202274656d7065726174757265227d\"}",
+    "{\"fx_hex\": \"7b22707265736574223a207b2274656d7065726174757265223a20747275657d2c20226b6579223a202274656d7065726174757265227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +29,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc115_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_moa_loop_py___preset_temperature"
   ],
-  "note": "PORTED (measured shape). Preset temperature absent arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Preset temperature absent arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
