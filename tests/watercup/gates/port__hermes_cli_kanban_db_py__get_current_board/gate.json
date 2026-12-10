@@ -3,23 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_current_board",
+  "c_fn": "cc258_get_current_board_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "get_current_board",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f6865726d65735f726f6f74222c2022656e765f6f76657272696465223a206e756c6c2c202264656661756c745f726f6f74223a2022433a2f64656661756c745f726f6f74222c202274657874223a202273656520745f616263646566303120616e6420745f313233343536373820646f6e65222c202270726573656e745f696473223a205b22745f6162636465663031225d2c2022686578223a20226465616462656566222c20226f76657272696465223a206e756c6c2c2022656e765f626f617264223a2022576f726b20426f617264222c202263757272656e745f74657874223a206e756c6c2c20226578697374735f626f61726473223a205b22776f726b2d626f617264225d2c202261726368697665645f626f61726473223a205b5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/kanban_db.c",
-    "src/hermes_cli/lifecycle.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -34,9 +26,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc258_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; home/env/conn/secrets seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

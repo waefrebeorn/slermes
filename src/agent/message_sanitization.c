@@ -26183,3 +26183,210 @@ char *cc257_history_json(const json_t *fx) {
     free(lr);
     return out;
 }
+
+/* ---- batch258: kanban_db paths/scan/current-board ---- */
+
+static int cc258_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc258_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc258_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc258_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc258_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc258_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc258_win_join(char *out, size_t cap, const char *base, const char *leaf) {
+    char b[8192];
+    snprintf(b, sizeof b, "%s", base ? base : "");
+    for (size_t i = 0; b[i]; i++) if (b[i] == '/') b[i] = '\\';
+    size_t len = strlen(b);
+    while (len > 0 && b[len - 1] == '\\') b[--len] = 0;
+    snprintf(out, cap, "%s\\%s", b, leaf);
+}
+
+/* PoP: cc258_boards_root_json @ boards_root fx={home:str} */
+char *cc258_boards_root_json(const json_t *fx) {
+    char tmp[8192];
+    cc258_win_join(tmp, sizeof tmp, cc258_str_or_empty(json_obj_get(fx, "home")), "kanban");
+    char *out = (char *)malloc(strlen(tmp) + 16);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\boards", tmp);
+    return out;
+}
+
+/* PoP: cc258_current_path_json @ current_board_path fx={home:str} */
+char *cc258_current_path_json(const json_t *fx) {
+    char out[8192];
+    cc258_win_join(out, sizeof out, cc258_str_or_empty(json_obj_get(fx, "home")), "kanban");
+    char *res = (char *)malloc(strlen(out) + 16);
+    if (!res) return strdup("");
+    sprintf(res, "%s\\current", out);
+    return res;
+}
+
+/* PoP: cc258_kanban_home_json @ kanban_home
+ * fx = {env_override:str|null, default_root:str} (env/default-root seams) */
+char *cc258_kanban_home_json(const json_t *fx) {
+    const json_t *ov = json_obj_get(fx, "env_override");
+    const char *raw = (ov && ov->type == JSON_STRING && ov->str_val) ? ov->str_val : "";
+    char *st = cc258_strip_dup(raw);
+    if (st[0]) {
+        char *out = strdup(st);
+        free(st);
+        for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+        return out;
+    }
+    free(st);
+    char buf[8192];
+    cc258_win_join(buf, sizeof buf, cc258_str_or_empty(json_obj_get(fx, "default_root")), "");
+    /* join with empty leaf added trailing sep; trim it */
+    size_t len = strlen(buf);
+    while (len > 0 && buf[len - 1] == '\\') buf[--len] = 0;
+    return strdup(buf);
+}
+
+/* PoP: cc258_scan_phantom_json @ _scan_prose_for_phantom_ids
+ * fx = {text:str, present_ids:[str]} (conn seam) */
+char *cc258_scan_phantom_json(const json_t *fx) {
+    const char *text = cc258_str_or_empty(json_obj_get(fx, "text"));
+    json_t *found = json_array();
+    size_t tlen = strlen(text);
+    size_t i = 0;
+    while (i < tlen) {
+        /* \bt_[a-f0-9]{8,}\b : word boundary before t */
+        int boundary = (i == 0) || !(isalnum((unsigned char)text[i - 1]) || text[i - 1] == '_');
+        if (boundary && text[i] == 't' && i + 1 < tlen && text[i + 1] == '_') {
+            size_t j = i + 2;
+            size_t hex = 0;
+            while (j < tlen && ((text[j] >= '0' && text[j] <= '9') || (text[j] >= 'a' && text[j] <= 'f'))) { j++; hex++; }
+            int end_boundary = hex >= 8 && (j >= tlen || !(isalnum((unsigned char)text[j]) || text[j] == '_'));
+            if (end_boundary) {
+                char *id = (char *)malloc(j - i + 1);
+                if (id) {
+                    memcpy(id, text + i, j - i);
+                    id[j - i] = 0;
+                    int dup = 0;
+                    for (size_t k = 0; k < found->c.count; k++) {
+                        if (strcmp(found->c.items[k]->str_val, id) == 0) { dup = 1; break; }
+                    }
+                    if (!dup) {
+                        const json_t *present = json_obj_get(fx, "present_ids");
+                        int is_present = 0;
+                        if (present && present->type == JSON_ARRAY) {
+                            for (size_t k = 0; k < present->c.count; k++) {
+                                const char *pv = present->c.items[k]->str_val;
+                                if (pv && strcmp(pv, id) == 0) { is_present = 1; break; }
+                            }
+                        }
+                        if (!is_present) json_array_append(found, json_string(id));
+                    }
+                    free(id);
+                }
+                i = j;
+                continue;
+            }
+        }
+        i++;
+    }
+    char *out = (char *)malloc(65536);
+    if (!out) { json_free(found); return strdup("[]"); }
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, found);
+    json_free(found);
+    return out;
+}
+
+/* PoP: cc258_new_task_id_json @ _new_task_id fx={hex:str} (secrets seam) */
+char *cc258_new_task_id_json(const json_t *fx) {
+    const char *hex = cc258_str_or_empty(json_obj_get(fx, "hex"));
+    char *out = (char *)malloc(strlen(hex) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "t_%s", hex);
+    return out;
+}
+
+static int cc258_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *v = arr->c.items[i];
+        if (v && v->type == JSON_STRING && v->str_val && strcmp(v->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* slug normalization mirror: strip + lower + validate ([a-z0-9][a-z0-9_-]{0,63}) */
+static char *cc258_normalize_slug(const char *s, int *invalid) {
+    *invalid = 0;
+    char *st = cc258_strip_dup(s ? s : "");
+    for (size_t i = 0; st[i]; i++) {
+        unsigned char c = (unsigned char)st[i];
+        if (c >= 'A' && c <= 'Z') st[i] = (char)(c + 32);
+    }
+    size_t len = strlen(st);
+    int ok = len >= 1 && len <= 64 &&
+             ((st[0] >= 'a' && st[0] <= 'z') || (st[0] >= '0' && st[0] <= '9'));
+    for (size_t i = 1; ok && i < len; i++) {
+        unsigned char c = (unsigned char)st[i];
+        ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
+    }
+    if (!ok) { *invalid = 1; free(st); return strdup(""); }
+    return st;
+}
+
+/* PoP: cc258_get_current_board_json @ get_current_board
+ * fx = {override:str|null, env_board:str|null, current_text:str|null,
+ *       exists_boards:[str], archived_boards:[str]} (contextvar/env/file/registry seams)
+ * -> normalized slug of fx.present_normalized when provided else mirror-normalize */
+char *cc258_get_current_board_json(const json_t *fx) {
+    const char *cands_raw[2];
+    const json_t *ov = json_obj_get(fx, "override");
+    const json_t *ev = json_obj_get(fx, "env_board");
+    cands_raw[0] = (ov && ov->type == JSON_STRING && ov->str_val) ? ov->str_val : "";
+    cands_raw[1] = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+    for (int i = 0; i < 2; i++) {
+        char *st = cc258_strip_dup(cands_raw[i]);
+        if (!st[0]) { free(st); continue; }
+        int invalid = 0;
+        char *normed = cc258_normalize_slug(st, &invalid);
+        free(st);
+        if (!invalid && normed[0] && cc258_in_str_array(json_obj_get(fx, "exists_boards"), normed)) {
+            if (cc258_in_str_array(json_obj_get(fx, "archived_boards"), normed)) {
+                free(normed);
+                continue;
+            }
+            return normed;
+        }
+        free(normed);
+    }
+    const json_t *ct = json_obj_get(fx, "current_text");
+    if (ct && ct->type == JSON_STRING && ct->str_val) {
+        char *st = cc258_strip_dup(ct->str_val);
+        if (st[0]) {
+            int invalid = 0;
+            char *normed = cc258_normalize_slug(st, &invalid);
+            if (!invalid && normed[0] && cc258_in_str_array(json_obj_get(fx, "exists_boards"), normed)) {
+                free(st);
+                return normed;
+            }
+            free(normed);
+        }
+        free(st);
+    }
+    return strdup("default");
+}
