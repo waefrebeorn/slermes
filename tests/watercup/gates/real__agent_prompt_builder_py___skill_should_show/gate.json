@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_skill_should_show",
+  "c_fn": "cc183_skill_should_show_json",
   "py_module": "agent/prompt_builder.py",
   "py_fn": "_skill_should_show",
   "inputs": [
-    "{\"expected\": \"True\"}"
+    "{\"fx_hex\": \"7b22636f6e646974696f6e73223a207b2273657373696f6e5f706c6174666f726d73223a205b2277696e646f7773225d2c202272657175697265735f746f6f6c73223a205b2262617368225d7d2c2022746f6f6c73223a205b2262617368225d2c2022746f6f6c73657473223a205b5d2c2022706c6174666f726d223a202257696e646f7773227d\"}",
+    "{\"fx_hex\": \"7b22636f6e646974696f6e73223a207b2272657175697265735f746f6f6c73223a205b2262617368225d7d2c2022746f6f6c73223a205b5d2c2022746f6f6c73657473223a205b5d2c2022706c6174666f726d223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e646974696f6e73223a207b7d2c2022746f6f6c73223a206e756c6c2c2022746f6f6c73657473223a206e756c6c2c2022706c6174666f726d223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Skill should show no-filtering arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc183_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; config/dynamic seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Skill should show no-filtering arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

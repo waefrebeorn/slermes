@@ -14638,3 +14638,260 @@ char *cc182_api_key_provider_json(const json_t *fx) {
     }
     return strdup("None|None");
 }
+
+/* ---- batch183: prompt_builder pure helpers ---- */
+
+static int cc183_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc183_strip_dup_range(const char *s, size_t len) {
+    while (len > 0 && cc183_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc183_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc183_lower_dup_range(const char *s, size_t len) {
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[len] = 0;
+    return out;
+}
+
+static const char *cc183_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc183_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc183_strip_frontmatter_json @ _strip_yaml_frontmatter
+ * fx = {content:str} */
+char *cc183_strip_frontmatter_json(const json_t *fx) {
+    const char *content = cc183_str_or_empty(json_obj_get(fx, "content"));
+    size_t len = strlen(content);
+    size_t off = 0;
+    while (off + 3 <= len && (unsigned char)content[off] == 0xEF &&
+           (unsigned char)content[off + 1] == 0xBB && (unsigned char)content[off + 2] == 0xBF) {
+        off += 3;
+    }
+    const char *s = content + off;
+    size_t slen = len - off;
+    if (slen < 3 || strncmp(s, "---", 3) != 0) return strdup(s);
+    const char *found = NULL;
+    for (size_t i = 3; i + 4 <= slen; i++) {
+        if (s[i] == '\n' && strncmp(s + i, "\n---", 4) == 0) { found = s + i; break; }
+    }
+    if (!found) return strdup(s);
+    const char *body = found + 4;
+    while (*body == '\n') body++;
+    if (!*body) return strdup(s);
+    return strdup(body);
+}
+
+/* PoP: cc183_skill_should_show_json @ _skill_should_show
+ * fx = {conditions:{...}, tools:[str]|null, toolsets:[str]|null, platform:str|null} */
+char *cc183_skill_should_show_json(const json_t *fx) {
+    const json_t *cond = json_obj_get(fx, "conditions");
+    const json_t *wanted = cond ? json_obj_get(cond, "session_platforms") : NULL;
+    char wanted_buf[4096];
+    wanted_buf[0] = 0;
+    int any_wanted = 0;
+    if (wanted && wanted->type == JSON_ARRAY) {
+        for (size_t i = 0; i < wanted->c.count; i++) {
+            const json_t *p = wanted->c.items[i];
+            char tb[2048];
+            tb[0] = 0;
+            if (p && p->type == JSON_STRING && p->str_val) snprintf(tb, sizeof tb, "%s", p->str_val);
+            else if (p && p->type == JSON_NUMBER) snprintf(tb, sizeof tb, "%.17g", p->num_val);
+            else if (p && p->type == JSON_BOOL) snprintf(tb, sizeof tb, "%s", p->bool_val ? "True" : "False");
+            char *st = cc183_strip_dup_range(tb, strlen(tb));
+            if (st[0]) {
+                char *lw = cc183_lower_dup_range(st, strlen(st));
+                strncat(wanted_buf, lw, sizeof wanted_buf - strlen(wanted_buf) - 2);
+                strncat(wanted_buf, "\x1f", sizeof wanted_buf - strlen(wanted_buf) - 1);
+                any_wanted = 1;
+                free(lw);
+            }
+            free(st);
+        }
+    }
+    const json_t *plat_v = json_obj_get(fx, "platform");
+    const char *plat = cc183_str_or_empty(plat_v);
+    int plat_truthy = plat_v && plat_v->type == JSON_STRING && plat[0] != 0;
+    if (any_wanted && plat_truthy) {
+        char *st = cc183_strip_dup_range(plat, strlen(plat));
+        char *lw = cc183_lower_dup_range(st, strlen(st));
+        int found = 0;
+        char copy[4096];
+        snprintf(copy, sizeof copy, "%s", wanted_buf);
+        char *tok = strtok(copy, "\x1f");
+        while (tok) {
+            if (strcmp(tok, lw) == 0) found = 1;
+            tok = strtok(NULL, "\x1f");
+        }
+        free(st);
+        free(lw);
+        if (!found) return strdup("False");
+    }
+    const json_t *tools_v = json_obj_get(fx, "tools");
+    const json_t *toolsets_v = json_obj_get(fx, "toolsets");
+    int tools_none = !tools_v || tools_v->type == JSON_NULL;
+    int toolsets_none = !toolsets_v || toolsets_v->type == JSON_NULL;
+    if (tools_none && toolsets_none) return strdup("True");
+    int hide = 0;
+    if (cond && cond->type == JSON_OBJECT) {
+        const json_t *arr;
+        arr = json_obj_get(cond, "fallback_for_toolsets");
+        if (arr && arr->type == JSON_ARRAY) {
+            for (size_t i = 0; i < arr->c.count; i++) {
+                const json_t *p = arr->c.items[i];
+                if (p && p->type == JSON_STRING && p->str_val && cc183_in_str_array(toolsets_v, p->str_val)) hide = 1;
+            }
+        }
+        arr = json_obj_get(cond, "fallback_for_tools");
+        if (arr && arr->type == JSON_ARRAY) {
+            for (size_t i = 0; i < arr->c.count; i++) {
+                const json_t *p = arr->c.items[i];
+                if (p && p->type == JSON_STRING && p->str_val && cc183_in_str_array(tools_v, p->str_val)) hide = 1;
+            }
+        }
+        arr = json_obj_get(cond, "requires_toolsets");
+        if (arr && arr->type == JSON_ARRAY) {
+            for (size_t i = 0; i < arr->c.count; i++) {
+                const json_t *p = arr->c.items[i];
+                if (p && p->type == JSON_STRING && p->str_val && !cc183_in_str_array(toolsets_v, p->str_val)) hide = 1;
+            }
+        }
+        arr = json_obj_get(cond, "requires_tools");
+        if (arr && arr->type == JSON_ARRAY) {
+            for (size_t i = 0; i < arr->c.count; i++) {
+                const json_t *p = arr->c.items[i];
+                if (p && p->type == JSON_STRING && p->str_val && !cc183_in_str_array(tools_v, p->str_val)) hide = 1;
+            }
+        }
+    }
+    return strdup(hide ? "False" : "True");
+}
+
+/* _omitted_headings mirror */
+static char *cc183_omitted_headings(const char *content, size_t start, size_t end) {
+    char *joined = strdup("");
+    size_t joined_len = 0;
+    int nhead = 0;
+    int fenced = 0;
+    size_t offset = 0;
+    const char *p = content;
+    while (*p) {
+        const char *nl = strchr(p, '\n');
+        size_t llen = nl ? (size_t)(nl - p + 1) : strlen(p);
+        char *line_stripped = cc183_strip_dup_range(p, llen);
+        if (strncmp(line_stripped, "```", 3) == 0 || strncmp(line_stripped, "~~~", 3) == 0) {
+            fenced = !fenced;
+        } else if (!fenced && offset >= start && offset < end) {
+            size_t hl = 0;
+            while (line_stripped[hl] == '#') hl++;
+            if (hl >= 1 && hl <= 6 && line_stripped[hl] == ' ' && line_stripped[hl + 1] &&
+                !cc183_is_ws((unsigned char)line_stripped[hl + 1])) {
+                char *title = cc183_strip_dup_range(line_stripped + hl, strlen(line_stripped + hl));
+                if (nhead > 0) {
+                    char *nj = (char *)malloc(joined_len + strlen(title) + 3);
+                    if (nj) {
+                        sprintf(nj, "%s; %s", joined, title);
+                        free(joined);
+                        joined = nj;
+                        joined_len = strlen(joined);
+                    }
+                } else {
+                    free(joined);
+                    joined = title;
+                    title = NULL;
+                    joined_len = strlen(joined);
+                }
+                free(title);
+                nhead++;
+                if (nhead >= 15) { free(line_stripped); break; }
+            }
+        }
+        free(line_stripped);
+        offset += llen;
+        p += llen;
+    }
+    return joined;
+}
+
+/* PoP: cc183_truncate_content_json @ _truncate_content
+ * fx = {content:str, filename:str, max_chars:int|null, dynamic_max:int,
+ *       read_path:str|null, queue_warning:bool} */
+char *cc183_truncate_content_json(const json_t *fx) {
+    const char *content = cc183_str_or_empty(json_obj_get(fx, "content"));
+    const char *filename = cc183_str_or_empty(json_obj_get(fx, "filename"));
+    const json_t *mc = json_obj_get(fx, "max_chars");
+    long long max_chars;
+    if (mc && mc->type == JSON_NUMBER) max_chars = (long long)mc->num_val;
+    else {
+        const json_t *dm = json_obj_get(fx, "dynamic_max");
+        max_chars = (dm && dm->type == JSON_NUMBER) ? (long long)dm->num_val : 20000;
+    }
+    size_t clen = strlen(content);
+    if ((long long)clen <= max_chars) return strdup(content);
+    long long head_chars = (long long)((double)max_chars * 0.7);
+    long long tail_chars = (long long)((double)max_chars * 0.2);
+    size_t hstart = head_chars < 0 ? 0 : (size_t)head_chars;
+    size_t tend = clen - (tail_chars > 0 ? (size_t)tail_chars : 0);
+    char *omitted = cc183_omitted_headings(content, hstart, tend);
+    const char *read_path = cc183_str_or_empty(json_obj_get(fx, "read_path"));
+    const char *rp = read_path[0] ? read_path : filename;
+    char marker[65536];
+    if (omitted[0]) {
+        snprintf(marker, sizeof marker,
+            "\n\n[...truncated %s: kept %lld+%lld of %zu chars. The middle is omitted. Omitted sections: %s. If you need the full instructions, read the complete file with the read_file tool: %s]\n\n",
+            filename, head_chars, tail_chars, clen, omitted, rp);
+    } else {
+        snprintf(marker, sizeof marker,
+            "\n\n[...truncated %s: kept %lld+%lld of %zu chars. The middle is omitted. If you need the full instructions, read the complete file with the read_file tool: %s]\n\n",
+            filename, head_chars, tail_chars, clen, rp);
+    }
+    free(omitted);
+    const char *tail_part = tail_chars == 0 ? content : content + clen - (size_t)tail_chars;
+    size_t hlen = (size_t)head_chars;
+    if (hlen > clen) hlen = clen;
+    size_t tlen = strlen(tail_part);
+    char *out = (char *)malloc(hlen + strlen(marker) + tlen + 1);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    memcpy(out + pos, content, hlen); pos += hlen;
+    memcpy(out + pos, marker, strlen(marker)); pos += strlen(marker);
+    memcpy(out + pos, tail_part, tlen); pos += tlen;
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: cc183_get_max_chars_json @ _get_context_file_max_chars
+ * fx = {cfg_val:any, dynamic_max:int} (_config_readonly/_dynamic seams) */
+char *cc183_get_max_chars_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "cfg_val");
+    long long r;
+    if (v && (v->type == JSON_NUMBER) && v->num_val > 0) r = (long long)v->num_val;
+    else {
+        const json_t *dm = json_obj_get(fx, "dynamic_max");
+        r = (dm && dm->type == JSON_NUMBER) ? (long long)dm->num_val : 20000;
+    }
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", r);
+    return strdup(buf);
+}
