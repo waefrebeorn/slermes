@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "recover_from_cache_point_rejection",
+  "c_fn": "cc201_recover_cache_json",
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "recover_from_cache_point_rejection",
   "inputs": [
-    "{\"message\": \"no cachepoint here\", \"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b226578635f737472223a2022232f746f6f6c436f6e6669672f746f6f6c732f31383a2065787472616e656f7573206b6579205b6361636865506f696e745d206973206e6f74207065726d6974746564222c20226b7761726773223a207b226d6f64656c4964223a2022616e7468726f7069632e636c617564652d736f6e6e65742d34222c2022746f6f6c436f6e666967223a207b22746f6f6c73223a205b7b226e616d65223a202262617368227d2c207b226361636865506f696e74223a207b2274797065223a202264656661756c74227d7d5d7d2c202273797374656d223a205b7b2274657874223a2022737973227d2c207b226361636865506f696e74223a207b2274797065223a202264656661756c74227d7d5d7d2c202272656a656374696f6e73223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Recover from cache point rejection no-cachepoint arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc201_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; rejection-state seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Recover from cache point rejection no-cachepoint arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

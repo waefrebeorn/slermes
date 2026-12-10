@@ -1,27 +1,21 @@
-"""twin for agent/bedrock_adapter.py:strip_cache_points."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch201:strip_cache_points.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/bedrock_adapter.py"
-    PY_FN = "strip_cache_points"
-    C_FN = "strip_cache_points"
+    PY_MODULE = 'agent/bedrock_adapter.py'
+    PY_FN = 'strip_cache_points'
+    C_FN = 'cc201_strip_cache_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        kwargs = fx.get("kwargs") or {}
-        r = self._fn(kwargs, fx.get("placement") or "tools")
-        return "same" if r is kwargs else "changed"
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j
+        return _j.dumps(mod.strip_cache_points(_copy.deepcopy(fx.get('kwargs') or {}), fx.get('placement')), sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

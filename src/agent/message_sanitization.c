@@ -17367,3 +17367,271 @@ char *cc200_bearer_token_json(const json_t *fx) {
     }
     return cc200_strip_dup(vb);
 }
+
+/* ---- batch201: bedrock strip/recover cache points ---- */
+
+static int cc201_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc201_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc201_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc201_lower_dup(const char *s) {
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[n] = 0;
+    return out;
+}
+
+static void cc201_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* _without_cache_points mirror: returns NULL json when None-result; sets *removed */
+static json_t *cc201_without(const json_t *blocks) {
+    if (!blocks || blocks->type != JSON_ARRAY) return NULL;
+    json_t *cleaned = json_array();
+    int removed = 0;
+    for (size_t i = 0; i < blocks->c.count; i++) {
+        const json_t *b = blocks->c.items[i];
+        int is_cp = b && b->type == JSON_OBJECT && b->c.count == 1 &&
+                    strcmp(b->c.keys[0], "cachePoint") == 0;
+        if (is_cp) removed = 1;
+        else json_array_append(cleaned, json_copy(b));
+    }
+    if (!removed) {
+        json_free(cleaned);
+        return NULL;
+    }
+    return cleaned;
+}
+
+/* strip_cache_points mirror on a kwargs copy; returns error flag via *err */
+static json_t *cc201_strip(const json_t *kwargs, const char *placement, int *err) {
+    *err = 0;
+    if (!kwargs || kwargs->type != JSON_OBJECT) {
+        /* kwargs.get would AttributeError in Python */
+        *err = 1;
+        return NULL;
+    }
+    if (strcmp(placement, "messages") == 0) {
+        const json_t *messages = json_obj_get(kwargs, "messages");
+        if (!messages || messages->type != JSON_ARRAY) return json_copy(kwargs);
+        json_t **cleaned = (json_t **)calloc(messages->c.count ? messages->c.count : 1, sizeof(json_t *));
+        if (!cleaned) return json_copy(kwargs);
+        int any = 0;
+        for (size_t i = 0; i < messages->c.count; i++) {
+            const json_t *msg = messages->c.items[i];
+            const json_t *content = (msg && msg->type == JSON_OBJECT) ? json_obj_get(msg, "content") : NULL;
+            cleaned[i] = cc201_without(content);
+            if (cleaned[i]) any = 1;
+        }
+        if (!any) {
+            free(cleaned);
+            return json_copy(kwargs);
+        }
+        json_t *out = json_copy(kwargs);
+        json_t *new_msgs = json_array();
+        for (size_t i = 0; i < messages->c.count; i++) {
+            if (!cleaned[i]) {
+                json_array_append(new_msgs, json_copy(messages->c.items[i]));
+            } else {
+                json_t *nm = json_copy(messages->c.items[i]);
+                json_set(nm, "content", cleaned[i]);
+                json_array_append(new_msgs, nm);
+            }
+        }
+        free(cleaned);
+        json_set(out, "messages", new_msgs);
+        return out;
+    }
+    if (strcmp(placement, "system") == 0) {
+        json_t *cleaned = cc201_without(json_obj_get(kwargs, "system"));
+        if (!cleaned) return json_copy(kwargs);
+        json_t *out = json_copy(kwargs);
+        json_set(out, "system", cleaned);
+        return out;
+    }
+    if (strcmp(placement, "tools") == 0) {
+        const json_t *tc = json_obj_get(kwargs, "toolConfig");
+        const json_t *tools = NULL;
+        int tc_truthy = tc && tc->type != JSON_NULL &&
+            !(tc->type == JSON_OBJECT && tc->c.count == 0) &&
+            !(tc->type == JSON_STRING && tc->str_val && !tc->str_val[0]);
+        if (tc_truthy) {
+            if (tc->type != JSON_OBJECT) { *err = 1; return NULL; }
+            tools = json_obj_get(tc, "tools");
+        }
+        json_t *cleaned = cc201_without(tools);
+        if (!cleaned) return json_copy(kwargs);
+        json_t *out = json_copy(kwargs);
+        json_t *new_tc = json_copy(tc);
+        json_set(new_tc, "tools", cleaned);
+        json_set(out, "toolConfig", new_tc);
+        return out;
+    }
+    return json_copy(kwargs);
+}
+
+/* PoP: cc201_strip_cache_json @ strip_cache_points
+ * fx = {kwargs:{...}, placement:str} -> sorted render */
+char *cc201_strip_cache_json(const json_t *fx) {
+    const json_t *kwargs = json_obj_get(fx, "kwargs");
+    const char *placement = cc201_str_or_empty(json_obj_get(fx, "placement"));
+    int err = 0;
+    json_t *r = cc201_strip(kwargs, placement, &err);
+    if (err) return strdup("ERROR:AttributeError");
+    char *out = cc201_render_any(r);
+    json_free(r);
+    return out;
+}
+
+static const char *cc201_placement_from_msg(const char *msg) {
+    char *low = cc201_lower_dup(msg);
+    if (!strstr(low, "cachepoint") ||
+        (!strstr(low, "not permitted") && !strstr(low, "extraneous"))) {
+        free(low);
+        return NULL;
+    }
+    free(low);
+    char pathbuf[4096];
+    pathbuf[0] = 0;
+    const char *hit = strstr(msg, "#/");
+    if (hit) {
+        const char *p = hit + 2;
+        size_t n = 0;
+        while (p[n] && n < sizeof pathbuf - 1) {
+            unsigned char c = (unsigned char)p[n];
+            int ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                     c == '_' || c == '.' || c == '/' || c == '[' || c == ']' || c == '-';
+            if (!ok) break;
+            pathbuf[n++] = (char)c;
+        }
+        pathbuf[n] = 0;
+    }
+    char *plow = cc201_lower_dup(pathbuf);
+    const char *result = "tools";
+    if (strstr(plow, "toolconfig") || strstr(plow, "tools")) result = "tools";
+    else if (strstr(plow, "system")) result = "system";
+    else if (strstr(plow, "messages")) result = "messages";
+    free(plow);
+    return result;
+}
+
+/* PoP: cc201_recover_cache_json @ recover_from_cache_point_rejection
+ * fx = {exc_str:str, kwargs:{...}, rejections:{model:[placements]}}
+ * -> "<retry dumps|None>|<state dumps>" */
+char *cc201_recover_cache_json(const json_t *fx) {
+    const char *placement = cc201_placement_from_msg(cc201_str_or_empty(json_obj_get(fx, "exc_str")));
+    const json_t *rej = json_obj_get(fx, "rejections");
+    json_t *state = json_object();
+    if (rej && rej->type == JSON_OBJECT) {
+        for (size_t i = 0; i < rej->c.count; i++) {
+            json_set(state, rej->c.keys[i], json_copy(rej->c.items[i]));
+        }
+    }
+    if (!placement) {
+        char *sr = cc201_render_any(state);
+        char *out = (char *)malloc(strlen(sr) + 8);
+        if (!out) { free(sr); json_free(state); return strdup(""); }
+        sprintf(out, "None|%s", sr);
+        free(sr);
+        json_free(state);
+        return out;
+    }
+    const json_t *kwargs = json_obj_get(fx, "kwargs");
+    int err = 0;
+    json_t *stripped = cc201_strip(kwargs, placement, &err);
+    if (err) {
+        json_free(state);
+        return strdup("ERROR:AttributeError");
+    }
+    /* identity check: stripped deep-equals kwargs copy when nothing removed */
+    /* (render comparison is enough: render both and compare) */
+    char *sr0 = cc201_render_any(kwargs);
+    char *sr1 = cc201_render_any(stripped);
+    int same = strcmp(sr0, sr1) == 0;
+    free(sr0);
+    if (same) {
+        free(sr1);
+        json_free(stripped);
+        char *sr = cc201_render_any(state);
+        char *out = (char *)malloc(strlen(sr) + 8);
+        if (!out) { free(sr); json_free(state); return strdup(""); }
+        sprintf(out, "None|%s", sr);
+        free(sr);
+        json_free(state);
+        return out;
+    }
+    /* note rejection */
+    const json_t *mid_v = (kwargs && kwargs->type == JSON_OBJECT) ? json_obj_get(kwargs, "modelId") : NULL;
+    char mb[8192];
+    if (!mid_v) mb[0] = 0;
+    else cc201_py_str(mb, sizeof mb, mid_v);
+    char *mlow = cc201_lower_dup(mb);
+    json_t *entry = json_obj_get(state, mlow);
+    if (!entry || entry->type != JSON_ARRAY) {
+        entry = json_array();
+        json_set(state, mlow, entry);
+        entry = json_obj_get(state, mlow);
+    }
+    int has = 0;
+    for (size_t i = 0; i < entry->c.count; i++) {
+        const json_t *p = entry->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, placement) == 0) has = 1;
+    }
+    if (!has) json_array_append(entry, json_string(placement));
+    free(mlow);
+    /* sort each state array */
+    for (size_t i = 0; i < state->c.count; i++) {
+        json_t *arr = state->c.items[i];
+        if (arr && arr->type == JSON_ARRAY) {
+            for (size_t a = 0; a < arr->c.count; a++) {
+                for (size_t b = a + 1; b < arr->c.count; b++) {
+                    if (strcmp(cc201_str_or_empty(arr->c.items[a]), cc201_str_or_empty(arr->c.items[b])) > 0) {
+                        json_t *tmp = arr->c.items[a];
+                        arr->c.items[a] = arr->c.items[b];
+                        arr->c.items[b] = tmp;
+                    }
+                }
+            }
+        }
+    }
+    char *sr = cc201_render_any(state);
+    json_free(state);
+    char *out = (char *)malloc(strlen(sr1) + strlen(sr) + 4);
+    if (!out) { free(sr1); free(sr); json_free(stripped); return strdup(""); }
+    sprintf(out, "%s|%s", sr1, sr);
+    free(sr1);
+    free(sr);
+    json_free(stripped);
+    return out;
+}

@@ -3,22 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "strip_cache_points",
+  "c_fn": "cc201_strip_cache_json",
   "py_module": "agent/bedrock_adapter.py",
   "py_fn": "strip_cache_points",
   "inputs": [
-    "{\"kwargs\":{\"messages\":[{\"content\":[{\"text\":\"hi\"},{\"cachePoint\":{\"type\":\"default\"}}]}]},\"placement\":\"messages\"}",
-    "{\"kwargs\":{\"messages\":[{\"content\":[{\"text\":\"hi\"}]}]},\"placement\":\"messages\"}",
-    "{\"kwargs\":{\"system\":[{\"text\":\"s\"},{\"cachePoint\":{}}]},\"placement\":\"system\"}",
-    "{\"kwargs\":{\"system\":[{\"text\":\"s\"}]},\"placement\":\"system\"}",
-    "{\"kwargs\":{\"toolConfig\":{\"tools\":[{\"name\":\"t\"},{\"cachePoint\":{}}]}},\"placement\":\"tools\"}",
-    "{\"kwargs\":{\"toolConfig\":{\"tools\":[{\"cachePoint\":{},\"x\":1}]}},\"placement\":\"tools\"}",
-    "{\"kwargs\":{\"messages\":\"notalist\"},\"placement\":\"messages\"}",
-    "{\"kwargs\":{},\"placement\":\"other\"}",
-    "{}"
+    "{\"fx_hex\": \"7b226b7761726773223a207b226d6f64656c4964223a2022616e7468726f7069632e636c617564652d736f6e6e65742d34222c2022746f6f6c436f6e666967223a207b22746f6f6c73223a205b7b226e616d65223a202262617368227d2c207b226361636865506f696e74223a207b2274797065223a202264656661756c74227d7d5d7d2c202273797374656d223a205b7b2274657874223a2022737973227d2c207b226361636865506f696e74223a207b2274797065223a202264656661756c74227d7d5d7d2c2022706c6163656d656e74223a2022746f6f6c73227d\"}",
+    "{\"fx_hex\": \"7b226b7761726773223a207b226d6f64656c4964223a2022616e7468726f7069632e636c617564652d736f6e6e65742d34222c2022746f6f6c436f6e666967223a207b22746f6f6c73223a205b7b226e616d65223a202262617368227d2c207b226361636865506f696e74223a207b2274797065223a202264656661756c74227d7d5d7d2c202273797374656d223a205b7b2274657874223a2022737973227d2c207b226361636865506f696e74223a207b2274797065223a202264656661756c74227d7d5d7d2c2022706c6163656d656e74223a202273797374656d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

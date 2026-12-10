@@ -1,55 +1,54 @@
-/* gate: strip_cache_points
- * Wired harness: calls strip_cache_points (bedrock_adapter_gaps.c,
- * ccflow-style {kwargs,placement} in -> {same,value} out) with
- * io=NULL (the strip path never reaches a seam). Renders the
- * twin identity projection same/changed. The previous harness
- * echoed the fixture expected field. ba_io_t mirrored verbatim
- * from bedrock_adapter_gaps.c (no header declares it).
- */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 #include "hermes_json.h"
 
-typedef struct ba_io {
-    json_t *(*call)(struct ba_io *io, const char *name, json_t *args);
-    json_t *trace;
-    void *ctx;
-} ba_io_t;
 
-extern json_t *strip_cache_points(ba_io_t *io, json_t *in);
+extern char *cc201_strip_cache_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc201_strip_cache_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc201_strip_cache_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
+}
+
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("strip_cache_points");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        /* Mirror the twin default: absent/non-object kwargs -> {}
-         * (the C port raises on a missing kwargs object). */
-        json_t *in = fx;
-        json_t *owned = NULL;
-        json_t *kw = fx ? json_obj_get(fx, "kwargs") : NULL;
-        if (!kw || kw->type != JSON_OBJECT) {
-            owned = json_object();
-            json_set(owned, "kwargs", json_object());
-            json_t *pv = fx ? json_obj_get(fx, "placement") : NULL;
-            const char *pl = (pv && pv->type == JSON_STRING && pv->str_val && pv->str_val[0]) ? pv->str_val : "tools";
-            json_set(owned, "placement", json_string(pl));
-            in = owned;
-        }
-        json_t *out = in ? strip_cache_points(NULL, in) : NULL;
-        json_t *samev = out ? json_obj_get(out, "same") : NULL;
-        WCUP_VALSTR((samev && samev->type == JSON_BOOL && samev->bool_val) ? "same" : "changed");
-        if (out) json_free(out);
-        if (owned) json_free(owned);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("strip_cache_points");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }
