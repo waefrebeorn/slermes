@@ -35546,3 +35546,96 @@ char *cc354_session_reset_json(const json_t *fx) {
     json_free(calls);
     return r;
 }
+
+/* ---- batch355: agent compressor session-start ---- */
+
+static const char *cc355_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc355_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static long long cc355_int_field(const json_t *o, const char *k, long long dflt) {
+    const json_t *v = o ? json_obj_get(o, k) : NULL;
+    return (v && v->type == JSON_NUMBER) ? (long long)v->num_val : dflt;
+}
+
+/* PoP: cc355_session_start_json @ ContextCompressor.on_session_start
+ * fx = {boundary_reason:str|null, old_session_id:str|null,
+ *       parent:{streak:int, ineffective:int, overload:int},
+ *       parent_found:bool, prev:{...}, child:{ineffective:int, overload:int}}
+ * (super/bind/read/setter/persist seams)
+ * -> "<calls>|<streak>|<ineffective>|<overload>" */
+char *cc355_session_start_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *c0 = json_array();
+    json_array_append(c0, json_string("super_on_session_start"));
+    json_array_append(calls, c0);
+    const char *boundary = cc355_str_or_empty(json_obj_get(fx, "boundary_reason"));
+    const char *old_sid = cc355_str_or_empty(json_obj_get(fx, "old_session_id"));
+    const json_t *prev = json_obj_get(fx, "prev");
+    const json_t *parent = json_obj_get(fx, "parent");
+    const json_t *child = json_obj_get(fx, "child");
+    long long p_streak = cc355_int_field(prev, "streak", 0);
+    long long p_ineff = cc355_int_field(prev, "ineffective", 0);
+    long long p_over = cc355_int_field(prev, "overload", 0);
+    long long p_probe = cc355_int_field(prev, "probe_at", 0);
+    int is_comp = strcmp(boundary, "compression") == 0;
+    if (is_comp && old_sid[0]) {
+        int found = 0;
+        const json_t *fv = json_obj_get(fx, "parent_found");
+        if (fv && fv->type == JSON_BOOL && fv->bool_val) found = 1;
+        const char *methods[3] = {"get_compression_fallback_streak",
+                                  "get_compression_ineffective_count",
+                                  "get_compression_overload_streak"};
+        for (int i = 0; i < 3; i++) {
+            json_t *c = json_array();
+            json_array_append(c, json_string("durable_read"));
+            json_array_append(c, json_string(methods[i]));
+            json_array_append(calls, c);
+        }
+        if (found) {
+            p_streak = cc355_int_field(parent, "streak", p_streak);
+            p_ineff = cc355_int_field(parent, "ineffective", p_ineff);
+            p_over = cc355_int_field(parent, "overload", p_over);
+        }
+    }
+    json_t *cb = json_array();
+    json_array_append(cb, json_string("bind_session_state"));
+    json_array_append(calls, cb);
+    long long streak = p_streak;
+    long long ineff = cc355_int_field(child, "ineffective", p_ineff);
+    long long over = cc355_int_field(child, "overload", p_over);
+    if (is_comp) {
+        json_t *cs = json_array();
+        json_array_append(cs, json_string("set_fallback_probe_at"));
+        json_array_append(cs, json_number((double)p_probe));
+        json_array_append(calls, cs);
+        if (ineff != p_ineff) {
+            ineff = p_ineff;
+            json_t *cp = json_array();
+            json_array_append(cp, json_string("persist_ineffective"));
+            json_array_append(calls, cp);
+        }
+        if (over != p_over) {
+            over = p_over;
+            json_t *cp2 = json_array();
+            json_array_append(cp2, json_string("persist_overload"));
+            json_array_append(calls, cp2);
+        }
+    }
+    char *cr = cc355_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 64);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%lld|%lld|%lld", cr, streak, ineff, over);
+    free(cr);
+    return out;
+}
