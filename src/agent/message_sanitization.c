@@ -31917,3 +31917,58 @@ char *cc305_update_cmd_json(const json_t *fx) {
     }
     return strdup("<proceed>|");
 }
+
+/* ---- batch306: hermes_cli cli_commands_mixin hatch ---- */
+
+static int cc306_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc306_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc306_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc306_hatch_cmd_empty_json @ CLICommandsMixin._handle_hatch_command
+ * fx = {typed:str|null, raises_eof:bool} (empty-concept branch) -> calls dumps */
+char *cc306_hatch_cmd_empty_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *pr = json_array();
+    json_array_append(pr, json_string("prompt"));
+    json_array_append(pr, json_string("hatch.describe_prompt"));
+    json_array_append(calls, pr);
+    json_t *p = json_array();
+    json_array_append(p, json_string("print"));
+    if (cc306_bool_field(fx, "raises_eof")) {
+        json_array_append(p, json_string(""));
+    } else {
+        const json_t *tv = json_obj_get(fx, "typed");
+        const char *typed = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+        char stripped[8192];
+        size_t a = 0, b = strlen(typed);
+        while (a < b && (typed[a] == ' ' || typed[a] == 9 || typed[a] == 10 || typed[a] == 13)) a++;
+        while (b > a && (typed[b - 1] == ' ' || typed[b - 1] == 9 || typed[b - 1] == 10 || typed[b - 1] == 13)) b--;
+        size_t n = 0;
+        for (size_t i = a; i < b; i++) stripped[n++] = typed[i];
+        stripped[n] = 0;
+        if (!stripped[0]) json_array_append(p, json_string("hatch.usage"));
+        else {
+            char msg[8192];
+            snprintf(msg, sizeof msg, "proceed:%s", stripped);
+            json_array_append(p, json_string(msg));
+        }
+    }
+    json_array_append(calls, p);
+    char *cr = cc306_render_any(calls);
+    json_free(calls);
+    return cr;
+}
