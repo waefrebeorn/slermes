@@ -11,7 +11,7 @@
 
 /* === dissolved from ports_wrappers.c === */
 /* PoP: hermes_cli_pairing_pairing_command @ hermes_cli/pairing.py:pairing_command */
-int hermes_cli_pairing_pairing_command(const char *arg) {
+int hermes_cli_pairing_pairing_command__alt(const char *arg) {
     /* Python: route list/approve/revoke/clear-pending. Arg = "action\tresult". */
     if (!arg || !*arg) {
         printf("Usage: hermes pairing {list|approve|revoke|clear-pending}\n");

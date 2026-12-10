@@ -31,7 +31,7 @@
 
 /* xstrdup — local (mirrors libjson/libhttp per-TU pattern; no shared header
  * owns it). malloc'd null-safe duplicate. */
-char *xstrdup(const char *s) { return slermes_strdup(s); }
+char *xstrdup__wrappers(const char *s) { return slermes_strdup(s); }
 
 /* ── _topology cache (port of _TOPOLOGY_CACHE / _TOPOLOGY_CACHE_LOCK / TTL) ── */
 /* A void* fn pointer stands in for Python's identity-based `fn is fn`
@@ -517,10 +517,10 @@ json_t *ws_get_logs(json_t *req) { (void)req; return json_object(); }
  * profile_get_active_name (profiles.py:get_active_profile_name port). */
 char *ws_u_cron_default_profile(void) {
     char *name = profile_get_active_name();
-    if (!name) return xstrdup("default");
+    if (!name) return xstrdup__wrappers("default");
     if (strcmp(name, "default") == 0 || strcmp(name, "custom") == 0) {
         free(name);
-        return xstrdup("default");
+        return xstrdup__wrappers("default");
     }
     return name;
 }
@@ -583,10 +583,10 @@ char *ws_u_cron_profile_home(const char *profile_query) {
         /* keep default */
     } else {
         free(raw);
-        raw = xstrdup(profile_query);
+        raw = xstrdup__wrappers(profile_query);
     }
     /* trim + normalize */
-    char *trimmed = xstrdup(raw);
+    char *trimmed = xstrdup__wrappers(raw);
     free(raw);
     char *end = trimmed + strlen(trimmed);
     while (end > trimmed && isspace((unsigned char)*(end-1))) *--end = '\0';
@@ -635,7 +635,7 @@ json_t *ws_u_annotate_cron_job(const json_t *job, const char *profile, const cha
  * env var around the call. Token captures the prior value to restore. */
 static char *push_cron_home(const char *home) {
     char *saved = getenv("SLERMES_HOME");
-    char *s = saved ? xstrdup(saved) : NULL;
+    char *s = saved ? xstrdup__wrappers(saved) : NULL;
     setenv("SLERMES_HOME", home, 1);
     return s;
 }
@@ -655,11 +655,11 @@ json_t *ws_u_call_cron_for_profile(const char *profile, const char *func_name,
     char *ph = ws_u_cron_profile_home(profile);
     if (!ph) return NULL;
     /* ph is "name\thome" — split into pname2 + home2. */
-    char *pname2 = xstrdup(ph);
+    char *pname2 = xstrdup__wrappers(ph);
     char *home2 = strchr(pname2, '\t');
     if (!home2) { free(pname2); free(ph); return NULL; }
     *home2 = '\0';
-    home2 = xstrdup(home2 + 1);
+    home2 = xstrdup__wrappers(home2 + 1);
     free(ph);
 
     char *saved = push_cron_home(home2);
@@ -738,7 +738,7 @@ char *ws_u_find_cron_job_profile(const char *job_id) {
             if ((jid && jid->type == JSON_STRING && job_id && strcmp(jid->str_val, job_id) == 0) ||
                 (jnm && jnm->type == JSON_STRING && job_id && strcmp(jnm->str_val, job_id) == 0)) {
                 json_free(jobs);
-                char *res = xstrdup(name_j->str_val);
+                char *res = xstrdup__wrappers(name_j->str_val);
                 /* free profiles after extracting */
                 json_free(profiles);
                 return res;
@@ -753,8 +753,8 @@ char *ws_u_find_cron_job_profile(const char *job_id) {
 /* PoP: profiles @ hermes_cli/web_routers/cron.py:_list_cron_jobs_sync */
 /* Port: aggregate cron jobs across profiles (or a single profile). */
 json_t *ws_u_list_cron_jobs_sync(const char *profile) {
-    char *req = (profile && *profile) ? xstrdup(profile) : xstrdup("all");
-    char *low = xstrdup(req);
+    char *req = (profile && *profile) ? xstrdup__wrappers(profile) : xstrdup__wrappers("all");
+    char *low = xstrdup__wrappers(req);
     for (char *c = low; *c; c++) *c = (char)tolower((unsigned char)*c);
     json_t *out = json_array();
     if (strcmp(low, "all") != 0) {
@@ -793,14 +793,14 @@ json_t *ws_u_list_cron_jobs_sync(const char *profile) {
  * style) filtered by prefix, returning {runs:[...], limit:n}. */
 json_t *ws_u_list_cron_job_runs_sync(const char *job_id, const char *profile, int limit) {
     char *selected = ws_u_find_cron_job_profile(job_id);
-    char *canonical = xstrdup(job_id);
+    char *canonical = xstrdup__wrappers(job_id);
     if (selected) {
         json_t *job = ws_u_call_cron_for_profile(selected, "get_job", job_id);
         if (job && job->type == JSON_OBJECT) {
             json_t *jid = json_obj_get(job, "id");
             if (jid && jid->type == JSON_STRING && *jid->str_val) {
                 free(canonical);
-                canonical = xstrdup(jid->str_val);
+                canonical = xstrdup__wrappers(jid->str_val);
             }
         }
         if (job) json_free(job);
@@ -828,7 +828,7 @@ json_t *ws_u_run_cron_dashboard_io(void) { return json_object(); }
 /* Port: resolve profile (explicit or by job id), 404 if not found. */
 json_t *ws_u_get_cron_job_sync(const char *job_id, const char *profile) {
     char *selected = ws_u_find_cron_job_profile(job_id);
-    char *use = selected ? selected : (profile && *profile) ? xstrdup(profile) : xstrdup("default");
+    char *use = selected ? selected : (profile && *profile) ? xstrdup__wrappers(profile) : xstrdup__wrappers("default");
     /* 404 if neither resolved nor a real profile provided */
     if (!selected && (!use || !*use || !profile_dir_exists(use))) {
         free(use);
@@ -847,11 +847,11 @@ json_t *ws_u_get_cron_job_sync(const char *job_id, const char *profile) {
 json_t *ws_u_create_cron_job_sync(const char *profile, const json_t *body) {
     char *ph = ws_u_cron_profile_home(profile ? profile : "");
     if (!ph) return NULL;
-    char *pname = xstrdup(ph);
+    char *pname = xstrdup__wrappers(ph);
     char *home = strchr(pname, '\t');
     if (!home) { free(pname); free(ph); return NULL; }
     *home = '\0';
-    home = xstrdup(home + 1);
+    home = xstrdup__wrappers(home + 1);
     free(ph);
 
     cronjobs_create_opts opts;
@@ -888,15 +888,15 @@ json_t *ws_u_create_cron_job_sync(const char *profile, const json_t *body) {
 /* Port: get_job → normalize updates → validate → update_job → annotate. */
 json_t *ws_u_update_cron_job_sync(const char *job_id, const char *profile, const json_t *updates) {
     char *selected = ws_u_find_cron_job_profile(job_id);
-    char *use = selected ? selected : (profile && *profile) ? xstrdup(profile) : NULL;
+    char *use = selected ? selected : (profile && *profile) ? xstrdup__wrappers(profile) : NULL;
     if (!use || !profile_dir_exists(use)) { free(use); free(selected); return NULL; }
     char *ph = ws_u_cron_profile_home(use);
     if (!ph) { free(use); free(selected); return NULL; }
-    char *pname = xstrdup(ph);
+    char *pname = xstrdup__wrappers(ph);
     char *home = strchr(pname, '\t');
     if (!home) { free(pname); free(ph); free(use); free(selected); return NULL; }
     *home = '\0';
-    char *home_dup = xstrdup(home + 1);
+    char *home_dup = xstrdup__wrappers(home + 1);
     free(ph);
 
     json_t *job = ws_u_call_cron_for_profile(use, "get_job", job_id);
@@ -925,7 +925,7 @@ json_t *ws_u_update_cron_job_sync(const char *job_id, const char *profile, const
 /* PoP: ws_u_pause_cron_job_sync @ hermes_cli/web_routers/cron.py:_pause_cron_job_sync */
 json_t *ws_u_pause_cron_job_sync(const char *job_id, const char *profile) {
     char *selected = ws_u_find_cron_job_profile(job_id);
-    char *use = selected ? selected : (profile && *profile) ? xstrdup(profile) : NULL;
+    char *use = selected ? selected : (profile && *profile) ? xstrdup__wrappers(profile) : NULL;
     if (!use || !profile_dir_exists(use)) { free(use); free(selected); return NULL; }
     json_t *job = ws_u_call_cron_for_profile(use, "pause_job", job_id);
     free(use); free(selected);
@@ -935,7 +935,7 @@ json_t *ws_u_pause_cron_job_sync(const char *job_id, const char *profile) {
 /* PoP: ws_u_resume_cron_job_sync @ hermes_cli/web_routers/cron.py:_resume_cron_job_sync */
 json_t *ws_u_resume_cron_job_sync(const char *job_id, const char *profile) {
     char *selected = ws_u_find_cron_job_profile(job_id);
-    char *use = selected ? selected : (profile && *profile) ? xstrdup(profile) : NULL;
+    char *use = selected ? selected : (profile && *profile) ? xstrdup__wrappers(profile) : NULL;
     if (!use || !profile_dir_exists(use)) { free(use); free(selected); return NULL; }
     json_t *job = ws_u_call_cron_for_profile(use, "resume_job", job_id);
     free(use); free(selected);
@@ -945,7 +945,7 @@ json_t *ws_u_resume_cron_job_sync(const char *job_id, const char *profile) {
 /* PoP: ws_u_trigger_cron_job_sync @ hermes_cli/web_routers/cron.py:_trigger_cron_job_sync */
 json_t *ws_u_trigger_cron_job_sync(const char *job_id, const char *profile) {
     char *selected = ws_u_find_cron_job_profile(job_id);
-    char *use = selected ? selected : (profile && *profile) ? xstrdup(profile) : NULL;
+    char *use = selected ? selected : (profile && *profile) ? xstrdup__wrappers(profile) : NULL;
     if (!use || !profile_dir_exists(use)) { free(use); free(selected); return NULL; }
     json_t *job = ws_u_call_cron_for_profile(use, "trigger_job", job_id);
     free(use); free(selected);
@@ -956,7 +956,7 @@ json_t *ws_u_trigger_cron_job_sync(const char *job_id, const char *profile) {
 /* Port: remove_job returns bool; 404 if not removed. Returns {ok: true}. */
 json_t *ws_u_delete_cron_job_sync(const char *job_id, const char *profile) {
     char *selected = ws_u_find_cron_job_profile(job_id);
-    char *use = selected ? selected : (profile && *profile) ? xstrdup(profile) : NULL;
+    char *use = selected ? selected : (profile && *profile) ? xstrdup__wrappers(profile) : NULL;
     if (!use || !profile_dir_exists(use)) { free(use); free(selected); return NULL; }
     json_t *removed = ws_u_call_cron_for_profile(use, "remove_job", job_id);
     json_t *result = NULL;
@@ -982,11 +982,11 @@ json_t *ws_u_delete_cron_job_sync(const char *job_id, const char *profile) {
 json_t *ws_u_fire_cron_job_for_profile(const char *profile, const char *job_id) {
     char *ph = ws_u_cron_profile_home(profile);
     if (!ph) return NULL;
-    char *pname = xstrdup(ph);
+    char *pname = xstrdup__wrappers(ph);
     char *home = strchr(pname, '\t');
     if (!home) { free(pname); free(ph); return NULL; }
     *home = '\0';
-    char *home_dup = xstrdup(home + 1);
+    char *home_dup = xstrdup__wrappers(home + 1);
     free(ph);
 
     char *saved = push_cron_home(home_dup);

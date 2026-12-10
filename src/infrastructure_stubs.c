@@ -572,7 +572,7 @@ void stub_shadowed__normalize_telegram_topic_profile_name(const char *input, cha
     output[out_size - 1] = '\0';
 }
 
-char *xstrdup(const char *s) { return s ? strdup(s) : strdup(""); }
+char *xstrdup__alt(const char *s) { return s ? strdup(s) : strdup(""); }
 
 /* ── Remaining main.c cron refs ── */
 int stub_shadowed_cronjobs_cron_dir(void) { return 0; }

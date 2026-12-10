@@ -563,6 +563,8 @@ void new_turn(tool_checkpoint_mgr_t *self) {
     self->checkpointed_count = 0;
 }
 
+bool take__alt(tool_checkpoint_mgr_t *self, const char *working_dir, const char *reason);
+
 bool checkpoint_manager_ensure(tool_checkpoint_mgr_t *self,
                              const char *working_dir, const char *reason) {
     if (!self || !self->enabled) return false;
@@ -582,10 +584,10 @@ bool checkpoint_manager_ensure(tool_checkpoint_mgr_t *self,
     cm_add_dir(self, abs_dir);
 /* PoP: take @ plugins/platforms/whatsapp_cloud/adapter.py:_take */
 
-    return take(self, abs_dir, reason ? reason : "auto");
+    return take__alt(self, abs_dir, reason ? reason : "auto");
 }
 
-bool take(tool_checkpoint_mgr_t *self,
+bool take__alt(tool_checkpoint_mgr_t *self,
                            const char *working_dir, const char *reason) {
     if (!self || !working_dir) return false;
     char store[MAX_PATH];
@@ -810,7 +812,7 @@ char *checkpoint_manager_restore(tool_checkpoint_mgr_t *self,
 
     char pre[256];
     snprintf(pre, sizeof(pre), "pre-rollback snapshot (restoring to %.8s)", commit_hash);
-    take(self, abs_dir, pre);
+    take__alt(self, abs_dir, pre);
 
     char dir_hash[64];
     project_hash(abs_dir, dir_hash, sizeof(dir_hash));

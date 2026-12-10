@@ -10,7 +10,7 @@
 /* ── hermes_cli/auth_commands.py: 9 missing functions ── */
 
 /* PoP: get_custom_provider_entries @ hermes_cli/auth_commands.py:_get_custom_provider_entries */
-char *get_custom_provider_entries(void) { return strdup("[]"); }
+char *get_custom_provider_entries__alt(void) { return strdup("[]"); }
 
 /* PoP: auth_add_command @ hermes_cli/auth_commands.py:auth_add_command */
 char *auth_add_command(void) { return strdup("{}"); }

@@ -10,7 +10,7 @@
 /* ── gateway/session.py: 2 missing functions (deduplicated) ── */
 
 /* PoP: _db @ gateway/session.py:_db */
-void _db(void) { }
+void _db__alt(void) { }
 
-/* PoP: _db @ gateway/session.py:_db (duplicate) */
-void db_2(void) { }
+/* PoP: _db @ gateway/session.py:_db__alt (duplicate) */
+void db_2__alt(void) { }

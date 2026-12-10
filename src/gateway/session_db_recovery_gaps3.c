@@ -9,7 +9,7 @@
 
 /* ── gateway/session_db_recovery.py: 3 missing functions ── */
 
-void publish_health(void) { }
+void publish_health__alt(void) { }
 
 /* PoP: get @ gateway/session_db_recovery.py:get */
 char *get(void) { return strdup(""); }

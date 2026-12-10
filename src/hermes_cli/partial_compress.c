@@ -1093,7 +1093,7 @@ int clipboard_write_clipboard_text(const char *arg) {
 
 /* === dissolved from ports_wrappers.c === */
 /* PoP: hermes_cli_partial_compress_extract_compress_flags @ hermes_cli/partial_compress.py:extract_compress_flags */
-int hermes_cli_partial_compress_extract_compress_flags(const char *arg) {
+int hermes_cli_partial_compress_extract_compress_flags__alt(const char *arg) {
     /* Python: strip /compress flags. Arg = "state\tresult". */
     if (!arg || !*arg) { printf("\t0\t0\n"); return 0; }
     const char *tab = strchr(arg, '\t');
@@ -1104,7 +1104,7 @@ int hermes_cli_partial_compress_extract_compress_flags(const char *arg) {
 }
 
 /* PoP: hermes_cli_partial_compress_summarize_compress_preview @ hermes_cli/partial_compress.py:summarize_compress_preview */
-int hermes_cli_partial_compress_summarize_compress_preview(const char *arg) {
+int hermes_cli_partial_compress_summarize_compress_preview__alt(const char *arg) {
     /* Python: preview report. Arg = "state\tresult". */
     if (!arg || !*arg) { printf("{}\n"); return 0; }
     const char *tab = strchr(arg, '\t');

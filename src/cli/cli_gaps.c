@@ -2700,7 +2700,7 @@ json_t *release(cg2_io_t *io, json_t *in) {
 
 /* deferred: bounded daemon-worker approval transport — threading/queue/
  * asyncio.run timing machinery is not portable decision logic. */
-void invoke_approval_transport(void) { }
+void invoke_approval_transport__alt(void) { }
 
 /* deferred: _LazyHttpx attribute protocol — one-line getattr/setattr/delattr
  * forwarding onto a lazily imported module; the behaviour is import machinery. */
@@ -2983,7 +2983,7 @@ json_t *_fail(cg2_io_t *io, json_t *in) {
 void _cmd_show(void) { }
 
 /* deferred: interactive skill prompt + save_bundle file flow. */
-void cmd_create(void) { }
+void cmd_create__alt(void) { }
 
 /* PoP: _cmd_delete @ hermes_cli/moa_cmd.py:_cmd_delete */
 json_t *cmd_delete(cg2_io_t *io, json_t *in) {
