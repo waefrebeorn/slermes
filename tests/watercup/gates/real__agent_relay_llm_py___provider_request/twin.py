@@ -1,28 +1,39 @@
-"""twin for agent/relay_llm.py:_provider_request."""
-import asyncio
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch178:_provider_request.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/relay_llm.py"
-    PY_FN = "_provider_request"
-    C_FN = "_provider_request"
+    PY_MODULE = 'agent/relay_llm.py'
+    PY_FN = '_provider_request'
+    C_FN = 'cc178_provider_request_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        req = types.SimpleNamespace(content=fx.get("content") or {"x": 1})
-        r = self._fn(fx.get("original") or {"x": 1}, req, relay_request_body={"x": 1}, codec_baseline_body=None, metadata=None)
-        return str(r.get("x")) if isinstance(r, dict) else str(r)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        import copy as _copy
+        import json as _j
+        _o1 = mod._provider_request_body
+        _o2 = mod._api_mode
+        _o3 = mod._RELAY_PROTOCOL_BY_API_MODE
+        mod._provider_request_body = lambda content, metadata: _copy.deepcopy(fx.get('intercepted_result') or {})
+        mod._api_mode = lambda metadata: fx.get('api_mode')
+        mod._RELAY_PROTOCOL_BY_API_MODE = _copy.deepcopy(fx.get('protocol_map') or {})
+        _req = _types.SimpleNamespace(content=_copy.deepcopy(fx.get('content')), headers=_copy.deepcopy(fx.get('headers')))
+        try:
+            _r = mod._provider_request(_copy.deepcopy(fx.get('original') or {}), _req,
+                                       relay_request_body=_copy.deepcopy(fx.get('relay_request_body') or {}),
+                                       codec_baseline_body=_copy.deepcopy(fx.get('codec_baseline_body')),
+                                       metadata={})
+            return _j.dumps(_r, sort_keys=True)
+        finally:
+            mod._provider_request_body = _o1
+            mod._api_mode = _o2
+            mod._RELAY_PROTOCOL_BY_API_MODE = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_provider_request",
+  "c_fn": "cc178_provider_request_json",
   "py_module": "agent/relay_llm.py",
   "py_fn": "_provider_request",
   "inputs": [
-    "{\"original\": {\"x\": 1}, \"content\": {\"x\": 1}, \"expected\": \"1\"}"
+    "{\"fx_hex\": \"7b226f726967696e616c223a207b226d6f64656c223a20226d222c20226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d5d7d2c2022636f6e74656e74223a207b226d6f64656c223a20226d32222c20226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d5d7d2c2022636f6e74656e745f69735f64696374223a20747275652c202268656164657273223a207b227472616365706172656e74223a2022747031222c2022782d64796e616d6f2d73657373696f6e2d6964223a202273222c2022782d637573746f6d223a202276227d2c202272656c61795f726571756573745f626f6479223a207b226d6f64656c223a20226d31227d2c2022636f6465635f626173656c696e655f626f6479223a207b226d6f64656c223a20226d31222c202265787472615f6f6c64223a20317d2c2022696e7465726365707465645f726573756c74223a207b226d6f64656c223a20226d32222c20226e65775f6b6579223a20357d2c20226170695f6d6f6465223a2022636861745f636f6d706c6574696f6e73222c202270726f746f636f6c5f6d6170223a207b22636861745f636f6d706c6574696f6e73223a205b226c6c6d2e63686174222c202263225d7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Provider request unchanged-content arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc178_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; intercepted/api-mode seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Provider request unchanged-content arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

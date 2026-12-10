@@ -13725,3 +13725,227 @@ char *cc177_relay_request_body_json(const json_t *fx) {
     json_free(body);
     return out;
 }
+
+/* ---- batch178: provider request / restore message extensions ---- */
+
+static int cc178_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc178_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc178_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc178_obj_remove(json_t *obj, const char *key) {
+    for (size_t i = 0; i < obj->c.count; i++) {
+        if (strcmp(obj->c.keys[i], key) == 0) {
+            json_free(obj->c.items[i]);
+            for (size_t k = i + 1; k < obj->c.count; k++) {
+                obj->c.keys[k - 1] = obj->c.keys[k];
+                obj->c.items[k - 1] = obj->c.items[k];
+            }
+            obj->c.count--;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void cc178_restore_extensions(json_t *original, json_t *final_b, json_t *baseline, json_t *intercepted) {
+    const json_t *bodies[4] = {original, final_b, baseline, intercepted};
+    const json_t *lists[4];
+    for (int i = 0; i < 4; i++) {
+        lists[i] = (bodies[i] && bodies[i]->type == JSON_OBJECT) ? json_obj_get(bodies[i], "messages") : NULL;
+        if (!lists[i] || lists[i]->type != JSON_ARRAY) return;
+    }
+    size_t n = lists[0]->c.count;
+    for (int i = 1; i < 4; i++) if (lists[i]->c.count != n) return;
+    static const char *const ext_keys[2] = {"reasoning_content", "reasoning_details"};
+    for (size_t idx = 0; idx < n; idx++) {
+        int all_dict = 1;
+        for (int i = 0; i < 4; i++) {
+            const json_t *m = lists[i]->c.items[idx];
+            if (!m || m->type != JSON_OBJECT) all_dict = 0;
+        }
+        if (!all_dict) continue;
+        json_t *orig_m = lists[0]->c.items[idx];
+        json_t *final_m = lists[1]->c.items[idx];
+        for (int k = 0; k < 2; k++) {
+            const json_t *ov = json_obj_get(orig_m, ext_keys[k]);
+            if (!ov) continue;
+            int present = 0;
+            for (int i = 1; i < 4; i++) {
+                if (json_obj_get(lists[i]->c.items[idx], ext_keys[k])) present = 1;
+            }
+            if (!present) json_set(final_m, ext_keys[k], json_copy(ov));
+        }
+    }
+}
+
+/* PoP: cc178_restore_extensions_json @ _restore_provider_message_extensions
+ * fx = {original:{...}, final:{...}, baseline:{...}, intercepted:{...}}
+ * -> sorted final render */
+char *cc178_restore_extensions_json(const json_t *fx) {
+    json_t *original = json_copy(json_obj_get(fx, "original"));
+    json_t *final_b = json_copy(json_obj_get(fx, "final"));
+    json_t *baseline = json_copy(json_obj_get(fx, "baseline"));
+    json_t *intercepted = json_copy(json_obj_get(fx, "intercepted"));
+    if (original && final_b && baseline && intercepted &&
+        original->type == JSON_OBJECT && final_b->type == JSON_OBJECT &&
+        baseline->type == JSON_OBJECT && intercepted->type == JSON_OBJECT) {
+        cc178_restore_extensions(original, final_b, baseline, intercepted);
+    }
+    char *out = cc178_render_any(final_b);
+    if (original) json_free(original);
+    if (final_b) json_free(final_b);
+    if (baseline) json_free(baseline);
+    if (intercepted) json_free(intercepted);
+    return out;
+}
+
+/* PoP: cc178_provider_request_json @ _provider_request
+ * fx = {original:{...}, content:any, content_is_dict:bool, headers:any,
+ *       relay_request_body:{...}, codec_baseline_body:any, intercepted_result:{...},
+ *       api_mode:str, protocol_map:{str:[...]}}
+ * (_json_equal/_provider_request_body/_api_mode seams; restore real logic mirrored)
+ * -> sorted final render */
+char *cc178_provider_request_json(const json_t *fx) {
+    const json_t *original = json_obj_get(fx, "original");
+    json_t *final_b = json_object();
+    if (original && original->type == JSON_OBJECT) {
+        for (size_t i = 0; i < original->c.count; i++) {
+            json_set(final_b, original->c.keys[i], json_copy(original->c.items[i]));
+        }
+    }
+    const json_t *content_v = json_obj_get(fx, "content");
+    const json_t *content = content_v;
+    if (!cc178_bool_field(fx, "content_is_dict")) {
+        content = json_obj_get(fx, "relay_request_body");
+    }
+    const json_t *baseline = json_obj_get(fx, "codec_baseline_body");
+    const json_t *relay_body = json_obj_get(fx, "relay_request_body");
+    int has_baseline = baseline && baseline->type != JSON_NULL;
+    int content_equal = content && relay_body && cc143_json_equal(content, relay_body);
+    if (has_baseline && !content_equal) {
+        const json_t *intercepted = json_obj_get(fx, "intercepted_result");
+        if (intercepted && intercepted->type == JSON_OBJECT && baseline->type == JSON_OBJECT) {
+            /* union of baseline and intercepted keys */
+            char keys[512][256];
+            size_t nk = 0;
+            for (size_t i = 0; i < baseline->c.count && nk < 512; i++) {
+                snprintf(keys[nk++], 256, "%s", baseline->c.keys[i]);
+            }
+            for (size_t i = 0; i < intercepted->c.count && nk < 512; i++) {
+                int dup = 0;
+                for (size_t k = 0; k < nk; k++) if (strcmp(keys[k], intercepted->c.keys[i]) == 0) dup = 1;
+                if (!dup) snprintf(keys[nk++], 256, "%s", intercepted->c.keys[i]);
+            }
+            for (size_t i = 0; i < nk; i++) {
+                const json_t *iv = json_obj_get(intercepted, keys[i]);
+                if (!iv) {
+                    cc178_obj_remove(final_b, keys[i]);
+                } else {
+                    const json_t *bv = json_obj_get(baseline, keys[i]);
+                    if (!bv || !cc143_json_equal(iv, bv)) {
+                        json_set(final_b, keys[i], json_copy(iv));
+                    }
+                }
+            }
+            /* restore extensions on the working copies */
+            json_t *orig_copy = json_copy(original);
+            json_t *base_copy = json_copy(baseline);
+            json_t *int_copy = json_copy(intercepted);
+            if (orig_copy && base_copy && int_copy) {
+                cc178_restore_extensions(orig_copy, final_b, base_copy, int_copy);
+            }
+            if (orig_copy) json_free(orig_copy);
+            if (base_copy) json_free(base_copy);
+            if (int_copy) json_free(int_copy);
+        }
+    }
+    /* headers filtering */
+    const json_t *headers_v = json_obj_get(fx, "headers");
+    json_t *headers = NULL;
+    if (headers_v && headers_v->type == JSON_OBJECT) {
+        headers = json_object();
+        static const char *const internal[2] = {"x-dynamo-parent-session-id", "x-dynamo-session-id"};
+        for (size_t i = 0; i < headers_v->c.count; i++) {
+            const char *k = headers_v->c.keys[i];
+            char lk[512];
+            size_t kl = strlen(k);
+            if (kl >= sizeof lk) kl = sizeof lk - 1;
+            for (size_t j = 0; j < kl; j++) {
+                char c = k[j];
+                lk[j] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
+            }
+            lk[kl] = 0;
+            int drop = 0;
+            for (int t = 0; t < 2; t++) if (strcmp(lk, internal[t]) == 0) drop = 1;
+            if (!drop) json_set(headers, k, json_copy(headers_v->c.items[i]));
+        }
+    }
+    const json_t *pmap = json_obj_get(fx, "protocol_map");
+    const char *mode = "";
+    const json_t *mode_v = json_obj_get(fx, "api_mode");
+    if (mode_v && mode_v->type == JSON_STRING && mode_v->str_val) mode = mode_v->str_val;
+    int proto_known = pmap && pmap->type == JSON_OBJECT && json_obj_get(pmap, mode) != NULL;
+    int supports_extra = proto_known ||
+        (original && original->type == JSON_OBJECT && json_obj_get(original, "extra_headers") != NULL);
+    if (headers && headers->c.count > 0 && !supports_extra) {
+        cc178_obj_remove(headers, "traceparent");
+        /* case-insensitive traceparent removal */
+        for (size_t i = 0; i < headers->c.count; i++) {
+            const char *k = headers->c.keys[i];
+            char lk[128];
+            size_t kl = strlen(k);
+            if (kl >= sizeof lk) continue;
+            for (size_t j = 0; j < kl; j++) {
+                char c = k[j];
+                lk[j] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
+            }
+            lk[kl] = 0;
+            if (strcmp(lk, "traceparent") == 0) {
+                json_free(headers->c.items[i]);
+                for (size_t kk = i + 1; kk < headers->c.count; kk++) {
+                    headers->c.keys[kk - 1] = headers->c.keys[kk];
+                    headers->c.items[kk - 1] = headers->c.items[kk];
+                }
+                headers->c.count--;
+                i--;
+            }
+        }
+    }
+    if (headers && headers->c.count > 0) {
+        json_t *merged = json_object();
+        const json_t *existing = json_obj_get(final_b, "extra_headers");
+        if (existing && existing->type == JSON_OBJECT) {
+            for (size_t i = 0; i < existing->c.count; i++) {
+                json_set(merged, existing->c.keys[i], json_copy(existing->c.items[i]));
+            }
+        }
+        for (size_t i = 0; i < headers->c.count; i++) {
+            json_set(merged, headers->c.keys[i], json_copy(headers->c.items[i]));
+        }
+        json_set(final_b, "extra_headers", merged);
+    }
+    if (headers) json_free(headers);
+    char *out = cc178_render_any(final_b);
+    json_free(final_b);
+    return out;
+}
