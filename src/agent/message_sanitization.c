@@ -31121,3 +31121,75 @@ char *cc295_background_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch296: hermes_cli cli_commands_mixin btw ---- */
+
+static int cc296_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc296_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc296_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc296_btw_cmd_json @ CLICommandsMixin._handle_btw_command
+ * fx = {question:str, has_question:bool, connection:bool, ellipsized:str,
+ *       session_id:str} (gateway_side/_cp/_lines seams; gateway branch only) */
+char *cc296_btw_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const char *question = cc296_str_or_empty(json_obj_get(fx, "question"));
+    if (!cc296_bool_field(fx, "has_question") || !question[0]) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string("btw.usage"));
+        json_array_append(calls, c);
+        char *cr = cc296_render_any(calls);
+        json_free(calls);
+        return cr;
+    }
+    if (cc296_bool_field(fx, "connection")) {
+        const char *preview = cc296_str_or_empty(json_obj_get(fx, "ellipsized"));
+        json_t *s = json_array();
+        json_array_append(s, json_string("gateway_start"));
+        json_array_append(s, json_string(cc296_str_or_empty(json_obj_get(fx, "session_id"))));
+        json_array_append(s, json_string("btw"));
+        json_array_append(s, json_string(question));
+        json_array_append(calls, s);
+        json_t *c = json_array();
+        char m1[8192];
+        snprintf(m1, sizeof m1, "btw.started|preview=%s", preview);
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(m1));
+        json_array_append(c, json_string(""));
+        json_array_append(calls, c);
+        json_t *w = json_array();
+        json_array_append(w, json_string("side_worker"));
+        json_array_append(w, json_string("WAIT"));
+        json_array_append(w, json_string("btw-side-question"));
+        json_array_append(w, json_string("/btw"));
+        char hdr[8192];
+        snprintf(hdr, sizeof hdr, "  btw.header|preview=%s", preview);
+        json_t *hl = json_array();
+        json_array_append(hl, json_string(hdr));
+        json_array_append(w, hl);
+        json_array_append(w, json_string("btw.title_suffix"));
+        json_array_append(w, json_string("  btw.no_answer"));
+        json_array_append(calls, w);
+        json_t *st = json_array();
+        json_array_append(st, json_string("start"));
+        json_array_append(calls, st);
+    }
+    char *cr = cc296_render_any(calls);
+    json_free(calls);
+    return cr;
+}
