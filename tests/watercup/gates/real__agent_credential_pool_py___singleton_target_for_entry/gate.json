@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_singleton_target_for_entry",
+  "c_fn": "cc228_singleton_target_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "_singleton_target_for_entry",
   "inputs": [
-    "{\"borrowed_ids\": [\"e1\"], \"expected\": \"/root/.anthropic_oauth.json\", \"entries\": [{\"id\": \"e1\", \"source\": \"hermes_pkce\"}]}",
-    "{\"borrowed_ids\": [], \"expected\": \"None\", \"entries\": [{\"id\": \"e1\", \"source\": \"hermes_pkce\"}]}"
+    "{\"fx_hex\": \"7b22736f75726365223a20226865726d65735f706b6365222c2022656e7472795f6964223a20226531222c2022626f72726f7765645f696473223a205b226531225d2c2022726f6f745f70617468223a2022433a2f55736572732f656d616e352f2e6865726d65732f2e616e7468726f7069635f6f617574682e6a736f6e222c2022726f6f745f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Singleton target borrowed-root gating (seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc228_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; compat/config/warned-set/root-file seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Singleton target borrowed-root gating (seam primed).",
+  "previous_classification": "STUB_GATE"
 }

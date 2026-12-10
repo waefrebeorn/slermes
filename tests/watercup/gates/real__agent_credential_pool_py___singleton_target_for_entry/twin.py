@@ -1,41 +1,37 @@
-"""twin for agent/credential_pool.py:_singleton_target_for_entry."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch228:_singleton_target_for_entry.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "_singleton_target_for_entry"
-    C_FN = "_singleton_target_for_entry"
+    PY_MODULE = 'agent/credential_pool.py'
+    PY_FN = '_singleton_target_for_entry'
+    C_FN = 'cc228_singleton_target_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        def _entry(spec):
-            return self._mod.PooledCredential(provider=fx.get("provider") or "testprov", id=spec.get("id"), label=spec.get("label") or spec.get("id") or "", auth_type=spec.get("auth_type") or "api_key", priority=int(spec.get("priority") or 0), source=spec.get("source") or "manual", access_token=spec.get("access_token") or "tok", refresh_token=spec.get("refresh_token"), extra=spec.get("extra") or {})
-        pool = self._mod.CredentialPool(fx.get("provider") or "testprov", [_entry(e) for e in (fx.get("entries") or [])])
-        pool._borrowed_root_ids = set(fx.get("borrowed_ids") or [])
-        stub = types.ModuleType("agent.anthropic_credentials")
-        stub._root_hermes_oauth_file = lambda: Path("/root/.anthropic_oauth.json")
-        saved_ac = sys.modules.get("agent.anthropic_credentials")
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types, pathlib as _pl
+        import agent.anthropic_credentials as _ac
+        _o1 = getattr(_ac, '_root_hermes_oauth_file', None)
+        def _root():
+            if fx.get('root_raises'):
+                raise RuntimeError('boom')
+            _p = fx.get('root_path')
+            return _pl.Path(_p) if _p else None
+        if _o1 is not None:
+            _ac._root_hermes_oauth_file = _root
+        _pool = _types.SimpleNamespace(_borrowed_root_ids=tuple(fx.get('borrowed_ids') or ()))
+        _entry = _types.SimpleNamespace(source=fx.get('source'), id=fx.get('entry_id'))
         try:
-            sys.modules["agent.anthropic_credentials"] = stub
-            entry = pool._entries[0]
-            r = self._fn(pool, entry)
-            return "None" if r is None else str(r).replace("\\", "/")
+            _r = mod._singleton_target_for_entry(_pool, _entry)
+            return str(_r) if _r is not None else 'None'
         finally:
-            if saved_ac is None:
-                sys.modules.pop("agent.anthropic_credentials", None)
-            else:
-                sys.modules["agent.anthropic_credentials"] = saved_ac
+            if _o1 is not None:
+                _ac._root_hermes_oauth_file = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

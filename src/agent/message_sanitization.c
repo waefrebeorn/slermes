@@ -21867,3 +21867,182 @@ char *cc227_get_env_json(const json_t *fx) {
     if (strncmp(raw_s, "op://", 5) == 0 && scoped_s[0]) return strdup(scoped_s);
     return strdup(raw_s[0] ? raw_s : scoped_s);
 }
+
+/* ---- batch228: credential_pool iter/config/warn/singleton ---- */
+
+static int cc228_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc228_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc228_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc228_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc228_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc228_norm_pool_name(const char *s) {
+    char *st = cc228_strip_dup(s ? s : "");
+    for (size_t i = 0; st[i]; i++) {
+        if (st[i] >= 'A' && st[i] <= 'Z') st[i] = (char)(st[i] + 32);
+        if (st[i] == ' ') st[i] = '-';
+    }
+    return st;
+}
+
+static int cc228_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc228_iter_providers_json @ _iter_custom_providers
+ * fx = {config:any|null, load_result:any, compat:list|null, compat_raises:bool}
+ * (_load_config_safe/get_compatible_custom_providers seams)
+ * -> dumps of [[norm_name, entry], ...] */
+char *cc228_iter_providers_json(const json_t *fx) {
+    json_t *out = json_array();
+    const json_t *config = json_obj_get(fx, "config");
+    if (!config || config->type == JSON_NULL) {
+        config = json_obj_get(fx, "load_result");
+    }
+    if (!config || config->type == JSON_NULL) return cc228_render_any(out);
+    if (cc228_bool_field(fx, "compat_raises")) {
+        char *r = cc228_render_any(out);
+        json_free(out);
+        return r;
+    }
+    const json_t *compat = json_obj_get(fx, "compat");
+    if (compat && compat->type == JSON_ARRAY) {
+        for (size_t i = 0; i < compat->c.count; i++) {
+            const json_t *entry = compat->c.items[i];
+            if (!entry || entry->type != JSON_OBJECT) continue;
+            const json_t *nm = json_obj_get(entry, "name");
+            if (!nm || nm->type != JSON_STRING) continue;
+            char *norm = cc228_norm_pool_name(nm->str_val ? nm->str_val : "");
+            json_t *pair = json_array();
+            json_array_append(pair, json_string(norm));
+            json_array_append(pair, json_copy(entry));
+            json_array_append(out, pair);
+            free(norm);
+        }
+    }
+    char *r = cc228_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc228_get_custom_config_json @ _get_custom_provider_config
+ * fx = {pool_key:str, providers:[[norm,entry]]} (_iter seam) */
+char *cc228_get_custom_config_json(const json_t *fx) {
+    const char *pool_key = cc228_str_or_empty(json_obj_get(fx, "pool_key"));
+    if (strncmp(pool_key, "custom:", 7) != 0) return strdup("None");
+    const char *suffix = pool_key + 7;
+    const json_t *providers = json_obj_get(fx, "providers");
+    if (providers && providers->type == JSON_ARRAY) {
+        for (size_t i = 0; i < providers->c.count; i++) {
+            const json_t *pair = providers->c.items[i];
+            if (!pair || pair->type != JSON_ARRAY || pair->c.count < 2) continue;
+            if (strcmp(cc228_str_or_empty(pair->c.items[0]), suffix) == 0) {
+                return cc228_render_any(pair->c.items[1]);
+            }
+        }
+    }
+    return strdup("None");
+}
+
+/* PoP: cc228_warn_once_json @ _warn_env_ingestion_once
+ * fx = {provider:str, env_var:str, warned:[str]} (_ENV_INGESTION_WARNED/logger seams)
+ * -> "<sorted warned dumps>|<warnings dumps>" */
+char *cc228_warn_once_json(const json_t *fx) {
+    const char *provider = cc228_str_or_empty(json_obj_get(fx, "provider"));
+    const char *env_var = cc228_str_or_empty(json_obj_get(fx, "env_var"));
+    const json_t *warned = json_obj_get(fx, "warned");
+    json_t *warnings = json_array();
+    json_t *after = json_array();
+    if (warned && warned->type == JSON_ARRAY) {
+        for (size_t i = 0; i < warned->c.count; i++) {
+            json_array_append(after, json_copy(warned->c.items[i]));
+        }
+    }
+    if (!cc228_in_str_array(warned, provider)) {
+        json_array_append(after, json_string(provider));
+        json_t *w = json_array();
+        json_array_append(w, json_string("Ingested %s from environment into the %s credential pool — this enables %s spend. Remove the key or run hermes auth remove %s <n> to suppress."));
+        json_array_append(w, json_string(env_var));
+        json_array_append(w, json_string(provider));
+        json_array_append(w, json_string(strcmp(provider, "openrouter") == 0 ? "OpenRouter" : provider));
+        json_array_append(w, json_string(provider));
+        json_array_append(warnings, w);
+    }
+    /* sort after */
+    if (after->type == JSON_ARRAY) {
+        for (size_t a = 0; a < after->c.count; a++) {
+            for (size_t b = a + 1; b < after->c.count; b++) {
+                if (strcmp(cc228_str_or_empty(after->c.items[a]), cc228_str_or_empty(after->c.items[b])) > 0) {
+                    json_t *tmp = after->c.items[a];
+                    after->c.items[a] = after->c.items[b];
+                    after->c.items[b] = tmp;
+                }
+            }
+        }
+    }
+    char *ar = cc228_render_any(after);
+    char *wr = cc228_render_any(warnings);
+    json_free(after);
+    json_free(warnings);
+    char *out = (char *)malloc(strlen(ar) + strlen(wr) + 4);
+    if (!out) { free(ar); free(wr); return strdup(""); }
+    sprintf(out, "%s|%s", ar, wr);
+    free(ar);
+    free(wr);
+    return out;
+}
+
+/* PoP: cc228_singleton_target_json @ _singleton_target_for_entry
+ * fx = {source:str, entry_id:str, borrowed_ids:[str], root_path:str|null, root_raises:bool}
+ * (_root_hermes_oauth_file seam) */
+char *cc228_singleton_target_json(const json_t *fx) {
+    const char *source = cc228_str_or_empty(json_obj_get(fx, "source"));
+    const char *entry_id = cc228_str_or_empty(json_obj_get(fx, "entry_id"));
+    if (strcmp(source, "hermes_pkce") != 0) return strdup("None");
+    if (!cc228_in_str_array(json_obj_get(fx, "borrowed_ids"), entry_id)) return strdup("None");
+    if (cc228_bool_field(fx, "root_raises")) return strdup("None");
+    const json_t *rp = json_obj_get(fx, "root_path");
+    if (!rp || rp->type == JSON_NULL) return strdup("None");
+    char *out = strdup(cc228_str_or_empty(rp));
+    if (!out) return strdup("None");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    return out;
+}

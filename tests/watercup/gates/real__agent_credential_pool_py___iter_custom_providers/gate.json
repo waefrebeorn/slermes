@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_iter_custom_providers",
+  "c_fn": "cc228_iter_providers_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "_iter_custom_providers",
   "inputs": [
-    "{\"providers\": [{\"name\": \"My Name\", \"provider_key\": \"k1\"}], \"expected\": \"my-name\"}"
+    "{\"fx_hex\": \"7b22636f6e666967223a207b22637573746f6d5f70726f766964657273223a205b5d7d2c20226c6f61645f726573756c74223a206e756c6c2c2022636f6d706174223a205b7b226e616d65223a20224d7920415049222c2022626173655f75726c223a202268747470733a2f2f78227d5d2c2022636f6d7061745f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Custom provider iteration normalization (seams primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc228_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; compat/config/warned-set/root-file seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Custom provider iteration normalization (seams primed).",
+  "previous_classification": "STUB_GATE"
 }
