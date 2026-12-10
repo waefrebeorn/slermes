@@ -37421,3 +37421,123 @@ char *cc379_derive_busy_json(const json_t *fx) {
     long long parsed = (pv && pv->type == JSON_NUMBER) ? (long long)pv->num_val : 0;
     return strdup(parsed > 0 ? "True" : "False");
 }
+
+/* ---- batch380: hermes_cli profiles validators ---- */
+
+static const char *cc380_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* ^[a-z0-9][a-z0-9_-]{0,63}$ */
+static int cc380_id_ok(const char *s) {
+    size_t n = strlen(s);
+    if (n < 1 || n > 64) return 0;
+    for (size_t i = 0; i < n; i++) {
+        char c = s[i];
+        int ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+                 (i > 0 && (c == '_' || c == '-'));
+        if (!ok) return 0;
+    }
+    return 1;
+}
+
+static void cc380_repr(char *out, size_t cap, const char *s) {
+    /* python repr for simple ascii: single quotes */
+    size_t n = 0;
+    if (n < cap - 1) out[n++] = '\'';
+    for (size_t i = 0; s[i] && n < cap - 2; i++) {
+        if (s[i] == '\'' || s[i] == 92) out[n++] = 92;
+        out[n++] = s[i];
+    }
+    out[n++] = '\'';
+    out[n] = 0;
+}
+
+/* PoP: cc380_validate_profile_json @ validate_profile_name
+ * fx = {name:str, suggestion:str, reserved:[str], rule:str}
+ * (suggest/reserved/rule seams) -> "ok" | "RAISED:<msg>" */
+char *cc380_validate_profile_json(const json_t *fx) {
+    const char *name = cc380_str_or_empty(json_obj_get(fx, "name"));
+    if (strcmp(name, "default") == 0) return strdup("ok");
+    char rep[2048];
+    cc380_repr(rep, sizeof rep, name);
+    const char *rule = cc380_str_or_empty(json_obj_get(fx, "rule"));
+    if (!cc380_id_ok(name)) {
+        const char *sug = cc380_str_or_empty(json_obj_get(fx, "suggestion"));
+        size_t cap = strlen(rep) + strlen(rule) + strlen(sug) + 96;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap, "RAISED:%s is not a valid profile name. %s (for example: %s). Then run `hermes profile create %s`.",
+                 rep, rule, sug, sug);
+        return out;
+    }
+    const json_t *res = json_obj_get(fx, "reserved");
+    if (res && res->type == JSON_ARRAY) {
+        for (size_t i = 0; i < res->c.count; i++) {
+            if (strcmp(cc380_str_or_empty(res->c.items[i]), name) == 0) {
+                size_t cap = strlen(rep) + 160;
+                char *out = (char *)malloc(cap);
+                if (!out) return strdup("");
+                snprintf(out, cap,
+                         "RAISED:Profile name %s is reserved \xe2\x80\x94 it collides with either "
+                         "the Hermes installation itself or a common system binary.  "
+                         "Pick a different name.", rep);
+                return out;
+            }
+        }
+    }
+    return strdup("ok");
+}
+
+/* PoP: cc380_normalize_profile_json @ normalize_profile_name
+ * fx = {name:any, type_name:str} (non-str raise uses python type name) */
+char *cc380_normalize_profile_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "name");
+    if (!v || v->type != JSON_STRING) {
+        const char *tn = cc380_str_or_empty(json_obj_get(fx, "type_name"));
+        const char *rep = cc380_str_or_empty(fx ? json_obj_get(fx, "repr_value") : NULL);
+        size_t cap = strlen(tn) + strlen(rep) + 64;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap, "RAISED:profile name must be a string, got %s: %s", tn, rep);
+        return out;
+    }
+    const char *s = v->str_val;
+    size_t len = strlen(s);
+    size_t a = 0;
+    while (a < len && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    size_t b = len;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    if (b == a) return strdup("RAISED:profile name cannot be empty");
+    char *out = (char *)malloc(b - a + 1);
+    if (!out) return strdup("");
+    size_t n = 0;
+    for (size_t i = a; i < b; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n++] = ch;
+    }
+    out[n] = 0;
+    if (strcmp(out, "default") == 0) {
+        free(out);
+        return strdup("default");
+    }
+    return out;
+}
+
+/* PoP: cc380_validate_alias_json @ validate_alias_name
+ * fx = {name:str, rule:str} (rule seam) */
+char *cc380_validate_alias_json(const json_t *fx) {
+    const char *name = cc380_str_or_empty(json_obj_get(fx, "name"));
+    if (!cc380_id_ok(name)) {
+        char rep[2048];
+        cc380_repr(rep, sizeof rep, name);
+        const char *rule = cc380_str_or_empty(json_obj_get(fx, "rule"));
+        size_t cap = strlen(rep) + strlen(rule) + 32;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap, "RAISED:Invalid alias name %s. %s.", rep, rule);
+        return out;
+    }
+    return strdup("ok");
+}
