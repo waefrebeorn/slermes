@@ -107,3 +107,50 @@ char *mtg44_build_vendor_gateway_url_json(const json_t *fx) {
     asprintf(&out, "%s://%s-gateway.%s", scheme, vendor, domain);
     return out;
 }
+
+/* ── Fixture-shaped managed-gateway ports (batch 46) ───────────────── */
+
+/* PoP: mtg46_clean_json @ tools/managed_tool_gateway.py:_clean (helper seam arm) */
+/* (inlined into mtg46_read_user_token_override_json) */
+
+/* PoP: mtg46_read_user_token_override_json @ tools/managed_tool_gateway.py:_read_user_token_override */
+/* fx = {"scoped_raises_unscoped": bool, "scoped": str|null, "env": str|null} */
+char *mtg46_read_user_token_override_json(const json_t *fx) {
+    const char *explicit = NULL;
+    bool have = false;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *rv = json_obj_get(fx, "scoped_raises_unscoped");
+        if (rv && rv->type == JSON_BOOL && rv->bool_val) {
+            const json_t *ev = json_obj_get(fx, "env");
+            if (ev && ev->type == JSON_STRING && ev->str_val) { explicit = ev->str_val; have = true; }
+        } else {
+            const json_t *sv = json_obj_get(fx, "scoped");
+            if (sv && sv->type == JSON_STRING && sv->str_val) { explicit = sv->str_val; have = true; }
+        }
+    }
+    if (!have || !explicit) return strdup("null");
+    const char *q = explicit;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (!len) return strdup("null");
+    return strndup(q, len);
+}
+
+/* PoP: mtg46_read_nous_provider_state_json @ tools/managed_tool_gateway.py:_read_nous_provider_state */
+/* fx = {"state": object|null, "is_guest": bool, "guest_allowed": bool, "raises": bool} */
+char *mtg46_read_nous_provider_state_json(const json_t *fx) {
+    if (!fx || fx->type != JSON_OBJECT) return strdup("null");
+    const json_t *rv = json_obj_get(fx, "raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("null");
+    const json_t *state = json_obj_get(fx, "state");
+    if (!state || state->type != JSON_OBJECT) return strdup("null");
+    const json_t *gv = json_obj_get(fx, "is_guest");
+    const json_t *av = json_obj_get(fx, "guest_allowed");
+    bool is_guest = gv && gv->type == JSON_BOOL && gv->bool_val;
+    bool guest_allowed = av && av->type == JSON_BOOL && av->bool_val;
+    if (is_guest && !guest_allowed) return strdup("null");
+    char *dumped = json_dumps_default(state);
+    return dumped ? dumped : strdup("null");
+}

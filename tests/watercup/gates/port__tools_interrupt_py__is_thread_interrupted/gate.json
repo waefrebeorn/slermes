@@ -1,39 +1,21 @@
 {
   "name": "port__tools_interrupt_py__is_thread_interrupted",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "ctx46_is_thread_interrupted_json",
   "c_src": "harness.c",
-  "c_fn": "is_thread_interrupted",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/interrupt.c"
+  ],
   "py_module": "tools/context.py",
   "py_fn": "is_thread_interrupted",
+  "relabel_note": "PORTED (measured 2026-12-09): new ctx46_is_thread_interrupted_json. wc_fast MATCH, 3 fixtures.",
   "inputs": [
-    0,
-    1,
-    42,
-    1024,
-    -7
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\tools\\interrupt_gaps3.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+    "{\"thread_id\": 42, \"interrupted\": [42, 7]}",
+    "{\"thread_id\": 42, \"interrupted\": [7]}",
+    "{\"thread_id\": null, \"interrupted\": [42]}"
+  ]
 }

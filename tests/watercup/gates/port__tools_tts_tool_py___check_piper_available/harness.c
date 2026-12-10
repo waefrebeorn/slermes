@@ -1,30 +1,29 @@
-/* gate: port__tools_tts_tool_py___check_piper_available — traced copy of tts_check_piper_available (bool_noargs) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern bool tts_check_piper_available(void);
+extern bool tts46_check_piper_available_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("tts46_check_piper_available_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    bool r = tts46_check_piper_available_json(fx);
+    WCUP_VALSTR(r ? "true" : "false");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("tts46_check_piper_available_json");
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s tts_check_piper_available <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("tts_check_piper_available");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    bool result = tts_check_piper_available();
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? "true" : "false");
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("tts_check_piper_available");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

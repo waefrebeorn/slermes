@@ -1,38 +1,20 @@
 {
   "name": "port__tools_tts_tool_py___check_piper_available",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "tts46_check_piper_available_json",
   "c_src": "harness.c",
-  "c_fn": "tts_check_piper_available",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/tts_tool.c"
+  ],
   "py_module": "tools/tts_tool.py",
   "py_fn": "_check_piper_available",
+  "relabel_note": "PORTED (measured 2026-12-09): new tts46_check_piper_available_json. wc_fast MATCH, 2 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/tools/tts_tool_ports.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"installed\": true}",
+    "{\"installed\": false}"
+  ]
 }

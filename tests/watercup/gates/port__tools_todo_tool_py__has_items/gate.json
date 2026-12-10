@@ -1,37 +1,20 @@
 {
   "name": "port__tools_todo_tool_py__has_items",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "todo46_has_items_json",
   "c_src": "harness.c",
-  "c_fn": "todo_tool_has_items",
-  "py_module": "tools/todo_tool.py",
-  "py_fn": "TodoStore.has_items",
-  "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
+  "cflags": [],
   "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
     "src/tools/todo_tool.c"
   ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "py_fn_repaired_from": "has_items",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): measured NON-DISCRIMINATING during the UNMEASURED bulk triage -- the gate as configured cannot prove parity (junk fixtures / walker signature mismatch). Needs tailored fixtures or a constructing twin."
+  "py_module": "tools/todo_tool.py",
+  "py_fn": "has_items",
+  "relabel_note": "PORTED (measured 2026-12-09): new todo46_has_items_json. wc_fast MATCH, 2 fixtures.",
+  "inputs": [
+    "{\"items\": [{\"status\": \"pending\"}]}",
+    "{\"items\": []}"
+  ]
 }

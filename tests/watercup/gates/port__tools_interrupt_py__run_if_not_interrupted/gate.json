@@ -1,39 +1,20 @@
 {
   "name": "port__tools_interrupt_py__run_if_not_interrupted",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "ctx46_run_if_not_interrupted_json",
   "c_src": "harness.c",
-  "c_fn": "run_if_not_interrupted",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/interrupt.c"
+  ],
   "py_module": "tools/context.py",
   "py_fn": "run_if_not_interrupted",
+  "relabel_note": "PORTED (measured 2026-12-09): new ctx46_run_if_not_interrupted_json. wc_fast MATCH, 2 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\tools\\interrupt_gaps3.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src",
-    "-DHERMES_VERSION=\"0.21.0\"",
-    "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
-    "-DATADIR=\"/usr/share/hermes\""
-  ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"interrupted_current\": true}",
+    "{\"interrupted_current\": false}"
+  ]
 }

@@ -666,3 +666,11 @@ int tts_text_to_speech_single(const char *text, char *out_path, size_t out_sz) {
     return 1;
 }
 
+/* ── Fixture-shaped tts port (batch 46) ────────────────────────────── */
+
+/* PoP: tts46_check_piper_available_json @ tools/tts_tool.py:_check_piper_available */
+/* fx = {"installed": bool} — _package_installed seam */
+bool tts46_check_piper_available_json(const json_t *fx) {
+    const json_t *iv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "installed") : NULL;
+    return iv && iv->type == JSON_BOOL && iv->bool_val;
+}

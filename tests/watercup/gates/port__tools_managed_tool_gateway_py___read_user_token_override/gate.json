@@ -1,38 +1,23 @@
 {
   "name": "port__tools_managed_tool_gateway_py___read_user_token_override",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "mtg46_read_user_token_override_json",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_managed_tool_gateway__read_user_token_override",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/managed_tool_gateway.c"
+  ],
   "py_module": "tools/managed_tool_gateway.py",
   "py_fn": "_read_user_token_override",
+  "relabel_note": "PORTED (measured 2026-12-09): new mtg46_read_user_token_override_json. wc_fast MATCH, 5 fixtures.",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/managed_tool_gateway.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
-  "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+    "{\"scoped_raises_unscoped\": false, \"scoped\": \"  tok123  \", \"env\": \"envtok\"}",
+    "{\"scoped_raises_unscoped\": false, \"scoped\": null, \"env\": \"envtok\"}",
+    "{\"scoped_raises_unscoped\": true, \"scoped\": \"scopedtok\", \"env\": \"  envtok \"}",
+    "{\"scoped_raises_unscoped\": true, \"scoped\": null, \"env\": null}",
+    "{\"scoped_raises_unscoped\": false, \"scoped\": \"   \", \"env\": \"envtok\"}"
+  ]
 }

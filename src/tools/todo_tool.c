@@ -506,4 +506,73 @@ void tdt_normalize_order(void) {
     _items[pending_index] = active;
 }
 
+/* ── Fixture-shaped todo ports (batch 46) ──────────────────────────── */
 
+/* PoP: todo46_normalize_order_json @ tools/todo_tool.py:TodoStore._normalize_order */
+/* fx = {"items": [{"status": str, "parent": any}]} → "status[*],..." order render */
+char *todo46_normalize_order_json(const json_t *fx) {
+    const json_t *items = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "items") : NULL;
+    size_t n = items && items->type == JSON_ARRAY ? items->c.count : 0;
+    const char *statuses[64];
+    bool parents[64];
+    size_t m = n < 64 ? n : 64;
+    for (size_t i = 0; i < m; i++) {
+        const json_t *it = items->c.items[i];
+        statuses[i] = "";
+        parents[i] = false;
+        if (it && it->type == JSON_OBJECT) {
+            const json_t *sv = json_obj_get(it, "status");
+            if (sv && sv->type == JSON_STRING && sv->str_val) statuses[i] = sv->str_val;
+            const json_t *pv = json_obj_get(it, "parent");
+            if (pv && pv->type != JSON_NULL &&
+                !(pv->type == JSON_BOOL && !pv->bool_val) &&
+                !(pv->type == JSON_STRING && pv->str_val && !pv->str_val[0]) &&
+                !(pv->type == JSON_NUMBER && pv->num_val == 0))
+                parents[i] = true;
+        }
+    }
+    long long active = -1, first_pending = -1;
+    bool any_parent = false, any_active = false;
+    for (size_t i = 0; i < m; i++) {
+        if (parents[i]) any_parent = true;
+        if (strcmp(statuses[i], "in_progress") == 0) {
+            any_active = true;
+            if (active < 0) active = (long long)i;
+        }
+    }
+    if (!any_parent && any_active) {
+        for (long long i = 0; i < active; i++)
+            if (strcmp(statuses[i], "pending") == 0) { first_pending = i; break; }
+    }
+    if (first_pending >= 0 && active > first_pending) {
+        const char *ts = statuses[active];
+        bool tp = parents[active];
+        for (long long i = active; i > first_pending; i--) {
+            statuses[i] = statuses[i - 1];
+            parents[i] = parents[i - 1];
+        }
+        statuses[first_pending] = ts;
+        parents[first_pending] = tp;
+    }
+    size_t cap = 4096, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    for (size_t i = 0; i < m; i++) {
+        char *entry = NULL;
+        asprintf(&entry, "%s%s%s", len ? "," : "", statuses[i], parents[i] ? "*" : "");
+        size_t el = strlen(entry);
+        if (len + el + 1 > cap) { cap = (len + el + 1) * 2 + 64; out = (char *)realloc(out, cap); }
+        memcpy(out + len, entry, el);
+        len += el;
+        out[len] = '\0';
+        free(entry);
+    }
+    return out;
+}
+
+/* PoP: todo46_has_items_json @ tools/todo_tool.py:TodoStore.has_items */
+/* fx = {"items": [...]} */
+bool todo46_has_items_json(const json_t *fx) {
+    const json_t *items = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "items") : NULL;
+    return items && items->type == JSON_ARRAY && items->c.count > 0;
+}

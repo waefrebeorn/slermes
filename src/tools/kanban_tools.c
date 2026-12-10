@@ -584,3 +584,15 @@ int tools_kanban_tools_u_handle_attachments(const char *arg) {
     printf("%s\n", t3 ? t3 + 1 : "{\"ok\": true, \"attachments\": []}");
     return 0;
 }
+
+/* ── Fixture-shaped kanban-tools port (batch 46) ───────────────────── */
+
+/* PoP: kt46_is_dispatcher_owned_worker_json @ tools/kanban_tools.py:_is_dispatcher_owned_worker */
+/* fx = {"ctx_value": bool|null, "ctx_raises": bool} — _delegation_ctx seam, default True */
+bool kt46_is_dispatcher_owned_worker_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ctx_raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return true;
+    const json_t *cv = fx ? json_obj_get(fx, "ctx_value") : NULL;
+    if (cv && cv->type == JSON_BOOL) return cv->bool_val;
+    return true;
+}

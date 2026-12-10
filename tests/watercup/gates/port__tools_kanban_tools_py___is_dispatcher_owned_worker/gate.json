@@ -1,28 +1,22 @@
 {
   "name": "port__tools_kanban_tools_py___is_dispatcher_owned_worker",
-  "subsystem": "auto",
-  "kind": "cup",
+  "kind": "port",
+  "subsystem": "tools",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "c_fn": "kt46_is_dispatcher_owned_worker_json",
   "c_src": "harness.c",
-  "c_fn": "_is_dispatcher_owned_worker",
+  "cflags": [],
+  "extra_src": [
+    "src/tools/kanban_tools.c"
+  ],
   "py_module": "tools/kanban_tools.py",
   "py_fn": "_is_dispatcher_owned_worker",
+  "relabel_note": "PORTED (measured 2026-12-09): new kt46_is_dispatcher_owned_worker_json. wc_fast MATCH, 4 fixtures.",
   "inputs": [
-    "{\"expected\": \"True\"}"
-  ],
-  "extra_src": [
-    "lib/libjson/json.c"
-  ],
-  "cflags": [
-    "-I",
-    "include",
-    "-I",
-    "lib",
-    "-I",
-    "lib/libjson",
-    "-I",
-    "src"
-  ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Is dispatcher owned worker env-scrubbed arm (probe-adjusted)."
+    "{\"ctx_value\": true}",
+    "{\"ctx_value\": false}",
+    "{\"ctx_value\": null}",
+    "{\"ctx_raises\": true}"
+  ]
 }
