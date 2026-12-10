@@ -6573,3 +6573,146 @@ char *cc132_fallback_unavailable_json(const json_t *fx) {
     }
     return strdup(has_token ? "None" : "nous_token_missing");
 }
+
+/* ---- batch133: chunk bytes / decode error / empty frame ---- */
+
+static int cc133_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc133_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc133_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc133_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc133_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static size_t cc133_str_len_field(const json_t *obj, const char *key) {
+    const json_t *v = (obj && obj->type == JSON_OBJECT) ? json_obj_get(obj, key) : NULL;
+    if (v && v->type == JSON_STRING && v->str_val) return strlen(v->str_val);
+    return 0;
+}
+
+/* PoP: cc133_estimate_chunk_bytes_json @ _estimate_chunk_bytes; fx = {chunk:{...}} */
+char *cc133_estimate_chunk_bytes_json(const json_t *fx) {
+    const json_t *chunk = json_obj_get(fx, "chunk");
+    long long size = 40;
+    const json_t *choices = (chunk && chunk->type == JSON_OBJECT) ? json_obj_get(chunk, "choices") : NULL;
+    if (cc133_truthy(choices) && choices->type == JSON_ARRAY && choices->c.count > 0) {
+        const json_t *first = choices->c.items[0];
+        const json_t *delta = (first && first->type == JSON_OBJECT) ? json_obj_get(first, "delta") : NULL;
+        if (delta && delta->type == JSON_OBJECT) {
+            size += (long long)cc133_str_len_field(delta, "content");
+            size += (long long)cc133_str_len_field(delta, "reasoning_content");
+            size += (long long)cc133_str_len_field(delta, "reasoning");
+            const json_t *tcs = json_obj_get(delta, "tool_calls");
+            if (tcs && tcs->type == JSON_ARRAY) {
+                for (size_t i = 0; i < tcs->c.count; i++) {
+                    const json_t *fn = json_obj_get(tcs->c.items[i], "function");
+                    if (fn && fn->type == JSON_OBJECT) {
+                        size += (long long)cc133_str_len_field(fn, "arguments");
+                        size += (long long)cc133_str_len_field(fn, "name");
+                    }
+                }
+            }
+        }
+    } else {
+        const json_t *delta = (chunk && chunk->type == JSON_OBJECT) ? json_obj_get(chunk, "delta") : NULL;
+        if (delta && delta->type == JSON_OBJECT) {
+            size += (long long)cc133_str_len_field(delta, "text");
+            size += (long long)cc133_str_len_field(delta, "partial_json");
+        }
+    }
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", size);
+    return strdup(buf);
+}
+
+static char *cc133_render_error_body(const char *code, const char *message, const char *raw_text) {
+    json_t *payload = json_object();
+    json_set(payload, "code", json_string(code));
+    json_set(payload, "message", json_string(message));
+    json_t *fx2 = json_object();
+    json_set(fx2, "payload", payload);
+    json_set(fx2, "status_code", json_null());
+    char *body = cc131_provider_error_body_json(fx2);
+    json_free(fx2);
+    char *out = (char *)malloc(strlen(body) + strlen(raw_text) + 16);
+    if (!out) { free(body); return strdup("None"); }
+    sprintf(out, "None|%s|%s", body, raw_text);
+    free(body);
+    return out;
+}
+
+/* PoP: cc133_decode_error_json @ _provider_stream_error_from_json_decode_error
+ * fx = {doc:any, sanitized:str, redacted:str} (sanitize/redact seams; doc = error.doc)
+ * -> "<status>|<sorted body>|<raw_text>" */
+char *cc133_decode_error_json(const json_t *fx) {
+    const json_t *doc_v = json_obj_get(fx, "doc");
+    char docbuf[16384];
+    /* raw_text = str(doc or "").strip() -- non-str truthy doc would str() it */
+    if (!cc133_truthy(doc_v)) {
+        docbuf[0] = 0;
+    } else if (doc_v->type == JSON_STRING) {
+        snprintf(docbuf, sizeof docbuf, "%s", doc_v->str_val ? doc_v->str_val : "");
+    } else {
+        /* str(value) for numbers/bools */
+        if (doc_v->type == JSON_BOOL) snprintf(docbuf, sizeof docbuf, "%s", doc_v->bool_val ? "True" : "False");
+        else if (doc_v->type == JSON_NUMBER) {
+            double d = doc_v->num_val;
+            long long iv = (long long)d;
+            if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(docbuf, sizeof docbuf, "%lld", iv);
+            else snprintf(docbuf, sizeof docbuf, "%.17g", d);
+        } else {
+            docbuf[0] = 0;
+        }
+    }
+    char *raw_text = cc133_strip_dup(docbuf);
+    if (!raw_text[0]) {
+        free(raw_text);
+        return cc133_render_error_body("provider_stream_empty_frame",
+            "Provider stream returned an empty SSE data frame (keepalive with no payload).", "");
+    }
+    free(raw_text);
+    const json_t *rv = json_obj_get(fx, "redacted");
+    const char *redacted = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    /* safe_text = redacted[:4096] (byte slice; fixtures ASCII) */
+    char *safe = strdup(redacted);
+    if (!safe) return strdup("None");
+    if (strlen(safe) > 4096) safe[4096] = 0;
+    const char *message = safe[0] ? safe : "Provider stream returned non-JSON SSE data.";
+    char *out = cc133_render_error_body("provider_stream_non_json_data", message, safe);
+    free(safe);
+    return out;
+}
+
+/* PoP: cc133_is_empty_frame_json @ _is_provider_stream_empty_frame_error
+ * fx = {exc_body:any} (exception.body seam) */
+char *cc133_is_empty_frame_json(const json_t *fx) {
+    const json_t *body = json_obj_get(fx, "exc_body");
+    int r = 0;
+    if (body && body->type == JSON_OBJECT) {
+        const json_t *err = json_obj_get(body, "error");
+        if (err && err->type == JSON_OBJECT) {
+            const json_t *code = json_obj_get(err, "code");
+            r = code && code->type == JSON_STRING && code->str_val &&
+                strcmp(code->str_val, "provider_stream_empty_frame") == 0;
+        }
+    }
+    return strdup(r ? "True" : "False");
+}

@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_estimate_chunk_bytes",
+  "c_fn": "cc133_estimate_chunk_bytes_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_estimate_chunk_bytes",
   "inputs": [
-    "{\"expected\": \"40\"}"
+    "{\"fx_hex\": \"7b226368756e6b223a207b2263686f69636573223a205b7b2264656c7461223a207b22636f6e74656e74223a202268656c6c6f222c2022726561736f6e696e67223a2022776879222c2022746f6f6c5f63616c6c73223a205b7b2266756e6374696f6e223a207b22617267756d656e7473223a20227b7d222c20226e616d65223a202262617368227d7d5d7d7d5d7d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b223a207b2264656c7461223a207b2274657874223a20227061727469616c222c20227061727469616c5f6a736f6e223a20227b5c22615c22227d7d7d\"}",
+    "{\"fx_hex\": \"7b226368756e6b223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +25,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc133_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; sanitize/redact seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "chat_completion_helpers_estimate_chunk_bytes"
   ],
-  "note": "PORTED (measured shape). Estimate chunk bytes framing floor."
+  "note": "PORTED (measured shape). Estimate chunk bytes framing floor.",
+  "previous_classification": "STUB_GATE"
 }

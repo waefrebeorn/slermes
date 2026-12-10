@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_provider_stream_error_from_json_decode_error",
+  "c_fn": "cc133_decode_error_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_provider_stream_error_from_json_decode_error",
   "inputs": [
-    "{\"doc\": \"doc-text\"}"
+    "{\"fx_hex\": \"7b22646f63223a2022202070726f7669646572206578706c6f646564206261646c792020222c202273616e6974697a6564223a202270726f7669646572206578706c6f646564206261646c79222c20227265646163746564223a202270726f7669646572206578706c6f646564205b72656461637465645d227d\"}",
+    "{\"fx_hex\": \"7b22646f63223a2022222c202273616e6974697a6564223a2022222c20227265646163746564223a2022227d\"}",
+    "{\"fx_hex\": \"7b22646f63223a2022202020222c202273616e6974697a6564223a2022222c20227265646163746564223a2022227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Provider stream error from JSON decode error type.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc133_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; sanitize/redact seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
