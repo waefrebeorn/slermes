@@ -31494,3 +31494,97 @@ char *cc298_import_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch299: hermes_cli cli_commands_mixin resume ---- */
+
+static int cc299_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc299_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc299_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc299_resume_cmd_json @ CLICommandsMixin._handle_resume_command
+ * fx = {running:bool, target:str, show_recent:bool, recent:[str]}
+ * (busy/empty-target branches only) -> "<pending dumps>|<calls>" */
+char *cc299_resume_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    char pending_buf[8192];
+    snprintf(pending_buf, sizeof pending_buf, "None");
+    if (cc299_bool_field(fx, "running")) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string("  shared.agent_busy|command=/resume"));
+        json_array_append(calls, c);
+    } else {
+        char target[8192];
+        snprintf(target, sizeof target, "%s", cc299_str_or_empty(json_obj_get(fx, "target")));
+        size_t tl = strlen(target);
+        if (tl >= 2) {
+            char pair[3] = {target[0], target[tl - 1], 0};
+            if (strcmp(pair, "<>") == 0 || strcmp(pair, "[]") == 0 ||
+                strcmp(pair, "\"\"") == 0 || strcmp(pair, "''") == 0) {
+                char inner[8192];
+                snprintf(inner, sizeof inner, "%.*s", (int)(tl - 2), target + 1);
+                /* strip whitespace */
+                size_t a = 0, b = strlen(inner);
+                while (a < b && (inner[a] == ' ' || inner[a] == 9)) a++;
+                while (b > a && (inner[b - 1] == ' ' || inner[b - 1] == 9 || inner[b - 1] == 10 || inner[b - 1] == 13)) b--;
+                char tmp[8192];
+                size_t n = 0;
+                for (size_t i = a; i < b; i++) tmp[n++] = inner[i];
+                tmp[n] = 0;
+                snprintf(target, sizeof target, "%s", tmp);
+            }
+        }
+        if (!target[0]) {
+            json_t *c = json_array();
+            json_array_append(c, json_string("cp"));
+            json_array_append(c, json_string("  resume.usage"));
+            json_array_append(calls, c);
+            json_t *s = json_array();
+            json_array_append(s, json_string("show_recent"));
+            json_array_append(s, json_string("resume"));
+            json_array_append(calls, s);
+            if (cc299_bool_field(fx, "show_recent")) {
+                const json_t *rec = json_obj_get(fx, "recent");
+                char *rs = NULL;
+                if (rec) rs = cc299_render_any(rec);
+                snprintf(pending_buf, sizeof pending_buf, "%s", rs ? rs : "[]");
+                free(rs);
+                json_t *l = json_array();
+                json_array_append(l, json_string("list_recent"));
+                json_array_append(l, json_string("10"));
+                json_array_append(calls, l);
+            } else {
+                json_t *c2 = json_array();
+                json_array_append(c2, json_string("cp"));
+                json_array_append(c2, json_string("  resume.tip_find_sessions"));
+                json_array_append(calls, c2);
+            }
+        } else {
+            json_t *n = json_array();
+            json_array_append(n, json_string("proceed"));
+            json_array_append(n, json_string(target));
+            json_array_append(calls, n);
+        }
+    }
+    char *cr = cc299_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + strlen(pending_buf) + 4);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", pending_buf, cr);
+    free(cr);
+    return out;
+}

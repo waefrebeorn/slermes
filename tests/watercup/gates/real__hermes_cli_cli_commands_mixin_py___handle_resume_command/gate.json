@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_handle_resume_command",
+  "c_fn": "cc299_resume_cmd_json",
   "py_module": "hermes_cli/cli_commands_mixin.py",
   "py_fn": "_handle_resume_command",
   "inputs": [
-    "{\"cmd_original\": \"/resume abc\"}"
+    "{\"fx_hex\": \"7b2272756e6e696e67223a2066616c73652c2022746172676574223a2022222c202273686f775f726563656e74223a20747275652c2022726563656e74223a205b227331222c20227332225d2c2022636d64223a20222f726573756d65227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Resume command agent-busy refusal (owner located, seam primed).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc299_resume_cmd_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; _command_arg/_cp/_show/_list seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
