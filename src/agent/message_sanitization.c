@@ -34446,3 +34446,143 @@ char *cc334_block_reason_json(const json_t *fx) {
 }
 
 
+
+/* ---- batch335: agent compressor automatic-blocked ---- */
+
+static int cc335_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc335_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc335_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc335_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc335_blocked_json @ ContextCompressor._automatic_compression_blocked
+ * fx = {ignore_cooldown:bool, local_seq:[bool], calls...}
+ * (locally/refresh seams) -> "<result>|<calls>" */
+char *cc335_blocked_json(const json_t *fx) {
+    const json_t *seq = json_obj_get(fx, "local_seq");
+    int n = (seq && seq->type == JSON_ARRAY) ? (int)seq->c.count : 0;
+    json_t *calls = json_array();
+    int result = 0;
+    if (n > 0) {
+        const json_t *v0 = seq->c.items[0];
+        int first = v0 && v0->type == JSON_BOOL && v0->bool_val;
+        json_t *c0 = json_array();
+        json_array_append(c0, json_string("locally"));
+        json_array_append(c0, json_string(cc335_bool_field(fx, "ignore_cooldown") ? "True" : "False"));
+        json_array_append(calls, c0);
+        if (first) {
+            json_t *rf = json_array();
+            json_array_append(rf, json_string("refresh_durable_guards"));
+            json_array_append(calls, rf);
+            if (n > 1) {
+                const json_t *v1 = seq->c.items[1];
+                result = v1 && v1->type == JSON_BOOL && v1->bool_val;
+            }
+            json_t *c1 = json_array();
+            json_array_append(c1, json_string("locally"));
+            json_array_append(c1, json_string(cc335_bool_field(fx, "ignore_cooldown") ? "True" : "False"));
+            json_array_append(calls, c1);
+        }
+    }
+    char *cr = cc335_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 16);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", result ? "True" : "False", cr);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc335_blocked_locally_json @ _automatic_compression_blocked_locally
+ * fx = {ignore_cooldown, cooldown_until, structural_until, now_mono, now_wall,
+ *       tripped:bool, ineffective_count:int, recovery_deadline:float,
+ *       recovery_secs:float} (time/tripped/setter seams)
+ * -> "<result>|<calls>" */
+char *cc335_blocked_locally_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const json_t *nv = json_obj_get(fx, "now_mono");
+    double now_mono = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0;
+    double untils[2];
+    int skips[2];
+    const json_t *cv = json_obj_get(fx, "cooldown_until");
+    const json_t *sv = json_obj_get(fx, "structural_until");
+    untils[0] = (cv && cv->type == JSON_NUMBER) ? cv->num_val : 0;
+    untils[1] = (sv && sv->type == JSON_NUMBER) ? sv->num_val : 0;
+    skips[0] = cc335_bool_field(fx, "ignore_cooldown");
+    skips[1] = 0;
+    int result = -1;
+    for (int i = 0; i < 2; i++) {
+        double remaining = untils[i] - now_mono;
+        if (remaining > 0 && !skips[i]) { result = 1; break; }
+    }
+    if (result < 0) {
+        if (!cc335_bool_field(fx, "tripped")) {
+            result = 0;
+        } else {
+            const json_t *wv = json_obj_get(fx, "now_wall");
+            const json_t *rv = json_obj_get(fx, "recovery_secs");
+            const json_t *dv = json_obj_get(fx, "recovery_deadline");
+            double now = (wv && wv->type == JSON_NUMBER) ? wv->num_val : 0;
+            double secs = (rv && rv->type == JSON_NUMBER) ? rv->num_val : 0;
+            double deadline = (dv && dv->type == JSON_NUMBER) ? dv->num_val : 0;
+            if (deadline <= 0.0 || (deadline - now > secs)) {
+                char nb[64];
+                cc335_float_str(nb, sizeof nb, now + secs);
+                json_t *c = json_array();
+                json_array_append(c, json_string("set_deadline"));
+                json_array_append(c, json_string(nb));
+                json_array_append(calls, c);
+                result = 1;
+            } else if (now >= deadline) {
+                json_t *c0 = json_array();
+                json_array_append(c0, json_string("set_deadline"));
+                json_array_append(c0, json_string("0.0"));
+                json_array_append(calls, c0);
+                const json_t *iv = json_obj_get(fx, "ineffective_count");
+                long long count = (iv && iv->type == JSON_NUMBER) ? (long long)iv->num_val : 0;
+                if (count >= 2) {
+                    json_t *c1 = json_array();
+                    json_array_append(c1, json_string("record_verdict"));
+                    json_array_append(c1, json_string("1"));
+                    json_array_append(calls, c1);
+                }
+                result = 0;
+            } else {
+                result = 1;
+            }
+        }
+    }
+    char *cr = cc335_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 48);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%s", result ? "True" : "False", cr);
+    free(cr);
+    return out;
+}

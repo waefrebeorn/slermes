@@ -1,60 +1,31 @@
-"""twin for agent/context_compressor.py:_automatic_compression_blocked (thin: shared runtime, cross-OS)."""
+'''twin for batch335:_automatic_compression_blocked.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "_automatic_compression_blocked"
-    C_FN = "ctxc_u_automatic_compression_blocked"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = '_automatic_compression_blocked'
+    C_FN = 'cc335_blocked_json'
 
     def call(self, inp, inputs, idx=0):
         import json as _json
-        import sys as _sys
-        import time as _time
-        fx = _json.loads(inp)
-        mod = _sys.modules.get("agent.context_compressor")
-        obj = mod.ContextCompressor.__new__(mod.ContextCompressor)
-        now = _time.monotonic()
-        wall = _time.time()
-        obj._summary_failure_cooldown_until = (
-            now + fx["cooldown_in"] if fx.get("cooldown_in") is not None else 0.0)
-        obj._structural_no_op_backoff_until = (
-            now + fx["structural_in"] if fx.get("structural_in") is not None else 0.0)
-        obj._ineffective_compression_count = fx.get("ineffective") or 0
-        obj._fallback_compression_streak = 0
-        obj._anti_thrash_recovery_deadline = (
-            wall + fx["deadline_in"] if fx.get("deadline_in") is not None else 0.0)
-        obj.quiet_mode = True
-
-        def _set_deadline(d):
-            obj._anti_thrash_recovery_deadline = d
-
-        def _record_verdict(count):
-            obj._ineffective_compression_count = count
-
-        def _refresh_cooldown(refresh=False):
-            if fx.get("refresh_cooldown_in") is not None:
-                obj._summary_failure_cooldown_until = now + fx["refresh_cooldown_in"]
-            else:
-                obj._summary_failure_cooldown_until = 0.0
-
-        def _load_ineff():
-            obj._ineffective_compression_count = fx.get("refresh_ineffective") or 0
-
-        obj._set_anti_thrash_recovery_deadline = _set_deadline
-        obj._record_ineffective_compression_verdict = _record_verdict
-        obj.get_active_compression_failure_cooldown = _refresh_cooldown
-        obj._load_ineffective_compression_count = _load_ineff
-        blocked = obj._automatic_compression_blocked(
-            ignore_cooldown=bool(fx.get("ignore_cooldown")))
-        dl = obj._anti_thrash_recovery_deadline
-        cat = "0" if dl == 0.0 else ("armed" if dl > _time.time() else "past")
-        return "%s|%s|%s" % ("true" if blocked else "false", cat,
-                             obj._ineffective_compression_count)
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import json as _j
+        _calls = []
+        _seq = list(fx.get('local_seq') or [])
+        class _Self(mod.ContextCompressor):
+            def _automatic_compression_blocked_locally(self, *, ignore_cooldown=False):
+                _calls.append(['locally', str(ignore_cooldown)])
+                return bool(_seq.pop(0)) if _seq else False
+            def _refresh_durable_guards(self):
+                _calls.append(['refresh_durable_guards'])
+        _self = _Self.__new__(_Self)
+        _r = _self._automatic_compression_blocked(ignore_cooldown=bool(fx.get('ignore_cooldown')))
+        return f"{_r}|{_j.dumps(_calls)}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
