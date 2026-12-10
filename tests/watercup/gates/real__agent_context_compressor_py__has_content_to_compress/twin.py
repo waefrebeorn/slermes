@@ -1,31 +1,30 @@
-"""twin for agent/context_compressor.py:has_content_to_compress."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch109:has_content_to_compress.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "has_content_to_compress"
-    C_FN = "has_content_to_compress"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = 'has_content_to_compress'
+    C_FN = 'cc109_has_content_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        obj = object.__new__(mod.ContextCompressor)
-        obj._protect_head_size = lambda messages: int(fx.get("start") or 0)
-        obj._align_boundary_forward = lambda messages, n: int(fx.get("start") or 0)
-        obj._find_tail_cut_by_tokens = lambda messages, start: int(fx.get("end") or 0)
-        msgs = [dict(m) for m in (fx.get("messages") or [])]
-        return str(obj.has_content_to_compress(msgs))
+        import copy as _copy
+        _cls = vars(mod).get('ContextCompressor')
+        if _cls is None:
+            for _c in vars(mod).values():
+                if isinstance(_c, type) and hasattr(_c, 'has_content_to_compress') and not getattr(_c, '__abstractmethods__', None):
+                    _cls = _c
+                    break
+        obj = object.__new__(_cls)
+        obj._protect_head_size = lambda msgs: fx.get('head_end')
+        obj._find_tail_cut_by_tokens = lambda msgs, start: fx.get('cut')
+        return str(obj.has_content_to_compress(_copy.deepcopy(fx.get('messages') or [])))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

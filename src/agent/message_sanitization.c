@@ -2461,3 +2461,362 @@ char *cc108_find_turn_pair_end_json(const json_t *fx) {
     snprintf(buf, sizeof buf, "%ld", result);
     return strdup(buf);
 }
+
+/* ---- batch109: shell summarize + has_content_to_compress ---- */
+
+static int cc109_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int cc109_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc109_oneline(const char *s) {
+    char *out = (char *)malloc(strlen(s) + 1);
+    if (!out) return strdup("");
+    size_t pos = 0;
+    int in_word = 0;
+    int first = 1;
+    for (size_t i = 0; s && s[i]; i++) {
+        if (cc109_is_ws((unsigned char)s[i])) { in_word = 0; continue; }
+        if (!in_word) {
+            if (!first) out[pos++] = ' ';
+            first = 0;
+            in_word = 1;
+        }
+        out[pos++] = s[i];
+    }
+    out[pos] = 0;
+    return out;
+}
+
+/* quote state scan: writes quoted flags per byte (0/1) */
+static void cc109_scan_quoted(const char *s, unsigned char *quoted) {
+    char quote = 0;
+    for (size_t i = 0; s && s[i]; i++) {
+        char ch = s[i];
+        if (quote) {
+            quoted[i] = 1;
+            if (ch == quote && (i == 0 || s[i - 1] != 92)) quote = 0;
+        } else if (ch == '\'' || ch == '"') {
+            quote = ch;
+            quoted[i] = 1;
+        } else {
+            quoted[i] = 0;
+        }
+    }
+}
+
+static char **cc109_split_words(const char *seg, size_t *out_n) {
+    size_t len = strlen(seg);
+    unsigned char *quoted = (unsigned char *)calloc(len + 1, 1);
+    char **words = (char **)calloc(len + 2, sizeof(char *));
+    size_t n = 0;
+        char *buf = (char *)malloc(len + 1);
+    if (!quoted || !words || !buf) { *out_n = 0; free(quoted); free(words); free(buf); return NULL; }
+    cc109_scan_quoted(seg, quoted);
+    size_t pos = 0;
+    for (size_t i = 0; i < len; i++) {
+        if (!quoted[i] && cc109_is_ws((unsigned char)seg[i])) {
+            if (pos > 0) {
+                buf[pos] = 0;
+                words[n++] = strdup(buf);
+                pos = 0;
+            }
+        } else {
+            buf[pos++] = seg[i];
+        }
+    }
+    if (pos > 0) {
+        buf[pos] = 0;
+        words[n++] = strdup(buf);
+    }
+    free(quoted);
+    free(buf);
+    *out_n = n;
+    return words;
+}
+
+static void cc109_free_words(char **words, size_t n) {
+    if (!words) return;
+    for (size_t i = 0; i < n; i++) free(words[i]);
+    free(words);
+}
+
+static const char *cc109_basename_of(const char *head) {
+    if (!head || !head[0]) return "";
+    const char *slash = strrchr(head, '/');
+    return slash ? slash + 1 : head;
+}
+
+static char *cc109_strip_pipe_tail(const char *segment) {
+    size_t n = 0;
+    char **words = cc109_split_words(segment, &n);
+    size_t keep = n;
+    static const char *const tails[] = {"head", "tail", "wc", "sort", "uniq", NULL};
+    for (size_t i = 0; i < n; i++) {
+        if (strcmp(words[i], "|") == 0) {
+            const char *base = cc109_basename_of(i + 1 < n ? words[i + 1] : "");
+            int hit = 0;
+            for (int t = 0; tails[t]; t++) if (strcmp(base, tails[t]) == 0) hit = 1;
+            if (hit) { keep = i; break; }
+        }
+    }
+    /* join + strip (words have no surrounding ws by construction) */
+    size_t total = 1;
+    for (size_t i = 0; i < keep; i++) total += strlen(words[i]) + 1;
+    char *out = (char *)malloc(total);
+    if (!out) { cc109_free_words(words, n); return strdup(""); }
+    size_t pos = 0;
+    for (size_t i = 0; i < keep; i++) {
+        if (i) out[pos++] = ' ';
+        size_t wl = strlen(words[i]);
+        memcpy(out + pos, words[i], wl);
+        pos += wl;
+    }
+    out[pos] = 0;
+    cc109_free_words(words, n);
+    return out;
+}
+
+static char **cc109_split_compound(const char *command, size_t *out_n) {
+    size_t len = strlen(command);
+    unsigned char *quoted = (unsigned char *)calloc(len + 1, 1);
+    char **raw = (char **)calloc(len + 2, sizeof(char *));
+    size_t nraw = 0;
+    char *buf = (char *)malloc(len + 1);
+    if (!quoted || !raw || !buf) { *out_n = 0; free(quoted); free(raw); free(buf); return NULL; }
+    cc109_scan_quoted(command, quoted);
+    size_t pos = 0;
+    int skip = 0;
+    for (size_t i = 0; i < len; i++) {
+        char ch = command[i];
+        if (skip) {
+            skip = 0;
+        } else if (!quoted[i] &&
+                   ((ch == '&' && i + 1 < len && command[i + 1] == '&') ||
+                    (ch == '|' && i + 1 < len && command[i + 1] == '|'))) {
+            buf[pos] = 0;
+            raw[nraw++] = strdup(buf);
+            pos = 0;
+            skip = 1;
+        } else if (!quoted[i] && (ch == ';' || ch == 10)) {
+            buf[pos] = 0;
+            raw[nraw++] = strdup(buf);
+            pos = 0;
+        } else {
+            buf[pos++] = ch;
+        }
+    }
+    buf[pos] = 0;
+    raw[nraw++] = strdup(buf);
+    free(buf);
+    char **segs = (char **)calloc(nraw + 1, sizeof(char *));
+    size_t nseg = 0;
+    for (size_t i = 0; i < nraw; i++) {
+        /* strip() the raw segment then pipe-tail */
+        const char *s = raw[i];
+        while (*s && cc109_is_ws((unsigned char)*s)) s++;
+        size_t sl = strlen(s);
+        while (sl > 0 && cc109_is_ws((unsigned char)s[sl - 1])) sl--;
+        char *tmp = (char *)malloc(sl + 1);
+        if (tmp) { memcpy(tmp, s, sl); tmp[sl] = 0; }
+        char *stripped = cc109_strip_pipe_tail(tmp ? tmp : "");
+        free(tmp);
+        if (stripped[0]) segs[nseg++] = stripped;
+        else free(stripped);
+        free(raw[i]);
+    }
+    free(raw);
+    free(quoted);
+    *out_n = nseg;
+    return segs;
+}
+
+static int cc109_is_var_assign(const char *w) {
+    if (!w) return 0;
+    unsigned char c0 = (unsigned char)w[0];
+    if (!((c0 >= 'A' && c0 <= 'Z') || (c0 >= 'a' && c0 <= 'z') || c0 == '_')) return 0;
+    size_t i = 1;
+    while (w[i] && ((w[i] >= 'A' && w[i] <= 'Z') || (w[i] >= 'a' && w[i] <= 'z') ||
+                    (w[i] >= '0' && w[i] <= '9') || w[i] == '_')) i++;
+    return w[i] == '=';
+}
+
+static const char *cc109_head_word(char **words, size_t n) {
+    size_t i = 0;
+    while (i < n && cc109_is_var_assign(words[i])) i++;
+    return cc109_basename_of(i < n ? words[i] : "");
+}
+
+static int cc109_is_redir_op(const char *w) {
+    size_t i = 0;
+    while (w[i] >= '0' && w[i] <= '9') i++;
+    if (w[i] == '>' ) {
+        if (w[i + 1] == '>') return w[i + 2] == 0;
+        return w[i + 1] == 0;
+    }
+    if (w[i] == '<') return w[i + 1] == 0;
+    return 0;
+}
+
+static int cc109_is_redir_dup(const char *w) {
+    size_t i = 0;
+    while (w[i] >= '0' && w[i] <= '9') i++;
+    if (!((w[i] == '>' && w[i + 1] == '&') || (w[i] == '<' && w[i + 1] == '&'))) return 0;
+    i += 2;
+    if (!w[i]) return 0;
+    while (w[i] >= '0' && w[i] <= '9') i++;
+    return w[i] == 0;
+}
+
+static char *cc109_clean_segment(const char *segment) {
+    size_t n = 0;
+    char **words = cc109_split_words(segment, &n);
+    char **out_words = (char **)calloc(n + 1, sizeof(char *));
+    size_t nout = 0;
+    if (!out_words) { cc109_free_words(words, n); return strdup(""); }
+    size_t i = 0;
+    while (i < n) {
+        if (cc109_is_redir_op(words[i])) {
+            i += 2;
+        } else if (cc109_is_redir_dup(words[i])) {
+            i += 1;
+        } else {
+            out_words[nout++] = words[i];
+            i += 1;
+        }
+    }
+    size_t total = 1;
+    for (size_t k = 0; k < nout; k++) total += strlen(out_words[k]) + 1;
+    char *out = (char *)malloc(total);
+    if (!out) { free(out_words); cc109_free_words(words, n); return strdup(""); }
+    size_t pos = 0;
+    for (size_t k = 0; k < nout; k++) {
+        if (k) out[pos++] = ' ';
+        size_t wl = strlen(out_words[k]);
+        memcpy(out + pos, out_words[k], wl);
+        pos += wl;
+    }
+    out[pos] = 0;
+    free(out_words);
+    cc109_free_words(words, n);
+    return out;
+}
+
+static int cc109_is_boundary_echo(const char *segment) {
+    size_t n = 0;
+    char **words = cc109_split_words(segment, &n);
+    int r = 0;
+    if (n > 0 && strcmp(cc109_basename_of(words[0]), "echo") == 0) {
+        /* joined = " ".join(words[1:]); search -{2,}|_exit=|(?:^|\s|=)\$[?{]|PIPESTATUS */
+        char *joined = (char *)malloc(strlen(segment) + 1);
+        if (joined) {
+            size_t pos = 0;
+            for (size_t k = 1; k < n; k++) {
+                if (k > 1) joined[pos++] = ' ';
+                size_t wl = strlen(words[k]);
+                memcpy(joined + pos, words[k], wl);
+                pos += wl;
+            }
+            joined[pos] = 0;
+            /* -{2,} */
+            for (size_t i = 0; joined[i] && !r; i++) {
+                if (joined[i] == '-' && joined[i + 1] == '-') r = 1;
+            }
+            if (!r && strstr(joined, "_exit=")) r = 1;
+            if (!r && strstr(joined, "PIPESTATUS")) r = 1;
+            if (!r) {
+                for (size_t i = 0; joined[i]; i++) {
+                    if (joined[i] == '$' && (joined[i + 1] == '?' || joined[i + 1] == '{')) {
+                        if (i == 0 || cc109_is_ws((unsigned char)joined[i - 1]) || joined[i - 1] == '=') r = 1;
+                    }
+                }
+            }
+            free(joined);
+        }
+    }
+    cc109_free_words(words, n);
+    return r;
+}
+
+/* PoP: cc109_summarize_shell_json @ summarize_shell_command
+ * fx = {command:any} (t() i18n seam renders "<first> (+<count> more)") */
+char *cc109_summarize_shell_json(const json_t *fx) {
+    static const char *const silent[] = {"cd", "pushd", "popd", "export", "set", "unset", "source", ".", "true", "false", ":", NULL};
+    const json_t *cv = json_obj_get(fx, "command");
+    const char *command = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    char *original = cc109_oneline(command);
+    if (!original[0]) { free(original); return strdup(""); }
+    size_t nseg = 0;
+    char **segs = cc109_split_compound(original, &nseg);
+    char *result = NULL;
+    if (nseg <= 1) {
+        char *cleaned = cc109_clean_segment(nseg > 0 ? segs[0] : original);
+        result = cleaned[0] ? cleaned : strdup(original);
+        free(cleaned == result ? NULL : cleaned);
+        if (result != cleaned) { /* result is strdup(original) or cleaned */ }
+        /* if cleaned empty, result holds the strdup; free cleaned */
+        if (cleaned && result != cleaned) free(cleaned);
+    } else {
+        char **core = (char **)calloc(nseg + 1, sizeof(char *));
+        size_t ncore = 0;
+        for (size_t i = 0; i < nseg; i++) {
+            char *cleaned = cc109_clean_segment(segs[i]);
+            if (!cleaned[0]) { free(cleaned); continue; }
+            size_t nw = 0;
+            char **words = cc109_split_words(cleaned, &nw);
+            const char *head = cc109_head_word(words, nw);
+            int is_silent = 0;
+            for (int t = 0; silent[t]; t++) if (strcmp(head, silent[t]) == 0) is_silent = 1;
+            cc109_free_words(words, nw);
+            int is_echo = cc109_is_boundary_echo(cleaned);
+            if (!is_silent && !is_echo) {
+                core[ncore++] = cleaned;
+            } else {
+                free(cleaned);
+            }
+        }
+        if (ncore == 0) {
+            result = strdup(original);
+        } else if (ncore == 1) {
+            result = strdup(core[0]);
+        } else {
+            result = (char *)malloc(strlen(core[0]) + 64);
+            if (result) sprintf(result, "%s (+%zu more)", core[0], ncore - 1);
+        }
+        for (size_t i = 0; i < ncore; i++) free(core[i]);
+        free(core);
+    }
+    for (size_t i = 0; i < nseg; i++) free(segs[i]);
+    free(segs);
+    free(original);
+    if (!result) return strdup("");
+    return result;
+}
+
+/* PoP: cc109_has_content_json @ ContextCompressor.has_content_to_compress
+ * fx = {messages:[...], head_end:int} (_find_tail_cut_by_tokens seam = fx.cut) */
+char *cc109_has_content_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    const json_t *hv = json_obj_get(fx, "head_end");
+    long head_end = (hv && hv->type == JSON_NUMBER) ? (long)hv->num_val : 0;
+    long len = (messages && messages->type == JSON_ARRAY) ? (long)messages->c.count : 0;
+    long start = head_end;
+    while (start < len) {
+        const json_t *m = messages->c.items[start];
+        const json_t *r = (m && m->type == JSON_OBJECT) ? json_obj_get(m, "role") : NULL;
+        if (r && r->type == JSON_STRING && r->str_val && strcmp(r->str_val, "tool") == 0) start++;
+        else break;
+    }
+    const json_t *cutv = json_obj_get(fx, "cut");
+    long cut = (cutv && cutv->type == JSON_NUMBER) ? (long)cutv->num_val : 0;
+    return strdup(start < cut ? "True" : "False");
+}

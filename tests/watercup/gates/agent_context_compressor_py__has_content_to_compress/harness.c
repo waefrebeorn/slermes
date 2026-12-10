@@ -1,49 +1,54 @@
-/* gate: agent_context_compressor_py__has_content_to_compress — traced copy of cc_has_content_to_compress */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-extern bool cc_has_content_to_compress(const char *input);
 
-static void trace_one(const char *input) {
-    WCUP_BEGIN("cc_has_content_to_compress");
-    /* hex-wrapped fixture {"messages_hex": ...} (wc_fast argv
-     * quoting desyncs on long JSON with spaces) */
-    char *owned = NULL;
-    const char *mh = strstr(input, "\"messages_hex\"");
-    if (mh) {
-        const char *h = strchr(mh, ':');
-        if (h) {
-            h++;
-            while (*h == ' ' || *h == '"') h++;
-            size_t hl = 0;
-            while (h[hl] && h[hl] != '"') hl++;
-            owned = malloc(hl / 2 + 1);
-            size_t bi = 0;
-            for (size_t i = 0; i + 1 < hl; i += 2) {
-                unsigned int v = 0;
-                sscanf(h + i, "%2x", &v);
-                owned[bi++] = (char)v;
-            }
-            owned[bi] = '\0';
-            input = owned;
-        }
+extern char *cc109_has_content_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
     }
-    bool result = cc_has_content_to_compress(input);
-    free(owned);
-    WCUP_VALSTR(result ? "true" : "false");
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc109_has_content_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc109_has_content_json(fx);
+    WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END("cc_has_content_to_compress");
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s cc_has_content_to_compress <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        trace_one(argv[i]);
-    }
+    if (argc < 3) return 2;
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

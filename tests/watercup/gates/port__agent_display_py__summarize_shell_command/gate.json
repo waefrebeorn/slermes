@@ -3,22 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_cli_is_silent_head",
+  "c_fn": "cc109_summarize_shell_json",
   "py_module": "agent/display.py",
   "py_fn": "summarize_shell_command",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22636f6d6d616e64223a202267697420737461747573227d\"}",
+    "{\"fx_hex\": \"7b22636f6d6d616e64223a20226364202f746d702026262067697420737461747573227d\"}",
+    "{\"fx_hex\": \"7b22636f6d6d616e64223a202267697420616464202e2026262067697420636f6d6d6974202d6d20277827202626206769742070757368227d\"}",
+    "{\"fx_hex\": \"7b22636f6d6d616e64223a202270697020696e7374616c6c20666f6f20323e2631207c2068656164202d6e2035227d\"}",
+    "{\"fx_hex\": \"7b22636f6d6d616e64223a20226563686f20646f6e653b206c73202d6c61227d\"}",
+    "{\"fx_hex\": \"7b22636f6d6d616e64223a2022464f4f3d626172206d616b652074657374202626206563686f20657869743d243f20646f6e65227d\"}",
+    "{\"fx_hex\": \"7b22636f6d6d616e64223a2022227d\"}",
+    "{\"fx_hex\": \"7b22636f6d6d616e64223a202267726570202d72207061747465726e207372632f203e206f75742e747874227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/display.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
