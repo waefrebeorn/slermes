@@ -1,28 +1,18 @@
-"""twin for hermes_cli/loops.py:_digest_response."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/loops.py:_digest_response.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/loops.py"
     PY_FN = "_digest_response"
-    C_FN = "_digest_response"
+    C_FN = "lp32_digest_response_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        try:
-            r = self._fn(fx.get("response") or "")
-            return str(r)[:16]
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.loops")
+        return mod._digest_response(fx.get("response") or "")
 
     def norm(self, c, result):
         c.valstr(result)

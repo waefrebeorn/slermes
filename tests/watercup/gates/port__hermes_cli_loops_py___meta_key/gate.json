@@ -3,22 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "loops_meta_key",
+  "c_fn": "lp32_meta_key_json",
   "py_module": "hermes_cli/loops.py",
   "py_fn": "_meta_key",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"session_id\": \"sess-1\"}",
+    "{\"session_id\": \"\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
     "src/agent/logger.c",
     "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src\\hermes_cli\\loops_manager.c"
+    "src/hermes_cli/fs_replace.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +29,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new lp32_meta_key_json; stale extra_src dropped. wc_fast MATCH, 2 fixtures."
 }

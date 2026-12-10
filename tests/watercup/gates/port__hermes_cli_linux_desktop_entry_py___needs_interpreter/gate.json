@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "lde_needs_interpreter",
+  "c_fn": "lde32_needs_interpreter_json",
   "py_module": "hermes_cli/linux_desktop_entry.py",
   "py_fn": "_needs_interpreter",
   "inputs": [
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p0_g42wsl83.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p1_8c9es1jv.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p2_4wnvekp2.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p3_81z1av07.txt",
-    "/home/wubu/.hermes/profiles/null/cache/scratch/wcup_p4__qxmxoii.txt"
+    "{\"head_hex\": \"23212f7573722f62696e2f707974686f6e330a72657374\", \"escapes\": true}",
+    "{\"head_hex\": \"23212f7573722f62696e2f707974686f6e330a72657374\", \"escapes\": false}",
+    "{\"head_hex\": \"23212f62696e2f626173680a72657374\", \"escapes\": true}",
+    "{\"head_hex\": \"7f454c460201\", \"escapes\": true}",
+    "{\"head_hex\": null, \"escapes\": true}",
+    "{\"head_hex\": \"23212f7573722f62696e2f656e7620505954484f4e0a\", \"escapes\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "re-measured NON-DISCRIMINATING: every fixture produced one cup, so this gate cannot separate a correct port from a wrong one."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new lde32_needs_interpreter_json (head/escapes seams). wc_fast MATCH, 6 fixtures."
 }

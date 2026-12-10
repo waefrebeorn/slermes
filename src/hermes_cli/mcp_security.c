@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /* Slermes C port — hermes_cli/mcp_security.py (pure IOC-scan helpers) */
 
 #include <stdbool.h>
@@ -251,4 +253,95 @@ bool hermes_cli_mcp_security_is_mcp_server_entry_suspicious(const char *name, js
     bool suspicious = issues && issues->type == JSON_ARRAY && issues->c.count > 0;
     if (issues) json_free(issues);
     return suspicious;
+}
+
+/* ── Fixture-shaped mcp-security ports (batch 32) ──────────────────── */
+
+static void mcs32_str_of(const json_t *v, char *buf, size_t bufsz) {
+    buf[0] = '\0';
+    if (!v || v->type == JSON_NULL) { snprintf(buf, bufsz, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(buf, bufsz, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(buf, bufsz, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        if (d == (double)(long long)d) snprintf(buf, bufsz, "%lld", (long long)d);
+        else snprintf(buf, bufsz, "%.15g", d);
+        return;
+    }
+}
+
+/* PoP: mcs32_inline_script_json @ hermes_cli/mcp_security.py:_inline_script */
+/* fx = {"args": any} */
+char *mcs32_inline_script_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "args") : NULL;
+    if (!av || av->type == JSON_NULL) return strdup("");
+    if (av->type == JSON_ARRAY) {
+        size_t cap = 4096, len = 0;
+        char *out = malloc(cap);
+        out[0] = '\0';
+        for (size_t i = 0; i < av->c.count; i++) {
+            char buf[1200];
+            mcs32_str_of(av->c.items[i], buf, sizeof(buf));
+            size_t l = strlen(buf);
+            if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+            if (i) out[len++] = ' ';
+            memcpy(out + len, buf, l);
+            len += l;
+            out[len] = '\0';
+        }
+        return out;
+    }
+    char buf[1200];
+    mcs32_str_of(av, buf, sizeof(buf));
+    return strdup(buf);
+}
+
+/* PoP: mcs32_entry_text_json @ hermes_cli/mcp_security.py:_entry_text */
+/* fx = {"entry": {...}} */
+char *mcs32_entry_text_json(const json_t *fx) {
+    const json_t *entry = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "entry") : NULL;
+    char cmd[1200];
+    {
+        const json_t *cv = entry ? json_obj_get(entry, "command") : NULL;
+        /* str(entry.get("command") or "") — null/missing/empty → "" */
+        if (!cv || cv->type == JSON_NULL ||
+            (cv->type == JSON_STRING && cv->str_val && !cv->str_val[0]) ||
+            (cv->type == JSON_NUMBER && cv->num_val == 0) ||
+            (cv->type == JSON_BOOL && !cv->bool_val))
+            cmd[0] = '\0';
+        else
+            mcs32_str_of(cv, cmd, sizeof(cmd));
+    }
+    json_t *sub = json_object();
+    const json_t *av = entry ? json_obj_get(entry, "args") : NULL;
+    if (av) json_object_set(sub, "args", json_copy(av));
+    char *script = mcs32_inline_script_json(sub);
+    json_free(sub);
+    size_t cap = 8192, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    /* parts joined with " " */
+    const char *parts[66];
+    size_t nparts = 0;
+    parts[nparts++] = cmd;
+    parts[nparts++] = script;
+    const json_t *env = entry ? json_obj_get(entry, "env") : NULL;
+    char envvals[64][256];
+    size_t nenv = 0;
+    if (env && env->type == JSON_OBJECT) {
+        for (size_t i = 0; i < env->c.count && nenv < 64; i++) {
+            mcs32_str_of(env->c.items[i], envvals[nenv], sizeof(envvals[nenv]));
+            parts[nparts++] = envvals[nenv++];
+        }
+    }
+    for (size_t i = 0; i < nparts; i++) {
+        size_t l = strlen(parts[i]);
+        if (len + l + 2 > cap) { cap = (len + l + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (i) out[len++] = ' ';
+        memcpy(out + len, parts[i], l);
+        len += l;
+        out[len] = '\0';
+    }
+    free(script);
+    return out;
 }

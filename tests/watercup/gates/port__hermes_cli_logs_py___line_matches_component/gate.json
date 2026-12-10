@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_logs_line_matches_component",
+  "c_fn": "lg32_line_matches_json",
   "py_module": "hermes_cli/logs.py",
   "py_fn": "_line_matches_component",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"line\": \"2026-01-01 INFO hermes_agent.gateway.run: started\", \"prefixes\": [\"gateway\"]}",
+    "{\"line\": \"2026-01-01 INFO hermes_agent.gateway.run: started\", \"prefixes\": [\"cli\"]}",
+    "{\"line\": \"INFO [src] agent.run: hello\", \"prefixes\": [\"agent\"]}",
+    "{\"line\": \"no logger here\", \"prefixes\": [\"agent\"]}",
+    "{\"line\": \"ERROR hermes_cli.main: boom\", \"prefixes\": [\"hermes_cli\"]}",
+    "{\"line\": \"DEBUG x.y: z\", \"prefixes\": []}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +31,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new lg32_line_matches_json. wc_fast MATCH, 6 fixtures."
 }

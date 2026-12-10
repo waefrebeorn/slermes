@@ -1,36 +1,35 @@
-"""twin for hermes_cli/main.py:_first_positional_argv."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/main.py:_first_positional_argv.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/main.py"
     PY_FN = "_first_positional_argv"
-    C_FN = "_first_positional_argv"
+    C_FN = "kc32_first_positional_argv_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli._parser")
-        stub.command_argv = lambda argv: list(fx.get("command_argv") or [])
-        saved = sys.modules.get("hermes_cli._parser")
-        saved_argv = sys.argv
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        import hermes_cli._parser as _parser
+        mod = _sys.modules.get("hermes_cli.main")
+        _orig_argv = list(_sys.argv)
+        _orig_sets = getattr(_parser, "top_level_value_flag_sets", None)
+        _orig_pre = getattr(_parser, "PRE_ARGPARSE_INHERITED_FLAGS", None)
+        if _orig_sets is not None:
+            _parser.top_level_value_flag_sets = lambda: (set(fx.get("value_flags") or []), set())
+        if _orig_pre is not None:
+            _parser.PRE_ARGPARSE_INHERITED_FLAGS = []
         try:
-            sys.modules["hermes_cli._parser"] = stub
-            sys.argv = ["hermes"] + list(fx.get("argv") or [])
-            r = self._fn()
-            return r if r else "none"
+            _sys.argv = ["hermes"] + list(fx.get("argv") or [])
+            r = mod._first_positional_argv()
+            return "null" if r is None else r
         finally:
-            if saved is None:
-                sys.modules.pop("hermes_cli._parser", None)
-            else:
-                sys.modules["hermes_cli._parser"] = saved
-            sys.argv = saved_argv
+            _sys.argv = _orig_argv
+            if _orig_sets is not None:
+                _parser.top_level_value_flag_sets = _orig_sets
+            if _orig_pre is not None:
+                _parser.PRE_ARGPARSE_INHERITED_FLAGS = _orig_pre
 
     def norm(self, c, result):
         c.valstr(result)

@@ -1015,3 +1015,65 @@ char *ksw31_latest_blackboard_json(const json_t *fx) {
     json_free(merged);
     return d ? d : strdup("{}");
 }
+
+/* ── Fixture-shaped swarm parse port (batch 32) ────────────────────── */
+
+/* PoP: ksw32_parse_worker_arg_json @ hermes_cli/kanban_swarm.py:parse_worker_arg */
+/* fx = {"raw": str} → "profile|title|body|skills-csv" or exc */
+char *ksw32_parse_worker_arg_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    /* split(":", 2) with strip each */
+    char parts[3][1200];
+    size_t nparts = 0;
+    {
+        const char *p = raw;
+        for (int part = 0; part < 3; part++) {
+            const char *colon = part < 2 ? strchr(p, ':') : NULL;
+            size_t len = colon ? (size_t)(colon - p) : strlen(p);
+            char buf[1200];
+            if (len >= sizeof(buf)) len = sizeof(buf) - 1;
+            memcpy(buf, p, len);
+            buf[len] = '\0';
+            /* strip */
+            const char *q = buf;
+            while (*q == ' ' || *q == '\t') q++;
+            size_t l = strlen(q);
+            while (l > 0 && (q[l-1] == ' ' || q[l-1] == '\t')) l--;
+            if (l >= sizeof(parts[part])) l = sizeof(parts[part]) - 1;
+            memcpy(parts[part], q, l);
+            parts[part][l] = '\0';
+            nparts++;
+            if (!colon) break;
+            p = colon + 1;
+        }
+    }
+    if (nparts < 2)
+        return strdup("exc:ValueError:worker must be profile:title or profile:title:skill,skill");
+    char skills[1200];
+    skills[0] = '\0';
+    if (nparts == 3 && parts[2][0]) {
+        /* split "," strip nonempty join "," */
+        char *copy = strdup(parts[2]);
+        char *tok = strtok(copy, ",");
+        bool first = true;
+        while (tok) {
+            char *q = tok;
+            while (*q == ' ' || *q == '\t') q++;
+            size_t l = strlen(q);
+            while (l > 0 && (q[l-1] == ' ' || q[l-1] == '\t')) l--;
+            if (l > 0) {
+                if (!first) strncat(skills, ",", sizeof(skills) - strlen(skills) - 1);
+                strncat(skills, q, sizeof(skills) - strlen(skills) - 1);
+                /* ensure length cap: truncate copy segment */
+                skills[strlen(skills)] = '\0';
+                first = false;
+            }
+            tok = strtok(NULL, ",");
+        }
+        free(copy);
+    }
+    char *out = NULL;
+    asprintf(&out, "%s|%s|%s|%s", parts[0], parts[1], parts[1], skills);
+    return out;
+}

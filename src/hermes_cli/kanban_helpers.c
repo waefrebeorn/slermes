@@ -429,3 +429,38 @@ char *kc31_profile_author_json(const json_t *fx) {
         return strdup(cv->str_val);
     return strdup("user");
 }
+
+/* ── Fixture-shaped main port (batch 32) ───────────────────────────── */
+
+/* PoP: kc32_first_positional_argv_json @ hermes_cli/main.py:_first_positional_argv */
+/* fx = {"argv": [str], "value_flags": [str]} → token or "null" (command_argv semantics) */
+char *kc32_first_positional_argv_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "argv") : NULL;
+    const json_t *fv = fx ? json_obj_get(fx, "value_flags") : NULL;
+    if (!av || av->type != JSON_ARRAY) return strdup("null");
+    size_t i = 0;
+    while (i < av->c.count) {
+        const json_t *t = av->c.items[i];
+        const char *token = (t && t->type == JSON_STRING && t->str_val) ? t->str_val : "";
+        if (strcmp(token, "--") == 0) {
+            if (i + 1 < av->c.count) {
+                const json_t *nv = av->c.items[i+1];
+                return strdup((nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "");
+            }
+            return strdup("null");
+        }
+        if (token[0] != '-') {
+            return strdup(token);
+        }
+        bool is_value_flag = false;
+        if (fv && fv->type == JSON_ARRAY) {
+            for (size_t k = 0; k < fv->c.count; k++) {
+                const json_t *ft = fv->c.items[k];
+                if (ft && ft->type == JSON_STRING && ft->str_val &&
+                    strcmp(ft->str_val, token) == 0) is_value_flag = true;
+            }
+        }
+        i += (!strchr(token, '=') && is_value_flag && i + 1 < av->c.count) ? 2 : 1;
+    }
+    return strdup("null");
+}

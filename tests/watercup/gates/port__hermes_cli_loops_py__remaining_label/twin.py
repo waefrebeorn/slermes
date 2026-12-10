@@ -1,40 +1,25 @@
-"""twin for hermes_cli/loops.py:remaining_label."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/loops.py:LoopState.remaining_label.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/loops.py"
-    PY_FN = "remaining_label"
-    C_FN = "remaining_label"
+    PY_FN = "LoopState.remaining_label"
+    C_FN = "lp32_remaining_label_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "remaining_label" in vars(_v):
-                if getattr(_v, "__abstractmethods__", None):
-                    continue
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj.status = fx.get("status") or "paused"
-        obj.next_due_at = 0.0
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        import time as _time
+        mod = _sys.modules.get("hermes_cli.loops")
+        _st = mod.LoopState.from_json(_json.dumps(fx.get("state")))
+        _orig = mod.time.time
+        mod.time.time = lambda: fx.get("now") or 0.0
         try:
-            r = obj.remaining_label()
-            return "empty" if r == "" else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+            return _st.remaining_label()
+        finally:
+            mod.time.time = _orig
 
     def norm(self, c, result):
         c.valstr(result)

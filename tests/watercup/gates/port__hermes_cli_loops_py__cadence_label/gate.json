@@ -3,11 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cadence_label",
+  "c_fn": "lp32_cadence_label_json",
   "py_module": "hermes_cli/loops.py",
   "py_fn": "cadence_label",
   "inputs": [
-    "{\"mode\": \"interval\", \"interval\": 600, \"expected\": \"every 10m\"}"
+    "{\"state\": {\"mode\": \"self_paced\", \"current_delay\": 300}}",
+    "{\"state\": {\"mode\": \"self_paced\", \"current_delay\": 0}}",
+    "{\"state\": {\"mode\": \"fixed\", \"interval_seconds\": 600}}",
+    "{\"state\": {\"mode\": \"cron\", \"interval_seconds\": 90}}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Cadence label interval arm (owner located, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new lp32_cadence_label_json (compound interval). wc_fast MATCH, 4 fixtures.",
+  "note": "PORTED (measured shape). Cadence label interval arm (owner located, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

@@ -506,3 +506,74 @@ void cli_logs_list(void)
     }
     if (!found) printf("  (no .log files)\n");
 }
+
+/* ── Fixture-shaped logs port (batch 32) ───────────────────────────── */
+
+/* _LOGGER_NAME_RE \s(?:DEBUG|INFO|WARNING|ERROR|CRITICAL)(?:\s+\[.*?\])?\s+(\S+): search */
+static bool lg32_extract_logger(const char *line, char *out, size_t outsz) {
+    static const char *const LEVELS[] = {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL", NULL};
+    const char *p = line;
+    while (*p) {
+        /* \s before level */
+        const char *q = p;
+        if (!(*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+              *q == '\f' || *q == '\v')) { p++; continue; }
+        q++;
+        bool matched = false;
+        for (int li = 0; LEVELS[li]; li++) {
+            size_t ll = strlen(LEVELS[li]);
+            if (strncmp(q, LEVELS[li], ll) == 0) {
+                const char *after = q + ll;
+                /* optional \s+\[.*?\] */
+                const char *r = after;
+                if (*r == ' ' || *r == '\t') {
+                    const char *r2 = r;
+                    while (*r2 == ' ' || *r2 == '\t') r2++;
+                    if (*r2 == '[') {
+                        const char *close = strchr(r2, ']');
+                        if (close) r = close + 1;
+                    }
+                }
+                /* \s+ then (\S+): */
+                if (*r == ' ' || *r == '\t') {
+                    while (*r == ' ' || *r == '\t') r++;
+                    const char *e = r;
+                    while (*e && *e != ' ' && *e != '\t' && *e != ':') e++;
+                    if (*e == ':' && e > r) {
+                        size_t gl = (size_t)(e - r);
+                        if (gl >= outsz) gl = outsz - 1;
+                        memcpy(out, r, gl);
+                        out[gl] = '\0';
+                        return true;
+                    }
+                }
+                matched = true;
+                break;
+            }
+        }
+        (void)matched;
+        p = q;
+    }
+    return false;
+}
+
+/* PoP: lg32_line_matches_json @ hermes_cli/logs.py:_line_matches_component */
+/* fx = {"line": str, "prefixes": [str]} */
+bool lg32_line_matches_json(const json_t *fx) {
+    const json_t *lv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "line") : NULL;
+    const char *line = (lv && lv->type == JSON_STRING && lv->str_val) ? lv->str_val : "";
+    char name[512];
+    if (!lg32_extract_logger(line, name, sizeof(name))) return false;
+    const char *canon = name;
+    if (strncmp(canon, "hermes_agent.", 13) == 0) canon += 13;
+    const json_t *pv = fx ? json_obj_get(fx, "prefixes") : NULL;
+    if (pv && pv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < pv->c.count; i++) {
+            const json_t *t = pv->c.items[i];
+            if (t && t->type == JSON_STRING && t->str_val &&
+                strncmp(canon, t->str_val, strlen(t->str_val)) == 0)
+                return true;
+        }
+    }
+    return false;
+}

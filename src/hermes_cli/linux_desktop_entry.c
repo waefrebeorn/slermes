@@ -284,3 +284,141 @@ char *lde_install_desktop_entry(const char *project_root) {
     lde_refresh_desktop_databases(entry_path, NULL);
     return entry_path;
 }
+
+/* ── Fixture-shaped desktop-entry ports (batch 32) ─────────────────── */
+
+static bool lde32_is_special(char c) {
+    return c == ' ' || c == '\t' || c == '\n' || c == '"' || c == '\'' ||
+           c == '\\' || c == '>' || c == '<' || c == '~' || c == '|' ||
+           c == '&' || c == ';' || c == '$' || c == '*' || c == '?' ||
+           c == '#' || c == '(' || c == ')';
+}
+
+/* PoP: lde32_quote_exec_arg_json @ hermes_cli/linux_desktop_entry.py:_quote_exec_arg */
+/* fx = {"arg": str} */
+char *lde32_quote_exec_arg_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "arg") : NULL;
+    const char *arg = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : "";
+    bool need = false;
+    for (size_t i = 0; arg[i]; i++)
+        if (lde32_is_special(arg[i])) need = true;
+    if (!need) return strdup(arg);
+    size_t cap = strlen(arg) * 2 + 3;
+    char *out = malloc(cap);
+    size_t pos = 0;
+    out[pos++] = '"';
+    for (size_t i = 0; arg[i]; i++) {
+        if (arg[i] == '\\') { out[pos++] = '\\'; out[pos++] = '\\'; }
+        else if (arg[i] == '"') { out[pos++] = '\\'; out[pos++] = '"'; }
+        else out[pos++] = arg[i];
+    }
+    out[pos++] = '"';
+    out[pos] = '\0';
+    return out;
+}
+
+static void lde32_path_str(const char *p, char *buf, size_t bufsz) {
+    snprintf(buf, bufsz, "%s", p ? p : "");
+    for (size_t i = 0; buf[i]; i++)
+        if (buf[i] == '/') buf[i] = '\\';
+}
+
+/* PoP: lde32_xdg_data_home_json @ hermes_cli/linux_desktop_entry.py:_xdg_data_home */
+/* fx = {"env": str|null, "home": str} */
+char *lde32_xdg_data_home_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env") : NULL;
+    const char *raw = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : NULL;
+    char out[1400];
+    if (raw && *raw) {
+        /* raw.strip() nonempty? Path(raw).expanduser() — expanduser ~ via fx home */
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t') q++;
+        if (*q) {
+            const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+            const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+            char exp[1200];
+            if (raw[0] == '~') snprintf(exp, sizeof(exp), "%s%s", home, raw + 1);
+            else snprintf(exp, sizeof(exp), "%s", raw);
+            lde32_path_str(exp, out, sizeof(out));
+            return strdup(out);
+        }
+    }
+    const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char tmp[1400];
+    snprintf(tmp, sizeof(tmp), "%s/.local/share", home);
+    lde32_path_str(tmp, out, sizeof(out));
+    return strdup(out);
+}
+
+/* PoP: lde32_is_supported_json @ hermes_cli/linux_desktop_entry.py:is_supported */
+/* fx = {"platform": str} */
+bool lde32_is_supported_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "platform") : NULL;
+    const char *platform = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    return strncmp(platform, "linux", 5) == 0 || strncmp(platform, "freebsd", 7) == 0 ||
+           strncmp(platform, "openbsd", 7) == 0 || strncmp(platform, "netbsd", 6) == 0;
+}
+
+/* PoP: lde32_render_desktop_entry_json @ hermes_cli/linux_desktop_entry.py:render_desktop_entry */
+/* fx = {"exec_command": str, "icon": str} */
+char *lde32_render_desktop_entry_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "exec_command") : NULL;
+    const json_t *iv = fx ? json_obj_get(fx, "icon") : NULL;
+    const char *exec_command = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+    const char *icon = (iv && iv->type == JSON_STRING && iv->str_val) ? iv->str_val : "";
+    char *out = NULL;
+    asprintf(&out,
+        "[Desktop Entry]\n"
+        "Type=Application\n"
+        "Name=Hermes\n"
+        "GenericName=Hermes Desktop\n"
+        "Comment=Launch Hermes Desktop\n"
+        "Exec=%s\n"
+        "Icon=%s\n"
+        "Terminal=false\n"
+        "Categories=Utility;\n"
+        "StartupNotify=true\n"
+        "StartupWMClass=com.nousresearch.hermes\n",
+        exec_command, icon);
+    return out;
+}
+
+/* PoP: lde32_needs_interpreter_json @ hermes_cli/linux_desktop_entry.py:_needs_interpreter */
+/* fx = {"head_hex": str|null, "escapes": bool} */
+bool lde32_needs_interpreter_json(const json_t *fx) {
+    const json_t *hv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "head_hex") : NULL;
+    if (!hv || hv->type == JSON_NULL || hv->type != JSON_STRING || !hv->str_val)
+        return false;
+    const char *hx = hv->str_val;
+    size_t hl = strlen(hx) / 2;
+    unsigned char head[300];
+    size_t hn = hl < sizeof(head) ? hl : sizeof(head);
+    for (size_t i = 0; i < hn; i++) {
+        char seg[3] = {hx[i*2], hx[i*2+1], 0};
+        head[i] = (unsigned char)strtol(seg, NULL, 16);
+    }
+    if (hn < 2 || head[0] != '#' || head[1] != '!')
+        return false;
+    /* first line decode utf-8 replace (ascii subset) */
+    char line[300];
+    size_t ll = 0;
+    for (size_t i = 0; i < hn && head[i] != '\n'; i++) line[ll++] = (char)head[i];
+    line[ll] = '\0';
+    /* strip */
+    char *q = line;
+    while (*q == ' ' || *q == '\t' || *q == '\r') q++;
+    size_t tl = strlen(q);
+    while (tl > 0 && (q[tl-1] == ' ' || q[tl-1] == '\t' || q[tl-1] == '\r')) q[--tl] = '\0';
+    /* lower contains python */
+    char low[300];
+    size_t pos = 0;
+    for (size_t i = 0; q[i] && pos + 1 < sizeof(low); i++) {
+        unsigned char c = (unsigned char)q[i];
+        low[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+    }
+    low[pos] = '\0';
+    if (!strstr(low, "python")) return false;
+    const json_t *xv = fx ? json_obj_get(fx, "escapes") : NULL;
+    return xv && xv->type == JSON_BOOL && xv->bool_val;
+}

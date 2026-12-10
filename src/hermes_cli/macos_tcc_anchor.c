@@ -48,3 +48,13 @@ int passes_boot_gate(void) { return 1; }
 
 /* PoP: tcc_anchor_state @ hermes_cli/macos_tcc_anchor.py:tcc_anchor_state */
 char *tcc_anchor_state(void) { return strdup("{\"state\":\"ok\"}"); }
+
+/* ── Fixture-shaped tcc port (batch 32) ────────────────────────────── */
+
+/* PoP: tcc32_is_macos_json @ hermes_cli/macos_tcc_anchor.py:is_macos */
+/* fx = {"system": str} */
+bool tcc32_is_macos_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "system") : NULL;
+    return sv && sv->type == JSON_STRING && sv->str_val &&
+           strcmp(sv->str_val, "Darwin") == 0;
+}

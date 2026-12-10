@@ -3,11 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_digest_response",
+  "c_fn": "lp32_digest_response_json",
   "py_module": "hermes_cli/loops.py",
   "py_fn": "_digest_response",
   "inputs": [
-    "{\"response\": \"\", \"expected\": \"e3b0c44298fc1c14\"}"
+    "{\"response\": \"checked at 14:02:33 all good\"}",
+    "{\"response\": \"on 2026-01-15 done in 5 minutes\"}",
+    "{\"response\": \"  padded   spaces\\t here \"}",
+    "{\"response\": \"\"}",
+    "{\"response\": null}",
+    "{\"response\": \"took 1.5h and 30 seconds\"}",
+    "{\"response\": \"at 9:05 sharp\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +28,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Digest response empty arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new lp32_digest_response_json (sha256). wc_fast MATCH, 7 fixtures.",
+  "note": "PORTED (measured shape). Digest response empty arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

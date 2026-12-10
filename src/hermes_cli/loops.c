@@ -1157,3 +1157,254 @@ bool lp_response_signals_complete_json(const json_t *fx) {
     }
     return false;
 }
+
+/* ── Fixture-shaped loops ports (batch 32) ─────────────────────────── */
+
+#include "crypto.h"
+
+/* regex-ish substitutions for _digest_response:
+ * re.sub(r"\d{1,2}:\d{2}(:\d{2})?", "", text)
+ * re.sub(r"\d{4}-\d{2}-\d{2}", "", text)
+ * re.sub(r"\b\d+(\.\d+)?\s*(s|sec|secs|seconds|m|min|mins|minutes|h|hr|hrs|hours)\b", "", text)
+ * re.sub(r"\s+", " ", text) after strip+lower */
+static bool lp32_is_digit(char c) { return c >= '0' && c <= '9'; }
+static bool lp32_is_word(char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+           (c >= '0' && c <= '9') || c == '_';
+}
+
+/* try match clock at p: \d{1,2}:\d{2}(:\d{2})? — greedy like regex (2-digit first) */
+static size_t lp32_clock_len(const char *p) {
+    size_t i = 0;
+    size_t d = 0;
+    while (lp32_is_digit(p[i]) && d < 2) { i++; d++; }
+    if (d == 0) return 0;
+    if (lp32_is_digit(p[i])) {
+        /* regex would backtrack: \d{1,2} then ':' — with 3 digits "123:45" fails at pos0 (consumes 2, then expects : at '3') */
+        return 0;
+    }
+    if (p[i] != ':') return 0;
+    i++;
+    if (!(lp32_is_digit(p[i]) && lp32_is_digit(p[i+1]))) return 0;
+    i += 2;
+    if (p[i] == ':' && lp32_is_digit(p[i+1]) && lp32_is_digit(p[i+2]))
+        i += 3;
+    return i;
+}
+
+static size_t lp32_date_len(const char *p) {
+    for (int i = 0; i < 4; i++) if (!lp32_is_digit(p[i])) return 0;
+    if (p[4] != '-') return 0;
+    if (!(lp32_is_digit(p[5]) && lp32_is_digit(p[6]))) return 0;
+    if (p[7] != '-') return 0;
+    if (!(lp32_is_digit(p[8]) && lp32_is_digit(p[9]))) return 0;
+    return 10;
+}
+
+static size_t lp32_duration_len(const char *p) {
+    /* \b\d+(\.\d+)?\s*(units)\b — caller ensures word boundary before */
+    size_t i = 0;
+    if (!lp32_is_digit(p[i])) return 0;
+    while (lp32_is_digit(p[i])) i++;
+    if (p[i] == '.' && lp32_is_digit(p[i+1])) {
+        i++;
+        while (lp32_is_digit(p[i])) i++;
+    }
+    while (p[i] == ' ' || p[i] == '\t' || p[i] == '\n' || p[i] == '\r') i++;
+    static const char *const UNITS[] = {
+        "seconds", "second", "secs", "sec", "minutes", "minute", "mins", "min",
+        "hours", "hour", "hrs", "hr", "s", "m", "h", NULL};
+    for (int u = 0; UNITS[u]; u++) {
+        size_t ul = strlen(UNITS[u]);
+        if (strncmp(p + i, UNITS[u], ul) == 0) {
+            char after = p[i + ul];
+            if (!lp32_is_word(after))
+                return i + ul;
+        }
+    }
+    return 0;
+}
+
+/* PoP: lp32_digest_response_json @ hermes_cli/loops.py:_digest_response */
+/* fx = {"response": str|null} → sha256 hex */
+char *lp32_digest_response_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "response") : NULL;
+    const char *response = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    /* strip + lower (unicode lower subset: ascii) */
+    char buf[4096];
+    {
+        const char *q = response;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+               *q == '\f' || *q == '\v') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                            q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(buf); i++) {
+            unsigned char c = (unsigned char)q[i];
+            buf[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        buf[pos] = '\0';
+    }
+    /* pass1 clock */
+    {
+        char out[4096];
+        size_t op = 0;
+        const char *p = buf;
+        while (*p) {
+            size_t cl = lp32_clock_len(p);
+            if (cl) { p += cl; continue; }
+            out[op++] = *p++;
+        }
+        out[op] = '\0';
+        snprintf(buf, sizeof(buf), "%s", out);
+    }
+    /* pass2 date */
+    {
+        char out[4096];
+        size_t op = 0;
+        const char *p = buf;
+        while (*p) {
+            size_t dl = lp32_date_len(p);
+            if (dl) { p += dl; continue; }
+            out[op++] = *p++;
+        }
+        out[op] = '\0';
+        snprintf(buf, sizeof(buf), "%s", out);
+    }
+    /* pass3 durations with \b before */
+    {
+        char out[4096];
+        size_t op = 0;
+        const char *p = buf;
+        while (*p) {
+            bool boundary = p == buf || !lp32_is_word(p[-1]);
+            size_t dl = boundary ? lp32_duration_len(p) : 0;
+            if (dl) { p += dl; continue; }
+            out[op++] = *p++;
+        }
+        out[op] = '\0';
+        snprintf(buf, sizeof(buf), "%s", out);
+    }
+    /* pass4 \s+ → " " */
+    {
+        char out[4096];
+        size_t op = 0;
+        bool in_ws = false;
+        for (size_t i = 0; buf[i]; i++) {
+            char c = buf[i];
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v') {
+                if (!in_ws) { out[op++] = ' '; in_ws = true; }
+            } else {
+                out[op++] = c;
+                in_ws = false;
+            }
+        }
+        out[op] = '\0';
+        snprintf(buf, sizeof(buf), "%s", out);
+    }
+    unsigned char hash[CRYPTO_SHA256_LEN];
+    crypto_sha256((const unsigned char *)buf, strlen(buf), hash);
+    char hex[65];
+    for (int i = 0; i < 32; i++)
+        snprintf(hex + i * 2, 3, "%02x", hash[i]);
+    hex[64] = '\0';
+    return strdup(hex);
+}
+
+static void lp32_strip_into(const char *s, char *buf, size_t bufsz) {
+    const char *q = s ? s : "";
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                        q[len-1] == '\n' || q[len-1] == '\r')) len--;
+    if (len >= bufsz) len = bufsz - 1;
+    memcpy(buf, q, len);
+    buf[len] = '\0';
+}
+
+/* PoP: lp32_loops_config_json @ hermes_cli/loops.py:_loops_config */
+/* fx = {"config": {...}|null, "raises": bool} → dumps */
+char *lp32_loops_config_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("{}");
+    const json_t *cfg = fx ? json_obj_get(fx, "config") : NULL;
+    const json_t *sec = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "loops") : NULL;
+    if (!sec || sec->type == JSON_NULL || sec->type != JSON_OBJECT) return strdup("{}");
+    char *d = json_dumps_default(sec);
+    return d ? d : strdup("{}");
+}
+
+/* PoP: lp32_meta_key_json @ hermes_cli/loops.py:_meta_key */
+/* fx = {"session_id": str} */
+char *lp32_meta_key_json(const json_t *fx) {
+    const json_t *sv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "session_id") : NULL;
+    const char *sid = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    char *out = NULL;
+    asprintf(&out, "loop:%s", sid);
+    return out;
+}
+
+static void lp32_format_interval(long long seconds, char *buf, size_t bufsz) {
+    /* loops.format_interval: divmod h/m/s compound, max(0, round) applied by caller int cast */
+    long long total = seconds < 0 ? 0 : seconds;
+    long long h = total / 3600;
+    long long rem = total % 3600;
+    long long m = rem / 60;
+    long long sec = rem % 60;
+    buf[0] = '\0';
+    if (h) snprintf(buf, bufsz, "%lldh", h);
+    if (m) {
+        size_t cur = strlen(buf);
+        snprintf(buf + cur, bufsz - cur, "%lldm", m);
+    }
+    if (sec || (!h && !m)) {
+        size_t cur = strlen(buf);
+        snprintf(buf + cur, bufsz - cur, "%llds", sec);
+    }
+}
+
+/* PoP: lp32_cadence_label_json @ hermes_cli/loops.py:LoopState.cadence_label */
+/* fx = {"state": {"mode": str, "current_delay": int, "interval_seconds": int}} */
+char *lp32_cadence_label_json(const json_t *fx) {
+    const json_t *st = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "state") : NULL;
+    const json_t *mv = st && st->type == JSON_OBJECT ? json_obj_get(st, "mode") : NULL;
+    const char *mode = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    char *out = NULL;
+    if (strcmp(mode, "self_paced") == 0) {
+        const json_t *dv = st ? json_obj_get(st, "current_delay") : NULL;
+        long long delay = (dv && dv->type == JSON_NUMBER) ? (long long)dv->num_val : 0;
+        if (delay) {
+            char iv[32];
+            lp32_format_interval(delay, iv, sizeof(iv));
+            asprintf(&out, "self-paced, currently %s", iv);
+        } else out = strdup("self-paced");
+        return out;
+    }
+    const json_t *ivv = st ? json_obj_get(st, "interval_seconds") : NULL;
+    long long interval = (ivv && ivv->type == JSON_NUMBER) ? (long long)ivv->num_val : 0;
+    char iv[32];
+    lp32_format_interval(interval, iv, sizeof(iv));
+    asprintf(&out, "every %s", iv);
+    return out;
+}
+
+/* PoP: lp32_remaining_label_json @ hermes_cli/loops.py:LoopState.remaining_label */
+/* fx = {"state": {"status": str, "next_due_at": float}, "now": float} */
+char *lp32_remaining_label_json(const json_t *fx) {
+    const json_t *st = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "state") : NULL;
+    const json_t *sv = st && st->type == JSON_OBJECT ? json_obj_get(st, "status") : NULL;
+    const char *status = (sv && sv->type == JSON_STRING && sv->str_val) ? sv->str_val : "";
+    if (strcmp(status, "active") != 0) return strdup("");
+    const json_t *dv = st ? json_obj_get(st, "next_due_at") : NULL;
+    double next_due = (dv && dv->type == JSON_NUMBER) ? dv->num_val : 0.0;
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    double remaining = next_due - now;
+    if (remaining <= 0) return strdup("due now");
+    char iv[32];
+    lp32_format_interval((long long)remaining, iv, sizeof(iv));
+    char *out = NULL;
+    asprintf(&out, "next in %s", iv);
+    return out;
+}

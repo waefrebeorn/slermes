@@ -3,12 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_first_positional_argv",
+  "c_fn": "kc32_first_positional_argv_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_first_positional_argv",
   "inputs": [
-    "{\"argv\": [\"--profile\", \"work\", \"gateway\", \"status\"], \"command_argv\": [\"gateway\", \"status\"]}",
-    "{\"argv\": [], \"command_argv\": []}"
+    "{\"argv\": [\"chat\", \"--help\"]}",
+    "{\"argv\": [\"--profile\", \"work\", \"chat\"]}",
+    "{\"argv\": [\"--profile=work\", \"gateway\"]}",
+    "{\"argv\": [\"--unknown\", \"sub\"]}",
+    "{\"argv\": [\"--\", \"after\"]}",
+    "{\"argv\": []}",
+    "{\"argv\": [\"--profile\", \"work\"]}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -26,8 +31,8 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). First positional via parser seam.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new kc32_first_positional_argv_json (value_flags seam). wc_fast MATCH, 7 fixtures."
 }

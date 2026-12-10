@@ -1,41 +1,19 @@
-"""twin for hermes_cli/loops.py:cadence_label."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/loops.py:LoopState.cadence_label.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/loops.py"
-    PY_FN = "cadence_label"
-    C_FN = "cadence_label"
+    PY_FN = "LoopState.cadence_label"
+    C_FN = "lp32_cadence_label_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        owner_cls = None
-        for _v in vars(self._mod).values():
-            if isinstance(_v, type) and "cadence_label" in vars(_v):
-                if getattr(_v, "__abstractmethods__", None):
-                    continue
-                owner_cls = _v
-                break
-        if owner_cls is None:
-            return "noclass"
-        obj = object.__new__(owner_cls)
-        obj.mode = fx.get("mode") or "interval"
-        obj.interval_seconds = fx.get("interval") or 600
-        obj.current_delay = 0
-        try:
-            r = obj.cadence_label()
-            return str(r)[:40]
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        mod = _sys.modules.get("hermes_cli.loops")
+        _st = mod.LoopState.from_json(_json.dumps(fx.get("state")))
+        return _st.cadence_label()
 
     def norm(self, c, result):
         c.valstr(result)
