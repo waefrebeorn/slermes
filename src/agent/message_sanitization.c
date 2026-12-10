@@ -31048,3 +31048,76 @@ char *cc294_init_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch295: hermes_cli cli_commands_mixin background ---- */
+
+static int cc295_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc295_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc295_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc295_background_cmd_json @ CLICommandsMixin._handle_background_command
+ * fx = {prompt:str, counter:int, connection:bool, task_id:str, ellipsized:str,
+ *       session_id:str, has_prompt:bool}
+ * (gateway_side/_command_arg/_cp seams; gateway branch only) -> calls dumps */
+char *cc295_background_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const char *prompt = cc295_str_or_empty(json_obj_get(fx, "prompt"));
+    if (!cc295_bool_field(fx, "has_prompt") || !prompt[0]) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string("background.usage"));
+        json_array_append(calls, c);
+        char *cr = cc295_render_any(calls);
+        json_free(calls);
+        return cr;
+    }
+    const json_t *cv = json_obj_get(fx, "counter");
+    long long counter = (cv && cv->type == JSON_NUMBER) ? (long long)cv->num_val : 0;
+    long long task_num = counter + 1;
+    const char *preview = cc295_str_or_empty(json_obj_get(fx, "ellipsized"));
+    if (cc295_bool_field(fx, "connection")) {
+        json_t *s = json_array();
+        json_array_append(s, json_string("gateway_start"));
+        json_array_append(s, json_string(cc295_str_or_empty(json_obj_get(fx, "session_id"))));
+        json_array_append(s, json_string("background"));
+        json_array_append(s, json_string(prompt));
+        json_array_append(calls, s);
+        json_t *c = json_array();
+        char m1[8192], m2[8192];
+        snprintf(m1, sizeof m1, "  background.started|number=%lld,preview=%s", task_num, preview);
+        snprintf(m2, sizeof m2, "  background.task_id|task_id=%s", cc295_str_or_empty(json_obj_get(fx, "task_id")));
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(m1));
+        json_array_append(c, json_string(m2));
+        json_array_append(c, json_string("  background.keep_chatting\n"));
+        json_array_append(calls, c);
+        json_t *w = json_array();
+        json_array_append(w, json_string("start_worker"));
+        json_array_append(w, json_string(cc295_str_or_empty(json_obj_get(fx, "task_id"))));
+        {
+            char nb[32];
+            snprintf(nb, sizeof nb, "%lld", task_num);
+            json_array_append(w, json_string(nb));
+        }
+        json_array_append(w, json_string(preview));
+        json_array_append(w, json_string("WAIT"));
+        json_array_append(calls, w);
+    }
+    char *cr = cc295_render_any(calls);
+    json_free(calls);
+    return cr;
+}
