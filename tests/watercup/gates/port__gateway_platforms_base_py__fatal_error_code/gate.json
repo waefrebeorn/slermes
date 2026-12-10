@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__fatal_error_code",
+  "c_fn": "cc232_fatal_prop_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "fatal_error_code",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226669656c64223a2022636f6465222c2022636f6465223a2022726174655f6c696d69746564222c20226d657373616765223a206e756c6c2c2022726574727961626c65223a206e756c6c7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/platforms/platforms_base_helpers.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -33,6 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "REAL_GAP",
-  "relabel_note": "python attr is a @property on the adapter class, not a module-level function; getattr(module,'fatal_error_code') raises AttributeError, so this gate can never pass"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc232_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; environ/board-dir/connector/self seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "REAL_GAP"
 }

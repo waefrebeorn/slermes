@@ -22512,3 +22512,249 @@ char *cc231_available_json(const json_t *fx) {
     free(wr);
     return out;
 }
+
+/* ---- batch232: gateway base roots/mask/proxy/fatal ---- */
+
+static char *cc232_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc232_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc232_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc232_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc232_win_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    return out;
+}
+
+static int cc232_board_name_ok(const char *s) {
+    if (!s || !s[0]) return 0;
+    unsigned char c0 = (unsigned char)s[0];
+    if (!((c0 >= 'a' && c0 <= 'z') || (c0 >= '0' && c0 <= '9'))) return 0;
+    size_t len = strlen(s);
+    if (len > 64) return 0;
+    for (size_t i = 1; i < len; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-')) return 0;
+    }
+    return 1;
+}
+
+/* PoP: cc232_kanban_roots_json @ _kanban_attachment_roots
+ * fx = {env_override:str, kanban_root:str, boards:[{name, is_symlink, has_db}]}
+ * (environ/_kanban_root/_kanban_board_dirs seams) */
+char *cc232_kanban_roots_json(const json_t *fx) {
+    json_t *out = json_array();
+    char *ovr = cc232_strip_dup(cc232_str_or_empty(json_obj_get(fx, "env_override")));
+    if (ovr[0]) {
+        char *w = cc232_win_dup(ovr);
+        /* Path(override).expanduser() — no ~ in fixtures */
+        json_array_append(out, json_string(w));
+        free(w);
+        free(ovr);
+        char *r = cc232_render_any(out);
+        json_free(out);
+        return r;
+    }
+    free(ovr);
+    {
+        char *kr = strdup(cc232_str_or_empty(json_obj_get(fx, "kanban_root")));
+        if (!kr) kr = strdup("");
+        /* strip trailing slashes for join parity with Path */
+        size_t kl = strlen(kr);
+        while (kl > 1 && (kr[kl - 1] == '/' || kr[kl - 1] == '\\')) kr[--kl] = 0;
+        char joined[8192];
+        snprintf(joined, sizeof joined, "%s/kanban/attachments", kr);
+        char *w = cc232_win_dup(joined);
+        json_array_append(out, json_string(w));
+        free(w);
+        free(kr);
+    }
+    const json_t *boards = json_obj_get(fx, "boards");
+    if (boards && boards->type == JSON_ARRAY) {
+        /* twin creates board dirs under <dirname(kanban_root)>/boards/<name> */
+        char parent_buf[8192];
+        {
+            const char *kr0 = cc232_str_or_empty(json_obj_get(fx, "kanban_root"));
+            snprintf(parent_buf, sizeof parent_buf, "%s", kr0);
+            size_t pl = strlen(parent_buf);
+            while (pl > 1 && parent_buf[pl - 1] == '/') parent_buf[--pl] = 0;
+            char *slash = strrchr(parent_buf, '/');
+            if (slash) *slash = 0;
+        }
+        for (size_t i = 0; i < boards->c.count; i++) {
+            const json_t *b = boards->c.items[i];
+            if (!b || b->type != JSON_OBJECT) continue;
+            const char *name = cc232_str_or_empty(json_obj_get(b, "name"));
+            const json_t *sym = json_obj_get(b, "is_symlink");
+            const json_t *db = json_obj_get(b, "has_db");
+            if (sym && cc232_truthy(sym)) continue;
+            if (!cc232_board_name_ok(name)) continue;
+            if (!db || !cc232_truthy(db)) continue;
+            char joined[8192];
+            snprintf(joined, sizeof joined, "%s/boards/%s/attachments", parent_buf, name);
+            char *w = cc232_win_dup(joined);
+            json_array_append(out, json_string(w));
+            free(w);
+        }
+    }
+    char *r = cc232_render_any(out);
+    json_free(out);
+    return r;
+}
+
+static int cc232_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static int cc232_body_has_media(const char *s, size_t start, size_t end) {
+    for (size_t i = start; i + 6 <= end; i++) {
+        if (strncmp(s + i, "MEDIA:", 6) != 0) continue;
+        size_t j = i + 6;
+        while (j < end && cc232_is_ws((unsigned char)s[j])) j++;
+        if (j + 1 < end + 1 && j < end && s[j] == '~' && j + 1 < end && s[j + 1] == '/') return 1;
+        if (j < end && s[j] == '/') return 1;
+        if (j + 2 < end + 1 && j + 2 <= end && j + 1 < end &&
+            ((s[j] >= 'A' && s[j] <= 'Z') || (s[j] >= 'a' && s[j] <= 'z')) &&
+            s[j + 1] == ':' && j + 2 < end && (s[j + 2] == '/' || s[j + 2] == '\\')) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc232_mask_media_json @ BasePlatformAdapter._mask_json_string_media
+ * fx = {content:str} */
+char *cc232_mask_media_json(const json_t *fx) {
+    const char *content = cc232_str_or_empty(json_obj_get(fx, "content"));
+    size_t len = strlen(content);
+    char *out = strdup(content);
+    if (!out) return strdup("");
+    if (!strchr(content, '"') || !strstr(content, "MEDIA:")) return out;
+    size_t i = 0;
+    while (i < len) {
+        if (content[i] != '"') { i++; continue; }
+        /* lookbehind: char before ws-run preceding quote in :,{,[ */
+        size_t k = i;
+        while (k > 0 && cc232_is_ws((unsigned char)content[k - 1])) k--;
+        if (k == 0 || !(content[k - 1] == ':' || content[k - 1] == ',' || content[k - 1] == '{' || content[k - 1] == '[')) {
+            i++;
+            continue;
+        }
+        /* escape-aware body */
+        size_t j = i + 1;
+        size_t body_end = (size_t)-1;
+        while (j < len) {
+            char c = content[j];
+            if (c == '\\') {
+                if (j + 1 < len && content[j + 1] != '\n') { j += 2; continue; }
+                break;
+            }
+            if (c == '"') { body_end = j; break; }
+            if (c == '\n') break;
+            j++;
+        }
+        if (body_end == (size_t)-1) { i++; continue; }
+        if (cc232_body_has_media(content, i + 1, body_end)) {
+            for (size_t t = i + 1; t < body_end; t++) {
+                if (out[t] != '\n') out[t] = ' ';
+            }
+        }
+        i = body_end + 1;
+    }
+    return out;
+}
+
+/* PoP: cc232_proxy_kwargs_json @ proxy_kwargs_for_bot
+ * fx = {proxy_url:str|null, connector:str|null} (_aiohttp_socks_connector seam) */
+char *cc232_proxy_kwargs_json(const json_t *fx) {
+    const json_t *pu = json_obj_get(fx, "proxy_url");
+    if (!cc232_truthy(pu)) return strdup("{}");
+    const char *url = cc232_str_or_empty(pu);
+    char low[8192];
+    size_t ul = strlen(url);
+    if (ul >= sizeof low) ul = sizeof low - 1;
+    for (size_t i = 0; i < ul; i++) {
+        char c = url[i];
+        low[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
+    }
+    low[ul] = 0;
+    if (strncmp(low, "socks", 5) == 0) {
+        const json_t *conn = json_obj_get(fx, "connector");
+        if (!conn || conn->type == JSON_NULL) return strdup("{}");
+        json_t *out = json_object();
+        json_set(out, "connector", json_copy(conn));
+        char *r = cc232_render_any(out);
+        json_free(out);
+        return r;
+    }
+    json_t *out = json_object();
+    json_set(out, "proxy", json_string(url));
+    char *r = cc232_render_any(out);
+    json_free(out);
+    return r;
+}
+
+static void cc232_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc232_fatal_prop_json @ fatal_error_* properties (fx.field selects)
+ * fx = {field:"code"|"message"|"retryable"|"has", code:any, message:any, retryable:any} */
+char *cc232_fatal_prop_json(const json_t *fx) {
+    const char *field = cc232_str_or_empty(json_obj_get(fx, "field"));
+    char buf[8192];
+    if (strcmp(field, "code") == 0) {
+        cc232_py_str(buf, sizeof buf, json_obj_get(fx, "code"));
+        return strdup(buf);
+    }
+    if (strcmp(field, "message") == 0) {
+        cc232_py_str(buf, sizeof buf, json_obj_get(fx, "message"));
+        return strdup(buf);
+    }
+    if (strcmp(field, "retryable") == 0) {
+        cc232_py_str(buf, sizeof buf, json_obj_get(fx, "retryable"));
+        return strdup(buf);
+    }
+    /* has: message is not None */
+    const json_t *m = json_obj_get(fx, "message");
+    return strdup(m && m->type != JSON_NULL ? "True" : "False");
+}

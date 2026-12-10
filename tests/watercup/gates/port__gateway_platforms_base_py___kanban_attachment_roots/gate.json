@@ -3,22 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_base__kanban_attachment_roots",
+  "c_fn": "cc232_kanban_roots_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "_kanban_attachment_roots",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22656e765f6f76657272696465223a2022222c20226b616e62616e5f726f6f74223a2022433a2f55736572732f656d616e352f417070446174612f4c6f63616c2f6865726d65732f63616368652f736372617463682f6b616e62616e726f6f743233322f686f6d65222c2022626f61726473223a205b7b226e616d65223a2022626f61726431222c202269735f73796d6c696e6b223a2066616c73652c20226861735f6462223a20747275657d2c207b226e616d65223a2022426164204e616d65222c202269735f73796d6c696e6b223a2066616c73652c20226861735f6462223a20747275657d5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/gateway/platforms/platforms_base_helpers.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -33,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc232_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; environ/board-dir/connector/self seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

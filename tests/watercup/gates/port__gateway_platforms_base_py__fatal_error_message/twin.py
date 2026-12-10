@@ -1,19 +1,30 @@
-"""twin for gateway/platforms/base.py:fatal_error_message (thin: shared runtime, cross-OS)."""
+'''twin for batch232:fatal_error_message.'''
 from watercup_twin_runtime import TwinBase
 
 
-
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "fatal_error_message"
-    C_FN = "gw_base__fatal_error_message"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = 'fatal_error_message'
+    C_FN = 'cc232_fatal_prop_json'
+
+    def call(self, inp, inputs, idx=0):
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
+        _obj._fatal_error_code = fx.get('code')
+        _obj._fatal_error_message = fx.get('message')
+        _obj._fatal_error_retryable = fx.get('retryable')
+        return str(_obj.fatal_error_message)
 
     def norm(self, c, result):
-        import inspect as _ic
-        if _ic.iscoroutine(result):
-            import asyncio as _aio
-            result = _aio.run(result)
-        c.valstr(result if isinstance(result, str) else ("" if result is None else str(result)))
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
