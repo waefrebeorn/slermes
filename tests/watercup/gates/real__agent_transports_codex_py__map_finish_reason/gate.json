@@ -4,7 +4,7 @@
   "kind": "cup",
   "c_src": "harness.c",
   "c_fn": "map_finish_reason",
-  "py_module": "agent/transports/codex.py",
+  "py_module": "agent/transports/base.py",
   "py_fn": "map_finish_reason",
   "inputs": [
     "hello",
@@ -26,7 +26,9 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk).",
-  "previous_classification": "DEAD_PATH"
+  "classification": "STUB_GATE",
+  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry via PoP repoint to agent/transports/base.py; wc_fast verdict GATE DEFECT - tier-4 rewiring required.",
+  "previous_classification": "DEAD_PATH",
+  "previous_py_module": "agent/transports/codex.py",
+  "previous_relabel_note": "DEAD_PATH (re-audited 2026-12-08): py_fn absent from labeled module by import+hasattr; a same-name def elsewhere was not accepted as a move (generic-name collision risk)."
 }

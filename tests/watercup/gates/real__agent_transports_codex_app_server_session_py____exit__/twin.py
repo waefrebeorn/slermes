@@ -4,7 +4,7 @@ from watercup_twin_runtime import TwinBase
 
 
 class _Twin(TwinBase):
-    PY_MODULE = "agent/transports/codex_app_server_session.py"
+    PY_MODULE = "hermes_state.py"
     PY_FN = "__exit__"
     C_FN = "cas2_exit"
 
