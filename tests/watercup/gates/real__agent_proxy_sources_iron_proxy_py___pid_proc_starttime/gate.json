@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_pid_proc_starttime",
+  "c_fn": "cc192_pid_starttime_json",
   "py_module": "agent/proxy_sources/iron_proxy.py",
   "py_fn": "_pid_proc_starttime",
   "inputs": [
-    "{\"pid\": 999999}"
+    "{\"fx_hex\": \"7b22737461745f74657874223a2022313233202869726f6e2070726f7879292053203120322033203420352036203720382039203130203131203132203133203134203135203136203137203138203939393939203230222c20226d697373696e67223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22737461745f74657874223a206e756c6c2c20226d697373696e67223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Pid proc starttime missing-proc arm (probe-adjusted).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc192_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; env/proc/socket seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

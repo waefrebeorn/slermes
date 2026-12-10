@@ -16019,3 +16019,96 @@ char *cc191_reset_tests_json(const json_t *fx) {
     (void)fx;
     return strdup("{}|None");
 }
+
+/* ---- batch192: iron_proxy uncovered/starttime/port ---- */
+
+static int cc192_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc192_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc192_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc192_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc192_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc192_uncovered_json @ discover_uncovered_providers
+ * fx = {names:[str]|null, env:{k:str}} (_NON_BEARER_PROVIDERS mirrored) */
+char *cc192_uncovered_json(const json_t *fx) {
+    static const char *const nonbearer[3] = {"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "GOOGLE_APPLICATION_CREDENTIALS"};
+    const json_t *names = json_obj_get(fx, "names");
+    const json_t *env = json_obj_get(fx, "env");
+    json_t *out = json_array();
+    for (int i = 0; i < 3; i++) {
+        int present = 0;
+        if (names && names->type == JSON_ARRAY) {
+            present = cc192_in_str_array(names, nonbearer[i]);
+        } else if (env && env->type == JSON_OBJECT) {
+            present = cc192_truthy(json_obj_get(env, nonbearer[i]));
+        }
+        if (present) json_array_append(out, json_string(nonbearer[i]));
+    }
+    char *r = cc192_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc192_pid_starttime_json @ _pid_proc_starttime
+ * fx = {stat_text:str|null, missing:bool} (Path seam) */
+char *cc192_pid_starttime_json(const json_t *fx) {
+    if (cc192_bool_field(fx, "missing")) return strdup("None");
+    const char *t = cc192_str_or_empty(json_obj_get(fx, "stat_text"));
+    const char *rp = strrchr(t, ')');
+    if (!rp) return strdup("None");
+    const char *p = rp + 1;
+    char *copy = strdup(p);
+    if (!copy) return strdup("None");
+    char *toks[64];
+    int nt = 0;
+    char *save = NULL;
+    char *tok = strtok_r(copy, " \t\n\r\v\f", &save);
+    while (tok && nt < 64) {
+        toks[nt++] = tok;
+        tok = strtok_r(NULL, " \t\n\r\v\f", &save);
+    }
+    char *result = strdup("None");
+    if (nt > 19) {
+        free(result);
+        result = strdup(toks[19]);
+    }
+    free(copy);
+    return result;
+}
+
+/* PoP: cc192_port_listening_json @ _port_listening
+ * fx = {connect_ok:bool} (socket.create_connection seam) */
+char *cc192_port_listening_json(const json_t *fx) {
+    return strdup(cc192_bool_field(fx, "connect_ok") ? "True" : "False");
+}
