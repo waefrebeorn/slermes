@@ -29501,3 +29501,78 @@ char *cc279_systemctl_show_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch280: hermes_cli gateway runtime-dir/socket-ready ---- */
+
+static int cc280_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc280_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc280_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc280_win(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+}
+
+/* PoP: cc280_runtime_dir_json @ _user_runtime_dir fx={xdg:str|null, uid:int} */
+char *cc280_runtime_dir_json(const json_t *fx) {
+    const json_t *xv = json_obj_get(fx, "xdg");
+    const char *xdg = (xv && xv->type == JSON_STRING && xv->str_val) ? xv->str_val : "";
+    char buf[8192];
+    if (xdg[0]) {
+        cc280_win(buf, sizeof buf, xdg);
+        return strdup(buf);
+    }
+    const json_t *uv = json_obj_get(fx, "uid");
+    long long uid = (uv && uv->type == JSON_NUMBER) ? (long long)uv->num_val : 0;
+    snprintf(buf, sizeof buf, "\\run\\user\\%lld", uid);
+    return strdup(buf);
+}
+
+/* PoP: cc280_dbus_socket_json @ _user_dbus_socket_path fx={xdg, uid} */
+char *cc280_dbus_socket_json(const json_t *fx) {
+    char *base = cc280_runtime_dir_json(fx);
+    char *out = (char *)malloc(strlen(base) + 8);
+    if (!out) { free(base); return strdup(""); }
+    sprintf(out, "%s\\bus", base);
+    free(base);
+    return out;
+}
+
+/* PoP: cc280_private_socket_json @ _user_systemd_private_socket_path fx={xdg, uid} */
+char *cc280_private_socket_json(const json_t *fx) {
+    char *base = cc280_runtime_dir_json(fx);
+    char *out = (char *)malloc(strlen(base) + 20);
+    if (!out) { free(base); return strdup(""); }
+    sprintf(out, "%s\\systemd\\private", base);
+    free(base);
+    return out;
+}
+
+/* PoP: cc280_socket_ready_json @ _user_systemd_socket_ready
+ * fx = {dbus_exists:bool, private_exists:bool} */
+char *cc280_socket_ready_json(const json_t *fx) {
+    int r = cc280_bool_field(fx, "dbus_exists") || cc280_bool_field(fx, "private_exists");
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc280_unit_properties_json @ _read_systemd_unit_properties
+ * fx = {result:{...}, system:bool} (_systemctl_show seam) -> dumps */
+char *cc280_unit_properties_json(const json_t *fx) {
+    const json_t *res = json_obj_get(fx, "result");
+    if (!res || res->type != JSON_OBJECT) return strdup("{}");
+    return cc280_render_any(res);
+}
