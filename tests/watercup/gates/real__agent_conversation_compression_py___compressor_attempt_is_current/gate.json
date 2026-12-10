@@ -3,16 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_compressor_attempt_is_current",
+  "c_fn": "cc151_attempt_current_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_compressor_attempt_is_current",
   "inputs": [
-    "{\"current\": 5, \"generation\": 5, \"expected\": true}",
-    "{\"current\": 5, \"generation\": 3, \"expected\": false}",
-    "{\"current\": 5, \"generation\": 0, \"expected\": true}"
+    "{\"fx_hex\": \"7b2267656e65726174696f6e223a20332c202263757272656e74223a20337d\"}",
+    "{\"fx_hex\": \"7b2267656e65726174696f6e223a20302c202263757272656e74223a20397d\"}",
+    "{\"fx_hex\": \"7b2267656e65726174696f6e223a20332c202263757272656e74223a20327d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Attempt generation currency check incl. disabled guard."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc151_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cooldown/store/stalled seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Attempt generation currency check incl. disabled guard.",
+  "previous_classification": "STUB_GATE"
 }

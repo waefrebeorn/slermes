@@ -3,18 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_session_was_rotated_by_compression",
+  "c_fn": "cc151_session_rotated_json",
   "py_module": "agent/conversation_compression_store.py",
   "py_fn": "_session_was_rotated_by_compression",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b2273746f72655f70726573656e74223a20747275652c20227265636f7264223a207b22656e6465645f6174223a2022323032362d30312d3031222c2022656e645f726561736f6e223a2022636f6d7072657373696f6e227d2c202264625f6b696e64223a20226e6f676574746572222c202273657373696f6e223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2273746f72655f70726573656e74223a20747275652c20227265636f7264223a207b22656e6465645f6174223a2022323032362d30312d3031222c2022656e645f726561736f6e223a202275736572227d2c202264625f6b696e64223a20226e6f676574746572222c202273657373696f6e223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b2273746f72655f70726573656e74223a2066616c73652c20227265636f7264223a206e756c6c2c202264625f6b696e64223a202264696374222c202273657373696f6e223a207b22656e6465645f6174223a202278222c2022656e645f726561736f6e223a2022636f6d7072657373696f6e227d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "REAL_GAP",
+  "classification": "PORTED",
   "note": "py_module re-pointed to agent/conversation_compression_store.py: the gate named a module that does not def _session_was_rotated_by_compression (metadata lie, it could only ever report ERROR). UNMEASURED, not REAL_GAP: the harness calls gap_sentinel(), a constant, so the C side cannot vary with the input and the gate can never discriminate whatever the fixtures say. Reclassified so the gap ledger stops counting a placeholder as a measured gap. To make it measure, the harness must call the port (see hermes_cli_update_cmd_py___looks_like_desktop_control_plane for the pattern) and the port must not depend on uc_call dispatches that have no handler.",
-  "previous_classification": "UNMEASURED",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in agent/conversation_compression_store.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage)."
+  "previous_classification": "REAL_GAP",
+  "relabel_note": "PORTED (measured 2026-12-10): cc151_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; cooldown/store/stalled seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

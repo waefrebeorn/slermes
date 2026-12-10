@@ -9632,3 +9632,127 @@ char *cc150_restore_or_build_json(const json_t *fx) {
     free(calls_joined);
     return out;
 }
+
+/* ---- batch151: codex cooldown / rotated / attempt current / stall backoff ---- */
+
+static int cc151_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc151_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static void cc151_float_render(char *out, size_t cap, double d) {
+    char tmp[64];
+    int found = 0;
+    for (int prec = 15; prec <= 17; prec++) {
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { found = 1; break; }
+    }
+    if (!found) snprintf(tmp, sizeof tmp, "%.17g", d);
+    if (!strchr(tmp, '.') && !strchr(tmp, 'e') && !strchr(tmp, 'E') && !strstr(tmp, "inf") && !strstr(tmp, "nan")) {
+        snprintf(out, cap, "%s.0", tmp);
+    } else {
+        snprintf(out, cap, "%s", tmp);
+    }
+}
+
+static const char *cc151_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc151_codex_cooldown_json @ _codex_compaction_cooldown_remaining
+ * (agent/conversation_compression_codex.py)
+ * fx = {getter:"value"|"none"|"noncallable"|"raises", state:any} */
+char *cc151_codex_cooldown_json(const json_t *fx) {
+    const char *getter = cc151_str_or_empty(json_obj_get(fx, "getter"));
+    if (strcmp(getter, "value") != 0) return strdup("0.0");
+    if (cc151_bool_field(fx, "raises")) return strdup("0.0");
+    const json_t *state = json_obj_get(fx, "state");
+    if (!cc151_truthy(state)) return strdup("0.0");
+    if (state->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    const json_t *rem = json_obj_get(state, "remaining_seconds");
+    double val = 0.0;
+    if (cc151_truthy(rem)) {
+        if (rem->type == JSON_NUMBER) val = rem->num_val;
+        else if (rem->type == JSON_BOOL) val = rem->bool_val ? 1.0 : 0.0;
+        else if (rem->type == JSON_STRING && rem->str_val) {
+            char *endp = NULL;
+            val = strtod(rem->str_val, &endp);
+            /* python float() rejects trailing junk and empty */
+            const char *s = rem->str_val;
+            while (*s == ' ' || *s == 9 || *s == 10 || *s == 13) s++;
+            if (endp == s || (endp && *endp)) return strdup("0.0");
+        } else {
+            return strdup("0.0");
+        }
+    }
+    if (val < 0.0) val = 0.0;
+    char buf[64];
+    cc151_float_render(buf, sizeof buf, val);
+    return strdup(buf);
+}
+
+/* PoP: cc151_session_rotated_json @ _session_was_rotated_by_compression
+ * (agent/conversation_compression_store.py)
+ * fx = {store_present:bool, record:any{ended_at,end_reason}|null,
+ *       db_kind:"dict"|"none"|"nogetter", session:any} */
+char *cc151_session_rotated_json(const json_t *fx) {
+    if (cc151_bool_field(fx, "store_present")) {
+        const json_t *rec = json_obj_get(fx, "record");
+        if (!cc151_truthy(rec)) return strdup("False");
+        if (rec->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+        const json_t *ended = json_obj_get(rec, "ended_at");
+        const json_t *reason = json_obj_get(rec, "end_reason");
+        int r = (ended && ended->type != JSON_NULL) && reason &&
+                reason->type == JSON_STRING && reason->str_val &&
+                strcmp(reason->str_val, "compression") == 0;
+        return strdup(r ? "True" : "False");
+    }
+    const char *kind = cc151_str_or_empty(json_obj_get(fx, "db_kind"));
+    if (strcmp(kind, "nogetter") == 0) return strdup("False");
+    const json_t *session = json_obj_get(fx, "session");
+    if (!cc151_truthy(session)) return strdup("False");
+    if (session->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    const json_t *ended = json_obj_get(session, "ended_at");
+    const json_t *reason = json_obj_get(session, "end_reason");
+    int r = (ended && ended->type != JSON_NULL) && reason &&
+            reason->type == JSON_STRING && reason->str_val &&
+            strcmp(reason->str_val, "compression") == 0;
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc151_attempt_current_json @ _compressor_attempt_is_current
+ * fx = {generation:any, current:any} */
+char *cc151_attempt_current_json(const json_t *fx) {
+    const json_t *gen_v = json_obj_get(fx, "generation");
+    if (!cc151_truthy(gen_v)) return strdup("True");
+    long long gen = 0, cur = 0;
+    if (!cc136_to_ll(gen_v, &gen)) return strdup("ERROR:ValueError");
+    const json_t *cur_v = json_obj_get(fx, "current");
+    const json_t *eff = cc151_truthy(cur_v) ? cur_v : NULL;
+    if (eff && !cc136_to_ll(eff, &cur)) return strdup("ERROR:ValueError");
+    return strdup(cur == gen ? "True" : "False");
+}
+
+/* PoP: cc151_stall_backoff_json @ _record_stall_interrupted_backoff
+ * fx = {stalled:bool, has_record:bool, record_raises:bool, fingerprint:str}
+ * (stalled/fingerprint seams) -> "<bool>|<error or empty>" */
+char *cc151_stall_backoff_json(const json_t *fx) {
+    if (!cc151_bool_field(fx, "stalled")) return strdup("False|");
+    if (!cc151_bool_field(fx, "has_record")) return strdup("False|");
+    const char *fp = cc151_str_or_empty(json_obj_get(fx, "fingerprint"));
+    char *out = (char *)malloc(strlen(fp) + 32);
+    if (!out) return strdup("False|");
+    sprintf(out, "%s|stall_interrupted:%s",
+            cc151_bool_field(fx, "record_raises") ? "False" : "True", fp);
+    return out;
+}
