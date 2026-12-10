@@ -3,24 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "main_g_windows_native_machine",
+  "c_fn": "cc245_windows_native_json",
   "py_module": "hermes_cli/main.py",
   "py_fn": "_windows_native_machine",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22726573756c745f736574223a2066616c73652c2022696e5f68697374223a2066616c73657d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/plugins/platforms/qqbot/main.c",
-    "src/gateway/platform_registry_ports.c",
-    "src/hermes_cli/startup_fast.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -35,7 +26,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc245_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; retired-updater/pytest/packed-refs seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

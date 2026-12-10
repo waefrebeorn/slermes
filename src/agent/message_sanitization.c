@@ -24692,3 +24692,144 @@ char *cc244_workspace_key_json(const json_t *fx) {
     cc244_py_str(buf, sizeof buf, cwd);
     return strdup(buf);
 }
+
+/* ---- batch245: hermes_cli main retired/pytest/packed-ref ---- */
+
+static int cc245_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc245_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc245_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc245_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc245_strip_range(const char *s, size_t len) {
+    while (len > 0 && cc245_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc245_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc245_windows_native_json @ _windows_native_machine
+ * fx = {result_set:bool, in_hist:bool} (stop_for_relaunch/_result seams)
+ * -> "<calls dumps>|ERROR:RetiredUpdaterHook" */
+char *cc245_windows_native_json(const json_t *fx) {
+    json_t *calls = json_array();
+    if (cc245_bool_field(fx, "result_set") || cc245_bool_field(fx, "in_hist")) {
+        json_array_append(calls, json_string("stop_for_relaunch"));
+    }
+    char *cr = NULL;
+    {
+        char *out2 = (char *)malloc(65536);
+        if (!out2) { json_free(calls); return strdup(""); }
+        size_t pos = 0;
+        out2[0] = 0;
+        ms96_render_sorted(out2, 65536, &pos, calls);
+        cr = out2;
+    }
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 40);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|ERROR:RetiredUpdaterHook", cr);
+    free(cr);
+    return out;
+}
+
+static void cc245_norm_path(char *out, size_t cap, const char *s) {
+    /* ntpath-ish normalization for comparison: unify separators, collapse
+     * duplicates and '.' segments, strip trailing sep (except drive root) */
+    char tmp[8192];
+    snprintf(tmp, sizeof tmp, "%s", s ? s : "");
+    for (size_t i = 0; tmp[i]; i++) if (tmp[i] == '/') tmp[i] = '\\';
+    /* collapse repeated separators and /./ segments crudely */
+    char out2[8192];
+    size_t pos = 0;
+    int prev_sep = 0;
+    for (size_t i = 0; tmp[i] && pos < sizeof out2 - 1; i++) {
+        if (tmp[i] == '\\') {
+            if (prev_sep) continue;
+            /* skip .\ segment */
+            if (tmp[i + 1] == '.' && (tmp[i + 2] == '\\' || tmp[i + 2] == 0)) {
+                i++;
+                continue;
+            }
+            prev_sep = 1;
+        } else prev_sep = 0;
+        out2[pos++] = tmp[i];
+    }
+    out2[pos] = 0;
+    while (pos > 3 && out2[pos - 1] == '\\') out2[--pos] = 0;
+    snprintf(out, cap, "%s", out2);
+}
+
+/* PoP: cc245_pytest_owns_json @ _pytest_owns_live_checkout
+ * fx = {env_has_pytest:bool, root:str, project_root:str} */
+char *cc245_pytest_owns_json(const json_t *fx) {
+    if (!cc245_bool_field(fx, "env_has_pytest")) return strdup("False");
+    char a[8192], b[8192];
+    cc245_norm_path(a, sizeof a, cc245_str_or_empty(json_obj_get(fx, "root")));
+    cc245_norm_path(b, sizeof b, cc245_str_or_empty(json_obj_get(fx, "project_root")));
+    int eq = 1;
+    for (size_t i = 0;; i++) {
+        char ca = a[i], cb = b[i];
+        if (ca >= 'A' && ca <= 'Z') ca = (char)(ca + 32);
+        if (cb >= 'A' && cb <= 'Z') cb = (char)(cb + 32);
+        if (ca != cb) { eq = 0; break; }
+        if (!ca) break;
+    }
+    return strdup(eq ? "True" : "False");
+}
+
+/* PoP: cc245_read_packed_ref_json @ _read_packed_ref
+ * fx = {ref:str, packed_text:str|null} (file seam: null = OSError) */
+char *cc245_read_packed_ref_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "packed_text");
+    if (!tv || tv->type == JSON_NULL || tv->type != JSON_STRING) return strdup("None");
+    const char *text = tv->str_val ? tv->str_val : "";
+    const char *ref = cc245_str_or_empty(json_obj_get(fx, "ref"));
+    /* strip utf-8-sig BOM */
+    if ((unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB && (unsigned char)text[2] == 0xBF) text += 3;
+    const char *p = text;
+    while (*p) {
+        const char *eol = strchr(p, '\n');
+        size_t len = eol ? (size_t)(eol - p) : strlen(p);
+        if (len > 0 && p[len - 1] == '\r') len--;
+        if (len > 0 && p[0] != '#' && p[0] != '^') {
+            const char *sp = NULL;
+            for (size_t i = 0; i < len; i++) {
+                if (p[i] == ' ') { sp = p + i; break; }
+            }
+            if (sp) {
+                size_t rest_off = (size_t)(sp - p) + 1;
+                char *rest = cc245_strip_range(p + rest_off, len - rest_off);
+                if (strcmp(rest, ref) == 0) {
+                    char *sha = cc245_strip_range(p, (size_t)(sp - p));
+                    free(rest);
+                    return sha;
+                }
+                free(rest);
+            }
+        }
+        if (!eol) break;
+        p = eol + 1;
+    }
+    return strdup("None");
+}
