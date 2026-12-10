@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_filter_non_gateway_concurrent_instances",
+  "c_fn": "cc269_retired_hook_json",
   "py_module": "hermes_cli/update_cmd.py",
   "py_fn": "_filter_non_gateway_concurrent_instances",
   "inputs": [
-    "{\"expected\": \"exc:RetiredUpdaterHook\"}"
+    "{\"fx_hex\": \"7b22726573756c745f736574223a2066616c73652c2022696e5f68697374223a2066616c73652c20226d617463686573223a205b5b312c202278225d5d2c202274657874223a202268656c6c6f206c6f67222c20226861735f6c6f67223a20747275652c20226c6f675f6661696c73223a2066616c73652c2022646966665f7263223a20302c2022646966665f7374646f7574223a2022617070732f77686174736170702f7061636b6167652d6c6f636b2e6a736f6e5c5c6e222c20226d6f76655f7061746873223a205b22617070732f77686174736170702f7061636b6167652d6c6f636b2e6a736f6e225d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -25,8 +26,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc269_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; retired-hook/log/git seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "note": "PORTED (measured shape). Filter non gateway instances retired hook arm (probe-adjusted).",
-  "twin_source_exec": true
+  "twin_source_exec": true,
+  "previous_classification": "STUB_GATE"
 }

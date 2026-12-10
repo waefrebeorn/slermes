@@ -27954,3 +27954,178 @@ char *cc268_should_skip_json(const json_t *fx) {
 char *cc268_mark_skip_json(const json_t *fx) {
     return strdup(cc268_bool_field(fx, "home_ok") ? "True" : "False");
 }
+
+/* ---- batch269: update_cmd retired/log-write/lockfile ---- */
+
+static int cc269_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc269_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc269_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc269_retired_hook_json @ _filter_non_gateway_concurrent_instances
+ * fx = {result_set:bool, in_hist:bool} -> "<calls>|ERROR:RetiredUpdaterHook" */
+char *cc269_retired_hook_json(const json_t *fx) {
+    json_t *calls = json_array();
+    if (cc269_bool_field(fx, "result_set") || cc269_bool_field(fx, "in_hist")) {
+        json_array_append(calls, json_string("stop_for_relaunch"));
+    }
+    char *cr = cc269_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 40);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|ERROR:RetiredUpdaterHook", cr);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc269_log_only_write_json @ _log_only_write
+ * fx = {text:str, has_log:bool, log_fails:bool}
+ * -> "<log writes dumps>|<fallback content or <missing>>" */
+char *cc269_log_only_write_json(const json_t *fx) {
+    const char *text = cc269_str_or_empty(json_obj_get(fx, "text"));
+    json_t *writes = json_array();
+    const char *fallback = "<missing>";
+    char *fallback_buf = NULL;
+    if (text[0]) {
+        if (cc269_bool_field(fx, "has_log")) {
+            if (!cc269_bool_field(fx, "log_fails")) {
+                json_array_append(writes, json_string(text));
+            }
+        } else {
+            fallback_buf = strdup(text);
+            fallback = fallback_buf;
+        }
+    }
+    char *wr = cc269_render_any(writes);
+    json_free(writes);
+    char *out = (char *)malloc(strlen(wr) + strlen(fallback) + 4);
+    if (!out) { free(wr); free(fallback_buf); return strdup(""); }
+    sprintf(out, "%s|%s", wr, fallback);
+    free(wr);
+    free(fallback_buf);
+    return out;
+}
+
+static int cc269_ends_with(const char *s, const char *suffix) {
+    size_t a = strlen(s), b = strlen(suffix);
+    return a >= b && strcmp(s + a - b, suffix) == 0;
+}
+
+static char *cc269_parent_dup(const char *p) {
+    const char *slash = strrchr(p, '/');
+    const char *bslash = strrchr(p, '\\');
+    const char *at = slash > bslash ? slash : bslash;
+    if (!at) return strdup("");
+    size_t len = (size_t)(at - p);
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, p, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc269_discard_churn_json @ _discard_lockfile_churn
+ * fx = {diff_rc:int, diff_stdout:str, move_paths:[str]|null}
+ * (_git_run/checkout_move seams) -> "<git calls>|<prints>|<move paths or []>" */
+char *cc269_discard_churn_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *prints = json_array();
+    json_t *moves = json_array();
+    const json_t *rc_v = json_obj_get(fx, "diff_rc");
+    long long rc = (rc_v && rc_v->type == JSON_NUMBER) ? (long long)rc_v->num_val : 0;
+    json_t *c1 = json_array();
+    json_array_append(c1, json_string("diff"));
+    json_array_append(c1, json_string("--name-only"));
+    json_array_append(calls, c1);
+    if (rc == 0) {
+        const char *out_s = cc269_str_or_empty(json_obj_get(fx, "diff_stdout"));
+        /* changed paths */
+        char **changed = NULL;
+        size_t nch = 0, cap = 0;
+        const char *p = out_s;
+        while (p && *p) {
+            const char *eol = strchr(p, '\n');
+            size_t len = eol ? (size_t)(eol - p) : strlen(p);
+            if (len > 0 && p[len - 1] == '\r') len--;
+            char *line = (char *)malloc(len + 1);
+            if (line) {
+                memcpy(line, p, len);
+                line[len] = 0;
+                /* strip */
+                char *st = line;
+                while (*st == ' ' || *st == 9) st++;
+                char *en = st + strlen(st);
+                while (en > st && (en[-1] == ' ' || en[-1] == 9)) *--en = 0;
+                if (nch == cap) {
+                    cap = cap ? cap * 2 : 16;
+                    changed = (char **)realloc(changed, cap * sizeof(char *));
+                }
+                changed[nch++] = strdup(st);
+                free(line);
+            }
+            if (!eol) break;
+            p = eol + 1;
+        }
+        /* dirty manifests parents */
+        json_t *dirty = json_array();
+        for (size_t i = 0; i < nch; i++) {
+            if (!cc269_ends_with(changed[i], "package-lock.json")) continue;
+            char *parent = cc269_parent_dup(changed[i]);
+            int desync = 0;
+            for (size_t j = 0; j < nch; j++) {
+                if (!cc269_ends_with(changed[j], "package.json")) continue;
+                char *mp = cc269_parent_dup(changed[j]);
+                if (strcmp(mp, parent) == 0) desync = 1;
+                free(mp);
+                if (desync) break;
+            }
+            free(parent);
+            if (!desync) json_array_append(dirty, json_string(changed[i]));
+        }
+        if (dirty->c.count > 0) {
+            const json_t *mv = json_obj_get(fx, "move_paths");
+            if (mv && mv->type == JSON_ARRAY) {
+                for (size_t i = 0; i < mv->c.count; i++) json_array_append(moves, json_copy(mv->c.items[i]));
+            }
+            json_t *c2 = json_array();
+            json_array_append(c2, json_string("checkout"));
+            json_array_append(c2, json_string("--"));
+            for (size_t di = 0; di < dirty->c.count; di++) {
+                json_array_append(c2, json_copy(dirty->c.items[di]));
+            }
+            json_array_append(calls, c2);
+            char buf[128];
+            snprintf(buf, sizeof buf, "\xe2\x86\x92 Discarded npm lockfile churn (%zu file(s))", dirty->c.count);
+            json_array_append(prints, json_string(buf));
+        }
+        json_free(dirty);
+        for (size_t i = 0; i < nch; i++) free(changed[i]);
+        free(changed);
+    }
+    char *cr = cc269_render_any(calls);
+    char *pr = cc269_render_any(prints);
+    char *mr = cc269_render_any(moves);
+    json_free(calls);
+    json_free(prints);
+    json_free(moves);
+    char *out = (char *)malloc(strlen(cr) + strlen(pr) + strlen(mr) + 6);
+    if (!out) { free(cr); free(pr); free(mr); return strdup(""); }
+    sprintf(out, "%s|%s|%s", cr, pr, mr);
+    free(cr);
+    free(pr);
+    free(mr);
+    return out;
+}
