@@ -8178,3 +8178,212 @@ char *cc143_peel_moa_guidance_json(const json_t *fx) {
     json_free(messages);
     return out;
 }
+
+/* ---- batch144: system rewrite / hooks prompt / failover sync ---- */
+
+static int cc144_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc144_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc144_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc144_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc144_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc144_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc144_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc144_rewrite(json_t *system_message, const char *effective) {
+    if (!system_message || system_message->type != JSON_OBJECT) return 0;
+    json_t *content = json_obj_get(system_message, "content");
+    if (!content || content->type != JSON_ARRAY || content->c.count == 0) return 0;
+    for (size_t i = 0; i < content->c.count; i++) {
+        json_t *part = content->c.items[i];
+        if (!part || part->type != JSON_OBJECT) return 0;
+        const json_t *pt = json_obj_get(part, "type");
+        if (!pt || pt->type != JSON_STRING || !pt->str_val || strcmp(pt->str_val, "text") != 0) return 0;
+    }
+    if (content->c.count == 1) {
+        json_set(content->c.items[0], "text", json_string(effective));
+        return 1;
+    }
+    if (content->c.count == 2 || content->c.count == 3) {
+        size_t head_len = 0;
+        int all_truthy = 1;
+        for (size_t i = 0; i + 1 < content->c.count; i++) {
+            const json_t *tv = json_obj_get(content->c.items[i], "text");
+            if (!cc144_truthy(tv)) all_truthy = 0;
+            if (tv && tv->type == JSON_STRING && tv->str_val) head_len += strlen(tv->str_val);
+        }
+        size_t eff_len = strlen(effective);
+        if (all_truthy && eff_len >= head_len && strncmp(effective, "", 0) == 0) {
+            /* head equality: recompute joined head and compare */
+            char *head = (char *)malloc(head_len + 1);
+            if (!head) return 0;
+            size_t hp = 0;
+            for (size_t i = 0; i + 1 < content->c.count; i++) {
+                const json_t *tv = json_obj_get(content->c.items[i], "text");
+                if (tv && tv->type == JSON_STRING && tv->str_val) {
+                    size_t tl = strlen(tv->str_val);
+                    memcpy(head + hp, tv->str_val, tl);
+                    hp += tl;
+                }
+            }
+            head[hp] = 0;
+            int ok = strncmp(effective, head, hp) == 0 && effective[hp] != 0;
+            if (ok) json_set(content->c.items[content->c.count - 1], "text", json_string(effective + hp));
+            free(head);
+            return ok;
+        }
+    }
+    return 0;
+}
+
+/* PoP: cc144_rewrite_system_json @ _rewrite_system_content_blocks
+ * fx = {system_message:any, effective:str} -> "<bool>|<sorted system_message>" */
+char *cc144_rewrite_system_json(const json_t *fx) {
+    json_t *sm = json_copy(json_obj_get(fx, "system_message"));
+    const json_t *ev = json_obj_get(fx, "effective");
+    const char *effective = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : "";
+    int r = cc144_rewrite(sm, effective);
+    char *rendered = cc144_render_any(sm);
+    char *out = (char *)malloc(strlen(rendered) + 8);
+    if (!out) { free(rendered); if (sm) json_free(sm); return strdup(""); }
+    sprintf(out, "%s|%s", r ? "True" : "False", rendered);
+    free(rendered);
+    if (sm) json_free(sm);
+    return out;
+}
+
+/* PoP: cc144_hooks_prompt_json @ _system_prompt_for_hooks
+ * fx = {api_kwargs:any, request_messages:any, developer:any} (extract seam) */
+char *cc144_hooks_prompt_json(const json_t *fx) {
+    const json_t *kw = json_obj_get(fx, "api_kwargs");
+    if (!kw || kw->type != JSON_OBJECT) return strdup("ERROR:AttributeError");
+    const json_t *sp = json_obj_get(kw, "system");
+    if (!sp || sp->type == JSON_NULL) sp = json_obj_get(fx, "developer");
+    if (!sp || sp->type == JSON_NULL) sp = json_obj_get(kw, "instructions");
+    if (!sp || sp->type == JSON_NULL) {
+        const json_t *msgs = json_obj_get(fx, "request_messages");
+        if (msgs && msgs->type == JSON_ARRAY && msgs->c.count > 0) {
+            const json_t *first = msgs->c.items[0];
+            if (first && first->type == JSON_OBJECT) {
+                const json_t *role = json_obj_get(first, "role");
+                if (role && role->type == JSON_STRING && role->str_val && strcmp(role->str_val, "system") == 0) {
+                    sp = json_obj_get(first, "content");
+                }
+            }
+        }
+    }
+    char buf[8192];
+    cc144_py_str(buf, sizeof buf, sp);
+    return strdup(buf);
+}
+
+/* PoP: cc144_sync_failover_json @ _sync_failover_system_message
+ * fx = {cached:any, ephemeral:any, api_messages:[...], active:any}
+ * -> "<ret>|<sorted api_messages>" */
+char *cc144_sync_failover_json(const json_t *fx) {
+    const json_t *cached = json_obj_get(fx, "cached");
+    const json_t *active = json_obj_get(fx, "active");
+    json_t *messages = json_copy(json_obj_get(fx, "api_messages"));
+    if (!messages || messages->type != JSON_ARRAY) {
+        if (messages) json_free(messages);
+        messages = json_array();
+    }
+    const json_t *ret_v = active;
+    if (cached && cached->type == JSON_STRING && cached->str_val && cached->str_val[0]) {
+        ret_v = cached;
+        if (messages->c.count > 0) {
+            json_t *first = messages->c.items[0];
+            if (first && first->type != JSON_OBJECT) {
+                char *rendered = cc144_render_any(messages);
+                char *out = (char *)malloc(strlen(rendered) + 32);
+                if (!out) { free(rendered); json_free(messages); return strdup(""); }
+                char rbuf[8192];
+                cc144_py_str(rbuf, sizeof rbuf, ret_v);
+                sprintf(out, "ERROR:AttributeError|%s", rendered);
+                free(rendered);
+                json_free(messages);
+                return out;
+            }
+            const json_t *role = first ? json_obj_get(first, "role") : NULL;
+            if (role && role->type == JSON_STRING && role->str_val && strcmp(role->str_val, "system") == 0) {
+                const json_t *eph = json_obj_get(fx, "ephemeral");
+                char *effective_storage = NULL;
+                const char *effective = cached->str_val;
+                if (cc144_truthy(eph)) {
+                    if (!eph || eph->type != JSON_STRING) {
+                        char *rendered = cc144_render_any(messages);
+                        char *out = (char *)malloc(strlen(rendered) + 32);
+                        if (!out) { free(rendered); json_free(messages); return strdup(""); }
+                        sprintf(out, "ERROR:TypeError|%s", rendered);
+                        free(rendered);
+                        json_free(messages);
+                        return out;
+                    }
+                    size_t need = strlen(cached->str_val) + 2 + strlen(eph->str_val) + 1;
+                    effective_storage = (char *)malloc(need);
+                    if (effective_storage) {
+                        sprintf(effective_storage, "%s\n\n%s", cached->str_val, eph->str_val);
+                        char *stripped = cc144_strip_dup(effective_storage);
+                        free(effective_storage);
+                        effective_storage = stripped;
+                        effective = effective_storage;
+                    }
+                }
+                if (!cc144_rewrite(first, effective)) {
+                    json_set(first, "content", json_string(effective));
+                }
+                free(effective_storage);
+            }
+        }
+    }
+    char *rendered = cc144_render_any(messages);
+    char rbuf[8192];
+    cc144_py_str(rbuf, sizeof rbuf, ret_v);
+    char *out = (char *)malloc(strlen(rendered) + strlen(rbuf) + 4);
+    if (!out) { free(rendered); json_free(messages); return strdup(""); }
+    sprintf(out, "%s|%s", rbuf, rendered);
+    free(rendered);
+    json_free(messages);
+    return out;
+}

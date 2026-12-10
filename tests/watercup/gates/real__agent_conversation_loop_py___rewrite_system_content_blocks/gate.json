@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_rewrite_system_content_blocks",
+  "c_fn": "cc144_rewrite_system_json",
   "py_module": "agent/conversation_loop.py",
   "py_fn": "_rewrite_system_content_blocks",
   "inputs": [
-    "{\"system_message\": {\"role\": \"system\", \"content\": \"plain\"}, \"effective\": \"eff\", \"expected\": \"False\"}"
+    "{\"fx_hex\": \"7b2273797374656d5f6d657373616765223a207b22726f6c65223a202273797374656d222c2022636f6e74656e74223a205b7b2274797065223a202274657874222c202274657874223a20226f6c64227d5d7d2c2022656666656374697665223a20226e65772070726f6d7074227d\"}",
+    "{\"fx_hex\": \"7b2273797374656d5f6d657373616765223a207b22726f6c65223a202273797374656d222c2022636f6e74656e74223a205b7b2274797065223a202274657874222c202274657874223a202253544154494320227d2c207b2274797065223a202274657874222c202274657874223a20227461696c227d5d7d2c2022656666656374697665223a2022535441544943207461696c32227d\"}",
+    "{\"fx_hex\": \"7b2273797374656d5f6d657373616765223a207b22726f6c65223a202273797374656d222c2022636f6e74656e74223a2022706c61696e20737472696e67227d2c2022656666656374697665223a20226e6577227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Rewrite system content blocks bare-string arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc144_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; extract seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Rewrite system content blocks bare-string arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

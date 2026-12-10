@@ -1,26 +1,24 @@
-"""twin for agent/conversation_loop.py:_rewrite_system_content_blocks."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch144:_rewrite_system_content_blocks.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_loop.py"
-    PY_FN = "_rewrite_system_content_blocks"
-    C_FN = "_rewrite_system_content_blocks"
+    PY_MODULE = 'agent/conversation_loop.py'
+    PY_FN = '_rewrite_system_content_blocks'
+    C_FN = 'cc144_rewrite_system_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        msg = dict(fx.get("system_message") or {"role": "system", "content": "plain"})
-        return str(self._fn(msg, fx.get("effective") or "eff"))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        import json as _j
+        _sm = _copy.deepcopy(fx.get('system_message'))
+        _r = mod._rewrite_system_content_blocks(_sm, fx.get('effective') or '')
+        return f"{_r}|{_j.dumps(_sm, sort_keys=True)}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
