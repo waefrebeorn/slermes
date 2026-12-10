@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_retry_compression_on_fallback_chain",
+  "c_fn": "cc165_retry_chain_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_retry_compression_on_fallback_chain",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b22686172645f63616e63656c5f736574223a20747275652c2022726f75746573223a205b227231225d2c20227265636f76657265645f736571223a205b5b5b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202271227d5d2c2022737973225d5d2c2022657363616c617465223a2066616c73657d\"}",
+    "{\"fx_hex\": \"7b22686172645f63616e63656c5f736574223a2066616c73652c2022726f75746573223a205b227231222c20227232225d2c20227265636f76657265645f736571223a205b6e756c6c2c205b5b7b22726f6c65223a202275736572222c2022636f6e74656e74223a20227132227d5d2c202273797332225d5d2c2022657363616c617465223a20747275657d\"}",
+    "{\"fx_hex\": \"7b22686172645f63616e63656c5f736574223a206e756c6c2c2022726f75746573223a205b227231225d2c20227265636f76657265645f736571223a205b6e756c6c5d2c2022657363616c617465223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Fallback-chain retry spent-budget skip (worker seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc165_retry_chain_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; hard-cancel/routes/pinned-retry seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

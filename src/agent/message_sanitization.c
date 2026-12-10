@@ -11352,3 +11352,66 @@ char *cc164_recover_rotated_json(const json_t *fx) {
     free(r_out);
     return out;
 }
+
+/* ---- batch165: retry compression on fallback chain ---- */
+
+static int cc165_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc165_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc165_retry_chain_json @ _retry_compression_on_fallback_chain
+ * fx = {hard_cancel_set:bool|null, routes:[str], recovered_seq:[any], escalate:bool}
+ * (hard-cancel/routes/pinned-retry seams)
+ * -> "<sorted recovered|null>|<routes tried joined>|<hard_cancel_set py>" */
+char *cc165_retry_chain_json(const json_t *fx) {
+    const json_t *hc = json_obj_get(fx, "hard_cancel_set");
+    int hc_set = hc && hc->type == JSON_BOOL && hc->bool_val;
+    char hcbuf[16];
+    if (!hc || hc->type == JSON_NULL) snprintf(hcbuf, sizeof hcbuf, "None");
+    else snprintf(hcbuf, sizeof hcbuf, "%s", hc_set ? "True" : "False");
+    const json_t *result = NULL;
+    char tried[1024];
+    size_t tpos = 0;
+    tried[0] = 0;
+    int tried_count = 0;
+    if (!hc_set) {
+        const json_t *routes = json_obj_get(fx, "routes");
+        const json_t *seq = json_obj_get(fx, "recovered_seq");
+        if (routes && routes->type == JSON_ARRAY) {
+            for (size_t i = 0; i < routes->c.count; i++) {
+                const json_t *route = routes->c.items[i];
+                const char *rs = (route && route->type == JSON_STRING && route->str_val) ? route->str_val : "";
+                if (tried_count) tried[tpos++] = ',';
+                size_t rl = strlen(rs);
+                if (tpos + rl < sizeof tried) {
+                    memcpy(tried + tpos, rs, rl);
+                    tpos += rl;
+                }
+                tried_count++;
+                const json_t *rec = NULL;
+                if (seq && seq->type == JSON_ARRAY && i < seq->c.count) rec = seq->c.items[i];
+                if (rec && rec->type != JSON_NULL) {
+                    result = rec;
+                    break;
+                }
+            }
+        }
+    }
+    tried[tpos] = 0;
+    char *r_out = result ? cc165_render_any(result) : strdup("null");
+    char *out = (char *)malloc(strlen(r_out) + strlen(tried) + strlen(hcbuf) + 8);
+    if (!out) { free(r_out); return strdup(""); }
+    sprintf(out, "%s|%s|%s", r_out, tried, hcbuf);
+    free(r_out);
+    return out;
+}
