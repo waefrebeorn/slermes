@@ -31737,3 +31737,69 @@ char *cc302_browser_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch303: hermes_cli cli_commands_mixin goal ---- */
+
+static int cc303_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc303_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc303_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc303_goal_cmd_json @ CLICommandsMixin._handle_goal_command
+ * fx = {arg:str, mgr_present:bool, output_lines:[str], prompt:str|null,
+ *       kickoff:bool, queued:bool, last_msg:str|null} seams -> calls dumps */
+char *cc303_goal_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    if (!cc303_bool_field(fx, "mgr_present")) {
+        char *cr = cc303_render_any(calls);
+        json_free(calls);
+        return cr;
+    }
+    json_t *d = json_array();
+    json_array_append(d, json_string("dispatch_goal"));
+    json_array_append(d, json_string(cc303_str_or_empty(json_obj_get(fx, "arg"))));
+    const json_t *lm = json_obj_get(fx, "last_msg");
+    json_array_append(d, (lm && lm->type == JSON_STRING) ? json_string(lm->str_val) : json_null());
+    json_array_append(calls, d);
+    const json_t *lines = json_obj_get(fx, "output_lines");
+    if (lines && lines->type == JSON_ARRAY) {
+        for (size_t i = 0; i < lines->c.count; i++) {
+            json_t *c = json_array();
+            char msg[8192];
+            snprintf(msg, sizeof msg, "  %s", cc303_str_or_empty(lines->c.items[i]));
+            json_array_append(c, json_string("cp"));
+            json_array_append(c, json_string(msg));
+            json_array_append(calls, c);
+        }
+    }
+    const json_t *pv = json_obj_get(fx, "prompt");
+    const char *prompt = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : NULL;
+    if (prompt && prompt[0]) {
+        json_t *k = json_array();
+        json_array_append(k, json_string("kick_goal"));
+        json_array_append(k, json_string(prompt));
+        json_array_append(calls, k);
+        if (!cc303_bool_field(fx, "kickoff")) {
+            json_t *c = json_array();
+            json_array_append(c, json_string("cp"));
+            json_array_append(c, json_string(cc303_bool_field(fx, "queued") ? "DIM(goal.continuing)" : "DIM(goal.send_to_kick)"));
+            json_array_append(calls, c);
+        }
+    }
+    char *cr = cc303_render_any(calls);
+    json_free(calls);
+    return cr;
+}
