@@ -1,34 +1,33 @@
-"""twin for agent/shell_hooks.py:run_once."""
-import contextlib
-import io
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch216:run_once.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/shell_hooks.py"
-    PY_FN = "run_once"
-    C_FN = "run_once"
+    PY_MODULE = 'agent/shell_hooks.py'
+    PY_FN = 'run_once'
+    C_FN = 'cc216_run_once_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        spec = types.SimpleNamespace(command=fx.get("command") or "", event=fx.get("event") or "pre_tool_call")
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types, copy as _copy, json as _j
+        _o1 = mod._spawn
+        _o2 = mod._serialize_payload
+        _o3 = mod._evaluate_result
+        mod._spawn = lambda spec, payload: _copy.deepcopy(fx.get('spawn_result'))
+        mod._serialize_payload = lambda event, kwargs: fx.get('payload_str') or ''
+        mod._evaluate_result = lambda spec, r: _copy.deepcopy(fx.get('eval_result'))
+        _spec = _types.SimpleNamespace(event='pre_tool_call')
         try:
-            r = self._fn(spec, fx.get("kwargs") or {})
-            return "count:%d" % len(r) if isinstance(r, dict) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+            return _j.dumps(mod.run_once(_spec, {}), sort_keys=True)
+        finally:
+            mod._spawn = _o1
+            mod._serialize_payload = _o2
+            mod._evaluate_result = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

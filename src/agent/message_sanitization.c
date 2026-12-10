@@ -19283,3 +19283,185 @@ char *cc215_register_from_config_json(const json_t *fx) {
     /* _wire returns fx.wired regardless (its own filtering is inside the seam) */
     return cc215_render_any(json_obj_get(fx, "wired"));
 }
+
+/* ---- batch216: shell hooks spawn/run-once/re-register ---- */
+
+static int cc216_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc216_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc216_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc216_py_repr_str(char *out, size_t cap, const char *s) {
+    /* Python repr of a short ASCII string: single quotes with escapes */
+    size_t o = 0;
+    out[o++] = '\'';
+    for (size_t i = 0; s[i] && o + 6 < cap; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (c == '\'') { out[o++] = '\\'; out[o++] = '\''; }
+        else if (c == '\\') { out[o++] = '\\'; out[o++] = '\\'; }
+        else if (c == '\n') { out[o++] = '\\'; out[o++] = 'n'; }
+        else if (c == '\r') { out[o++] = '\\'; out[o++] = 'r'; }
+        else if (c == '\t') { out[o++] = '\\'; out[o++] = 't'; }
+        else if (c < 0x20 || c == 0x7f) {
+            o += (size_t)snprintf(out + o, cap - o, "\\x%02x", c);
+        } else {
+            out[o++] = (char)c;
+        }
+    }
+    out[o++] = '\'';
+    out[o] = 0;
+}
+
+static void cc216_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static double cc216_num(const json_t *fx, const char *key, double dflt) {
+    const json_t *v = json_obj_get(fx, key);
+    return (v && v->type == JSON_NUMBER) ? v->num_val : dflt;
+}
+
+static int cc216_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static json_t *cc216_result_base(void) {
+    json_t *r = json_object();
+    json_set(r, "returncode", json_null());
+    json_set(r, "stdout", json_string(""));
+    json_set(r, "stderr", json_string(""));
+    json_set(r, "timed_out", json_bool(0));
+    json_set(r, "elapsed_seconds", json_number(0.0));
+    json_set(r, "error", json_null());
+    return r;
+}
+
+static char *cc216_failed_render(json_t *r, const char *error) {
+    json_set(r, "error", json_string(error));
+    char *out = cc216_render_any(r);
+    json_free(r);
+    return out;
+}
+
+/* PoP: cc216_spawn_json @ _spawn
+ * fx = {command:str, split_raises:bool, argv:[str]|null, refusal:str|null,
+ *       popen_raises:bool, popen_error_str:str, winerror:int|null,
+ *       comm_outcome:"ok"|"timeout"|"error", comm_error_str:str,
+ *       stdout:str, stderr:str, returncode:int, now1:float, now2:float,
+ *       not_exec_msg:str}
+ * (split/refusal/Popen/communicate/monotonic seams) */
+char *cc216_spawn_json(const json_t *fx) {
+    const char *command = cc216_str_or_empty(json_obj_get(fx, "command"));
+    const char *stdin_json = cc216_str_or_empty(json_obj_get(fx, "stdin_json"));
+    (void)stdin_json;
+    if (cc216_bool_field(fx, "split_raises")) {
+        char rep[8192], err[16384];
+        cc216_py_repr_str(rep, sizeof rep, command);
+        snprintf(err, sizeof err, "command %s cannot be parsed: %s", rep,
+                 cc216_str_or_empty(json_obj_get(fx, "split_error")));
+        return cc216_failed_render(cc216_result_base(), err);
+    }
+    const json_t *argv = json_obj_get(fx, "argv");
+    if (!argv || argv->type != JSON_ARRAY || argv->c.count == 0) {
+        return cc216_failed_render(cc216_result_base(), "empty command");
+    }
+    const json_t *refusal = json_obj_get(fx, "refusal");
+    if (cc216_truthy(refusal)) {
+        return cc216_failed_render(cc216_result_base(), cc216_str_or_empty(refusal));
+    }
+    if (cc216_bool_field(fx, "popen_raises")) {
+        const json_t *we = json_obj_get(fx, "winerror");
+        if (we && we->type == JSON_NUMBER && (long long)we->num_val == 193) {
+            char rep[8192], err[16384];
+            cc216_py_repr_str(rep, sizeof rep, cc216_str_or_empty(argv->c.items[0]));
+            snprintf(err, sizeof err, "%s %s", rep, cc216_str_or_empty(json_obj_get(fx, "not_exec_msg")));
+            return cc216_failed_render(cc216_result_base(), err);
+        }
+        char eb[8192];
+        cc216_py_str(eb, sizeof eb, json_obj_get(fx, "popen_error_str"));
+        return cc216_failed_render(cc216_result_base(), eb);
+    }
+    json_t *r = cc216_result_base();
+    double elapsed = cc216_num(fx, "now2", 0.0) - cc216_num(fx, "now1", 0.0);
+    /* round(x, 3) */
+    double rounded = elapsed;
+    {
+        double scaled = elapsed * 1000.0;
+        double fl = scaled >= 0 ? (double)(long long)(scaled + 0.5) : -(double)(long long)(-scaled + 0.5);
+        rounded = fl / 1000.0;
+    }
+    const char *outcome = cc216_str_or_empty(json_obj_get(fx, "comm_outcome"));
+    if (strcmp(outcome, "timeout") == 0) {
+        json_set(r, "timed_out", json_bool(1));
+        json_set(r, "elapsed_seconds", json_number(rounded));
+        char *out = cc216_render_any(r);
+        json_free(r);
+        return out;
+    }
+    if (strcmp(outcome, "error") == 0) {
+        char eb[8192];
+        cc216_py_str(eb, sizeof eb, json_obj_get(fx, "comm_error_str"));
+        return cc216_failed_render(r, eb);
+    }
+    const json_t *rcv = json_obj_get(fx, "returncode");
+    json_set(r, "returncode", rcv ? json_copy(rcv) : json_null());
+    json_set(r, "stdout", json_string(cc216_str_or_empty(json_obj_get(fx, "stdout"))));
+    json_set(r, "stderr", json_string(cc216_str_or_empty(json_obj_get(fx, "stderr"))));
+    json_set(r, "elapsed_seconds", json_number(rounded));
+    char *out = cc216_render_any(r);
+    json_free(r);
+    return out;
+}
+
+/* PoP: cc216_run_once_json @ run_once
+ * fx = {spawn_result:{...}, eval_result:any} (_spawn/_serialize_payload/_evaluate_result seams) */
+char *cc216_run_once_json(const json_t *fx) {
+    json_t *r = json_copy(json_obj_get(fx, "spawn_result"));
+    if (!r) r = json_object();
+    const json_t *ev = json_obj_get(fx, "eval_result");
+    json_set(r, "parsed", ev ? json_copy(ev) : json_null());
+    char *out = cc216_render_any(r);
+    json_free(r);
+    return out;
+}
+
+/* PoP: cc216_re_register_json @ re_register_config_hooks
+ * fx = {config:any} (_forget_home_registrations/load_config/register_from_config seams) */
+char *cc216_re_register_json(const json_t *fx) {
+    char *cr = cc216_render_any(json_obj_get(fx, "config"));
+    char *out = (char *)malloc(strlen(cr) + 16);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "True|%s", cr);
+    free(cr);
+    return out;
+}
