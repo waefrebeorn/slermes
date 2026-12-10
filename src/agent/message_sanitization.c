@@ -2384,3 +2384,80 @@ char *cc107_template_visible_role_json(const json_t *fx) {
     ms96_render_sorted(out, 4096, &pos, role);
     return out;
 }
+
+/* ---- batch108: boundary alignment ---- */
+
+static int cc108_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc108_role_is(const json_t *m, const char *role) {
+    if (!m || m->type != JSON_OBJECT) return 0;
+    const json_t *r = json_obj_get(m, "role");
+    return r && r->type == JSON_STRING && r->str_val && strcmp(r->str_val, role) == 0;
+}
+
+static long cc108_align_forward_impl(const json_t *messages, long idx) {
+    long len = (messages && messages->type == JSON_ARRAY) ? (long)messages->c.count : 0;
+    while (idx < len && cc108_role_is(messages->c.items[idx], "tool")) idx++;
+    return idx;
+}
+
+/* PoP: cc108_align_forward_json @ _align_boundary_forward
+ * fx = {messages:[...], idx:int} */
+char *cc108_align_forward_json(const json_t *fx) {
+    const json_t *iv = json_obj_get(fx, "idx");
+    long idx = (iv && iv->type == JSON_NUMBER) ? (long)iv->num_val : 0;
+    long r = cc108_align_forward_impl(json_obj_get(fx, "messages"), idx);
+    char buf[32];
+    snprintf(buf, sizeof buf, "%ld", r);
+    return strdup(buf);
+}
+
+/* PoP: cc108_align_backward_json @ _align_boundary_backward
+ * fx = {messages:[...], idx:int} */
+char *cc108_align_backward_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    const json_t *iv = json_obj_get(fx, "idx");
+    long idx = (iv && iv->type == JSON_NUMBER) ? (long)iv->num_val : 0;
+    long len = (messages && messages->type == JSON_ARRAY) ? (long)messages->c.count : 0;
+    long result = idx;
+    if (idx > 0 && idx < len) {
+        long check = -1;
+        for (long i = idx - 1; i >= 0; i--) {
+            if (!cc108_role_is(messages->c.items[i], "tool")) { check = i; break; }
+        }
+        if (check >= 0 && cc108_role_is(messages->c.items[check], "assistant") &&
+            cc108_truthy(json_obj_get(messages->c.items[check], "tool_calls"))) {
+            result = check;
+        }
+    }
+    char buf[32];
+    snprintf(buf, sizeof buf, "%ld", result);
+    return strdup(buf);
+}
+
+/* PoP: cc108_find_turn_pair_end_json @ _find_turn_pair_end
+ * fx = {messages:[...], user_idx:int} */
+char *cc108_find_turn_pair_end_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    const json_t *uv = json_obj_get(fx, "user_idx");
+    long user_idx = (uv && uv->type == JSON_NUMBER) ? (long)uv->num_val : 0;
+    long len = (messages && messages->type == JSON_ARRAY) ? (long)messages->c.count : 0;
+    long idx = user_idx + 1;
+    long result;
+    if (idx >= len || !cc108_role_is(messages->c.items[idx], "assistant")) {
+        result = idx;
+    } else {
+        result = cc108_align_forward_impl(messages, idx + 1);
+    }
+    char buf[32];
+    snprintf(buf, sizeof buf, "%ld", result);
+    return strdup(buf);
+}

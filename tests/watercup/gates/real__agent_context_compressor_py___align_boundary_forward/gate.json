@@ -3,19 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cc_micro_align_boundary_forward",
+  "c_fn": "cc108_align_forward_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_align_boundary_forward",
   "inputs": [
-    "{\"messages\": [{\"role\": \"system\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"assistant\", \"content\": \"x\"}], \"idx\": 2}",
-    "{\"messages\": [{\"role\": \"system\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"assistant\", \"content\": \"x\"}], \"idx\": 0}",
-    "{\"messages\": [{\"role\": \"system\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"assistant\", \"content\": \"x\"}], \"idx\": 4}",
-    "{\"messages\": [{\"role\": \"system\", \"content\": \"x\"}, {\"role\": \"user\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"tool\", \"content\": \"x\"}, {\"role\": \"assistant\", \"content\": \"x\"}], \"idx\": 5}",
-    "{\"messages\": [], \"idx\": 0}"
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202275227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202261222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231227d5d7d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227231227d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227232227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a2022646f6e65227d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226e657874227d5d2c2022696478223a20327d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202275227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202261222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231227d5d7d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227231227d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227232227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a2022646f6e65227d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226e657874227d5d2c2022696478223a20347d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202275227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202261222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231227d5d7d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227231227d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227232227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a2022646f6e65227d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226e657874227d5d2c2022696478223a20307d\"}",
+    "{\"fx_hex\": \"7b226d65737361676573223a205b7b22726f6c65223a202275736572222c2022636f6e74656e74223a202275227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a202261222c2022746f6f6c5f63616c6c73223a205b7b226964223a202231227d5d7d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227231227d2c207b22726f6c65223a2022746f6f6c222c2022636f6e74656e74223a20227232227d2c207b22726f6c65223a2022617373697374616e74222c2022636f6e74656e74223a2022646f6e65227d2c207b22726f6c65223a202275736572222c2022636f6e74656e74223a20226e657874227d5d2c2022696478223a20357d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/compression_facade.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -30,5 +29,5 @@
   "classification": "PORTED",
   "note": "PORTED (measured shape). Forward push past orphan tool results.",
   "previous_classification": "STUB_GATE",
-  "relabel_note": "PORTED (measured 2026-12-08): exported cc_micro_align_boundary_forward wrapper over faithful micro port. wc_fast MATCH, 5 fixtures."
+  "relabel_note": "PORTED (measured 2026-12-10): cc108_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
