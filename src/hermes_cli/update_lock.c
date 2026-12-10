@@ -231,3 +231,66 @@ void ul_update_lock_free(UpdateLock *lock) {
 void ul_update_holder_free(UpdateHolder *holder) {
     free(holder);
 }
+
+/* ── Fixture-shaped update-lock port (batch 38) ────────────────────── */
+
+/* PoP: ul38_update_marker_path_json @ hermes_cli/update_lock.py:update_marker_path */
+/* fx = {"root": str|null, "env_home": str|null, "home": str, "import_fails": bool}
+ * root seam = get_default_hermes_root(); fallback: HERMES_HOME or ~/ .hermes,
+ * parent dir named "profiles" → root = home.parent.parent */
+char *ul38_update_marker_path_json(const json_t *fx) {
+    static const char *const MARKER_NAME = ".hermes-update-in-progress";
+    const json_t *iv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "import_fails") : NULL;
+    bool import_fails = iv && iv->type == JSON_BOOL && iv->bool_val;
+    const json_t *rv = fx ? json_obj_get(fx, "root") : NULL;
+    if (!import_fails && rv && rv->type == JSON_STRING && rv->str_val) {
+        char *out = NULL;
+        char root[1600];
+        snprintf(root, sizeof(root), "%s", rv->str_val);
+        for (size_t ri = 0; root[ri]; ri++)
+            if (root[ri] == '/') root[ri] = '\\';
+        asprintf(&out, "%s\\%s", root, MARKER_NAME);
+        return out;
+    }
+    /* fallback home resolution (Path semantics, ntpath on this host) */
+    const json_t *ev = fx ? json_obj_get(fx, "env_home") : NULL;
+    const char *home_raw = (ev && ev->type == JSON_STRING && ev->str_val && ev->str_val[0])
+        ? ev->str_val : NULL;
+    char home[1600];
+    if (home_raw) {
+        snprintf(home, sizeof(home), "%s", home_raw);
+    } else {
+        const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+        const char *h = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+        asprintf((char **)&home_raw, "%s\\.hermes", h);
+        snprintf(home, sizeof(home), "%s", home_raw);
+        free((void *)home_raw);
+    }
+    /* ntpath: parent.parent if parent.name == "profiles" else home */
+    char norm[1600];
+    snprintf(norm, sizeof(norm), "%s", home);
+    for (size_t i = 0; norm[i]; i++)
+        if (norm[i] == '/') norm[i] = '\\';
+    /* strip trailing separators (Path normalizes) */
+    size_t len = strlen(norm);
+    while (len > 3 && norm[len-1] == '\\') norm[--len] = '\0';
+    /* parent name */
+    char parent[1600];
+    snprintf(parent, sizeof(parent), "%s", norm);
+    {
+        char *slash = strrchr(parent, '\\');
+        if (slash) *slash = '\0';
+    }
+    const char *pname_start = strrchr(parent, '\\');
+    pname_start = pname_start ? pname_start + 1 : parent;
+    char *out = NULL;
+    if (strcmp(pname_start, "profiles") == 0) {
+        /* grandparent */
+        char *slash = strrchr(parent, '\\');
+        if (slash) *slash = '\0';
+        asprintf(&out, "%s\\%s", parent, MARKER_NAME);
+    } else {
+        asprintf(&out, "%s\\%s", norm, MARKER_NAME);
+    }
+    return out;
+}

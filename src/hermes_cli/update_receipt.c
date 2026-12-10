@@ -646,3 +646,50 @@ int print_fleet_version_matrix(json_t *fleet)
     }
     return any_stale;
 }
+
+/* ── Fixture-shaped update-receipt ports (batch 38) ────────────────── */
+
+/* PoP: ur38_receipt_dir_json @ hermes_cli/update_receipt.py:_receipt_dir */
+/* fx = {"root": str} → root/logs/update_receipts */
+char *ur38_receipt_dir_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "root") : NULL;
+    const char *root0 = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    char root[1600];
+    snprintf(root, sizeof(root), "%s", root0);
+    for (size_t ri = 0; root[ri]; ri++)
+        if (root[ri] == '/') root[ri] = '\\';
+    char *out = NULL;
+    asprintf(&out, "%s\\logs\\update_receipts", root);
+    return out;
+}
+
+/* PoP: ur38_utc_now_iso_json @ hermes_cli/update_receipt.py:_utc_now_iso */
+/* fx = {"now": epoch float} → datetime.now(UTC).isoformat() (keeps +00:00) */
+char *ur38_utc_now_iso_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "now") : NULL;
+    double epoch = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    long long whole = (long long)epoch;
+    long long micros = (long long)((epoch - (double)whole) * 1000000.0 + 0.5);
+    if (micros >= 1000000) { whole += 1; micros -= 1000000; }
+    long long days = whole / 86400;
+    long long rem = whole % 86400;
+    if (rem < 0) { rem += 86400; days -= 1; }
+    long long z = days + 719468;
+    long long era = (z >= 0 ? z : z - 146096) / 146097;
+    unsigned int doe = (unsigned int)(z - era * 146097);
+    unsigned int yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    long long y = (long long)yoe + era * 400;
+    unsigned int doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    unsigned int mp = (5 * doy + 2) / 153;
+    unsigned int dd = doy - (153 * mp + 2) / 5 + 1;
+    unsigned int mo = mp + (mp < 10 ? 3 : -9);
+    y += mo <= 2;
+    char *out = malloc(64);
+    if (micros)
+        snprintf(out, 64, "%04lld-%02u-%02uT%02lld:%02lld:%02lld.%06lld+00:00",
+                 y, mo, dd, rem / 3600, (rem % 3600) / 60, rem % 60, micros);
+    else
+        snprintf(out, 64, "%04lld-%02u-%02uT%02lld:%02lld:%02lld+00:00",
+                 y, mo, dd, rem / 3600, (rem % 3600) / 60, rem % 60);
+    return out;
+}

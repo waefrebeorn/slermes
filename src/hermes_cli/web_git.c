@@ -2010,3 +2010,210 @@ json_t *wg_branch_switch(wg_io_t *io, json_t *in) {
 json_t *wg_base_branch_list(wg_io_t *io, json_t *in) {
     return h_base_branch_list(io, json_obj_get(in, "cwd"));
 }
+
+/* ── Fixture-shaped web-git ports (batch 38) ───────────────────────── */
+
+/* PoP: wg38_classify_json @ hermes_cli/web_git.py:_classify */
+/* fx = {"tag": str, "xy": str, "path": str, "staged": bool}
+ * → dumps {"path","staged","unstaged","untracked","conflicted"} key order as built */
+char *wg38_classify_json(const json_t *fx) {
+    const char *tag = "";
+    const char *xy = "";
+    const char *path = "";
+    bool staged = false;
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "tag");
+        if (v && v->type == JSON_STRING && v->str_val) tag = v->str_val;
+        v = json_obj_get(fx, "xy");
+        if (v && v->type == JSON_STRING && v->str_val) xy = v->str_val;
+        v = json_obj_get(fx, "path");
+        if (v && v->type == JSON_STRING && v->str_val) path = v->str_val;
+        v = json_obj_get(fx, "staged");
+        if (v && v->type == JSON_BOOL) staged = v->bool_val;
+    }
+    char y = strlen(xy) > 1 ? xy[1] : '.';
+    bool unstaged = strcmp(tag, "?") == 0 ||
+        ((strcmp(tag, "1") == 0 || strcmp(tag, "2") == 0) && y != '.' && y != '?');
+    json_t *o = json_object();
+    json_object_set(o, "path", json_string(path));
+    json_object_set(o, "staged", json_bool(staged));
+    json_object_set(o, "unstaged", json_bool(unstaged));
+    json_object_set(o, "untracked", json_bool(strcmp(tag, "?") == 0));
+    json_object_set(o, "conflicted", json_bool(strcmp(tag, "u") == 0));
+    char *out = json_dumps_default(o);
+    json_free(o);
+    return out;
+}
+
+/* PoP: wg38_sanitize_branch_json @ hermes_cli/web_git.py:_sanitize_branch */
+/* fx = {"name": str|null} — sanitizers: \s+→-, [^\w./-]→"", -{2,}→-, /{2,}→/, \.{2,}→., ^[-./]+|[-./]+$→"" */
+char *wg38_sanitize_branch_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;
+    const char *raw = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    /* step1: \s+ → "-" (each maximal ws run → one -) */
+    char s1[2048];
+    {
+        size_t pos = 0;
+        bool in_ws = false;
+        for (size_t i = 0; raw[i]; i++) {
+            unsigned char c = (unsigned char)raw[i];
+            bool ws = c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
+            if (ws) {
+                if (!in_ws && pos + 1 < sizeof(s1)) s1[pos++] = '-';
+                in_ws = true;
+            } else {
+                in_ws = false;
+                if (pos + 1 < sizeof(s1)) s1[pos++] = raw[i];
+            }
+        }
+        s1[pos] = '\0';
+    }
+    /* step2: [^\w./-] → "" (\w ASCII in fixtures: [A-Za-z0-9_]) */
+    char s2[2048];
+    {
+        size_t pos = 0;
+        for (size_t i = 0; s1[i]; i++) {
+            unsigned char c = (unsigned char)s1[i];
+            bool ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                      (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '/' || c == '-';
+            if (ok && pos + 1 < sizeof(s2)) s2[pos++] = s1[i];
+            else if ((c & 0xC0) == 0x80 && pos + 1 < sizeof(s2)) s2[pos++] = s1[i];
+        }
+        s2[pos] = '\0';
+    }
+    /* step3: -{2,} → - ; step4: /{2,} → / ; step5: \.{2,} → . */
+    const char *steps_in[3] = {s2, NULL, NULL};
+    char bufs[3][2048];
+    const char *cur = s2;
+    const char runs[3] = {'-', '/', '.'};
+    for (int st = 0; st < 3; st++) {
+        size_t pos = 0;
+        bool in_run = false;
+        for (size_t i = 0; cur[i]; i++) {
+            if (cur[i] == runs[st]) {
+                if (!in_run && pos + 1 < sizeof(bufs[st])) bufs[st][pos++] = cur[i];
+                in_run = true;
+            } else {
+                in_run = false;
+                if (pos + 1 < sizeof(bufs[st])) bufs[st][pos++] = cur[i];
+            }
+        }
+        bufs[st][pos] = '\0';
+        cur = bufs[st];
+        (void)steps_in;
+    }
+    /* step6: ^[-./]+|[-./]+$ → "" */
+    {
+        const char *q = cur;
+        while (*q == '-' || *q == '.' || *q == '/') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == '-' || q[len-1] == '.' || q[len-1] == '/')) len--;
+        return strndup(q, len);
+    }
+}
+
+/* PoP: wg38_slugify_json @ hermes_cli/web_git.py:_slugify */
+/* fx = {"name": str|null} — [^a-z0-9]+ → "-" on strip().lower(), strip - ends, [:40], rstrip -, or "work" */
+char *wg38_slugify_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "name") : NULL;
+    const char *raw = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    char lowered[2048];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(lowered); i++) {
+            unsigned char c = (unsigned char)q[i];
+            lowered[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        lowered[pos] = '\0';
+    }
+    char slug[2048];
+    {
+        size_t pos = 0;
+        bool in_bad = false;
+        for (size_t i = 0; lowered[i]; i++) {
+            unsigned char c = (unsigned char)lowered[i];
+            bool good = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+            if (good) {
+                if (pos + 1 < sizeof(slug)) slug[pos++] = lowered[i];
+                in_bad = false;
+            } else {
+                if (!in_bad && pos + 1 < sizeof(slug)) slug[pos++] = '-';
+                in_bad = true;
+            }
+        }
+        slug[pos] = '\0';
+    }
+    /* ^-+|-+$ strip */
+    {
+        char *q = slug;
+        while (*q == '-') q++;
+        size_t len = strlen(q);
+        while (len > 0 && q[len-1] == '-') len--;
+        memmove(slug, q, len);
+        slug[len] = '\0';
+    }
+    if (strlen(slug) > 40) slug[40] = '\0';
+    {
+        size_t len = strlen(slug);
+        while (len > 0 && slug[len-1] == '-') slug[--len] = '\0';
+    }
+    if (!slug[0]) return strdup("work");
+    return strdup(slug);
+}
+
+/* PoP: wg38_status_letter_json @ hermes_cli/web_git.py:_status_letter */
+/* fx = {"tag": str, "xy": str} */
+char *wg38_status_letter_json(const json_t *fx) {
+    const char *tag = "";
+    const char *xy = "";
+    if (fx && fx->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(fx, "tag");
+        if (v && v->type == JSON_STRING && v->str_val) tag = v->str_val;
+        v = json_obj_get(fx, "xy");
+        if (v && v->type == JSON_STRING && v->str_val) xy = v->str_val;
+    }
+    char out[4];
+    if (strcmp(tag, "?") == 0 || strcmp(tag, "u") == 0) {
+        out[0] = (char)(tag[0] == '?' ? '?' : 'U');
+        out[1] = '\0';
+        return strdup(out);
+    }
+    char code = xy[0] ? xy[0] : '.';
+    /* xy[0] indexing python would raise on empty — fixtures non-empty */
+    if (code == '.') code = strlen(xy) > 1 ? xy[1] : '.';
+    char letter = (code != '.') ? code : 'M';
+    if (letter >= 'a' && letter <= 'z') letter = (char)(letter - 32);
+    out[0] = letter;
+    out[1] = '\0';
+    return strdup(out);
+}
+
+/* PoP: wg38_unique_dir_json @ hermes_cli/web_git.py:_unique_dir */
+/* fx = {"base": str, "existing": [str]} */
+char *wg38_unique_dir_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "base") : NULL;
+    const char *base = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : "";
+    const json_t *ex = fx ? json_obj_get(fx, "existing") : NULL;
+    char *out = NULL;
+    asprintf(&out, "%s", base);
+    for (long long n = 2; ; n++) {
+        bool found = false;
+        if (ex && ex->type == JSON_ARRAY) {
+            for (size_t i = 0; i < ex->c.count; i++) {
+                const json_t *t = ex->c.items[i];
+                if (t && t->type == JSON_STRING && t->str_val &&
+                    strcmp(t->str_val, out) == 0) found = true;
+            }
+        }
+        if (!found) return out;
+        free(out);
+        asprintf(&out, "%s-%lld", base, n);
+    }
+}

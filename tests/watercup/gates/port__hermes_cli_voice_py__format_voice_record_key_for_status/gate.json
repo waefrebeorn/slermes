@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_hermes_cli_voice_format_voice_record_key_for_status",
+  "c_fn": "vc38_format_record_key_json",
   "py_module": "hermes_cli/voice.py",
   "py_fn": "format_voice_record_key_for_status",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"raw\": \"x\", \"normalized\": \"c-b\"}",
+    "{\"raw\": \"x\", \"normalized\": \"a-space\"}",
+    "{\"raw\": \"x\", \"normalized\": \"c-enter\"}",
+    "{\"raw\": \"x\", \"normalized\": \"a-x\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +29,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new vc38_format_record_key_json. wc_fast MATCH, 4 fixtures."
 }

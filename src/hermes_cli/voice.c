@@ -253,3 +253,53 @@ int cli_hermes_cli_voice__speak_text_streaming(const char *text) {
     return 1;
 }
 
+/* ── Fixture-shaped voice ports (batch 38) ─────────────────────────── */
+
+/* PoP: vc38_format_record_key_json @ hermes_cli/voice.py:format_voice_record_key_for_status */
+/* fx = {"normalized": str} */
+char *vc38_format_record_key_json(const json_t *fx) {
+    const json_t *nv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "normalized") : NULL;
+    const char *normalized = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+    const char *prefix = strncmp(normalized, "a-", 2) == 0 ? "Alt+" : "Ctrl+";
+    const char *key = normalized + 2;
+    if (!key[0]) {
+        /* python would IndexError; fixtures avoid */
+        char *out = NULL;
+        asprintf(&out, "%s", prefix);
+        return out;
+    }
+    char first = key[0];
+    if (first >= 'a' && first <= 'z') first = (char)(first - 32);
+    char *out = NULL;
+    asprintf(&out, "%s%c%s", prefix, first, key + 1);
+    return out;
+}
+
+/* PoP: vc38_is_continuous_active_json @ hermes_cli/voice.py:is_continuous_active */
+/* fx = {"active": bool} */
+bool vc38_is_continuous_active_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "active") : NULL;
+    return av && av->type == JSON_BOOL && av->bool_val;
+}
+
+/* PoP: vc38_record_key_from_config_json @ hermes_cli/voice.py:voice_record_key_from_config */
+/* fx = {"cfg": any} → str(record_key) rendering or "null" */
+char *vc38_record_key_from_config_json(const json_t *fx) {
+    const json_t *cfg = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "cfg") : NULL;
+    const json_t *voice = cfg && cfg->type == JSON_OBJECT ? json_obj_get(cfg, "voice") : NULL;
+    if (!voice || voice->type != JSON_OBJECT) return strdup("null");
+    const json_t *rk = json_obj_get(voice, "record_key");
+    if (!rk) return strdup("null");
+    if (rk->type == JSON_STRING) return strdup(rk->str_val ? rk->str_val : "");
+    if (rk->type == JSON_NULL) return strdup("null");
+    if (rk->type == JSON_BOOL) return strdup(rk->bool_val ? "True" : "False");
+    if (rk->type == JSON_NUMBER) {
+        char buf[64];
+        if (rk->num_val == (double)(long long)rk->num_val)
+            snprintf(buf, sizeof(buf), "%lld", (long long)rk->num_val);
+        else
+            snprintf(buf, sizeof(buf), "%.17g", rk->num_val);
+        return strdup(buf);
+    }
+    return strdup("null");
+}

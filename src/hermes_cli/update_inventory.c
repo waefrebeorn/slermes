@@ -568,3 +568,26 @@ int update_inventory_report_unaccounted_runtimes(const json_t *outcomes)
     printf("      hermes -p <profile> gateway restart   # named profile\n");
     return 1;
 }
+
+/* ── Fixture-shaped update-inventory port (batch 38) ───────────────── */
+
+/* PoP: ui38_describe_restart_mechanism_json @ hermes_cli/update_inventory.py:describe_restart_mechanism */
+/* fx = {"mechanism": str, "profile": str, "descriptions": {id: text}} */
+char *ui38_describe_restart_mechanism_json(const json_t *fx) {
+    const json_t *mv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "mechanism") : NULL;
+    const char *mechanism = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    const json_t *pv = fx ? json_obj_get(fx, "profile") : NULL;
+    const char *profile = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *map = fx ? json_obj_get(fx, "descriptions") : NULL;
+    if (map && map->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(map, mechanism);
+        if (v && v->type == JSON_STRING && v->str_val && v->str_val[0])
+            return strdup(v->str_val);
+    }
+    char *out = NULL;
+    if (strcmp(profile, "default") != 0)
+        asprintf(&out, "hermes -p %s gateway restart", profile);
+    else
+        asprintf(&out, "hermes gateway restart");
+    return out;
+}
