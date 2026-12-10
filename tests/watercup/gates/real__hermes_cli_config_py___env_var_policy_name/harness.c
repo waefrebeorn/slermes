@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "watercup.h"
-extern char *config_py_env_var_policy_name(const char *key, int is_windows);
+extern char *config_py_env_var_policy_name_alloc(const char *key, int is_windows);
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) {
@@ -14,7 +14,7 @@ int main(int argc, char **argv) {
         char *key = bar ? strndup(fix, (size_t)(bar - fix)) : strdup(fix);
         const char *mode = bar ? bar + 1 : "default";
         int win = strcmp(mode, "win") == 0 ? 1 : (strcmp(mode, "posix") == 0 ? 0 : -1);
-        char *res = config_py_env_var_policy_name(key, win);
+        char *res = config_py_env_var_policy_name_alloc(key, win);
         WCUP_VALSTR(res ? res : "");
         free(res); free(key);
         char cup[32];

@@ -2865,10 +2865,12 @@ int config_command_dispatch(const char *subcmd, int handler_present,
 }
 
 static int cfg_is_overrideable_key(const char *s);
-/* PoP: config_py_env_var_policy_name @ hermes_cli/config.py:_env_var_policy_name
+/* PoP: config_py_env_var_policy_name_alloc @ hermes_cli/config.py:_env_var_policy_name
+ * (alloc-returning twin of config_py_pure.c's void/out-param form of the same
+ * symbol; renamed 2026-12-10 to end the duplicate-definition link failures.)
  * Windows env names compare case-insensitively (upper); POSIX identity.
  * is_windows: <0 = platform default (_WIN32), 0 = posix, >0 = windows. */
-char *config_py_env_var_policy_name(const char *key, int is_windows) {
+char *config_py_env_var_policy_name_alloc(const char *key, int is_windows) {
     if (!key) return strdup("");
     int win = is_windows >= 0 ? is_windows :
 #ifdef _WIN32
