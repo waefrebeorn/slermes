@@ -741,3 +741,238 @@ char *gw70_session_task_stale_json(const json_t *fx) {
     if (done && done->type == JSON_BOOL && done->bool_val) return strdup("True");
     return strdup("False");
 }
+
+/* ---- batch71: channel prompt/skills resolution + inbound media cap ---- */
+
+static void gw71_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *gw71_stripped(const json_t *v) {
+    char buf[2048];
+    gw71_py_str(buf, sizeof buf, v);
+    const char *p = buf;
+    while (*p && gw70_is_ws((unsigned char)*p)) p++;
+    size_t len = strlen(p);
+    while (len > 0 && gw70_is_ws((unsigned char)p[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, p, len);
+    out[len] = 0;
+    return out;
+}
+
+static int gw71_key_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    return 1;
+}
+
+/* PoP: gw71_resolve_channel_prompt_json @ resolve_channel_prompt
+ * fx = {config_extra:{...}, channel_id:any, parent_id:any}
+ * Renders the prompt string, or "None". */
+char *gw71_resolve_channel_prompt_json(const json_t *fx) {
+    const json_t *extra = json_obj_get(fx, "config_extra");
+    const json_t *prompts = (extra && extra->type == JSON_OBJECT) ? json_obj_get(extra, "channel_prompts") : NULL;
+    int prompts_falsy = !prompts || prompts->type == JSON_NULL ||
+        (prompts->type == JSON_BOOL && !prompts->bool_val) ||
+        (prompts->type == JSON_NUMBER && prompts->num_val == 0.0) ||
+        (prompts->type == JSON_STRING && (!prompts->str_val || prompts->str_val[0] == 0)) ||
+        (prompts->type == JSON_ARRAY && prompts->c.count == 0);
+    if (prompts_falsy) prompts = NULL;
+    if (prompts && prompts->type != JSON_OBJECT) return strdup("None");
+    const json_t *keys[2] = {json_obj_get(fx, "channel_id"), json_obj_get(fx, "parent_id")};
+    for (int i = 0; i < 2; i++) {
+        if (!prompts || !gw71_key_truthy(keys[i])) continue;
+        char kbuf[512];
+        gw71_py_str(kbuf, sizeof kbuf, keys[i]);
+        const json_t *prompt = json_obj_get(prompts, kbuf);
+        if (!prompt || prompt->type == JSON_NULL) continue;
+        char *stripped = gw71_stripped(prompt);
+        if (stripped[0] != 0) return stripped;
+        free(stripped);
+    }
+    return strdup("None");
+}
+
+static void gw71_json_escape(char *out, size_t cap, size_t *pos, const char *s) {
+    size_t p = *pos;
+    if (p + 1 < cap) out[p++] = '"';
+    for (size_t i = 0; s && s[i]; i++) {
+        unsigned char c = (unsigned char)s[i];
+        char tmp[8];
+        const char *rep = NULL;
+        char one[2];
+        one[0] = (char)c; one[1] = 0;
+        if (c == '"') rep = "\\\"";
+        else if (c == 92) rep = "\\\\";
+        else if (c == 10) rep = "\\n";
+        else if (c == 13) rep = "\\r";
+        else if (c == 9) rep = "\\t";
+        else if (c < 0x20) { snprintf(tmp, sizeof tmp, "\\u%04x", c); rep = tmp; }
+        else rep = one;
+        size_t rl = strlen(rep);
+        if (p + rl + 2 < cap) { memcpy(out + p, rep, rl); p += rl; }
+    }
+    if (p + 1 < cap) out[p++] = '"';
+    out[p] = 0;
+    *pos = p;
+}
+
+static char *gw71_render_str_list(char **items, size_t n) {
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("null");
+    size_t pos = 0;
+    out[pos++] = '[';
+    for (size_t i = 0; i < n; i++) {
+        if (i) { out[pos++] = ','; out[pos++] = ' '; }
+        gw71_json_escape(out, 8192, &pos, items[i]);
+    }
+    out[pos++] = ']';
+    out[pos] = 0;
+    return out;
+}
+
+/* PoP: gw71_resolve_channel_skills_json @ resolve_channel_skills
+ * fx = {config_extra:{...}, channel_id:any, parent_id:any}
+ * Renders "null" or the json list rendering. */
+char *gw71_resolve_channel_skills_json(const json_t *fx) {
+    const json_t *extra = json_obj_get(fx, "config_extra");
+    const json_t *bindings = (extra && extra->type == JSON_OBJECT) ? json_obj_get(extra, "channel_skill_bindings") : NULL;
+    int bindings_falsy = !bindings || bindings->type == JSON_NULL ||
+        (bindings->type == JSON_BOOL && !bindings->bool_val) ||
+        (bindings->type == JSON_NUMBER && bindings->num_val == 0.0) ||
+        (bindings->type == JSON_STRING && (!bindings->str_val || bindings->str_val[0] == 0)) ||
+        (bindings->type == JSON_ARRAY && bindings->c.count == 0);
+    if (bindings_falsy || bindings->type != JSON_ARRAY) return strdup("null");
+    const json_t *keys[2] = {json_obj_get(fx, "channel_id"), json_obj_get(fx, "parent_id")};
+    for (int ki = 0; ki < 2; ki++) {
+        if (!gw71_key_truthy(keys[ki])) continue;
+        char wanted[512];
+        gw71_py_str(wanted, sizeof wanted, keys[ki]);
+        for (size_t ei = 0; ei < bindings->c.count; ei++) {
+            const json_t *entry = bindings->c.items[ei];
+            if (!entry || entry->type != JSON_OBJECT) continue;
+            const json_t *idv = json_obj_get(entry, "id");
+            char idbuf[512];
+            if (!idv || idv->type == JSON_NULL) {
+                /* entry.get("id", "") -> "" (missing) or None */
+                snprintf(idbuf, sizeof idbuf, "%s", idv ? "None" : "");
+            } else {
+                gw71_py_str(idbuf, sizeof idbuf, idv);
+            }
+            if (strcmp(idbuf, wanted) != 0) continue;
+            const json_t *skills = json_obj_get(entry, "skills");
+            int skills_falsy = !skills || skills->type == JSON_NULL ||
+                (skills->type == JSON_BOOL && !skills->bool_val) ||
+                (skills->type == JSON_NUMBER && skills->num_val == 0.0) ||
+                (skills->type == JSON_STRING && (!skills->str_val || skills->str_val[0] == 0)) ||
+                (skills->type == JSON_ARRAY && skills->c.count == 0);
+            if (skills_falsy) skills = json_obj_get(entry, "skill");
+            if (skills && skills->type == JSON_STRING && skills->str_val) {
+                char *one = gw71_stripped(skills);
+                if (one[0] != 0) {
+                    char *arr[1] = {one};
+                    char *r = gw71_render_str_list(arr, 1);
+                    free(one);
+                    return r;
+                }
+                free(one);
+                return strdup("null");
+            }
+            if (skills && skills->type == JSON_ARRAY && skills->c.count > 0) {
+                char **items = (char **)calloc(skills->c.count, sizeof(char *));
+                size_t n = 0;
+                for (size_t si = 0; si < skills->c.count; si++) {
+                    const json_t *sv = skills->c.items[si];
+                    if (!sv || sv->type != JSON_STRING || !sv->str_val) continue;
+                    char *st = gw71_stripped(sv);
+                    if (st[0] == 0) { free(st); continue; }
+                    int dup = 0;
+                    for (size_t d = 0; d < n; d++) if (strcmp(items[d], st) == 0) { dup = 1; break; }
+                    if (dup) { free(st); continue; }
+                    items[n++] = st;
+                }
+                if (n == 0) {
+                    free(items);
+                    return strdup("null");
+                }
+                char *r = gw71_render_str_list(items, n);
+                for (size_t d = 0; d < n; d++) free(items[d]);
+                free(items);
+                return r;
+            }
+            /* neither str nor nonempty list: keep scanning this wanted id */
+        }
+    }
+    return strdup("null");
+}
+
+static int gw71_py_int_str(const char *s, long long *out) {
+    const char *p = s;
+    while (*p == ' ' || *p == 9 || *p == 10 || *p == 13 || *p == 11 || *p == 12) p++;
+    const char *e = p + strlen(p);
+    while (e > p && (e[-1] == ' ' || e[-1] == 9 || e[-1] == 10 || e[-1] == 13 || e[-1] == 11 || e[-1] == 12)) e--;
+    if (e <= p) return 0;
+    int neg = 0;
+    if (*p == '+' || *p == '-') { neg = (*p == '-'); p++; }
+    if (p >= e) return 0;
+    long long v = 0;
+    int digits = 0;
+    int prev_us = 1;
+    for (const char *q = p; q < e; q++) {
+        if (*q >= '0' && *q <= '9') {
+            if (digits > 17) return 0;
+            v = v * 10 + (*q - '0');
+            digits++;
+            prev_us = 0;
+        } else if (*q == '_') {
+            if (prev_us) return 0;
+            prev_us = 1;
+        } else {
+            return 0;
+        }
+    }
+    if (digits == 0 || prev_us) return 0;
+    *out = neg ? -v : v;
+    return 1;
+}
+
+/* PoP: gw71_get_inbound_media_max_bytes_json @ get_inbound_media_max_bytes
+ * fx = {section:any} -> int(...) of section["max_inbound_media_bytes"] or the
+ * 128MiB default on KeyError/TypeError/ValueError. */
+char *gw71_get_inbound_media_max_bytes_json(const json_t *fx) {
+    const long long DEFAULT_BYTES = 134217728LL;
+    const json_t *sec = json_obj_get(fx, "section");
+    const json_t *v = (sec && sec->type == JSON_OBJECT) ? json_obj_get(sec, "max_inbound_media_bytes") : NULL;
+    /* section["..."] on a non-dict raises TypeError -> default; missing key -> KeyError -> default */
+    if (!sec || sec->type != JSON_OBJECT || !v) {
+        char buf[32];
+        snprintf(buf, sizeof buf, "%lld", DEFAULT_BYTES);
+        return strdup(buf);
+    }
+    long long out = 0;
+    int ok = 0;
+    if (v->type == JSON_BOOL) { out = v->bool_val ? 1 : 0; ok = 1; }
+    else if (v->type == JSON_NUMBER) { out = (long long)v->num_val; ok = 1; }
+    else if (v->type == JSON_STRING && v->str_val) {
+        ok = gw71_py_int_str(v->str_val, &out);
+    }
+    if (!ok) out = DEFAULT_BYTES;
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", out);
+    return strdup(buf);
+}

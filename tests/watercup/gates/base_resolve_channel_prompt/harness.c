@@ -1,93 +1,54 @@
-/* gate: base_resolve_channel_prompt — traced copy of
- * src/hermes_cli/platforms_base_helpers.c::gw_base__resolve_channel_prompt
- * (LIVE twin: gateway/platforms/base.py::resolve_channel_prompt).
- *
- * Input encoding (one argv token): "<extra_json>|<channel_id>|<parent_id>"
- * ('|' never appears inside the probes' JSON or ids; empty id allowed).
- *
- * Branch ladder (must match twin.py EXACTLY):
- *   B1: extra missing / unparseable        -> None
- *   B2: channel_prompts missing/not object -> None
- *   loop key in {channel_id, parent_id}:
- *     B3/B6: key empty                     -> skip
- *     B4/B7: prompt present, string, nonblank -> V(prompt) return
- *   B5: exhausted                          -> None
- *   V: result prompt or "NONE"
- */
+/* gate: wired */
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <ctype.h>
-#include "../../../lib/libjson/json.h"
+#include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
-static void finish(wcup_t *_wc, const char *result) {
-    char cup[32];
-    wcup_valstr(_wc, result ? result : "NONE");
-    wcup_finalize(_wc, cup, (int)sizeof cup);
-    printf("%s\n", cup);
+
+extern char *gw71_resolve_channel_prompt_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
 }
 
-static void wc_resolve_channel_prompt(const char *extra_json,
-                                      const char *channel_id,
-                                      const char *parent_id) {
-    WCUP_BEGIN("resolve_channel_prompt");
-    const char *result = NULL;
-    json_t *extra = NULL;
-    if (!extra_json || !(extra = json_parse(extra_json, NULL))) {  /* B1 */
-        WCUP_BRANCH(1);
-        goto out;
-    }
-    WCUP_BRANCH(0);
-    {
-        json_t *prompts = json_obj_get(extra, "channel_prompts");
-        if (!prompts || prompts->type != JSON_OBJECT) {            /* B2 */
-            WCUP_BRANCH(1);
-            goto out;
-        }
-        WCUP_BRANCH(0);
-        const char *keys[2] = { channel_id, parent_id };
-        for (int i = 0; i < 2; i++) {
-            int blank_key = (!keys[i] || !*keys[i]);               /* B3 / B6 */
-            WCUP_BRANCH(blank_key);
-            if (blank_key) continue;
-            json_t *p = json_obj_get(prompts, keys[i]);
-            int have = (p && p->type == JSON_STRING);
-            WCUP_BRANCH(have);                                     /* B4 / B7 */
-            if (have) {
-                const char *s = p->str_val ? p->str_val : "";
-                while (*s && isspace((unsigned char)*s)) s++;
-                size_t sl = strlen(s);
-                while (sl > 0 && isspace((unsigned char)s[sl-1])) sl--;
-                if (sl) {
-                    static char buf[512];
-                    memcpy(buf, s, sl); buf[sl] = '\0';
-                    result = buf;
-                    break;
-                }
-                /* whitespace-only: treated as absent — no extra rung */
-            }
-        }
-        WCUP_BRANCH(result != NULL);                               /* B5 */
-    }
-out:
-    finish(&_wc, result);
-    json_free(extra);
-    WCUP_END("resolve_channel_prompt");
+static void run_one(const char *arg) {
+    WCUP_BEGIN("gw71_resolve_channel_prompt_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = gw71_resolve_channel_prompt_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 5) { fprintf(stderr, "usage: %s resolve_channel_prompt <enc>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        char buf[1024];
-        snprintf(buf, sizeof buf, "%s", argv[i]);
-        char *s1 = strchr(buf, '|');
-        char *s2 = s1 ? strchr(s1 + 1, '|') : NULL;
-        if (s1) *s1 = '\0';
-        if (s2) *s2 = '\0';
-        wc_resolve_channel_prompt(buf,
-                                  s1 ? s1 + 1 : "",
-                                  s2 ? s2 + 1 : "");
-    }
+    if (argc < 3) return 2;
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

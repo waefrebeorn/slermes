@@ -3,10 +3,14 @@
   "subsystem": "gateway",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "wc_resolve_channel_skills",
+  "c_fn": "gw71_resolve_channel_skills_json",
   "py_module": "gateway/platforms/base.py",
   "py_fn": "resolve_channel_skills",
-  "extra_src": [],
+  "extra_src": [
+    "lib/libjson/json.c",
+    "src/gateway/platforms/base_adapter.c",
+    "src/hermes_cli/nous_account_ports.c"
+  ],
   "cflags": [
     "-I",
     "src",
@@ -16,16 +20,17 @@
     "lib/libjson"
   ],
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22636f6e6669675f6578747261223a207b226368616e6e656c5f736b696c6c5f62696e64696e6773223a205b7b226964223a20227031222c2022736b696c6c73223a205b22706172656e742d736b696c6c225d7d2c207b226964223a20226331222c2022736b696c6c73223a205b2261222c202262225d7d5d7d2c20226368616e6e656c5f6964223a20226331222c2022706172656e745f6964223a20227031227d\"}",
+    "{\"fx_hex\": \"7b22636f6e6669675f6578747261223a207b226368616e6e656c5f736b696c6c5f62696e64696e6773223a205b7b226964223a20226331222c2022736b696c6c223a20222020736f6c6f2020227d5d7d2c20226368616e6e656c5f6964223a20226331222c2022706172656e745f6964223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e6669675f6578747261223a207b226368616e6e656c5f736b696c6c5f62696e64696e6773223a205b7b226964223a20226331222c2022736b696c6c73223a205b22207820222c202278222c2022222c20372c202279225d7d5d7d2c20226368616e6e656c5f6964223a20226331222c2022706172656e745f6964223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e6669675f6578747261223a207b226368616e6e656c5f736b696c6c5f62696e64696e6773223a205b7b226964223a20226331222c2022736b696c6c73223a20222020227d2c207b226964223a20226331222c2022736b696c6c73223a205b227365636f6e64225d7d5d7d2c20226368616e6e656c5f6964223a20226331222c2022706172656e745f6964223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e6669675f6578747261223a207b226368616e6e656c5f736b696c6c5f62696e64696e6773223a205b5d7d2c20226368616e6e656c5f6964223a20226331222c2022706172656e745f6964223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22636f6e6669675f6578747261223a207b7d2c20226368616e6e656c5f6964223a20226331222c2022706172656e745f6964223a20227031227d\"}"
   ],
   "notes": "Channel skill binding resolution: drives the REAL src/gateway/platforms/platforms_base_helpers.c::gw_base__resolve_channel_skills (linked via extra_src; http/config symbols stubbed \u2014 off the traced path) against LIVE gateway/platforms/base.py::resolve_channel_skills. Coarse ladder: bindings-list guard, id-set guard, per-entry dict/id-match/skill-shape walk, name freshness walk. KNOWN DIVERGENCES (documented): LIVE strips/dedupes skill names and coerces non-string ids via str(); C does neither. An EMPTY skills list also diverges (LIVE folds [] to falsy -> returns None; C returns an empty list) \u2014 that input was dropped from the agreed sub-contract. Input '-' sentinel = absent channel/parent.",
-  "previous_classification": null,
-  "classification": "REAL_GAP",
-  "relabel_note": "C symbol exists but the harness is still gap_sentinel(), so the gate never calls it: the gate is fake, not the port.",
+  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new gw71_*_json fixture ports in src/gateway/platforms/base_adapter.c (hex-wrapped fixtures), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__gateway_platforms_base_py__resolve_channel_skills"
   ]
