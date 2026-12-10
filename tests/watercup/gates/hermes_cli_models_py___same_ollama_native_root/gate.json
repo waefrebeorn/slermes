@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_same_ollama_native_root",
+  "c_fn": "md93_same_ollama_root_json",
   "py_module": "hermes_cli/models_local.py",
   "py_fn": "_same_ollama_native_root",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226c656674223a2022687474703a2f2f6c6f63616c686f73743a31313433342f7631222c20227269676874223a2022687474703a2f2f6c6f63616c686f73743a3131343334227d\"}",
+    "{\"fx_hex\": \"7b226c656674223a2022687474703a2f2f6c6f63616c686f73743a31313433342f617069222c20227269676874223a20226c6f63616c686f73743a31313433342f76312f6d6f64656c73227d\"}",
+    "{\"fx_hex\": \"7b226c656674223a202268747470733a2f2f782e6578616d706c653a3434332f7631222c20227269676874223a202268747470733a2f2f782e6578616d706c652f7631227d\"}",
+    "{\"fx_hex\": \"7b226c656674223a2022687474703a2f2f612e6578616d706c652f7631222c20227269676874223a2022687474703a2f2f622e6578616d706c652f7631227d\"}",
+    "{\"fx_hex\": \"7b226c656674223a2022222c20227269676874223a2022687474703a2f2f78227d\"}",
+    "{\"fx_hex\": \"7b226c656674223a20223a3131343334222c20227269676874223a2022687474703a2f2f3132372e302e302e313a31313433342f7631227d\"}",
+    "{\"fx_hex\": \"7b226c656674223a2022687474703a2f2f782e6578616d706c653a6261642f7631222c20227269676874223a2022687474703a2f2f782e6578616d706c652f7631227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/models.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new md93_*_json fixture ports in src/hermes_cli/models.c (hex-wrapped fixtures; catalog/route/config seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "previous_relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
   "supersedes": [
     "port__hermes_cli_models_py___same_ollama_native_root"

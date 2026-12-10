@@ -3,25 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "models_normalize_openai_base_url",
+  "c_fn": "md93_normalize_openai_base_url_json",
   "py_module": "hermes_cli/models_local.py",
   "py_fn": "_normalize_openai_base_url",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22626173655f75726c223a20226c6f63616c686f73743a3131343334227d\"}",
+    "{\"fx_hex\": \"7b22626173655f75726c223a20223a31313433342f7631227d\"}",
+    "{\"fx_hex\": \"7b22626173655f75726c223a202268747470733a2f2f782f7631227d\"}",
+    "{\"fx_hex\": \"7b22626173655f75726c223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b22626173655f75726c223a2022227d\"}",
+    "{\"fx_hex\": \"7b22626173655f75726c223a202220206578616d706c652e636f6d2f6170692020227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/agent/logger.c",
-    "src/cli/paths.c",
-    "src/hermes_cli/fs_replace.c",
-    "src/hermes_cli/models_gaps.c",
-    "src/hermes_cli/models_helpers.c",
-    "src/hermes_cli/port_models_pure.c",
-    "src/hermes_cli/moa_pure_helpers.c"
+    "src/hermes_cli/models.c"
   ],
   "cflags": [
     "-I",
@@ -36,7 +31,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new md93_*_json fixture ports in src/hermes_cli/models.c (hex-wrapped fixtures; catalog/route/config seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "previous_classification": "STUB_GATE"
 }

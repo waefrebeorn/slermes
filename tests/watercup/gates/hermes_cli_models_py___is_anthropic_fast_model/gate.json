@@ -3,18 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "is_anthropic_fast_model",
+  "c_fn": "md93_is_anthropic_fast_json",
   "py_module": "hermes_cli/models.py",
   "py_fn": "_is_anthropic_fast_model",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a2022636c617564652d6f7075732d342d38227d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a2022616e7468726f7069632f636c617564652d6f7075732d352e35227d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a2022636c617564652d6f7075732d342d382d3230323630363031227d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a2022636c617564652d6f7075732d342d37227d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a20226f70656e61692f6770742d35227d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a2022636c617564652d6661626c652d352d32227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/hermes_cli/models.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +29,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way.",
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): new md93_*_json fixture ports in src/hermes_cli/models.c (hex-wrapped fixtures; catalog/route/config seams via fixture fields), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_models_py___is_anthropic_fast_model"
   ]

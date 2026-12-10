@@ -1004,3 +1004,389 @@ char *ms34_union_portal_free_json(const json_t *fx) { return ms34_union_result(f
 
 /* PoP: ms34_union_portal_paid_json @ hermes_cli/models.py:union_with_portal_paid_recommendations */
 char *ms34_union_portal_paid_json(const json_t *fx) { return ms34_union_result(fx); }
+
+/* ---- batch93: hermes_cli/models pure helpers ---- */
+
+static int md93_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *md93_strip_dup(const char *s) {
+    while (*s && md93_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && md93_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *md93_lower_dup(const char *s) {
+    char *out = strdup(s ? s : "");
+    if (!out) return strdup("");
+    for (size_t i = 0; out[i]; i++) {
+        if (out[i] >= 'A' && out[i] <= 'Z') out[i] = (char)(out[i] + 32);
+    }
+    return out;
+}
+
+static const char *md93_str_field(const json_t *fx, const char *key) {
+    const json_t *v = fx ? json_obj_get(fx, key) : NULL;
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : NULL;
+}
+
+/* PoP: md93_find_openrouter_slug_json @ hermes_cli/models.py:_find_openrouter_slug
+ * fx = {model_name:str, ids:[str]} (model_ids seam) */
+char *md93_find_openrouter_slug_json(const json_t *fx) {
+    const char *mn = md93_str_field(fx, "model_name");
+    char *tmp = md93_strip_dup(mn ? mn : "");
+    char *name_lower = md93_lower_dup(tmp);
+    free(tmp);
+    if (!name_lower[0]) { free(name_lower); return strdup("None"); }
+    const json_t *ids = json_obj_get(fx, "ids");
+    if (ids && ids->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ids->c.count; i++) {
+            const json_t *mid = ids->c.items[i];
+            if (!mid || mid->type != JSON_STRING || !mid->str_val) continue;
+            char *low = md93_lower_dup(mid->str_val);
+            int eq = strcmp(low, name_lower) == 0;
+            free(low);
+            if (eq) { free(name_lower); return strdup(mid->str_val); }
+        }
+        for (size_t i = 0; i < ids->c.count; i++) {
+            const json_t *mid = ids->c.items[i];
+            if (!mid || mid->type != JSON_STRING || !mid->str_val) continue;
+            const char *slash = strchr(mid->str_val, '/');
+            if (!slash) continue;
+            char *low = md93_lower_dup(slash + 1);
+            int eq = strcmp(low, name_lower) == 0;
+            free(low);
+            if (eq) { free(name_lower); return strdup(mid->str_val); }
+        }
+    }
+    free(name_lower);
+    return strdup("None");
+}
+
+static int md93_is_anthropic_fast(const char *model_id) {
+    char *tmp = md93_strip_dup(model_id ? model_id : "");
+    char *low = md93_lower_dup(tmp);
+    free(tmp);
+    /* split(":",1)[0] */
+    char *colon = strchr(low, ':');
+    if (colon) *colon = 0;
+    /* rsplit("/",1)[-1] */
+    char *slash = strrchr(low, '/');
+    const char *name_src = slash ? slash + 1 : low;
+    /* re.sub(r"(\d)\.(\d)", r"\1-\2", name) non-overlapping */
+    char buf[1024];
+    size_t bi = 0;
+    size_t nl = strlen(name_src);
+    for (size_t i = 0; i < nl && bi + 1 < sizeof buf;) {
+        if (i + 2 < nl + 1 && i + 2 <= nl - 1 + 1 && name_src[i] >= '0' && name_src[i] <= '9' &&
+            i + 1 < nl && name_src[i + 1] == '.' &&
+            i + 2 < nl && name_src[i + 2] >= '0' && name_src[i + 2] <= '9') {
+            buf[bi++] = name_src[i];
+            buf[bi++] = '-';
+            buf[bi++] = name_src[i + 2];
+            i += 3;
+        } else {
+            buf[bi++] = name_src[i++];
+        }
+    }
+    buf[bi] = 0;
+    /* re.sub(r"-\d{8}$", "", name) */
+    if (bi >= 9 && buf[bi - 9] == '-') {
+        int alldig = 1;
+        for (int k = 0; k < 8; k++) {
+            char c = buf[bi - 8 + k];
+            if (!(c >= '0' && c <= '9')) alldig = 0;
+        }
+        if (alldig) buf[bi - 9] = 0;
+    }
+    static const char *const fast_models[] = {
+        "claude-opus-4-8", "claude-opus-5", "claude-opus-5-5",
+        "claude-fable-5-2", "claude-mythos-5-2", NULL};
+    int hit = 0;
+    for (int i = 0; fast_models[i]; i++) if (strcmp(buf, fast_models[i]) == 0) hit = 1;
+    free(low);
+    return hit;
+}
+
+/* PoP: md93_is_anthropic_fast_json @ _is_anthropic_fast_model; fx = {model_id:str|null} */
+char *md93_is_anthropic_fast_json(const json_t *fx) {
+    return strdup(md93_is_anthropic_fast(md93_str_field(fx, "model_id")) ? "True" : "False");
+}
+
+static int md93_is_openai_fast(const char *model_id) {
+    char *tmp = md93_strip_dup(model_id ? model_id : "");
+    char *low = md93_lower_dup(tmp);
+    free(tmp);
+    /* _strip_vendor_prefix: split("/",1)[1] if "/" present */
+    const char *base_src = low;
+    char *slash = strchr(low, '/');
+    if (slash) base_src = slash + 1;
+    /* split(":")[0] */
+    char buf[1024];
+    size_t bl = strlen(base_src);
+    const char *colon = strchr(base_src, ':');
+    if (colon) bl = (size_t)(colon - base_src);
+    if (bl >= sizeof buf) bl = sizeof buf - 1;
+    memcpy(buf, base_src, bl);
+    buf[bl] = 0;
+    int hit = 0;
+    if (buf[0] && !strstr(buf, "codex")) {
+        static const char *const prefixes[] = {"gpt-", "o1", "o3", "o4", NULL};
+        for (int i = 0; prefixes[i]; i++) {
+            if (strncmp(buf, prefixes[i], strlen(prefixes[i])) == 0) hit = 1;
+        }
+    }
+    free(low);
+    return hit;
+}
+
+/* PoP: md93_model_supports_fast_json @ model_supports_fast_mode
+ * fx = {model_id:str|null, normalized_provider:str, bedrock_routes:[str],
+ *       bedrock_override:bool, grok:bool} (seams as fixture fields) */
+char *md93_model_supports_fast_json(const json_t *fx) {
+    const char *model_id = md93_str_field(fx, "model_id");
+    const json_t *routes = json_obj_get(fx, "bedrock_routes");
+    int in_routes = 0;
+    if (model_id && routes && routes->type == JSON_ARRAY) {
+        for (size_t i = 0; i < routes->c.count; i++) {
+            const json_t *r = routes->c.items[i];
+            if (r && r->type == JSON_STRING && r->str_val && strcmp(r->str_val, model_id) == 0) in_routes = 1;
+        }
+    }
+    if (in_routes) {
+        const char *np = md93_str_field(fx, "normalized_provider");
+        const json_t *ov = json_obj_get(fx, "bedrock_override");
+        int has_ov = ov && ov->type == JSON_BOOL && ov->bool_val;
+        return strdup((np && strcmp(np, "bedrock") == 0 && has_ov) ? "True" : "False");
+    }
+    if (md93_is_anthropic_fast(model_id)) return strdup("True");
+    if (md93_is_openai_fast(model_id)) return strdup("True");
+    const json_t *gv = json_obj_get(fx, "grok");
+    if (gv && gv->type == JSON_BOOL && gv->bool_val) return strdup("True");
+    return strdup("False");
+}
+
+/* PoP: md93_discovery_base_url_json @ _openai_discovery_base_url
+ * fx = {provider:str, env_openai:str, cfg_provider:str|null, cfg_base_url:str|null,
+ *       cfg_raises:bool} (normalize_provider seam = strip/lower/default) */
+char *md93_discovery_base_url_json(const json_t *fx) {
+    const char *env_raw = md93_str_field(fx, "env_openai");
+    char envbuf[2048];
+    snprintf(envbuf, sizeof envbuf, "%s", env_raw ? env_raw : "");
+    size_t el = strlen(envbuf);
+    while (el > 0 && envbuf[el - 1] == '/') envbuf[--el] = 0;
+    if (el > 0) return strdup(envbuf);
+    const json_t *rv = json_obj_get(fx, "cfg_raises");
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("https://api.openai.com/v1");
+    const char *cfg_provider = md93_str_field(fx, "cfg_provider");
+    char *cp_tmp = md93_strip_dup(cfg_provider ? cfg_provider : "");
+    char *cp_low = md93_lower_dup(cp_tmp);
+    free(cp_tmp);
+    /* normalize_provider seam: (x or "openrouter").strip().lower() */
+    const char *provider = md93_str_field(fx, "provider");
+    char *p_tmp = md93_strip_dup(provider ? provider : "");
+    char *p_low = md93_lower_dup(p_tmp);
+    free(p_tmp);
+    const char *norm_p = p_low[0] ? p_low : "openrouter";
+    /* cfg_provider passed through normalize the same way (already stripped/lowered) */
+    const char *norm_cp = cp_low[0] ? cp_low : "openrouter";
+    int same = strcmp(norm_p, norm_cp) == 0;
+    int cfg_is_openai = strcmp(cp_low, "openai") == 0 || strcmp(cp_low, "openai-api") == 0;
+    char *result = NULL;
+    if (cfg_is_openai && same) {
+        const char *cfg_url = md93_str_field(fx, "cfg_base_url");
+        char *u = md93_strip_dup(cfg_url ? cfg_url : "");
+        size_t ul = strlen(u);
+        while (ul > 0 && u[ul - 1] == '/') u[--ul] = 0;
+        if (ul > 0) result = u;
+        else free(u);
+    }
+    free(cp_low);
+    free(p_low);
+    return result ? result : strdup("https://api.openai.com/v1");
+}
+
+/* PoP: md93_normalize_openai_base_url_json @ hermes_cli/models_local.py:_normalize_openai_base_url
+ * fx = {base_url:str|null} */
+char *md93_normalize_openai_base_url_json(const json_t *fx) {
+    const char *v = md93_str_field(fx, "base_url");
+    char *stripped = md93_strip_dup(v ? v : "");
+    char *result;
+    if (stripped[0] == ':') {
+        result = (char *)malloc(strlen(stripped) + 20);
+        if (result) sprintf(result, "http://127.0.0.1%s", stripped);
+    } else if (stripped[0] && !strstr(stripped, "://")) {
+        result = (char *)malloc(strlen(stripped) + 8);
+        if (result) sprintf(result, "http://%s", stripped);
+    } else {
+        result = strdup(stripped);
+    }
+    free(stripped);
+    return result ? result : strdup("");
+}
+
+static char *md93_root_for_ollama(const char *base_url) {
+    char *s = md93_strip_dup(base_url ? base_url : "");
+    size_t len = strlen(s);
+    while (len > 0 && s[len - 1] == '/') s[--len] = 0;
+    char *root;
+    if (s[0] == ':') {
+        root = (char *)malloc(strlen(s) + 20);
+        if (root) sprintf(root, "http://127.0.0.1%s", s);
+    } else if (s[0] && !strstr(s, "://")) {
+        root = (char *)malloc(strlen(s) + 8);
+        if (root) sprintf(root, "http://%s", s);
+    } else {
+        root = strdup(s);
+    }
+    free(s);
+    if (!root) return strdup("");
+    static const char *const suffixes[] = {"/api/tags", "/v1/models", "/api", "/v1", NULL};
+    size_t rl = strlen(root);
+    for (int i = 0; suffixes[i]; i++) {
+        size_t sl = strlen(suffixes[i]);
+        if (rl >= sl && strcmp(root + rl - sl, suffixes[i]) == 0) {
+            root[rl - sl] = 0;
+            size_t nl = strlen(root);
+            while (nl > 0 && root[nl - 1] == '/') root[--nl] = 0;
+            break;
+        }
+    }
+    return root;
+}
+
+/* url_origin mirror: returns 0 ok, -1 on malformed port (ValueError) */
+static int md93_url_origin(const char *url, char *scheme_out, size_t scap,
+                           char *host_out, size_t hcap, long *port_out) {
+    scheme_out[0] = 0;
+    host_out[0] = 0;
+    *port_out = -1;
+    const char *sep = strstr(url, "://");
+    const char *auth = NULL;
+    if (sep) {
+        size_t sl = (size_t)(sep - url);
+        if (sl >= scap) sl = scap - 1;
+        memcpy(scheme_out, url, sl);
+        scheme_out[sl] = 0;
+        for (size_t i = 0; scheme_out[i]; i++) {
+            if (scheme_out[i] >= 'A' && scheme_out[i] <= 'Z') scheme_out[i] = (char)(scheme_out[i] + 32);
+        }
+        auth = sep + 3;
+    } else if (url[0] == '/' && url[1] == '/') {
+        auth = url + 2;
+    } else {
+        return 0;
+    }
+    const char *end = auth;
+    while (*end && *end != '/' && *end != '?' && *end != '#') end++;
+    const char *hostport = auth;
+    for (const char *p = auth; p < end; p++) if (*p == '@') hostport = p + 1;
+    const char *host_end = end;
+    const char *port_str = NULL;
+    size_t port_len = 0;
+    if (hostport < end && hostport[0] == '[') {
+        const char *close = NULL;
+        for (const char *p = hostport; p < end; p++) if (*p == ']') close = p;
+        if (!close) return -1;
+        size_t hl = (size_t)(close - (hostport + 1));
+        if (hl >= hcap) hl = hcap - 1;
+        memcpy(host_out, hostport + 1, hl);
+        host_out[hl] = 0;
+        if (close + 1 < end && close[1] == ':') {
+            port_str = close + 2;
+            port_len = (size_t)(end - port_str);
+        }
+    } else {
+        for (const char *p = hostport; p < end; p++) {
+            if (*p == ':') { host_end = p; port_str = p + 1; port_len = (size_t)(end - port_str); break; }
+        }
+        size_t hl = (size_t)(host_end - hostport);
+        if (hl >= hcap) hl = hcap - 1;
+        memcpy(host_out, hostport, hl);
+        host_out[hl] = 0;
+    }
+    for (size_t i = 0; host_out[i]; i++) {
+        if (host_out[i] >= 'A' && host_out[i] <= 'Z') host_out[i] = (char)(host_out[i] + 32);
+    }
+    size_t hl2 = strlen(host_out);
+    while (hl2 > 0 && host_out[hl2 - 1] == '.') host_out[--hl2] = 0;
+    if (port_str) {
+        if (port_len == 0) return -1;
+        long pv = 0;
+        for (size_t i = 0; i < port_len; i++) {
+            if (!(port_str[i] >= '0' && port_str[i] <= '9')) return -1;
+            pv = pv * 10 + (port_str[i] - '0');
+            if (pv > 65535) return -1;
+        }
+        *port_out = pv;
+    } else {
+        if (strcmp(scheme_out, "http") == 0) *port_out = 80;
+        else if (strcmp(scheme_out, "https") == 0) *port_out = 443;
+        else *port_out = -1;
+    }
+    return 0;
+}
+
+static void md93_url_path(const char *url, char *out, size_t cap) {
+    out[0] = 0;
+    const char *auth = NULL;
+    const char *sep = strstr(url, "://");
+    if (sep) auth = sep + 3;
+    else if (url[0] == '/' && url[1] == '/') auth = url + 2;
+    if (!auth) {
+        /* urlsplit path of a schemeless string is the string up to ?/# */
+        const char *end = url;
+        while (*end && *end != '?' && *end != '#') end++;
+        size_t len = (size_t)(end - url);
+        if (len >= cap) len = cap - 1;
+        memcpy(out, url, len);
+        out[len] = 0;
+        return;
+    }
+    const char *p = auth;
+    while (*p && *p != '/' && *p != '?' && *p != '#') p++;
+    if (*p != '/') return;
+    const char *end = p;
+    while (*end && *end != '?' && *end != '#') end++;
+    size_t len = (size_t)(end - p);
+    if (len >= cap) len = cap - 1;
+    memcpy(out, p, len);
+    out[len] = 0;
+}
+
+/* PoP: md93_same_ollama_root_json @ hermes_cli/models_local.py:_same_ollama_native_root
+ * fx = {left:str, right:str} */
+char *md93_same_ollama_root_json(const json_t *fx) {
+    char *lr0 = md93_root_for_ollama(md93_str_field(fx, "left"));
+    char *rr0 = md93_root_for_ollama(md93_str_field(fx, "right"));
+    size_t ll = strlen(lr0);
+    while (ll > 0 && lr0[ll - 1] == '/') lr0[--ll] = 0;
+    size_t rl = strlen(rr0);
+    while (rl > 0 && rr0[rl - 1] == '/') rr0[--rl] = 0;
+    int result = 0;
+    if (lr0[0] && rr0[0]) {
+        char ls[64], lh[512], rs[64], rh[512];
+        long lp = -1, rp = -1;
+        if (md93_url_origin(lr0, ls, sizeof ls, lh, sizeof lh, &lp) == 0 &&
+            md93_url_origin(rr0, rs, sizeof rs, rh, sizeof rh, &rp) == 0 &&
+            strcmp(ls, rs) == 0 && strcmp(lh, rh) == 0 && lp == rp) {
+            char lpath[1024], rpath[1024];
+            md93_url_path(lr0, lpath, sizeof lpath);
+            md93_url_path(rr0, rpath, sizeof rpath);
+            size_t pl = strlen(lpath);
+            while (pl > 0 && lpath[pl - 1] == '/') lpath[--pl] = 0;
+            size_t pr = strlen(rpath);
+            while (pr > 0 && rpath[pr - 1] == '/') rpath[--pr] = 0;
+            if (strcmp(lpath, rpath) == 0) result = 1;
+        }
+    }
+    free(lr0);
+    free(rr0);
+    return strdup(result ? "True" : "False");
+}
