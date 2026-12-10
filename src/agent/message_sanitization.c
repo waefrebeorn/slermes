@@ -34649,3 +34649,85 @@ char *cc337_prune_replay_json(const json_t *fx) {
     snprintf(out, 32, "%lld", pruned);
     return out;
 }
+
+/* ---- batch338: agent compressor retire-images ---- */
+
+static const char *cc338_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc338_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc338_bool_at(const json_t *fx, const char *key, size_t idx) {
+    const json_t *arr = json_obj_get(fx, key);
+    if (!arr || arr->type != JSON_ARRAY || idx >= arr->c.count) return 0;
+    const json_t *v = arr->c.items[idx];
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc338_retire_images_json @ _retire_stale_tool_result_images
+ * fx = {result:[...], keep_newest:int, spared:[int], has_images:[bool],
+ *       stripped:[any]} (has-images/strip seams) -> "<pruned>|<result dumps>" */
+char *cc338_retire_images_json(const json_t *fx) {
+    const json_t *result = json_obj_get(fx, "result");
+    if (!result || result->type != JSON_ARRAY) return strdup("0|[]");
+    const json_t *kv = json_obj_get(fx, "keep_newest");
+    long long keep_newest = (kv && kv->type == JSON_NUMBER) ? (long long)kv->num_val : 0;
+    if (keep_newest < 0) keep_newest = 0;
+    const json_t *spared = json_obj_get(fx, "spared");
+    const json_t *stripped = json_obj_get(fx, "stripped");
+    json_t *out_arr = json_array();
+    for (size_t i = 0; i < result->c.count; i++) {
+        const json_t *m = result->c.items[i];
+        json_array_append(out_arr,
+                          (m && m->type == JSON_OBJECT) ? json_object() : json_null());
+    }
+    long long seen = 0;
+    long long pruned = 0;
+    for (long long i = (long long)result->c.count - 1; i >= 0; i--) {
+        const json_t *msg = result->c.items[i];
+        if (!msg || msg->type != JSON_OBJECT) continue;
+        if (strcmp(cc338_str_or_empty(json_obj_get(msg, "role")), "tool") != 0) continue;
+        if (!cc338_bool_at(fx, "has_images", (size_t)i)) continue;
+        seen += 1;
+        int is_spared = 0;
+        if (spared && spared->type == JSON_ARRAY) {
+            for (size_t s = 0; s < spared->c.count; s++) {
+                const json_t *sv = spared->c.items[s];
+                if (sv && sv->type == JSON_NUMBER && (long long)sv->num_val == i) is_spared = 1;
+            }
+        }
+        if (seen <= keep_newest || is_spared) continue;
+        const json_t *nm = (stripped && stripped->type == JSON_ARRAY && (size_t)i < stripped->c.count)
+            ? stripped->c.items[i] : NULL;
+        if (nm && nm->type != JSON_NULL) {
+            out_arr->c.items[i] = nm;
+            pruned += 1;
+        }
+    }
+    /* materialize non-replaced slots from fx result (deep copy via render) */
+    for (size_t i = 0; i < result->c.count; i++) {
+        if (out_arr->c.items[i] && out_arr->c.items[i]->type == JSON_OBJECT &&
+            out_arr->c.items[i]->c.count == 0) {
+            char *r = cc338_render_any(result->c.items[i]);
+            json_t *copy = json_parse(r, NULL);
+            free(r);
+            if (copy) {
+                out_arr->c.items[i] = copy;
+            }
+        }
+    }
+    char *rr = cc338_render_any(out_arr);
+    char *out = (char *)malloc(strlen(rr) + 32);
+    if (!out) { free(rr); return strdup(""); }
+    sprintf(out, "%lld|%s", pruned, rr);
+    free(rr);
+    return out;
+}
