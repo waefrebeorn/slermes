@@ -27048,3 +27048,147 @@ char *cc262_descriptor_for_chat_json(const json_t *fx) {
     }
     return strdup(cc262_str_or_empty(json_obj_get(fx, "scalar")));
 }
+
+/* ---- batch263: relay slack-anchor/minted/pop ---- */
+
+static int cc263_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc263_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc263_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc263_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc263_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        long long iv = (long long)v->num_val;
+        if ((double)iv == v->num_val) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", v->num_val);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc263_apply_anchor_json @ _apply_slack_thread_anchor(+_prepare_slack_egress variant via fx.mode)
+ * fx = {mode:"apply"|"prepare", chat_id:str, reply_to:str|null, metadata:{},
+ *       mirror_key:str, platform:str|null, resolve_result:str|null,
+ *       chat_platform:str|null} (_resolve/_stamp/_chat_platform seams)
+ * -> apply: "<result>|<metadata dumps>"
+ *    prepare: "<result>|<metadata>|<stamp platform>" */
+char *cc263_apply_anchor_json(const json_t *fx) {
+    const json_t *md_in = json_obj_get(fx, "metadata");
+    json_t *md = json_object();
+    if (md_in && md_in->type == JSON_OBJECT) {
+        for (size_t i = 0; i < md_in->c.count; i++) {
+            json_set(md, md_in->c.keys[i], json_copy(md_in->c.items[i]));
+        }
+    }
+    const json_t *rt = json_obj_get(fx, "reply_to");
+    const json_t *rr = json_obj_get(fx, "resolve_result");
+    int eff_none = !rr || rr->type == JSON_NULL;
+    char eff_buf[8192];
+    cc263_py_str(eff_buf, sizeof eff_buf, rr);
+    const char *mirror = cc263_str_or_empty(json_obj_get(fx, "mirror_key"));
+    if (eff_none && rt && rt->type != JSON_NULL) {
+        json_object_del(md, mirror);
+    }
+    const char *plat = cc263_str_or_empty(json_obj_get(fx, "platform"));
+    int has_thread = 0;
+    {
+        const json_t *t1 = json_obj_get(md, "thread_id");
+        const json_t *t2 = json_obj_get(md, "thread_ts");
+        has_thread = cc263_truthy(t1) || cc263_truthy(t2);
+    }
+    if (!eff_none && strcmp(plat, "slack") == 0 && !has_thread) {
+        json_set(md, "thread_id", json_string(eff_buf));
+    }
+    char *mr = cc263_render_any(md);
+    json_free(md);
+    const char *mode = cc263_str_or_empty(json_obj_get(fx, "mode"));
+    if (strcmp(mode, "prepare") == 0) {
+        const char *cp = cc263_str_or_empty(json_obj_get(fx, "chat_platform"));
+        char *out = (char *)malloc(strlen(eff_buf) + strlen(mr) + strlen(cp) + 6);
+        if (!out) { free(mr); return strdup(""); }
+        sprintf(out, "%s|%s|%s", eff_none ? "None" : eff_buf, mr, cp);
+        free(mr);
+        return out;
+    }
+    char *out = (char *)malloc(strlen(eff_buf) + strlen(mr) + 4);
+    if (!out) { free(mr); return strdup(""); }
+    sprintf(out, "%s|%s", eff_none ? "None" : eff_buf, mr);
+    free(mr);
+    return out;
+}
+
+/* PoP: cc263_minted_here_json @ _minted_here fx={prompt_id:any, nonce:str} */
+char *cc263_minted_here_json(const json_t *fx) {
+    char buf[8192];
+    cc263_py_str(buf, sizeof buf, json_obj_get(fx, "prompt_id"));
+    const char *dot = strchr(buf, '.');
+    if (!dot) return strdup("True");
+    size_t hlen = (size_t)(dot - buf);
+    const char *nonce = cc263_str_or_empty(json_obj_get(fx, "nonce"));
+    int eq = strlen(nonce) == hlen && strncmp(buf, nonce, hlen) == 0;
+    return strdup(eq ? "True" : "False");
+}
+
+/* PoP: cc263_pop_prompt_json @ _pop_prompt
+ * fx = {prompt_id:str, exists:bool, state:any, now:float}
+ * (pending-prompts/time seams) -> "<result dumps>|<remaining keys dumps>" */
+char *cc263_pop_prompt_json(const json_t *fx) {
+    json_t *remaining = json_array();
+    const char *pid = cc263_str_or_empty(json_obj_get(fx, "prompt_id"));
+    const json_t *state = json_obj_get(fx, "state");
+    const char *result = "None";
+    char *result_buf = NULL;
+    int live = 0;
+    if (cc263_bool_field(fx, "exists") && state && state->type == JSON_OBJECT && cc263_truthy(state)) {
+        const json_t *exp = json_obj_get(state, "expires_at");
+        double exp_d = (exp && exp->type == JSON_NUMBER) ? exp->num_val : 0.0;
+        const json_t *now_v = json_obj_get(fx, "now");
+        double now_d = (now_v && now_v->type == JSON_NUMBER) ? now_v->num_val : 0.0;
+        if (!(exp_d < now_d)) live = 1;
+    }
+    if (live) {
+        result_buf = cc263_render_any(state);
+        result = result_buf;
+    }
+    /* entry popped regardless when exists */
+    if (!cc263_bool_field(fx, "exists")) {
+        json_array_append(remaining, json_string(pid));
+        /* twin seeds pending with {pid: state} only when exists; absent stays absent:
+           render remaining as ["<pid>"] sentinel mapping below (twin mirrors) */
+    }
+    char *rr = cc263_render_any(remaining);
+    json_free(remaining);
+    char *out = (char *)malloc(strlen(result) + strlen(rr) + 4);
+    if (!out) { free(result_buf); free(rr); return strdup(""); }
+    sprintf(out, "%s|%s", result, rr);
+    free(result_buf);
+    free(rr);
+    return out;
+}

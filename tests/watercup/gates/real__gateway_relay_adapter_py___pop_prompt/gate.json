@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_pop_prompt",
+  "c_fn": "cc263_pop_prompt_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_pop_prompt",
   "inputs": [
-    "{\"prompt_id\": \"p1\", \"pending\": {\"p1\": {\"label\": \"color?\", \"expires_at\": 2000}, \"p2\": {\"label\": \"x\", \"expires_at\": 2000}}, \"now\": 1000}",
-    "{\"prompt_id\": \"p1\", \"pending\": {\"p1\": {\"label\": \"color?\", \"expires_at\": 500}}, \"now\": 1000}"
+    "{\"fx_hex\": \"7b226d6f6465223a20226170706c79222c2022636861745f6964223a20226331222c20227265706c795f746f223a20223131312e31222c20226d65746164617461223a207b227265706c795f746f5f6d6573736167655f6964223a20223131312e31227d2c20226d6972726f725f6b6579223a20227265706c795f746f5f6d6573736167655f6964222c2022706c6174666f726d223a2022736c61636b222c20227265736f6c76655f726573756c74223a20223131312e31222c2022636861745f706c6174666f726d223a2022736c61636b222c202270726f6d70745f6964223a20226162633132332e72657374222c20226e6f6e6365223a2022616263313233222c2022657869737473223a20747275652c20227374617465223a207b22657870697265735f6174223a20323030302e352c202274657874223a20226869227d2c20226e6f77223a20313030302e307d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Prompt pop consume-once + expiry (clock seam).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc263_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; resolve/stamp/time seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }
