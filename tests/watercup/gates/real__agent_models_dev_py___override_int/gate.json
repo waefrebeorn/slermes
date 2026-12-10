@@ -3,14 +3,22 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_override_int",
+  "c_fn": "cc111_override_int_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_override_int",
   "inputs": [
-    "{\"override\": {\"context_window\": \"42\"}, \"key\": \"context_window\", \"expected\": \"42\"}"
+    "{\"fx_hex\": \"7b226f76657272696465223a207b22636f6e746578745f77696e646f77223a2031323334357d2c20226b6579223a2022636f6e746578745f77696e646f77227d\"}",
+    "{\"fx_hex\": \"7b226f76657272696465223a207b22636f6e746578745f77696e646f77223a202236373839227d2c20226b6579223a2022636f6e746578745f77696e646f77227d\"}",
+    "{\"fx_hex\": \"7b226f76657272696465223a207b22636f6e746578745f77696e646f77223a202220343220227d2c20226b6579223a2022636f6e746578745f77696e646f77227d\"}",
+    "{\"fx_hex\": \"7b226f76657272696465223a207b22636f6e746578745f77696e646f77223a2022315f303030227d2c20226b6579223a2022636f6e746578745f77696e646f77227d\"}",
+    "{\"fx_hex\": \"7b226f76657272696465223a207b22636f6e746578745f77696e646f77223a202d357d2c20226b6579223a2022636f6e746578745f77696e646f77227d\"}",
+    "{\"fx_hex\": \"7b226f76657272696465223a207b22636f6e746578745f77696e646f77223a2022616263227d2c20226b6579223a2022636f6e746578745f77696e646f77227d\"}",
+    "{\"fx_hex\": \"7b226f76657272696465223a207b22636f6e746578745f77696e646f77223a20342e397d2c20226b6579223a2022636f6e746578745f77696e646f77227d\"}",
+    "{\"fx_hex\": \"7b226f76657272696465223a207b7d2c20226b6579223a2022636f6e746578745f77696e646f77227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +30,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Override int coerce arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc111_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; alias/provider-map seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Override int coerce arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

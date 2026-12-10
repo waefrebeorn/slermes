@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_parse_provider_info",
+  "c_fn": "cc111_parse_provider_info_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_parse_provider_info",
   "inputs": [
-    "{\"provider_id\": \"p1\", \"raw\": {\"name\": \"Prov\", \"models\": {\"a\": {}, \"b\": {}}}, \"expected\": \"p1|Prov|2\"}"
+    "{\"fx_hex\": \"7b2270726f76696465725f6964223a20226f70656e6169222c2022726177223a207b226e616d65223a20224f70656e4149222c2022656e76223a205b224f50454e41495f4150495f4b4559225d2c2022617069223a202268747470733a2f2f6170692e6f70656e61692e636f6d222c2022646f63223a202268747470733a2f2f646f63222c20226d6f64656c73223a207b2261223a207b7d2c202262223a207b7d7d7d7d\"}",
+    "{\"fx_hex\": \"7b2270726f76696465725f6964223a202262617265222c2022726177223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Parse provider info fields arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc111_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; alias/provider-map seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Parse provider info fields arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

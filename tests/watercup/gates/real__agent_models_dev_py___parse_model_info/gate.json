@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_parse_model_info",
+  "c_fn": "cc111_parse_model_info_json",
   "py_module": "agent/models_dev.py",
   "py_fn": "_parse_model_info",
   "inputs": [
-    "{\"model_id\": \"m1\", \"raw\": {\"name\": \"Model One\", \"limit\": {\"context\": 100}}, \"provider_id\": \"p1\", \"expected\": \"m1|Model One|100\"}"
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a20226770742d35222c2022726177223a207b226e616d65223a20224750542d35222c202266616d696c79223a2022677074222c2022726561736f6e696e67223a20747275652c2022746f6f6c5f63616c6c223a20747275652c20226174746163686d656e74223a2066616c73652c202274656d7065726174757265223a20747275652c2022737472756374757265645f6f7574707574223a20312c20226c696d6974223a207b22636f6e74657874223a203430303030302c20226f7574707574223a203132383030302c2022696e707574223a203230303030307d2c2022636f7374223a207b22696e707574223a20302e352c20226f7574707574223a20312e352c202263616368655f72656164223a20302e32357d2c20226d6f64616c6974696573223a207b22696e707574223a205b2274657874222c2022696d616765225d2c20226f7574707574223a205b2274657874225d7d2c20226b6e6f776c65646765223a2022323032342d31302d3031222c202272656c656173655f64617465223a2022323032352d30312d3031222c2022737461747573223a2022616374697665222c2022696e7465726c6561766564223a20747275657d2c202270726f76696465725f6964223a20226f70656e6169227d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a2022626172652d31222c2022726177223a207b22636f7374223a207b22696e707574223a20302e32352c20226f7574707574223a20302e37357d7d2c202270726f76696465725f6964223a2022637573746f6d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Parse model info fields arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc111_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; alias/provider-map seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Parse model info fields arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

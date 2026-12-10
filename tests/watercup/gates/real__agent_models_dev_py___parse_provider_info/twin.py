@@ -1,26 +1,24 @@
-"""twin for agent/models_dev.py:_parse_provider_info."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch111:_parse_provider_info.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_parse_provider_info"
-    C_FN = "_parse_provider_info"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_parse_provider_info'
+    C_FN = 'cc111_parse_provider_info_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        r = self._fn(fx.get("provider_id") or "p1", fx.get("raw") or {"name": "Prov", "models": {"a": {}, "b": {}}})
-        return "%s|%s|%s" % (getattr(r, "id", "?"), getattr(r, "name", "?"), getattr(r, "model_count", "?"))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy
+        import dataclasses as _dc
+        import json as _j
+        _info = mod._parse_provider_info(fx.get('provider_id') or '', _copy.deepcopy(fx.get('raw') or {}))
+        return _j.dumps(_dc.asdict(_info), sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

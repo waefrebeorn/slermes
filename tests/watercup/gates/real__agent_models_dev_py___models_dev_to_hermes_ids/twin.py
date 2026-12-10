@@ -1,33 +1,32 @@
-"""twin for agent/models_dev.py:_models_dev_to_hermes_ids."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch111:_models_dev_to_hermes_ids.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/models_dev.py"
-    PY_FN = "_models_dev_to_hermes_ids"
-    C_FN = "_models_dev_to_hermes_ids"
+    PY_MODULE = 'agent/models_dev.py'
+    PY_FN = '_models_dev_to_hermes_ids'
+    C_FN = 'cc111_to_hermes_ids_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_pids = getattr(mod, "_profile_models_dev_ids", None)
+        import json as _j
+        _op = mod.PROVIDER_TO_MODELS_DEV
+        _of = mod._profile_models_dev_ids
+        mod.PROVIDER_TO_MODELS_DEV = dict(fx.get('provider_map') or {})
+        mod._profile_models_dev_ids = lambda: dict(fx.get('profiles') or {})
+        _os = mod._MODELS_DEV_TO_PROVIDER
+        mod._MODELS_DEV_TO_PROVIDER = None
         try:
-            if saved_pids is not None:
-                mod._profile_models_dev_ids = lambda: fx.get("profile_ids") or {}
-            return ",".join(str(x) for x in self._fn(fx.get("mdev_id") or "openai"))
+            return _j.dumps(mod._models_dev_to_hermes_ids(fx.get('mdev_id') or ''), sort_keys=True)
         finally:
-            if saved_pids is not None:
-                mod._profile_models_dev_ids = saved_pids
+            mod.PROVIDER_TO_MODELS_DEV = _op
+            mod._profile_models_dev_ids = _of
+            mod._MODELS_DEV_TO_PROVIDER = _os
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

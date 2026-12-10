@@ -2926,3 +2926,287 @@ char *cc110_emit_inline_diff_json(const json_t *fx) {
     free(body);
     return out;
 }
+
+/* ---- batch111: models_dev parsers ---- */
+
+static int cc111_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc111_extract_limit(const json_t *entry, const char *key, long long *out) {
+    const json_t *limit = (entry && entry->type == JSON_OBJECT) ? json_obj_get(entry, "limit") : NULL;
+    const json_t *value = (limit && limit->type == JSON_OBJECT) ? json_obj_get(limit, key) : NULL;
+    if (value && value->type == JSON_NUMBER && value->num_val > 0) {
+        *out = (long long)value->num_val;
+        return 1;
+    }
+    if (value && value->type == JSON_BOOL) {
+        /* bool is an int subclass in python: int(True)==1 > 0 */
+        if (value->bool_val) { *out = 1; return 1; }
+    }
+    return 0;
+}
+
+static char *cc111_render_int_or_none(int has, long long v) {
+    char buf[32];
+    if (!has) return strdup("None");
+    snprintf(buf, sizeof buf, "%lld", v);
+    return strdup(buf);
+}
+
+/* PoP: cc111_extract_context_json @ _extract_context; fx = {entry:any} */
+char *cc111_extract_context_json(const json_t *fx) {
+    long long v = 0;
+    int has = cc111_extract_limit(json_obj_get(fx, "entry"), "context", &v);
+    return cc111_render_int_or_none(has, v);
+}
+
+/* PoP: cc111_override_int_json @ _override_int; fx = {override:{...}, key:str}
+ * (warn-once logger side effect not rendered) */
+char *cc111_override_int_json(const json_t *fx) {
+    const json_t *override = json_obj_get(fx, "override");
+    const json_t *key_v = json_obj_get(fx, "key");
+    const char *key = (key_v && key_v->type == JSON_STRING && key_v->str_val) ? key_v->str_val : "";
+    const json_t *raw = (override && override->type == JSON_OBJECT) ? json_obj_get(override, key) : NULL;
+    if (!raw || raw->type == JSON_NULL) return strdup("None");
+    long long value = 0;
+    int ok = 0;
+    if (raw->type == JSON_BOOL) {
+        value = raw->bool_val ? 1 : 0;
+        ok = 1;
+    } else if (raw->type == JSON_NUMBER) {
+        double d = raw->num_val;
+        if (d == d && d > -9.0e18 && d < 9.0e18) { value = (long long)d; ok = 1; }
+    } else if (raw->type == JSON_STRING && raw->str_val) {
+        /* python int(str): strip ws, optional sign, digits (single _ between digits) */
+        const char *s = raw->str_val;
+        while (*s == ' ' || *s == 9 || *s == 10 || *s == 13 || *s == 11 || *s == 12) s++;
+        const char *end = s + strlen(s);
+        while (end > s && (end[-1] == ' ' || end[-1] == 9 || end[-1] == 10 || end[-1] == 13 || end[-1] == 11 || end[-1] == 12)) end--;
+        int neg = 0;
+        if (s < end && (*s == '+' || *s == '-')) { neg = (*s == '-'); s++; }
+        long long acc = 0;
+        int any = 0, bad = 0, prev_us = 0;
+        for (const char *p = s; p < end; p++) {
+            if (*p >= '0' && *p <= '9') {
+                acc = acc * 10 + (*p - '0');
+                any = 1;
+                prev_us = 0;
+            } else if (*p == '_' && any && !prev_us) {
+                prev_us = 1;
+            } else {
+                bad = 1;
+                break;
+            }
+        }
+        if (any && !bad && !prev_us) { value = neg ? -acc : acc; ok = 1; }
+    }
+    if (ok && value > 0) return cc111_render_int_or_none(1, value);
+    return strdup("None");
+}
+
+static int cc111_ascii_ieq(const char *a, const char *b) {
+    if (!a || !b) return 0;
+    while (*a && *b) {
+        char ca = *a, cb = *b;
+        if (ca >= 'A' && ca <= 'Z') ca += 32;
+        if (cb >= 'A' && cb <= 'Z') cb += 32;
+        if (ca != cb) return 0;
+        a++; b++;
+    }
+    return *a == 0 && *b == 0;
+}
+
+static const json_t *cc111_find_in_names(const json_t *models, const char *model) {
+    const char *suffixes[3];
+    char buf1[1024], buf2[1024];
+    snprintf(buf1, sizeof buf1, "%s:cloud", model);
+    snprintf(buf2, sizeof buf2, "%s-cloud", model);
+    suffixes[0] = model;
+    suffixes[1] = buf1;
+    suffixes[2] = buf2;
+    if (!models || models->type != JSON_OBJECT) return NULL;
+    for (int s = 0; s < 3; s++) {
+        const char *name = suffixes[s];
+        const json_t *e = json_obj_get(models, name);
+        if (e && e->type == JSON_OBJECT) return e;
+        for (size_t i = 0; i < models->c.count; i++) {
+            const json_t *mdata = models->c.items[i];
+            if (mdata && mdata->type == JSON_OBJECT && cc111_ascii_ieq(models->c.keys[i], name)) {
+                return mdata;
+            }
+        }
+    }
+    return NULL;
+}
+
+/* PoP: cc111_find_model_entry_json @ _find_model_entry
+ * fx = {models:{...}, model:str, provider:str, aliases:[str]} (alias seam) */
+char *cc111_find_model_entry_json(const json_t *fx) {
+    const json_t *models = json_obj_get(fx, "models");
+    const json_t *mv = json_obj_get(fx, "model");
+    const char *model = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    const json_t *found = cc111_find_in_names(models, model);
+    if (!found) {
+        const json_t *aliases = json_obj_get(fx, "aliases");
+        if (aliases && aliases->type == JSON_ARRAY) {
+            for (size_t i = 0; i < aliases->c.count && !found; i++) {
+                const json_t *av = aliases->c.items[i];
+                if (av && av->type == JSON_STRING && av->str_val) {
+                    found = cc111_find_in_names(models, av->str_val);
+                }
+            }
+        }
+    }
+    if (!found) return strdup("None");
+    ms96_render_sorted(out, 65536, &pos, found);
+    return out;
+}
+
+/* PoP: cc111_to_hermes_ids_json @ _models_dev_to_hermes_ids
+ * fx = {mdev_id:str, provider_map:{hermes:mdev}, profiles:{name:mdev}} */
+char *cc111_to_hermes_ids_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "mdev_id");
+    const char *mdev_id = (mv && mv->type == JSON_STRING && mv->str_val) ? mv->str_val : "";
+    json_t *arr = json_array();
+    const json_t *pmap = json_obj_get(fx, "provider_map");
+    if (pmap && pmap->type == JSON_OBJECT) {
+        for (size_t i = 0; i < pmap->c.count; i++) {
+            const json_t *mapped = pmap->c.items[i];
+            if (mapped && mapped->type == JSON_STRING && mapped->str_val &&
+                strcmp(mapped->str_val, mdev_id) == 0) {
+                json_append(arr, json_string(pmap->c.keys[i]));
+            }
+        }
+    }
+    const json_t *profiles = json_obj_get(fx, "profiles");
+    if (profiles && profiles->type == JSON_OBJECT) {
+        for (size_t i = 0; i < profiles->c.count; i++) {
+            const json_t *mapped = profiles->c.items[i];
+            if (mapped && mapped->type == JSON_STRING && mapped->str_val &&
+                strcmp(mapped->str_val, mdev_id) == 0) {
+                json_append(arr, json_string(profiles->c.keys[i]));
+            }
+        }
+    }
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("[]");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, arr);
+    json_free(arr);
+    return out;
+}
+
+static const char *cc111_raw_str_or(const json_t *raw, const char *key, const char *fallback) {
+    const json_t *v = (raw && raw->type == JSON_OBJECT) ? json_obj_get(raw, key) : NULL;
+    if (v && v->type == JSON_STRING && v->str_val && v->str_val[0]) return v->str_val;
+    return fallback;
+}
+
+static double cc111_cost_float(const json_t *cost, const char *key) {
+    const json_t *v = (cost && cost->type == JSON_OBJECT) ? json_obj_get(cost, key) : NULL;
+    if (v && v->type == JSON_NUMBER && v->num_val != 0.0) return v->num_val;
+    if (v && v->type == JSON_BOOL && v->bool_val) return 1.0;
+    if (v && v->type == JSON_STRING && v->str_val && v->str_val[0]) return strtod(v->str_val, NULL);
+    return 0.0;
+}
+
+/* PoP: cc111_parse_model_info_json @ _parse_model_info
+ * fx = {model_id:str, raw:{...}, provider_id:str} -> sorted field dict */
+char *cc111_parse_model_info_json(const json_t *fx) {
+    const json_t *mid_v = json_obj_get(fx, "model_id");
+    const char *model_id = (mid_v && mid_v->type == JSON_STRING && mid_v->str_val) ? mid_v->str_val : "";
+    const json_t *pid_v = json_obj_get(fx, "provider_id");
+    const char *provider_id = (pid_v && pid_v->type == JSON_STRING && pid_v->str_val) ? pid_v->str_val : "";
+    const json_t *raw = json_obj_get(fx, "raw");
+    const json_t *cost = (raw && raw->type == JSON_OBJECT) ? json_obj_get(raw, "cost") : NULL;
+    if (!cost || cost->type != JSON_OBJECT) cost = NULL;
+    const json_t *modalities = (raw && raw->type == JSON_OBJECT) ? json_obj_get(raw, "modalities") : NULL;
+    if (!modalities || modalities->type != JSON_OBJECT) modalities = NULL;
+    json_t *info = json_object();
+    json_set(info, "id", json_string(model_id));
+    json_set(info, "name", json_string(cc111_raw_str_or(raw, "name", model_id)));
+    json_set(info, "family", json_string(cc111_raw_str_or(raw, "family", "")));
+    json_set(info, "provider_id", json_string(provider_id));
+    static const char *const boolkeys[] = {"reasoning", "tool_call", "attachment", "temperature", "structured_output", "open_weights", NULL};
+    for (int i = 0; boolkeys[i]; i++) {
+        const json_t *v = (raw && raw->type == JSON_OBJECT) ? json_obj_get(raw, boolkeys[i]) : NULL;
+        json_set(info, boolkeys[i], json_bool(cc111_truthy(v)));
+    }
+    static const char *const modkeys[2] = {"input_modalities", "output_modalities"};
+    static const char *const modsrc[2] = {"input", "output"};
+    for (int i = 0; i < 2; i++) {
+        const json_t *mods = modalities ? json_obj_get(modalities, modsrc[i]) : NULL;
+        json_t *list = json_array();
+        if (cc111_truthy(mods) && mods->type == JSON_ARRAY) {
+            for (size_t k = 0; k < mods->c.count; k++) json_append(list, json_copy(mods->c.items[k]));
+        }
+        json_set(info, modkeys[i], list);
+    }
+    long long lv = 0;
+    json_set(info, "context_window", json_number(cc111_extract_limit(raw, "context", &lv) ? (double)lv : 0.0));
+    json_set(info, "max_output", json_number(cc111_extract_limit(raw, "output", &lv) ? (double)lv : 0.0));
+    if (cc111_extract_limit(raw, "input", &lv)) json_set(info, "max_input", json_number((double)lv));
+    else json_set(info, "max_input", json_null());
+    json_set(info, "cost_input", json_number(cc111_cost_float(cost, "input")));
+    json_set(info, "cost_output", json_number(cc111_cost_float(cost, "output")));
+    const json_t *cr = cost ? json_obj_get(cost, "cache_read") : NULL;
+    if (cr && cr->type != JSON_NULL) json_set(info, "cost_cache_read", json_number(cc111_cost_float(cost, "cache_read")));
+    else json_set(info, "cost_cache_read", json_null());
+    const json_t *cw = cost ? json_obj_get(cost, "cache_write") : NULL;
+    if (cw && cw->type != JSON_NULL) json_set(info, "cost_cache_write", json_number(cc111_cost_float(cost, "cache_write")));
+    else json_set(info, "cost_cache_write", json_null());
+    json_set(info, "knowledge_cutoff", json_string(cc111_raw_str_or(raw, "knowledge", "")));
+    json_set(info, "release_date", json_string(cc111_raw_str_or(raw, "release_date", "")));
+    json_set(info, "status", json_string(cc111_raw_str_or(raw, "status", "")));
+    const json_t *interleaved = (raw && raw->type == JSON_OBJECT) ? json_obj_get(raw, "interleaved") : NULL;
+    json_set(info, "interleaved", interleaved ? json_copy(interleaved) : json_bool(0));
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("{}");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, info);
+    json_free(info);
+    return out;
+}
+
+/* PoP: cc111_parse_provider_info_json @ _parse_provider_info
+ * fx = {provider_id:str, raw:{...}} -> sorted field dict */
+char *cc111_parse_provider_info_json(const json_t *fx) {
+    const json_t *pid_v = json_obj_get(fx, "provider_id");
+    const char *provider_id = (pid_v && pid_v->type == JSON_STRING && pid_v->str_val) ? pid_v->str_val : "";
+    const json_t *raw = json_obj_get(fx, "raw");
+    json_t *info = json_object();
+    json_set(info, "id", json_string(provider_id));
+    json_set(info, "name", json_string(cc111_raw_str_or(raw, "name", provider_id)));
+    json_t *env_list = json_array();
+    const json_t *env = (raw && raw->type == JSON_OBJECT) ? json_obj_get(raw, "env") : NULL;
+    if (cc111_truthy(env) && env->type == JSON_ARRAY) {
+        for (size_t k = 0; k < env->c.count; k++) json_append(env_list, json_copy(env->c.items[k]));
+    }
+    json_set(info, "env", env_list);
+    json_set(info, "api", json_string(cc111_raw_str_or(raw, "api", "")));
+    json_set(info, "doc", json_string(cc111_raw_str_or(raw, "doc", "")));
+    const json_t *models = (raw && raw->type == JSON_OBJECT) ? json_obj_get(raw, "models") : NULL;
+    long long mcount = 0;
+    if (cc111_truthy(models) && models->type == JSON_OBJECT) mcount = (long long)models->c.count;
+    json_set(info, "model_count", json_number((double)mcount));
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("{}");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, info);
+    json_free(info);
+    return out;
+}
