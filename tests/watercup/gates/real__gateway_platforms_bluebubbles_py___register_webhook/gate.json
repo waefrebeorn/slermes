@@ -26,11 +26,11 @@
     "-I",
     "src"
   ],
-  "classification": "DEAD_PATH",
-  "previous_classification": "REAL_GAP",
+  "classification": "STUB_GATE",
+  "previous_classification": "DEAD_PATH",
   "dead_python_path": "gateway/platforms/bluebubbles.py",
-  "relabel_note": "python module gateway/platforms/bluebubbles.py does not import, so _register_webhook can never be reached; the gate is a dead path, not a port gap",
-  "previous_relabel_note": "py_module does not exist in the Python payload (verified by filesystem check and by the runner raising FileNotFoundError). The feature was removed or moved out of the package, so there is no Python left to match: this gate cannot pass and must not be counted as ported.",
+  "relabel_note": "STUB_GATE (measured 2026-12-10 tier-1/2 batch): live target verified in v1.0.0 quarry; wc_fast verdict GATE DEFECT - tier-4 rewiring required.",
+  "previous_relabel_note": "python module gateway/platforms/bluebubbles.py does not import, so _register_webhook can never be reached; the gate is a dead path, not a port gap",
   "supersedes": [
     "gateway_platforms_bluebubbles_py___register_webhook"
   ]
