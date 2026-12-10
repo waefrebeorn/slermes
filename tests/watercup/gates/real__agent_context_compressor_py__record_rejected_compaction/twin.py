@@ -1,32 +1,30 @@
-"""twin for agent/context_compressor.py:record_rejected_compaction."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch357:record_rejected_compaction.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/context_compressor.py"
-    PY_FN = "record_rejected_compaction"
-    C_FN = "record_rejected_compaction"
+    PY_MODULE = 'agent/context_compressor.py'
+    PY_FN = 'record_rejected_compaction'
+    C_FN = 'cc357_record_rejected_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        obj = object.__new__(mod.ContextCompressor)
-        obj._ineffective_compression_count = int(fx.get("before") or 1)
-        obj.quiet_mode = True
-        obj._structural_no_op_backoff_until = 0.0
-        obj._anti_thrash_recovery_deadline = None
-        obj.record_rejected_compaction()
-        return str(obj._ineffective_compression_count)
+        import json as _j
+        _calls = []
+        class _Self(mod.ContextCompressor):
+            def _record_ineffective_compression_verdict(self, count):
+                _calls.append(['record_verdict', str(count)])
+                self._ineffective_compression_count = count
+        _self = _Self.__new__(_Self)
+        _self._ineffective_compression_count = int(fx.get('ineffective') or 0)
+        _self.quiet_mode = True
+        _self.record_rejected_compaction()
+        return f"{_self._ineffective_compression_count}|{_j.dumps(_calls)}"
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -35747,3 +35747,117 @@ char *cc356_resolve_threshold_json(const json_t *fx) {
     cc356_float_str(out, 64, r);
     return out;
 }
+
+/* ---- batch357: agent compressor recorders ---- */
+
+static int cc357_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc357_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc357_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc357_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc357_record_completed_json @ record_completed_compaction
+ * fx = {used_fallback:bool, feasibility_skip:bool,
+ *       structural_until:float, streak:int} (persist/reset seams)
+ * -> "<calls>|<streak>|<structural>|<verify>" */
+char *cc357_record_completed_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const json_t *sv = json_obj_get(fx, "streak");
+    long long streak = (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : 0;
+    double structural = 0.0;
+    if (!cc357_bool_field(fx, "feasibility_skip")) {
+        if (cc357_bool_field(fx, "used_fallback")) {
+            streak += 1;
+        } else if (streak) {
+            streak = 0;
+        }
+        json_t *c0 = json_array();
+        json_array_append(c0, json_string("persist_fallback_streak"));
+        json_array_append(calls, c0);
+        json_t *c1 = json_array();
+        json_array_append(c1, json_string("reset_overload_aborts"));
+        json_array_append(calls, c1);
+    }
+    char *cr = cc357_render_any(calls);
+    json_free(calls);
+    char nb[64];
+    cc357_float_str(nb, sizeof nb, structural);
+    char *out = (char *)malloc(strlen(cr) + strlen(nb) + 40);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%s|%lld|%s|True", cr, streak, nb);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc357_record_rejected_json @ record_rejected_compaction
+ * fx = {ineffective:int} (verdict seam) -> "<count after>|<calls>" */
+char *cc357_record_rejected_json(const json_t *fx) {
+    const json_t *iv = json_obj_get(fx, "ineffective");
+    long long cur = (iv && iv->type == JSON_NUMBER) ? (long long)iv->num_val : 0;
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    char nb[32];
+    snprintf(nb, sizeof nb, "%lld", cur + 1);
+    json_array_append(c, json_string("record_verdict"));
+    json_array_append(c, json_string(nb));
+    json_array_append(calls, c);
+    char *cr = cc357_render_any(calls);
+    json_free(calls);
+    char *out = (char *)malloc(strlen(cr) + 24);
+    if (!out) { free(cr); return strdup(""); }
+    sprintf(out, "%lld|%s", cur + 1, cr);
+    free(cr);
+    return out;
+}
+
+/* PoP: cc357_record_timeout_json @ record_timeout_failure
+ * fx = {error:str, failure_kind:str, tail_mode:str|null,
+ *       ladder_secs:float, idle_secs:float, idle_raises:bool}
+ * (ladder/idle/record seams) -> "<secs>|<stamped>" */
+char *cc357_record_timeout_json(const json_t *fx) {
+    const json_t *lv = json_obj_get(fx, "ladder_secs");
+    const json_t *iv = json_obj_get(fx, "idle_secs");
+    double secs = (lv && lv->type == JSON_NUMBER) ? lv->num_val : 0;
+    if (!cc357_bool_field(fx, "idle_raises")) {
+        double idle = (iv && iv->type == JSON_NUMBER) ? iv->num_val : 0;
+        if (idle > secs) secs = idle;
+    }
+    const char *kind_raw = cc357_str_or_empty(json_obj_get(fx, "failure_kind"));
+    const char *kind = kind_raw[0] ? kind_raw : "timeout";
+    const char *tm_raw = cc357_str_or_empty(json_obj_get(fx, "tail_mode"));
+    const char *tm = tm_raw[0] ? tm_raw : "unknown";
+    const char *err = cc357_str_or_empty(json_obj_get(fx, "error"));
+    char nb[64];
+    cc357_float_str(nb, sizeof nb, secs);
+    size_t cap = strlen(nb) + strlen(kind) + strlen(tm) + strlen(err) + 64;
+    char *out = (char *)malloc(cap);
+    if (!out) return strdup("");
+    snprintf(out, cap, "%s|backoff:%s:strategy=%s: %s", nb, kind, tm, err);
+    return out;
+}
