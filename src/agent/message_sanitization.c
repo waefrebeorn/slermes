@@ -29005,3 +29005,159 @@ char *cc275_curator_recent_json(const json_t *fx) {
     free(saved_buf);
     return out;
 }
+
+/* ---- batch276: update_cmd_maint verified/restore/version ---- */
+
+static int cc276_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc276_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc276_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static int cc276_is_hex32(const char *aid) {
+    if (strlen(aid) != 32) return 0;
+    for (int i = 0; i < 32; i++) {
+        char c = aid[i];
+        if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return 0;
+    }
+    return 1;
+}
+
+static void cc276_append_completion_prints(const json_t *fx, json_t *prints, const char *message) {
+    char *buf = (char *)malloc(strlen(message) + strlen(cc276_str_or_empty(json_obj_get(fx, "suffix"))) + 4);
+    if (!buf) return;
+    sprintf(buf, "%s%s", message, cc276_str_or_empty(json_obj_get(fx, "suffix")));
+    json_array_append(prints, json_string(buf));
+    free(buf);
+    const char *aid = cc276_str_or_empty(json_obj_get(fx, "action_id"));
+    const json_t *av = json_obj_get(fx, "action_id");
+    if (av && av->type == JSON_STRING && cc276_is_hex32(aid)) {
+        buf = (char *)malloc(strlen(aid) + 40);
+        if (buf) {
+            sprintf(buf, "=== hermes-update completed %s ===", aid);
+            json_array_append(prints, json_string(buf));
+            free(buf);
+        }
+    }
+}
+
+/* PoP: cc276_verified_completion_json @ _print_verified_update_completion
+ * fx = {message:str, probe_ok:bool, probe_info_present:bool, sqlite_version:str,
+ *       is_windows:bool, suffix:str, action_id:str|null}
+ * (probe/completion seams) -> "<True/False>|<prints dumps>|<logs dumps>" */
+char *cc276_verified_completion_json(const json_t *fx) {
+    json_t *prints = json_array();
+    json_t *logs = json_array();
+    const char *message = cc276_str_or_empty(json_obj_get(fx, "message"));
+    const char *result = "False";
+    int starts_check = message[0] == '\xe2' && (unsigned char)message[1] == 0x9c && (unsigned char)message[2] == 0x93;
+    if (!starts_check) {
+        cc276_append_completion_prints(fx, prints, message);
+        result = "False";
+    } else {
+        int info_present = cc276_bool_field(fx, "probe_info_present");
+        int ok = cc276_bool_field(fx, "probe_ok");
+        if (!info_present) {
+            json_t *lg = json_array();
+            json_array_append(lg, json_string("Post-update SQLite runtime probe unavailable; not blocking"));
+            json_array_append(logs, lg);
+        }
+        if (!info_present || ok) {
+            cc276_append_completion_prints(fx, prints, message);
+            result = "True";
+        } else {
+            json_array_append(prints, json_string(""));
+            const char *ver = cc276_str_or_empty(json_obj_get(fx, "sqlite_version"));
+            char *buf = (char *)malloc(strlen(ver) + 256);
+            if (buf) {
+                sprintf(buf, "\xe2\x9a\xa0 Update partially complete \xe2\x80\x94 your Python's SQLite (%s) has a known corruption bug. Hermes works, but sessions could be damaged.", ver);
+                json_array_append(prints, json_string(buf));
+                free(buf);
+            }
+            const char *one = cc276_bool_field(fx, "is_windows")
+                ? "iex (irm https://hermes-agent.nousresearch.com/install.ps1)"
+                : "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash";
+            buf = (char *)malloc(strlen(one) + 128);
+            if (buf) {
+                sprintf(buf, "  Fix: run the installer again (%s) which installs a safe Python, then run `hermes doctor` to confirm.", one);
+                json_array_append(prints, json_string(buf));
+                free(buf);
+            }
+            result = "False";
+        }
+    }
+    char *pr = cc276_render_any(prints);
+    char *lr = cc276_render_any(logs);
+    json_free(prints);
+    json_free(logs);
+    char *out = (char *)malloc(strlen(result) + strlen(pr) + strlen(lr) + 6);
+    if (!out) { free(pr); free(lr); return strdup(""); }
+    sprintf(out, "%s|%s|%s", result, pr, lr);
+    free(pr);
+    free(lr);
+    return out;
+}
+
+/* PoP: cc276_restore_refused_json @ _print_restore_refused */
+char *cc276_restore_refused_json(const json_t *fx) {
+    (void)fx;
+    json_t *prints = json_array();
+    json_array_append(prints, json_string("  \xe2\x9c\x97 Auto-restore refused or failed; state.db was not restored."));
+    json_array_append(prints, json_string("    Stop the owning runtime and close database handles before retrying."));
+    json_array_append(prints, json_string("    If the canonical runtime epoch is unreadable, do not restore in place:"));
+    json_array_append(prints, json_string("    use `hermes sessions recover --source <snapshot> --output <separate-path>`"));
+    json_array_append(prints, json_string("    to salvage transcripts into a separate output."));
+    char *r = cc276_render_any(prints);
+    json_free(prints);
+    return r;
+}
+
+/* PoP: cc276_read_project_version_json @ _read_project_version
+ * fx = {toml_text:str|null} (pyproject file seam; twin writes real file) */
+char *cc276_read_project_version_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "toml_text");
+    if (!tv || tv->type != JSON_STRING || !tv->str_val) return strdup("None");
+    /* minimal toml [project] version = "..." extraction for fixture shapes */
+    const char *text = tv->str_val;
+    const char *sec = strstr(text, "[project]");
+    if (!sec) return strdup("None");
+    const char *p = sec + 9;
+    while (p && *p) {
+        while (*p == ' ' || *p == 9 || *p == '\r' || *p == '\n') p++;
+        if (strncmp(p, "version", 7) == 0) {
+            const char *q = p + 7;
+            while (*q == ' ' || *q == 9) q++;
+            if (*q != '=') return strdup("None");
+            q++;
+            while (*q == ' ' || *q == 9) q++;
+            if (*q != '"') return strdup("None");
+            q++;
+            const char *e = strchr(q, '"');
+            if (!e) return strdup("None");
+            size_t len = (size_t)(e - q);
+            if (len == 0) return strdup("None");
+            char *out = (char *)malloc(len + 1);
+            if (!out) return strdup("None");
+            memcpy(out, q, len);
+            out[len] = 0;
+            return out;
+        }
+        if (*p == '[') return strdup("None");
+        const char *eol = strchr(p, '\n');
+        if (!eol) break;
+        p = eol + 1;
+    }
+    return strdup("None");
+}

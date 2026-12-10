@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_print_verified_update_completion",
+  "c_fn": "cc276_verified_completion_json",
   "py_module": "hermes_cli/update_cmd_maint.py",
   "py_fn": "_print_verified_update_completion",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b226d657373616765223a20225c75323731332055706461746520636f6d706c65746521222c202270726f62655f6f6b223a20747275652c202270726f62655f696e666f5f70726573656e74223a20747275652c202273716c6974655f76657273696f6e223a2022332e34352e31222c202269735f77696e646f7773223a20747275652c2022737566666978223a202220286d61696e20402061626329222c2022616374696f6e5f6964223a206e756c6c2c2022746f6d6c5f74657874223a20225b70726f6a6563745d5c6e76657273696f6e203d205c22312e322e335c225c6e222c2022726f6f74223a2022433a2f55736572732f656d616e352f417070446174612f4c6f63616c2f6865726d65732f63616368652f736372617463682f70726f6a766572323736227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -26,9 +23,9 @@
     "-I",
     "src"
   ],
-  "previous_classification": "UNMEASURED",
-  "classification": "REAL_GAP",
-  "relabel_note": "REAL_GAP (2026-12-08): py_fn exists in hermes_cli/update_cmd_maint.py but no C port exists (gap_sentinel harness, verified by import during the UNMEASURED bulk triage).",
+  "previous_classification": "REAL_GAP",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc276_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; probe/env/pyproject seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "port__hermes_cli_update_cmd_py___print_verified_update_completion"
   ],
