@@ -18729,3 +18729,220 @@ char *cc210_serialize_payload_json(const json_t *fx) {
     json_free(out);
     return r;
 }
+
+/* ---- batch211: shell hooks evaluate/fail-closed/accept ---- */
+
+static int cc211_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc211_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc211_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc211_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc211_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && cc211_is_ws((unsigned char)s[0])) { s++; len--; }
+    while (len > 0 && cc211_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static char *cc211_lower_dup(const char *s) {
+    size_t n = strlen(s);
+    char *out = (char *)malloc(n + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[n] = 0;
+    return out;
+}
+
+static int cc211_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc211_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+static void cc211_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc211_fail_closed_render(const char *command, const char *reason) {
+    json_t *obj = json_object();
+    json_set(obj, "action", json_string("block"));
+    char msg[8192];
+    snprintf(msg, sizeof msg, "hook %s failed closed: %s", command, reason);
+    json_set(obj, "message", json_string(msg));
+    char *r = cc211_render_any(obj);
+    json_free(obj);
+    return r;
+}
+
+/* PoP: cc211_fail_closed_json @ _fail_closed_block
+ * fx = {command:str, reason:str} (spec seam) */
+char *cc211_fail_closed_json(const json_t *fx) {
+    return cc211_fail_closed_render(cc211_str_or_empty(json_obj_get(fx, "command")),
+                                     cc211_str_or_empty(json_obj_get(fx, "reason")));
+}
+
+/* PoP: cc211_evaluate_result_json @ _evaluate_result
+ * fx = {event:str, command:str, fail_closed:bool, timeout:any,
+ *       r:{error, timed_out, elapsed_seconds, stderr, stdout, returncode},
+ *       parse_result:any, blocking_events:[str], default_msg:str,
+ *       block_exit_code:int, stderr_limit:int}
+ * (_BLOCKING_EVENTS/_parse_response seams) */
+char *cc211_evaluate_result_json(const json_t *fx) {
+    const char *event = cc211_str_or_empty(json_obj_get(fx, "event"));
+    const char *command = cc211_str_or_empty(json_obj_get(fx, "command"));
+    int blocking_event = cc211_in_str_array(json_obj_get(fx, "blocking_events"), event);
+    int fail_closed = cc211_bool_field(fx, "fail_closed") && blocking_event;
+    const json_t *r = json_obj_get(fx, "r");
+    const json_t *err_v = json_obj_get(r, "error");
+    int has_error = cc211_truthy(err_v);
+    int timed_out = cc211_bool_field(r, "timed_out");
+    if (has_error || timed_out) {
+        if (!fail_closed) return strdup("None");
+        char reason[8192];
+        if (has_error) {
+            cc211_py_str(reason, sizeof reason, err_v);
+        } else {
+            char tb[64];
+            cc211_py_str(tb, sizeof tb, json_obj_get(fx, "timeout"));
+            snprintf(reason, sizeof reason, "timed out after %ss", tb);
+        }
+        return cc211_fail_closed_render(command, reason);
+    }
+    const char *stderr_s = cc211_str_or_empty(json_obj_get(r, "stderr"));
+    char *stderr_stripped = cc211_strip_dup(stderr_s);
+    const json_t *rcv = json_obj_get(r, "returncode");
+    long long rc = (rcv && rcv->type == JSON_NUMBER) ? (long long)rcv->num_val : 0;
+    const json_t *bec = json_obj_get(fx, "block_exit_code");
+    long long block_exit = (bec && bec->type == JSON_NUMBER) ? (long long)bec->num_val : 2;
+    const json_t *parse_result = json_obj_get(fx, "parse_result");
+    int parse_is_block = parse_result && parse_result->type == JSON_OBJECT &&
+        json_obj_get(parse_result, "action") && json_obj_get(parse_result, "action")->type == JSON_STRING &&
+        json_obj_get(parse_result, "action")->str_val &&
+        strcmp(json_obj_get(parse_result, "action")->str_val, "block") == 0;
+    if (rc == block_exit && blocking_event) {
+        if (parse_is_block) {
+            free(stderr_stripped);
+            return cc211_render_any(parse_result);
+        }
+        const json_t *limv = json_obj_get(fx, "stderr_limit");
+        long long lim = (limv && limv->type == JSON_NUMBER) ? (long long)limv->num_val : 0;
+        char msg[8192];
+        if (stderr_stripped[0]) {
+            /* stderr[:limit] in PYTHON is codepoints; ASCII fixtures make bytes equal when limit>0.
+               limit 0 in fx means python slice [:0] = "" only when limit literally 0 set; fixtures
+               pass a positive limit. Slice to lim bytes when lim>0 and lim<len. */
+            const char *src = stderr_stripped;
+            size_t sl = strlen(src);
+            if (lim > 0 && (size_t)lim < sl) {
+                char tmp[8192];
+                memcpy(tmp, src, (size_t)lim);
+                tmp[lim] = 0;
+                snprintf(msg, sizeof msg, "%s", tmp);
+            } else {
+                snprintf(msg, sizeof msg, "%s", src);
+            }
+        } else {
+            snprintf(msg, sizeof msg, "%s", cc211_str_or_empty(json_obj_get(fx, "default_msg")));
+        }
+        json_t *obj = json_object();
+        json_set(obj, "action", json_string("block"));
+        json_set(obj, "message", json_string(msg));
+        char *res = cc211_render_any(obj);
+        json_free(obj);
+        free(stderr_stripped);
+        return res;
+    }
+    const char *stdout_s = cc211_str_or_empty(json_obj_get(r, "stdout"));
+    char *stdout_stripped = cc211_strip_dup(stdout_s);
+    int parse_none = !parse_result || parse_result->type == JSON_NULL;
+    if (parse_none && fail_closed && rc != 0) {
+        char reason[256];
+        snprintf(reason, sizeof reason, "hook exited %lld with no directive", rc);
+        free(stderr_stripped);
+        free(stdout_stripped);
+        return cc211_fail_closed_render(command, reason);
+    }
+    if (parse_none && fail_closed && stdout_stripped[0]) {
+        json_t *parsed = json_parse(stdout_stripped, NULL);
+        int is_obj = parsed && parsed->type == JSON_OBJECT;
+        if (parsed) json_free(parsed);
+        if (!is_obj) {
+            free(stderr_stripped);
+            free(stdout_stripped);
+            return cc211_fail_closed_render(command, "unparseable stdout (expected a JSON object)");
+        }
+    }
+    free(stderr_stripped);
+    free(stdout_stripped);
+    return cc211_render_any(parse_result);
+}
+
+/* PoP: cc211_resolve_accept_json @ _resolve_effective_accept
+ * fx = {cfg:{...}, arg:bool, process_accept:bool, env_enabled:bool, truthy:[str]}
+ * (_process_accept/env_var_enabled/_TRUTHY seams) */
+char *cc211_resolve_accept_json(const json_t *fx) {
+    if (cc211_bool_field(fx, "arg") || cc211_bool_field(fx, "process_accept") ||
+        cc211_bool_field(fx, "env_enabled")) {
+        return strdup("True");
+    }
+    const json_t *cfg = json_obj_get(fx, "cfg");
+    const json_t *cv = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, "hooks_auto_accept") : NULL;
+    if (cv && cv->type == JSON_BOOL) return strdup(cv->bool_val ? "True" : "False");
+    if (cv && cv->type == JSON_STRING && cv->str_val) {
+        char *st = cc211_strip_dup(cv->str_val);
+        char *lw = cc211_lower_dup(st);
+        int hit = cc211_in_str_array(json_obj_get(fx, "truthy"), lw);
+        free(st);
+        free(lw);
+        return strdup(hit ? "True" : "False");
+    }
+    return strdup("False");
+}

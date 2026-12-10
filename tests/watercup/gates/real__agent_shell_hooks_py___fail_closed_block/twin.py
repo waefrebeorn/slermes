@@ -1,32 +1,22 @@
-"""twin for agent/shell_hooks.py:_fail_closed_block."""
-import json
-import os
-import sys
-import tempfile
-import threading
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch211:_fail_closed_block.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/shell_hooks.py"
-    PY_FN = "_fail_closed_block"
-    C_FN = "_fail_closed_block"
+    PY_MODULE = 'agent/shell_hooks.py'
+    PY_FN = '_fail_closed_block'
+    C_FN = 'cc211_fail_closed_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        spec = types.SimpleNamespace(command=fx.get("command") or "cmd")
-        try:
-            r = self._fn(spec, fx.get("reason") or "r")
-            return json.dumps(r, sort_keys=True)[:60] if isinstance(r, dict) else str(r)
-        except Exception as exc:
-            return "exc:%s" % type(exc).__name__
-
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types, copy as _copy, json as _j
+        _spec = _types.SimpleNamespace(command=fx.get('command') or '')
+        return _j.dumps(mod._fail_closed_block(_spec, fx.get('reason') or ''), sort_keys=True)
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
