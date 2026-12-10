@@ -3,15 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdb_resolve_hermes_argv",
+  "c_fn": "kbd31_resolve_hermes_argv_json",
   "py_module": "hermes_cli/kanban_db_dispatch.py",
   "py_fn": "_resolve_hermes_argv",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"env_bin\": \"C:/tools/hermes.cmd\", \"is_windows\": true, \"executable\": \"C:/py/python.exe\", \"home\": \"C:/home/u\", \"cwd\": \"C:/work\"}",
+    "{\"env_bin\": \"C:/tools/hermes\", \"is_windows\": true, \"executable\": \"C:/py/python.exe\", \"home\": \"C:/home/u\", \"cwd\": \"C:/work\"}",
+    "{\"env_bin\": \"hermes\", \"env_resolved\": \"C:/found/hermes.exe\", \"is_windows\": true, \"executable\": \"C:/py/python.exe\", \"home\": \"C:/home/u\", \"cwd\": \"C:/work\"}",
+    "{\"env_bin\": \"hermes\", \"env_resolved\": null, \"is_windows\": true, \"executable\": \"C:/py/python.exe\", \"home\": \"C:/home/u\", \"cwd\": \"C:/work\"}",
+    "{\"env_bin\": \"\", \"importable\": true, \"is_windows\": true, \"executable\": \"C:/py/python.exe\", \"home\": \"C:/home/u\", \"cwd\": \"C:/work\"}",
+    "{\"env_bin\": \"\", \"importable\": false, \"which\": \"C:/found/hermes\", \"is_windows\": false, \"executable\": \"/py/python3\", \"home\": \"/home/u\", \"cwd\": \"/work\"}",
+    "{\"env_bin\": \"\", \"importable\": false, \"which\": null, \"is_windows\": true, \"executable\": \"C:/py/python.exe\", \"home\": \"C:/home/u\", \"cwd\": \"C:/work\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +36,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED"
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kbd31_resolve_hermes_argv_json (env/exe/which seams). wc_fast MATCH, 7 fixtures.",
+  "previous_classification": "STUB_GATE"
 }

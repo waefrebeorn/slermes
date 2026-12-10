@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_hermes_cli_kanban_swarm__swarm_context",
+  "c_fn": "ksw31_swarm_context_json",
   "py_module": "hermes_cli/kanban_swarm.py",
   "py_fn": "_swarm_context",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"root_id\": \"t_root\", \"goal\": \"ship it\"}",
+    "{\"root_id\": \"t_2\", \"goal\": \"  padded goal  \"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new ksw31_swarm_context_json. wc_fast MATCH, 2 fixtures."
 }

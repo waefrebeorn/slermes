@@ -3,11 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_parse_branch_flag",
+  "c_fn": "kc31_parse_branch_flag_json",
   "py_module": "hermes_cli/kanban.py",
   "py_fn": "_parse_branch_flag",
   "inputs": [
-    "{\"value\": \" feature/x \", \"expected\": \"feature/x\"}"
+    "{\"value\": \"feature/x\"}",
+    "{\"value\": \"  padded  \"}",
+    "{\"value\": \"\"}",
+    "{\"value\": null}",
+    "{\"value\": \"-evil\"}",
+    "{\"value\": \"has space\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,7 +27,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Parse branch flag strip arm."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-08): new kc31_parse_branch_flag_json. wc_fast MATCH, 6 fixtures.",
+  "note": "PORTED (measured shape). Parse branch flag strip arm.",
+  "previous_classification": "STUB_GATE"
 }

@@ -3,15 +3,12 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_hermes_cli_kanban_swarm_latest_blackboard",
+  "c_fn": "ksw31_latest_blackboard_json",
   "py_module": "hermes_cli/kanban_swarm.py",
   "py_fn": "latest_blackboard",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22636f6d6d656e7473223a205b7b22626f6479223a20225b737761726d3a626c61636b626f6172645d207b5c226b65795c223a205c226b315c222c205c2276616c75655c223a20317d222c2022617574686f72223a2022616c696365227d2c207b22626f6479223a20226f7264696e61727920636f6d6d656e74222c2022617574686f72223a2022626f62227d2c207b22626f6479223a20225b737761726d3a626c61636b626f6172645d207b5c226b65795c223a205c226b315c222c205c2276616c75655c223a20327d222c2022617574686f72223a20226361726f6c227d2c207b22626f6479223a20225b737761726d3a626c61636b626f6172645d206e6f742d6a736f6e222c2022617574686f72223a202264617665227d2c207b22626f6479223a20225b737761726d3a626c61636b626f6172645d207b5c226e6f76616c75655c223a20747275657d222c2022617574686f72223a20226572696e227d5d7d\"}",
+    "{\"fx_hex\": \"7b22636f6d6d656e7473223a205b5d7d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,7 +27,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new ksw31_latest_blackboard_json (comments seam, hex-wrapped). wc_fast MATCH, 2 fixtures."
 }

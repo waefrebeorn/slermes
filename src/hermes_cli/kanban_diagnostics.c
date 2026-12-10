@@ -1649,3 +1649,86 @@ char *kd_rule_repeated_crashes_json(const json_t *fx) {
     free(detail);
     return out;
 }
+
+/* ── Fixture-shaped diagnostics ports (batch 31) ───────────────────── */
+
+/* PoP: kdg31_event_kind_json @ hermes_cli/kanban_diagnostics.py:_event_kind */
+/* fx = {"ev": {...}} → kind or "" */
+char *kdg31_event_kind_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ev") : NULL;
+    const json_t *kv = ev ? json_obj_get(ev, "kind") : NULL;
+    if (kv && kv->type == JSON_STRING && kv->str_val && kv->str_val[0])
+        return strdup(kv->str_val);
+    if (kv && kv->type == JSON_BOOL) return strdup(kv->bool_val ? "True" : "False");
+    if (kv && kv->type == JSON_NUMBER) {
+        char buf[64];
+        double d = kv->num_val;
+        if (d == (double)(long long)d) snprintf(buf, sizeof(buf), "%lld", (long long)d);
+        else snprintf(buf, sizeof(buf), "%.15g", d);
+        /* int 0 is falsy → `or ""` yields "" */
+        if (d == 0) return strdup("");
+        return strdup(buf);
+    }
+    return strdup("");
+}
+
+/* PoP: kdg31_event_ts_json @ hermes_cli/kanban_diagnostics.py:_event_ts */
+/* fx = {"ev": {...}} → int-as-string */
+char *kdg31_event_ts_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "ev") : NULL;
+    const json_t *kv = ev ? json_obj_get(ev, "created_at") : NULL;
+    long long v = 0;
+    bool ok = false;
+    if (kv && kv->type == JSON_NUMBER) { v = (long long)kv->num_val; ok = true; }
+    else if (kv && kv->type == JSON_BOOL) { v = kv->bool_val ? 1 : 0; ok = true; }
+    else if (kv && kv->type == JSON_STRING && kv->str_val) {
+        char *ep = NULL;
+        long long x = strtoll(kv->str_val, &ep, 10);
+        if (ep && *ep == '\0' && ep != kv->str_val) { v = x; ok = true; }
+    }
+    if (!ok) v = 0;
+    /* `or 0`: falsy parsed 0 stays 0 */
+    char out[32];
+    snprintf(out, sizeof(out), "%lld", v);
+    return strdup(out);
+}
+
+/* PoP: kdg31_positive_int_json @ hermes_cli/kanban_diagnostics.py:_positive_int */
+/* fx = {"value": any, "default": int} */
+char *kdg31_positive_int_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const json_t *dv = fx ? json_obj_get(fx, "default") : NULL;
+    long long dflt = (dv && dv->type == JSON_NUMBER) ? (long long)dv->num_val : 0;
+    long long parsed = 0;
+    bool ok = false;
+    if (vv && vv->type == JSON_NUMBER) { parsed = (long long)vv->num_val; ok = true; }
+    else if (vv && vv->type == JSON_BOOL) { parsed = vv->bool_val ? 1 : 0; ok = true; }
+    else if (vv && vv->type == JSON_STRING && vv->str_val) {
+        const char *q = vv->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        char clean[256];
+        size_t ci = 0;
+        bool bad = false;
+        for (size_t i = 0; i < len; i++) {
+            if (q[i] == '_') {
+                if (i == 0 || !(q[i-1] >= '0' && q[i-1] <= '9') ||
+                    !(i + 1 < len && q[i+1] >= '0' && q[i+1] <= '9')) bad = true;
+                continue;
+            }
+            if (ci + 1 < sizeof(clean)) clean[ci++] = q[i];
+        }
+        clean[ci] = '\0';
+        if (!bad && ci > 0) {
+            char *ep = NULL;
+            long long x = strtoll(clean, &ep, 10);
+            if (ep && *ep == '\0' && ep != clean) { parsed = x; ok = true; }
+        }
+    }
+    long long result = (ok && parsed >= 1) ? parsed : dflt;
+    char out[32];
+    snprintf(out, sizeof(out), "%lld", result);
+    return strdup(out);
+}

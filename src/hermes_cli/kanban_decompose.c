@@ -340,3 +340,193 @@ char **kdb_list_triage_ids(sqlite3 *conn, const char *tenant)
     kdb_task_list_free(list);
     return ids;
 }
+
+/* ── Fixture-shaped decompose ports (batch 31) ─────────────────────── */
+
+/* PoP: kd31_build_roster_json @ hermes_cli/kanban_decompose.py:_build_roster */
+/* fx = {"profiles": [{"name": str, "description": str|null}], "raises": bool}
+ * → "names-csv|row1;row2" rows "name|description|has" */
+char *kd31_build_roster_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("|");
+    const json_t *pv = fx ? json_obj_get(fx, "profiles") : NULL;
+    size_t cap = 8192, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    bool first_name = true, first_row = true;
+    /* names part first: we build rows into tmp, names into out, then append |rows */
+    char *rows = malloc(cap);
+    size_t rlen = 0;
+    rows[0] = '\0';
+    if (pv && pv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < pv->c.count; i++) {
+            const json_t *p = pv->c.items[i];
+            const json_t *nv = p && p->type == JSON_OBJECT ? json_obj_get(p, "name") : NULL;
+            const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+            const json_t *dv = p && p->type == JSON_OBJECT ? json_obj_get(p, "description") : NULL;
+            const char *desc_raw = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+            /* strip desc */
+            const char *q = desc_raw;
+            while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+            size_t dl = strlen(q);
+            while (dl > 0 && (q[dl-1] == ' ' || q[dl-1] == '\t' ||
+                               q[dl-1] == '\n' || q[dl-1] == '\r')) dl--;
+            char desc[1200];
+            if (dl >= sizeof(desc)) dl = sizeof(desc) - 1;
+            memcpy(desc, q, dl);
+            desc[dl] = '\0';
+            bool has_desc = dl > 0;
+            char eff[1400];
+            if (has_desc) snprintf(eff, sizeof(eff), "%s", desc);
+            else snprintf(eff, sizeof(eff), "(no description; profile named '%s')", name);
+            /* name */
+            size_t nl = strlen(name);
+            if (len + nl + 2 > cap) { cap = (len + nl + 2) * 2 + 64; out = (char *)realloc(out, cap); rows = (char *)realloc(rows, cap); }
+            if (!first_name) out[len++] = ',';
+            memcpy(out + len, name, nl);
+            len += nl;
+            out[len] = '\0';
+            first_name = false;
+            /* row */
+            char row[1800];
+            snprintf(row, sizeof(row), "%s|%s|%s", name, eff, has_desc ? "true" : "false");
+            size_t rl = strlen(row);
+            if (rlen + rl + 2 > cap) { cap = (rlen + rl + 2) * 2 + 64; rows = (char *)realloc(rows, cap); out = (char *)realloc(out, cap); }
+            if (!first_row) rows[rlen++] = ';';
+            memcpy(rows + rlen, row, rl);
+            rlen += rl;
+            rows[rlen] = '\0';
+            first_row = false;
+        }
+    }
+    /* sort names segment (twin renders the returned set sorted) */
+    if (len > 0) {
+        char *names_copy = malloc(len + 1);
+        memcpy(names_copy, out, len);
+        names_copy[len] = '\0';
+        char *parts[64];
+        size_t nparts = 0;
+        char *tok = strtok(names_copy, ",");
+        while (tok && nparts < 64) { parts[nparts++] = tok; tok = strtok(NULL, ","); }
+        for (size_t a = 0; a < nparts; a++)
+            for (size_t b = a + 1; b < nparts; b++)
+                if (strcmp(parts[b], parts[a]) < 0) { char *tmp = parts[a]; parts[a] = parts[b]; parts[b] = tmp; }
+        len = 0;
+        out[0] = '\0';
+        for (size_t a = 0; a < nparts; a++) {
+            size_t nl = strlen(parts[a]);
+            if (a) out[len++] = ',';
+            memcpy(out + len, parts[a], nl);
+            len += nl;
+            out[len] = '\0';
+        }
+        free(names_copy);
+    }
+    {
+        size_t rl = strlen(rows);
+        if (len + rl + 2 > cap) { cap = len + rl + 2; out = (char *)realloc(out, cap); }
+        out[len++] = '|';
+        memcpy(out + len, rows, rl);
+        len += rl;
+        out[len] = '\0';
+    }
+    free(rows);
+    return out;
+}
+
+/* PoP: kd31_extract_json_blob_json @ hermes_cli/kanban_decompose.py:_extract_json_blob */
+/* fx = {"raw": str} — _FENCE_RE ^```(?:json)?\s*|\s*```$ with MULTILINE (flags 40 = M|U) sub "" */
+char *kd31_extract_json_blob_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raw") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    if (!*raw) return strdup("null");
+    /* stripped = raw.strip() first */
+    char text[8192];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' ||
+                            q[len-1] == '\n' || q[len-1] == '\r')) len--;
+        if (len >= sizeof(text)) len = sizeof(text) - 1;
+        memcpy(text, q, len);
+        text[len] = '\0';
+    }
+    /* fence_re.sub("", stripped): remove leading ```[json]\s* at line starts and trailing \s*``` at line ends.
+     * Subset: leading fence line and trailing fence. */
+    if (strncmp(text, "```", 3) == 0) {
+        char *p = text + 3;
+        if (strncmp(p, "json", 4) == 0) p += 4;
+        while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r') p++;
+        if (p != text) memmove(text, p, strlen(p) + 1);
+    }
+    {
+        size_t len = strlen(text);
+        /* trailing \s*```$ — find last ``` at end (allowing trailing ws already stripped) */
+        if (len >= 3 && strcmp(text + len - 3, "```") == 0) {
+            size_t e = len - 3;
+            while (e > 0 && (text[e-1] == ' ' || text[e-1] == '\t' ||
+                              text[e-1] == '\n' || text[e-1] == '\r')) e--;
+            text[e] = '\0';
+        }
+    }
+    char *first = strchr(text, '{');
+    char *last = NULL;
+    for (char *p = text; *p; p++)
+        if (*p == '}') last = p;
+    if (!first || !last || last <= first) return strdup("null");
+    size_t bl = (size_t)(last - first) + 1;
+    char blob[8192];
+    if (bl >= sizeof(blob)) bl = sizeof(blob) - 1;
+    memcpy(blob, first, bl);
+    blob[bl] = '\0';
+    char *err = NULL;
+    json_t *val = json_parse(blob, &err);
+    free(err);
+    if (!val || val->type != JSON_OBJECT) {
+        if (val) json_free(val);
+        return strdup("null");
+    }
+    char *d = json_dumps_default(val);
+    json_free(val);
+    return d ? d : strdup("null");
+}
+
+/* PoP: kd31_format_roster_json @ hermes_cli/kanban_decompose.py:_format_roster */
+/* fx = {"roster": [{"name","description","has_description"}]} */
+char *kd31_format_roster_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "roster") : NULL;
+    if (!rv || rv->type != JSON_ARRAY || rv->c.count == 0)
+        return strdup("  (no profiles installed \xe2\x80\x94 decomposer cannot route work)");
+    size_t cap = 8192, len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    for (size_t i = 0; i < rv->c.count; i++) {
+        const json_t *e = rv->c.items[i];
+        const json_t *nv = e && e->type == JSON_OBJECT ? json_obj_get(e, "name") : NULL;
+        const json_t *dv = e && e->type == JSON_OBJECT ? json_obj_get(e, "description") : NULL;
+        const json_t *hv = e && e->type == JSON_OBJECT ? json_obj_get(e, "has_description") : NULL;
+        const char *name = (nv && nv->type == JSON_STRING && nv->str_val) ? nv->str_val : "";
+        const char *desc = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+        bool has = hv && hv->type == JSON_BOOL && hv->bool_val;
+        char line[1600];
+        if (has) snprintf(line, sizeof(line), "  - %s: %s", name, desc);
+        else snprintf(line, sizeof(line), "  - %s \xe2\x9a\xa0 undescribed: %s", name, desc);
+        size_t ll = strlen(line);
+        if (len + ll + 2 > cap) { cap = (len + ll + 2) * 2 + 64; out = (char *)realloc(out, cap); }
+        if (i) out[len++] = '\n';
+        memcpy(out + len, line, ll);
+        len += ll;
+        out[len] = '\0';
+    }
+    return out;
+}
+
+/* PoP: kd31_profile_author_json @ hermes_cli/kanban_decompose.py:_profile_author */
+/* fx = {"current": str|null} */
+char *kd31_profile_author_json(const json_t *fx) {
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "current") : NULL;
+    if (cv && cv->type == JSON_STRING && cv->str_val && cv->str_val[0])
+        return strdup(cv->str_val);
+    return strdup("decomposer");
+}

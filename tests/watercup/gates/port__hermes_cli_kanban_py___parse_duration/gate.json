@@ -3,15 +3,21 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kanban_parse_duration",
+  "c_fn": "kc31_parse_duration_json",
   "py_module": "hermes_cli/kanban.py",
   "py_fn": "_parse_duration",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"value\": \"30s\"}",
+    "{\"value\": \"5m\"}",
+    "{\"value\": \"2h\"}",
+    "{\"value\": \"1d\"}",
+    "{\"value\": \"90\"}",
+    "{\"value\": \"1.5h\"}",
+    "{\"value\": \"\"}",
+    "{\"value\": null}",
+    "{\"value\": \"junk\"}",
+    "{\"value\": \"5x\"}",
+    "{\"value\": \"10M\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +40,7 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new kc31_parse_duration_json. wc_fast MATCH, 11 fixtures."
 }

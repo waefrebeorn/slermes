@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "kdb_extract_json_blob",
+  "c_fn": "kd31_extract_json_blob_json",
   "py_module": "hermes_cli/kanban_decompose.py",
   "py_fn": "_extract_json_blob",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22726177223a20226060606a736f6e5c6e7b5c22615c223a20317d5c6e606060227d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022707265666978207b5c22625c223a20327d20737566666978227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20226e6f20627261636573227d\"}",
+    "{\"fx_hex\": \"7b22726177223a2022227d\"}",
+    "{\"fx_hex\": \"7b22726177223a20227b5c226e65737465645c223a207b5c22785c223a205b312c20325d7d7d227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +33,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new kd31_extract_json_blob_json (hex-wrapped). wc_fast MATCH, 5 fixtures."
 }

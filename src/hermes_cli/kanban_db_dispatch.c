@@ -537,3 +537,69 @@ char *kbd30_configured_max_in_progress_json(const json_t *fx) {
     snprintf(out, sizeof(out), "%lld", ival);
     return strdup(out);
 }
+
+/* ── Fixture-shaped resolve-argv port (batch 31) ───────────────────── */
+
+/* PoP: kbd31_resolve_hermes_argv_json @ hermes_cli/kanban_db_dispatch.py:_resolve_hermes_argv */
+/* fx = {"env_bin": str, "env_resolved": str|null, "importable": bool, "which": str|null,
+ *       "is_windows": bool, "executable": str, "home": str, "cwd": str} → csv argv */
+char *kbd31_resolve_hermes_argv_json(const json_t *fx) {
+    const json_t *ev = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "env_bin") : NULL;
+    char env_bin[1200];
+    env_bin[0] = '\0';
+    if (ev && ev->type == JSON_STRING && ev->str_val) {
+        const char *q = ev->str_val;
+        while (*q == ' ' || *q == '\t') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+        if (len >= sizeof(env_bin)) len = sizeof(env_bin) - 1;
+        memcpy(env_bin, q, len);
+        env_bin[len] = '\0';
+    }
+    const json_t *wv = fx ? json_obj_get(fx, "is_windows") : NULL;
+    bool is_win = wv && wv->type == JSON_BOOL && wv->bool_val;
+    const json_t *xv = fx ? json_obj_get(fx, "executable") : NULL;
+    const char *exe = (xv && xv->type == JSON_STRING && xv->str_val) ? xv->str_val : "";
+    /* module argv builder */
+    #define KBD31_MODULE_ARGV() do { \
+        char *_o = NULL; asprintf(&_o, "%s,-m,hermes_cli.main", exe); return _o; \
+    } while (0)
+    /* path-argv over a resolved path string: shim→module else absolute */
+    #define KBD31_PATH_ARGV(pathstr) do { \
+        size_t _pl = strlen(pathstr); \
+        bool _shim = _pl >= 4 && (strcasecmp(pathstr + _pl - 4, ".cmd") == 0 || \
+                                  strcasecmp(pathstr + _pl - 4, ".bat") == 0); \
+        if (is_win && _shim) { KBD31_MODULE_ARGV(); } \
+        json_t *_sub = json_object(); \
+        json_object_set(_sub, "path", json_string(pathstr)); \
+        const json_t *_hv2 = fx ? json_obj_get(fx, "home") : NULL; \
+        const json_t *_cv2 = fx ? json_obj_get(fx, "cwd") : NULL; \
+        if (_hv2) json_object_set(_sub, "home", json_copy(_hv2)); \
+        if (_cv2) json_object_set(_sub, "cwd", json_copy(_cv2)); \
+        char *_r2 = kbd29_absolute_hermes_path_json(_sub); \
+        json_free(_sub); \
+        return _r2; \
+    } while (0)
+    if (env_bin[0]) {
+        bool looks_path = strchr(env_bin, '/') || strchr(env_bin, '\\');
+        if (looks_path) {
+            KBD31_PATH_ARGV(env_bin);
+        }
+        const json_t *rv = fx ? json_obj_get(fx, "env_resolved") : NULL;
+        if (rv && rv->type == JSON_STRING && rv->str_val && rv->str_val[0]) {
+            KBD31_PATH_ARGV(rv->str_val);
+        }
+        KBD31_MODULE_ARGV();
+    }
+    const json_t *iv = fx ? json_obj_get(fx, "importable") : NULL;
+    if (iv && iv->type == JSON_BOOL && iv->bool_val) {
+        KBD31_MODULE_ARGV();
+    }
+    const json_t *hv = fx ? json_obj_get(fx, "which") : NULL;
+    if (hv && hv->type == JSON_STRING && hv->str_val && hv->str_val[0]) {
+        KBD31_PATH_ARGV(hv->str_val);
+    }
+    KBD31_MODULE_ARGV();
+    #undef KBD31_MODULE_ARGV
+    #undef KBD31_PATH_ARGV
+}

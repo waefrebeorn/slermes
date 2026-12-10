@@ -1,43 +1,26 @@
-"""twin for hermes_cli/kanban_db.py:task_age."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for hermes_cli/kanban_db.py:task_age.'''
 from watercup_twin_runtime import TwinBase
+
 
 class _Twin(TwinBase):
     PY_MODULE = "hermes_cli/kanban_db.py"
     PY_FN = "task_age"
-    C_FN = "task_age"
+    C_FN = "kb31_task_age_json"
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import sqlite3 as _sq, tempfile as _tf
-        from hermes_cli.kanban_db_connect import connect as _kconnect
-        _tdb = Path(_tf.mkdtemp()) / "board.db"
-        conn = _kconnect(_tdb)
-        conn.row_factory = _sq.Row
-        for row in (fx.get("tasks") or []):
-            cols = ["id", "title", "assignee", "status", "created_by", "created_at", "started_at", "completed_at", "workspace_kind", "current_run_id", "claim_lock", "claim_expires"]
-            vals = tuple((row.get(c) if row.get(c) is not None else (1000 if c == "created_at" else ("scratch" if c == "workspace_kind" else ("task" if c == "title" else None)))) for c in cols)
-            conn.execute("INSERT INTO tasks (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), vals)
-        for row in (fx.get("links") or []):
-            conn.execute("INSERT INTO task_links (parent_id, child_id) VALUES (?, ?)", (row.get("parent_id"), row.get("child_id")))
-        for row in (fx.get("runs") or []):
-            cols = ["id", "task_id", "profile", "status", "started_at", "ended_at"]
-            conn.execute("INSERT INTO task_runs (%s) VALUES (%s)" % (", ".join(cols), ", ".join("?" * len(cols))), tuple(row.get(c) for c in cols))
-        for row in (fx.get("events") or []):
-            conn.execute("INSERT INTO task_events (task_id, kind, payload, created_at) VALUES (?, ?, ?, ?)", (row.get("task_id"), row.get("kind"), json.dumps(row.get("payload") or {}), row.get("created_at") or 0))
-        for row in (fx.get("comments") or []):
-            conn.execute("INSERT INTO task_comments (task_id, author, body, created_at) VALUES (?, ?, ?, ?)", (row.get("task_id"), row.get("author"), row.get("body"), row.get("created_at") or 1000))
-        conn.commit()
-        task = self._mod.get_task(conn, fx.get("task_id") or "t1")
-        r = self._fn(task)
-        return str(r.get("time_to_complete_seconds"))
+        import json as _json
+        import sys as _sys
+        fx = _json.loads(inp)
+        import types as _types, time as _time
+        mod = _sys.modules.get("hermes_cli.kanban_db")
+        _t = fx.get("task") or {}
+        _task = _types.SimpleNamespace(created_at=_t.get("created_at"), started_at=_t.get("started_at"), completed_at=_t.get("completed_at"))
+        _orig = mod.time.time
+        mod.time.time = lambda: fx.get("now") or 0.0
+        try:
+            return _json.dumps(mod.task_age(_task))
+        finally:
+            mod.time.time = _orig
 
     def norm(self, c, result):
         c.valstr(result)

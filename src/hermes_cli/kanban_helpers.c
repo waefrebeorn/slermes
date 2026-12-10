@@ -248,3 +248,184 @@ long worker_run_id_for(const char *task_id)
     if (end == raw || *end != '\0') return -1;
     return v;
 }
+
+/* ── Fixture-shaped kanban CLI ports (batch 31) ────────────────────── */
+
+/* PoP: kc31_parse_branch_flag_json @ hermes_cli/kanban.py:_parse_branch_flag */
+/* fx = {"value": str|null} */
+char *kc31_parse_branch_flag_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!vv || vv->type == JSON_NULL) return strdup("null");
+    const char *raw = (vv->type == JSON_STRING && vv->str_val) ? vv->str_val : "";
+    char stripped[1200];
+    {
+        const char *q = raw;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+               *q == '\f' || *q == '\v') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                            q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+        if (len >= sizeof(stripped)) len = sizeof(stripped) - 1;
+        memcpy(stripped, q, len);
+        stripped[len] = '\0';
+    }
+    if (!stripped[0])
+        return strdup("exc:ArgumentTypeError:--branch requires a non-empty name");
+    if (stripped[0] == '-')
+        return strdup("exc:ArgumentTypeError:--branch must not start with '-'");
+    for (size_t i = 0; stripped[i]; i++) {
+        unsigned char c = (unsigned char)stripped[i];
+        if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v')
+            return strdup("exc:ArgumentTypeError:--branch must not contain whitespace");
+    }
+    return strdup(stripped);
+}
+
+/* PoP: kc31_parse_duration_json @ hermes_cli/kanban.py:_parse_duration */
+/* fx = {"value": any} */
+char *kc31_parse_duration_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    if (!vv || vv->type == JSON_NULL) return strdup("null");
+    char rawbuf[512];
+    rawbuf[0] = '\0';
+    if (vv->type == JSON_STRING && vv->str_val) snprintf(rawbuf, sizeof(rawbuf), "%s", vv->str_val);
+    else if (vv->type == JSON_NUMBER) {
+        double d = vv->num_val;
+        if (d == (double)(long long)d) snprintf(rawbuf, sizeof(rawbuf), "%lld", (long long)d);
+        else snprintf(rawbuf, sizeof(rawbuf), "%.15g", d);
+    } else if (vv->type == JSON_BOOL) snprintf(rawbuf, sizeof(rawbuf), "%s", vv->bool_val ? "True" : "False");
+    if (vv->type == JSON_STRING && vv->str_val && !vv->str_val[0]) return strdup("null");
+    char sbuf[512];
+    {
+        const char *q = rawbuf;
+        while (*q == ' ' || *q == '\t' || *q == '\n') q++;
+        size_t len = strlen(q);
+        while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n')) len--;
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 1 < sizeof(sbuf); i++) {
+            unsigned char c = (unsigned char)q[i];
+            sbuf[pos++] = (char)((c >= 'A' && c <= 'Z') ? c + 32 : c);
+        }
+        sbuf[pos] = '\0';
+    }
+    /* int(s) bare */
+    {
+        char *ep = NULL;
+        long long x = strtoll(sbuf, &ep, 10);
+        bool valid = ep && *ep == '\0' && ep != sbuf;
+        if (!valid && sbuf[0]) {
+            /* underscore form */
+            char clean[256];
+            size_t ci = 0;
+            bool bad = false;
+            size_t sl = strlen(sbuf);
+            for (size_t i = 0; i < sl; i++) {
+                if (sbuf[i] == '_') {
+                    if (i == 0 || !(sbuf[i-1] >= '0' && sbuf[i-1] <= '9') ||
+                        !(i + 1 < sl && sbuf[i+1] >= '0' && sbuf[i+1] <= '9')) bad = true;
+                    continue;
+                }
+                if (ci + 1 < sizeof(clean)) clean[ci++] = sbuf[i];
+            }
+            clean[ci] = '\0';
+            if (!bad && ci > 0) {
+                char *ep2 = NULL;
+                long long x2 = strtoll(clean, &ep2, 10);
+                if (ep2 && *ep2 == '\0' && ep2 != clean) { x = x2; valid = true; }
+            }
+        }
+        if (valid) {
+            char out[32];
+            snprintf(out, sizeof(out), "%lld", x);
+            return strdup(out);
+        }
+    }
+    size_t sl = strlen(sbuf);
+    char last = sl ? sbuf[sl-1] : '\0';
+    long long mult = 0;
+    if (last == 's') mult = 1;
+    else if (last == 'm') mult = 60;
+    else if (last == 'h') mult = 3600;
+    else if (last == 'd') mult = 86400;
+    if (!mult) {
+        char *out = NULL;
+        asprintf(&out, "exc:ValueError:malformed duration '%s' (expected 30s, 5m, 2h, 1d, or a number)", rawbuf);
+        return out;
+    }
+    {
+        char numbuf[512];
+        snprintf(numbuf, sizeof(numbuf), "%.*s", (int)(sl - 1), sbuf);
+        char *ep = NULL;
+        double n = strtod(numbuf, &ep);
+        if (!ep || *ep != '\0' || ep == numbuf) {
+            char *out = NULL;
+            asprintf(&out, "exc:ValueError:malformed duration '%s'", rawbuf);
+            return out;
+        }
+        char out[32];
+        snprintf(out, sizeof(out), "%lld", (long long)(n * (double)mult));
+        return strdup(out);
+    }
+}
+
+/* PoP: kc31_run_state_kwargs_json @ hermes_cli/kanban.py:_run_state_kwargs */
+/* fx = {"state_type": str|null, "state_name": str|null, "cmd": str}
+ * → '{"state_type": ..., "state_name": ...}|0' or 'null|2|ERRMSG' */
+char *kc31_run_state_kwargs_json(const json_t *fx) {
+    const json_t *stv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "state_type") : NULL;
+    const json_t *snv = fx ? json_obj_get(fx, "state_name") : NULL;
+    const json_t *cv = fx ? json_obj_get(fx, "cmd") : NULL;
+    bool has_st = stv && stv->type != JSON_NULL;
+    bool has_sn = snv && snv->type != JSON_NULL;
+    const char *cmd = (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "";
+    if (has_st != has_sn) {
+        char *out = NULL;
+        asprintf(&out, "null|2|kanban %s: pass both --state-type and --state-name, or omit both", cmd);
+        return out;
+    }
+    if (!has_st) return strdup("{}|0|");
+    const char *st = (stv->type == JSON_STRING && stv->str_val) ? stv->str_val : "";
+    const char *sn = (snv->type == JSON_STRING && snv->str_val) ? snv->str_val : "";
+    json_t *o = json_object();
+    json_object_set(o, "state_type", json_string(st));
+    json_object_set(o, "state_name", json_string(sn));
+    char *d = json_dumps_default(o);
+    json_free(o);
+    char *out = NULL;
+    asprintf(&out, "%s|0|", d ? d : "{}");
+    free(d);
+    return out;
+}
+
+/* PoP: kc31_worker_run_id_for_json @ hermes_cli/kanban.py:_worker_run_id_for */
+/* fx = {"task_id": str, "env_task": str|null, "env_run": str|null} */
+char *kc31_worker_run_id_for_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "task_id") : NULL;
+    const char *task_id = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    const json_t *ev = fx ? json_obj_get(fx, "env_task") : NULL;
+    const char *env_tid = (ev && ev->type == JSON_STRING && ev->str_val) ? ev->str_val : NULL;
+    if (env_tid && *env_tid && strcmp(env_tid, task_id) != 0) {
+        char *out = NULL;
+        asprintf(&out, "exc:ValueError:worker is scoped to task %s; refusing to mutate %s", env_tid, task_id);
+        return out;
+    }
+    const json_t *rv = fx ? json_obj_get(fx, "env_run") : NULL;
+    const char *raw = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : NULL;
+    if (!env_tid || strcmp(env_tid, task_id) != 0 || !raw || !*raw)
+        return strdup("null");
+    char *ep = NULL;
+    long long x = strtoll(raw, &ep, 10);
+    if (!ep || *ep != '\0') return strdup("null");
+    char out[32];
+    snprintf(out, sizeof(out), "%lld", x);
+    return strdup(out);
+}
+
+/* PoP: kc31_profile_author_json @ hermes_cli/kanban.py:_profile_author */
+/* fx = {"current": str|null} */
+char *kc31_profile_author_json(const json_t *fx) {
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "current") : NULL;
+    if (cv && cv->type == JSON_STRING && cv->str_val && cv->str_val[0])
+        return strdup(cv->str_val);
+    return strdup("user");
+}

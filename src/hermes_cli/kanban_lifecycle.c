@@ -922,3 +922,96 @@ int kdb_edit_completed_task_result(sqlite3 *conn, const char *task_id, const cha
     kdb_write_end(conn, 1);
     return ok;
 }
+
+/* ── Fixture-shaped swarm ports (batch 31) ─────────────────────────── */
+
+/* PoP: ksw31_require_text_json @ hermes_cli/kanban_swarm.py:_require_text */
+/* fx = {"value": str|null, "field_name": str} */
+char *ksw31_require_text_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const json_t *fv = fx ? json_obj_get(fx, "field_name") : NULL;
+    const char *field = (fv && fv->type == JSON_STRING && fv->str_val) ? fv->str_val : "";
+    const char *raw = (vv && vv->type == JSON_STRING && vv->str_val) ? vv->str_val : "";
+    const char *q = raw;
+    while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r' ||
+           *q == '\f' || *q == '\v') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t' || q[len-1] == '\n' ||
+                        q[len-1] == '\r' || q[len-1] == '\f' || q[len-1] == '\v')) len--;
+    if (!len) {
+        char *out = NULL;
+        asprintf(&out, "exc:ValueError:%s is required", field);
+        return out;
+    }
+    char *res = malloc(len + 1);
+    memcpy(res, q, len);
+    res[len] = '\0';
+    return res;
+}
+
+/* PoP: ksw31_swarm_context_json @ hermes_cli/kanban_swarm.py:_swarm_context */
+/* fx = {"root_id": str, "goal": str} */
+char *ksw31_swarm_context_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "root_id") : NULL;
+    const json_t *gv = fx ? json_obj_get(fx, "goal") : NULL;
+    const char *root_id = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    const char *goal_raw = (gv && gv->type == JSON_STRING && gv->str_val) ? gv->str_val : "";
+    const char *q = goal_raw;
+    while (*q == ' ' || *q == '\t') q++;
+    size_t len = strlen(q);
+    while (len > 0 && (q[len-1] == ' ' || q[len-1] == '\t')) len--;
+    char goal[1200];
+    if (len >= sizeof(goal)) len = sizeof(goal) - 1;
+    memcpy(goal, q, len);
+    goal[len] = '\0';
+    char *out = NULL;
+    asprintf(&out,
+        "\n\n## Swarm protocol\n"
+        "- Swarm root / shared blackboard: `%s`.\n"
+        "- Read sibling/parent handoffs from Kanban context before working.\n"
+        "- Put machine-readable facts in completion metadata.\n"
+        "- Put cross-worker notes on the root task using structured comments.\n"
+        "- Goal: %s\n",
+        root_id, goal);
+    return out;
+}
+
+/* PoP: ksw31_latest_blackboard_json @ hermes_cli/kanban_swarm.py:latest_blackboard */
+/* fx = {"comments": [{"body": str, "author": str}]} → dumps merged */
+char *ksw31_latest_blackboard_json(const json_t *fx) {
+    const json_t *cv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "comments") : NULL;
+    json_t *merged = json_object();
+    json_t *authors = json_object();
+    bool any_authors = false;
+    static const char PREFIX[] = "[swarm:blackboard] ";
+    if (cv && cv->type == JSON_ARRAY) {
+        for (size_t i = 0; i < cv->c.count; i++) {
+            const json_t *c = cv->c.items[i];
+            const json_t *bv = c && c->type == JSON_OBJECT ? json_obj_get(c, "body") : NULL;
+            const char *body = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : "";
+            if (strncmp(body, PREFIX, sizeof(PREFIX) - 1) != 0) continue;
+            char *err = NULL;
+            json_t *payload = json_parse(body + sizeof(PREFIX) - 1, &err);
+            free(err);
+            if (!payload) continue;
+            if (payload->type != JSON_OBJECT) { json_free(payload); continue; }
+            const json_t *kv = json_obj_get(payload, "key");
+            if (!kv || kv->type != JSON_STRING || !kv->str_val || !kv->str_val[0]) {
+                json_free(payload);
+                continue;
+            }
+            const json_t *val = json_obj_get(payload, "value");
+            json_object_set(merged, kv->str_val, val ? json_copy(val) : json_null());
+            const json_t *av = json_obj_get(c, "author");
+            const char *author = (av && av->type == JSON_STRING && av->str_val) ? av->str_val : "";
+            json_object_set(authors, kv->str_val, json_string(author));
+            any_authors = true;
+            json_free(payload);
+        }
+    }
+    if (any_authors) json_object_set(merged, "_authors", authors);
+    else json_free(authors);
+    char *d = json_dumps_default(merged);
+    json_free(merged);
+    return d ? d : strdup("{}");
+}

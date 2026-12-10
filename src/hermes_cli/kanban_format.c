@@ -354,3 +354,40 @@ json_t *kbn_cmd_boards_list(int include_archived) {
     free(current);
     return boards;
 }
+
+/* ── Fixture-shaped specify port (batch 31) ────────────────────────── */
+
+/* PoP: ks31_truncate_json @ hermes_cli/kanban_specify.py:_truncate */
+/* fx = {"text": str, "limit": int} — codepoint clamp: len<=limit ? text : text[:limit-1]+"…" */
+char *ks31_truncate_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const json_t *lv = fx ? json_obj_get(fx, "limit") : NULL;
+    const char *text = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    long long limit = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 0;
+    size_t cps = 0;
+    for (size_t i = 0; text[i]; i++)
+        if (((unsigned char)text[i] & 0xC0) != 0x80) cps++;
+    if ((long long)cps <= limit) return strdup(text);
+    long long keep = limit - 1;
+    if (keep < 0) keep = 0;
+    size_t pos = 0;
+    long long seen = 0;
+    while (text[pos]) {
+        unsigned char c = (unsigned char)text[pos++];
+        if ((c & 0xC0) != 0x80) {
+            seen++;
+            if (seen >= keep) {
+                while (text[pos] && (((unsigned char)text[pos] & 0xC0) == 0x80)) pos++;
+                break;
+            }
+        }
+    }
+    if (keep == 0) pos = 0;
+    char *head = malloc(pos + 1);
+    memcpy(head, text, pos);
+    head[pos] = '\0';
+    char *out = NULL;
+    asprintf(&out, "%s\xe2\x80\xa6", head);
+    free(head);
+    return out;
+}

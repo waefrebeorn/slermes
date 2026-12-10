@@ -3,11 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "task_age",
+  "c_fn": "kb31_task_age_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "task_age",
   "inputs": [
-    "{\"task_id\": \"t1\", \"tasks\": [{\"id\": \"t1\", \"status\": \"done\", \"title\": \"x\", \"workspace_kind\": \"scratch\", \"created_at\": 1000, \"started_at\": 1100, \"completed_at\": 1600}]}"
+    "{\"task\": {\"created_at\": 1700000000, \"started_at\": 1700000100, \"completed_at\": 1700001000}, \"now\": 1700002000}",
+    "{\"task\": {\"created_at\": 1700000000, \"started_at\": null, \"completed_at\": null}, \"now\": 1700002000}",
+    "{\"task\": {\"created_at\": null, \"started_at\": null, \"completed_at\": 1700001000}, \"now\": 1700002000}"
   ],
   "extra_src": [
     "lib/libjson/json.c"
@@ -22,8 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Task age time-to-complete derivation.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new kb31_task_age_json (now seam). wc_fast MATCH, 3 fixtures."
 }

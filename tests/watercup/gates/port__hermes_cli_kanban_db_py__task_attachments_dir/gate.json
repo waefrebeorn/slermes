@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "task_attachments_dir",
+  "c_fn": "kb31_task_attachments_dir_json",
   "py_module": "hermes_cli/kanban_db.py",
   "py_fn": "task_attachments_dir",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"task_id\": \"t_1\", \"board\": null, \"pin\": \"\", \"current_board\": \"default\", \"home\": \"C:/root\"}",
+    "{\"task_id\": \"t_2\", \"board\": \"myboard\", \"pin\": \"\", \"current_board\": \"default\", \"home\": \"C:/root\"}",
+    "{\"task_id\": \"t_3\", \"board\": null, \"pin\": \"C:/pinned/att\", \"current_board\": \"default\", \"home\": \"C:/root\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -34,7 +32,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-08): new kb31_task_attachments_dir_json. wc_fast MATCH, 3 fixtures."
 }

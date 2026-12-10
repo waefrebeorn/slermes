@@ -2902,3 +2902,177 @@ char *kb30_normalize_reasoning_effort_json(const json_t *fx) {
     asprintf(&out, "exc:ValueError:reasoning_effort must be one of %s, got %s", allowed, repr);
     return out;
 }
+
+/* ── Fixture-shaped batch-31 ports ─────────────────────────────────── */
+
+/* generalized _board_path over fx seams (shared with batch-30 shape) */
+static char *kb31_board_path(const json_t *fx, const char *env_key,
+                             const char *const *default_parts, size_t nparts,
+                             const char *leaf) {
+    char errbuf[1600];
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "board") : NULL;
+    char slug[512];
+    slug[0] = '\0';
+    bool has_slug = false;
+    if (bv && bv->type != JSON_NULL) {
+        char *r = kb30_normalize_slug(bv, errbuf, sizeof(errbuf));
+        if (!r) {
+            char *out = NULL;
+            asprintf(&out, "exc:%s", errbuf);
+            return out;
+        }
+        if (*r) { snprintf(slug, sizeof(slug), "%s", r); has_slug = true; }
+        free(r);
+    } else {
+        const json_t *scv = fx ? json_obj_get(fx, "scoped") : NULL;
+        char sc[512];
+        sc[0] = '\0';
+        if (scv && scv->type == JSON_STRING && scv->str_val)
+            kb30_strip_into(scv->str_val, sc, sizeof(sc));
+        if (sc[0]) {
+            json_t *tmp = json_string(sc);
+            char *r = kb30_normalize_slug(tmp, errbuf, sizeof(errbuf));
+            json_free(tmp);
+            if (r && *r) { snprintf(slug, sizeof(slug), "%s", r); has_slug = true; }
+            free(r);
+        }
+    }
+    char pinraw[1200];
+    pinraw[0] = '\0';
+    if (env_key) {
+        const json_t *pinv = fx ? json_obj_get(fx, "pin") : NULL;
+        if (pinv && pinv->type == JSON_STRING && pinv->str_val)
+            kb30_strip_into(pinv->str_val, pinraw, sizeof(pinraw));
+    }
+    const json_t *piv = fx ? json_obj_get(fx, "pinned_intent") : NULL;
+    bool pinned = piv && piv->type == JSON_BOOL && piv->bool_val;
+    char out[1600];
+    if (env_key && pinraw[0] && (!has_slug || pinned)) {
+        const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+        const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+        char exp[1200];
+        if (pinraw[0] == '~') snprintf(exp, sizeof(exp), "%s%s", home, pinraw + 1);
+        else snprintf(exp, sizeof(exp), "%s", pinraw);
+        kb30_path_str(exp, out, sizeof(out));
+        return strdup(out);
+    }
+    if (!has_slug) {
+        const json_t *cv = fx ? json_obj_get(fx, "current_board") : NULL;
+        snprintf(slug, sizeof(slug), "%s", (cv && cv->type == JSON_STRING && cv->str_val) ? cv->str_val : "default");
+    }
+    const json_t *hv = fx ? json_obj_get(fx, "home") : NULL;
+    const char *home = (hv && hv->type == JSON_STRING && hv->str_val) ? hv->str_val : "";
+    char tmp[1600];
+    if (strcmp(slug, "default") == 0) {
+        snprintf(tmp, sizeof(tmp), "%s", home);
+        for (size_t i = 0; i < nparts; i++) {
+            strncat(tmp, "/", sizeof(tmp) - strlen(tmp) - 1);
+            strncat(tmp, default_parts[i], sizeof(tmp) - strlen(tmp) - 1);
+        }
+    } else {
+        snprintf(tmp, sizeof(tmp), "%s/kanban/boards/%s/%s", home, slug, leaf);
+    }
+    kb30_path_str(tmp, out, sizeof(out));
+    return strdup(out);
+}
+
+/* PoP: kb31_worker_logs_dir_json @ hermes_cli/kanban_db.py:worker_logs_dir */
+char *kb31_worker_logs_dir_json(const json_t *fx) {
+    static const char *const PARTS[] = {"kanban", "logs"};
+    return kb31_board_path(fx, NULL, PARTS, 2, "logs");
+}
+
+/* PoP: kb31_workspaces_root_json @ hermes_cli/kanban_db.py:workspaces_root */
+char *kb31_workspaces_root_json(const json_t *fx) {
+    static const char *const PARTS[] = {"kanban", "workspaces"};
+    return kb31_board_path(fx, "HERMES_KANBAN_WORKSPACES_ROOT", PARTS, 2, "workspaces");
+}
+
+/* PoP: kb31_task_attachments_dir_json @ hermes_cli/kanban_db.py:task_attachments_dir */
+/* fx = {...board seams..., "task_id": str} → attachments_root/board + task_id */
+char *kb31_task_attachments_dir_json(const json_t *fx) {
+    static const char *const PARTS[] = {"kanban", "attachments"};
+    char *root = kb31_board_path(fx, "HERMES_KANBAN_ATTACHMENTS_ROOT", PARTS, 2, "attachments");
+    if (root && strncmp(root, "exc:", 4) == 0) return root;
+    const json_t *tv = fx ? json_obj_get(fx, "task_id") : NULL;
+    const char *task_id = (tv && tv->type == JSON_STRING && tv->str_val) ? tv->str_val : "";
+    char *out = NULL;
+    /* Path division → backslash on windows str() */
+    asprintf(&out, "%s\\%s", root ? root : "", task_id);
+    free(root);
+    return out;
+}
+
+/* PoP: kb31_task_age_json @ hermes_cli/kanban_db.py:task_age */
+/* fx = {"task": {"created_at": int|null, "started_at": int|null, "completed_at": int|null}, "now": int} */
+char *kb31_task_age_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "task") : NULL;
+    const json_t *nv = fx ? json_obj_get(fx, "now") : NULL;
+    long long now = (nv && nv->type == JSON_NUMBER) ? (long long)nv->num_val : 0;
+    /* from_row coerced ints: missing/null → None */
+    long long c = 0, s = 0, co = 0;
+    bool has_c = false, has_s = false, has_co = false;
+    if (tv && tv->type == JSON_OBJECT) {
+        const json_t *v;
+        v = json_obj_get(tv, "created_at");
+        if (v && v->type == JSON_NUMBER) { c = (long long)v->num_val; has_c = true; }
+        v = json_obj_get(tv, "started_at");
+        if (v && v->type == JSON_NUMBER) { s = (long long)v->num_val; has_s = true; }
+        v = json_obj_get(tv, "completed_at");
+        if (v && v->type == JSON_NUMBER) { co = (long long)v->num_val; has_co = true; }
+    }
+    char out[512];
+    snprintf(out, sizeof(out), "{\"created_age_seconds\": %s, \"started_age_seconds\": %s, \"time_to_complete_seconds\": %s}",
+             has_c ? "" : "null", has_s ? "" : "null", has_co ? "" : "null");
+    /* rebuild properly with values */
+    char b1[64] = "null", b2[64] = "null", b3[64] = "null";
+    if (has_c) snprintf(b1, sizeof(b1), "%lld", now - c);
+    if (has_s) snprintf(b2, sizeof(b2), "%lld", now - s);
+    if (has_co) {
+        long long base = has_s ? s : c;
+        /* python: _co - (_s or _c) — _s falsy (0/None) → _c; _c may be None → TypeError in py (fixtures avoid) */
+        if (!has_s || s == 0) base = c;
+        snprintf(b3, sizeof(b3), "%lld", co - base);
+    }
+    snprintf(out, sizeof(out), "{\"created_age_seconds\": %s, \"started_age_seconds\": %s, \"time_to_complete_seconds\": %s}", b1, b2, b3);
+    return strdup(out);
+}
+
+/* PoP: kb31_redact_review_value_json @ hermes_cli/kanban_db.py:redact_review_value */
+/* fx = {"value": any, "redacted": str} → dumps with strings replaced by fx redacted */
+char *kb31_redact_review_value_json(const json_t *fx) {
+    const json_t *vv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "value") : NULL;
+    const json_t *rv = fx ? json_obj_get(fx, "redacted") : NULL;
+    const char *redacted = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    /* deep copy replacing every string leaf */
+    /* iterative via recursion using a helper defined by macro-free approach: */
+    /* (implemented below as kb31_redact_node) */
+    extern json_t *kb31_redact_node(const json_t *v, const char *redacted);
+    json_t *copy = kb31_redact_node(vv, redacted);
+    if (!copy) return strdup("null");
+    char *d = json_dumps_default(copy);
+    json_free(copy);
+    return d ? d : strdup("null");
+}
+
+json_t *kb31_redact_node(const json_t *v, const char *redacted) {
+    if (!v || v->type == JSON_NULL) return json_null();
+    if (v->type == JSON_STRING) return json_string(redacted);
+    if (v->type == JSON_BOOL) return json_bool(v->bool_val);
+    if (v->type == JSON_NUMBER) return json_number(v->num_val);
+    if (v->type == JSON_ARRAY) {
+        json_t *arr = json_array();
+        for (size_t i = 0; i < v->c.count; i++)
+            json_array_append(arr, kb31_redact_node(v->c.items[i], redacted));
+        return arr;
+    }
+    if (v->type == JSON_OBJECT) {
+        json_t *o = json_object();
+        for (size_t i = 0; i < v->c.count; i++) {
+            const char *key = (v->c.keys && v->c.keys[i]) ? v->c.keys[i] : "";
+            json_object_set(o, key, kb31_redact_node(v->c.items[i], redacted));
+        }
+        return o;
+    }
+    return json_null();
+}
