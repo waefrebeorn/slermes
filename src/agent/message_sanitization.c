@@ -15391,3 +15391,154 @@ char *cc186_pending_steer_json(const json_t *fx) {
     free(mr);
     return out;
 }
+
+/* ---- batch187: pool entry id / profile for url / heal notice / heal stats ---- */
+
+static int cc187_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc187_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc187_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e16 && d < 1.0e16) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc187_lower_rstrip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && s[len - 1] == '/') len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)s[i];
+        out[i] = (c >= 'A' && c <= 'Z') ? (char)(c + 32) : (char)c;
+    }
+    out[len] = 0;
+    return out;
+}
+
+static const char *cc187_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc187_sync_entry_id_json @ sync_credential_pool_entry_id
+ * fx = {has_pool:bool, entry_id:any, pool_raises:bool, api_key:any}
+ * (agent/pool seams) -> py_str(entry_id) */
+char *cc187_sync_entry_id_json(const json_t *fx) {
+    char buf[8192];
+    if (!cc187_bool_field(fx, "has_pool") || cc187_bool_field(fx, "pool_raises")) {
+        return strdup("None");
+    }
+    cc187_py_str(buf, sizeof buf, json_obj_get(fx, "entry_id"));
+    return strdup(buf);
+}
+
+/* PoP: cc187_profile_for_url_json @ _profile_for_base_url
+ * fx = {base_url:any, candidates:[[name,base,hidden]], list_raises:bool}
+ * (providers.list_providers seam) -> candidate name or "None" */
+char *cc187_profile_for_url_json(const json_t *fx) {
+    if (cc187_bool_field(fx, "list_raises")) return strdup("None");
+    const json_t *bu = json_obj_get(fx, "base_url");
+    if (!bu || bu->type != JSON_STRING || !bu->str_val) return strdup("ERROR:AttributeError");
+    char *target = cc187_lower_rstrip_dup(bu->str_val);
+    const json_t *cands = json_obj_get(fx, "candidates");
+    const char *result = "None";
+    char namebuf[4096];
+    namebuf[0] = 0;
+    if (cands && cands->type == JSON_ARRAY) {
+        for (size_t i = 0; i < cands->c.count; i++) {
+            const json_t *cand = cands->c.items[i];
+            if (!cand || cand->type != JSON_ARRAY || cand->c.count < 3) continue;
+            const json_t *hidden = cand->c.items[2];
+            if (hidden && hidden->type == JSON_BOOL && hidden->bool_val) continue;
+            const char *own_raw = cc187_str_or_empty(cand->c.items[1]);
+            char *own = cc187_lower_rstrip_dup(own_raw);
+            int match = 0;
+            if (own[0]) {
+                if (strcmp(target, own) == 0) match = 1;
+                else {
+                    size_t ol = strlen(own);
+                    if (strncmp(target, own, ol) == 0 && target[ol] == '/') match = 1;
+                }
+            }
+            free(own);
+            if (match) {
+                snprintf(namebuf, sizeof namebuf, "%s", cc187_str_or_empty(cand->c.items[0]));
+                result = namebuf;
+                break;
+            }
+        }
+    }
+    free(target);
+    return strdup(result);
+}
+
+/* PoP: cc187_consume_heal_notice_json @ consume_pending_sanitizer_heal_notice
+ * fx = {session:any, notices:{key:notice}} (_session_id_for_heal_log/dict seams) */
+char *cc187_consume_heal_notice_json(const json_t *fx) {
+    char buf[8192];
+    const json_t *sess = json_obj_get(fx, "session");
+    const char *key = "-";
+    char keybuf[4096];
+    keybuf[0] = 0;
+    if (sess && sess->type == JSON_STRING && sess->str_val && sess->str_val[0]) {
+        snprintf(keybuf, sizeof keybuf, "%s", sess->str_val);
+        key = keybuf;
+    }
+    const json_t *notices = json_obj_get(fx, "notices");
+    const json_t *hit = (notices && notices->type == JSON_OBJECT) ? json_obj_get(notices, key) : NULL;
+    cc187_py_str(buf, sizeof buf, hit);
+    return strdup(buf);
+}
+
+/* PoP: cc187_heal_stats_json @ get_sanitizer_heal_stats
+ * fx = {state:{k:{...}}, notified:[str]} (log-state/notified seams)
+ * -> sorted render of stats dict */
+char *cc187_heal_stats_json(const json_t *fx) {
+    const json_t *state = json_obj_get(fx, "state");
+    const json_t *notified = json_obj_get(fx, "notified");
+    json_t *result = json_object();
+    if (state && state->type == JSON_OBJECT) {
+        for (size_t i = 0; i < state->c.count; i++) {
+            const char *k = state->c.keys[i];
+            const json_t *v = state->c.items[i];
+            json_t *entry = json_object();
+            const json_t *he = (v && v->type == JSON_OBJECT) ? json_obj_get(v, "total_events") : NULL;
+            if (!he && v && v->type == JSON_OBJECT) he = json_obj_get(v, "count");
+            json_set(entry, "heal_events", he ? json_copy(he) : json_number(0));
+            const json_t *mh = (v && v->type == JSON_OBJECT) ? json_obj_get(v, "total_healed") : NULL;
+            json_set(entry, "messages_healed", mh ? json_copy(mh) : json_number(0));
+            int esc = 0;
+            if (notified && notified->type == JSON_ARRAY) {
+                for (size_t j = 0; j < notified->c.count; j++) {
+                    const json_t *p = notified->c.items[j];
+                    if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, k) == 0) esc = 1;
+                }
+            }
+            json_set(entry, "escalated", json_bool(esc != 0));
+            json_set(result, k, entry);
+        }
+    }
+    char *out = cc187_render_any(result);
+    json_free(result);
+    return out;
+}

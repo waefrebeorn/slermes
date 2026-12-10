@@ -1,45 +1,29 @@
-"""twin for agent/agent_runtime_helpers.py:get_sanitizer_heal_stats."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch187:get_sanitizer_heal_stats.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
-    PY_FN = "get_sanitizer_heal_stats"
-    C_FN = "get_sanitizer_heal_stats"
+    PY_MODULE = 'agent/agent_runtime_helpers.py'
+    PY_FN = 'get_sanitizer_heal_stats'
+    C_FN = 'cc187_heal_stats_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_state = getattr(mod, "_empty_heal_log_state", None)
-        saved_notified = getattr(mod, "_empty_heal_user_notified", None)
-        snap_state = dict(saved_state) if isinstance(saved_state, dict) else None
-        snap_notified = set(saved_notified) if isinstance(saved_notified, set) else None
+        import copy as _copy, json as _j
+        _o1 = mod._empty_heal_log_state
+        _o2 = mod._empty_heal_user_notified
+        mod._empty_heal_log_state = _copy.deepcopy(fx.get('state') or {})
+        mod._empty_heal_user_notified = set(fx.get('notified') or [])
         try:
-            if isinstance(saved_state, dict):
-                saved_state.clear()
-                saved_state["s1"] = {"count": 2}
-            if isinstance(saved_notified, set):
-                saved_notified.clear()
-            r = self._fn()
-            entry = r.get("s1") if isinstance(r, dict) else {}
-            return "s1:%s:%s" % (entry.get("heal_events"), entry.get("escalated"))
+            return _j.dumps(mod.get_sanitizer_heal_stats(), sort_keys=True)
         finally:
-            if isinstance(saved_state, dict) and snap_state is not None:
-                saved_state.clear()
-                saved_state.update(snap_state)
-            if isinstance(saved_notified, set) and snap_notified is not None:
-                saved_notified.clear()
-                saved_notified.update(snap_notified)
+            mod._empty_heal_log_state = _o1
+            mod._empty_heal_user_notified = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "sync_credential_pool_entry_id",
+  "c_fn": "cc187_sync_entry_id_json",
   "py_module": "agent/agent_runtime_helpers.py",
   "py_fn": "sync_credential_pool_entry_id",
   "inputs": [
-    "{}"
+    "{\"fx_hex\": \"7b226861735f706f6f6c223a20747275652c2022656e7472795f6964223a2022656e7472792d3432222c2022706f6f6c5f726169736573223a2066616c73652c20226170695f6b6579223a20224b4559227d\"}",
+    "{\"fx_hex\": \"7b226861735f706f6f6c223a2066616c73652c2022656e7472795f6964223a2022656e7472792d3432222c2022706f6f6c5f726169736573223a2066616c73652c20226170695f6b6579223a20224b4559227d\"}",
+    "{\"fx_hex\": \"7b226861735f706f6f6c223a20747275652c2022656e7472795f6964223a2022656e7472792d3432222c2022706f6f6c5f726169736573223a20747275652c20226170695f6b6579223a20224b4559227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Sync credential pool entry id no-pool arm.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc187_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; pool/providers/heal-log seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

@@ -1,40 +1,30 @@
-"""twin for agent/agent_runtime_helpers.py:consume_pending_sanitizer_heal_notice."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch187:consume_pending_sanitizer_heal_notice.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/agent_runtime_helpers.py"
-    PY_FN = "consume_pending_sanitizer_heal_notice"
-    C_FN = "consume_pending_sanitizer_heal_notice"
+    PY_MODULE = 'agent/agent_runtime_helpers.py'
+    PY_FN = 'consume_pending_sanitizer_heal_notice'
+    C_FN = 'cc187_consume_heal_notice_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved_notices = getattr(mod, "_empty_heal_pending_notice", None)
-        saved_sid = getattr(mod, "_session_id_for_heal_log", None)
-        snapshot = dict(saved_notices) if isinstance(saved_notices, dict) else None
+        import copy as _copy
+        _o1 = mod._session_id_for_heal_log
+        _o2 = mod._empty_heal_pending_notice
+        mod._session_id_for_heal_log = lambda: _copy.deepcopy(fx.get('session'))
+        mod._empty_heal_pending_notice = _copy.deepcopy(fx.get('notices') or {})
         try:
-            if isinstance(saved_notices, dict):
-                saved_notices["-"] = fx.get("notice") or "notice-text"
-            if saved_sid is not None:
-                mod._session_id_for_heal_log = lambda: ""
-            return str(self._fn())
+            _r = mod.consume_pending_sanitizer_heal_notice()
+            return 'None' if _r is None else str(_r)
         finally:
-            if isinstance(saved_notices, dict) and snapshot is not None:
-                saved_notices.clear()
-                saved_notices.update(snapshot)
-            if saved_sid is not None:
-                mod._session_id_for_heal_log = saved_sid
+            mod._session_id_for_heal_log = _o1
+            mod._empty_heal_pending_notice = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
