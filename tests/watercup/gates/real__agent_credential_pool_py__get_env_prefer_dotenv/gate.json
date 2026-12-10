@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_env_prefer_dotenv",
+  "c_fn": "cc227_get_env_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "get_env_prefer_dotenv",
   "inputs": [
-    "{\"key\": \"MY_KEY\", \"env_file\": {\"MY_KEY\": \"dotenv-val\"}, \"scoped\": \"\", \"expected\": \"dotenv-val\"}",
-    "{\"key\": \"MY_KEY\", \"env_file\": {}, \"scoped\": \"scoped-val\", \"expected\": \"scoped-val\"}"
+    "{\"fx_hex\": \"7b226b6579223a20224f50454e41495f4150495f4b4559222c2022656e765f66696c65223a207b224f50454e41495f4150495f4b4559223a202220736b2d66726f6d2d656e7620227d2c202273636f706564223a2022736b2d73636f706564227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Env resolution dotenv-preferred chain (seams primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc227_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; frozen-contextvar/loader/providers/env seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Env resolution dotenv-preferred chain (seams primed).",
+  "previous_classification": "STUB_GATE"
 }

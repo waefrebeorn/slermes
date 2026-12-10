@@ -1,45 +1,38 @@
-"""twin for agent/credential_pool.py:_load_config_safe."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch227:_load_config_safe.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/credential_pool.py"
-    PY_FN = "_load_config_safe"
-    C_FN = "_load_config_safe"
+    PY_MODULE = 'agent/credential_pool.py'
+    PY_FN = '_load_config_safe'
+    C_FN = 'cc227_load_config_safe_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        cfg_stub = types.ModuleType("hermes_cli.config")
-        cfg_stub.load_config_readonly = lambda: dict(fx.get("config") or {})
-        rp_stub = types.ModuleType("hermes_cli.runtime_provider")
-        import contextvars as _cv
-        rp_stub._FROZEN_RUNTIME_CONFIG = _cv.ContextVar("frozen", default=None)
-        saved_cfg = sys.modules.get("hermes_cli.config")
-        saved_rp = sys.modules.get("hermes_cli.runtime_provider")
-        try:
-            sys.modules["hermes_cli.config"] = cfg_stub
-            sys.modules["hermes_cli.runtime_provider"] = rp_stub
-            r = self._fn()
-            return "None" if r is None else ",".join(sorted(str(k) for k in r.keys()))
-        finally:
-            if saved_cfg is None:
-                sys.modules.pop("hermes_cli.config", None)
-            else:
-                sys.modules["hermes_cli.config"] = saved_cfg
-            if saved_rp is None:
-                sys.modules.pop("hermes_cli.runtime_provider", None)
-            else:
-                sys.modules["hermes_cli.runtime_provider"] = saved_rp
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import copy as _copy, json as _j, types as _types
+        import hermes_cli.runtime_provider as _rp
+        import hermes_cli.config as _cfg
+        _o1 = getattr(_rp, '_FROZEN_RUNTIME_CONFIG', None)
+        _o2 = getattr(_cfg, 'load_config_readonly', None)
+        class _Frozen:
+            def get(self):
+                if fx.get('raises'):
+                    raise RuntimeError('boom')
+                return _copy.deepcopy(fx.get('frozen'))
+        _rp._FROZEN_RUNTIME_CONFIG = _Frozen()
+        if _o2 is not None:
+            _cfg.load_config_readonly = lambda: _copy.deepcopy(fx.get('config'))
+        _r = mod._load_config_safe()
+        if _o1 is not None:
+            _rp._FROZEN_RUNTIME_CONFIG = _o1
+        if _o2 is not None:
+            _cfg.load_config_readonly = _o2
+        return _j.dumps(_r, sort_keys=True) if _r is not None else 'None'
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

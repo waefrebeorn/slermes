@@ -21661,3 +21661,209 @@ char *cc226_profile_owns_json(const json_t *fx) {
     const json_t *entries = (pool && pool->type == JSON_OBJECT) ? json_obj_get(pool, provider) : NULL;
     return strdup(entries && entries->type == JSON_ARRAY && entries->c.count > 0 ? "True" : "False");
 }
+
+/* ---- batch227: credential_pool load-config/keyed-match/env ---- */
+
+static int cc227_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc227_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc227_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc227_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc227_strip_dup(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+static void cc227_py_str(char *out, size_t cap, const json_t *v) {
+    out[0] = 0;
+    if (!v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_STRING) { snprintf(out, cap, "%s", v->str_val ? v->str_val : ""); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    if (v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && d > -1.0e15 && d < 1.0e15) snprintf(out, cap, "%lld", iv);
+        else snprintf(out, cap, "%.17g", d);
+        return;
+    }
+    snprintf(out, cap, "None");
+}
+
+static char *cc227_norm_pool_name(const char *s) {
+    /* str(x or "") handled by caller; strip.lower.replace(' ','-') */
+    char *st = cc227_strip_dup(s ? s : "");
+    for (size_t i = 0; st[i]; i++) {
+        if (st[i] >= 'A' && st[i] <= 'Z') st[i] = (char)(st[i] + 32);
+        if (st[i] == ' ') st[i] = '-';
+    }
+    return st;
+}
+
+static char *cc227_norm_url(const json_t *v) {
+    char buf[8192];
+    if (cc227_truthy(v)) cc227_py_str(buf, sizeof buf, v);
+    else buf[0] = 0;
+    char *st = cc227_strip_dup(buf);
+    size_t len = strlen(st);
+    while (len > 0 && st[len - 1] == '/') st[--len] = 0;
+    return st;
+}
+
+/* PoP: cc227_load_config_safe_json @ _load_config_safe
+ * fx = {frozen:any, config:any, raises:bool} (frozen-contextvar/loader seams) */
+char *cc227_load_config_safe_json(const json_t *fx) {
+    if (cc227_bool_field(fx, "raises")) return strdup("None");
+    const json_t *frozen = json_obj_get(fx, "frozen");
+    const json_t *v = cc227_truthy(frozen) ? frozen : json_obj_get(fx, "config");
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    return cc227_render_any(v);
+}
+
+/* PoP: cc227_keyed_matches_json @ _keyed_custom_pool_matches
+ * fx = {pool_provider:str, provider_norm:str, base_url:str|null,
+ *       providers:[[norm_name,entry]], iter_raises:bool}
+ * (_iter_custom_providers seam) */
+char *cc227_keyed_matches_json(const json_t *fx) {
+    if (cc227_bool_field(fx, "iter_raises")) return strdup("False");
+    char *runtime_url = cc227_norm_url(json_obj_get(fx, "base_url"));
+    if (!runtime_url[0]) { free(runtime_url); return strdup("False"); }
+    const char *pool_provider = cc227_str_or_empty(json_obj_get(fx, "pool_provider"));
+    const char *provider_norm = cc227_str_or_empty(json_obj_get(fx, "provider_norm"));
+    const json_t *providers = json_obj_get(fx, "providers");
+    char *result = strdup("False");
+    if (providers && providers->type == JSON_ARRAY) {
+        for (size_t i = 0; i < providers->c.count; i++) {
+            const json_t *pair = providers->c.items[i];
+            if (!pair || pair->type != JSON_ARRAY || pair->c.count < 2) continue;
+            const char *norm_name = cc227_str_or_empty(pair->c.items[0]);
+            const json_t *entry = pair->c.items[1];
+            char pk_raw[4096];
+            pk_raw[0] = 0;
+            if (entry && entry->type == JSON_OBJECT) {
+                const json_t *pv = json_obj_get(entry, "provider_key");
+                if (cc227_truthy(pv)) cc227_py_str(pk_raw, sizeof pk_raw, pv);
+            }
+            char *provider_key = cc227_norm_pool_name(pk_raw);
+            if (strcmp(provider_key, pool_provider) != 0) {
+                free(provider_key);
+                continue;
+            }
+            /* aliases of entry */
+            char alias1[8192];
+            snprintf(alias1, sizeof alias1, "%s", norm_name);
+            char *aliases[64];
+            size_t na = 0;
+            aliases[na++] = strdup(alias1);
+            if (provider_key[0]) aliases[na++] = strdup(provider_key);
+            {
+                char b2[8192];
+                snprintf(b2, sizeof b2, "custom:%s", norm_name);
+                aliases[na++] = strdup(b2);
+            }
+            if (provider_key[0]) {
+                char b3[8192];
+                snprintf(b3, sizeof b3, "custom:%s", provider_key);
+                aliases[na++] = strdup(b3);
+            }
+            /* url compare needs entry base_url — compute before early return */
+            char *configured_url = NULL;
+            if (entry && entry->type == JSON_OBJECT) {
+                configured_url = cc227_norm_url(json_obj_get(entry, "base_url"));
+            } else {
+                configured_url = strdup("");
+            }
+            int url_eq = strcmp(runtime_url, configured_url) == 0;
+            free(configured_url);
+            if (strcmp(provider_norm, "custom") == 0) {
+                free(result);
+                result = strdup(url_eq ? "True" : "False");
+            } else {
+                /* runtime aliases */
+                char *norm2 = cc227_norm_pool_name(provider_norm);
+                char *raliases[8];
+                size_t nr = 0;
+                if (norm2[0]) raliases[nr++] = strdup(norm2);
+                if (strncmp(norm2, "custom:", 7) == 0) {
+                    char *suf = cc227_norm_pool_name(norm2 + 7);
+                    if (suf[0]) raliases[nr++] = strdup(suf);
+                    free(suf);
+                }
+                int inter = 0;
+                for (size_t a = 0; a < nr && !inter; a++) {
+                    for (size_t b = 0; b < na; b++) {
+                        if (strcmp(raliases[a], aliases[b]) == 0) inter = 1;
+                    }
+                }
+                free(result);
+                result = strdup(inter && url_eq ? "True" : "False");
+                for (size_t a = 0; a < nr; a++) free(raliases[a]);
+                free(norm2);
+            }
+            for (size_t a = 0; a < na; a++) free(aliases[a]);
+            free(provider_key);
+            break;
+        }
+    }
+    free(runtime_url);
+    return result;
+}
+
+/* PoP: cc227_get_env_json @ get_env_prefer_dotenv
+ * fx = {key:str, env_file:{...}, scoped:str|null} (load_env/_get_secret seams) */
+char *cc227_get_env_json(const json_t *fx) {
+    const char *key = cc227_str_or_empty(json_obj_get(fx, "key"));
+    const json_t *env_file = json_obj_get(fx, "env_file");
+    const json_t *raw_v = (env_file && env_file->type == JSON_OBJECT) ? json_obj_get(env_file, key) : NULL;
+    char raw_s[8192];
+    raw_s[0] = 0;
+    if (raw_v && raw_v->type == JSON_STRING && raw_v->str_val) {
+        char *st = cc227_strip_dup(raw_v->str_val);
+        snprintf(raw_s, sizeof raw_s, "%s", st);
+        free(st);
+    } else if (raw_v && raw_v->type != JSON_NULL && raw_v->type != JSON_STRING) {
+        char tmp[4096];
+        cc227_py_str(tmp, sizeof tmp, raw_v);
+        char *st = cc227_strip_dup(tmp);
+        snprintf(raw_s, sizeof raw_s, "%s", st);
+        free(st);
+    }
+    const json_t *scoped_v = json_obj_get(fx, "scoped");
+    char scoped_s[8192];
+    scoped_s[0] = 0;
+    if (scoped_v && scoped_v->type == JSON_STRING && scoped_v->str_val) {
+        char *st = cc227_strip_dup(scoped_v->str_val);
+        snprintf(scoped_s, sizeof scoped_s, "%s", st);
+        free(st);
+    }
+    if (strncmp(raw_s, "op://", 5) == 0 && scoped_s[0]) return strdup(scoped_s);
+    return strdup(raw_s[0] ? raw_s : scoped_s);
+}

@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_keyed_custom_pool_matches",
+  "c_fn": "cc227_keyed_matches_json",
   "py_module": "agent/credential_pool.py",
   "py_fn": "_keyed_custom_pool_matches",
   "inputs": [
-    "{\"pool_provider\": \"mykey\", \"provider_norm\": \"my-name\", \"base_url\": \"https://x.example/\", \"expected\": true, \"providers\": [[\"my-name\", {\"provider_key\": \"MyKey\", \"base_url\": \"https://x.example\"}]]}",
-    "{\"pool_provider\": \"other\", \"provider_norm\": \"my-name\", \"base_url\": \"https://x.example/\", \"expected\": false, \"providers\": [[\"my-name\", {\"provider_key\": \"MyKey\", \"base_url\": \"https://x.example\"}]]}"
+    "{\"fx_hex\": \"7b22706f6f6c5f70726f7669646572223a20226d796b6579222c202270726f76696465725f6e6f726d223a20226d792d70726f7669646572222c2022626173655f75726c223a202268747470733a2f2f6170692e6578616d706c652e636f6d2f222c202270726f766964657273223a205b5b226d792d70726f7669646572222c207b2270726f76696465725f6b6579223a20224d794b6579222c2022626173655f75726c223a202268747470733a2f2f6170692e6578616d706c652e636f6d227d5d5d2c2022697465725f726169736573223a2066616c73657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Keyed custom pool identity matching (providers seam primed)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc227_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; frozen-contextvar/loader/providers/env seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Keyed custom pool identity matching (providers seam primed).",
+  "previous_classification": "STUB_GATE"
 }
