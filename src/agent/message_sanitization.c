@@ -31640,3 +31640,39 @@ char *cc300_branch_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch301: hermes_cli cli_commands_mixin cron ---- */
+
+static const char *cc301_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc301_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc301_cron_cmd_json @ CLICommandsMixin._handle_cron_command
+ * fx = {arg:str, lines:[str]} (cron_command_lines/_command_arg/_pr seams) */
+char *cc301_cron_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *cl = json_array();
+    json_array_append(cl, json_string("cron_command_lines"));
+    json_array_append(cl, json_string(cc301_str_or_empty(json_obj_get(fx, "arg"))));
+    json_array_append(calls, cl);
+    json_t *p = json_array();
+    json_array_append(p, json_string("pr"));
+    const json_t *lines = json_obj_get(fx, "lines");
+    if (lines && lines->type == JSON_ARRAY) {
+        for (size_t i = 0; i < lines->c.count; i++)
+            json_array_append(p, json_string(cc301_str_or_empty(lines->c.items[i])));
+    }
+    json_array_append(calls, p);
+    char *cr = cc301_render_any(calls);
+    json_free(calls);
+    return cr;
+}

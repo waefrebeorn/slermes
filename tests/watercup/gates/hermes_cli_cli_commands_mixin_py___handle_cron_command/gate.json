@@ -3,18 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "ccm_handle_cron_command",
+  "c_fn": "cc301_cron_cmd_json",
   "py_module": "hermes_cli/cli_commands_mixin.py",
   "py_fn": "CLICommandsMixin._handle_cron_command",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"fx_hex\": \"7b22617267223a20226c697374222c20226c696e6573223a205b226a6f62206f6e65222c20226a6f622074776f225d2c2022636d64223a20222f63726f6e206c697374227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -27,7 +24,7 @@
     "src"
   ],
   "py_fn_repaired_from": "_handle_cron_command",
-  "previous_classification": null,
-  "classification": "STUB_GATE",
-  "relabel_note": "auto-generated gate: fixtures are the generator's placeholders (hello/world/''/test123/NULL). The harness may contain a real port, but this gate cannot prove parity because every input is noise. Needs tailored fixtures before it can be counted either way."
+  "previous_classification": "STUB_GATE",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc301_cron_cmd_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; cron_command_lines/_command_arg/_pr seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
