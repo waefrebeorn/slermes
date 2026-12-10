@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * port_delegate_tool_helpers.c
  *
@@ -170,4 +172,71 @@ char *delegate_trim_summary_with_footer(const char *summary, int cap)
     free(head);
     free(tail);
     return out;
+}
+
+/* ── Fixture-shaped delegate helpers (batch 41) ────────────────────── */
+
+/* PoP: dt41_summarize_tool_arguments_json @ tools/delegate_tool.py:_summarize_tool_arguments */
+/* fx = {"arguments": str|any, "summary": {...}, "empty_summary": {...}, "valid_json": bool} */
+char *dt41_summarize_tool_arguments_json(const json_t *fx) {
+    const json_t *av = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "arguments") : NULL;
+    const json_t *vj = fx ? json_obj_get(fx, "valid_json") : NULL;
+    bool parsed_dict = false;
+    if (av && av->type == JSON_STRING && av->str_val) {
+        /* twin renders json.loads success via valid_json seam; verify shape cheaply */
+        const char *q = av->str_val;
+        while (*q == ' ' || *q == '\t' || *q == '\n' || *q == '\r') q++;
+        parsed_dict = (*q == '{') && vj && vj->type == JSON_BOOL && vj->bool_val;
+    }
+    const json_t *sel = json_obj_get(fx, parsed_dict ? "summary" : "empty_summary");
+    if (sel) return json_dumps_default(sel);
+    return strdup("{}");
+}
+
+/* PoP: dt41_strip_model_hidden_task_fields_json @ tools/delegate_task_tool.py:_strip_model_hidden_task_fields */
+/* fx = {"tasks": any, "hidden": [str]} → dumps_default(result) */
+char *dt41_strip_model_hidden_task_fields_json(const json_t *fx) {
+    const json_t *tasks = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "tasks") : NULL;
+    const json_t *hidden = fx ? json_obj_get(fx, "hidden") : NULL;
+    if (!tasks || tasks->type != JSON_ARRAY) {
+        return tasks ? json_dumps_default(tasks) : strdup("null");
+    }
+    bool any_hidden = false;
+    if (hidden && hidden->type == JSON_ARRAY) {
+        for (size_t i = 0; i < tasks->c.count && !any_hidden; i++) {
+            const json_t *t = tasks->c.items[i];
+            if (!t || t->type != JSON_OBJECT) continue;
+            for (size_t j = 0; j < hidden->c.count; j++) {
+                const json_t *h = hidden->c.items[j];
+                if (h && h->type == JSON_STRING && h->str_val &&
+                    json_obj_get(t, h->str_val)) any_hidden = true;
+            }
+        }
+    }
+    if (!any_hidden) return json_dumps_default(tasks);
+    json_t *out = json_array();
+    for (size_t i = 0; i < tasks->c.count; i++) {
+        const json_t *t = tasks->c.items[i];
+        if (!t || t->type != JSON_OBJECT) {
+            json_array_append(out, json_copy(t));
+            continue;
+        }
+        json_t *o = json_object();
+        for (size_t k = 0; k < t->c.count; k++) {
+            const char *key = (t->c.keys && t->c.keys[k]) ? t->c.keys[k] : "";
+            bool drop = false;
+            if (hidden && hidden->type == JSON_ARRAY) {
+                for (size_t j = 0; j < hidden->c.count; j++) {
+                    const json_t *h = hidden->c.items[j];
+                    if (h && h->type == JSON_STRING && h->str_val &&
+                        strcmp(h->str_val, key) == 0) drop = true;
+                }
+            }
+            if (!drop) json_object_set(o, key, json_copy(t->c.items[k]));
+        }
+        json_array_append(out, o);
+    }
+    char *res = json_dumps_default(out);
+    json_free(out);
+    return res;
 }

@@ -1,43 +1,30 @@
-/* gate: port__tools_delegate_tool_py___strip_model_hidden_task_fields — traced copy of tools_delegate_tool_u_strip_model_hidden_task_fields (int_str) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern int tools_delegate_tool_u_strip_model_hidden_task_fields(const char *arg);
+extern char *dt41_strip_model_hidden_task_fields_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("dt41_strip_model_hidden_task_fields_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = dt41_strip_model_hidden_task_fields_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("dt41_strip_model_hidden_task_fields_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s tools_delegate_tool_u_strip_model_hidden_task_fields <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("tools_delegate_tool_u_strip_model_hidden_task_fields");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_cap = tmpfile();
-    if (_cap) dup2(fileno(_cap), 1);
-    int result = tools_delegate_tool_u_strip_model_hidden_task_fields(argv[i]);
-    fflush(stdout);
-    if (_cap) {
-        dup2(_sv, 1); close(_sv);
-        rewind(_cap);
-        char _ob[4096]; size_t _on = 0; int _ch;
-        while ((_ch = fgetc(_cap)) != EOF && _on < sizeof(_ob) - 1)
-            _ob[_on++] = (char)_ch;
-        _ob[_on] = '\0';
-        /* strip the trailing newline the port emits */
-        while (_on && (_ob[_on-1] == '\n' || _ob[_on-1] == '\r'))
-            _ob[--_on] = '\0';
-        WCUP_VALSTR(_ob);
-        fclose(_cap);
-    }
-
-
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("tools_delegate_tool_u_strip_model_hidden_task_fields");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

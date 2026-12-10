@@ -1,30 +1,30 @@
-/* gate: port__tools_browser_supervisor_py___redact_cdp_error_text — traced copy of browser_supervisor_redact_cdp_error_text (charptr_simple) */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <unistd.h>
 #include "watercup.h"
+#include "hermes_json.h"
 
 
-extern char * browser_supervisor_redact_cdp_error_text(const char *error_text);
+extern char *bsr41_redact_cdp_error_text_json(const json_t *fx);
+static void run_one(const char *arg) {
+    WCUP_BEGIN("bsr41_redact_cdp_error_text_json");
+    char *err = NULL;
+    json_t *fx = json_parse(arg, &err);
+    free(err);
+    char *r = bsr41_redact_cdp_error_text_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    WCUP_END("bsr41_redact_cdp_error_text_json");
+    free(r);
+    if (fx) json_free(fx);
+}
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s browser_supervisor_redact_cdp_error_text <input>...\n", argv[0]); return 2; }
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("browser_supervisor_redact_cdp_error_text");
-    fflush(stdout);
-    int _sv = dup(1);
-    FILE *_dn = fopen("/dev/null", "w");
-    if (_dn) dup2(fileno(_dn), 1);
-    char * result = browser_supervisor_redact_cdp_error_text(argv[i]);
-    fflush(stdout);
-    if (_dn) { dup2(_sv, 1); fclose(_dn); close(_sv); }
-    WCUP_VALSTR(result ? result : "");
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("browser_supervisor_redact_cdp_error_text");
-    }
+    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

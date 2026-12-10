@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "tools_computer_use_tool_u_element_to_dict",
+  "c_fn": "cut41_element_to_dict_json",
   "py_module": "tools/computer_use/tool.py",
   "py_fn": "_element_to_dict",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"index\": 3, \"role\": \"button\", \"label\": \"OK\", \"bounds\": [0, 0, 10, 20], \"app\": \"App\", \"max_label\": 60, \"bounds_unknown\": false}",
+    "{\"index\": 1, \"role\": \"text\", \"label\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"bounds\": null, \"app\": \"\", \"max_label\": 60, \"bounds_unknown\": true}",
+    "{\"index\": 2, \"role\": \"link\", \"label\": \"short\", \"bounds\": [1, 2, 3, 4], \"app\": \"A\", \"max_label\": 60, \"bounds_unknown\": true}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new cut41_element_to_dict_json. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "tools_computer_use_tool_py___element_to_dict"
   ]

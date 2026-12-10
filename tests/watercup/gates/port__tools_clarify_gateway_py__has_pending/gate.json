@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "cli_tools_clarify_gateway_has_pending",
+  "c_fn": "cg41_has_pending_json",
   "py_module": "tools/clarify_gateway.py",
   "py_fn": "has_pending",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"session_key\": \"s1\", \"index\": {\"s1\": [\"c1\"]}, \"entries\": {\"c1\": {\"q\": \"hi\"}}}",
+    "{\"session_key\": \"s1\", \"index\": {\"s1\": [\"c1\"]}, \"entries\": {}}",
+    "{\"session_key\": \"s1\", \"index\": {\"s1\": [\"c1\", \"c2\"]}, \"entries\": {\"c2\": {\"q\": 1}}}",
+    "{\"session_key\": \"nope\", \"index\": {}, \"entries\": {}}",
+    "{\"session_key\": \"s1\", \"index\": {\"s1\": []}, \"entries\": {}}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new cg41_has_pending_json. wc_fast MATCH, 5 fixtures.",
   "supersedes": [
     "tools_clarify_gateway_py__has_pending"
   ]

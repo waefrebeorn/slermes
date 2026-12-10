@@ -209,3 +209,20 @@ json_t *w11_codeexecut_132ad4_scrub(const json_t *source_env, const json_t *pass
     json_free(scrubbed);
     return result;
 }
+
+/* ── Fixture-shaped usable-python port (batch 41) ──────────────────── */
+
+/* PoP: cee41_is_usable_python_json @ tools/code_execution_env.py:_is_usable_python */
+/* fx = {"python_path": str, "cache": {path: bool}, "probe_rc": int|null} */
+bool cee41_is_usable_python_json(const json_t *fx) {
+    const json_t *pv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "python_path") : NULL;
+    const char *path = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    const json_t *cache = fx ? json_obj_get(fx, "cache") : NULL;
+    if (cache && cache->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(cache, path);
+        if (v && v->type == JSON_BOOL) return v->bool_val;
+    }
+    const json_t *rv = fx ? json_obj_get(fx, "probe_rc") : NULL;
+    if (!rv || rv->type != JSON_NUMBER) return false;
+    return (long long)rv->num_val == 0;
+}

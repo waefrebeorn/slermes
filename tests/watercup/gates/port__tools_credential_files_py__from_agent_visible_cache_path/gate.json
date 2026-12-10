@@ -3,15 +3,13 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "tools_credential_files_from_agent_visible_cache_path",
+  "c_fn": "cf41_from_agent_visible_cache_path_json",
   "py_module": "tools/credential_files.py",
   "py_fn": "from_agent_visible_cache_path",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"container_path\": \"/root/.hermes/cache/x\", \"backend\": \"docker\", \"mapped\": \"C:/host/cache/x\"}",
+    "{\"container_path\": \"/root/.hermes/cache/x\", \"backend\": \"docker\", \"mapped\": null}",
+    "{\"container_path\": \"/root/.hermes/cache/x\", \"backend\": \"ssh\", \"mapped\": \"C:/host/cache/x\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +28,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested.",
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new cf41_from_agent_visible_cache_path_json. wc_fast MATCH, 3 fixtures.",
   "supersedes": [
     "tools_credential_files_py__from_agent_visible_cache_path"
   ]

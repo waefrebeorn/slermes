@@ -197,3 +197,75 @@ int tools_delegation_live_log_prune_stale_live_dirs(const char *arg) {
     printf("%s\n", arg);
     return 0;
 }
+
+/* ── Fixture-shaped live-log ports (batch 41) ──────────────────────── */
+
+/* PoP: dll41_manifest_path_json @ tools/delegation_live_log.py:_manifest_path */
+/* fx = {"root": str, "delegation_id": str} → root/<id>/manifest.json (ntpath join) */
+char *dll41_manifest_path_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "root") : NULL;
+    const char *root = (rv && rv->type == JSON_STRING && rv->str_val) ? rv->str_val : "";
+    const json_t *dv = fx ? json_obj_get(fx, "delegation_id") : NULL;
+    const char *did = (dv && dv->type == JSON_STRING && dv->str_val) ? dv->str_val : "";
+    char *out = NULL;
+    {
+        char rootn[1600];
+        snprintf(rootn, sizeof(rootn), "%s", root);
+        for (size_t ri = 0; rootn[ri]; ri++)
+            if (rootn[ri] == '/') rootn[ri] = '\\';
+        asprintf(&out, "%s\\%s\\manifest.json", rootn, did);
+    }
+    return out;
+}
+
+/* PoP: dll41_one_line_json @ tools/delegation_live_log.py:_one_line */
+/* fx = {"text": any, "limit": int} */
+char *dll41_one_line_json(const json_t *fx) {
+    const json_t *tv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "text") : NULL;
+    const json_t *lv = fx ? json_obj_get(fx, "limit") : NULL;
+    long long limit = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 0;
+    char raw[4096];
+    if (!tv || tv->type == JSON_NULL) snprintf(raw, sizeof(raw), "");
+    else if (tv->type == JSON_STRING) snprintf(raw, sizeof(raw), "%s", tv->str_val ? tv->str_val : "");
+    else if (tv->type == JSON_NUMBER) snprintf(raw, sizeof(raw), "%lld", (long long)tv->num_val);
+    else if (tv->type == JSON_BOOL) snprintf(raw, sizeof(raw), "%s", tv->bool_val ? "True" : "False");
+    else return strdup("");
+    /* " ".join(str.split()) — collapse ws, codepoint count for len */
+    char joined[4096];
+    {
+        size_t pos = 0;
+        bool in_ws = true, pending = false;
+        size_t cps = 0;
+        (void)cps;
+        for (size_t i = 0; raw[i]; i++) {
+            unsigned char c = (unsigned char)raw[i];
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v') {
+                if (!in_ws) pending = true;
+                in_ws = true;
+                continue;
+            }
+            if (pending && pos + 1 < sizeof(joined)) joined[pos++] = ' ';
+            pending = false;
+            in_ws = false;
+            if (pos + 1 < sizeof(joined)) joined[pos++] = raw[i];
+        }
+        joined[pos] = '\0';
+    }
+    /* len(s) codepoints vs limit */
+    size_t cps = 0;
+    for (size_t i = 0; joined[i]; i++)
+        if (((unsigned char)joined[i] & 0xC0) != 0x80) cps++;
+    if (limit >= 0 && cps > (size_t)limit) {
+        /* s[:limit] codepoints */
+        size_t cnt = 0, i = 0;
+        while (joined[i] && cnt < (size_t)limit) {
+            i++;
+            while (joined[i] && ((unsigned char)joined[i] & 0xC0) == 0x80) i++;
+            cnt++;
+        }
+        char *out = NULL;
+        asprintf(&out, "%.*s \xe2\x80\xa6(+%zu chars)", (int)i, joined, cps - (size_t)limit);
+        return out;
+    }
+    return strdup(joined);
+}

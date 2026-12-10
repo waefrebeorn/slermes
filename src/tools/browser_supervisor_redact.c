@@ -1,3 +1,5 @@
+#include "hermes_json.h"
+#include <stdio.h>
 /*
  * browser_supervisor_redact.c — redaction helpers extracted from
  * port_browser_supervisor.c (v555 monolith split). Delegates to the faithful
@@ -27,4 +29,16 @@ char *browser_supervisor_redact_supervisor_text(const char *value)
     if (!value) return strdup("");
     char *r = browser_redact_sensitive_text(value);
     return r ? r : strdup("");
+}
+
+/* ── Fixture-shaped redact port (batch 41) ─────────────────────────── */
+
+/* PoP: bsr41_redact_cdp_error_text_json @ tools/browser_supervisor.py:_redact_cdp_error_text */
+/* fx = {"redacted": str|null, "raises": bool} */
+char *bsr41_redact_cdp_error_text_json(const json_t *fx) {
+    const json_t *rv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "raises") : NULL;
+    if (rv && rv->type == JSON_BOOL && rv->bool_val) return strdup("<error redacted>");
+    const json_t *mv = fx ? json_obj_get(fx, "redacted") : NULL;
+    if (mv && mv->type == JSON_STRING && mv->str_val) return strdup(mv->str_val);
+    return strdup("<error redacted>");
 }

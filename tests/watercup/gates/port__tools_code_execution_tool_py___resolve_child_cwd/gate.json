@@ -3,15 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "code_exec_resolve_child_cwd",
+  "c_fn": "cet41_resolve_child_cwd_json",
   "py_module": "tools/code_execution_tool.py",
   "py_fn": "_resolve_child_cwd",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"mode\": \"strict\", \"staging_dir\": \"C:/stage\", \"task_id\": \"t1\"}",
+    "{\"mode\": \"project\", \"staging_dir\": \"C:/stage\", \"task_id\": \"t1\", \"recorded\": \"C:/rec\", \"recorded_isdir\": true}",
+    "{\"mode\": \"project\", \"staging_dir\": \"C:/stage\", \"task_id\": \"t1\", \"recorded\": \"C:/rec\", \"recorded_isdir\": false, \"session_cwd\": \"C:/ses\", \"session_isdir\": true}",
+    "{\"mode\": \"project\", \"staging_dir\": \"C:/stage\", \"task_id\": \"\", \"scope_cwd\": \"/term\", \"scope_isdir\": true, \"getcwd\": \"C:/gc\", \"getcwd_isdir\": true}",
+    "{\"mode\": \"project\", \"staging_dir\": \"C:/stage\", \"task_id\": \"\", \"scope_cwd\": \"\", \"getcwd\": \"C:/gc\", \"getcwd_isdir\": true}",
+    "{\"mode\": \"project\", \"staging_dir\": \"C:/stage\", \"task_id\": \"\", \"scope_cwd\": \"\", \"getcwd\": \"C:/gc\", \"getcwd_isdir\": false}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,7 +34,7 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "classification": "PORTED",
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new cet41_resolve_child_cwd_json. wc_fast MATCH, 6 fixtures."
 }

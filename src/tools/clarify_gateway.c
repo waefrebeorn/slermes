@@ -456,3 +456,24 @@ char *clarify_gateway_wait_for_response(const char *clarify_id, double timeout_s
     }
     return NULL;
 }
+
+/* ── Fixture-shaped clarify port (batch 41) ────────────────────────── */
+
+/* PoP: cg41_has_pending_json @ tools/clarify_gateway.py:has_pending */
+/* fx = {"session_key": str, "index": {session: [cid]}, "entries": {cid: any}} */
+bool cg41_has_pending_json(const json_t *fx) {
+    const json_t *kv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "session_key") : NULL;
+    const char *session = (kv && kv->type == JSON_STRING && kv->str_val) ? kv->str_val : "";
+    const json_t *index = fx ? json_obj_get(fx, "index") : NULL;
+    const json_t *entries = fx ? json_obj_get(fx, "entries") : NULL;
+    const json_t *cids = index && index->type == JSON_OBJECT ? json_obj_get(index, session) : NULL;
+    if (!cids || cids->type != JSON_ARRAY) return false;
+    for (size_t i = 0; i < cids->c.count; i++) {
+        const json_t *cid = cids->c.items[i];
+        if (!cid || cid->type != JSON_STRING || !cid->str_val) continue;
+        const json_t *e = entries && entries->type == JSON_OBJECT
+            ? json_obj_get(entries, cid->str_val) : NULL;
+        if (e && e->type != JSON_NULL) return true;
+    }
+    return false;
+}

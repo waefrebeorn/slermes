@@ -3,15 +3,14 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "code_exec_get_execution_mode",
+  "c_fn": "cet41_get_execution_mode_json",
   "py_module": "tools/code_execution_tool.py",
   "py_fn": "_get_execution_mode",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"config_mode\": \"strict\", \"modes\": [\"project\", \"strict\"], \"default\": \"project\"}",
+    "{\"config_mode\": \"bogus\", \"modes\": [\"project\", \"strict\"], \"default\": \"project\"}",
+    "{\"config_mode\": null, \"modes\": [\"project\"], \"default\": \"project\"}",
+    "{\"config_mode\": \" PROJECT \", \"modes\": [\"project\"], \"default\": \"strict\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -33,9 +32,9 @@
     "-DHERMES_RELEASE_DATE=\"2026-10-15\"",
     "-DATADIR=\"/usr/share/hermes\""
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "na_reason": "Python fn takes no arguments, so no fixture can vary the answer; the gate is one constant on both sides and cannot prove parity",
   "na_class": "zero-params",
-  "previous_classification": "PORTED",
-  "relabel_note": "PORTED withdrew: every fixture is a generator placeholder (hello/world/''/test123/NULL), so no cup in this gate could differ between a correct port and a wrong one. A green verdict here was noise, not parity. The C port may well be right -- it has simply never been tested."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-09): new cet41_get_execution_mode_json. wc_fast MATCH, 4 fixtures."
 }

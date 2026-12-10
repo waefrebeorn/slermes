@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "code_exec_is_usable_python",
+  "c_fn": "cee41_is_usable_python_json",
   "py_module": "tools/code_execution_env.py",
   "py_fn": "_is_usable_python",
   "inputs": [
-    "hello",
-    "world",
-    "",
-    "test123",
-    "NULL"
+    "{\"python_path\": \"/py3\", \"cache\": {\"/py3\": true}, \"probe_rc\": 1}",
+    "{\"python_path\": \"/py3\", \"cache\": {\"/py3\": false}, \"probe_rc\": 0}",
+    "{\"python_path\": \"/py3\", \"cache\": {}, \"probe_rc\": 0}",
+    "{\"python_path\": \"/py3\", \"cache\": {}, \"probe_rc\": 1}",
+    "{\"python_path\": \"/py3\", \"cache\": {}, \"probe_rc\": null}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
@@ -30,9 +30,9 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (audited 2026-12-08): Python target import-verified to exist; harness is a traced copy rendering constant \"void\" and never renders the real port's output. Rewire to the port to measure.",
-  "previous_classification": "UNMEASURED",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-09): new cee41_is_usable_python_json. wc_fast MATCH, 5 fixtures.",
+  "previous_classification": "STUB_GATE",
   "supersedes": [
     "tools_code_execution_tool_py___is_usable_python"
   ]

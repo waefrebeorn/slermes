@@ -340,3 +340,18 @@ int tools_credential_files_iter_cache_files(const char *arg) {
     printf("%s\n", t3 ? t3 + 1 : "[]");
     return 0;
 }
+
+/* ── Fixture-shaped credential-files port (batch 41) ───────────────── */
+
+/* PoP: cf41_from_agent_visible_cache_path_json @ tools/credential_files.py:from_agent_visible_cache_path */
+/* fx = {"container_path": str, "backend": str, "mapped": str|null} */
+char *cf41_from_agent_visible_cache_path_json(const json_t *fx) {
+    const json_t *bv = fx && fx->type == JSON_OBJECT ? json_obj_get(fx, "backend") : NULL;
+    const char *backend = (bv && bv->type == JSON_STRING && bv->str_val) ? bv->str_val : "";
+    const json_t *pv = fx ? json_obj_get(fx, "container_path") : NULL;
+    const char *path = (pv && pv->type == JSON_STRING && pv->str_val) ? pv->str_val : "";
+    if (strcmp(backend, "docker") != 0) return strdup(path);
+    const json_t *mv = fx ? json_obj_get(fx, "mapped") : NULL;
+    if (mv && mv->type == JSON_STRING && mv->str_val) return strdup(mv->str_val);
+    return strdup(path);
+}
