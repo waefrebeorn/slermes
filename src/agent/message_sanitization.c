@@ -35008,3 +35008,22 @@ char *cc342_coerce_max_json(const json_t *fx) {
 }
 
 
+
+/* ---- batch343: agent compressor user-originated view ---- */
+
+static char *cc343_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc343_user_origin_view_json @ user_originated_turn_view
+ * fx = {message:any, view:any} (split seam: view is element [1]) */
+char *cc343_user_origin_view_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "view");
+    if (!v || v->type == JSON_NULL) return strdup("None");
+    return cc343_render_any(v);
+}
