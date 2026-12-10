@@ -302,3 +302,5 @@ lib/wubuhive/.test.log
 parity/_renamed.json
 
 *.gch
+
+/slermes.exe
