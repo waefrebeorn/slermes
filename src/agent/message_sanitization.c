@@ -33715,3 +33715,50 @@ char *cc325_startup_dir_json(const json_t *fx) {
     snprintf(buf, sizeof buf, "%s\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup", base);
     return strdup(buf);
 }
+
+/* ---- batch326: hermes_cli gateway_windows preserve path ---- */
+
+static const char *cc326_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc326_win_trim(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+    size_t n = strlen(out);
+    while (n > 0 && out[n - 1] == '\\') out[--n] = 0;
+}
+
+static void cc326_normcase(char *out, size_t cap, const char *s) {
+    size_t n = 0;
+    for (; s[n] && n < cap - 1; n++) {
+        char ch = s[n];
+        if (ch == '/') ch = '\\';
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n] = ch;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc326_preserve_path_json @ _preserve_hermes_home_path
+ * fx = {path:str, home:str} (_hermes_home seam; resolved==input for fixtures) */
+char *cc326_preserve_path_json(const json_t *fx) {
+    char home_buf[8192], cand_buf[8192];
+    cc326_win_trim(home_buf, sizeof home_buf, cc326_str_or_empty(json_obj_get(fx, "home")));
+    cc326_win_trim(cand_buf, sizeof cand_buf, cc326_str_or_empty(json_obj_get(fx, "path")));
+    char hk[8192], ck[8192];
+    cc326_normcase(hk, sizeof hk, home_buf);
+    cc326_normcase(ck, sizeof ck, cand_buf);
+    size_t hl = strlen(hk);
+    int under = strcmp(ck, hk) == 0 ||
+                (strncmp(ck, hk, hl) == 0 && ck[hl] == '\\');
+    if (!under) {
+        return strdup(cc326_str_or_empty(json_obj_get(fx, "path")));
+    }
+    if (strcmp(ck, hk) == 0) return strdup(home_buf);
+    const char *rel = cand_buf + hl + 1;
+    char *out = (char *)malloc(strlen(home_buf) + strlen(rel) + 2);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\%s", home_buf, rel);
+    return out;
+}

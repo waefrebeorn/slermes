@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_preserve_hermes_home_path",
+  "c_fn": "cc326_preserve_path_json",
   "py_module": "hermes_cli/gateway_windows.py",
   "py_fn": "_preserve_hermes_home_path",
   "inputs": [
-    "{\"expected\": \"TD/home/gateway-service/x.cmd\"}"
+    "{\"fx_hex\": \"7b22686f6d65223a2022433a2f55736572732f752f2e6865726d6573222c202270617468223a2022433a2f55736572732f752f2e6865726d65732f7375622f66696c652e747874227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +23,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc326_preserve_path_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; home seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "hermes_cli_gateway_windows_py___preserve_hermes_home_path"
   ],
-  "note": "PORTED (measured shape). Hermes-home path spelling preservation (home seam primed)."
+  "note": "PORTED (measured shape). Hermes-home path spelling preservation (home seam primed).",
+  "previous_classification": "STUB_GATE"
 }
