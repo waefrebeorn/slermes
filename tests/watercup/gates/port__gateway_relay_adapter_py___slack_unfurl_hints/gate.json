@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_slack_unfurl_hints",
+  "c_fn": "cc266_unfurl_hints_json",
   "py_module": "gateway/relay/adapter.py",
   "py_fn": "_slack_unfurl_hints",
   "inputs": [
-    "{\"platform\": \"slack\", \"extra\": {\"unfurl_links\": \"yes\", \"unfurl_media\": \"junk\"}}",
-    "{\"platform\": \"discord\", \"extra\": {\"unfurl_links\": true}}"
+    "{\"fx_hex\": \"7b22636861745f6964223a20226331222c2022706c6174666f726d5f62795f63686174223a207b226331223a2022736c61636b227d2c202264657363726970746f725f706c6174666f726d223a202274656c656772616d222c20226964656e746974696573223a205b5b2274656c656772616d222c20315d5d2c202274657874223a20226869222c20226d65746164617461223a207b226b223a20317d2c202273656e645f726169736573223a2066616c73652c2022706c6174666f726d223a2022736c61636b222c20226578747261223a207b22736c61636b223a207b22756e6675726c5f6c696e6b73223a202266616c7365222c2022756e6675726c5f6d65646961223a20747275657d7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",

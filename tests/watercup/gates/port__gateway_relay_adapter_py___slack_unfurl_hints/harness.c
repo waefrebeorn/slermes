@@ -1,73 +1,54 @@
-/* gate: _slack_unfurl_hints */
-#include <sys/stat.h>
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdbool.h>
-#include <strings.h>
-#include <ctype.h>
 #include "watercup.h"
-#include "json.h"
-extern int gw_restart_pending_core(const char *marker_path);static int gw_truthy_str(const char *s) {
-    if (!s) return 0;
-    while (*s && isspace((unsigned char)*s)) s++;
-    size_t l = strlen(s);
-    while (l > 0 && isspace((unsigned char)s[l - 1])) l--;
-    char buf[64];
-    if (l >= sizeof(buf)) l = sizeof(buf) - 1;
-    for (size_t i = 0; i < l; i++) buf[i] = (char)tolower((unsigned char)s[i]);
-    buf[l] = '\0';
-    return !strcmp(buf, "1") || !strcmp(buf, "true") || !strcmp(buf, "yes") || !strcmp(buf, "on");
+#include "hermes_json.h"
+
+
+extern char *cc266_unfurl_hints_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
 }
-static int gw_falsy_str(const char *s) {
-    if (!s) return 0;
-    while (*s && isspace((unsigned char)*s)) s++;
-    size_t l = strlen(s);
-    while (l > 0 && isspace((unsigned char)s[l - 1])) l--;
-    char buf[64];
-    if (l >= sizeof(buf)) l = sizeof(buf) - 1;
-    for (size_t i = 0; i < l; i++) buf[i] = (char)tolower((unsigned char)s[i]);
-    buf[l] = '\0';
-    return !strcmp(buf, "0") || !strcmp(buf, "false") || !strcmp(buf, "no") || !strcmp(buf, "off");
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
+
+static void run_one(const char *arg) {
+    WCUP_BEGIN("cc266_unfurl_hints_json");
+    char *err = NULL;
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
+    free(err);
+    char *r = cc266_unfurl_hints_json(fx);
+    WCUP_VALSTR(r ? r : "null");
+    char cup[32];
+    WCUP_FINALIZE(cup, sizeof cup);
+    printf("%s\n", cup);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
     if (argc < 3) return 2;
-    for (int i = 2; i < argc; i++) {
-        WCUP_BEGIN("_slack_unfurl_hints");
-        char *err = NULL;
-        json_t *fx = json_parse(argv[i], &err);
-        char pack[512];
-        {
-            const char *plat = (json_obj_get(fx, "platform") && json_obj_get(fx, "platform")->type == JSON_STRING ? json_obj_get(fx, "platform")->str_val : NULL);
-            int is_slack = plat && strcmp(plat, "slack") == 0;
-            if (!is_slack) {
-                snprintf(pack, sizeof(pack), "none");
-            } else {
-                json_t *extra = json_obj_get(fx, "extra");
-                static const char *knobs[2] = {"unfurl_links", "unfurl_media"};
-                for (int i = 0; i < 2; i++) {
-                    json_t *v = extra ? json_obj_get(extra, knobs[i]) : NULL;
-                    int have = 0, on = 0;
-                    if (v && v->type == JSON_BOOL) { have = 1; on = v->bool_val; }
-                    else if (v && v->type == JSON_STRING && (gw_truthy_str(v->str_val) || gw_falsy_str(v->str_val))) { have = 1; on = gw_truthy_str(v->str_val); }
-                    if (have) {
-                        if (*pack) strncat(pack, ",", sizeof(pack) - strlen(pack) - 1);
-                        char seg[128];
-                        snprintf(seg, sizeof(seg), "%s=%s", knobs[i], on ? "True" : "False");
-                        strncat(pack, seg, sizeof(pack) - strlen(pack) - 1);
-                    }
-                }
-                if (!*pack) snprintf(pack, sizeof(pack), "none");
-            }
-        }
-        WCUP_VALSTR(pack);
-        if (fx) json_free(fx);
-        free(err);
-        char cup[32];
-        WCUP_FINALIZE(cup, sizeof cup);
-        printf("%s\n", cup);
-        WCUP_END("_slack_unfurl_hints");
-    }
+    for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

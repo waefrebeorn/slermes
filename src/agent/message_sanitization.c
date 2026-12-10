@@ -27540,3 +27540,188 @@ char *cc265_notify_expired_json(const json_t *fx) {
     json_free(acks);
     return r;
 }
+
+/* ---- batch266: relay chat/metrics-platform/ack/unfurl ---- */
+
+static int cc266_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc266_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc266_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc266_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc266_map_get_str(const json_t *map, const char *key) {
+    if (!map || map->type != JSON_OBJECT) return NULL;
+    const json_t *v = json_obj_get(map, key);
+    if (!v || v->type == JSON_NULL) return NULL;
+    if (v->type == JSON_STRING) return v->str_val ? v->str_val : "";
+    return NULL;
+}
+
+static const char *cc266_str_field_or_null(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    if (!v || v->type == JSON_NULL || v->type != JSON_STRING) return NULL;
+    return v->str_val ? v->str_val : "";
+}
+
+/* PoP: cc266_chat_platform_json @ _chat_platform
+ * fx = {chat_id:str, platform_by_chat:{}, descriptor_platform:str|null} */
+char *cc266_chat_platform_json(const json_t *fx) {
+    const char *p = cc266_map_get_str(json_obj_get(fx, "platform_by_chat"),
+                                      cc266_str_or_empty(json_obj_get(fx, "chat_id")));
+    if (p && p[0]) return strdup(p);
+    const char *d = cc266_str_field_or_null(fx, "descriptor_platform");
+    return strdup(d ? d : "None");
+}
+
+/* PoP: cc266_metrics_platform_json @ _metrics_platform
+ * fx = {chat_id:str, platform_by_chat:{}, descriptor_platform:str|null,
+ *       identities:[[str,any]]|null} */
+char *cc266_metrics_platform_json(const json_t *fx) {
+    const char *p = cc266_map_get_str(json_obj_get(fx, "platform_by_chat"),
+                                      cc266_str_or_empty(json_obj_get(fx, "chat_id")));
+    if (p && p[0]) return strdup(p);
+    /* distinct first elements of identities */
+    const json_t *ids = json_obj_get(fx, "identities");
+    size_t distinct = 0;
+    if (ids && ids->type == JSON_ARRAY) {
+        for (size_t i = 0; i < ids->c.count; i++) {
+            const json_t *pair = ids->c.items[i];
+            const char *pv = (pair && pair->type == JSON_ARRAY && pair->c.count > 0 &&
+                              pair->c.items[0]->type == JSON_STRING) ? pair->c.items[0]->str_val : NULL;
+            int seen = 0;
+            for (size_t j = 0; j < i; j++) {
+                const json_t *q = ids->c.items[j];
+                const char *qv = (q && q->type == JSON_ARRAY && q->c.count > 0 &&
+                                  q->c.items[0]->type == JSON_STRING) ? q->c.items[0]->str_val : NULL;
+                if (pv && qv && strcmp(pv, qv) == 0) { seen = 1; break; }
+                if (!pv && !qv) { seen = 1; break; }
+            }
+            if (!seen) distinct++;
+        }
+    }
+    if (distinct <= 1) {
+        const char *d = cc266_str_field_or_null(fx, "descriptor_platform");
+        return strdup(d ? d : "None");
+    }
+    return strdup("None");
+}
+
+/* PoP: cc266_lifecycle_ack_json @ _send_lifecycle_ack
+ * fx = {chat_id:str, text:str, metadata:{}, send_raises:bool}
+ * (send seam) -> "<calls>|<logs>|<remaining tasks>" */
+char *cc266_lifecycle_ack_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *logs = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string(cc266_str_or_empty(json_obj_get(fx, "chat_id"))));
+    json_array_append(c, json_string(cc266_str_or_empty(json_obj_get(fx, "text"))));
+    const json_t *md = json_obj_get(fx, "metadata");
+    json_array_append(c, json_copy(md && md->type == JSON_OBJECT ? md : json_object()));
+    json_array_append(calls, c);
+    if (cc266_bool_field(fx, "send_raises")) {
+        json_t *lg = json_array();
+        json_array_append(lg, json_string("relay lifecycle ack failed"));
+        json_array_append(logs, lg);
+    }
+    char *cr = cc266_render_any(calls);
+    char *lr = cc266_render_any(logs);
+    json_free(calls);
+    json_free(logs);
+    char *out = (char *)malloc(strlen(cr) + strlen(lr) + 8);
+    if (!out) { free(cr); free(lr); return strdup(""); }
+    sprintf(out, "%s|%s|0", cr, lr);
+    free(cr);
+    free(lr);
+    return out;
+}
+
+static char *cc266_lower_strip(const char *s) {
+    size_t len = strlen(s);
+    while (len > 0 && (s[0] == ' ' || s[0] == 9 || s[0] == 10 || s[0] == 13)) { s++; len--; }
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == 9 || s[len - 1] == 10 || s[len - 1] == 13)) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    for (size_t i = 0; i < len; i++) {
+        char c = s[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        out[i] = c;
+    }
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc266_unfurl_hints_json @ _slack_unfurl_hints fx={platform:str|null, extra:any} */
+char *cc266_unfurl_hints_json(const json_t *fx) {
+    const json_t *pv = json_obj_get(fx, "platform");
+    char pbuf[4096];
+    if (pv && pv->type == JSON_STRING && pv->str_val) snprintf(pbuf, sizeof pbuf, "%s", pv->str_val);
+    else if (pv && pv->type != JSON_NULL && pv->type == JSON_NUMBER) snprintf(pbuf, sizeof pbuf, "%.17g", pv->num_val);
+    else if (pv && pv->type == JSON_BOOL) snprintf(pbuf, sizeof pbuf, "%s", pv->bool_val ? "True" : "False");
+    else pbuf[0] = 0;
+    char *plow = cc266_lower_strip(pbuf);
+    /* note: real code lowercases but does NOT strip for the platform compare (str().lower()) */
+    {
+        const char *rawp = pbuf;
+        for (size_t i = 0; rawp[i]; i++) {
+            char c = rawp[i];
+            if (c >= 'A' && c <= 'Z') plow[i] = (char)(c + 32);
+            else plow[i] = c;
+        }
+        plow[strlen(pbuf)] = 0;
+    }
+    if (strcmp(plow, "slack") != 0) { free(plow); return strdup("None"); }
+    free(plow);
+    const json_t *extra = json_obj_get(fx, "extra");
+    const json_t *slack_extra = extra;
+    if (extra && extra->type == JSON_OBJECT) {
+        const json_t *sub = json_obj_get(extra, "slack");
+        if (sub && sub->type == JSON_OBJECT) slack_extra = sub;
+    }
+    json_t *hints = json_object();
+    static const char *const knobs[2] = {"unfurl_links", "unfurl_media"};
+    static const char *const truthy[4] = {"1", "true", "yes", "on"};
+    static const char *const falsy[4] = {"0", "false", "no", "off"};
+    for (int i = 0; i < 2; i++) {
+        const json_t *val = (slack_extra && slack_extra->type == JSON_OBJECT) ? json_obj_get(slack_extra, knobs[i]) : NULL;
+        if (!val || val->type == JSON_NULL) continue;
+        if (val->type == JSON_BOOL) {
+            json_set(hints, knobs[i], json_bool(val->bool_val));
+        } else if (val->type == JSON_STRING && val->str_val) {
+            char *low = cc266_lower_strip(val->str_val);
+            int is_t = 0, is_f = 0;
+            for (int k = 0; k < 4; k++) if (strcmp(low, truthy[k]) == 0) is_t = 1;
+            for (int k = 0; k < 4; k++) if (strcmp(low, falsy[k]) == 0) is_f = 1;
+            if (is_t || is_f) json_set(hints, knobs[i], json_bool(is_t));
+            free(low);
+        }
+    }
+    if (hints->c.count == 0) {
+        json_free(hints);
+        return strdup("None");
+    }
+    char *r = cc266_render_any(hints);
+    json_free(hints);
+    return r;
+}
