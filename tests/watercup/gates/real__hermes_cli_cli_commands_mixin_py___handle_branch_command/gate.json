@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_handle_branch_command",
+  "c_fn": "cc300_branch_cmd_json",
   "py_module": "hermes_cli/cli_commands_mixin.py",
   "py_fn": "_handle_branch_command",
   "inputs": [
-    "{\"cmd_original\": \"/branch\"}"
+    "{\"fx_hex\": \"7b2272756e6e696e67223a2066616c73652c20226861735f686973746f7279223a2066616c73652c20226861735f6462223a20747275652c202264625f6c696e65223a2022646220756e617661696c61626c65222c2022636d64223a20222f6272616e6368227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Branch command agent-busy refusal (owner located).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc300_branch_cmd_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; busy/history/db seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }

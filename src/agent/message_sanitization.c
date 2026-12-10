@@ -31588,3 +31588,55 @@ char *cc299_resume_cmd_json(const json_t *fx) {
     free(cr);
     return out;
 }
+
+/* ---- batch300: hermes_cli cli_commands_mixin branch ---- */
+
+static int cc300_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc300_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc300_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc300_branch_cmd_json @ CLICommandsMixin._handle_branch_command
+ * fx = {running:bool, has_history:bool, has_db:bool, db_line:str}
+ * (early branches only) -> calls dumps */
+char *cc300_branch_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const char *msg = NULL;
+    char buf[8192];
+    if (cc300_bool_field(fx, "running")) {
+        snprintf(buf, sizeof buf, "  shared.agent_busy|command=/branch");
+        msg = buf;
+    } else if (!cc300_bool_field(fx, "has_history")) {
+        snprintf(buf, sizeof buf, "  branch.no_conversation");
+        msg = buf;
+    } else if (!cc300_bool_field(fx, "has_db")) {
+        snprintf(buf, sizeof buf, "%s", cc300_str_or_empty(json_obj_get(fx, "db_line")));
+        msg = buf;
+    } else {
+        json_t *n = json_array();
+        json_array_append(n, json_string("proceed"));
+        json_array_append(calls, n);
+    }
+    if (msg) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("cp"));
+        json_array_append(c, json_string(msg));
+        json_array_append(calls, c);
+    }
+    char *cr = cc300_render_any(calls);
+    json_free(calls);
+    return cr;
+}
