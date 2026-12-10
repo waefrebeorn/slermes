@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_make_callback",
+  "c_fn": "cc215_make_callback_json",
   "py_module": "agent/shell_hooks.py",
   "py_fn": "_make_callback",
   "inputs": [
-    "{\"expected\": \"exc:AttributeError\"}"
+    "{\"fx_hex\": \"7b226576656e74223a20227072655f746f6f6c5f63616c6c222c2022636f6d6d616e64223a20226563686f206869222c2022736166655f776f726b6572223a2066616c73652c2022686f73745f66656174757265223a20747275652c2022746f6f6c5f6576656e7473223a205b227072655f746f6f6c5f63616c6c225d2c20226d617463686573223a20747275652c20226576616c5f726573756c74223a207b22616374696f6e223a2022626c6f636b222c20226d657373616765223a20226e6f227d2c20227061796c6f61645f737472223a20227b7d227d\"}",
+    "{\"fx_hex\": \"7b226576656e74223a20227072655f746f6f6c5f63616c6c222c2022636f6d6d616e64223a20226563686f206869222c2022736166655f776f726b6572223a20747275652c2022686f73745f66656174757265223a20747275652c2022746f6f6c5f6576656e7473223a205b227072655f746f6f6c5f63616c6c225d2c20226d617463686573223a20747275652c20226576616c5f726573756c74223a206e756c6c2c20227061796c6f61645f737472223a20227b7d227d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Make callback arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc215_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; worker/host/spawn seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Make callback arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

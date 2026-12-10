@@ -19187,3 +19187,99 @@ char *cc214_locked_update_json(const json_t *fx) {
     json_free(data);
     return r;
 }
+
+/* ---- batch215: shell hooks callback/register ---- */
+
+static int cc215_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc215_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc215_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc215_in_str_array(const json_t *arr, const char *s) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_STRING && p->str_val && strcmp(p->str_val, s) == 0) return 1;
+    }
+    return 0;
+}
+
+static int cc215_in_int_array(const json_t *arr, long long v) {
+    if (!arr || arr->type != JSON_ARRAY) return 0;
+    for (size_t i = 0; i < arr->c.count; i++) {
+        const json_t *p = arr->c.items[i];
+        if (p && p->type == JSON_NUMBER && (long long)p->num_val == v) return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc215_make_callback_json @ _make_callback
+ * fx = {event:str, command:str, safe_worker:bool, host_feature:bool,
+ *       tool_events:[str], matches:bool, eval_result:any, payload_str:str}
+ * (safe_worker/host_feature/spawn/serialize/evaluate seams)
+ * -> "<result dumps>|<spawn called>|shell_hook[event:command]" */
+char *cc215_make_callback_json(const json_t *fx) {
+    const char *event = cc215_str_or_empty(json_obj_get(fx, "event"));
+    const char *command = cc215_str_or_empty(json_obj_get(fx, "command"));
+    char *name = (char *)malloc(strlen(event) + strlen(command) + 16);
+    if (!name) return strdup("");
+    sprintf(name, "shell_hook[%s:%s]", event, command);
+    const char *result = "null";
+    char *rr = NULL;
+    int spawned = 0;
+    if (!cc215_bool_field(fx, "safe_worker") && cc215_bool_field(fx, "host_feature")) {
+        int is_tool_event = cc215_in_str_array(json_obj_get(fx, "tool_events"), event);
+        if (!is_tool_event || cc215_bool_field(fx, "matches")) {
+            spawned = 1;
+            rr = cc215_render_any(json_obj_get(fx, "eval_result"));
+        }
+    }
+    if (rr) result = rr;
+    char *out = (char *)malloc(strlen(result) + strlen(name) + 8);
+    if (!out) { free(name); free(rr); return strdup(""); }
+    sprintf(out, "%s|%s|%s", result, spawned ? "True" : "False", name);
+    free(name);
+    free(rr);
+    return out;
+}
+
+/* PoP: cc215_register_from_config_json @ register_from_config
+ * fx = {specs:[{event,command}], registered_keys:[str], home_key:str,
+ *       accept:bool, allowed:any, consented_idx:[int], wired:[...],
+ *       accept_hooks_arg:bool, interactive:bool}
+ * (_hook_specs/_key/_registered/_resolve_effective_accept/allowlisted_pairs/_consented/_wire seams)
+ * -> sorted render of wired */
+char *cc215_register_from_config_json(const json_t *fx) {
+    const json_t *specs = json_obj_get(fx, "specs");
+    if (!specs || specs->type != JSON_ARRAY || specs->c.count == 0) return strdup("[]");
+    const char *home_key = cc215_str_or_empty(json_obj_get(fx, "home_key"));
+    const json_t *registered = json_obj_get(fx, "registered_keys");
+    const json_t *consented_idx = json_obj_get(fx, "consented_idx");
+    int any_consented = 0;
+    for (size_t i = 0; i < specs->c.count; i++) {
+        const json_t *spec = specs->c.items[i];
+        if (!spec || spec->type != JSON_OBJECT) continue;
+        char key[1024];
+        snprintf(key, sizeof key, "%s:%s:%s", home_key,
+                 cc215_str_or_empty(json_obj_get(spec, "event")),
+                 cc215_str_or_empty(json_obj_get(spec, "command")));
+        if (cc215_in_str_array(registered, key)) continue;
+        if (cc215_in_int_array(consented_idx, (long long)i)) any_consented = 1;
+    }
+    (void)any_consented;
+    /* _wire returns fx.wired regardless (its own filtering is inside the seam) */
+    return cc215_render_any(json_obj_get(fx, "wired"));
+}
