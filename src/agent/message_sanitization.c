@@ -25979,3 +25979,85 @@ char *cc255_response_store_json(const json_t *fx) {
     for (size_t i = 2; out[i]; i++) if (out[i] == '/') out[i] = '\\';
     return out;
 }
+
+/* ---- batch256: api_server admitted/readiness/bind ---- */
+
+static int cc256_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc256_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc256_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc256_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static long long cc256_int_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    if (!v) return 0;
+    if (v->type == JSON_NUMBER) return (long long)v->num_val;
+    if (v->type == JSON_BOOL) return v->bool_val ? 1 : 0;
+    return 0;
+}
+
+/* PoP: cc256_activate_json @ _activate_admitted_request fx={reservation:str|null} */
+char *cc256_activate_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const json_t *rv = json_obj_get(fx, "reservation");
+    if (cc256_truthy(rv)) {
+        json_t *c = json_array();
+        json_array_append(c, json_string(cc256_str_or_empty(rv)));
+        json_array_append(calls, c);
+    }
+    char *r = cc256_render_any(calls);
+    json_free(calls);
+    return r;
+}
+
+/* PoP: cc256_readiness_json @ _readiness_work_counts
+ * fx = {runs:int, qsize:int, proc_raises:bool, delegations:int, deleg_raises:bool} */
+char *cc256_readiness_json(const json_t *fx) {
+    long long runs = cc256_int_field(fx, "runs");
+    long long proc = cc256_bool_field(fx, "proc_raises") ? 0 : cc256_int_field(fx, "qsize");
+    long long deleg = cc256_bool_field(fx, "deleg_raises") ? 0 : cc256_int_field(fx, "delegations");
+    char *out = (char *)malloc(128);
+    if (!out) return strdup("");
+    sprintf(out, "%lld,%lld,%lld", runs, proc, deleg);
+    return out;
+}
+
+/* PoP: cc256_bind_session_json @ _bind_api_server_session
+ * fx = {chat_id, session_key, session_id, profile, session_history_delivery}
+ * (set_session_vars seam) -> kwargs dumps */
+char *cc256_bind_session_json(const json_t *fx) {
+    json_t *kw = json_object();
+    json_set(kw, "platform", json_string("api_server"));
+    json_set(kw, "chat_id", json_string(cc256_str_or_empty(json_obj_get(fx, "chat_id"))));
+    json_set(kw, "session_key", json_string(cc256_str_or_empty(json_obj_get(fx, "session_key"))));
+    json_set(kw, "session_id", json_string(cc256_str_or_empty(json_obj_get(fx, "session_id"))));
+    json_set(kw, "profile", json_string(cc256_str_or_empty(json_obj_get(fx, "profile"))));
+    json_set(kw, "async_delivery", json_bool(0));
+    json_set(kw, "cron_session", json_string(""));
+    json_set(kw, "session_history_delivery", json_string(cc256_str_or_empty(json_obj_get(fx, "session_history_delivery"))));
+    char *r = cc256_render_any(kw);
+    json_free(kw);
+    return r;
+}

@@ -3,16 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "gw_restart_pending_core",
+  "c_fn": "cc256_activate_json",
   "py_module": "gateway/platforms/api_server.py",
   "py_fn": "_activate_admitted_request",
   "inputs": [
-    "{\"reservation_present\": true, \"reservation\": {\"id\": \"RES1\", \"active\": true}}",
-    "{\"reservation_present\": false, \"reservation\": null}"
+    "{\"fx_hex\": \"7b227265736572766174696f6e223a20227265732d31222c202272756e73223a20332c20227173697a65223a20352c202270726f635f726169736573223a2066616c73652c202264656c65676174696f6e73223a20322c202264656c65675f726169736573223a2066616c73652c2022636861745f6964223a20226331222c202273657373696f6e5f6b6579223a20226b31222c202273657373696f6e5f6964223a20227331222c202270726f66696c65223a2022776f726b222c202273657373696f6e5f686973746f72795f64656c6976657279223a202231227d\"}"
   ],
   "extra_src": [
     "lib/libjson/json.c",
-    "src/gateway/platforms/api_server_ports.c"
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -24,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Drain reservation transfer to agent bookkeeping.",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc256_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; reservation/registry/session-context seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches."
 }

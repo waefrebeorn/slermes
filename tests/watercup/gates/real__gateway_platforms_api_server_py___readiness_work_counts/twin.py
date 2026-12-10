@@ -1,56 +1,51 @@
-"""twin for gateway/platforms/api_server.py:_readiness_work_counts."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch256:_readiness_work_counts.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/api_server.py"
-    PY_FN = "_readiness_work_counts"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/api_server.py'
+    PY_FN = '_readiness_work_counts'
+    C_FN = 'cc256_readiness_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.APIServerAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        R._run_statuses = {str(i): {"status": s} for i, s in enumerate(fx.get("statuses") or [])}
-        reg_stub = types.ModuleType("tools.process_registry")
-        reg_stub.process_registry = types.SimpleNamespace(completion_queue=types.SimpleNamespace(qsize=lambda: int(fx.get("queue_depth") or 0)))
-        bg_stub = types.ModuleType("agent.subagents.background")
-        bg_stub.active_count = lambda: int(fx.get("delegations") or 0)
-        saved = (sys.modules.get("tools.process_registry"), sys.modules.get("agent.subagents.background"))
+        import sys as _sys, types as _types
+        _Sub = type('Sub', (mod.APIServerAdapter,), {})
+        _obj = _Sub.__new__(_Sub)
+        _obj._active_structured_run_count = lambda: int(fx.get('runs') or 0)
+        _saved = {}
+        def _install(name, **attrs):
+            _saved[name] = _sys.modules.get(name)
+            _m = _types.ModuleType(name)
+            for _k, _v in attrs.items():
+                setattr(_m, _k, _v)
+            _sys.modules[name] = _m
+            return _m
+        class _Q:
+            def qsize(self):
+                if fx.get('proc_raises'):
+                    raise RuntimeError('boom')
+                return int(fx.get('qsize') or 0)
+        _install('terminal_backends.process_registry', process_registry=_types.SimpleNamespace(completion_queue=_Q()))
+        def _active_count():
+            if fx.get('deleg_raises'):
+                raise RuntimeError('boom')
+            return int(fx.get('delegations') or 0)
+        _install('agent.subagents.background', active_count=_active_count)
         try:
-            sys.modules["tools.process_registry"] = reg_stub
-            sys.modules["agent.subagents.background"] = bg_stub
-            r = R._readiness_work_counts()
-            return "%d|%d|%d" % r
+            _r = _obj._readiness_work_counts()
+            return f"{_r[0]},{_r[1]},{_r[2]}"
         finally:
-            if saved[0] is None:
-                sys.modules.pop("tools.process_registry", None)
-            else:
-                sys.modules["tools.process_registry"] = saved[0]
-            if saved[1] is None:
-                sys.modules.pop("agent.subagents.background", None)
-            else:
-                sys.modules["agent.subagents.background"] = saved[1]
-
+            for _n, _old in _saved.items():
+                if _old is None:
+                    _sys.modules.pop(_n, None)
+                else:
+                    _sys.modules[_n] = _old
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
