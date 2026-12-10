@@ -15713,3 +15713,115 @@ char *cc188_drop_thinking_json(const json_t *fx) {
     json_free(result);
     return out;
 }
+
+/* ---- batch189: iron_proxy merge/config-listen/state-dir ---- */
+
+static int cc189_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc189_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc189_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc189_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* PoP: cc189_merge_mappings_json @ merge_mappings
+ * fx = {existing:[{...}], discovered:[{...}], rotate:bool}
+ * -> sorted render of merged list (TokenMapping fields as dicts) */
+char *cc189_merge_mappings_json(const json_t *fx) {
+    const json_t *existing = json_obj_get(fx, "existing");
+    const json_t *discovered = json_obj_get(fx, "discovered");
+    int rotate = cc189_bool_field(fx, "rotate");
+    json_t *out = json_array();
+    if (discovered && discovered->type == JSON_ARRAY) {
+        for (size_t i = 0; i < discovered->c.count; i++) {
+            const json_t *d = discovered->c.items[i];
+            json_t *item = json_copy(d);
+            if (!rotate && existing && existing->type == JSON_ARRAY && d && d->type == JSON_OBJECT) {
+                const char *name = cc189_str_or_empty(json_obj_get(d, "real_env_name"));
+                for (size_t j = 0; j < existing->c.count; j++) {
+                    const json_t *e = existing->c.items[j];
+                    if (e && e->type == JSON_OBJECT &&
+                        strcmp(cc189_str_or_empty(json_obj_get(e, "real_env_name")), name) == 0) {
+                        const json_t *tok = json_obj_get(e, "proxy_token");
+                        if (tok) json_set(item, "proxy_token", json_copy(tok));
+                        break;
+                    }
+                }
+            }
+            json_array_append(out, item);
+        }
+    }
+    char *r = cc189_render_any(out);
+    json_free(out);
+    return r;
+}
+
+/* PoP: cc189_config_listen_json @ _read_management_listen_from_config
+ * fx = {data:{...}, yaml_none:bool} (_yaml/_parse_listen seams; section=management key=listen)
+ * -> "host:port" or "None" */
+char *cc189_config_listen_json(const json_t *fx) {
+    if (cc189_bool_field(fx, "yaml_none")) return strdup("None");
+    const json_t *data = json_obj_get(fx, "data");
+    const json_t *block = (data && data->type == JSON_OBJECT) ? json_obj_get(data, "management") : NULL;
+    const json_t *listen = NULL;
+    if (block && block->type == JSON_OBJECT) {
+        const json_t *v = json_obj_get(block, "listen");
+        if (cc189_truthy(v)) listen = v;
+    }
+    if (!listen || listen->type != JSON_STRING || !listen->str_val) return strdup("None");
+    const char *s = listen->str_val;
+    const char *colon = strrchr(s, ':');
+    if (!colon) return strdup("None");
+    char portbuf[64];
+    snprintf(portbuf, sizeof portbuf, "%s", colon + 1);
+    char *end = NULL;
+    long port = strtol(portbuf, &end, 10);
+    if (!end || *end != 0) return strdup("None");
+    char hostbuf[4096];
+    size_t hl = (size_t)(colon - s);
+    if (hl >= sizeof hostbuf) hl = sizeof hostbuf - 1;
+    memcpy(hostbuf, s, hl);
+    hostbuf[hl] = 0;
+    const char *host = hl ? hostbuf : "127.0.0.1";
+    char *out = (char *)malloc(strlen(host) + 24);
+    if (!out) return strdup("");
+    sprintf(out, "%s:%ld", host, port);
+    return out;
+}
+
+/* PoP: cc189_proxy_state_dir_json @ _proxy_state_dir
+ * fx = {home:str} (get_hermes_home seam; Path join rendered windows-style) */
+char *cc189_proxy_state_dir_json(const json_t *fx) {
+    const char *home = cc189_str_or_empty(json_obj_get(fx, "home"));
+    char buf[8192];
+    size_t pos = 0;
+    for (size_t i = 0; home[i] && pos < sizeof buf - 2; i++) {
+        buf[pos++] = home[i] == '/' ? '\\' : home[i];
+    }
+    buf[pos] = 0;
+    const char *sep = (pos > 0 && buf[pos - 1] == '\\') ? "" : "\\";
+    char *out = (char *)malloc(strlen(buf) + strlen(sep) + 8);
+    if (!out) return strdup("");
+    sprintf(out, "%s%sproxy", buf, sep);
+    return out;
+}
