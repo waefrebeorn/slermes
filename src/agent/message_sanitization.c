@@ -4790,3 +4790,111 @@ char *cc119_extract_text_json(const json_t *fx) {
     cc119_py_str(buf, sizeof buf, cc);
     return cc119_strip_dup(buf);
 }
+
+/* ---- batch120: tool activity / stream chunk adapter ---- */
+
+static int cc120_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static char *cc120_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc120_tool_activity_json @ _tool_activity_since_last_user; fx = {messages:[...]} */
+char *cc120_tool_activity_json(const json_t *fx) {
+    const json_t *messages = json_obj_get(fx, "messages");
+    int result = 0;
+    if (messages && messages->type == JSON_ARRAY) {
+        for (long i = (long)messages->c.count - 1; i >= 0; i--) {
+            const json_t *msg = messages->c.items[i];
+            if (!msg || msg->type != JSON_OBJECT) continue;
+            const json_t *role = json_obj_get(msg, "role");
+            if (!role || role->type != JSON_STRING || !role->str_val) continue;
+            if (strcmp(role->str_val, "user") == 0) { result = 0; break; }
+            if (strcmp(role->str_val, "tool") == 0) { result = 1; break; }
+            if (strcmp(role->str_val, "assistant") == 0 &&
+                cc120_truthy(json_obj_get(msg, "tool_calls"))) { result = 1; break; }
+        }
+    }
+    return strdup(result ? "True" : "False");
+}
+
+static void cc120_set_copy(json_t *obj, const char *key, const json_t *v) {
+    json_set(obj, key, v ? json_copy(v) : json_null());
+}
+
+/* PoP: cc120_stream_chunk_json @ _completed_response_as_stream_chunk
+ * fx = {response:{id, model, usage, choices:[{index, finish_reason, message:{...}}]}} */
+char *cc120_stream_chunk_json(const json_t *fx) {
+    const json_t *response = json_obj_get(fx, "response");
+    const json_t *choices = (response && response->type == JSON_OBJECT) ? json_obj_get(response, "choices") : NULL;
+    const json_t *first = NULL;
+    if (choices && choices->type == JSON_ARRAY && choices->c.count > 0) {
+        first = choices->c.items[0];
+    }
+    const json_t *message = (first && first->type == JSON_OBJECT) ? json_obj_get(first, "message") : NULL;
+    if (message && message->type != JSON_OBJECT) message = NULL;
+
+    json_t *delta = json_object();
+    cc120_set_copy(delta, "content", message ? json_obj_get(message, "content") : NULL);
+    const json_t *raw_tc = message ? json_obj_get(message, "tool_calls") : NULL;
+    if (raw_tc && raw_tc->type == JSON_ARRAY && raw_tc->c.count > 0) {
+        json_t *deltas = json_array();
+        for (size_t i = 0; i < raw_tc->c.count; i++) {
+            const json_t *tc = raw_tc->c.items[i];
+            const json_t *fn = (tc && tc->type == JSON_OBJECT) ? json_obj_get(tc, "function") : NULL;
+            if (fn && fn->type != JSON_OBJECT) fn = NULL;
+            json_t *entry = json_object();
+            const json_t *idx_v = (tc && tc->type == JSON_OBJECT) ? json_obj_get(tc, "index") : NULL;
+            json_set(entry, "index", idx_v ? json_copy(idx_v) : json_number((double)i));
+            cc120_set_copy(entry, "id", (tc && tc->type == JSON_OBJECT) ? json_obj_get(tc, "id") : NULL);
+            const json_t *type_v = (tc && tc->type == JSON_OBJECT) ? json_obj_get(tc, "type") : NULL;
+            if (cc120_truthy(type_v)) json_set(entry, "type", json_copy(type_v));
+            else json_set(entry, "type", json_string("function"));
+            json_t *fnobj = json_object();
+            cc120_set_copy(fnobj, "name", fn ? json_obj_get(fn, "name") : NULL);
+            cc120_set_copy(fnobj, "arguments", fn ? json_obj_get(fn, "arguments") : NULL);
+            json_set(entry, "function", fnobj);
+            json_append(deltas, entry);
+        }
+        json_set(delta, "tool_calls", deltas);
+    } else {
+        json_set(delta, "tool_calls", json_null());
+    }
+    static const char *const extra_keys[3] = {"reasoning_content", "reasoning", "reasoning_details"};
+    for (int i = 0; i < 3; i++) {
+        cc120_set_copy(delta, extra_keys[i], message ? json_obj_get(message, extra_keys[i]) : NULL);
+    }
+
+    json_t *choice = json_object();
+    const json_t *choice_idx = (first && first->type == JSON_OBJECT) ? json_obj_get(first, "index") : NULL;
+    json_set(choice, "index", choice_idx ? json_copy(choice_idx) : json_number(0.0));
+    json_set(choice, "delta", delta);
+    const json_t *fr = (first && first->type == JSON_OBJECT) ? json_obj_get(first, "finish_reason") : NULL;
+    if (cc120_truthy(fr)) json_set(choice, "finish_reason", json_copy(fr));
+    else json_set(choice, "finish_reason", json_string("stop"));
+
+    json_t *result = json_object();
+    cc120_set_copy(result, "id", (response && response->type == JSON_OBJECT) ? json_obj_get(response, "id") : NULL);
+    cc120_set_copy(result, "model", (response && response->type == JSON_OBJECT) ? json_obj_get(response, "model") : NULL);
+    json_t *choices_arr = json_array();
+    json_append(choices_arr, choice);
+    json_set(result, "choices", choices_arr);
+    cc120_set_copy(result, "usage", (response && response->type == JSON_OBJECT) ? json_obj_get(response, "usage") : NULL);
+
+    char *out = cc120_render_any(result);
+    json_free(result);
+    return out;
+}

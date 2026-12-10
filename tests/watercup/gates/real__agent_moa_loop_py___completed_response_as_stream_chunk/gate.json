@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_completed_response_as_stream_chunk",
+  "c_fn": "cc120_stream_chunk_json",
   "py_module": "agent/moa_loop.py",
   "py_fn": "_completed_response_as_stream_chunk",
   "inputs": [
-    "{\"expected\": \"value:SimpleNamespace\"}"
+    "{\"fx_hex\": \"7b22726573706f6e7365223a207b226964223a202263686174636d706c2d31222c20226d6f64656c223a20226770742d35222c20227573616765223a207b22746f74616c5f746f6b656e73223a2034327d2c202263686f69636573223a205b7b22696e646578223a20302c202266696e6973685f726561736f6e223a2022746f6f6c5f63616c6c73222c20226d657373616765223a207b22636f6e74656e74223a202263616c6c696e67222c2022746f6f6c5f63616c6c73223a205b7b22696e646578223a20302c20226964223a202263616c6c5f31222c202274797065223a202266756e6374696f6e222c202266756e6374696f6e223a207b226e616d65223a202262617368222c2022617267756d656e7473223a20226c73227d7d5d2c2022726561736f6e696e675f636f6e74656e74223a20227263227d7d5d7d7d\"}",
+    "{\"fx_hex\": \"7b22726573706f6e7365223a207b2263686f69636573223a205b5d7d7d\"}",
+    "{\"fx_hex\": \"7b22726573706f6e7365223a207b226964223a202278222c20226d6f64656c223a20226d222c202263686f69636573223a205b7b226d657373616765223a207b22636f6e74656e74223a20226869227d7d5d7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Completed response as stream chunk empty-choices arm (probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc120_*_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; response namespace shape via fixture), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Completed response as stream chunk empty-choices arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }
