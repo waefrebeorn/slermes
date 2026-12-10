@@ -3,14 +3,16 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_snapshot_compressor_attempt_state",
+  "c_fn": "cc159_snapshot_state_json",
   "py_module": "agent/conversation_compression.py",
   "py_fn": "_snapshot_compressor_attempt_state",
   "inputs": [
-    "{\"expected\": \"_previous_summary,_summary_failure_cooldown_until,compression_count\"}"
+    "{\"fx_hex\": \"7b22766172735f6f6b223a20747275652c202276616c756573223a207b22636f6d7072657373696f6e5f636f756e74223a20332c20225f70726576696f75735f73756d6d617279223a202273756d222c2022756e72656c61746564223a202278222c20225f6c6173745f73756d6d6172795f6572726f72223a202265227d7d\"}",
+    "{\"fx_hex\": \"7b22766172735f6f6b223a2066616c73652c202276616c756573223a207b22636f6d7072657373696f6e5f636f756e74223a20337d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +24,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Attempt-state allowlist snapshot keys."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc159_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; signal/signature/vars seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Attempt-state allowlist snapshot keys.",
+  "previous_classification": "STUB_GATE"
 }

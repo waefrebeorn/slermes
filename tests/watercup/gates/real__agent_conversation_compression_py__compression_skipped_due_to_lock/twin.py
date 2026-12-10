@@ -1,26 +1,22 @@
-"""twin for agent/conversation_compression.py:compression_skipped_due_to_lock."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch159:compression_skipped_due_to_lock.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/conversation_compression.py"
-    PY_FN = "compression_skipped_due_to_lock"
-    C_FN = "compression_skipped_due_to_lock"
+    PY_MODULE = 'agent/conversation_compression.py'
+    PY_FN = 'compression_skipped_due_to_lock'
+    C_FN = 'cc159_skipped_due_lock_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        agent = types.SimpleNamespace(_compression_skipped_due_to_lock=fx.get("signal"))
-        return str(self._fn(agent))
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
+        mod = self._mod
+        import types as _types
+        _agent = _types.SimpleNamespace(_compression_skipped_due_to_lock=fx.get('sig'))
+        return str(mod.compression_skipped_due_to_lock(_agent))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

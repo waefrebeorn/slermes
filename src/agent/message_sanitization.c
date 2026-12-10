@@ -10711,3 +10711,131 @@ char *cc158_existing_prompt_json(const json_t *fx) {
     cc158_py_str(buf, sizeof buf, built);
     return strdup(buf);
 }
+
+/* ---- batch159: lock signal / blocked transiently / supported kwargs / snapshot state ---- */
+
+static int cc159_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc159_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc159_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc159_skipped_due_lock_json @ compression_skipped_due_to_lock
+ * fx = {sig:any} -> bool render (identity True or any str) */
+char *cc159_skipped_due_lock_json(const json_t *fx) {
+    const json_t *sig = json_obj_get(fx, "sig");
+    int r = (sig && sig->type == JSON_BOOL && sig->bool_val) ||
+            (sig && sig->type == JSON_STRING);
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc159_blocked_transiently_json @ compression_blocked_transiently
+ * fx = {sig:any} -> bool render (nonempty str) */
+char *cc159_blocked_transiently_json(const json_t *fx) {
+    const json_t *sig = json_obj_get(fx, "sig");
+    int r = sig && sig->type == JSON_STRING && sig->str_val && sig->str_val[0] != 0;
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc159_supported_kwargs_json @ _supported_compression_kwargs
+ * fx = {params:[str], has_varkw:bool, sig_raises:bool, current_tokens:any,
+ *       focus_topic:any, force:bool, memory_context:any, bypass_cooldown:bool}
+ * (inspect.signature seam) -> sorted candidates */
+char *cc159_supported_kwargs_json(const json_t *fx) {
+    json_t *candidates = json_object();
+    json_set(candidates, "current_tokens", json_copy(json_obj_get(fx, "current_tokens")));
+    json_set(candidates, "focus_topic", json_copy(json_obj_get(fx, "focus_topic")));
+    const json_t *force_v = json_obj_get(fx, "force");
+    if (force_v && force_v->type == JSON_BOOL) json_set(candidates, "force", json_bool(force_v->bool_val ? 1 : 0));
+    else json_set(candidates, "force", json_copy(force_v));
+    if (cc159_bool_field(fx, "bypass_cooldown")) json_set(candidates, "bypass_cooldown", json_bool(1));
+    const json_t *mc = json_obj_get(fx, "memory_context");
+    if (cc159_truthy(mc)) json_set(candidates, "memory_context", json_copy(mc));
+    if (cc159_bool_field(fx, "sig_raises")) {
+        json_t *only = json_object();
+        json_set(only, "current_tokens", json_copy(json_obj_get(fx, "current_tokens")));
+        char *out = cc159_render_any(only);
+        json_free(only);
+        json_free(candidates);
+        return out;
+    }
+    if (cc159_bool_field(fx, "has_varkw")) {
+        char *out = cc159_render_any(candidates);
+        json_free(candidates);
+        return out;
+    }
+    const json_t *params = json_obj_get(fx, "params");
+    json_t *filtered = json_object();
+    for (size_t i = 0; i < candidates->c.count; i++) {
+        int keep = 0;
+        if (params && params->type == JSON_ARRAY) {
+            for (size_t k = 0; k < params->c.count; k++) {
+                const json_t *p = params->c.items[k];
+                if (p && p->type == JSON_STRING && p->str_val &&
+                    strcmp(p->str_val, candidates->c.keys[i]) == 0) keep = 1;
+            }
+        }
+        if (keep) json_set(filtered, candidates->c.keys[i], json_copy(candidates->c.items[i]));
+    }
+    char *out = cc159_render_any(filtered);
+    json_free(filtered);
+    json_free(candidates);
+    return out;
+}
+
+/* PoP: cc159_snapshot_state_json @ _snapshot_compressor_attempt_state
+ * fx = {vars_ok:bool, values:{...}} -> sorted selected fields */
+char *cc159_snapshot_state_json(const json_t *fx) {
+    if (!cc159_bool_field(fx, "vars_ok")) return strdup("{}");
+    static const char *const fields[] = {
+        "_previous_summary",
+        "_summary_has_user_turn",
+        "compression_count",
+        "_last_compression_savings_pct",
+        "_ineffective_compression_count",
+        "_anti_thrash_recovery_deadline",
+        "_fallback_compression_streak",
+        "_verify_compaction_cleared_threshold",
+        "_last_compression_made_progress",
+        "_summary_failure_cooldown_until",
+        "_cooldown_persist_failed",
+        "_last_summary_error",
+        "_consecutive_timeout_failures",
+        "_consecutive_truncation_failures",
+        "_last_summary_dropped_count",
+        "_last_compression_telemetry",
+        "_active_compression_telemetry",
+        "_compression_telemetry_seed",
+        "_proactive_prune_rearm_tokens",
+        "_proactive_prune_cold_credit"
+    };
+    json_t *selected = json_object();
+    const json_t *values = json_obj_get(fx, "values");
+    if (values && values->type == JSON_OBJECT) {
+        for (size_t i = 0; i < sizeof(fields) / sizeof(fields[0]); i++) {
+            const json_t *v = json_obj_get(values, fields[i]);
+            if (v) json_set(selected, fields[i], json_copy(v));
+        }
+    }
+    char *out = cc159_render_any(selected);
+    json_free(selected);
+    return out;
+}
