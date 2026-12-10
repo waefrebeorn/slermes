@@ -1,60 +1,54 @@
-/* gate: preflight token trio (FN baked per gate). */
+/* gate: wired */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 #include "watercup.h"
 #include "hermes_json.h"
 
-#ifndef PF_KIND
-#define PF_KIND 0
-#endif
-#ifndef PF_LABEL
-#define PF_LABEL "cc_snapshot_preflight_display_tokens"
-#endif
 
-extern long cc_snapshot_preflight_display_tokens(const json_t *state);
-extern void cc_rollback_interrupted_preflight_display_tokens(json_t *state, long snapshot);
-extern void cc_maybe_seed_preflight_display_tokens(json_t *state, long preflight_tokens);
-extern void cc_state_set_num(json_t *state, const char *key, double val);
-extern double cc_state_num(const json_t *state, const char *key, double def);
+extern char *cc347_snapshot_json(const json_t *fx);
+
+static int hexval(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+static char *hex_decode(const char *hex) {
+    size_t n = strlen(hex);
+    char *out = malloc(n / 2 + 1);
+    size_t pos = 0;
+    for (size_t i = 0; i + 1 < n; i += 2) {
+        int a = hexval(hex[i]), b = hexval(hex[i + 1]);
+        if (a < 0 || b < 0) break;
+        out[pos++] = (char)((a << 4) | b);
+    }
+    out[pos] = '\0';
+    return out;
+}
 
 static void run_one(const char *arg) {
-    WCUP_BEGIN(PF_LABEL);
+    WCUP_BEGIN("cc347_snapshot_json");
     char *err = NULL;
-    json_t *fx = json_parse(arg, &err);
+    json_t *rawfx = json_parse(arg, &err);
+    const json_t *hxv = rawfx ? json_obj_get(rawfx, "fx_hex") : NULL;
+    char *decoded = (hxv && hxv->type == JSON_STRING && hxv->str_val) ? hex_decode(hxv->str_val) : NULL;
+    json_t *fx = decoded ? json_parse(decoded, &err) : rawfx;
+    free(decoded);
+    if (fx != rawfx && rawfx) json_free(rawfx);
     free(err);
-    json_t *state = json_object();
-    const json_t *lv = fx ? json_obj_get(fx, "last_prompt_tokens") : NULL;
-    cc_state_set_num(state, "last_prompt_tokens",
-                     (lv && lv->type == JSON_NUMBER) ? lv->num_val : 0.0);
-    const json_t *av = fx ? json_obj_get(fx, "awaiting") : NULL;
-    json_set(state, "awaiting_real_usage_after_compression",
-             json_bool(av && av->type == JSON_BOOL && av->bool_val));
-    const json_t *nv = fx ? json_obj_get(fx, "value") : NULL;
-    long value = (nv && nv->type == JSON_NUMBER) ? (long)nv->num_val : 0;
-    long result;
-#if PF_KIND == 0
-    result = cc_snapshot_preflight_display_tokens(state);
-#else
-    if (PF_KIND == 1)
-        cc_rollback_interrupted_preflight_display_tokens(state, value);
-    else
-        cc_maybe_seed_preflight_display_tokens(state, value);
-    result = cc_snapshot_preflight_display_tokens(state);
-#endif
-    char buf[32];
-    snprintf(buf, sizeof(buf), "%ld", result);
-    WCUP_VALSTR(buf);
-    json_free(state);
+    char *r = cc347_snapshot_json(fx);
+    WCUP_VALSTR(r ? r : "null");
     char cup[32];
     WCUP_FINALIZE(cup, sizeof cup);
     printf("%s\n", cup);
-    WCUP_END(PF_LABEL);
-    if (fx) json_free(fx);
+    free(r);
+    if (fx && fx != rawfx) json_free(fx);
 }
 
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: %s <fixture json>...\n", argv[0]); return 2; }
+    if (argc < 3) return 2;
     for (int i = 2; i < argc; i++) run_one(argv[i]);
     return 0;
 }

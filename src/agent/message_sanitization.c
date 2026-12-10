@@ -35142,3 +35142,56 @@ char *cc346_threshold_tokens_json(const json_t *fx) {
     snprintf(out, 48, "%lld|[\"compute\", \"cap\"]", capped);
     return out;
 }
+
+/* ---- batch347: agent compressor preflight ---- */
+
+static int cc347_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+/* PoP: cc347_snapshot_json @ snapshot_preflight_display_tokens
+ * fx = {last_prompt_tokens:int} */
+char *cc347_snapshot_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "last_prompt_tokens");
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    snprintf(out, 32, "%lld", (v && v->type == JSON_NUMBER) ? (long long)v->num_val : 0);
+    return out;
+}
+
+/* PoP: cc347_rollback_json @ rollback_interrupted_preflight_display_tokens
+ * fx = {awaiting:bool, last_prompt_tokens:int, snapshot:int}
+ * -> "<last_prompt_tokens after>" */
+char *cc347_rollback_json(const json_t *fx) {
+    const json_t *lv = json_obj_get(fx, "last_prompt_tokens");
+    const json_t *sv = json_obj_get(fx, "snapshot");
+    long long last = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 0;
+    long long snap = (sv && sv->type == JSON_NUMBER) ? (long long)sv->num_val : 0;
+    if (cc347_bool_field(fx, "awaiting") && last == -1) {
+        char *out = (char *)malloc(32);
+        if (!out) return strdup("");
+        snprintf(out, 32, "%lld", last);
+        return out;
+    }
+    char *out = (char *)malloc(32);
+    if (!out) return strdup("");
+    snprintf(out, 32, "%lld", snap);
+    return out;
+}
+
+/* PoP: cc347_should_defer_json @ should_defer_preflight_to_real_usage
+ * fx = {rough_tokens:int, threshold:int, awaiting:bool, last_real:int,
+ *       provider_omits:bool} (threshold seam) */
+char *cc347_should_defer_json(const json_t *fx) {
+    const json_t *rv = json_obj_get(fx, "rough_tokens");
+    const json_t *tv = json_obj_get(fx, "threshold");
+    const json_t *lv = json_obj_get(fx, "last_real");
+    long long rough = (rv && rv->type == JSON_NUMBER) ? (long long)rv->num_val : 0;
+    long long threshold = (tv && tv->type == JSON_NUMBER) ? (long long)tv->num_val : 0;
+    long long last_real = (lv && lv->type == JSON_NUMBER) ? (long long)lv->num_val : 0;
+    if (rough < threshold) return strdup("False");
+    if (cc347_bool_field(fx, "awaiting")) return strdup("True");
+    if (last_real >= threshold) return strdup("False");
+    return strdup(cc347_bool_field(fx, "provider_omits") ? "False" : "True");
+}
