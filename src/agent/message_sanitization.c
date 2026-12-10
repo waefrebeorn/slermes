@@ -22860,3 +22860,157 @@ char *cc233_config_section_json(const json_t *fx) {
     if (!section || section->type != JSON_OBJECT) return strdup("{}");
     return cc233_render_any(section);
 }
+
+/* ---- batch234: gateway base delivery/authorization/processing ---- */
+
+static int cc234_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc234_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc234_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc234_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static void cc234_py_bool(char *out, size_t cap, const json_t *v, int present) {
+    if (!present || !v || v->type == JSON_NULL) { snprintf(out, cap, "None"); return; }
+    if (v->type == JSON_BOOL) { snprintf(out, cap, "%s", v->bool_val ? "True" : "False"); return; }
+    snprintf(out, cap, "None");
+}
+
+/* PoP: cc234_final_adapter_json @ _final_delivery_adapter
+ * fx = {resolve_kind:"missing"|"value"|"raises", live_is_adapter:bool,
+ *       live_platform:str, platform:str, live_marker:str}
+ * (gateway_runner seam) */
+char *cc234_final_adapter_json(const json_t *fx) {
+    const char *kind = cc234_str_or_empty(json_obj_get(fx, "resolve_kind"));
+    if (strcmp(kind, "value") != 0) return strdup("self");
+    if (!cc234_bool_field(fx, "live_is_adapter")) return strdup("self");
+    const char *live_p = cc234_str_or_empty(json_obj_get(fx, "live_platform"));
+    const char *plat = cc234_str_or_empty(json_obj_get(fx, "platform"));
+    /* py enum == comparison: fixtures use value strings; identity fallback also matches by value here */
+    if (strcmp(live_p, plat) == 0) return strdup(cc234_str_or_empty(json_obj_get(fx, "live_marker")));
+    return strdup("self");
+}
+
+/* PoP: cc234_sender_auth_json @ _is_sender_authorized
+ * fx = {user_id:str|null, chat_type:str|null, chat_id:str|null, is_bot:bool,
+ *       thread_id:str|null, has_check:bool, check_result:any, check_raises:bool}
+ * (_authorization_check seam) -> "<True|False|None>|<captured args dumps>" */
+char *cc234_sender_auth_json(const json_t *fx) {
+    const json_t *user_v = json_obj_get(fx, "user_id");
+    json_t *captured = json_array();
+    const char *res = "None";
+    if (cc234_truthy(user_v) && cc234_bool_field(fx, "has_check")) {
+        json_array_append(captured, user_v ? json_copy(user_v) : json_null());
+        const json_t *ct = json_obj_get(fx, "chat_type");
+        json_array_append(captured, ct ? json_copy(ct) : json_null());
+        const json_t *ci = json_obj_get(fx, "chat_id");
+        json_array_append(captured, ci ? json_copy(ci) : json_null());
+        json_t *extra = json_object();
+        if (cc234_bool_field(fx, "is_bot")) json_set(extra, "is_bot", json_bool(1));
+        const json_t *tid = json_obj_get(fx, "thread_id");
+        if (tid && tid->type != JSON_NULL) json_set(extra, "thread_id", json_copy(tid));
+        json_array_append(captured, extra);
+        if (!cc234_bool_field(fx, "check_raises")) {
+            const json_t *cr = json_obj_get(fx, "check_result");
+            if (cr && cr->type == JSON_BOOL) res = cr->bool_val ? "True" : "False";
+        }
+    }
+    json_t *cap_wrap = json_array();
+    json_array_append(cap_wrap, captured);
+    char *cr2 = cc234_render_any(cap_wrap);
+    json_free(cap_wrap);
+    char *out = (char *)malloc(strlen(res) + strlen(cr2) + 4);
+    if (!out) { free(cr2); return strdup(""); }
+    sprintf(out, "%s|%s", res, cr2);
+    free(cr2);
+    return out;
+}
+
+/* PoP: cc234_processing_start_json @ on_processing_start (async no-op) */
+char *cc234_processing_start_json(const json_t *fx) {
+    (void)fx;
+    return strdup("None");
+}
+
+/* PoP: cc234_processing_complete_json @ on_processing_complete
+ * fx = {ok_emoji:str|null, fail_emoji:str|null, has_add:bool, has_remove:bool,
+ *       enabled_kind:"missing"|"value"|"callable", enabled_result:bool,
+ *       chat_id:str|null, message_id:str|null, outcome:str}
+ * (reaction seams) -> dumps of [[op, chat_id, message_id, emoji?], ...] */
+char *cc234_processing_complete_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const json_t *ok_e = json_obj_get(fx, "ok_emoji");
+    const json_t *fail_e = json_obj_get(fx, "fail_emoji");
+    int ok_set = ok_e && ok_e->type == JSON_STRING && ok_e->str_val && ok_e->str_val[0];
+    int fail_set = fail_e && fail_e->type == JSON_STRING && fail_e->str_val && fail_e->str_val[0];
+    /* py: `is None` checks — empty string is not None but falsy at emoji use */
+    int ok_none = !ok_e || ok_e->type == JSON_NULL;
+    int fail_none = !fail_e || fail_e->type == JSON_NULL;
+    if (!ok_none && !fail_none) {
+        /* proceed when at least one is not None */
+    } else if (ok_none && fail_none) {
+        char *r = cc234_render_any(calls);
+        json_free(calls);
+        return r;
+    }
+    const char *ekind = cc234_str_or_empty(json_obj_get(fx, "enabled_kind"));
+    int has_add = cc234_bool_field(fx, "has_add");
+    int has_remove = cc234_bool_field(fx, "has_remove");
+    const json_t *chat_v = json_obj_get(fx, "chat_id");
+    const json_t *msg_v = json_obj_get(fx, "message_id");
+    int enabled_ok = 1;
+    if (strcmp(ekind, "callable") == 0) enabled_ok = cc234_bool_field(fx, "enabled_result");
+    else if (strcmp(ekind, "value") == 0) enabled_ok = 1; /* non-callable: `callable(enabled)` False -> gate passes */
+    if (!has_add || !has_remove || !enabled_ok || !cc234_truthy(chat_v) || !cc234_truthy(msg_v)) {
+        char *r = cc234_render_any(calls);
+        json_free(calls);
+        return r;
+    }
+    {
+        json_t *c = json_array();
+        json_array_append(c, json_string("remove"));
+        json_array_append(c, json_copy(chat_v));
+        json_array_append(c, json_copy(msg_v));
+        json_array_append(calls, c);
+    }
+    const char *outcome = cc234_str_or_empty(json_obj_get(fx, "outcome"));
+    const char *emoji = NULL;
+    if (strcmp(outcome, "SUCCESS") == 0)
+        emoji = (ok_e && ok_e->type == JSON_STRING) ? (ok_e->str_val ? ok_e->str_val : "") : NULL;
+    else if (strcmp(outcome, "FAILURE") == 0)
+        emoji = (fail_e && fail_e->type == JSON_STRING) ? (fail_e->str_val ? fail_e->str_val : "") : NULL;
+    if (emoji && emoji[0]) {
+        json_t *c = json_array();
+        json_array_append(c, json_string("add"));
+        json_array_append(c, json_copy(chat_v));
+        json_array_append(c, json_copy(msg_v));
+        json_array_append(c, json_string(emoji));
+        json_array_append(calls, c);
+    }
+    (void)ok_set;
+    (void)fail_set;
+    char *r = cc234_render_any(calls);
+    json_free(calls);
+    return r;
+}
