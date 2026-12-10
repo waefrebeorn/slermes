@@ -31972,3 +31972,120 @@ char *cc306_hatch_cmd_empty_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch307: hermes_cli plugins pure helpers ---- */
+
+static int cc307_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc307_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static void cc307_win(char *out, size_t cap, const char *s) {
+    snprintf(out, cap, "%s", s ? s : "");
+    for (size_t i = 0; out[i]; i++) if (out[i] == '/') out[i] = '\\';
+}
+
+static void cc307_lower_strip(const char *s, char *out, size_t cap) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13 || s[a] == 11 || s[a] == 12)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13 || s[b - 1] == 11 || s[b - 1] == 12)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < cap - 1; i++) {
+        char ch = s[i];
+        if (ch >= 'A' && ch <= 'Z') ch = (char)(ch - 'A' + 'a');
+        out[n++] = ch;
+    }
+    out[n] = 0;
+}
+
+/* PoP: cc307_env_enabled_json @ _env_enabled
+ * fx = {env_value:str|null, default:str} (os.environ seam) */
+char *cc307_env_enabled_json(const json_t *fx) {
+    const json_t *ev = json_obj_get(fx, "env_value");
+    const char *value;
+    char def_buf[4096];
+    const char *deflt = cc307_str_or_empty(json_obj_get(fx, "default"));
+    if (ev && ev->type == JSON_STRING && ev->str_val) value = ev->str_val;
+    else value = deflt;
+    (void)def_buf;
+    char low[8192];
+    cc307_lower_strip(value, low, sizeof low);
+    int r = strcmp(low, "on") == 0 || strcmp(low, "yes") == 0 ||
+            strcmp(low, "1") == 0 || strcmp(low, "true") == 0;
+    return strdup(r ? "True" : "False");
+}
+
+/* PoP: cc307_plugin_home_key_json @ _plugin_home_key
+ * fx = {home:str, key:str} (get_hermes_home/hermes_home_key seams)
+ * -> "<key>|<absolute home arg>" */
+char *cc307_plugin_home_key_json(const json_t *fx) {
+    char home_buf[8192];
+    cc307_win(home_buf, sizeof home_buf, cc307_str_or_empty(json_obj_get(fx, "home")));
+    char *out = (char *)malloc(strlen(home_buf) + strlen(cc307_str_or_empty(json_obj_get(fx, "key"))) + 4);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%s", cc307_str_or_empty(json_obj_get(fx, "key")), home_buf);
+    return out;
+}
+
+/* PoP: cc307_hook_timeout_json @ _resolve_hook_callback_timeout
+ * fx = {cfg:any, load_raises:bool} (load_config_readonly seam) -> float str */
+char *cc307_hook_timeout_json(const json_t *fx) {
+    double result = 30.0;
+    if (!cc307_bool_field(fx, "load_raises")) {
+        const json_t *cfg = json_obj_get(fx, "cfg");
+        const json_t *plugins_cfg = (cfg && cfg->type == JSON_OBJECT) ? json_obj_get(cfg, "plugins") : NULL;
+        if (plugins_cfg && plugins_cfg->type == JSON_OBJECT) {
+            const json_t *tv = json_obj_get(plugins_cfg, "hook_callback_timeout");
+            if (!(tv && tv->type != JSON_NULL)) {
+                /* None/missing -> default */
+            } else if (tv->type == JSON_NUMBER) {
+                double t = tv->num_val;
+                if (t < 0) result = 30.0;
+                else if (t > 600.0) result = 600.0;
+                else result = t;
+            } else if (tv->type == JSON_STRING && tv->str_val) {
+                char *end = NULL;
+                double t = strtod(tv->str_val, &end);
+                if (end && *end == 0) {
+                    if (t < 0) result = 30.0;
+                    else if (t > 600.0) result = 600.0;
+                    else result = t;
+                }
+            } else if (tv->type == JSON_BOOL) {
+                double t = tv->bool_val ? 1.0 : 0.0;
+                result = t;
+            }
+        }
+    }
+    char buf[64];
+    long long iv = (long long)result;
+    if ((double)iv == result && result > -1.0e15 && result < 1.0e15) {
+        snprintf(buf, sizeof buf, "%lld.0", iv);
+        return strdup(buf);
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, result);
+        if (strtod(tmp, NULL) == result) { snprintf(buf, sizeof buf, "%s", tmp); return strdup(buf); }
+    }
+    snprintf(buf, sizeof buf, "%.17g", result);
+    return strdup(buf);
+}
+
+/* PoP: cc307_toolset_keys_path_json @ _plugin_toolset_keys_cache_path
+ * fx = {home:str} (get_hermes_home seam) -> win path str */
+char *cc307_toolset_keys_path_json(const json_t *fx) {
+    char home_buf[8192];
+    cc307_win(home_buf, sizeof home_buf, cc307_str_or_empty(json_obj_get(fx, "home")));
+    size_t hl = strlen(home_buf);
+    while (hl > 0 && home_buf[hl - 1] == '\\') home_buf[--hl] = 0;
+    char *out = (char *)malloc(strlen(home_buf) + 40);
+    if (!out) return strdup("");
+    sprintf(out, "%s\\cache\\plugin_toolset_keys.json", home_buf);
+    return out;
+}

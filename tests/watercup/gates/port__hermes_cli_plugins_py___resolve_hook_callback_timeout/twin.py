@@ -1,41 +1,32 @@
-"""twin for hermes_cli/plugins.py:_resolve_hook_callback_timeout."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch307:_resolve_hook_callback_timeout.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "hermes_cli/plugins.py"
-    PY_FN = "_resolve_hook_callback_timeout"
-    C_FN = "_resolve_hook_callback_timeout"
+    PY_MODULE = 'hermes_cli/plugins.py'
+    PY_FN = '_resolve_hook_callback_timeout'
+    C_FN = 'cc307_hook_timeout_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        stub = types.ModuleType("hermes_cli.config")
-        stub.load_config_readonly = lambda: fx.get("config")
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        _saved_lcr = getattr(mod, "load_config_readonly", None)
-        if _saved_lcr is not None:
-            mod.load_config_readonly = lambda: fx.get("config")
-        saved_cfg = sys.modules.get("hermes_cli.config")
+        import copy as _copy
+        _o1 = getattr(mod, 'load_config_readonly', None)
+        def _load():
+            if fx.get('load_raises'):
+                raise RuntimeError('boom')
+            return _copy.deepcopy(fx.get('cfg'))
+        if _o1 is not None:
+            mod.load_config_readonly = _load
         try:
-            sys.modules["hermes_cli.config"] = stub
-            return str(self._fn())
+            return str(mod._resolve_hook_callback_timeout())
         finally:
-            if _saved_lcr is not None:
-                mod.load_config_readonly = _saved_lcr
-            if saved_cfg is None:
-                sys.modules.pop("hermes_cli.config", None)
-            else:
-                sys.modules["hermes_cli.config"] = saved_cfg
+            if _o1 is not None:
+                mod.load_config_readonly = _o1
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
