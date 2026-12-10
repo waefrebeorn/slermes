@@ -36610,3 +36610,56 @@ char *cc370_auth_upstream_json(const json_t *fx) {
     (void)fx;
     return strdup("True");
 }
+
+/* ---- batch371: hermes_cli plugins block/portable ---- */
+
+static int cc371_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc371_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc371_has_portable_json @ PluginManager.has_portable_mcp_servers
+ * fx = {servers:[...]} */
+char *cc371_has_portable_json(const json_t *fx) {
+    const json_t *s = json_obj_get(fx, "servers");
+    int has = s && ((s->type == JSON_ARRAY && s->c.count > 0) ||
+                    s->type == JSON_STRING ||
+                    (s->type == JSON_OBJECT && s->c.count > 0));
+    return strdup(has ? "True" : "False");
+}
+
+/* PoP: cc371_resolve_block_json @ _resolve_block_from_details
+ * fx = {action:str, message:str|null, rule_key:str|null, tool_name:str,
+ *       gate_raises:bool, gate_approved:bool, gate_message:str|null}
+ * (approval gate seams) */
+char *cc371_resolve_block_json(const json_t *fx) {
+    const char *action = cc371_str_or_empty(json_obj_get(fx, "action"));
+    const char *tool = cc371_str_or_empty(json_obj_get(fx, "tool_name"));
+    if (strcmp(action, "block") == 0) {
+        return strdup(cc371_str_or_empty(json_obj_get(fx, "message")));
+    }
+    if (strcmp(action, "approve") != 0) return strdup("None");
+    if (cc371_bool_field(fx, "gate_raises")) {
+        size_t cap = strlen(tool) + 64;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap, "BLOCKED: plugin approval gate failed for %s", tool);
+        return out;
+    }
+    if (!cc371_bool_field(fx, "gate_approved")) {
+        const json_t *gm = json_obj_get(fx, "gate_message");
+        if (gm && gm->type == JSON_STRING && gm->str_val && gm->str_val[0]) {
+            return strdup(gm->str_val);
+        }
+        size_t cap = strlen(tool) + 48;
+        char *out = (char *)malloc(cap);
+        if (!out) return strdup("");
+        snprintf(out, cap, "BLOCKED: plugin approval required for %s", tool);
+        return out;
+    }
+    return strdup("None");
+}

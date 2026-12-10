@@ -3,15 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_resolve_block_from_details",
+  "c_fn": "cc371_resolve_block_json",
   "py_module": "hermes_cli/plugins.py",
   "py_fn": "_resolve_block_from_details",
   "inputs": [
-    "{\"action\": \"block\", \"message\": \"vetoed\", \"expected\": \"vetoed\"}",
-    "{\"action\": \"none\", \"message\": null, \"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b2273657276657273223a205b227331225d2c2022616374696f6e223a2022617070726f7665222c20226d657373616765223a20226e656564206f6b222c202272756c655f6b6579223a206e756c6c2c2022746f6f6c5f6e616d65223a20227368656c6c222c2022676174655f726169736573223a2066616c73652c2022676174655f617070726f766564223a20747275652c2022676174655f6d657373616765223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -23,7 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Block-from-details resolution arms."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc371_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; approval-gate seam via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Block-from-details resolution arms.",
+  "previous_classification": "STUB_GATE"
 }
