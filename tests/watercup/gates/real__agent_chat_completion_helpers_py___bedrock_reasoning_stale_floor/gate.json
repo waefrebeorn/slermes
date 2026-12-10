@@ -3,14 +3,18 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_bedrock_reasoning_stale_floor",
+  "c_fn": "cc129_bedrock_floor_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_bedrock_reasoning_stale_floor",
   "inputs": [
-    "{\"model_id\": \"us.anthropic.claude-opus-4-6-v1:0\", \"expected\": \"240.0\"}"
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a202275732e616e7468726f7069632e636c617564652d6f7075732d342d362d76313a30222c2022666c6f6f7273223a207b22636c617564652d6f7075732d342e362d76313a30223a203930302e307d7d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a2022646565707365656b2e72312d76313a30222c2022666c6f6f7273223a207b22646565707365656b2d72312d76313a30223a203630302e307d7d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a2022756e6b6e6f776e2e6d6f64656c222c2022666c6f6f7273223a207b7d7d\"}",
+    "{\"fx_hex\": \"7b226d6f64656c5f6964223a206e756c6c2c2022666c6f6f7273223a207b7d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,11 +26,12 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc129_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; floor-lookup seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "agent_chat_completion_helpers_bedrock_reasoning_stale_floor",
     "agent_chat_completion_helpers_py___bedrock_reasoning_stale_floor"
   ],
-  "note": "PORTED (measured shape). Bedrock reasoning stale floor known-model arm (probe-adjusted)."
+  "note": "PORTED (measured shape). Bedrock reasoning stale floor known-model arm (probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

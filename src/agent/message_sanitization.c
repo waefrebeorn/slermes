@@ -5646,3 +5646,237 @@ char *cc128_strip_skill_scaffolding_json(const json_t *fx) {
     }
     return strdup("None");
 }
+
+/* ---- batch129: json object / status code / sse sniff / bedrock floor ---- */
+
+static int cc129_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc129_is_ws(unsigned char c) {
+    return c == ' ' || c == 9 || c == 10 || c == 13 || c == 11 || c == 12;
+}
+
+static char *cc129_strip_dup(const char *s) {
+    if (!s) return strdup("");
+    while (*s && cc129_is_ws((unsigned char)*s)) s++;
+    size_t len = strlen(s);
+    while (len > 0 && cc129_is_ws((unsigned char)s[len - 1])) len--;
+    char *out = (char *)malloc(len + 1);
+    if (!out) return strdup("");
+    memcpy(out, s, len);
+    out[len] = 0;
+    return out;
+}
+
+/* PoP: cc129_json_object_from_text_json @ _json_object_from_text; fx = {text:any} */
+char *cc129_json_object_from_text_json(const json_t *fx) {
+    const json_t *tv = json_obj_get(fx, "text");
+    if (!cc129_truthy(tv)) return strdup("None");
+    if (tv->type != JSON_STRING) return strdup("ERROR:AttributeError");
+    char *stripped = cc129_strip_dup(tv->str_val ? tv->str_val : "");
+    if (stripped[0] != '{') { free(stripped); return strdup("None"); }
+    char *err = NULL;
+    json_t *parsed = json_parse(stripped, &err);
+    free(err);
+    free(stripped);
+    if (!parsed) return strdup("None");
+    if (parsed->type != JSON_OBJECT) { json_free(parsed); return strdup("None"); }
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, parsed);
+    json_free(parsed);
+    return out;
+}
+
+static int cc129_is_word(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+/* PoP: cc129_status_code_from_value_json @ _status_code_from_value; fx = {value:any} */
+char *cc129_status_code_from_value_json(const json_t *fx) {
+    const json_t *v = json_obj_get(fx, "value");
+    if (v && v->type == JSON_NUMBER) {
+        double d = v->num_val;
+        long long iv = (long long)d;
+        if ((double)iv == d && iv >= 100 && iv < 600) {
+            char buf[32];
+            snprintf(buf, sizeof buf, "%lld", iv);
+            return strdup(buf);
+        }
+        return strdup("None");
+    }
+    if (v && v->type == JSON_BOOL) return strdup("None");
+    if (!v || v->type != JSON_STRING || !v->str_val) return strdup("None");
+    const char *s = v->str_val;
+    size_t len = strlen(s);
+    for (size_t i = 0; i + 2 < len; i++) {
+        unsigned char c0 = (unsigned char)s[i];
+        if (c0 < '1' || c0 > '5') continue;
+        if (!((unsigned char)s[i + 1] >= '0' && (unsigned char)s[i + 1] <= '9')) continue;
+        if (!((unsigned char)s[i + 2] >= '0' && (unsigned char)s[i + 2] <= '9')) continue;
+        if (i > 0 && cc129_is_word((unsigned char)s[i - 1])) continue;
+        size_t end = i + 3;
+        if (end < len && cc129_is_word((unsigned char)s[end])) continue;
+        char buf[8];
+        memcpy(buf, s + i, 3);
+        buf[3] = 0;
+        return strdup(buf);
+    }
+    return strdup("None");
+}
+
+/* PoP: cc129_sse_may_be_json @ _provider_stream_text_may_be_sse; fx = {text:any} */
+char *cc129_sse_may_be_json(const json_t *fx) {
+    static const char *const fields[4] = {"event", "data", "id", "retry"};
+    const json_t *tv = json_obj_get(fx, "text");
+    if (!cc129_truthy(tv)) return strdup("False");
+    if (tv->type != JSON_STRING || !tv->str_val) return strdup("ERROR:AttributeError");
+    const char *s = tv->str_val;
+    while (*s && cc129_is_ws((unsigned char)*s)) s++;
+    if (!*s) return strdup("False");
+    size_t len = strlen(s);
+    int trailing_newline = (len > 0 && (s[len - 1] == 10 || s[len - 1] == 13));
+    /* splitlines on \n, \r\n, \r (fixtures use \n) */
+    char **lines = (char **)calloc(len + 2, sizeof(char *));
+    if (!lines) return strdup("False");
+    size_t nlines = 0;
+    size_t pos = 0;
+    for (size_t i = 0; i <= len; i++) {
+        if (i == len || s[i] == 10 || s[i] == 13) {
+            size_t llen = i - pos;
+            char *line = (char *)malloc(llen + 1);
+            if (line) { memcpy(line, s + pos, llen); line[llen] = 0; lines[nlines++] = line; }
+            if (i < len && s[i] == 13 && i + 1 < len && s[i + 1] == 10) i++;
+            pos = i + 1;
+            if (i == len) break;
+        }
+    }
+    /* python splitlines drops the trailing empty piece after a final break */
+    if (nlines > 0 && lines[nlines - 1][0] == 0 && trailing_newline) {
+        free(lines[nlines - 1]);
+        nlines--;
+    }
+    int saw = 0;
+    int result = -1;
+    for (size_t idx = 0; idx < nlines; idx++) {
+        char *line = lines[idx];
+        size_t ll = strlen(line);
+        while (ll > 0 && line[ll - 1] == 13) line[--ll] = 0;
+        if (ll == 0) continue;
+        if (line[0] == ':') { saw = 1; continue; }
+        char *colon = strchr(line, ':');
+        char fieldbuf[512];
+        size_t flen = colon ? (size_t)(colon - line) : ll;
+        if (flen >= sizeof fieldbuf) flen = sizeof fieldbuf - 1;
+        memcpy(fieldbuf, line, flen);
+        fieldbuf[flen] = 0;
+        /* strip + lower */
+        char *trimmed = cc129_strip_dup(fieldbuf);
+        for (size_t k = 0; trimmed[k]; k++) {
+            if (trimmed[k] >= 'A' && trimmed[k] <= 'Z') trimmed[k] += 32;
+        }
+        if (colon) {
+            int hit = 0;
+            for (int f = 0; f < 4; f++) if (strcmp(trimmed, fields[f]) == 0) hit = 1;
+            if (hit) { saw = 1; free(trimmed); continue; }
+        }
+        int is_last_incomplete = (idx == nlines - 1) && !trailing_newline;
+        if (is_last_incomplete) {
+            for (int f = 0; f < 4; f++) {
+                if (strncmp(fields[f], trimmed, strlen(trimmed)) == 0) { result = 1; break; }
+            }
+            if (result == 1) break;
+        }
+        free(trimmed);
+        result = 0;
+        break;
+    }
+    for (size_t i = 0; i < nlines; i++) free(lines[i]);
+    free(lines);
+    if (result < 0) result = saw;
+    return strdup(result ? "True" : "False");
+}
+
+static char *cc129_lower_strip_dup(const char *s) {
+    char *out = cc129_strip_dup(s);
+    if (out) {
+        for (size_t i = 0; out[i]; i++) {
+            if (out[i] >= 'A' && out[i] <= 'Z') out[i] += 32;
+        }
+    }
+    return out;
+}
+
+static void cc129_swap_digit_sep(char *out, size_t cap, const char *cand, char from, char to) {
+    size_t pos = 0;
+    for (size_t i = 0; cand && cand[i] && pos + 1 < cap; i++) {
+        char c = cand[i];
+        if (c == from && i > 0 && cand[i - 1] >= '0' && cand[i - 1] <= '9' &&
+            cand[i + 1] >= '0' && cand[i + 1] <= '9') {
+            c = to;
+        }
+        out[pos++] = c;
+    }
+    out[pos] = 0;
+}
+
+/* PoP: cc129_bedrock_floor_json @ _bedrock_reasoning_stale_floor
+ * fx = {model_id:any, floors:{candidate:number}} (floor-lookup seam) */
+char *cc129_bedrock_floor_json(const json_t *fx) {
+    const json_t *mv = json_obj_get(fx, "model_id");
+    if (!cc129_truthy(mv) || mv->type != JSON_STRING || !mv->str_val) return strdup("None");
+    char *name = cc129_lower_strip_dup(mv->str_val);
+    static const char *const prefixes[11] = {"global.", "us.", "eu.", "apac.", "ap.", "au.", "jp.", "ca.", "sa.", "me.", "af."};
+    for (int i = 0; i < 11; i++) {
+        size_t pl = strlen(prefixes[i]);
+        if (strncmp(name, prefixes[i], pl) == 0) {
+            memmove(name, name + pl, strlen(name + pl) + 1);
+            break;
+        }
+    }
+    char base[3][1024];
+    size_t nbase = 0;
+    snprintf(base[0], sizeof base[0], "%s", name);
+    nbase = 1;
+    if (strchr(name, '.')) {
+        const char *last_dot = strrchr(name, '.');
+        snprintf(base[1], sizeof base[1], "%s", last_dot + 1);
+        nbase = 2;
+        snprintf(base[2], sizeof base[2], "%s", name);
+        char *first_dot = strchr(base[2], '.');
+        if (first_dot) *first_dot = '-';
+        nbase = 3;
+    }
+    const json_t *floors = json_obj_get(fx, "floors");
+    char *seen[16];
+    size_t nseen = 0;
+    char *result = NULL;
+    for (size_t b = 0; b < nbase && !result; b++) {
+        char forms[3][1024];
+        snprintf(forms[0], sizeof forms[0], "%s", base[b]);
+        cc129_swap_digit_sep(forms[1], sizeof forms[1], base[b], '-', '.');
+        cc129_swap_digit_sep(forms[2], sizeof forms[2], base[b], '.', '-');
+        for (int f = 0; f < 3 && !result; f++) {
+            int dup = 0;
+            for (size_t q = 0; q < nseen; q++) if (strcmp(seen[q], forms[f]) == 0) dup = 1;
+            if (dup) continue;
+            if (nseen < 16) seen[nseen++] = strdup(forms[f]);
+            const json_t *fv = (floors && floors->type == JSON_OBJECT) ? json_obj_get(floors, forms[f]) : NULL;
+            if (fv && fv->type == JSON_NUMBER) {
+                result = cc115_float_render(fv->num_val);
+            }
+        }
+    }
+    free(name);
+    if (!result) return strdup("None");
+    return result;
+}

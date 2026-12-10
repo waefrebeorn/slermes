@@ -3,14 +3,20 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_status_code_from_value",
+  "c_fn": "cc129_status_code_from_value_json",
   "py_module": "agent/chat_completion_helpers.py",
   "py_fn": "_status_code_from_value",
   "inputs": [
-    "{\"value\": \"HTTP 429\", \"expected\": \"429\"}"
+    "{\"fx_hex\": \"7b2276616c7565223a203430347d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2039397d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022485454505f5354415455532f353033227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a20226572726f7220343239206f63637572726564227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a2022636f646531323334227d\"}",
+    "{\"fx_hex\": \"7b2276616c7565223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,10 +28,11 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc129_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; floor-lookup seam via fixture field + twin patch), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
   "supersedes": [
     "cch_status_code_from_value"
   ],
-  "note": "PORTED (measured shape). Status code from value HTTP text arm."
+  "note": "PORTED (measured shape). Status code from value HTTP text arm.",
+  "previous_classification": "STUB_GATE"
 }
