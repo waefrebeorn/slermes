@@ -22327,3 +22327,188 @@ char *cc230_from_dict_json(const json_t *fx) {
     json_free(out);
     return r;
 }
+
+/* ---- batch231: CredentialPool._available_entries ---- */
+
+static int cc231_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc231_render_any(const json_t *v) {
+    char *out = (char *)malloc(8192);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 8192, &pos, v);
+    return out;
+}
+
+static const char *cc231_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc231_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static const json_t *cc231_map_get(const json_t *fx, const char *mapkey, const char *id) {
+    const json_t *m = json_obj_get(fx, mapkey);
+    if (!m || m->type != JSON_OBJECT) return NULL;
+    return json_obj_get(m, id);
+}
+
+static int cc231_map_bool(const json_t *fx, const char *mapkey, const char *id) {
+    return cc231_truthy(cc231_map_get(fx, mapkey, id));
+}
+
+/* PoP: cc231_available_json @ CredentialPool._available_entries
+ * fx = {now:float, clear_expired:bool, refresh:bool, model:str|null,
+ *       provider:str, sole:bool, per_profile:bool, prune_ttl:float,
+ *       entries:[{...}], resync_map:{id:bool}, manual_map:{source:bool},
+ *       cooldown_map:{id:float|null}, exhausted_map:{id:float|null},
+ *       probe_map:{id:bool}, quota_map:{id:bool}, needs_refresh_map:{id:bool},
+ *       refresh_map:{id:{...}|null}, singleton:bool, find_map:{id:str|null},
+ *       mark_ok:{...}}
+ * (self/time/logger seams via fixture) -> "<[avail,pending] dumps>|<persist dumps>|<warnings dumps>" */
+char *cc231_available_json(const json_t *fx) {
+    const json_t *nv = json_obj_get(fx, "now");
+    double now = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0.0;
+    const json_t *pt = json_obj_get(fx, "prune_ttl");
+    double prune_ttl = (pt && pt->type == JSON_NUMBER) ? pt->num_val : 86400.0;
+    int clear_expired = cc231_bool_field(fx, "clear_expired");
+    int do_refresh = cc231_bool_field(fx, "refresh");
+    int sole = cc231_bool_field(fx, "sole");
+    int per_profile = cc231_bool_field(fx, "per_profile");
+    int singleton = cc231_bool_field(fx, "singleton");
+    const char *provider = cc231_str_or_empty(json_obj_get(fx, "provider"));
+    const json_t *entries = json_obj_get(fx, "entries");
+    json_t *available = json_array();
+    json_t *pending = json_array();
+    json_t *to_prune = json_array();
+    json_t *warnings = json_array();
+    int cleared_any = 0;
+    if (entries && entries->type == JSON_ARRAY) {
+        for (size_t ei = 0; ei < entries->c.count; ei++) {
+            const json_t *e = entries->c.items[ei];
+            if (!e || e->type != JSON_OBJECT) continue;
+            const char *eid = cc231_str_or_empty(json_obj_get(e, "id"));
+            const char *auth_type = cc231_str_or_empty(json_obj_get(e, "auth_type"));
+            const json_t *rak = json_obj_get(e, "runtime_api_key");
+            if (strcmp(auth_type, "api_key") == 0 && !cc231_truthy(rak)) continue;
+            if (cc231_map_bool(fx, "resync_map", eid)) cleared_any = 1;
+            const char *last_status = cc231_str_or_empty(json_obj_get(e, "last_status"));
+            const char *source = cc231_str_or_empty(json_obj_get(e, "source"));
+            if (strcmp(last_status, "dead") == 0) {
+                int manual = cc231_map_bool(fx, "manual_map", source);
+                if (manual && !per_profile) {
+                    const json_t *da = json_obj_get(e, "last_status_at");
+                    double dead_at = (da && da->type == JSON_NUMBER) ? da->num_val : 0.0;
+                    if (dead_at != 0.0 && now - dead_at > prune_ttl) {
+                        const char *label = cc231_str_or_empty(json_obj_get(e, "label"));
+                        char label_buf[256];
+                        if (!label[0]) {
+                            snprintf(label_buf, sizeof label_buf, "%.8s", eid);
+                            label = label_buf;
+                        }
+                        const char *reason = cc231_str_or_empty(json_obj_get(e, "last_error_reason"));
+                        if (!reason[0]) reason = "unknown";
+                        double age_h = (now - dead_at) / 3600.0;
+                        char age_buf[64];
+                        snprintf(age_buf, sizeof age_buf, "%.1f", age_h);
+                        json_t *w = json_array();
+                        json_array_append(w, json_string("credential pool: pruning DEAD manual entry %s (reason=%s, age=%sh) — re-add via `hermes auth add %s`"));
+                        json_array_append(w, json_string(label));
+                        json_array_append(w, json_string(reason));
+                        json_array_append(w, json_string(age_buf));
+                        json_array_append(w, json_string(provider));
+                        json_array_append(warnings, w);
+                        json_array_append(to_prune, json_string(eid));
+                        cleared_any = 1;
+                    }
+                }
+                continue;
+            }
+            if (cc231_map_get(fx, "cooldown_map", eid) && cc231_map_get(fx, "cooldown_map", eid)->type == JSON_NUMBER) {
+                continue;
+            }
+            if (strcmp(last_status, "exhausted") == 0) {
+                const json_t *eu = cc231_map_get(fx, "exhausted_map", eid);
+                double exhausted_until = (eu && eu->type == JSON_NUMBER) ? eu->num_val : 0.0;
+                int eu_set = eu && eu->type == JSON_NUMBER;
+                if (eu_set && now < exhausted_until) {
+                    if (clear_expired && cc231_map_bool(fx, "probe_map", eid)) {
+                        json_array_append(pending, json_string(eid));
+                        continue;
+                    }
+                    if (!(clear_expired && cc231_map_bool(fx, "quota_map", eid))) {
+                        continue;
+                    }
+                }
+                if (clear_expired) {
+                    cleared_any = 1;
+                }
+            }
+            if (do_refresh && cc231_map_bool(fx, "needs_refresh_map", eid)) {
+                if (singleton) {
+                    json_array_append(pending, json_string(eid));
+                    continue;
+                }
+                const json_t *rr = cc231_map_get(fx, "refresh_map", eid);
+                if (!rr || rr->type == JSON_NULL) continue;
+                /* refreshed entry replaces: auth_type check below uses refreshed fields if present */
+                const json_t *rat = (rr->type == JSON_OBJECT) ? json_obj_get(rr, "auth_type") : NULL;
+                if (rat && rat->type == JSON_STRING && rat->str_val) auth_type = rat->str_val;
+                const json_t *ratk = (rr->type == JSON_OBJECT) ? json_obj_get(rr, "access_token") : NULL;
+                if (strcmp(auth_type, "oauth") == 0) {
+                    const char *tok = cc231_str_or_empty(ratk);
+                    size_t tl = strlen(tok);
+                    while (tl > 0 && (tok[0] == ' ' || tok[0] == 9 || tok[0] == 10 || tok[0] == 13)) { tok++; tl--; }
+                    while (tl > 0 && (tok[tl - 1] == ' ' || tok[tl - 1] == 9 || tok[tl - 1] == 10 || tok[tl - 1] == 13)) tl--;
+                    if (tl == 0) continue;
+                }
+                json_array_append(available, json_string(eid));
+                continue;
+            }
+            if (strcmp(auth_type, "oauth") == 0) {
+                const char *tok = cc231_str_or_empty(json_obj_get(e, "access_token"));
+                size_t tl = strlen(tok);
+                while (tl > 0 && (tok[0] == ' ' || tok[0] == 9 || tok[0] == 10 || tok[0] == 13)) { tok++; tl--; }
+                while (tl > 0 && (tok[tl - 1] == ' ' || tok[tl - 1] == 9 || tok[tl - 1] == 10 || tok[tl - 1] == 13)) tl--;
+                if (tl == 0) continue;
+            }
+            json_array_append(available, json_string(eid));
+        }
+    }
+    (void)sole;
+    json_t *persist_calls = json_array();
+    if (cleared_any) {
+        json_t *call = json_array();
+        json_array_append(call, json_string("persist"));
+        json_array_append(call, json_copy(to_prune));
+        json_array_append(persist_calls, call);
+    }
+    json_t *pair = json_array();
+    json_array_append(pair, available);
+    json_array_append(pair, pending);
+    char *pr = cc231_render_any(pair);
+    char *pcr = cc231_render_any(persist_calls);
+    char *wr = cc231_render_any(warnings);
+    json_free(pair);
+    json_free(persist_calls);
+    json_free(warnings);
+    json_free(to_prune);
+    char *out = (char *)malloc(strlen(pr) + strlen(pcr) + strlen(wr) + 8);
+    if (!out) { free(pr); free(pcr); free(wr); return strdup(""); }
+    sprintf(out, "%s|%s|%s", pr, pcr, wr);
+    free(pr);
+    free(pcr);
+    free(wr);
+    return out;
+}
