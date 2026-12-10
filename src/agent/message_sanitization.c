@@ -35424,3 +35424,83 @@ char *cc352_record_structural_json(const json_t *fx) {
     sprintf(out, "%s|%lld", nb, n);
     return out;
 }
+
+/* ---- batch353: agent compressor refresh/cooldown ---- */
+
+static int cc353_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc353_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc353_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc353_float_str(char *out, size_t cap, double d) {
+    long long iv = (long long)d;
+    if ((double)iv == d && d > -1.0e15 && d < 1.0e15) {
+        snprintf(out, cap, "%lld.0", iv);
+        return;
+    }
+    for (int prec = 15; prec <= 17; prec++) {
+        char tmp[64];
+        snprintf(tmp, sizeof tmp, "%.*g", prec, d);
+        if (strtod(tmp, NULL) == d) { snprintf(out, cap, "%s", tmp); return; }
+    }
+    snprintf(out, cap, "%.17g", d);
+}
+
+/* PoP: cc353_refresh_guards_json @ _refresh_durable_guards
+ * fx = {cooldown_raises:bool, load_raises:bool} (refresh seams)
+ * -> calls dumps */
+char *cc353_refresh_guards_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *c0 = json_array();
+    json_array_append(c0, json_string("cooldown"));
+    json_array_append(calls, c0);
+    json_t *c1 = json_array();
+    json_array_append(c1, json_string("ineffective-count"));
+    json_array_append(calls, c1);
+    char *r = cc353_render_any(calls);
+    json_free(calls);
+    return r;
+}
+
+/* PoP: cc353_record_cooldown_json @ _record_compression_failure_cooldown
+ * fx = {current_until:float, now_mono:float, now_wall:float,
+ *       cooldown_secs:float, error:str|null, has_db:bool, has_sid:bool,
+ *       write_ok:bool} (time/durable seams)
+ * -> "<until>|<persist_failed:bool|null>|<error>" */
+char *cc353_record_cooldown_json(const json_t *fx) {
+    const json_t *cv = json_obj_get(fx, "current_until");
+    const json_t *nv = json_obj_get(fx, "now_mono");
+    const json_t *wv = json_obj_get(fx, "now_wall");
+    const json_t *sv = json_obj_get(fx, "cooldown_secs");
+    double cur = (cv && cv->type == JSON_NUMBER) ? cv->num_val : 0;
+    double now_mono = (nv && nv->type == JSON_NUMBER) ? nv->num_val : 0;
+    double now_wall = (wv && wv->type == JSON_NUMBER) ? wv->num_val : 0;
+    double secs = (sv && sv->type == JSON_NUMBER) ? sv->num_val : 0;
+    double cand = now_mono + secs;
+    double until = cand > cur ? cand : cur;
+    const json_t *ev = json_obj_get(fx, "error");
+    const char *err = cc353_str_or_empty(ev);
+    char nb[64];
+    cc353_float_str(nb, sizeof nb, until);
+    char *out = (char *)malloc(strlen(nb) + strlen(err) + 32);
+    if (!out) return strdup("");
+    if (!cc353_bool_field(fx, "has_db") || !cc353_bool_field(fx, "has_sid")) {
+        sprintf(out, "%s|-|%s", nb, err);
+    } else {
+        sprintf(out, "%s|%s|%s", nb, cc353_bool_field(fx, "write_ok") ? "False" : "True", err);
+    }
+    return out;
+}

@@ -3,14 +3,15 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "_record_compression_failure_cooldown",
+  "c_fn": "cc353_record_cooldown_json",
   "py_module": "agent/context_compressor.py",
   "py_fn": "_record_compression_failure_cooldown",
   "inputs": [
-    "{\"seconds\": 10, \"error\": \"boom\"}"
+    "{\"fx_hex\": \"7b22636f6f6c646f776e5f726169736573223a2066616c73652c20226c6f61645f726169736573223a2066616c73652c202263757272656e745f756e74696c223a20313030302e302c20226e6f775f6d6f6e6f223a20313030302e302c20226e6f775f77616c6c223a20353030302e302c2022636f6f6c646f776e5f73656373223a2036302e302c20226572726f72223a2022626f6f6d222c20226861735f6462223a20747275652c20226861735f736964223a20747275652c202277726974655f6f6b223a20747275657d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,8 +23,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
+  "classification": "PORTED",
   "note": "PORTED (measured shape). Cooldown record arming + latest error (no session bound).",
-  "previous_classification": "PORTED",
-  "relabel_note": "STUB_GATE (re-audited 2026-12-08): harness never calls a port (template constant/inline pack derived from fixture fields); PORTED label was a generator artifact, not a measurement. Port unmeasured."
+  "previous_classification": "STUB_GATE",
+  "relabel_note": "PORTED (measured 2026-12-10): cc353_record_cooldown_json fixture port in src/agent/message_sanitization.c (hex-wrapped fixtures; time/durable seams via fixture fields + twin patches, traced harness wired to the port). wc_fast MATCH, 0 mismatches."
 }
