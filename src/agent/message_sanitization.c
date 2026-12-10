@@ -30706,3 +30706,105 @@ char *cc290_blueprint_cmd_json(const json_t *fx) {
     json_free(calls);
     return cr;
 }
+
+/* ---- batch291: hermes_cli cli_commands_mixin curator/kanban ---- */
+
+static int cc291_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static const char *cc291_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static char *cc291_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static void cc291_strip_range(const char *s, char *out, size_t cap) {
+    size_t len = strlen(s);
+    size_t a = 0, b = len;
+    while (a < b && (s[a] == ' ' || s[a] == 9 || s[a] == 10 || s[a] == 13)) a++;
+    while (b > a && (s[b - 1] == ' ' || s[b - 1] == 9 || s[b - 1] == 10 || s[b - 1] == 13)) b--;
+    size_t n = 0;
+    for (size_t i = a; i < b && n < cap - 1; i++) out[n++] = s[i];
+    out[n] = 0;
+}
+
+/* PoP: cc291_curator_cmd_json @ CLICommandsMixin._handle_curator_command
+ * fx = {tokens:[str], raises:str} (curator cli_main seam, stdout captured)
+ * -> calls dumps */
+char *cc291_curator_cmd_json(const json_t *fx) {
+    json_t *calls = json_array();
+    const char *raises = cc291_str_or_empty(json_obj_get(fx, "raises"));
+    json_t *c = json_array();
+    json_array_append(c, json_string("cli_main"));
+    const json_t *toks = json_obj_get(fx, "tokens");
+    json_t *arg_list = json_array();
+    int have = toks && toks->type == JSON_ARRAY && toks->c.count > 0;
+    if (have) {
+        for (size_t i = 0; i < toks->c.count; i++)
+            json_array_append(arg_list, json_string(cc291_str_or_empty(toks->c.items[i])));
+    } else {
+        json_array_append(arg_list, json_string("status"));
+    }
+    json_array_append(c, arg_list);
+    json_array_append(calls, c);
+    if (strcmp(raises, "RuntimeError") == 0) {
+        json_t *p = json_array();
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string("curator.failed|error=boom"));
+        json_array_append(calls, p);
+    }
+    char *cr = cc291_render_any(calls);
+    json_free(calls);
+    return cr;
+}
+
+/* PoP: cc291_kanban_cmd_json @ CLICommandsMixin._handle_kanban_command
+ * fx = {cmd:str, output:str|null, raises:bool} (kanban run_slash seam)
+ * -> calls dumps */
+char *cc291_kanban_cmd_json(const json_t *fx) {
+    char rest[16384];
+    cc291_strip_range(cc291_str_or_empty(json_obj_get(fx, "cmd")), rest, sizeof rest);
+    {
+        size_t i = 0;
+        while (rest[i] == '/') i++;
+        if (i) memmove(rest, rest + i, strlen(rest + i) + 1);
+    }
+    if (strncmp(rest, "kanban", 6) == 0) {
+        char tmp[16384];
+        cc291_strip_range(rest + 6, tmp, sizeof tmp);
+        /* python .lstrip() default whitespace */
+        snprintf(rest, sizeof rest, "%s", tmp);
+    }
+    json_t *calls = json_array();
+    json_t *c = json_array();
+    json_array_append(c, json_string("run_slash"));
+    json_array_append(c, json_string(rest));
+    json_array_append(calls, c);
+    const char *out_s;
+    char failed_buf[8192];
+    if (cc291_bool_field(fx, "raises")) {
+        snprintf(failed_buf, sizeof failed_buf, "kanban.failed|error=boom");
+        out_s = failed_buf;
+    } else {
+        const json_t *ov = json_obj_get(fx, "output");
+        out_s = (ov && ov->type == JSON_STRING && ov->str_val) ? ov->str_val : "";
+    }
+    if (out_s[0]) {
+        json_t *p = json_array();
+        json_array_append(p, json_string("print"));
+        json_array_append(p, json_string(out_s));
+        json_array_append(calls, p);
+    }
+    char *cr = cc291_render_any(calls);
+    json_free(calls);
+    return cr;
+}
