@@ -35195,3 +35195,51 @@ char *cc347_should_defer_json(const json_t *fx) {
     if (last_real >= threshold) return strdup("False");
     return strdup(cc347_bool_field(fx, "provider_omits") ? "False" : "True");
 }
+
+/* ---- batch348: agent compressor pinned-route ---- */
+
+static char *cc348_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+/* PoP: cc348_take_pinned_json @ take_pinned_summary_route
+ * fx = {route:any} -> "<route dumps>|<after dumps>" */
+char *cc348_take_pinned_json(const json_t *fx) {
+    const json_t *route = json_obj_get(fx, "route");
+    char *r1 = cc348_render_any(route ? route : json_null());
+    char *r2 = strdup("None");
+    char *out = (char *)malloc(strlen(r1) + strlen(r2) + 4);
+    if (!out) { free(r1); free(r2); return strdup(""); }
+    sprintf(out, "%s|%s", r1, r2);
+    free(r1);
+    free(r2);
+    return out;
+}
+
+/* PoP: cc348_pin_route_json @ pin_summary_route (context manager)
+ * fx = {route:any, prior:any} -> "<inside dumps>|<after dumps>" */
+char *cc348_pin_route_json(const json_t *fx) {
+    const json_t *route = json_obj_get(fx, "route");
+    const json_t *prior = json_obj_get(fx, "prior");
+    json_t *ctx = json_object();
+    (void)ctx;
+    char *inside = NULL;
+    if (route && route->type == JSON_OBJECT) {
+        inside = cc348_render_any(route);
+    } else {
+        inside = cc348_render_any(prior ? prior : json_null());
+    }
+    char *after = cc348_render_any(prior ? prior : json_null());
+    if (!prior || prior->type == JSON_NULL) { free(after); after = strdup("None"); }
+    char *out = (char *)malloc(strlen(inside) + strlen(after) + 4);
+    if (!out) { free(inside); free(after); return strdup(""); }
+    sprintf(out, "%s|%s", inside, after);
+    free(inside);
+    free(after);
+    return out;
+}
