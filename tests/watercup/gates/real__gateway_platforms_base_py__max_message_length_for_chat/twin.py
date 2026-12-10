@@ -1,38 +1,35 @@
-"""twin for gateway/platforms/base.py:max_message_length_for_chat."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch239:max_message_length_for_chat.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "max_message_length_for_chat"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = 'max_message_length_for_chat'
+    C_FN = 'cc239_max_len_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        if fx.get("max_len") is not None:
-            R.MAX_MESSAGE_LENGTH = fx.get("max_len")
-        return str(R.max_message_length_for_chat("c1"))
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
+        import copy as _copy
+        if fx.get('has_attr'):
+            _obj.MAX_MESSAGE_LENGTH = _copy.deepcopy(fx.get('max_len'))
+        else:
+            try:
+                del _obj.MAX_MESSAGE_LENGTH
+            except Exception:
+                pass
+        return str(_obj.max_message_length_for_chat('c1'))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

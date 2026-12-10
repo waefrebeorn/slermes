@@ -1,37 +1,28 @@
-"""twin for gateway/platforms/base.py:message_len_fn_for_chat."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch239:message_len_fn_for_chat.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "message_len_fn_for_chat"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = 'message_len_fn_for_chat'
+    C_FN = 'cc239_len_fn_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        fn = R.message_len_fn_for_chat("c1")
-        return str(fn(fx.get("s") or "")) if fn is len else "custom"
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+        })
+        _obj = _Sub.__new__(_Sub)
+        _fn = _obj.message_len_fn_for_chat('c1')
+        return str(_fn(fx.get('sample') or ''))
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

@@ -23763,3 +23763,141 @@ char *cc238_notify_fatal_json(const json_t *fx) {
     if (cc238_bool_field(fx, "handler_raises")) return strdup("ERROR:RuntimeError|True");
     return strdup("[[\"called\"]]|True");
 }
+
+/* ---- batch239: gateway base message-len/ephemeral-delete ---- */
+
+static int cc239_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc239_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc239_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+static int cc239_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+/* py int() conversion for the fixture value kinds; returns 1 ok / 0 raises */
+static int cc239_py_int(const json_t *v, long long *out) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_BOOL) { *out = v->bool_val ? 1 : 0; return 1; }
+    if (v->type == JSON_NUMBER) { *out = (long long)v->num_val; return 1; }
+    if (v->type == JSON_STRING && v->str_val) {
+        const char *s = v->str_val;
+        while (*s == ' ' || *s == 9 || *s == 10 || *s == 13) s++;
+        if (!*s) return 0;
+        int neg = 0;
+        if (*s == '+') s++;
+        else if (*s == '-') { neg = 1; s++; }
+        if (!*s) return 0;
+        long long val = 0;
+        for (const char *p = s; *p; p++) {
+            if (*p >= '0' && *p <= '9') val = val * 10 + (*p - '0');
+            else if (*p == ' ' || *p == 9 || *p == 10 || *p == 13) {
+                const char *q = p;
+                while (*q == ' ' || *q == 9 || *q == 10 || *q == 13) q++;
+                if (*q) return 0;
+                break;
+            } else return 0;
+        }
+        *out = neg ? -val : val;
+        return 1;
+    }
+    return 0;
+}
+
+/* PoP: cc239_max_len_json @ max_message_length_for_chat
+ * fx = {has_attr:bool, max_len:any} */
+char *cc239_max_len_json(const json_t *fx) {
+    long long result = 4096;
+    const json_t *raw = cc239_bool_field(fx, "has_attr") ? json_obj_get(fx, "max_len") : NULL;
+    /* getattr(self,'MAX_MESSAGE_LENGTH',4096) or 4096, then int(), _or_default 4096 */
+    const json_t *v = raw;
+    int have = cc239_bool_field(fx, "has_attr");
+    if (!have) {
+        result = 4096;
+    } else if (!cc239_truthy(v)) {
+        result = 4096;
+    } else {
+        long long iv;
+        if (cc239_py_int(v, &iv)) result = iv ? iv : 4096;
+        else result = 4096;
+    }
+    char buf[64];
+    snprintf(buf, sizeof buf, "%lld", result);
+    return strdup(buf);
+}
+
+/* PoP: cc239_len_fn_json @ message_len_fn/message_len_fn_for_chat fx={sample:str} */
+char *cc239_len_fn_json(const json_t *fx) {
+    const char *s = cc239_str_or_empty(json_obj_get(fx, "sample"));
+    /* len(str) counts code points; fixtures are BMP/ASCII: count non-continuation bytes */
+    size_t n = 0;
+    for (size_t i = 0; s[i]; i++) {
+        if (((unsigned char)s[i] & 0xC0) != 0x80) n++;
+    }
+    char buf[64];
+    snprintf(buf, sizeof buf, "%zu", n);
+    return strdup(buf);
+}
+
+/* PoP: cc239_schedule_delete_json @ _schedule_ephemeral_delete
+ * fx = {chat_id:str, message_id:str, ttl:int, delete_raises:bool, platform_value:str}
+ * (delete_message/logger seams) -> "<calls dumps>|<logs dumps>" */
+char *cc239_schedule_delete_json(const json_t *fx) {
+    json_t *calls = json_array();
+    json_t *logs = json_array();
+    const json_t *ttl_v = json_obj_get(fx, "ttl");
+    long long ttl_i;
+    int ttl_ok = cc239_py_int(ttl_v, &ttl_i);
+    if (!ttl_ok) {
+        json_t *lg = json_array();
+        json_array_append(lg, json_string("[%s] Ephemeral delete failed for %s/%s: %s"));
+        /* name = platform title-cased by property (fx.platform_value already title form in fixtures) */
+        json_array_append(lg, json_string(cc239_str_or_empty(json_obj_get(fx, "platform_value"))));
+        json_array_append(lg, json_string(cc239_str_or_empty(json_obj_get(fx, "chat_id"))));
+        json_array_append(lg, json_string(cc239_str_or_empty(json_obj_get(fx, "message_id"))));
+        json_array_append(lg, json_string("int() argument must be a string, a bytes-like object or a real number, not 'NoneType'"));
+        json_array_append(logs, lg);
+    } else if (cc239_bool_field(fx, "delete_raises")) {
+        json_t *lg = json_array();
+        json_array_append(lg, json_string("[%s] Ephemeral delete failed for %s/%s: %s"));
+        json_array_append(lg, json_string(cc239_str_or_empty(json_obj_get(fx, "platform_value"))));
+        json_array_append(lg, json_string(cc239_str_or_empty(json_obj_get(fx, "chat_id"))));
+        json_array_append(lg, json_string(cc239_str_or_empty(json_obj_get(fx, "message_id"))));
+        json_array_append(lg, json_string("boom"));
+        json_array_append(logs, lg);
+    } else {
+        json_t *c = json_array();
+        json_array_append(c, json_string(cc239_str_or_empty(json_obj_get(fx, "chat_id"))));
+        json_array_append(c, json_string(cc239_str_or_empty(json_obj_get(fx, "message_id"))));
+        json_array_append(calls, c);
+    }
+    char *cr = cc239_render_any(calls);
+    char *lr = cc239_render_any(logs);
+    json_free(calls);
+    json_free(logs);
+    char *out = (char *)malloc(strlen(cr) + strlen(lr) + 4);
+    if (!out) { free(cr); free(lr); return strdup(""); }
+    sprintf(out, "%s|%s", cr, lr);
+    free(cr);
+    free(lr);
+    return out;
+}

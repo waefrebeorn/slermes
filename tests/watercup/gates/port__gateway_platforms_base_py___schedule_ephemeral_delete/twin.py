@@ -1,55 +1,54 @@
-"""twin for gateway/platforms/base.py:_schedule_ephemeral_delete."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch239:_schedule_ephemeral_delete.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "gateway/platforms/base.py"
-    PY_FN = "_schedule_ephemeral_delete"
-    C_FN = "gw_restart_pending_core"
+    PY_MODULE = 'gateway/platforms/base.py'
+    PY_FN = '_schedule_ephemeral_delete'
+    C_FN = 'cc239_schedule_delete_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
-        import asyncio as _aio
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        class _Sub(mod.BasePlatformAdapter):
-            async def connect(self):
-                return True
-            async def disconnect(self):
-                return None
-            async def get_chat_info(self, chat_id):
-                return {}
-            async def send(self, chat_id, content, **kw):
-                return None
-        R = object.__new__(_Sub)
-        from gateway.config import Platform as _Platform
-        R.platform = _Platform.DISCORD
-        seen = []
-        async def _del(chat_id=None, message_id=None, **kw):
-            seen.append((chat_id, message_id))
-        R.delete_message = _del
-        delays = []
-        async def _sleep(d):
-            delays.append(d)
+        import json as _j, types as _types, asyncio as _asyncio
+        _calls = []
+        async def _del(self, chat_id=None, message_id=None):
+            _calls.append([chat_id, message_id])
+            if fx.get('delete_raises'):
+                raise RuntimeError('boom')
+        _Sub = type('Sub', (mod.BasePlatformAdapter,), {
+            'connect': lambda self: None,
+            'disconnect': lambda self: None,
+            'get_chat_info': lambda self, *a, **k: None,
+            'send': lambda self, *a, **k: None,
+            'delete_message': _del,
+        })
+        _obj = _Sub.__new__(_Sub)
+        try:
+            _obj.platform = mod.Platform((fx.get('platform_value') or 'telegram').lower())
+        except Exception:
+            _obj.platform = _types.SimpleNamespace(value=(fx.get('platform_value') or 'telegram').lower())
+        _logs = []
+        class _L:
+            def debug(self, fmt, *a):
+                _logs.append([fmt, *[str(x) for x in a]])
+            def __getattr__(self, name):
+                return lambda *a, **k: None
+        _o2 = getattr(mod, 'logger', None)
+        mod.logger = _L()
         async def _main():
-            saved_sleep = _aio.sleep
-            _aio.sleep = _sleep
-            try:
-                R._schedule_ephemeral_delete(fx.get("chat_id") or "c1", fx.get("message_id") or "m1", int(fx.get("ttl") or 0))
-                await _aio.sleep(0)
-            finally:
-                _aio.sleep = saved_sleep
-        _aio.run(_main())
-        return "deleted|%d" % (delays[0] if delays else -1)
+            _obj._schedule_ephemeral_delete(fx.get('chat_id') or '', fx.get('message_id') or '', fx.get('ttl'))
+            await _asyncio.sleep(1.6)
+        try:
+            _asyncio.run(_main())
+            return f"{_j.dumps(_calls, sort_keys=True)}|{_j.dumps(_logs, sort_keys=True)}"
+        finally:
+            if _o2 is not None:
+                mod.logger = _o2
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()
