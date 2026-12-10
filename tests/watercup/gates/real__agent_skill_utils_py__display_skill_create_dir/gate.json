@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "display_skill_create_dir",
+  "c_fn": "cc172_display_create_dir_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "display_skill_create_dir",
   "inputs": [
-    "{\"expected\": \"~/.hermes/skills/\"}"
+    "{\"fx_hex\": \"7b226372656174655f646972223a206e756c6c2c2022686f6d655f646973706c6179223a20227e2f2e6865726d6573222c2022686f6d655f737472223a20222f686f6d652f75222c202272656c223a206e756c6c7d\"}",
+    "{\"fx_hex\": \"7b226372656174655f646972223a20222f686f6d652f752f637573746f6d222c2022686f6d655f646973706c6179223a20227e2f2e6865726d6573222c2022686f6d655f737472223a20222f686f6d652f75222c202272656c223a2022637573746f6d227d\"}",
+    "{\"fx_hex\": \"7b226372656174655f646972223a20222f656c736577686572652f736b696c6c73222c2022686f6d655f646973706c6179223a20227e2f2e6865726d6573222c2022686f6d655f737472223a20222f686f6d652f75222c202272656c223a206e756c6c7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Display skill create dir default arm (seams primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc172_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; create-dir/home/candidate/roots seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Display skill create dir default arm (seams primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

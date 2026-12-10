@@ -1,35 +1,36 @@
-"""twin for agent/skill_utils.py:get_untrusted_project_skills_root."""
-import json
-import os
-import sys
-import tempfile
-import types
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
-
+'''twin for batch172:get_untrusted_project_skills_root.'''
 from watercup_twin_runtime import TwinBase
 
+
 class _Twin(TwinBase):
-    PY_MODULE = "agent/skill_utils.py"
-    PY_FN = "get_untrusted_project_skills_root"
-    C_FN = "get_untrusted_project_skills_root"
+    PY_MODULE = 'agent/skill_utils.py'
+    PY_FN = 'get_untrusted_project_skills_root'
+    C_FN = 'cc172_untrusted_root_json'
 
     def call(self, inp, inputs, idx=0):
-        fx = json.loads(inp)
+        import json as _json
+        fx = _json.loads(bytes.fromhex(_json.loads(inp)['fx_hex']).decode('utf-8'))
         mod = self._mod
-        saved = getattr(mod, "_current_project_root", None)
+        _o1 = mod._current_project_root
+        _o2 = mod._candidate_project_skills_dirs
+        _o3 = mod.iter_skill_index_files
+        mod._current_project_root = lambda trusted=False: fx.get('root')
+        mod._candidate_project_skills_dirs = lambda root: list(fx.get('candidate_dirs') or [])
+        def _iter(d, name):
+            if str(d) in (fx.get('iter_raises') or []):
+                raise OSError('boom')
+            return iter([None] * int((fx.get('counts') or {}).get(str(d), 0)))
+        mod.iter_skill_index_files = _iter
         try:
-            if saved is not None:
-                mod._current_project_root = lambda trusted=False: None
-            r = self._fn()
-            return "None" if r is None else "value"
+            _r = mod.get_untrusted_project_skills_root()
+            return 'None' if _r is None else f"{_r[0]}|{_r[1]}"
         finally:
-            if saved is not None:
-                mod._current_project_root = saved
-
+            mod._current_project_root = _o1
+            mod._candidate_project_skills_dirs = _o2
+            mod.iter_skill_index_files = _o3
 
     def norm(self, c, result):
-        c.valstr(result)
+        c.valstr(result if isinstance(result, str) else str(result))
 
 
 _t = _Twin()

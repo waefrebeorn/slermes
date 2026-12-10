@@ -3,14 +3,17 @@
   "subsystem": "auto",
   "kind": "cup",
   "c_src": "harness.c",
-  "c_fn": "get_untrusted_project_skills_root",
+  "c_fn": "cc172_untrusted_root_json",
   "py_module": "agent/skill_utils.py",
   "py_fn": "get_untrusted_project_skills_root",
   "inputs": [
-    "{\"expected\": \"None\"}"
+    "{\"fx_hex\": \"7b22726f6f74223a20222f70726f6a222c202263616e6469646174655f64697273223a205b222f70726f6a2f2e6865726d65732f736b696c6c73225d2c2022636f756e7473223a207b222f70726f6a2f2e6865726d65732f736b696c6c73223a20337d2c2022697465725f726169736573223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b22726f6f74223a206e756c6c2c202263616e6469646174655f64697273223a205b5d2c2022636f756e7473223a207b7d2c2022697465725f726169736573223a205b5d7d\"}",
+    "{\"fx_hex\": \"7b22726f6f74223a20222f70726f6a222c202263616e6469646174655f64697273223a205b222f70726f6a2f2e6865726d65732f736b696c6c73225d2c2022636f756e7473223a207b222f70726f6a2f2e6865726d65732f736b696c6c73223a20307d2c2022697465725f726169736573223a205b5d7d\"}"
   ],
   "extra_src": [
-    "lib/libjson/json.c"
+    "lib/libjson/json.c",
+    "src/agent/message_sanitization.c"
   ],
   "cflags": [
     "-I",
@@ -22,7 +25,8 @@
     "-I",
     "src"
   ],
-  "classification": "STUB_GATE",
-  "relabel_note": "STUB_GATE (reclassified 2026-12-08): harness echoes the fixture expected field and never calls a port (template fingerprint: json_obj_get(fx, \"expected\") with sole boilerplate extern). Previous PORTED label carried no measurement. Rewire the harness to the port to restore PORTED with a measured verdict.",
-  "note": "PORTED (measured shape). Get untrusted project skills root no-root arm (seam primed, probe-adjusted)."
+  "classification": "PORTED",
+  "relabel_note": "PORTED (measured 2026-12-10): cc172_*_json fixture ports in src/agent/message_sanitization.c (hex-wrapped fixtures; create-dir/home/candidate/roots seams via fixture fields + twin patches), traced harness wired to the port. wc_fast MATCH, 0 mismatches.",
+  "note": "PORTED (measured shape). Get untrusted project skills root no-root arm (seam primed, probe-adjusted).",
+  "previous_classification": "STUB_GATE"
 }

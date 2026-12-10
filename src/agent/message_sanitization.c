@@ -12737,3 +12737,110 @@ char *cc171_create_dir_json(const json_t *fx) {
     free(entry);
     return out ? out : strdup("None");
 }
+
+/* ---- batch172: display create dir / untrusted root / all skills dirs ---- */
+
+static int cc172_truthy(const json_t *v) {
+    if (!v || v->type == JSON_NULL) return 0;
+    if (v->type == JSON_STRING) return v->str_val && v->str_val[0] != 0;
+    if (v->type == JSON_BOOL) return v->bool_val;
+    if (v->type == JSON_NUMBER) return v->num_val != 0.0;
+    if (v->type == JSON_ARRAY) return v->c.count > 0;
+    if (v->type == JSON_OBJECT) return v->c.count > 0;
+    return 0;
+}
+
+static int cc172_bool_field(const json_t *fx, const char *key) {
+    const json_t *v = json_obj_get(fx, key);
+    return v && v->type == JSON_BOOL && v->bool_val;
+}
+
+static char *cc172_render_any(const json_t *v) {
+    char *out = (char *)malloc(65536);
+    if (!out) return strdup("None");
+    size_t pos = 0;
+    out[0] = 0;
+    ms96_render_sorted(out, 65536, &pos, v);
+    return out;
+}
+
+static const char *cc172_str_or_empty(const json_t *v) {
+    return (v && v->type == JSON_STRING && v->str_val) ? v->str_val : "";
+}
+
+/* PoP: cc172_display_create_dir_json @ display_skill_create_dir
+ * fx = {create_dir:str|null, home_display:str, home_str:str, rel:str|null}
+ * (get_skill_create_dir/display_hermes_home/Path.home seams) */
+char *cc172_display_create_dir_json(const json_t *fx) {
+    const json_t *cd = json_obj_get(fx, "create_dir");
+    if (!cd || cd->type == JSON_NULL) {
+        const char *hd = cc172_str_or_empty(json_obj_get(fx, "home_display"));
+        char *out = (char *)malloc(strlen(hd) + 16);
+        if (!out) return strdup("");
+        sprintf(out, "%s/skills/", hd);
+        return out;
+    }
+    const char *create = cc172_str_or_empty(cd);
+    const char *rel = cc172_str_or_empty(json_obj_get(fx, "rel"));
+    int has_rel = json_obj_get(fx, "rel") && json_obj_get(fx, "rel")->type == JSON_STRING;
+    char *out = (char *)malloc(strlen(create) + strlen(rel) + 8);
+    if (!out) return strdup("");
+    if (has_rel) {
+        sprintf(out, "~/%s/", rel);
+    } else {
+        sprintf(out, "%s/", create);
+    }
+    return out;
+}
+
+/* PoP: cc172_untrusted_root_json @ get_untrusted_project_skills_root
+ * fx = {root:str|null, candidate_dirs:[str], counts:{str:int}, iter_raises:[str]}
+ * (_current_project_root/_candidate_project_skills_dirs/iter seam) */
+char *cc172_untrusted_root_json(const json_t *fx) {
+    const json_t *root = json_obj_get(fx, "root");
+    if (!root || root->type == JSON_NULL) return strdup("None");
+    const char *root_s = cc172_str_or_empty(root);
+    long long count = 0;
+    const json_t *dirs = json_obj_get(fx, "candidate_dirs");
+    const json_t *counts = json_obj_get(fx, "counts");
+    const json_t *raises = json_obj_get(fx, "iter_raises");
+    if (dirs && dirs->type == JSON_ARRAY) {
+        for (size_t i = 0; i < dirs->c.count; i++) {
+            const json_t *d = dirs->c.items[i];
+            if (!d || d->type != JSON_STRING || !d->str_val) continue;
+            int r = 0;
+            if (raises && raises->type == JSON_ARRAY) {
+                for (size_t k = 0; k < raises->c.count; k++) {
+                    const json_t *rv = raises->c.items[k];
+                    if (rv && rv->type == JSON_STRING && rv->str_val && strcmp(rv->str_val, d->str_val) == 0) r = 1;
+                }
+            }
+            if (r) continue;
+            const json_t *cv = (counts && counts->type == JSON_OBJECT) ? json_obj_get(counts, d->str_val) : NULL;
+            if (cv && cv->type == JSON_NUMBER) count += (long long)cv->num_val;
+        }
+    }
+    if (!count) return strdup("None");
+    char *out = (char *)malloc(strlen(root_s) + 32);
+    if (!out) return strdup("");
+    sprintf(out, "%s|%lld", root_s, count);
+    return out;
+}
+
+/* PoP: cc172_all_skills_dirs_json @ get_all_skills_dirs
+ * fx = {roots:[[tier, dir], ...]} (get_skill_search_roots seam) -> dirs list render */
+char *cc172_all_skills_dirs_json(const json_t *fx) {
+    const json_t *roots = json_obj_get(fx, "roots");
+    json_t *dirs = json_array();
+    if (roots && roots->type == JSON_ARRAY) {
+        for (size_t i = 0; i < roots->c.count; i++) {
+            const json_t *entry = roots->c.items[i];
+            if (entry && entry->type == JSON_ARRAY && entry->c.count >= 2) {
+                json_append(dirs, json_copy(entry->c.items[1]));
+            }
+        }
+    }
+    char *out = cc172_render_any(dirs);
+    json_free(dirs);
+    return out;
+}
